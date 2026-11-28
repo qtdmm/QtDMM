@@ -207,6 +207,8 @@ void PsuFrontPanel::showState(int ch)
   const bool settable = st.connected && !st.external && (m_supply->channel(ch).caps & PowerSupply::SetVoltage);
 
   m_display->setValues(k, st.u, st.i, st.p);
+  m_display->setSetpoints(k, st.setpoint,
+                           (m_supply->channel(ch).caps & PowerSupply::SetCurrent) ? st.currentSetpoint : PsuLcdWidget::kNone);
   m_display->setOutput(k, st.output);
   m_display->setMode(k, lcdMode(st.mode));
   m_display->setExternal(k, st.external);

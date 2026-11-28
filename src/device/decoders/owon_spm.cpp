@@ -87,7 +87,8 @@ QString unitOf(QString unit)
 }   // namespace
 
 DecoderOwonSPM::DecoderOwonSPM(FrameFormat::DataFormat df)
-  : DecoderScpi(df, { { "MEAS:ALL:INFO?" }, { "CONF:ALL?" }, { "OUTP?", {}, 0, 3, false, true } })
+  : DecoderScpi(df, { { "MEAS:ALL:INFO?" }, { "CONF:ALL?" }, { "OUTP?", {}, 0, 3, false, true },
+                      { "VOLT?", {}, 0, 4, false, true }, { "CURR?", {}, 0, 4, false, true } })
 {
   m_name = "OwonSPM";
 }

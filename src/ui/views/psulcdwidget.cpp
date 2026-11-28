@@ -5,6 +5,7 @@
 #include "ui/panelframe.h"
 
 #include <QFontMetricsF>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QTimer>
 
@@ -111,9 +112,18 @@ void PsuLcdWidget::showSetpoint(int ch, double u)
   update();
 }
 
+void PsuLcdWidget::setSetpoints(int ch, double u, double i)
+{
+  if (!valid(ch))
+    return;
+  m_ch[ch].setU = u;
+  m_ch[ch].setI = i;
+  update();
+}
+
 bool PsuLcdWidget::showsSetpoint(int ch) const
 {
-  return valid(ch) && !std::isnan(m_ch[ch].setU) && m_clock.elapsed() < m_ch[ch].setUntil;
+  return valid(ch) && !std::isnan(m_ch[ch].setU) && (m_pressed || m_clock.elapsed() < m_ch[ch].setUntil);
 }
 
 void PsuLcdWidget::blink()
@@ -168,8 +178,10 @@ QString PsuLcdWidget::text(int ch, int row) const
     case 0:
       return showsSetpoint(ch) ? format(s.setU, s.spec.uDecimals) : format(s.u, s.spec.uDecimals);
     case 1:
-      return format(s.i, s.spec.iDecimals);
+      return m_pressed ? format(s.setI, s.spec.iDecimals) : format(s.i, s.spec.iDecimals);
     case 2:
+      if (m_pressed)
+        return QString();
       if (!std::isnan(s.p))
         return format(s.p, s.spec.pDecimals);
       return std::isnan(s.u) || std::isnan(s.i) ? QString() : format(s.u * s.i, s.spec.pDecimals);
@@ -315,6 +327,30 @@ QSize PsuLcdWidget::minimumSizeHint() const
 
 // --------------------------------------------------------------- drawing
 
+void PsuLcdWidget::mousePressEvent(QMouseEvent *event)
+{
+  if (event->button() == Qt::LeftButton)
+  {
+    m_pressed = true;
+    update();
+    event->accept();
+    return;
+  }
+  LcdPanel::mousePressEvent(event);
+}
+
+void PsuLcdWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+  if (event->button() == Qt::LeftButton && m_pressed)
+  {
+    m_pressed = false;
+    update();
+    event->accept();
+    return;
+  }
+  LcdPanel::mouseReleaseEvent(event);
+}
+
 void PsuLcdWidget::paintContent(QPainter &p)
 {
   const QList<Block> blocks = layout();
@@ -403,5 +439,5 @@ void PsuLcdWidget::drawFlags(QPainter &p, const Block &b, const State &s) const
   const QString &last = s.error.isEmpty() ? kSet : kErr;
   const double lastW = fm.horizontalAdvance(last);
   drawAnnunciator(p, QRectF(r.right() - lastW - 2, r.top(), lastW + 2, r.height()), last,
-                  !s.error.isEmpty() || (showsSetpoint(ch) && m_blinkOn), fontPx);
+                  !s.error.isEmpty() || (showsSetpoint(ch) && (m_pressed || m_blinkOn)), fontPx);
 }
