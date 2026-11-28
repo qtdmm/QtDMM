@@ -74,6 +74,8 @@ void PsuFrontPanel::rebuild()
   m_strips.clear();
   delete m_allOff;
   m_allOff = nullptr;
+  delete m_emergencyStop;
+  m_emergencyStop = nullptr;
   if (!m_supply)
     return;
 
@@ -119,8 +121,19 @@ void PsuFrontPanel::rebuild()
     s.knob->setSteps(set.stepCoarse, set.stepFine);
     s.knob->setDecimals(info.uDecimals);
     s.knob->setColor(color);
+    s.knob->setUnit(QStringLiteral("V"));
     s.knob->setToolTip(tr("%1: the voltage. Wheel or drag: %2 V a step, with Shift %3 V; double click: type it.")
                          .arg(info.name).arg(set.stepCoarse).arg(set.stepFine));
+    if (info.caps & PowerSupply::SetCurrent)
+    {
+      s.current = new RotaryKnob(s.box);
+      s.current->setRange(0, info.iMax);
+      s.current->setSteps(0.1, 0.01);
+      s.current->setDecimals(info.iDecimals);
+      s.current->setUnit(QStringLiteral("A"));
+      s.current->setColor(color);
+      s.current->setToolTip(tr("%1: current limit").arg(info.name));
+    }
     s.out = new QToolButton(s.box);
     s.out->setText(QStringLiteral("OUT"));
     s.out->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -129,10 +142,14 @@ void PsuFrontPanel::rebuild()
     row->addStretch(1);
     row->addWidget(name, 0, Qt::AlignVCenter);
     row->addWidget(s.knob, 0, Qt::AlignVCenter);
+    if (s.current) row->addWidget(s.current, 0, Qt::AlignVCenter);
     row->addWidget(s.out, 0, Qt::AlignVCenter);
     row->addStretch(1);
     m_grid->addWidget(s.box, k / columns, k % columns);
     connect(s.knob, &RotaryKnob::turned, this, [this, ch](double v) { turned(ch, v); });
+    if (s.current)
+      connect(s.current, &RotaryKnob::turned, this, [this, ch](double value)
+      { if (m_supply) m_supply->requestCurrent(ch, value); });
     connect(s.out, &QToolButton::clicked, this, [this, ch]
     {
       if (!m_supply)
@@ -160,6 +177,18 @@ void PsuFrontPanel::rebuild()
         m_supply->allOff();
     });
   }
+  m_emergencyStop = new QToolButton(controls());
+  m_emergencyStop->setText(tr("EMERGENCY STOP"));
+  m_emergencyStop->setToolTip(tr("Immediately switch every shown output off, without confirmation"));
+  m_emergencyStop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
+  m_grid->addWidget(m_emergencyStop, (int(shown.size()) + columns - 1) / columns + 1, 0, 1, columns, Qt::AlignRight);
+  connect(m_emergencyStop, &QToolButton::clicked, this, [this]
+  {
+    if (!m_supply) return;
+    for (Strip &strip : m_strips) strip.hasPending = false;
+    m_send->stop();
+    m_supply->allOff();
+  });
   for (int c = 0; c < 2; ++c)
     m_grid->setColumnStretch(c, c < columns ? 1 : 0);
 }
@@ -200,6 +229,8 @@ void PsuFrontPanel::showState(int ch)
   }
   else if (st.setState == PowerSupply::SetState::Idle && !s.turning)
     s.knob->setValue(st.setpoint);
+  if (s.current && st.currentSetState == PowerSupply::SetState::Confirmed && !s.current->isEditing())
+    s.current->setValue(st.currentSetpoint);
 }
 
 void PsuFrontPanel::turned(int ch, double value)

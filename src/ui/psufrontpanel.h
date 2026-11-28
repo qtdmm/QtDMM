@@ -45,6 +45,7 @@ public:
   QToolButton  *outputKey(int ch) const;
   /// ALL OUT; nullptr with one channel shown.
   QToolButton  *allOffKey() const { return m_allOff; }
+  QToolButton  *emergencyStopKey() const { return m_emergencyStop; }
 
 private:
   /// The LCD's channels and the controls anew (channels shown, colours, limits).
@@ -62,6 +63,7 @@ private:
     int          ch = -1;   ///< the device's channel
     QWidget     *box = nullptr;
     RotaryKnob  *knob = nullptr;
+    RotaryKnob  *current = nullptr;
     QToolButton *out = nullptr;
     bool         turning = false;   ///< turned since the last answer: the knob is the user's
     double       pending = 0;       ///< to send
@@ -72,6 +74,7 @@ private:
   PsuLcdWidget *m_display;
   QGridLayout  *m_grid;
   QToolButton  *m_allOff = nullptr;
+  QToolButton  *m_emergencyStop = nullptr;
   QTimer       *m_send;
   QList<Strip>  m_strips;
 };

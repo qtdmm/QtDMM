@@ -50,7 +50,7 @@ public:
   {
     SetVoltage = 0x01,
     MeasureCurrent = 0x02,   ///< I and so P on the front
-    SetCurrent = 0x04,       ///< later: the current limit
+    SetCurrent = 0x04,       ///< sets the current limit
     Regulation = 0x08,       ///< later: reports CV/CC
     Protection = 0x10,       ///< later: OVP/OCP/OTP
   };
@@ -85,6 +85,9 @@ public:
     bool    connected = true;
     double  setpoint = kNone;    ///< the voltage set, as read back
     double  requested = kNone;   ///< the voltage sent last
+    double  currentSetpoint = kNone;
+    double  currentRequested = kNone;
+    SetState currentSetState = SetState::Idle;
     SetState setState = SetState::Idle;
     QString error;               ///< why the last request failed
     double  u = kNone, i = kNone, p = kNone;   ///< measured
@@ -136,6 +139,8 @@ public:
   /// to the channel's resolution); false when not sent (a channel not
   /// shown or external, no SetVoltage, not connected).
   bool    requestVoltage(int ch, double u);
+  /// Sets the current limit, bounded by the channel's rated maximum.
+  bool    requestCurrent(int ch, double i);
   /// Switches the output; false when not sent (as requestVoltage()).
   bool    requestOutput(int ch, bool on);
   /// Every shown channel's output off, also one set from outside (EXT) or
@@ -165,9 +170,12 @@ protected:
   /// Send the voltage / the output to the device; answer with confirm...()
   /// or fail...() (at once or later).
   virtual void sendVoltage(int ch, double u) = 0;
+  virtual void sendCurrent(int ch, double i) { Q_UNUSED(ch); Q_UNUSED(i); }
   virtual void sendOutput(int ch, bool on) = 0;
   void    confirmVoltage(int ch, double u);
   void    failVoltage(int ch, const QString &error);
+  void    confirmCurrent(int ch, double i);
+  void    failCurrent(int ch, const QString &error);
   void    confirmOutput(int ch, bool on);
   /// The measured values of channel @p ch (kNone: none).
   void    setMeasured(int ch, double u, double i = kNone, double p = kNone);

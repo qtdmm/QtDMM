@@ -39,6 +39,8 @@
 #include "device/transports/usbtmc.h"
 #include <QSerialPort>
 #include "decoders.h"
+#include "device/scpi/decoderscpi.h"
+#include "device/decoders/owon_spm.h"
 
 #include <stdio.h>
 #include <QTime>
@@ -155,6 +157,10 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
   {
     m_decoder = DmmDecoder::getInstance(df);
     m_readerThread->setDecoder(m_decoder);
+    if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
+      connect(scpi, &DecoderScpi::answerReceived, this, &MeterConnection::scpiAnswer);
+    if (auto *owon = qobject_cast<DecoderOwonSPM *>(m_decoder.get()))
+      connect(owon, &DecoderOwonSPM::powerStatus, this, &MeterConnection::powerStatus);
   }
   m_decoder->setModel(m_dmmInfo.model);
   m_decoder->setUnits(m_dmmInfo.units);
@@ -166,6 +172,15 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
 bool MeterConnection::sendKey(const QString &key)
 {
   return sendOnce(m_decoder ? m_decoder->keyRequest(key) : QByteArray(), "key " + key.toUtf8());
+}
+
+bool MeterConnection::queueScpiQuery(const QByteArray &query, const QByteArray &before)
+{
+  auto *scpi = m_decoder ? qobject_cast<DecoderScpi *>(m_decoder.get()) : nullptr;
+  if (!scpi || !isOpen() || query.isEmpty())
+    return false;
+  scpi->queueQuery(query, before);
+  return true;
 }
 
 bool MeterConnection::sendOnce(const QByteArray &frame, const QByteArray &what)
@@ -546,7 +561,7 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
   else if (m_decoder->getType() == FrameFormat::RawCapture)
     // no value by design: the bytes are only for the capture window
     setState(LinkState::Connected, tr("Capture only %1").arg(deviceName()));
-  else
+  else if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()); !scpi || !scpi->lastWasQueuedAnswer())
     setState(LinkState::Connected, tr("Error %1").arg(deviceName()));
 }
 

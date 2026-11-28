@@ -173,6 +173,42 @@ bool PowerSupply::requestVoltage(int ch, double u)
   return true;
 }
 
+bool PowerSupply::requestCurrent(int ch, double i)
+{
+  if (!sendable(ch) || m_states[ch].external || !(channel(ch).caps & SetCurrent) || !std::isfinite(i))
+    return false;
+  const ChannelInfo info = channel(ch);
+  const double scale = std::pow(10.0, info.iDecimals);
+  const double value = qBound(0.0, std::round(i * scale) / scale, info.iMax);
+  ChannelState &state = m_states[ch];
+  state.currentRequested = value;
+  state.currentSetState = SetState::Pending;
+  state.error.clear();
+  m_deadlines->start(ch);
+  Q_EMIT stateChanged(ch);
+  sendCurrent(ch, value);
+  return true;
+}
+
+void PowerSupply::confirmCurrent(int ch, double i)
+{
+  if (!valid(ch)) return;
+  ChannelState &state = m_states[ch];
+  state.currentSetpoint = i;
+  state.currentSetState = SetState::Confirmed;
+  state.error.clear();
+  m_deadlines->clear(ch);
+  Q_EMIT stateChanged(ch);
+}
+
+void PowerSupply::failCurrent(int ch, const QString &error)
+{
+  if (!valid(ch)) return;
+  m_states[ch].currentSetState = SetState::Failed;
+  m_states[ch].error = error;
+  Q_EMIT stateChanged(ch);
+}
+
 bool PowerSupply::requestOutput(int ch, bool on)
 {
   if (!sendable(ch))
@@ -192,8 +228,12 @@ void PowerSupply::allOff()
 
 void PowerSupply::expired(int ch)
 {
-  if (valid(ch) && m_states[ch].setState == SetState::Pending)
+  if (!valid(ch))
+    return;
+  if (m_states[ch].setState == SetState::Pending)
     failVoltage(ch, tr("No answer"));
+  else if (m_states[ch].currentSetState == SetState::Pending)
+    failCurrent(ch, tr("No answer"));
 }
 
 // ---------------------------------------------------------------- the backend's answers

@@ -44,6 +44,13 @@ public:
 
   /// The ids of the device's values.
   enum Value { Voltage = 0, Current = 1, Power = 2, Multimeter = 3 };
+  /// Extract a complete PSU measurement triplet; DMM-only replies do not
+  /// contain these values and must not clear the PSU display.
+  static bool supplyValues(const DmmResponse &response, double &voltage, double &current, double &power);
+
+Q_SIGNALS:
+  /// The supply's live output and regulation mode from MEAS:ALL:INFO?.
+  void powerStatus(bool output, int mode);
 
 protected:
   /// One of the two answers; another line (an echo, an error) comes with the next.
