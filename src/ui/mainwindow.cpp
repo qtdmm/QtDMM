@@ -764,13 +764,27 @@ void MainWindow::createViews()
     { return !m_session->controller(v) && !m_openingPending.contains(v.source.section(':', 1)); };
     // a microcontroller's values all, as the Arduino IDE's plotter shows
     // them [E 18.11.]: a board sends them to be plotted
+    const bool board = DeviceType::ofProtocol(ctl->sourceInfo().protocol) == DeviceType::Microcontroller;
     QList<ValueRef> plotted { ValueRef(0, ctl->source()) };
-    if (DeviceType::ofProtocol(ctl->sourceInfo().protocol) == DeviceType::Microcontroller)
+    if (board)
       for (int id = 1; id < kMaxValues; ++id)   // they come with its lines; one never sent is not drawn
         plotted << ValueRef(id, ctl->source());
+    // any other meter: its channels as a new graph takes them (GraphAutofill)
     for (GraphView *view : std::as_const(m_graphViews))
       if (view->model()->values().isEmpty())
+      {
+        if (!board)
+        {
+          QList<ValueRef> taken;
+          for (const GraphView *other : std::as_const(m_graphViews))
+            taken << other->model()->values();
+          QList<GraphAutofill::Candidate> candidates;
+          for (int id = 0; id < ctl->valueCount(); ++id)
+            candidates << GraphAutofill::Candidate{ ValueRef(id, ctl->source()), ctl->valueUnit(id) };
+          plotted = GraphAutofill::pick(candidates, taken, ValueRef(0, ctl->source()));
+        }
         view->model()->setValues(plotted);
+      }
     // a supply or a generator is set and read on its front panel: no needle
     // meter for it; the one with nothing to show yet goes
     const NodeRunner *runner = NodeRunner::of(ctl);
