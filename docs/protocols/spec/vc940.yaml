@@ -370,6 +370,28 @@ vectors:
     bytes: 30 30 30 30 37 31 35 30 31 0D 0A
     reading: {value: "00.007", unit: "nF", range_mode: auto}
     remark: "stray capacitance of the leads"
+  # retake on dmm-tools #22 (golden files in 75a18c6), matched on the LCD;
+  # the blue key held at power-on: 4000 counts, the fifth digit blank (":")
+  - source_line: "000.00 Ohm continuity, tips shorted"
+    source: "dmm-tools 75a18c6, UT71D capture (dmm-tools #22)"
+    bytes: 30 30 30 30 30 30 3A 30 30 0D 0A
+    reading: {value: "000.00", unit: "Ohm", function: continuity, range_mode: manual, range_label: "400"}
+  - source_line: "DC 0.0000 V MAN 4V"
+    source: "dmm-tools 75a18c6, UT71D capture (dmm-tools #22)"
+    bytes: 30 30 30 30 30 31 31 30 32 0D 0A
+    reading: {value: "0.0000", unit: "V", coupling: DC, range_mode: manual, range_label: "4V"}
+  - source_line: "000.00 Ohm AUTO, tips shorted"
+    source: "dmm-tools 75a18c6, UT71D capture (dmm-tools #22)"
+    bytes: 30 30 30 30 30 31 34 30 31 0D 0A
+    reading: {value: "000.00", unit: "Ohm", range_mode: auto, range_label: "400"}
+  - source_line: "000.0 Ohm AUTO, 4000 counts"
+    source: "dmm-tools 75a18c6, UT71D capture (dmm-tools #22)"
+    bytes: 30 30 30 30 3A 31 34 30 31 0D 0A
+    reading: {value: "000.0", unit: "Ohm", range_mode: auto, range_label: "400"}
+  - source_line: "09.34 MOhm AUTO, 4000 counts, through the body"
+    source: "dmm-tools 75a18c6, UT71D capture (dmm-tools #22)"
+    bytes: 30 39 33 34 3A 36 34 30 31 0D 0A
+    reading: {value: "09.34", unit: "MOhm", range_mode: auto, range_label: "40M"}
   - source_line: "0.L Ohm continuity"
     source: "dmm-tools 6874b45, UT71D capture (dmm-tools #22)"
     bytes: 3A 3A 30 3C 3A 30 3A 30 30 0D 0A

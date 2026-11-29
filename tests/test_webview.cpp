@@ -102,6 +102,26 @@ int main(int argc, char **argv)
   check(request(port, "GET " + base + " HTTP/1.1\r\nContent-Length: 3\r\n", "abc").status == 413, "a body: 413");
   check(get(base + "../etc/passwd").status == 404 && get(base + "frame.png").status == 404, "other paths: 404");
 
+  // R21-05: HEAD would get a body that stands before the next answer
+  check(request(port, "HEAD " + base + "status.json HTTP/1.1\r\nHost: x\r\n").status == 405, "HEAD: 405");
+  // R21-04: the head limit also when the whole head comes in one piece
+  const QByteArray pad = "X-Pad: " + QByteArray(20000, 'a') + "\r\n";
+  check(request(port, "GET " + base + "status.json HTTP/1.1\r\nHost: x\r\n" + pad).status == 400,
+        "a head of 20 KB in one piece: 400");
+  // R21-08: two requests in one write (pipelining), both answered
+  {
+    QTcpSocket s;
+    s.connectToHost(QHostAddress::LocalHost, port);
+    const QByteArray one = "GET " + base + "status.json HTTP/1.1\r\nHost: x\r\n\r\n";
+    QByteArray all;
+    if (s.waitForConnected(2000))
+    {
+      s.write(one + one);
+      waitFor([&] { all += s.readAll(); return all.count("HTTP/1.1 200") >= 2; }, 3000);
+    }
+    check(all.count("HTTP/1.1 200") == 2, "two pipelined requests: two answers");
+  }
+
   // a new link: the old one ends at once
   const QString newer = HttpServer::newToken();
   server.setToken(newer);
