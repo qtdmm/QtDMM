@@ -163,8 +163,31 @@ def channels() -> list[dict]:
     measures and its unit, empty before its first reading."""
     with Scpi() as s:
         items = split_list(s.query("QTDMM:CHANnel:CATalog?"))
-    return [{"channel": int(items[i]), "measures": items[i + 1], "unit": items[i + 2]}
+        parts = device_functions_of(s)
+    out = [{"channel": int(items[i]), "measures": items[i + 1], "unit": items[i + 2]}
+           for i in range(0, len(items) - 2, 3)]
+    # a device with several functions in one case (the OWON SPM): which one a channel belongs to
+    for c in out:
+        for f in parts:
+            if c["channel"] in f["channels"]:
+                c["part"] = f["name"]
+    return out
+
+
+def device_functions_of(s) -> list[dict]:
+    items = split_list(s.query("QTDMM:FUNCtion:CATalog?"))
+    return [{"key": items[i], "name": items[i + 1],
+             "channels": [int(c) for c in items[i + 2].split(",") if c.strip()]}
             for i in range(0, len(items) - 2, 3)]
+
+
+@mcp.tool()
+def parts() -> list[dict]:
+    """The functions of a device with several in one case (the OWON SPM: a power supply and a
+    multimeter; QTDMM:FUNCtion:CATalog?): key, name and its channels for reading() and watch(),
+    the main one first. Empty for a device with one."""
+    with Scpi() as s:
+        return device_functions_of(s)
 
 
 @mcp.tool()

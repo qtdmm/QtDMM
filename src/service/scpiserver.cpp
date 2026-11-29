@@ -800,6 +800,26 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
     return out.join(',');
   }
 
+  // QTDMM:FUNCtion:CATalog? - "<key>","<name>","<channels>" for each
+  // function of an "x in 1" device, the main one first, its channels as
+  // "1,2,3" (those of READ? (@n)); empty for a device with one function
+  if (matches(sub, "FUNCtion") && depth == 3)
+  {
+    if (!matches(leaf, "CATalog"))
+      return refuse(isQuery, -113, "Undefined header");
+    if (!queryOnly(cmd, isQuery))
+      return {};
+    QStringList out;
+    for (const ScpiDevice::Function &f : dev().functions())
+    {
+      QStringList channels;
+      for (int c : f.channels)
+        channels << QString::number(c);
+      out << quoted(f.key) << quoted(f.name) << quoted(channels.join(','));
+    }
+    return out.join(',');
+  }
+
   // QTDMM:DEVice:OPEN "<id>" / :CLOSe "<id>" opens and connects one of "My
   // devices" in this process, or closes it; :CATalog? - "<id>","<name>",<0|1>
   // for each entry, 1 when it is open

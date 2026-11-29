@@ -354,6 +354,17 @@ QString MeterController::nameOf(int id) const
 
 void MeterController::setupPowerSupply()
 {
+  // an "x in 1" device's functions for QTDMM:FUNCtion:CATalog? (channel = id + 1)
+  QList<ScpiDevice::Function> functions;
+  for (const DeviceFunction &f : this->functions())
+  {
+    ScpiDevice::Function sf { f.key, f.name, {} };
+    for (int id : f.ids)
+      sf.channels << id + 1;
+    functions << sf;
+  }
+  m_scpiDevice->setFunctions(functions.size() > 1 ? functions : QList<ScpiDevice::Function>());
+
   delete m_powerSupply;
   m_powerSupply = nullptr;
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)

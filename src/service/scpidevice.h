@@ -127,6 +127,17 @@ public:
   /// on a meter without a second value answers as stale), and so is one
   /// that a reading came for.
   void setChannelCount(int count) { m_channelCount = count; }
+  /// One function of an "x in 1" device (QTDMM:FUNCtion:CATalog?): its key,
+  /// its name and its channels (1 the main value).
+  struct Function
+  {
+    QString    key;
+    QString    name;
+    QList<int> channels;
+  };
+  /// The device's functions, empty for one with a single function.
+  void setFunctions(const QList<Function> &functions) { m_functions = functions; }
+  QList<Function> functions() const { return m_functions; }
   int  channelCount() const
   {
     const int seen = m_readings.isEmpty() ? 0 : m_readings.lastKey() + 1;
@@ -162,6 +173,7 @@ private:
   QString m_model;
   QMap<int, Reading> m_readings;   ///< by value id (channel - 1)
   int m_channelCount = 2;
+  QList<Function> m_functions;   ///< setFunctions()
   bool m_connected = false;
   bool m_recording = false;
   Sources m_sources;
