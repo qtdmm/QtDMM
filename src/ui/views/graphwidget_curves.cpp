@@ -64,6 +64,17 @@ void GraphWidget::setValues(const QList<ValueRef> &values)
   makeCurves();
 }
 
+void GraphWidget::setMeterOrder(const QStringList &sources)
+{
+  if (sources == m_meterOrder)
+    return;
+  m_meterOrder = sources;
+  styleCurves();
+  updateLegend();
+  redraw();
+  m_plot->replot(QCustomPlot::rpQueuedReplot);
+}
+
 void GraphWidget::setValueAxes(const QHash<ValueRef, int> &axes)
 {
   if (axes == m_valueAxes)

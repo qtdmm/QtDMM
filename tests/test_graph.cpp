@@ -194,6 +194,11 @@ static void testLook()
         && neutral.theme.data == design.data && !neutral.divisions && !neutral.oneHue, "Neutral follows the design");
   check(curveColor(neutral, { 0, 0, -1 }) == design.data && curveColor(neutral, { 1, 1, -1 }) == QColor("#d95926")
         && curveColor(neutral, { 1, 0, 0 }) == QColor("#5b8def"), "a dark design: the stepped hues, others for another meter");
+  // by channel, the same in every graph: the first meter's main value the data colour, its others by id, a further meter its own hue
+  check(curveColor(neutral, channelKey(0, 0)) == design.data && curveColor(neutral, channelKey(0, 1)) == QColor("#d95926")
+        && curveColor(neutral, channelKey(1, 0)) == QColor("#5b8def") && curveColor(neutral, channelKey(1, 2)) == QColor("#5b8def")
+        && curvePen(neutral, channelKey(1, 2), false).style() != curvePen(neutral, channelKey(1, 0), false).style(),
+        "a channel's colour by its meter and value, its line tells a meter's values apart");
   const Look paper = look(Neutral, PlotTheme{ QColor(Qt::white), QColor(Qt::gray), QColor(Qt::black), QColor() }, settings);
   check(paper.theme.data == QColor(Qt::black) && curveColor(paper, { 1, 1, -1 }) == QColor("#eb6834"), "a light design: the plain hues, the lettering as data colour");
 

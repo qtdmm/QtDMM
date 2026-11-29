@@ -193,6 +193,15 @@ QColor GraphLook::curveColor(const Look &look, const CurveKey &key)
   return look.valueHues.at(qMax(0, key.valueId - 1) % look.valueHues.size());
 }
 
+GraphLook::CurveKey GraphLook::channelKey(int meter, int id)
+{
+  CurveKey key;
+  key.valueId = id;
+  key.slot = meter > 0 ? 1 : id;
+  key.otherMeter = meter > 0 ? meter - 1 : -1;
+  return key;
+}
+
 QPen GraphLook::curvePen(const Look &look, const CurveKey &key, bool patterns)
 {
   if (look.lineMode == 0)

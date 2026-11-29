@@ -126,6 +126,9 @@ public:
   /// The values drawn, each a curve; the first one whose meter is open gives the time.
   void        setValues(const QList<ValueRef> &values);
   QList<ValueRef> values() const { return m_values; }
+  /// The bench's meters in their order (sources): a value's colour by its
+  /// meter's place there, the same in every graph; empty: by the graph's values.
+  void        setMeterOrder(const QStringList &sources);
   /// The axes chosen for values (place in the list, 0 the left one); the others are on Auto.
   void        setValueAxes(const QHash<ValueRef, int> &axes);
   /// Fixed ranges of the axes by base unit; a unit without one fits its values.
@@ -608,6 +611,7 @@ private:
   std::function<QString(const QString &source)> m_nameOf;
   std::function<QString(const ValueRef &value)> m_valueNameOf;   ///< setValueNames()
   QList<ValueRef> m_values;
+  QStringList     m_meterOrder;   ///< setMeterOrder()
   QHash<ValueRef, int> m_valueAxes;
   QMap<QString, QPair<double, double>> m_fixedRanges;
   QPointer<RecordingStore> m_ownStore;   ///< setStore()

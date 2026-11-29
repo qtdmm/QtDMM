@@ -233,6 +233,12 @@ protected:
   QHash<XYPlot *, XYView *> m_xyViews;
   /// The graphs: the first one in m_graphWin, more added.
   QHash<GraphWidget *, GraphView *> m_graphViews;
+  /// The bench's meters in the order they were connected (sources), a
+  /// closed one keeping its place: a channel's colour in every graph.
+  /// Anew with a new or loaded bench.
+  QStringList m_meterOrder;
+  void        setMeterOrder(const QStringList &sources);
+  void        resetMeterOrder();
   /// The graph (QCP) the window's picture actions are for (Print, the export's
   /// picture, Into the project): the one used last; nullptr: none used yet.
   QPointer<GraphView> m_pictureGraph;
@@ -305,6 +311,11 @@ protected:
   GraphView *graphViewOf(const QMdiSubWindow *win) const;
   /// What a new graph @p win starts with ticked (GraphAutofill).
   QList<ValueRef> autofillGraphValues(const QMdiSubWindow *win) const;
+  QList<ValueRef> autofillFrom(const MeterController *ctl, const GraphView *view) const;
+  /// Every value of @p ctl has said its unit.
+  static bool unitsKnown(const MeterController *ctl);
+  /// Readings an empty graph waits for the units before it fills anyway.
+  static constexpr int kAutofillReadings = 20;
   /// The graph windows, the first one first.
   QList<QMdiSubWindow *> graphWindows() const;
   /// The recording of @p ctl when a graph shows a value of it, else nullptr:

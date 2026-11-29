@@ -23,6 +23,7 @@
 //======================================================================
 
 #include <algorithm>
+#include <memory>
 
 #include <QActionGroup>
 #include <QDesktopServices>
@@ -760,6 +761,8 @@ void MainWindow::createViews()
   // while the workspace's meters open one by one only when none was chosen
   connect(m_session, &DeviceSession::opened, this, [this](MeterController *ctl)
   {
+    if (!m_meterOrder.contains(ctl->source()))
+      setMeterOrder(m_meterOrder + QStringList{ ctl->source() });
     auto free = [this](const ValueRef &v)
     { return !m_session->controller(v) && !m_openingPending.contains(v.source.section(':', 1)); };
     // a microcontroller's values all, as the Arduino IDE's plotter shows
@@ -775,13 +778,24 @@ void MainWindow::createViews()
       {
         if (!board)
         {
-          QList<ValueRef> taken;
-          for (const GraphView *other : std::as_const(m_graphViews))
-            taken << other->model()->values();
-          QList<GraphAutofill::Candidate> candidates;
-          for (int id = 0; id < ctl->valueCount(); ++id)
-            candidates << GraphAutofill::Candidate{ ValueRef(id, ctl->source()), ctl->valueUnit(id) };
-          plotted = GraphAutofill::pick(candidates, taken, ValueRef(0, ctl->source()));
+          plotted = autofillFrom(ctl, view);
+          // units still unknown: the main value now, the rest once the meter
+          // has said them - unless the person has chosen by then
+          if (!unitsKnown(ctl))
+          {
+            plotted = { ValueRef(0, ctl->source()) };
+            auto done = std::make_shared<QMetaObject::Connection>();
+            auto count = std::make_shared<int>(0);
+            *done = connect(ctl, &MeterController::reading, view, [this, ctl, view, plotted, done, count]
+            {
+              const bool known = unitsKnown(ctl);
+              if (!known && ++*count < kAutofillReadings)
+                return;
+              disconnect(*done);
+              if (view->model()->values() == plotted)
+                view->model()->setValues(autofillFrom(ctl, view));
+            });
+          }
         }
         view->model()->setValues(plotted);
       }
@@ -945,6 +959,7 @@ QMdiSubWindow *MainWindow::addGraphWindow(const QString &name, const QString &ti
   graph->setWindowTitle(title);
   auto *view = new GraphView(m_session, graph, name, this);
   m_graphViews.insert(graph, view);
+  graph->setMeterOrder(m_meterOrder);
   view->model()->setWindowSeconds(m_wid->settingsDialog()->graphPage()->windowSeconds());
   const Designs::GraphColors g = Designs::graphColors(Designs::current());
   graph->setThemeColors(g.background, g.grid, g.labels, g.data);
@@ -1399,6 +1414,28 @@ QList<ValueRef> MainWindow::autofillGraphValues(const QMdiSubWindow *win) const
     if (!activeSource.isEmpty() && ctl->source() == activeSource)
       active = ctl;
   return GraphAutofill::pick(candidates, taken, active ? ValueRef(0, active->source()) : ValueRef());
+}
+
+// what an empty graph @p view takes of a meter connected: its channels no
+// other graph shows (GraphAutofill)
+QList<ValueRef> MainWindow::autofillFrom(const MeterController *ctl, const GraphView *view) const
+{
+  QList<ValueRef> taken;
+  for (const GraphView *other : std::as_const(m_graphViews))
+    if (other != view)
+      taken << other->model()->values();
+  QList<GraphAutofill::Candidate> candidates;
+  for (int id = 0; id < ctl->valueCount(); ++id)
+    candidates << GraphAutofill::Candidate{ ValueRef(id, ctl->source()), ctl->valueUnit(id) };
+  return GraphAutofill::pick(candidates, taken, ValueRef(0, ctl->source()));
+}
+
+bool MainWindow::unitsKnown(const MeterController *ctl)
+{
+  for (int id = 0; id < ctl->valueCount(); ++id)
+    if (ctl->valueUnit(id).isEmpty())
+      return false;
+  return true;
 }
 
 bool MainWindow::editGraphSources(GraphView *view)
@@ -4531,6 +4568,7 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
 {
   setDesign(Designs::fromName(get("Windows/design", QString("dark-metal")).toString()));
   m_restoring = true;
+  resetMeterOrder();
   const QString arrange = get("Windows/arrange", QString("top")).toString();
   const bool free = arrange == "free";
   const MdiArranger::Mode mode = free ? MdiArranger::Free : arrange == "left" ? MdiArranger::DisplaysOnLeft
@@ -5452,10 +5490,27 @@ void MainWindow::newEmptyBench()
   markNewBench();
 }
 
+void MainWindow::setMeterOrder(const QStringList &sources)
+{
+  m_meterOrder = sources;
+  for (auto it = m_graphViews.cbegin(); it != m_graphViews.cend(); ++it)
+    it.key()->setMeterOrder(sources);
+}
+
+// the meters still open keep their places, in the session's order
+void MainWindow::resetMeterOrder()
+{
+  QStringList sources;
+  for (const MeterController *ctl : m_session->controllers())
+    sources << ctl->source();
+  setMeterOrder(sources);
+}
+
 void MainWindow::markNewBench()
 {
   m_benchNew = true;
   m_benchBaseline = true;
+  resetMeterOrder();
   // a new bench starts with the displays on top; saved ones keep theirs
   m_arranger->setMode(MdiArranger::DisplaysOnTop);
   syncArrangeActions();

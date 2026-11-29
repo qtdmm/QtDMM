@@ -143,15 +143,17 @@ void GraphWidget::applyLook()
   m_plot->replot(QCustomPlot::rpQueuedReplot);
 }
 
-// By the value's place among the values, so a curve keeps its colour and
-// its dashes while another meter is closed. The meter of the first value is
-// the graph's own: its other values by their id, other meters' in their turn.
+// By the meter's place in the bench (setMeterOrder()), so a channel has
+// the same colour in every graph and keeps it while another meter is closed;
+// a recording or a value of no meter there by its place among the values.
 GraphLook::CurveKey GraphWidget::keyOf(int curve) const
 {
   GraphLook::CurveKey key;
   if (m_ownStore || m_values.isEmpty())
     return key;
   const ValueRef value = m_curves.value(curve).value;
+  if (const qsizetype meter = m_meterOrder.indexOf(value.source); meter >= 0)
+    return GraphLook::channelKey(int(meter), value.id);
   key.slot = qMax(0, int(m_values.indexOf(value)));
   key.valueId = value.id;
   if (value.source != m_values.first().source)
