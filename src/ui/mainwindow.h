@@ -688,6 +688,7 @@ protected:
   QString     m_workspaceDescription;
   QMap<QString, QString> m_benchSaved;  ///< benchState() of the file in use; empty: none
   bool        m_benchChanged = false;   ///< updateBenchChanged()
+  bool        m_benchLeft = false;     ///< loadWorkspaceFile(): the bench of before settled already
   bool        m_benchNew = false;       ///< newEmptyBench(), not saved yet
   bool        m_benchBaseline = false;  ///< the next updateBenchChanged() takes the state as unchanged
   bool        m_benchIntoProjectRuns = false;   ///< moveBenchTo() runs: leaving the project asks nothing

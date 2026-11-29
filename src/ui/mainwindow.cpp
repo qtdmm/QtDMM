@@ -5228,6 +5228,10 @@ bool MainWindow::writeWorkspace(const QString &file, const QString &name, const 
   ws.description = description;
   ws.width = width();
   ws.height = height();
+  // saved again in place: an import keeps where it came from
+  if (QFileInfo::exists(file))
+    if (const std::optional<WorkspaceFile> old = WorkspaceFile::read(file))
+      ws.importedFrom = old->importedFrom;
   storeWorkspace([&ws](const QString &key, const QVariant &value) { ws.keys.insert(key, value); });
   ws.keys.remove(kBasketKey);   // the project's window: the window's, not the bench's
   // the devices as My devices has them: a copy goes with the file
@@ -5628,7 +5632,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   }
   // a bench from another configuration: its devices are new ids here, but one
   // of the same name and model in My devices is that device (no doubles)
-  bool remapped = false;
+  // (an import is always written anew, so the copy has these ids too)
   const QList<MyDevice> mine = m_wid->devices()->list();
   for (const MyDevice &d : QList<MyDevice>(ws->devices))
     if (!m_wid->devices()->find(d.id))
@@ -5638,10 +5642,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
         return m.name == d.name && m.model() == d.model() && !ws->device(m.id);
       });
       if (same != mine.cend())
-      {
         ws->renameDevice(d.id, same->id);
-        remapped = true;
-      }
     }
   DeviceLibrary *lib = m_wid->devices();
   // the set-up of the file: the devices connected that it does not have
@@ -5657,7 +5658,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
     if (ctl->recorder()->state() == RecordingStore::View && ctl->recorder()->dirty())
       unsaved << ctl->deviceName();
   // the bench of before first, then the one to load [E 29.11.]
-  if (!leaveBench(tr("QtDMM: Load bench"), unsaved, tr("Discard")))
+  if (!m_benchLeft && !leaveBench(tr("QtDMM: Load bench"), unsaved, tr("Discard")))
     return false;
   // [E 29.11.] a bench outside the open project (loose, or another
   // project's) is imported: copied into it, the original stays as it is;
@@ -5678,14 +5679,37 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
       text = tr("The bench \u201c%1\u201d is imported from the project \u201c%2\u201d into \u201c%3\u201d (copied). "
                 "The original stays as it is.")
                .arg(name, BasketWidget::projectName(from), BasketWidget::projectName(project));
+    // imported before: that copy offered, no "Name (2)" unasked [E 29.11.]
+    const QString origin = QFileInfo(file).absoluteFilePath();
+    QString existing;
+    for (const DeviceSidebar::Workspace &b : projectBenches(project))
+      if (const std::optional<WorkspaceFile> other = WorkspaceFile::read(b.file); other && other->importedFrom == origin)
+      {
+        existing = b.file;
+        break;
+      }
+    if (!existing.isEmpty())
+      text += "\n\n" + tr("It was imported before: \u201c%1\u201d.").arg(QFileInfo(existing).completeBaseName());
     QMessageBox question(QMessageBox::Information, tr("QtDMM: Load bench"), text, QMessageBox::Cancel, this);
-    QPushButton *importButton = question.addButton(tr("&Import"), QMessageBox::AcceptRole);
-    question.setDefaultButton(importButton);
+    QPushButton *openExisting = existing.isEmpty() ? nullptr
+                                                   : question.addButton(tr("&Open existing"), QMessageBox::AcceptRole);
+    QPushButton *importButton = question.addButton(existing.isEmpty() ? tr("&Import") : tr("Import &again"),
+                                                   QMessageBox::AcceptRole);
+    question.setDefaultButton(openExisting ? openExisting : importButton);
     question.exec();
+    if (openExisting && question.clickedButton() == openExisting)
+    {
+      // the bench of before was settled above: not asked again
+      const QScopedValueRollback<bool> left(m_benchLeft, true);
+      return loadWorkspaceFile(existing);
+    }
     if (question.clickedButton() != importButton)
       return false;
-    // beside the project's benches, a free name; the file itself stays
-    const QString target = placeBench(file, *ws, remapped, project, false);
+    // beside the project's benches, a free name; the file itself stays;
+    // the copy knows where from
+    WorkspaceFile imported = *ws;
+    imported.importedFrom = origin;
+    const QString target = placeBench(file, imported, true, project, false);
     if (target.isEmpty())
       return false;
     file = target;

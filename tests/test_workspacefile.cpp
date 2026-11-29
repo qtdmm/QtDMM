@@ -34,6 +34,7 @@ int main(int argc, char **argv)
     WorkspaceFile ws;
     ws.name = "Akku-Test";
     ws.description = "Entladekurve\nmit Shunt";
+    ws.importedFrom = "/home/x/QtDMM/Labor/benches/Basis.qtdmm-workspace";
     ws.width = 1400;
     ws.height = 900;
     ws.windowDevice = "b";
@@ -78,6 +79,7 @@ int main(int argc, char **argv)
       check(back->name == ws.name && back->description == ws.description && back->width == 1400 && back->height == 900
               && back->windowDevice == "b" && back->thumbnail == ws.thumbnail && back->version == 2,
             "v2: name, description, size, window device, picture");
+      check(back->importedFrom == ws.importedFrom, "v2: where an import came from");
       check(back->keys.size() == ws.keys.size(), QString("v2: %1 keys back of %2").arg(back->keys.size()).arg(ws.keys.size()));
       for (auto it = ws.keys.cbegin(); it != ws.keys.cend(); ++it)
         check(back->keys.value(it.key()).toString() == it.value().toString(),
