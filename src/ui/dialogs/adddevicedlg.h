@@ -131,6 +131,9 @@ public Q_SLOTS:
 protected:
   /// The search field of the KindPage: up and down move in the list, Enter is Next.
   bool        eventFilter(QObject *watched, QEvent *event) override;
+  /// Escape on a later page goes one page back, only on the first it closes:
+  /// an Escape meant for a field or a popup does not throw the entries away.
+  void        keyPressEvent(QKeyEvent *event) override;
 
 private:
   QToolButton *tile(const QString &icon, const QString &text, const QString &toolTip);

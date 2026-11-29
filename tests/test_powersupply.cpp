@@ -56,6 +56,7 @@ public:
   using PowerSupply::setConnected;
   using PowerSupply::setExternal;
   using PowerSupply::setMeasured;
+  using PowerSupply::setFault;
 
 protected:
   void sendVoltage(int ch, double u) override
@@ -325,6 +326,23 @@ int main(int argc, char **argv)
       asking.setArmed(true);
       asking.setConnected(false);
       check(!asking.armed(), "disconnected: ARM off again");
+    }
+    // a supply settling does not answer: what is turned meanwhile waits, the last value goes
+    {
+      FakeSupply slow(1);
+      PsuFrontPanel slowPanel(&slow);
+      slow.answer = FakeSupply::Answer::Never;
+      slowPanel.knob(0)->setValue(0);
+      wheel(slowPanel.knob(0), 1);
+      wheel(slowPanel.knob(0), 1);
+      wheel(slowPanel.knob(0), 1);
+      wait(PsuFrontPanel::kSendInterval * 2);
+      check(slow.voltages.size() == 1, "settling: nothing more sent before the answer");
+      slow.confirmVoltage(0, slow.voltages.last().second);
+      wait(PsuFrontPanel::kSendInterval * 2);
+      check(slow.voltages.size() == 2, "answered: the last value sent");
+      slow.setFault(0, "OVP");
+      check(slowPanel.display()->toolTip().contains("OVP"), "a fault tripped: the LCD says why");
     }
     // OVP/OCP: sent, read back into the fields, shown on request
     {

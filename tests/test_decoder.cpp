@@ -369,6 +369,10 @@ int main(int argc, char **argv)
           || !DecoderOwonSPM::supplyValues(*supply, supplyU, supplyI, supplyP) || supplyU != 12.0 || supplyI != 0.5
           || supplyP != 6.0)
         bad("supply: U, I, P are a complete measured triplet with ids 0-2");
+      // the real SPM6103 (29.11.): commas, OVP tripped at 6 V over OVP 5.5 V
+      const auto tripped = spm->decode("5.670,0.000,0.000,ON,OFF,OFF,3\n", 0);
+      if (!tripped || tripped->error != "OVP " + DecoderOwonSPM::tr("Failure"))
+        bad("real device: OVP tripped is the reading's error");
       const auto dmm = spm->decode("RES,+1.0Ohm,AUTO,200Ohm\n", 0);
       if (!dmm || dmm->channels.size() != 1 || dmm->channels[0].id != DecoderOwonSPM::Multimeter
           || DecoderOwonSPM::supplyValues(*dmm, supplyU, supplyI, supplyP))

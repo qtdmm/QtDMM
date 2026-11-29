@@ -131,6 +131,25 @@ front panel:
   logic node (`EXT`); **Ctrl+Pause** does the same from every window of
   QtDMM. Channels hidden in the settings stay untouched, as always.
 
+A real power supply (the OWON SPM series) has the same front, with more:
+
+- A second knob sets the **current limit**.
+- **OUT** asks first, naming the voltage and the limit the device has
+  (*Switch the output on (4.90 V, limit 1.000 A)?*). **ARM**, the toggle
+  switch at the lower left, leaves the question out: while it is up, OUT
+  switches at once and its key is framed red. ARM is not kept: it is down
+  again after disconnecting, after the emergency off and with another bench.
+- **OVP/OCP** at the lower left shows the protection thresholds under the
+  knobs: above them the device switches the output off by itself. The LCD
+  then shows what tripped (`OVP`, `OCP`, `OTP`) until the output is on
+  again; **OUT** switches it on again.
+- While the supply settles on a new value it does not answer. Turns made
+  meanwhile are collected, the last value goes once the device answered
+  (`SET` blinks until then); the front stays live.
+- After connecting, the LCD shows the device's setpoint once, the value
+  turning starts from. With a single channel **EMERGENCY STOP** switches
+  its output off without asking.
+
 Each channel's measured voltage is a value as a meter's, `CH1 U` ... in V:
 in the graph, the table, alarms, the limit test (its verdict shows in the
 channel's block) and calculated values. An output off gives 0 V.

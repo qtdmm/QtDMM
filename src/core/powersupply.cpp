@@ -361,6 +361,14 @@ void PowerSupply::setExternal(int ch, bool external)
   Q_EMIT stateChanged(ch);
 }
 
+void PowerSupply::setFault(int ch, const QString &fault)
+{
+  if (!valid(ch) || m_states[ch].fault == fault)
+    return;
+  m_states[ch].fault = fault;
+  Q_EMIT stateChanged(ch);
+}
+
 void PowerSupply::setConnected(bool connected)
 {
   if (!connected)

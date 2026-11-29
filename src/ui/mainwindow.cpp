@@ -764,7 +764,8 @@ void MainWindow::createViews()
     // a supply or a generator is set and read on its front panel: no needle
     // meter for it; the one with nothing to show yet goes
     const NodeRunner *runner = NodeRunner::of(ctl);
-    const bool outputs = runner && (runner->node()->powerSupply() || runner->node()->functionGenerator());
+    const bool outputs = ctl->powerSupply()
+                         || (runner && (runner->node()->powerSupply() || runner->node()->functionGenerator()));
     for (MeterView *meter : m_wid->meters())
       if (free(meter->value()) && !outputs)
         meter->setValue(ValueRef(0, ctl->source()));
@@ -4506,7 +4507,9 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
     });
   }
   m_displayAction->setChecked(get("Display/show", true).toBool());
-  m_meterAction->setChecked(get("Windows/meter", true).toBool());
+  // first use: the front panel only, the needle meter when asked for
+  // (progressive disclosure, Sarah 29.11.)
+  m_meterAction->setChecked(get("Windows/meter", false).toBool());
   action_Graph->setChecked(get("MainWindow/show-graph", false).toBool());   // a fresh start is a compact instrument
   m_readingsAction->setChecked(get("Windows/readings", false).toBool());
   m_poincareAction->setChecked(get("Windows/poincare", false).toBool());

@@ -6,6 +6,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
@@ -237,14 +238,13 @@ void PsuFrontPanel::rebuild()
     m_grid->addWidget(s.box, k / columns, k % columns);
     connect(s.knob, &RotaryKnob::turned, this, [this, ch](double v) { turned(ch, v); });
     if (s.current)
-      connect(s.current, &RotaryKnob::turned, this, [this, ch](double value)
-      { if (m_supply) m_supply->requestCurrent(ch, value); });
+      connect(s.current, &RotaryKnob::turned, this, [this, ch](double value) { turnedCurrent(ch, value); });
     connect(s.out, &QToolButton::clicked, this, [this, ch]
     {
       if (!m_supply)
         return;
       const bool on = !m_supply->state(ch).output;
-      if (on && !mayTurnOn())
+      if (on && !mayTurnOn(ch))
         return;
       m_supply->requestOutput(ch, on);
     });
@@ -364,8 +364,24 @@ void PsuFrontPanel::showState(int ch)
   m_display->setMode(k, lcdMode(st.mode));
   m_display->setExternal(k, st.external);
   m_display->setChannelStale(k, !st.connected);
-  m_display->setChannelError(k, st.setState == PowerSupply::SetState::Failed ? st.error : QString());
-  m_display->setToolTip(st.setState == PowerSupply::SetState::Failed
+  // what tripped (OVP ...) first: it says why the output went off
+  m_display->setChannelError(k, !st.fault.isEmpty() ? st.fault
+                                : st.setState == PowerSupply::SetState::Failed ? st.error : QString());
+  // the device's setpoint once after connecting: what turning starts from
+  if (!st.connected)
+    s.startShown = false;
+  else if (!s.startShown && !std::isnan(st.setpoint) && !s.turning)
+  {
+    s.startShown = true;
+    m_display->showSetpoint(k, st.setpoint);
+  }
+  // settling on a value sent: SET shows it until the device answers
+  if (st.setState == PowerSupply::SetState::Pending && !std::isnan(st.requested))
+    m_display->showSetpoint(k, st.requested);
+  m_display->setToolTip(!st.fault.isEmpty()
+                          ? tr("%1: the device switched the output off: %2. OUT switches it on again.")
+                              .arg(m_supply->channel(ch).name, st.fault)
+                          : st.setState == PowerSupply::SetState::Failed
                           ? tr("%1: the voltage was not set: %2").arg(m_supply->channel(ch).name, st.error)
                           : QString());
 
@@ -416,17 +432,47 @@ void PsuFrontPanel::turned(int ch, double value)
     sendPending();
 }
 
+void PsuFrontPanel::turnedCurrent(int ch, double value)
+{
+  for (Strip &s : m_strips)
+    if (s.ch == ch)
+    {
+      s.pendingCurrent = value;
+      s.hasPendingCurrent = true;
+    }
+  if (!m_send->isActive())
+    sendPending();
+}
+
 void PsuFrontPanel::sendPending()
 {
-  bool sent = false;
+  // what was turned goes once the device answered what went before: a
+  // supply settling on a new value does not answer, steps sent meanwhile
+  // would be lost; the last value is what counts
+  bool waiting = false;
   for (Strip &s : m_strips)
-    if (s.hasPending && m_supply)
+  {
+    if (!m_supply)
+      break;
+    const PowerSupply::ChannelState st = m_supply->state(s.ch);
+    if (s.hasPending && st.setState == PowerSupply::SetState::Pending)
+      waiting = true;
+    else if (s.hasPending)
     {
       s.hasPending = false;
       m_supply->requestVoltage(s.ch, s.pending);
-      sent = true;
+      waiting = true;
     }
-  if (sent)
+    if (s.hasPendingCurrent && st.currentSetState == PowerSupply::SetState::Pending)
+      waiting = true;
+    else if (s.hasPendingCurrent)
+    {
+      s.hasPendingCurrent = false;
+      m_supply->requestCurrent(s.ch, s.pendingCurrent);
+      waiting = true;
+    }
+  }
+  if (waiting)
   {
     m_send->start();
     return;
@@ -438,10 +484,19 @@ void PsuFrontPanel::sendPending()
     showState(st.ch);
 }
 
-bool PsuFrontPanel::mayTurnOn()
+bool PsuFrontPanel::mayTurnOn(int ch)
 {
   if (!m_supply || !m_supply->confirmOutputOn() || m_supply->armed())
     return true;
-  return QMessageBox::question(this, tr("Output on"), tr("Switch the output on? The voltage reaches what is connected."))
-         == QMessageBox::Yes;
+  // what goes on: the setpoint and the current limit as the device has them
+  const PowerSupply::ChannelState st = m_supply->state(ch);
+  const PowerSupply::ChannelInfo info = m_supply->channel(ch);
+  QString values;
+  if (!std::isnan(st.setpoint))
+    values = QLocale().toString(st.setpoint, 'f', info.uDecimals) + " V";
+  if (!std::isnan(st.currentSetpoint))
+    values = tr("%1, limit %2 A").arg(values, QLocale().toString(st.currentSetpoint, 'f', info.iDecimals));
+  const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
+                                        : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
+  return QMessageBox::question(this, tr("Output on"), text) == QMessageBox::Yes;
 }

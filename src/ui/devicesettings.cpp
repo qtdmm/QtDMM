@@ -192,7 +192,15 @@ void DeviceSettings::setupComboBoxModel()
       }
     }
 
-    ui_model->setCurrentIndex(-1);
+    // a part of a name: the one model it fits is taken; several or none,
+    // what was typed stays (it was cleared before, redesign 29.11.)
+    const auto fits = [&text](const DmmDecoder::DMMInfo &m) { return m.name.contains(text, Qt::CaseInsensitive); };
+    if (!text.isEmpty() && std::count_if(m_models.cbegin(), m_models.cend(), fits) == 1)
+    {
+      const auto it = std::find_if(m_models.cbegin(), m_models.cend(), fits);
+      ui_model->setEditText(it->name);
+      Q_EMIT ui_model->lineEdit()->editingFinished();
+    }
   });
 }
 

@@ -956,6 +956,18 @@ QString AddDeviceDlg::name() const
   return m_name->text().trimmed();
 }
 
+void AddDeviceDlg::keyPressEvent(QKeyEvent *event)
+{
+  // Cancel and the window's close button close always
+  if (event->key() == Qt::Key_Escape && event->modifiers() == Qt::NoModifier && page() != ConnectionPage
+      && m_back->isEnabled())
+  {
+    back();
+    return;
+  }
+  QDialog::keyPressEvent(event);
+}
+
 void AddDeviceDlg::back()
 {
   if (page() == TargetPage)

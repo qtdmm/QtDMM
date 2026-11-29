@@ -92,6 +92,7 @@ public:
     double  ovp = kNone, ocp = kNone;   ///< the protection thresholds, as read back
     SetState protectionSetState = SetState::Idle;
     QString error;               ///< why the last request failed
+    QString fault;               ///< what the device reports tripped (OVP, OCP ...), empty: none
     double  u = kNone, i = kNone, p = kNone;   ///< measured
   };
 
@@ -198,6 +199,8 @@ protected:
   /// The measured values of channel @p ch (kNone: none).
   void    setMeasured(int ch, double u, double i = kNone, double p = kNone);
   void    setMode(int ch, Mode mode);
+  /// What the device reports tripped (ChannelState::fault), empty: none.
+  void    setFault(int ch, const QString &fault);
   void    setExternal(int ch, bool external);
   void    setConnected(bool connected);
   /// The channels changed (count, names): the states and settings follow.

@@ -24,6 +24,7 @@
 #include "service/servicehost.h"
 #include "core/siprefix.h"
 #include "core/powersupply.h"
+#include <QElapsedTimer>
 #include "device/frameformat.h"
 #include "device/decoders/owon_spm.h"
 
@@ -59,14 +60,14 @@ public:
       // CONF:ALL? updates the DMM's separate value (id 3), not the PSU's
       // measured triplet. Do not write NaNs into the PSU display on that poll.
       if (DecoderOwonSPM::supplyValues(r, u, i, p))
+      {
         setMeasured(0, u, i, p);
+        setFault(0, r.error);   // OVP, OCP, OTP, Failure: until it clears
+      }
     });
     connect(connection, &MeterConnection::linkStateChanged, this,
-            [this](MeterConnection::LinkState state, const QString &)
-    {
-      setConnected(state == MeterConnection::LinkState::Connected);
-    });
-    setConnected(connection->linkState() == MeterConnection::LinkState::Connected);
+            [this](MeterConnection::LinkState state, const QString &) { followLink(state); });
+    followLink(connection->linkState());
   }
 
   bool confirmOutputOn() const override { return true; }
@@ -88,18 +89,21 @@ public:
 protected:
   void sendVoltage(int ch, double u) override
   {
+    m_sent.start();
     if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("VOLT?"),
                                                  QByteArrayLiteral("VOLT ") + QByteArray::number(u, 'f', 2)))
       failVoltage(ch, tr("Not connected"));
   }
   void sendCurrent(int ch, double i) override
   {
+    m_sent.start();
     if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("CURR?"),
                                                  QByteArrayLiteral("CURR ") + QByteArray::number(i, 'f', 3)))
       failCurrent(ch, tr("Not connected"));
   }
   void sendProtection(int ch, Limit which, double value) override
   {
+    m_sent.start();
     const bool ovp = which == Limit::Ovp;
     const QByteArray what = ovp ? QByteArrayLiteral("VOLT:LIM") : QByteArrayLiteral("CURR:LIM");
     if (ch != 0 || !m_connection->queueScpiQuery(what + '?', what + ' ' + QByteArray::number(value, 'f', ovp ? 2 : 3)))
@@ -107,12 +111,22 @@ protected:
   }
   void sendOutput(int ch, bool on) override
   {
+    m_sent.start();
     if (ch == 0)
       m_connection->queueScpiQuery(QByteArrayLiteral("OUTP?"),
                                    QByteArrayLiteral("OUTP ") + (on ? QByteArrayLiteral("1") : QByteArrayLiteral("0")));
   }
 
 private:
+  /// While the supply settles on a new setpoint it does not answer: a
+  /// timeout then is no lost link, the front stays live (redesign 29.11.).
+  void followLink(MeterConnection::LinkState state)
+  {
+    const bool settling = state == MeterConnection::LinkState::Timeout && m_sent.isValid()
+                          && m_sent.elapsed() < kSettleMs;
+    setConnected(state == MeterConnection::LinkState::Connected || settling);
+  }
+
   void gotAnswer(const QByteArray &query, const QString &answer)
   {
     bool ok = false;
@@ -132,7 +146,9 @@ private:
     else if (query.compare(QByteArrayLiteral("CURR:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ocp, value);
   }
 
+  static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet
   MeterConnection *m_connection;
+  QElapsedTimer m_sent;   ///< since the last request
   double m_voltageMax = 60;
   double m_currentMax = 10;
 };
