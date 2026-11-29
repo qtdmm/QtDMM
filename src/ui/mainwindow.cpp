@@ -24,6 +24,7 @@
 
 #include <algorithm>
 
+#include <QActionGroup>
 #include <QDesktopServices>
 #include <QHostInfo>
 #include <QJsonObject>
@@ -1811,16 +1812,22 @@ void MainWindow::fillViewToolbar()
     if (!projectShown())
       dirs.clear();
     dirs = dirs.mid(0, 10);
+    // the default project too, not only when it was opened last [E 29.11.]
+    if (const QString def = ProjectFolder::defaultProject();
+        !dirs.isEmpty() && !dirs.contains(def) && QFileInfo(def).isDir())
+      dirs << def;
     if (!dirs.isEmpty())
       menu->addSeparator();
-    for (int i = 0; i < dirs.size(); ++i)
+    // one of them open: radio buttons, no numbers [E 29.11.]
+    auto *group = new QActionGroup(menu);
+    group->setExclusive(true);
+    for (const QString &dir : std::as_const(dirs))
     {
-      const QString &dir = dirs[i];
-      QString name = BasketWidget::projectName(dir).replace('&', "&&");
-      // 1 ... 9 as the letters, then none
-      QAction *a = menu->addAction(i < 9 ? QString("&%1 %2").arg(i + 1).arg(name) : name);
+      const QString name = BasketWidget::projectName(dir).replace('&', "&&");
+      QAction *a = menu->addAction(name);
       a->setToolTip(QDir::toNativeSeparators(dir));
       a->setCheckable(true);
+      group->addAction(a);
       a->setChecked(dir == m_basket->folder());
       a->setEnabled(QFileInfo(dir).isDir());
       connect(a, &QAction::triggered, this, [this, dir]
@@ -1836,6 +1843,15 @@ void MainWindow::fillViewToolbar()
         openProjectBench();
       });
     }
+    // a bench of another project opened only: the project stays the open one
+    if (!m_workspaceFile.isEmpty() && !dirs.isEmpty())
+      if (const QString of = BasketWidget::projectOf(m_workspaceFile, m_basket->folder());
+          !of.isEmpty() && of != QDir(m_basket->folder()).absolutePath())
+      {
+        QAction *note = menu->addAction(tr("The bench \u201c%1\u201d is of \u201c%2\u201d, only opened")
+                                          .arg(m_workspaceName, BasketWidget::projectName(of)).replace('&', "&&"));
+        note->setEnabled(false);
+      }
     // closing goes back to the default project: none to close there
     if (!m_basket->folder().isEmpty() && !ProjectFolder::isDefault(m_basket->folder()))
     {
@@ -5611,6 +5627,9 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   for (const MeterController *ctl : std::as_const(closing))
     if (ctl->recorder()->state() == RecordingStore::View && ctl->recorder()->dirty())
       unsaved << ctl->deviceName();
+  // the bench of before first, then the one to load [E 29.11.]
+  if (!leaveBench(tr("QtDMM: Load bench"), unsaved, tr("Discard")))
+    return false;
   // [E 25.11.] a bench outside the open project (loose, or another
   // project's): copied into it or opened where it lies; never a silent switch
   const QString project = m_basket->folder();
@@ -5631,8 +5650,6 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
       return false;
     copy = question.clickedButton() == copyButton;
   }
-  if (!leaveBench(tr("QtDMM: Load bench"), unsaved, tr("Discard")))
-    return false;
   if (copy)
   {
     // beside the project's benches, a free name; the file itself stays
