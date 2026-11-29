@@ -8,13 +8,14 @@ class QLineEdit;
 class QPlainTextEdit;
 
 /// Asked before a workspace is saved: its name and description, with the
-/// picture that goes into the file.
+/// picture that goes into the file. @p project: the project it goes into,
+/// shown as text when not empty.
 class WorkspaceDlg : public QDialog
 {
   Q_OBJECT
 public:
   WorkspaceDlg(const QString &name, const QString &description, const QPixmap &picture, QWidget *parent = nullptr,
-               bool chooseFile = true);
+               bool chooseFile = true, const QString &project = QString());
   QString name() const;
   QString description() const;
 

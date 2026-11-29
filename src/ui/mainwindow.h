@@ -620,6 +620,8 @@ protected:
   /// New empty bench: outputs off, every device closed, the windows as at
   /// a first start; the project stays open. Save bench then asks its name.
   void        newEmptyBench();
+  /// The bench now is a new empty one: "Bench (new)" in the sidebar.
+  void        markNewBench();
   /// Before the open project is left (closed, another one): the question
   /// of leaveBench() for a changed bench; true: go on.
   bool        leaveProject(BasketWidget::Leave why);

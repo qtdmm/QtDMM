@@ -11,7 +11,7 @@
 #include <QVBoxLayout>
 
 WorkspaceDlg::WorkspaceDlg(const QString &name, const QString &description, const QPixmap &picture, QWidget *parent,
-                           bool chooseFile)
+                           bool chooseFile, const QString &project)
   : QDialog(parent)
 {
   setWindowTitle(tr("Save bench"));
@@ -24,6 +24,9 @@ WorkspaceDlg::WorkspaceDlg(const QString &name, const QString &description, cons
   m_description->setPlaceholderText(tr("What it measures, how it is wired up ..."));
   m_description->setTabChangesFocus(true);
   m_description->setFixedHeight(fontMetrics().height() * 5);
+  // where it goes, once there is more than the default project [E 29.11.]
+  if (!project.isEmpty())
+    form->addRow(tr("Project:"), new QLabel(project, this));
   form->addRow(tr("&Name:"), m_name);
   form->addRow(tr("&Description:"), m_description);
   layout->addLayout(form);

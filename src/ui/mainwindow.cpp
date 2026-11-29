@@ -1816,6 +1816,9 @@ void MainWindow::fillViewToolbar()
     if (const QString def = ProjectFolder::defaultProject();
         !dirs.isEmpty() && !dirs.contains(def) && QFileInfo(def).isDir())
       dirs << def;
+    // an empty default project is no way back: nothing in it [E 29.11.]
+    dirs.removeIf([this](const QString &dir)
+                  { return ProjectFolder::isDefault(dir) && dir != m_basket->folder() && projectBenches(dir).isEmpty(); });
     if (!dirs.isEmpty())
       menu->addSeparator();
     // one of them open: radio buttons, no numbers [E 29.11.]
@@ -5170,7 +5173,9 @@ void MainWindow::saveWorkspace(bool chooseFile)
   const QPixmap shot = m_mdi->grab().scaledToWidth(480, Qt::SmoothTransformation);
   const QString currentName = m_workspaceName;
   const QString currentFile = m_workspaceFile;
-  WorkspaceDlg dlg(currentName, m_workspaceDescription, shot, this, chooseFile);
+  WorkspaceDlg dlg(currentName, m_workspaceDescription, shot, this, chooseFile,
+                   projectShown() && !m_basket->folder().isEmpty() ? BasketWidget::projectName(m_basket->folder())
+                                                                   : QString());
   if (dlg.exec() != QDialog::Accepted)
     return;
   // a project basket open: the bench goes into it
@@ -5410,6 +5415,11 @@ void MainWindow::newEmptyBench()
 {
   if (!closeBench(tr("QtDMM: New empty bench")))
     return;
+  markNewBench();
+}
+
+void MainWindow::markNewBench()
+{
   m_benchNew = true;
   m_benchBaseline = true;
   m_sidebar->setCurrentWorkspace(QString(), QString(), true);
@@ -5428,6 +5438,8 @@ bool MainWindow::leaveProject(BasketWidget::Leave why)
   {
     if (why != BasketWidget::Leave::New)
       setCurrentWorkspace(QString());
+    else
+      markNewBench();
     return true;
   }
   // [E 25.11.] a new project may take the bench along: one question for
@@ -5456,12 +5468,23 @@ bool MainWindow::leaveProject(BasketWidget::Leave why)
       else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard")))
         return false;
     }
-    else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard"), m_workspaceName,
+    // moved along only out of the default project: one of a named project
+    // stays there, the new project starts empty [E 29.11.]
+    else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard"),
+                         ProjectFolder::isDefault(BasketWidget::projectOf(m_workspaceFile, m_basket->folder()))
+                           ? m_workspaceName
+                           : QString(),
                          &moved, project))
       return false;
     if (moved)
+    {
       m_moveBenchPending = true;   // openProjectBench() moves it once the project is there
-    return moved || closeBench(tr("QtDMM: New project"), false);
+      return true;
+    }
+    if (!closeBench(tr("QtDMM: New project"), false))
+      return false;
+    markNewBench();   // the same name as with "+ New bench"
+    return true;
   }
   // the bench belongs to the project left: it goes with it
   return closeBench(tr("QtDMM: Project"));
@@ -5502,8 +5525,16 @@ void MainWindow::moveBenchTo(const QString &project)
   }
   if (file != m_workspaceFile)
     setCurrentWorkspace(file);
+  updateProjectSidebar();   // the bench bold in the project node at once
   updateRecentWorkspaces();
   updateWindowTitle();
+  // what became of it, there is no other sign [E 29.11.]
+  if (!m_workspaceFile.isEmpty())
+    statusBar()->showMessage(tr("Bench \u201c%1\u201d moved into \u201c%2\u201d")
+                               .arg(m_workspaceName.isEmpty() ? QFileInfo(m_workspaceFile).completeBaseName()
+                                                              : m_workspaceName,
+                                    BasketWidget::projectName(project)),
+                             6000);
 }
 
 QString MainWindow::placeBench(const QString &file, WorkspaceFile ws, bool changed, const QString &project, bool move)
@@ -5736,12 +5767,21 @@ void MainWindow::setCurrentWorkspace(const QString &file)
   // one of another project (Only open): its project after the name, the
   // project node is not its [E 29.11.]
   QString shown = m_workspaceName;
+  QString tip = ws ? workspaceTooltip(file, *ws) : QString();
   if (ws && m_basket && projectShown())
     if (const QString project = BasketWidget::projectOf(file, m_basket->folder());
         !project.isEmpty() && project != QDir(m_basket->folder()).absolutePath())
+    {
       shown = QString("%1 (%2)").arg(shown.isEmpty() ? QFileInfo(file).completeBaseName() : shown,
                                      BasketWidget::projectName(project));
-  m_sidebar->setCurrentWorkspace(shown, ws ? workspaceTooltip(file, *ws) : QString());
+      // the note at the bench itself: in the status bar the connecting
+      // devices wrote over it at once [E 29.11.]
+      tip += "<br><i>" + tr("Of \u201c%1\u201d, only opened: the project stays \u201c%2\u201d")
+                              .arg(BasketWidget::projectName(project), BasketWidget::projectName(m_basket->folder()))
+                              .toHtmlEscaped()
+             + "</i>";
+    }
+  m_sidebar->setCurrentWorkspace(shown, tip);
   // just loaded or saved: no star; the clock compares from now on (here
   // in the constructor the windows are not all there yet)
   m_benchSaved = ws ? benchState(ws->keys, ws->devices) : QMap<QString, QString>();
@@ -5879,6 +5919,8 @@ void MainWindow::fillEmptyProject()
   if (const QString def = ProjectFolder::defaultProject();
       shown && def != project && !dirs.contains(def) && QFileInfo(def).isDir())
     dirs << def;
+  // an empty default project is no way back: nothing in it [E 29.11.]
+  dirs.removeIf([this](const QString &dir) { return ProjectFolder::isDefault(dir) && projectBenches(dir).isEmpty(); });
   if (dirs.isEmpty())
     return;
   heading(tr("Recent projects:"));
