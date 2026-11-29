@@ -1846,15 +1846,6 @@ void MainWindow::fillViewToolbar()
         openProjectBench();
       });
     }
-    // a bench of another project opened only: the project stays the open one
-    if (!m_workspaceFile.isEmpty() && !dirs.isEmpty())
-      if (const QString of = BasketWidget::projectOf(m_workspaceFile, m_basket->folder());
-          !of.isEmpty() && of != QDir(m_basket->folder()).absolutePath())
-      {
-        QAction *note = menu->addAction(tr("The bench \u201c%1\u201d is of \u201c%2\u201d, only opened")
-                                          .arg(m_workspaceName, BasketWidget::projectName(of)).replace('&', "&&"));
-        note->setEnabled(false);
-      }
     // closing goes back to the default project: none to close there
     if (!m_basket->folder().isEmpty() && !ProjectFolder::isDefault(m_basket->folder()))
     {
@@ -5668,33 +5659,37 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   // the bench of before first, then the one to load [E 29.11.]
   if (!leaveBench(tr("QtDMM: Load bench"), unsaved, tr("Discard")))
     return false;
-  // [E 25.11.] a bench outside the open project (loose, or another
-  // project's): copied into it or opened where it lies; never a silent switch
+  // [E 29.11.] a bench outside the open project (loose, or another
+  // project's) is imported: copied into it, the original stays as it is;
+  // the bench in use always belongs to the open project
   const QString project = m_basket->folder();
   bool copy = false;
   if (!project.isEmpty() && BasketWidget::projectOf(file, project) != project)
   {
     const QString name = ws->name.isEmpty() ? QFileInfo(file).completeBaseName() : ws->name;
-    QMessageBox question(QMessageBox::Question, tr("QtDMM: Load bench"),
-                         projectShown() ? tr("\u201c%1\u201d is not in the project \u201c%2\u201d. Copy it into the project?")
-                                            .arg(name, BasketWidget::projectName(project))
-                                        : tr("\u201c%1\u201d is not with your benches. Copy it there?").arg(name),
-                         QMessageBox::Cancel, this);
-    QPushButton *copyButton = question.addButton(tr("&Copy"), QMessageBox::AcceptRole);
-    QPushButton *openButton = question.addButton(tr("&Only open"), QMessageBox::ActionRole);
-    question.setDefaultButton(openButton);   // a quick Enter makes no copies [E 29.11.]
+    const QString from = BasketWidget::projectOf(file);
+    QString text;
+    if (!projectShown())
+      text = tr("The bench \u201c%1\u201d is imported to your benches (copied). The original stays as it is.").arg(name);
+    else if (from.isEmpty())
+      text = tr("The bench \u201c%1\u201d is imported into the project \u201c%2\u201d (copied). The original stays as it is.")
+               .arg(name, BasketWidget::projectName(project));
+    else
+      text = tr("The bench \u201c%1\u201d is imported from the project \u201c%2\u201d into \u201c%3\u201d (copied). "
+                "The original stays as it is.")
+               .arg(name, BasketWidget::projectName(from), BasketWidget::projectName(project));
+    QMessageBox question(QMessageBox::Information, tr("QtDMM: Load bench"), text, QMessageBox::Cancel, this);
+    QPushButton *importButton = question.addButton(tr("&Import"), QMessageBox::AcceptRole);
+    question.setDefaultButton(importButton);
     question.exec();
-    if (question.clickedButton() != copyButton && question.clickedButton() != openButton)
+    if (question.clickedButton() != importButton)
       return false;
-    copy = question.clickedButton() == copyButton;
-  }
-  if (copy)
-  {
     // beside the project's benches, a free name; the file itself stays
     const QString target = placeBench(file, *ws, remapped, project, false);
     if (target.isEmpty())
       return false;
     file = target;
+    copy = true;
   }
   // a device gone from My devices comes back from the copy, under its id:
   // the views name it so. A file may come from anyone: its alarms run no
@@ -5767,28 +5762,20 @@ void MainWindow::setCurrentWorkspace(const QString &file)
   m_workspaceName = ws ? ws->name : QString();
   m_workspaceDescription = ws ? ws->description : QString();
   m_wid->settings()->setString("Windows/workspace-current", m_workspaceFile);
-  // the project it lies in keeps it as the one used last (openProjectBench())
-  if (ws && m_basket)
-    if (const QString project = BasketWidget::projectOf(file, m_basket->folder()); !project.isEmpty())
-      BasketWidget::setProjectValue(project, "lastBench", QDir(project).relativeFilePath(file));
-  // one of another project (Only open): its project after the name, the
-  // project node is not its [E 29.11.]
+  // the open project keeps it as the one used last (openProjectBench());
+  // another project's file is never written to [E 29.11.]
+  const QString openProject = m_basket && !m_basket->folder().isEmpty() ? QDir(m_basket->folder()).absolutePath()
+                                                                        : QString();
+  const QString project = ws && m_basket ? BasketWidget::projectOf(file, m_basket->folder()) : QString();
+  if (!project.isEmpty() && project == openProject)
+    BasketWidget::setProjectValue(project, "lastBench", QDir(project).relativeFilePath(file));
+  // one of another project (left from before the import [E 29.11.]): its
+  // project after the name, the project node is not its
   QString shown = m_workspaceName;
-  QString tip = ws ? workspaceTooltip(file, *ws) : QString();
-  if (ws && m_basket && projectShown())
-    if (const QString project = BasketWidget::projectOf(file, m_basket->folder());
-        !project.isEmpty() && project != QDir(m_basket->folder()).absolutePath())
-    {
-      shown = QString("%1 (%2)").arg(shown.isEmpty() ? QFileInfo(file).completeBaseName() : shown,
-                                     BasketWidget::projectName(project));
-      // the note at the bench itself: in the status bar the connecting
-      // devices wrote over it at once [E 29.11.]
-      tip += "<br><i>" + tr("Of \u201c%1\u201d, only opened: the project stays \u201c%2\u201d")
-                              .arg(BasketWidget::projectName(project), BasketWidget::projectName(m_basket->folder()))
-                              .toHtmlEscaped()
-             + "</i>";
-    }
-  m_sidebar->setCurrentWorkspace(shown, tip);
+  if (!project.isEmpty() && project != openProject && projectShown())
+    shown = QString("%1 (%2)").arg(shown.isEmpty() ? QFileInfo(file).completeBaseName() : shown,
+                                   BasketWidget::projectName(project));
+  m_sidebar->setCurrentWorkspace(shown, ws ? workspaceTooltip(file, *ws) : QString());
   // just loaded or saved: no star; the clock compares from now on (here
   // in the constructor the windows are not all there yet)
   m_benchSaved = ws ? benchState(ws->keys, ws->devices) : QMap<QString, QString>();

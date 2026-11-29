@@ -88,11 +88,10 @@ in its file and as its file name.
 
 A bench belongs to the project in whose folder it lies, also in a
 subfolder of it. Loading a bench that lies outside the open project -
-saved anywhere, or in another project - asks: **Copy** it into the project
-(the copy is loaded, the file stays where it is), **Only open** it where it
-lies (the default, *Save bench* then proposes the project; the node Bench
-shows its project after the name, "Bench - Sine (Default)", and at exit
-it is saved into its own file), or cancel. The project never switches by
+saved anywhere, or in another project - imports it: a message says from
+where, **Import** copies it into the project under a free name and loads
+the copy, the original stays as it is; or cancel. The bench in use always
+belongs to the open project, and the project never switches by
 itself. A bench saved with another configuration (another
 computer, another user) takes a device of the same name and model from
 *My devices* instead of adding it a second time.
