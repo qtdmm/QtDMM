@@ -38,6 +38,7 @@ public:
     channelsChanged();
   }
   int channelCount() const override { return m_count; }
+  bool confirmOutputOn() const override { return asks; }
   ChannelInfo channel(int ch) const override
   {
     ChannelInfo info;
@@ -47,6 +48,7 @@ public:
     return info;
   }
   Answer answer = Answer::Now;
+  bool asks = false;   ///< confirmOutputOn()
   QList<std::pair<int, double>> voltages;   ///< what was sent
   QList<std::pair<int, bool>> outputs;
   using PowerSupply::confirmVoltage;
@@ -300,6 +302,24 @@ int main(int argc, char **argv)
     panel.outputKey(0)->click();
     panel.allOffKey()->click();
     check(!f.state(0).output && !f.state(1).output, "ALL OUT: all off");
+
+    // ARM: only where the supply asks; off by the emergency off and when disconnected
+    check(panel.armKey() == nullptr, "no ARM when the supply does not ask");
+    {
+      FakeSupply asking(1);
+      asking.asks = true;
+      PsuFrontPanel armPanel(&asking);
+      check(armPanel.armKey() && !asking.armed(), "ARM shown, off at first");
+      armPanel.armKey()->click();
+      check(asking.armed(), "ARM on");
+      armPanel.outputKey(0)->click();   // no question while armed
+      check(asking.state(0).output, "armed: OUT switches without asking");
+      asking.allOff();
+      check(!asking.armed() && !armPanel.armKey()->isChecked(), "emergency off: ARM off again");
+      asking.setArmed(true);
+      asking.setConnected(false);
+      check(!asking.armed(), "disconnected: ARM off again");
+    }
 
     // locked, failed, measured
     f.setExternal(1, true);

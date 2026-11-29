@@ -222,8 +222,17 @@ bool PowerSupply::requestOutput(int ch, bool on)
   return true;
 }
 
+void PowerSupply::setArmed(bool armed)
+{
+  if (m_armed == armed)
+    return;
+  m_armed = armed;
+  Q_EMIT armedChanged(armed);
+}
+
 void PowerSupply::allOff()
 {
+  setArmed(false);
   // off is always safe: also while set from outside or not released for
   // control (the emergency off, OutputRegistry)
   for (int ch : shownChannels())
@@ -306,6 +315,8 @@ void PowerSupply::setExternal(int ch, bool external)
 
 void PowerSupply::setConnected(bool connected)
 {
+  if (!connected)
+    setArmed(false);
   for (int ch = 0; ch < int(m_states.size()); ++ch)
     if (m_states[ch].connected != connected)
     {

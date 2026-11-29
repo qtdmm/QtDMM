@@ -46,6 +46,8 @@ public:
   /// ALL OUT; nullptr with one channel shown.
   QToolButton  *allOffKey() const { return m_allOff; }
   QToolButton  *emergencyStopKey() const { return m_emergencyStop; }
+  /// ARM (PowerSupply::armed()); nullptr when the supply does not ask.
+  QToolButton  *armKey() const { return m_arm; }
 
 private:
   /// The LCD's channels and the controls anew (channels shown, colours, limits).
@@ -75,6 +77,9 @@ private:
   QGridLayout  *m_grid;
   QToolButton  *m_allOff = nullptr;
   QToolButton  *m_emergencyStop = nullptr;
+  QToolButton  *m_arm = nullptr;
+  /// ARM's look and the OUT keys' frame for @p armed.
+  void          showArmed(bool armed);
   QTimer       *m_send;
   QList<Strip>  m_strips;
 };

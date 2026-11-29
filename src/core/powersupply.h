@@ -154,6 +154,12 @@ public:
   /// control devices. The simulation needs neither.
   virtual bool confirmOutputOn() const { return false; }
   virtual bool controlAllowed() const { return true; }
+  /// ARM: while on, an output goes on without the question of
+  /// confirmOutputOn(). Kept only in memory: off again when the device
+  /// is disconnected, after allOff() (the emergency off) and for a new
+  /// connection (a new supply, as when the bench changes).
+  bool    armed() const { return m_armed; }
+  void    setArmed(bool armed);
   /// @}
 
 Q_SIGNALS:
@@ -163,6 +169,8 @@ Q_SIGNALS:
   void    settingsChanged(int ch);
   /// The setpoint read back changed (to store it with the entry).
   void    setpointChanged(int ch);
+  /// ARM was switched (setArmed(), or off by itself).
+  void    armedChanged(bool armed);
 
 protected:
   /// @name The backend
@@ -197,6 +205,7 @@ private:
   QList<ChannelSettings> m_settings;
   RequestDeadlines *m_deadlines;   ///< per channel: when a pending request fails
   RequestDeadlines *m_currentDeadlines;   ///< the same for the current limit
+  bool    m_armed = false;                ///< armed()
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(PowerSupply::Capabilities)

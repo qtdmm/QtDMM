@@ -6,6 +6,9 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
 #include <QTimer>
 #include <QToolButton>
 
@@ -21,6 +24,31 @@ PsuLcdWidget::Mode lcdMode(PowerSupply::Mode mode)
   return mode == PowerSupply::Mode::CV ? PsuLcdWidget::Mode::CV
          : mode == PowerSupply::Mode::CC ? PsuLcdWidget::Mode::CC
                                          : PsuLcdWidget::Mode::None;
+}
+
+/// A toggle switch for ARM: the lever down (off) or up (on), the cap red when on.
+QIcon toggleSwitch(bool on, qreal dpr)
+{
+  const QSize size(16, 22);
+  QPixmap pm(size * dpr);
+  pm.setDevicePixelRatio(dpr);
+  pm.fill(Qt::transparent);
+  QPainter p(&pm);
+  p.setRenderHint(QPainter::Antialiasing);
+  // the plate with the bushing
+  p.setPen(QPen(QColor(0x30, 0x30, 0x30), 1));
+  p.setBrush(QColor(0x9a, 0x9d, 0xa2));
+  p.drawRoundedRect(QRectF(1.5, 6.5, 13, 9), 2, 2);
+  p.setBrush(QColor(0x50, 0x52, 0x56));
+  p.drawEllipse(QPointF(8, 11), 2.5, 2.5);
+  // the lever, from the bushing up or down, its tip a cap
+  const QPointF tip(8, on ? 2.5 : 19.5);
+  p.setPen(QPen(QColor(0xd8, 0xd8, 0xd8), 2.2, Qt::SolidLine, Qt::RoundCap));
+  p.drawLine(QPointF(8, 11), tip);
+  p.setPen(QPen(QColor(0x30, 0x30, 0x30), 1));
+  p.setBrush(on ? QColor(0xd8, 0x26, 0x26) : QColor(0x60, 0x62, 0x66));
+  p.drawEllipse(tip, 2.6, 2.6);
+  return QIcon(pm);
 }
 }
 
@@ -45,6 +73,7 @@ PsuFrontPanel::PsuFrontPanel(PowerSupply *supply, QWidget *parent)
   {
     connect(m_supply, &PowerSupply::stateChanged, this, &PsuFrontPanel::showState);
     connect(m_supply, &PowerSupply::settingsChanged, this, &PsuFrontPanel::rebuild);
+    connect(m_supply, &PowerSupply::armedChanged, this, &PsuFrontPanel::showArmed);
   }
   rebuild();
 }
@@ -76,6 +105,8 @@ void PsuFrontPanel::rebuild()
   m_allOff = nullptr;
   delete m_emergencyStop;
   m_emergencyStop = nullptr;
+  delete m_arm;
+  m_arm = nullptr;
   if (!m_supply)
     return;
 
@@ -195,8 +226,40 @@ void PsuFrontPanel::rebuild()
       m_supply->allOff();
     });
   }
+  if (m_supply->confirmOutputOn() && !shown.isEmpty())
+  {
+    m_arm = new QToolButton(controls());
+    m_arm->setText(QStringLiteral("ARM"));
+    m_arm->setCheckable(true);
+    m_arm->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_arm->setIconSize(QSize(16, 22));
+    m_arm->setStyleSheet(QStringLiteral("QToolButton { border: none; background: transparent; font-weight: bold; }"));
+    m_arm->setToolTip(tr("ARM: OUT switches the output on without asking. Not kept: off again after "
+                         "disconnecting, the emergency off or another bench."));
+    m_grid->addWidget(m_arm, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignLeft);
+    connect(m_arm, &QToolButton::toggled, this, [this](bool on)
+    {
+      if (m_supply)
+        m_supply->setArmed(on);
+    });
+  }
+  showArmed(m_supply->armed());
   for (int c = 0; c < 2; ++c)
     m_grid->setColumnStretch(c, c < columns ? 1 : 0);
+}
+
+void PsuFrontPanel::showArmed(bool armed)
+{
+  if (m_arm)
+  {
+    const QSignalBlocker block(m_arm);
+    m_arm->setChecked(armed);
+    m_arm->setIcon(toggleSwitch(armed, devicePixelRatioF()));
+  }
+  // armed: the OUT keys framed red, a click switches at once
+  const QString key = ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee));
+  for (const Strip &s : std::as_const(m_strips))
+    s.out->setStyleSheet(armed ? key + QStringLiteral(" QToolButton { border: 2px solid #d82626; }") : key);
 }
 
 // ---------------------------------------------------------------- state
@@ -281,7 +344,7 @@ void PsuFrontPanel::sendPending()
 
 bool PsuFrontPanel::mayTurnOn()
 {
-  if (!m_supply || !m_supply->confirmOutputOn())
+  if (!m_supply || !m_supply->confirmOutputOn() || m_supply->armed())
     return true;
   return QMessageBox::question(this, tr("Output on"), tr("Switch the output on? The voltage reaches what is connected."))
          == QMessageBox::Yes;
