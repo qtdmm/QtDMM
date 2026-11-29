@@ -121,6 +121,12 @@ int main(int argc, char **argv)
           "channels: UNIT? CONF? " + ask(c, "UNIT? (@1:3)"));
     check(ask(c, "QTDMM:CHAN:CAT?") == "1,\"carbon_dioxide\",\"ppm\",2,\"temperature\",\"C\",3,\"relative_humidity\",\"%\"",
           "channels: the catalog " + ask(c, "QTDMM:CHAN:CAT?"));
+    // an "x in 1" device: its functions with their channels; none: empty
+    check(ask(c, "QTDMM:FUNC:CAT?").isEmpty(), "functions: none for a device with one");
+    cDev.setFunctions({ { "psu", "Power supply", { 1, 2 } }, { "dmm", "Multimeter", { 3 } } });
+    check(ask(c, "QTDMM:FUNCtion:CATalog?") == "\"psu\",\"Power supply\",\"1,2\",\"dmm\",\"Multimeter\",\"3\"",
+          "functions: the catalog " + ask(c, "QTDMM:FUNC:CAT?"));
+    cDev.setFunctions({});
     check(ScpiServer::unit("°C") == "C" && ScpiServer::unit("C") == "C" && ScpiServer::unit("°F") == "F"
             && ScpiServer::unit("dF") == "F" && ScpiServer::unit("Ω") == "Ohm" && ScpiServer::unit("Ohm") == "Ohm"
             && ScpiServer::unit("V") == "V",

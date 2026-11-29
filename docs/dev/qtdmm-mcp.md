@@ -58,7 +58,8 @@ QT_QPA_PLATFORM=offscreen qtdmm --config-dir /tmp/qtdmm-test --config-id mcp
 |---|---|---|
 | `identify` | `*IDN?` | `QtDMM,<meter>,0,<version>` |
 | `reading` | `READ? (@n)`, `UNIT? (@n)`, `CONFigure? (@n)` | value in base units, unit, function of `channel` (1 the main value, the default); `overload` (`-overload` for -OL) or `no reading` instead of the value; a channel the meter has not is an error with the server's `-222` |
-| `channels` | `QTDMM:CHANnel:CATalog?` | the meter's values as channels: number, what it measures (`voltage.dc`, `temperature` ...), unit; empty before the first reading |
+| `channels` | `QTDMM:CHANnel:CATalog?` | the meter's values as channels: number, what it measures (`voltage.dc`, `temperature` ...), unit; empty before the first reading; with a device of several functions also `part`, the function's name |
+| `parts` | `QTDMM:FUNCtion:CATalog?` | the functions of a device with several in one case (OWON SPM: power supply, multimeter): key, name, channels; empty for one |
 | `status` | `STATus:QUEStionable?`, `STATus:OPERation?`, `*STB?` | the registers and their bits: overload, hold, not connected, no reading, recording, alarm |
 | `errors` | `SYSTem:ERRor?` | the error queue, emptied; it is shared by all clients of the instance |
 | `screenshot` | `HCOPy:SDUMp:DATA?` | the window as PNG image |

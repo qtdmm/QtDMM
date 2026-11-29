@@ -140,6 +140,7 @@ qtdmm-mcp tool offers them only with `--allow-control`.
 | `QTDMM:LIMit:COUNt?` | `<pass>,<high>,<low>` | `LimitTest::Count` since the last reset (new test, min/max reset, `CALC:LIM:CLE`) |
 | `QTDMM:KEY:CATalog?` | `"<KEY>",…` | upper case, `""` for none |
 | `QTDMM:CHANnel:CATalog?` | `<n>,"<port>","<unit>",…` | the channels of `READ? (@n)`: what each measures (`PortKey`: `voltage.dc`, `temperature`, `carbon_dioxide`) and its unit, empty strings before its first reading |
+| `QTDMM:FUNCtion:CATalog?` | `"<key>","<name>","<channels>",…` | the functions of an "x in 1" device (`MeterController::functions()`), the main one first, its channels as `"1,2,3"`; empty for a device with one function |
 
 What the server does not hold itself it asks for through
 `ScpiServer::Sources`, set by `MeterController::installScpiSources()`.
