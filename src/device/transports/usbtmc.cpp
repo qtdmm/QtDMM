@@ -15,9 +15,10 @@
 #include <poll.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
-
-Q_LOGGING_CATEGORY(lcUsbTmc, "qtdmm.usbtmc", QtWarningMsg)
 #endif
+
+// outside Q_OS_LINUX: the warnings are on every platform
+Q_LOGGING_CATEGORY(lcUsbTmc, "qtdmm.usbtmc", QtWarningMsg)
 
 namespace
 {
