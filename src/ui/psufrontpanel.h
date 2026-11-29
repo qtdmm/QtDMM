@@ -24,8 +24,10 @@ class RotaryKnob;
 /// in the LCD's name plate and the handle that folds the controls away come
 /// from OutputFront.
 ///
-/// Turning shows the setpoint on the LCD at once and sends it at most
-/// every kSendInterval ms (the last one always); until the device read it
+/// Turning shows the setpoint on the LCD at once; the first turn goes at
+/// once, then the turns are collected and only the last value goes, once
+/// kSendInterval ms passed and the device answered the one before (a supply
+/// does not answer while it settles); until the device read it
 /// back the knob shows what was sent, a request the device did not take
 /// lights ERR on the block and says why in its tooltip. The knob follows
 /// the setpoint read back when nobody turns it. A channel whose setpoint
@@ -35,7 +37,7 @@ class PsuFrontPanel : public OutputFront
 {
   Q_OBJECT
 public:
-  static constexpr int kSendInterval = 100;   ///< ms
+  static constexpr int kSendInterval = 300;   ///< ms
 
   explicit PsuFrontPanel(PowerSupply *supply, QWidget *parent = nullptr);
 
@@ -62,8 +64,7 @@ private:
   /// The knob turned: on the LCD now, to the device soon.
   void          turned(int ch, double value);
   void          sendPending();
-  /// Asks before an output goes on, where the supply wants it (real devices).
-  bool          mayTurnOn();
+  void          turnedCurrent(int ch, double value);
 
   struct Strip
   {
@@ -78,6 +79,9 @@ private:
     bool         turning = false;   ///< turned since the last answer: the knob is the user's
     double       pending = 0;       ///< to send
     bool         hasPending = false;
+    double       pendingCurrent = 0;   ///< the current limit to send
+    bool         hasPendingCurrent = false;
+    bool         startShown = false;   ///< the device's setpoint was shown once after connecting
   };
 
   QPointer<PowerSupply> m_supply;
@@ -86,6 +90,8 @@ private:
   QToolButton  *m_allOff = nullptr;
   QToolButton  *m_emergencyStop = nullptr;
   QToolButton  *m_arm = nullptr;
+  /// Asks before channel @p ch's output goes on (confirmOutputOn(), not ARMed).
+  bool          mayTurnOn(int ch);
   QToolButton  *m_protection = nullptr;   ///< shows the OVP/OCP fields
   QWidget      *m_bottomLeft = nullptr;   ///< ARM and m_protection
   /// ARM's look and the OUT keys' frame for @p armed.
