@@ -258,6 +258,7 @@ private:
   QTreeWidgetItem *m_devices = nullptr;
   QTreeWidgetItem *m_open = nullptr;
   QTreeWidgetItem *m_services = nullptr;
+  bool             m_devicesShown = false;    ///< My devices was opened once with devices in it
   bool             m_servicesWereOn = true;   ///< a service was on at the last setServices()
   QList<OpenDevice> m_openList;   ///< as last set: coloured anew with another design
   QList<Service>   m_serviceList;

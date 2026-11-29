@@ -257,10 +257,20 @@ DeviceSidebar::DeviceSidebar(DeviceLibrary *library, QWidget *parent)
   });
   connect(this, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *item)
   {
-    const QString id = idOf(item);
-    if (!id.isEmpty())
+    // one of My devices: used, connected or its front panel shown (its
+    // settings are in the context menu)
+    if (const QString id = idOf(item); !id.isEmpty())
     {
-      Q_EMIT settingsRequested(id);
+      const auto open = std::find_if(m_openList.cbegin(), m_openList.cend(),
+                                     [&id](const OpenDevice &d) { return d.id == id; });
+      if (open == m_openList.cend())
+        Q_EMIT openBesideRequested(id);
+      else
+      {
+        if (!open->connected)
+          Q_EMIT connectRequested(id, true);
+        Q_EMIT frontPanelRequested(id);
+      }
       return;
     }
     if (item && item->parent() == m_services)
@@ -542,6 +552,8 @@ void DeviceSidebar::setServices(const QList<Service> &services)
   // collapsed when the last service goes off; opened by hand it stays open
   if (allOff && m_servicesWereOn)
     m_services->setExpanded(false);
+  // all off: not shown at all (switched on in the settings)
+  m_services->setHidden(allOff);
   m_servicesWereOn = !allOff;
 }
 
@@ -590,7 +602,8 @@ void DeviceSidebar::setWorkspaces(const QList<Workspace> &workspaces, bool offer
     m_newBenchItem->setForeground(0, grey);
     m_newBenchItem->setToolTip(0, tr("A new empty bench: outputs off, every device closed"));
   }
-  m_workspaces->setHidden(workspaces.isEmpty() && !offerNewBench);
+  // only once a bench was saved [E]
+  m_workspaces->setHidden(workspaces.isEmpty());
   m_filling = false;
 }
 
@@ -738,8 +751,10 @@ void DeviceSidebar::fill()
   m_addItem->setToolTip(0, tr("Set up another meter (the assistant)."));
   m_addItem->setIcon(0, dot(QColor(), devicePixelRatioF()));   // its text where the names are
   // folded as the user left it; without devices the row to add one shows
-  if (m_devices->childCount() == 1)
+  // open the first time with devices in it (after a start too)
+  if (m_devices->childCount() == 1 || !m_devicesShown)
     m_devices->setExpanded(true);
+  m_devicesShown = m_devicesShown || m_devices->childCount() > 1;
   updateMarks();
   m_filling = false;
 }
@@ -761,7 +776,7 @@ void DeviceSidebar::updateMarks()
     QString tip = item->data(0, kWhere).toString();
     if (connected)
       tip += '\n' + (active ? tr("Connected, readings are coming in") : tr("Connected"));
-    item->setToolTip(0, tip + '\n' + tr("Double-click: info and settings"));
+    item->setToolTip(0, tip + '\n' + (connected ? tr("Double-click: its front panel") : tr("Double-click: connect")));
     QFont font = item->font(0);
     font.setBold(isConnected(id));   // on the bench, connected or not
     item->setFont(0, font);

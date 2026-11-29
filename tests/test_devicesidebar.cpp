@@ -55,9 +55,11 @@ int main(int argc, char **argv)
   }
 
   // 2. a click on a device does nothing (its menu connects it); a double
-  //    click is info and settings
-  QStringList info;
+  //    click connects one not open, shows the panel of an open one
+  QStringList info, used, panels;
   QObject::connect(&sidebar, &DeviceSidebar::settingsRequested, [&](const QString &id) { info << id; });
+  QObject::connect(&sidebar, &DeviceSidebar::openBesideRequested, [&](const QString &id) { used << id; });
+  QObject::connect(&sidebar, &DeviceSidebar::frontPanelRequested, [&](const QString &id) { panels << id; });
   Q_EMIT sidebar.itemClicked(bench, 0);
   QTest::qWait(QApplication::doubleClickInterval() + 100);
   bench = sidebar.deviceItem(ut61e);   // the sidebar may fill anew from the library's file
@@ -65,7 +67,9 @@ int main(int argc, char **argv)
         "a click does nothing; the one connected is, the other not");
   {
     Q_EMIT sidebar.itemDoubleClicked(bench, 0);
-    check(info == QStringList({ ut61e }), "double click: info and settings " + info.join(','));
+    check(used == QStringList({ ut61e }) && info.isEmpty(), "double click: connects " + used.join(','));
+    Q_EMIT sidebar.itemDoubleClicked(sidebar.deviceItem(tfa), 0);
+    check(panels == QStringList({ tfa }) && used.size() == 1, "double click on an open one: its panel");
     check(sidebar.deviceItem(tfa)->toolTip(0).contains("Connected")
             && sidebar.deviceItem(tfa)->toolTip(0).contains("Double-click")
             && !bench->toolTip(0).contains("Connected"),
@@ -77,7 +81,7 @@ int main(int argc, char **argv)
   int adds = 0;
   QObject::connect(&sidebar, &DeviceSidebar::addDeviceRequested, [&] { adds++; });
   Q_EMIT sidebar.itemClicked(add, 0);
-  check(add->text(0).startsWith('+') && adds == 1 && info.size() == 1, "the last row asks for Add device");
+  check(add->text(0).startsWith('+') && adds == 1 && info.isEmpty(), "the last row asks for Add device");
   check(!(add->flags() & (Qt::ItemIsDragEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable)), "the add row stays put");
 
   // 3. rename in place; an empty name is not taken
@@ -500,7 +504,7 @@ int main(int argc, char **argv)
     Q_EMIT sidebar.itemDoubleClicked(node->child(1), 0);
     check(loaded.size() == 2, "+ New bench... loads nothing");
     sidebar.setWorkspaces({}, true);
-    check(!node->isHidden() && node->childCount() == 1, "with only + New bench... shown");
+    check(node->isHidden(), "without a saved bench: hidden, + New bench... alone is no reason [E]");
     sidebar.setWorkspaces({});
     check(node->isHidden() && node->childCount() == 0, "hidden again");
   }
