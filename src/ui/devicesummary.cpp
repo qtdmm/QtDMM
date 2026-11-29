@@ -1,5 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <QHash>
 #include "ui/devicesummary.h"
 
 #include <QHBoxLayout>
@@ -63,10 +64,18 @@ QString DeviceSummary::connection(const DeviceSettings *settings)
 
 void DeviceSummary::showNode(const QString &name, const QString &model)
 {
+  // the models of QtDMM's own nodes (the key in My devices stays English)
+  const QHash<QString, QString> shown = {
+    { QStringLiteral("QtDMM Formula"), tr("QtDMM Formula") },
+    { QStringLiteral("QtDMM Function generator"), tr("QtDMM Function generator") },
+    { QStringLiteral("QtDMM Generator"), tr("QtDMM Generator") },
+    { QStringLiteral("QtDMM Integral"), tr("QtDMM Integral") },
+    { QStringLiteral("QtDMM Power supply"), tr("QtDMM Power supply") },
+  };
   m_symbol->setPixmap(DeviceSymbol::pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, kSymbolSize, devicePixelRatioF()));
   const QList<std::pair<QString, QString>> rows = {
     { tr("Name"), name },
-    { tr("Model"), model },
+    { tr("Model"), shown.value(model, model) },
     { tr("Type"), DeviceType::displayName(DeviceType::Virtual) },
     { tr("Connection"), tr("computed in QtDMM") },
   };

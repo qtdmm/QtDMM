@@ -439,7 +439,7 @@ protected:
   QAction    *m_arrangeFixed;
   QAction    *m_arrangeFree;
   QAction    *m_titleBars;
-  QAction    *m_autoSaveLayout;   ///< Windows/auto-save: the layout is saved on exit
+  bool        m_quitting = false;   ///< in closeEvent(): leaveBench() asks as at exit
   bool        m_startDisplay = true;   ///< Display/show of the start layout (auto-save off)
   QMenu      *m_arrangeMenu;
   QMenu      *m_recentMenu = nullptr;   ///< Arrange > Recent workspaces
@@ -572,7 +572,11 @@ protected:
   void        addAlarm(const ValueRef &value);
   /// Window layout from/to the settings (Windows/... keys).
   void        restoreWindows();
-  void        saveWindows();
+  /// The bench into the settings, for the next start; without Windows/auto-save
+  /// only when \a always.
+  void        saveWindows(bool always = false);
+  /// Windows/auto-save (General: Save the bench on exit), on by default.
+  bool        autoSaveBench() const;
   /// @name Workspace: the window layout, from the settings or a file
   /// @{
   /// Reads a key; the type of @p def says bool or string.

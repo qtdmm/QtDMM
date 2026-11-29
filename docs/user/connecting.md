@@ -369,9 +369,11 @@ written to the file; enter it again in the device's settings. Saved benches of
 QtDMM 26.2 to 26.4 before this (layout only) are still read; their
 window's device is connected first.
 
-**Save layout on exit** (on by default) makes QtDMM start with
-the layout it had when it was closed. Switched off, it starts with the
-layout it had when the option was switched off, or with the bench
+**Save the bench** (settings, General, on by default): at exit the
+bench is saved as it stands, a named one into its file, and the next
+start opens it so. The bench never saved is kept without a question.
+Switched off, a changed named bench asks at exit, and QtDMM starts with
+the layout it had when the option was switched off, or with the bench
 loaded last.
 
 **Recent benches** lists the benches loaded or saved

@@ -2117,13 +2117,6 @@ QList<QAction *> MainWindow::createArrangeMenu()
   m_sidebar->setWorkspaceActions({ loadWs, saveWs, m_benchIntoProject });
   m_sidebar->setBenchActions(m_benchMenuActions);
   m_benchActions << loadWs << m_saveBench << saveWs << newBench << m_benchIntoProject << m_recentMenu->menuAction();
-  m_autoSaveLayout = m_arrangeMenu->addAction(tr("Save layout on e&xit"));
-  m_autoSaveLayout->setCheckable(true);
-  m_autoSaveLayout->setChecked(true);
-  m_autoSaveLayout->setWhatsThis(tr("<html><head/><body><p><span style=\" font-weight:600;\">Save layout on exit</span></p>"
-                                    "<p>On: QtDMM starts with the window layout it had when it was closed. Off: it "
-                                    "starts with the layout last saved while this was on, or the bench last "
-                                    "loaded.</p></body></html>"));
   QAction *arrangeButton = m_arrangeMenu->menuAction();
   arrangeButton->setIcon(QIcon::fromTheme("qtdmm-arrange"));
   arrangeButton->setToolTip(tr("Arrange the windows"));
@@ -3014,6 +3007,7 @@ void MainWindow::on_action_Menu_triggered()
 void MainWindow::closeEvent(QCloseEvent *ev)
 {
   // one question for the bench and the recordings; closeWin() asks no more
+  const QScopedValueRollback<bool> quitting(m_quitting, true);
   if (!leaveBench(tr("QtDMM: Quit"), m_session->unsavedRecordings(), tr("Quit without saving")))
   {
     ev->ignore();
@@ -3022,7 +3016,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
   storeDisplaySLOT();
   // the settings dialog saves "Show display" as well: without auto-save it
   // keeps the start layout's
-  if (!m_autoSaveLayout->isChecked())
+  if (!autoSaveBench())
     m_wid->settingsDialog()->guiPage()->setShowDisplay(m_startDisplay);
   // dock layout (meter position, floating state, size) and toolbar layout
   saveWindows();
@@ -4432,16 +4426,19 @@ void MainWindow::restoreWindows()
       return cfg->getBool(key, def.toBool());
     return cfg->getString(key, def.toString());
   });
-  m_autoSaveLayout->setChecked(cfg->getBool("Windows/auto-save", true));
   m_startDisplay = m_displayAction->isChecked();
 }
 
-void MainWindow::saveWindows()
+bool MainWindow::autoSaveBench() const
+{
+  return m_wid->settings()->getBool("Windows/auto-save", true);
+}
+
+void MainWindow::saveWindows(bool always)
 {
   Settings *cfg = m_wid->settings();
-  cfg->setBool("Windows/auto-save", m_autoSaveLayout->isChecked());
   // without auto-save the layout stays as last saved (or loaded)
-  if (!m_autoSaveLayout->isChecked())
+  if (!always && !autoSaveBench())
     return;
   storeWorkspace([cfg](const QString &key, const QVariant &value)
   {
@@ -4738,7 +4735,16 @@ void MainWindow::storeWorkspace(const WorkspaceSet &set)
           QString("%1 %2 %3 %4").arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height()));
     }
   QStringList open;
+  // in the order they were opened (the map's is the ids'): the next start
+  // opens them so again
+  QList<QMdiSubWindow *> wins;
+  for (const MeterController *ctl : m_session->controllers())
+    if (QMdiSubWindow *win = m_panelWins.value(ctl->source()))
+      wins << win;
   for (QMdiSubWindow *win : std::as_const(m_panelWins))
+    if (!wins.contains(win))
+      wins << win;
+  for (QMdiSubWindow *win : std::as_const(wins))
   {
     const QString id = win->objectName().mid(QStringLiteral("panel-").size());
     const QString key = "Windows/panel-" + id;
@@ -5276,8 +5282,23 @@ bool MainWindow::leaveBench(const QString &title, const QStringList &unsaved, co
   updateBenchChanged();
   // a bench never saved nor loaded, built by hand: asked once it has a
   // device [E 25.11.]; the empty one at the start goes without a question
-  const bool neverSaved = m_workspaceFile.isEmpty() && !m_benchNew && !m_session->controllers().isEmpty();
-  const bool bench = m_benchChanged || neverSaved;
+  bool neverSaved = m_workspaceFile.isEmpty() && !m_benchNew && !m_session->controllers().isEmpty();
+  bool changed = m_benchChanged;
+  // at exit [E 29.11.]: the default bench (no file) is kept silently by
+  // saveWindows(); a named one is saved when "Save the bench on exit" is on,
+  // asked about only when it is off
+  if (m_quitting)
+  {
+    neverSaved = false;
+    if (m_workspaceFile.isEmpty())
+      changed = false;
+    else if (changed && autoSaveBench())
+    {
+      saveBench();
+      changed = m_benchChanged;
+    }
+  }
+  const bool bench = changed || neverSaved;
   const QStringList recordings = m_wid->alertsUnsavedData() ? unsaved : QStringList();
   const bool move = !moveInto.isEmpty();
   if (!bench && recordings.isEmpty() && !move)
@@ -5608,11 +5629,9 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
     return def.typeId() == QMetaType::Bool ? QVariant(v.toBool()) : QVariant(v.toString());
   });
   // without auto-save the loaded workspace is the one to start with next time
-  if (!m_autoSaveLayout->isChecked())
+  if (!autoSaveBench())
   {
-    m_autoSaveLayout->setChecked(true);
-    saveWindows();
-    m_autoSaveLayout->setChecked(false);
+    saveWindows(true);
     m_startDisplay = m_displayAction->isChecked();
   }
   openPending();

@@ -36,6 +36,10 @@ GeneralPrefs::GeneralPrefs(QWidget *parent) : SettingsPage(parent)
                            tr("The next start opens the window where it was."));
   ui_saveWindowSize = check(tr("Save window si&ze"), "ui_saveWindowSize",
                             tr("The next start opens the window in the size it had."));
+  ui_saveBench = check(tr("Save the &bench"), "ui_saveBench",
+                       tr("The bench is saved as it stands; off: a changed bench asks, and the next start "
+                          "opens it as last saved."));
+  form->addRow(QString(), ui_saveBench);
   form->addRow(QString(), ui_alertUnsavedData);
   form->addRow(QString(), ui_saveWindowPos);
   form->addRow(QString(), ui_saveWindowSize);
@@ -161,6 +165,7 @@ QString GeneralPrefs::labPlotExecutable() const
 
 void GeneralPrefs::defaultsSLOT()
 {
+  ui_saveBench->setChecked(m_cfg->getBool("Windows/auto-save", true));
   ui_alertUnsavedData->setChecked(m_cfg->getBool("Alert/unsaved-file", true));
   ui_saveWindowPos->setChecked(m_cfg->getBool("Save/window-pos", true));
   ui_saveWindowSize->setChecked(m_cfg->getBool("Save/window-size", true));
@@ -179,6 +184,7 @@ void GeneralPrefs::defaultsSLOT()
 
 void GeneralPrefs::factoryDefaultsSLOT()
 {
+  ui_saveBench->setChecked(true);
   ui_alertUnsavedData->setChecked(true);
   ui_saveWindowPos->setChecked(true);
   ui_saveWindowSize->setChecked(true);
@@ -196,6 +202,7 @@ void GeneralPrefs::factoryDefaultsSLOT()
 
 void GeneralPrefs::applySLOT()
 {
+  m_cfg->setBool("Windows/auto-save", ui_saveBench->isChecked());
   m_cfg->setBool("Alert/unsaved-file", alertUnsavedData());
   m_cfg->setBool("Save/window-pos", saveWindowPosition());
   m_cfg->setBool("Save/window-size", saveWindowSize());
