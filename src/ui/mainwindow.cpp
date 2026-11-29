@@ -5632,7 +5632,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   }
   // a bench from another configuration: its devices are new ids here, but one
   // of the same name and model in My devices is that device (no doubles)
-  bool remapped = false;
+  // (an import is always written anew, so the copy has these ids too)
   const QList<MyDevice> mine = m_wid->devices()->list();
   for (const MyDevice &d : QList<MyDevice>(ws->devices))
     if (!m_wid->devices()->find(d.id))
@@ -5642,10 +5642,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
         return m.name == d.name && m.model() == d.model() && !ws->device(m.id);
       });
       if (same != mine.cend())
-      {
         ws->renameDevice(d.id, same->id);
-        remapped = true;
-      }
     }
   DeviceLibrary *lib = m_wid->devices();
   // the set-up of the file: the devices connected that it does not have
