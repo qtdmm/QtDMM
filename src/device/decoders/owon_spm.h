@@ -9,7 +9,8 @@
 /// CDC serial port, SCPI). Read only: QtDMM asks, it never sets anything and
 /// sends no SYST:REM, so the keys on the device stay usable.
 ///
-/// Two questions in turn, one at a time (OWON's SPM programming manual):
+/// The supply and multimeter questions, plus periodic setpoint read-backs,
+/// are serialized one at a time (OWON's SPM programming manual):
 ///
 /// - `MEAS:ALL:INFO?` → `2.000 5.000 10.000 NR1 NR2 NR3 NR4`: the output's
 ///   voltage, current and power, then over-voltage, over-current and
@@ -38,12 +39,19 @@ class DecoderOwonSPM : public DecoderScpi
 public:
   DecoderOwonSPM(FrameFormat::DataFormat df);
 
-  /// One answer of the two every 250 ms: the supply's values and the
-  /// multimeter's each twice a second.
+  /// One answer per tick. Live measurements, output status and the slower
+  /// setpoint read-backs share DecoderScpi's serialized poll queue.
   int pollInterval() const override { return 250; }
 
   /// The ids of the device's values.
   enum Value { Voltage = 0, Current = 1, Power = 2, Multimeter = 3 };
+  /// Extract a complete PSU measurement triplet; DMM-only replies do not
+  /// contain these values and must not clear the PSU display.
+  static bool supplyValues(const DmmResponse &response, double &voltage, double &current, double &power);
+
+Q_SIGNALS:
+  /// The supply's live output and regulation mode from MEAS:ALL:INFO?.
+  void powerStatus(bool output, int mode);
 
 protected:
   /// One of the two answers; another line (an echo, an error) comes with the next.

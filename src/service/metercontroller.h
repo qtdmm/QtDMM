@@ -28,6 +28,7 @@
 struct MeterSetup;
 class QProcess;
 class ScpiDevice;
+class PowerSupply;
 
 /// The meter session without any user interface: the connection (MeterConnection), the
 /// min/max memory, the alarms, its part in the SCPI server (ScpiDevice in a ServiceHost),
@@ -56,6 +57,8 @@ public:
   /// The connection; the settings page configures its port and protocol.
   /// Null for a logic node.
   MeterConnection        *dmm() const { return m_dmm; }
+  /// A real device's power-supply front, when its protocol provides one.
+  PowerSupply            *powerSupply() const { return m_powerSupply; }
 
   /// @name The source, device or logic node
   /// @{
@@ -312,11 +315,13 @@ private:
   void        updateBanner();
   /// The name INSTrument:CATalog? shows: the device's, else the instance id.
   void        updateScpiName();
+  void        setupPowerSupply();
   /// What the QTDMM: and CALCulate queries read (ScpiServer::Sources).
   void        installScpiSources();
   void        timerEvent(QTimerEvent *) override;
 
   MeterConnection                *m_dmm;   ///< null for a node
+  PowerSupply                     *m_powerSupply = nullptr; ///< child device output front, if supported
   DmmDecoder::DMMInfo             m_nodeInfo;
   MeterConnection::LinkState      m_nodeState = MeterConnection::LinkState::Closed;
   QString                         m_nodeError;

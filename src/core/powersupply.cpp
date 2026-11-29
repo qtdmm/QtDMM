@@ -62,10 +62,16 @@ PowerSupply::ChannelSettings PowerSupply::ChannelSettings::fromJson(const QJsonO
 
 // ---------------------------------------------------------------- the supply
 
-PowerSupply::PowerSupply(QObject *parent) : QObject(parent), m_deadlines(new RequestDeadlines(this))
+PowerSupply::PowerSupply(QObject *parent)
+  : QObject(parent), m_deadlines(new RequestDeadlines(this)), m_currentDeadlines(new RequestDeadlines(this))
+  , m_protectionDeadlines(new RequestDeadlines(this))
 {
   m_deadlines->setTimeout(kDefaultConfirmTimeout);
   connect(m_deadlines, &RequestDeadlines::expired, this, &PowerSupply::expired);
+  m_currentDeadlines->setTimeout(kDefaultConfirmTimeout);
+  connect(m_currentDeadlines, &RequestDeadlines::expired, this, &PowerSupply::currentExpired);
+  m_protectionDeadlines->setTimeout(kDefaultConfirmTimeout);
+  connect(m_protectionDeadlines, &RequestDeadlines::expired, this, &PowerSupply::protectionExpired);
 }
 
 int PowerSupply::confirmTimeout() const
@@ -76,6 +82,8 @@ int PowerSupply::confirmTimeout() const
 void PowerSupply::setConfirmTimeout(int ms)
 {
   m_deadlines->setTimeout(ms);
+  m_currentDeadlines->setTimeout(ms);
+  m_protectionDeadlines->setTimeout(ms);
 }
 
 PowerSupply::~PowerSupply() = default;
@@ -173,6 +181,87 @@ bool PowerSupply::requestVoltage(int ch, double u)
   return true;
 }
 
+bool PowerSupply::requestCurrent(int ch, double i)
+{
+  if (!sendable(ch) || m_states[ch].external || !(channel(ch).caps & SetCurrent) || !std::isfinite(i))
+    return false;
+  const ChannelInfo info = channel(ch);
+  const double scale = std::pow(10.0, info.iDecimals);
+  const double value = qBound(0.0, std::round(i * scale) / scale, info.iMax);
+  ChannelState &state = m_states[ch];
+  state.currentRequested = value;
+  state.currentSetState = SetState::Pending;
+  state.error.clear();
+  m_currentDeadlines->start(ch);
+  Q_EMIT stateChanged(ch);
+  sendCurrent(ch, value);
+  return true;
+}
+
+void PowerSupply::confirmCurrent(int ch, double i)
+{
+  if (!valid(ch)) return;
+  ChannelState &state = m_states[ch];
+  state.currentSetpoint = i;
+  state.currentSetState = SetState::Confirmed;
+  state.error.clear();
+  m_currentDeadlines->clear(ch);
+  Q_EMIT stateChanged(ch);
+}
+
+void PowerSupply::failCurrent(int ch, const QString &error)
+{
+  if (!valid(ch)) return;
+  m_states[ch].currentSetState = SetState::Failed;
+  m_states[ch].error = error;
+  m_currentDeadlines->clear(ch);
+  Q_EMIT stateChanged(ch);
+}
+
+bool PowerSupply::requestProtection(int ch, Limit which, double value)
+{
+  if (!sendable(ch) || m_states[ch].external || !(channel(ch).caps & Protection) || !std::isfinite(value))
+    return false;
+  const ChannelInfo info = channel(ch);
+  const bool ovp = which == Limit::Ovp;
+  const double scale = std::pow(10.0, ovp ? info.uDecimals : info.iDecimals);
+  // up to a tenth above the rating: a threshold just over the highest setting
+  const double bounded = qBound(0.0, std::round(value * scale) / scale, (ovp ? info.uMax : info.iMax) * 1.1);
+  m_states[ch].protectionSetState = SetState::Pending;
+  m_states[ch].error.clear();
+  m_protectionDeadlines->start(ch);
+  Q_EMIT stateChanged(ch);
+  sendProtection(ch, which, bounded);
+  return true;
+}
+
+void PowerSupply::confirmProtection(int ch, Limit which, double value)
+{
+  if (!valid(ch))
+    return;
+  ChannelState &state = m_states[ch];
+  (which == Limit::Ovp ? state.ovp : state.ocp) = value;
+  state.protectionSetState = SetState::Confirmed;
+  m_protectionDeadlines->clear(ch);
+  Q_EMIT stateChanged(ch);
+}
+
+void PowerSupply::failProtection(int ch, const QString &error)
+{
+  if (!valid(ch))
+    return;
+  m_states[ch].protectionSetState = SetState::Failed;
+  m_states[ch].error = error;
+  m_protectionDeadlines->clear(ch);
+  Q_EMIT stateChanged(ch);
+}
+
+void PowerSupply::protectionExpired(int ch)
+{
+  if (valid(ch) && m_states[ch].protectionSetState == SetState::Pending)
+    failProtection(ch, tr("No answer"));
+}
+
 bool PowerSupply::requestOutput(int ch, bool on)
 {
   if (!sendable(ch))
@@ -181,8 +270,17 @@ bool PowerSupply::requestOutput(int ch, bool on)
   return true;
 }
 
+void PowerSupply::setArmed(bool armed)
+{
+  if (m_armed == armed)
+    return;
+  m_armed = armed;
+  Q_EMIT armedChanged(armed);
+}
+
 void PowerSupply::allOff()
 {
+  setArmed(false);
   // off is always safe: also while set from outside or not released for
   // control (the emergency off, OutputRegistry)
   for (int ch : shownChannels())
@@ -194,6 +292,12 @@ void PowerSupply::expired(int ch)
 {
   if (valid(ch) && m_states[ch].setState == SetState::Pending)
     failVoltage(ch, tr("No answer"));
+}
+
+void PowerSupply::currentExpired(int ch)
+{
+  if (valid(ch) && m_states[ch].currentSetState == SetState::Pending)
+    failCurrent(ch, tr("No answer"));
 }
 
 // ---------------------------------------------------------------- the backend's answers
@@ -259,6 +363,8 @@ void PowerSupply::setExternal(int ch, bool external)
 
 void PowerSupply::setConnected(bool connected)
 {
+  if (!connected)
+    setArmed(false);
   for (int ch = 0; ch < int(m_states.size()); ++ch)
     if (m_states[ch].connected != connected)
     {
@@ -273,6 +379,8 @@ void PowerSupply::channelsChanged()
   m_states.resize(n);
   m_settings.resize(n);
   m_deadlines->resize(n);
+  m_currentDeadlines->resize(n);
+  m_protectionDeadlines->resize(n);
   for (int ch = 0; ch < n; ++ch)
     Q_EMIT settingsChanged(ch);
 }

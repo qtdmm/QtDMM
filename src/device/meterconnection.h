@@ -79,6 +79,8 @@ public:
   /// when the meter has no such key, or is not connected (a Bluetooth link
   /// still being set up).
   bool    sendKey(const QString &key);
+  /// Queue a SCPI query, optionally preceded by a write, on the normal poll stream.
+  bool    queueScpiQuery(const QByteArray &query, const QByteArray &before = {});
   /// The keys of DmmDecoder::keyNames() the meter has (DmmDecoder::hasKey());
   /// empty for a meter without.
   QStringList keys() const;
@@ -123,6 +125,10 @@ Q_SIGNALS:
   /// The whole decoded frame, for ReadingAdapter (MeterController); value()
   /// is the same split into its values.
   void    response(const DmmDecoder::DmmResponse &response);
+  /// A SCPI query reply (paired to its queued or periodic query).
+  void    scpiAnswer(const QByteArray &query, const QString &answer);
+  /// OWON power-supply output status and CV/CC/failure mode.
+  void    powerStatus(bool output, int mode);
   /// One value of a decoded reading, once per DmmDecoder::DmmChannel of the
   /// frame; the parameters mirror the channel and the frame's annunciators.
   void    value(double dval, const QString &val, const QString &unit, const QString &special,

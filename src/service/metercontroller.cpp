@@ -23,8 +23,120 @@
 #include "service/scpiserver.h"
 #include "service/servicehost.h"
 #include "core/siprefix.h"
+#include "core/powersupply.h"
+#include "device/frameformat.h"
+#include "device/decoders/owon_spm.h"
 
 
+
+namespace
+{
+/// OWON SPM's one physical channel. All I/O enters MeterConnection's serialized
+/// SCPI poll queue; answers (never optimistic sends) update the shared UI model.
+class OwonSPMPowerSupply final : public PowerSupply
+{
+public:
+  explicit OwonSPMPowerSupply(MeterConnection *connection, const QString &model, QObject *parent)
+    : PowerSupply(parent), m_connection(connection)
+  {
+    const QString upper = model.toUpper();
+    m_voltageMax = upper.contains(QStringLiteral("6053")) || upper.contains(QStringLiteral("6103")) ? 60 : 30;
+    m_currentMax = upper.contains(QStringLiteral("3103")) || upper.contains(QStringLiteral("6103")) ? 10 : 5;
+    channelsChanged();
+    connect(connection, &MeterConnection::powerStatus, this, [this](bool output, int mode)
+    {
+      // Standby is a real, authoritative OFF state; never leave the LED
+      // latched on after the output is disabled or protection trips.
+      confirmOutput(0, output);
+      setMode(0, mode == 1 ? Mode::CV : mode == 2 ? Mode::CC : Mode::None);
+    });
+    connect(connection, &MeterConnection::scpiAnswer, this,
+            [this](const QByteArray &query, const QString &answer) { gotAnswer(query, answer); });
+    connect(connection, &MeterConnection::response, this,
+            [this](const DmmDecoder::DmmResponse &r)
+    {
+      double u = kNone, i = kNone, p = kNone;
+      // CONF:ALL? updates the DMM's separate value (id 3), not the PSU's
+      // measured triplet. Do not write NaNs into the PSU display on that poll.
+      if (DecoderOwonSPM::supplyValues(r, u, i, p))
+        setMeasured(0, u, i, p);
+    });
+    connect(connection, &MeterConnection::linkStateChanged, this,
+            [this](MeterConnection::LinkState state, const QString &)
+    {
+      setConnected(state == MeterConnection::LinkState::Connected);
+    });
+    setConnected(connection->linkState() == MeterConnection::LinkState::Connected);
+  }
+
+  bool confirmOutputOn() const override { return true; }
+  int channelCount() const override { return 1; }
+  ChannelInfo channel(int ch) const override
+  {
+    ChannelInfo info;
+    info.name = QStringLiteral("CH1");
+    info.uMin = 0;
+    info.uMax = m_voltageMax;
+    info.iMax = m_currentMax;
+    info.uDecimals = 2;
+    info.iDecimals = 3;
+    info.caps = SetVoltage | SetCurrent | MeasureCurrent | Regulation | Protection;
+    Q_UNUSED(ch);
+    return info;
+  }
+
+protected:
+  void sendVoltage(int ch, double u) override
+  {
+    if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("VOLT?"),
+                                                 QByteArrayLiteral("VOLT ") + QByteArray::number(u, 'f', 2)))
+      failVoltage(ch, tr("Not connected"));
+  }
+  void sendCurrent(int ch, double i) override
+  {
+    if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("CURR?"),
+                                                 QByteArrayLiteral("CURR ") + QByteArray::number(i, 'f', 3)))
+      failCurrent(ch, tr("Not connected"));
+  }
+  void sendProtection(int ch, Limit which, double value) override
+  {
+    const bool ovp = which == Limit::Ovp;
+    const QByteArray what = ovp ? QByteArrayLiteral("VOLT:LIM") : QByteArrayLiteral("CURR:LIM");
+    if (ch != 0 || !m_connection->queueScpiQuery(what + '?', what + ' ' + QByteArray::number(value, 'f', ovp ? 2 : 3)))
+      failProtection(ch, tr("Not connected"));
+  }
+  void sendOutput(int ch, bool on) override
+  {
+    if (ch == 0)
+      m_connection->queueScpiQuery(QByteArrayLiteral("OUTP?"),
+                                   QByteArrayLiteral("OUTP ") + (on ? QByteArrayLiteral("1") : QByteArrayLiteral("0")));
+  }
+
+private:
+  void gotAnswer(const QByteArray &query, const QString &answer)
+  {
+    bool ok = false;
+    const QString reply = answer.trimmed();
+    const double value = reply.toDouble(&ok);
+    if (query.compare(QByteArrayLiteral("OUTP?"), Qt::CaseInsensitive) == 0)
+    {
+      if (ok && std::isfinite(value)) confirmOutput(0, value != 0);
+      else if (reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0) confirmOutput(0, true);
+      else if (reply.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0) confirmOutput(0, false);
+      return;
+    }
+    if (!ok || !std::isfinite(value)) return;
+    if (query.compare(QByteArrayLiteral("VOLT?"), Qt::CaseInsensitive) == 0) confirmVoltage(0, value);
+    else if (query.compare(QByteArrayLiteral("CURR?"), Qt::CaseInsensitive) == 0) confirmCurrent(0, value);
+    else if (query.compare(QByteArrayLiteral("VOLT:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ovp, value);
+    else if (query.compare(QByteArrayLiteral("CURR:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ocp, value);
+  }
+
+  MeterConnection *m_connection;
+  double m_voltageMax = 60;
+  double m_currentMax = 10;
+};
+} // namespace
 
 MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
   : QObject(parent)
@@ -202,6 +314,17 @@ void MeterController::configure(const MeterSetup &setup)
   m_dmm->setFormat(setup.format);
   m_dmm->setFramesPerReading(setup.info.framesPerReading);
   setDisplayCounts(setup.info.display);
+  setupPowerSupply();
+}
+
+void MeterController::setupPowerSupply()
+{
+  delete m_powerSupply;
+  m_powerSupply = nullptr;
+  if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)
+  {
+    m_powerSupply = new OwonSPMPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
+  }
 }
 
 bool MeterController::connectMeter(bool on, bool waitForDevice)

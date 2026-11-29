@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <cmath>
+#include "device/scpi/decoderscpi.h"
+#include "device/decoders/owon_spm.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -330,12 +332,47 @@ int main(int argc, char **argv)
         ++problems;
       };
       const QByteArray first = spm->pollRequest(), second = spm->pollRequest(), third = spm->pollRequest();
-      if (first != "MEAS:ALL:INFO?\n" || second != "CONF:ALL?\n" || third != first)
-        bad("not asked in turn");
+      if (first != "MEAS:ALL:INFO?\n" || second != "CONF:ALL?\n" || third != "OUTP?\n")
+        bad("measurement, configuration and periodic OUTP polling are not in turn");
+      auto *scpi = qobject_cast<DecoderScpi *>(spm.get());
+      if (!scpi)
+        bad("not an SCPI decoder");
+      else
+      {
+        scpi->queueQuery("VOLT?", "VOLT 12.30");
+        if (spm->pollRequest() != "VOLT 12.30\nVOLT?\n")
+          bad("control write/query was not queued through the poll stream");
+        if (spm->decode("12.300\n", 0) || !scpi->lastWasQueuedAnswer())
+          bad("setpoint read-back was treated as a measurement frame");
+        scpi->queueQuery("CURR?", "CURR 1.250");
+        if (spm->pollRequest() != "CURR 1.250\nCURR?\n")
+          bad("current-limit write/query was not queued through the poll stream");
+        if (spm->decode("1.250\n", 0) || !scpi->lastWasQueuedAnswer())
+          bad("current-limit read-back was treated as a measurement frame");
+      }
+      if (scpi)
+      {
+        // the plan goes on where it was: its read-back of the voltage set
+        if (spm->pollRequest() != "VOLT?\n")
+          bad("the measurement plan did not resume after a queued control query");
+        scpi->queueQuery("OUTP?");
+        if (spm->pollRequest() != "OUTP?\n")
+          bad("queued output-state query was not serialized with meter polling");
+        if (spm->decode("1\n", 0) || !scpi->lastWasQueuedAnswer())
+          bad("OUTP status was treated as a measurement frame");
+      }
       const auto supply = spm->decode("12.000 0.500 6.000 0 0 1 1\n", 0);
-      if (!supply || supply->channels.size() != 3 || supply->channels[2].id != 2 || supply->channels[2].unit != "W"
-          || supply->channels[2].dval != 6.0 || supply->error != "OTP")
-        bad("supply: U, I, P with ids 0-2, OTP as the error");
+      double supplyU = 0, supplyI = 0, supplyP = 0;
+      if (!supply || supply->channels.size() != 3 || supply->channels[0].id != DecoderOwonSPM::Voltage
+          || supply->channels[1].id != DecoderOwonSPM::Current || supply->channels[2].id != DecoderOwonSPM::Power
+          || supply->channels[2].unit != "W" || supply->channels[2].dval != 6.0 || supply->error != "OTP"
+          || !DecoderOwonSPM::supplyValues(*supply, supplyU, supplyI, supplyP) || supplyU != 12.0 || supplyI != 0.5
+          || supplyP != 6.0)
+        bad("supply: U, I, P are a complete measured triplet with ids 0-2");
+      const auto dmm = spm->decode("RES,+1.0Ohm,AUTO,200Ohm\n", 0);
+      if (!dmm || dmm->channels.size() != 1 || dmm->channels[0].id != DecoderOwonSPM::Multimeter
+          || DecoderOwonSPM::supplyValues(*dmm, supplyU, supplyI, supplyP))
+        bad("CONF:ALL? is a separate multimeter value and must not clear PSU measurements");
       const auto ol = spm->decode("RES,OL,AUTO,200Ohm\n", 0);
       if (!ol || ol->main().val != "OL" || ol->main().unit != "Ohm" || ol->main().noValue)
         bad("multimeter: OL is an overload");
@@ -347,6 +384,17 @@ int main(int argc, char **argv)
         bad("multimeter: KOhm read as kOhm");
       if (spm->decode("SPM6103 garbage\n", 0))
         bad("a line that is no answer is read");
+      if (auto *q = qobject_cast<DecoderScpi *>(spm.get()))
+      {
+        // no answer: a tick skipped, the query again (twice at most), then the plan
+        q->queueQuery("VOLT?", "VOLT 1.00");
+        QByteArrayList polls;
+        for (int k = 0; k < 6; ++k)
+          polls << spm->pollRequest();
+        const QByteArray after = spm->pollRequest();
+        if (polls != QByteArrayList { "VOLT 1.00\nVOLT?\n", "", "VOLT?\n", "", "VOLT?\n", "" } || after.isEmpty() || after == "VOLT?\n")
+          bad("a queued query without answer must not stop the plan");
+      }
     }
     // UT117C (synthetic frames, ut117c.md): the poll and the keys as the
     // app sends them, keys greyed out by function, NCV, µF and low

@@ -445,6 +445,7 @@ void DeviceSidebar::setServices(const QList<Service> &services)
   while (m_services->childCount() > services.size())
     delete m_services->takeChild(m_services->childCount() - 1);
   const QColor grey = palette().color(QPalette::Disabled, QPalette::WindowText);
+  bool allOff = true;
   for (int i = 0; i < services.size(); ++i)
   {
     const Service &service = services[i];
@@ -469,8 +470,16 @@ void DeviceSidebar::setServices(const QList<Service> &services)
                          : service.failed  ? QColor(0xcc, 0x22, 0x22)
                          : service.running ? QColor(0x1a, 0x5c, 0x1a)
                                            : QColor(), devicePixelRatioF()));
+    if (service.active || service.running || service.failed)
+    {
+      allOff = false;
+    }
   }
   m_filling = false;
+  // collapsed when the last service goes off; opened by hand it stays open
+  if (allOff && m_servicesWereOn)
+    m_services->setExpanded(false);
+  m_servicesWereOn = !allOff;
 }
 
 QString DeviceSidebar::workspaceOf(const QTreeWidgetItem *item) const

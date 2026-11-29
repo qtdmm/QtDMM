@@ -3,6 +3,8 @@
 #pragma once
 
 #include <QList>
+#include <QMutex>
+#include <QQueue>
 
 #include <optional>
 
@@ -54,6 +56,7 @@ public:
     int        settleMs = 0;     ///< the wait after `before`; not kept yet (one write), for the SCPI client
     int        every = 1;        ///< asked in every n-th round only
     bool       perChannel = false;   ///< once for each channel, `{ch}` replaced
+    bool       control = false;      ///< read-back/control query, not a measurement
   };
   /// The question an answer belongs to.
   struct Asked
@@ -72,8 +75,17 @@ public:
   std::optional<DmmResponse> decode(const QByteArray &data, int id) final;
   /// The next step of the plan, `before` and query each with the terminator.
   QByteArray pollRequest() const override;
+  /// Queue a one-off SCPI query, preceded by optional write-only commands.
+  /// Used by controls that need an authoritative read-back.
+  void queueQuery(const QByteArray &query, const QByteArray &before = {});
+  /// The last decoded line was the reply to a queued control query, not a meter reading.
+  bool lastWasQueuedAnswer() const { return m_lastQueuedAnswer; }
   /// Questions that got no answer before the next was due.
   int missedAnswers() const { return m_missed; }
+
+Q_SIGNALS:
+  /// A paired SCPI response and the query that elicited it.
+  void answerReceived(const QByteArray &query, const QString &answer);
 
 protected:
   /// @p terminator ends every command sent ("\n"; the Keysight's "\n\r\n").
@@ -105,4 +117,9 @@ private:
   mutable int m_soon = -1;     ///< askSoon()'s step, -1: none
   mutable int m_missed = 0;
   mutable std::optional<Asked> m_pending;   ///< sent, not answered yet
+  static constexpr int kQueuedRetries = 2;  ///< a queued query sent again at most so often
+  mutable int m_queuedWaits = 0;            ///< ticks a queued query waited for its answer
+  mutable QMutex m_queueMutex;
+  mutable QQueue<QPair<QByteArray, QByteArray>> m_queries;
+  bool m_lastQueuedAnswer = false;
 };

@@ -83,6 +83,8 @@ public:
   void setExternal(int ch, bool on);
   /// The knob turned to @p u: shown with SET for setpointHold().
   void showSetpoint(int ch, double u);
+  /// Values to show while the LCD is held (NaN: unavailable).
+  void setSetpoints(int ch, double u, double i = kNone);
   bool showsSetpoint(int ch) const;
   void setSetpointHold(int ms) { m_hold = ms; }
   int  setpointHold() const { return m_hold; }
@@ -118,6 +120,8 @@ public:
   QSize minimumSizeHint() const override;
 
 protected:
+  void mousePressEvent(QMouseEvent *event) override;
+  void mouseReleaseEvent(QMouseEvent *event) override;
   double minAspect() const override;
   double maxAspect() const override;
   void paintContent(QPainter &p) override;
@@ -131,6 +135,7 @@ private:
     Mode mode = Mode::None;
     bool ext = false;
     double setU = kNone;
+    double setI = kNone;
     qint64 setUntil = 0;   ///< m_clock time the setpoint is shown until
     QColor alert;
     bool stale = false;
@@ -155,4 +160,5 @@ private:
   QElapsedTimer m_clock;
   QTimer *m_blink;
   bool m_blinkOn = true;
+  bool m_pressed = false;
 };

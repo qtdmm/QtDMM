@@ -119,7 +119,7 @@ private:
   NodeBar    *m_nodeBar;
   PanelGear  *m_gear;
   OutputFront *m_output = nullptr;
-  QObject    *m_outputDevice = nullptr;   ///< the supply or generator m_output works on
+  QPointer<QObject> m_outputDevice;   ///< the supply or generator m_output works on
   QList<int>  m_outputShapes;   ///< a generator's shape per channel as last laid out (followOutputs())
   /// The bar under the LCD now: the meter's keys or the node's.
   QWidget    *bar() const;

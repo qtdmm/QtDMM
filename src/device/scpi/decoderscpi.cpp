@@ -5,6 +5,7 @@
 #include <QtGlobal>
 
 #include <algorithm>
+#include <QMutexLocker>
 
 DecoderScpi::DecoderScpi(FrameFormat::DataFormat df, const QList<Step> &plan, const QByteArray &terminator)
   : DmmDecoder(df), m_plan(plan), m_terminator(terminator)
@@ -37,6 +38,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
   while (answer >= 0 && isUnasked(lines[answer]))
     --answer;
   std::optional<DmmResponse> reading;
+  m_lastQueuedAnswer = false;
   for (qsizetype i = 0; i < lines.size(); ++i)
   {
     Asked asked;
@@ -44,6 +46,11 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
     {
       asked = m_pending.value_or(Asked());
       m_pending.reset();
+      if (asked.isValid())
+      {
+        m_lastQueuedAnswer = asked.step >= m_plan.size() || m_plan[asked.step].control;
+        Q_EMIT answerReceived(asked.query, lines[i]);
+      }
     }
     if (auto r = parseAnswer(asked, lines[i], id))
       reading = std::move(r);
@@ -51,12 +58,52 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
   return reading;
 }
 
+void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before)
+{
+  if (query.isEmpty())
+    return;
+  QMutexLocker lock(&m_queueMutex);
+  m_queries.enqueue(qMakePair(query, before));
+}
+
 QByteArray DecoderScpi::pollRequest() const
 {
   if (m_plan.isEmpty())
     return {};
+  // A queued write/query (e.g. VOLT 1.00 followed by VOLT?) keeps its
+  // pairing until the reply arrives: replacing m_pending would make a late
+  // reply look like the next measurement. One tick is skipped before the
+  // query (never the write) goes again, so a reply still on its way is not
+  // asked for twice; after kQueuedRetries the query is dropped and the
+  // measurements go on.
+  if (m_pending && m_pending->step >= m_plan.size())
+  {
+    ++m_missed;
+    if (++m_queuedWaits % 2 == 1)
+      return {};
+    if (m_queuedWaits / 2 <= kQueuedRetries)
+      return m_pending->query + m_terminator;
+    m_pending.reset();
+  }
   if (m_pending)
     ++m_missed;
+
+  QPair<QByteArray, QByteArray> queued;
+  {
+    QMutexLocker lock(&m_queueMutex);
+    if (!m_queries.isEmpty())
+      queued = m_queries.dequeue();
+  }
+  if (!queued.first.isEmpty())
+  {
+    m_pending = Asked { int(m_plan.size()), 0, queued.first };
+    m_queuedWaits = 0;
+    QByteArray out;
+    if (!queued.second.isEmpty())
+      out += queued.second + m_terminator;
+    return out + queued.first + m_terminator;
+  }
+
   const Asked asked = next();
   m_pending = asked;
   const Step &s = m_plan[asked.step];

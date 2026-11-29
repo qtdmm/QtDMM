@@ -38,6 +38,7 @@ public:
     channelsChanged();
   }
   int channelCount() const override { return m_count; }
+  bool confirmOutputOn() const override { return asks; }
   ChannelInfo channel(int ch) const override
   {
     ChannelInfo info;
@@ -47,8 +48,10 @@ public:
     return info;
   }
   Answer answer = Answer::Now;
+  bool asks = false;   ///< confirmOutputOn()
   QList<std::pair<int, double>> voltages;   ///< what was sent
   QList<std::pair<int, bool>> outputs;
+  QList<std::pair<int, double>> limits;   ///< (Limit, value) sent
   using PowerSupply::confirmVoltage;
   using PowerSupply::setConnected;
   using PowerSupply::setExternal;
@@ -62,6 +65,11 @@ protected:
       confirmVoltage(ch, u);
     else if (answer == Answer::Refuse)
       failVoltage(ch, "Out of range");
+  }
+  void sendProtection(int ch, Limit which, double value) override
+  {
+    limits << std::make_pair(int(which), value);
+    confirmProtection(ch, which, value);
   }
   void sendOutput(int ch, bool on) override
   {
@@ -300,6 +308,36 @@ int main(int argc, char **argv)
     panel.outputKey(0)->click();
     panel.allOffKey()->click();
     check(!f.state(0).output && !f.state(1).output, "ALL OUT: all off");
+
+    // ARM: only where the supply asks; off by the emergency off and when disconnected
+    check(panel.armKey() == nullptr, "no ARM when the supply does not ask");
+    {
+      FakeSupply asking(1);
+      asking.asks = true;
+      PsuFrontPanel armPanel(&asking);
+      check(armPanel.armKey() && !asking.armed(), "ARM shown, off at first");
+      armPanel.armKey()->click();
+      check(asking.armed(), "ARM on");
+      armPanel.outputKey(0)->click();   // no question while armed
+      check(asking.state(0).output, "armed: OUT switches without asking");
+      asking.allOff();
+      check(!asking.armed() && !armPanel.armKey()->isChecked(), "emergency off: ARM off again");
+      asking.setArmed(true);
+      asking.setConnected(false);
+      check(!asking.armed(), "disconnected: ARM off again");
+    }
+    // OVP/OCP: sent, read back into the fields, shown on request
+    {
+      FakeSupply prot(1, PowerSupply::SetVoltage | PowerSupply::Protection);
+      PsuFrontPanel protPanel(&prot);
+      check(protPanel.protectionKey() && protPanel.ovpBox(0) && !protPanel.ovpBox(0)->isVisibleTo(&protPanel),
+            "OVP/OCP: the key, the fields hidden at first");
+      protPanel.protectionKey()->click();
+      protPanel.ovpBox(0)->setValue(12.5);
+      check(prot.state(0).ovp == 12.5 && prot.limits == QList<std::pair<int, double>>({ { 0, 12.5 } }),
+            "OVP sent and read back");
+      check(!prot.requestProtection(0, PowerSupply::Limit::Ocp, std::nan("")), "no threshold: nothing sent");
+    }
 
     // locked, failed, measured
     f.setExternal(1, true);

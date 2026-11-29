@@ -87,7 +87,9 @@ QString unitOf(QString unit)
 }   // namespace
 
 DecoderOwonSPM::DecoderOwonSPM(FrameFormat::DataFormat df)
-  : DecoderScpi(df, { { "MEAS:ALL:INFO?" }, { "CONF:ALL?" } })   // in turn, one at a time
+  : DecoderScpi(df, { { "MEAS:ALL:INFO?" }, { "CONF:ALL?" }, { "OUTP?", {}, 0, 3, false, true },
+                      { "VOLT?", {}, 0, 4, false, true }, { "CURR?", {}, 0, 4, false, true },
+                      { "VOLT:LIM?", {}, 0, 8, false, true }, { "CURR:LIM?", {}, 0, 8, false, true } })
 {
   m_name = "OwonSPM";
 }
@@ -95,13 +97,24 @@ DecoderOwonSPM::DecoderOwonSPM(FrameFormat::DataFormat df)
 bool DecoderOwonSPM::isFrame(QByteArrayView line) const
 {
   const QString text = QString::fromLatin1(line);
-  return isSupply(supplyFields(text)) || isMultimeter(text.split(','));
+  bool numeric = false;
+  text.trimmed().toDouble(&numeric);
+  const QString state = text.trimmed();
+  const bool outputState = state == QLatin1String("0") || state == QLatin1String("1")
+                           || state.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0
+                           || state.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0;
+  return numeric || outputState || isSupply(supplyFields(text)) || isMultimeter(text.split(','));
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::parseAnswer(const Asked &asked, const QString &line, int id)
 {
-  Q_UNUSED(asked);
   Q_UNUSED(id);
+  // Control-query replies are status, never a DMM response (avoids clearing the LCD).
+  const QByteArray query = asked.query.toUpper();
+  // (the supply's front reads them from MeterConnection::scpiAnswer)
+  if (query == QByteArrayLiteral("VOLT?") || query == QByteArrayLiteral("CURR?") || query == QByteArrayLiteral("OUTP?")
+      || query == QByteArrayLiteral("VOLT:LIM?") || query == QByteArrayLiteral("CURR:LIM?"))
+    return std::nullopt;
   // the answers tell what they are; a line that is neither (an echo, an
   // error, before the answer in the frame) gives nothing
   if (const QStringList f = supplyFields(line); isSupply(f))
@@ -111,9 +124,20 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::parseAnswer(const Asked &
   return std::nullopt;
 }
 
+bool DecoderOwonSPM::supplyValues(const DmmResponse &response, double &voltage, double &current, double &power)
+{
+  bool haveVoltage = false, haveCurrent = false, havePower = false;
+  for (const DmmChannel &channel : response.channels)
+  {
+    if (channel.id == Voltage) { voltage = channel.dval; haveVoltage = true; }
+    else if (channel.id == Current) { current = channel.dval; haveCurrent = true; }
+    else if (channel.id == Power) { power = channel.dval; havePower = true; }
+  }
+  return haveVoltage && haveCurrent && havePower;
+}
+
 std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::decodeSupply(const QStringList &f)
 {
-  m_result = {};
   struct Column
   {
     Value id;
@@ -137,7 +161,16 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::decodeSupply(const QStrin
     c.name = columns[i].name;
     channels.append(c);
   }
-  m_result.channels = channels;   // never empty: main() stays valid
+  DmmResponse result;
+  result.channels = channels;   // never empty: main() stays valid
+
+  bool output = false;
+  const int mode = f[6].toInt();
+  if (mode >= 0 && mode <= 3)
+  {
+    output = mode != 0;
+    Q_EMIT powerStatus(output, mode);
+  }
 
   // a protection that tripped, or a failure: the reading's error
   QStringList errors;
@@ -149,8 +182,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::decodeSupply(const QStrin
     errors << QStringLiteral("OTP");
   if (f[6].toInt() == 3)
     errors << tr("Failure");
-  m_result.error = errors.join(' ');
-  return m_result;
+  result.error = errors.join(' ');
+  return result;
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::decodeMultimeter(const QStringList &f)

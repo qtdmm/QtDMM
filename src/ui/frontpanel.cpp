@@ -232,11 +232,15 @@ void FrontPanel::followOutputs()
   PowerSupply *supply = nullptr;
   FunctionGenerator *generator = nullptr;
   if (m_ctl && m_ctl->isNode())
+  {
     if (NodeRunner *runner = NodeRunner::of(m_ctl))
     {
       supply = runner->node()->powerSupply();
       generator = runner->node()->functionGenerator();
     }
+  }
+  else if (m_ctl)
+    supply = m_ctl->powerSupply();
   QObject *device = supply ? static_cast<QObject *>(supply) : generator;
   if (m_output && m_outputDevice == device)
     return;
