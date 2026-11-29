@@ -191,10 +191,12 @@ private:
   bool    valid(int ch) const { return ch >= 0 && ch < int(m_states.size()); }
   bool    sendable(int ch) const;
   void    expired(int ch);
+  void    currentExpired(int ch);
 
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
   RequestDeadlines *m_deadlines;   ///< per channel: when a pending request fails
+  RequestDeadlines *m_currentDeadlines;   ///< the same for the current limit
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(PowerSupply::Capabilities)

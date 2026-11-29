@@ -62,10 +62,13 @@ PowerSupply::ChannelSettings PowerSupply::ChannelSettings::fromJson(const QJsonO
 
 // ---------------------------------------------------------------- the supply
 
-PowerSupply::PowerSupply(QObject *parent) : QObject(parent), m_deadlines(new RequestDeadlines(this))
+PowerSupply::PowerSupply(QObject *parent)
+  : QObject(parent), m_deadlines(new RequestDeadlines(this)), m_currentDeadlines(new RequestDeadlines(this))
 {
   m_deadlines->setTimeout(kDefaultConfirmTimeout);
   connect(m_deadlines, &RequestDeadlines::expired, this, &PowerSupply::expired);
+  m_currentDeadlines->setTimeout(kDefaultConfirmTimeout);
+  connect(m_currentDeadlines, &RequestDeadlines::expired, this, &PowerSupply::currentExpired);
 }
 
 int PowerSupply::confirmTimeout() const
@@ -76,6 +79,7 @@ int PowerSupply::confirmTimeout() const
 void PowerSupply::setConfirmTimeout(int ms)
 {
   m_deadlines->setTimeout(ms);
+  m_currentDeadlines->setTimeout(ms);
 }
 
 PowerSupply::~PowerSupply() = default;
@@ -184,7 +188,7 @@ bool PowerSupply::requestCurrent(int ch, double i)
   state.currentRequested = value;
   state.currentSetState = SetState::Pending;
   state.error.clear();
-  m_deadlines->start(ch);
+  m_currentDeadlines->start(ch);
   Q_EMIT stateChanged(ch);
   sendCurrent(ch, value);
   return true;
@@ -197,7 +201,7 @@ void PowerSupply::confirmCurrent(int ch, double i)
   state.currentSetpoint = i;
   state.currentSetState = SetState::Confirmed;
   state.error.clear();
-  m_deadlines->clear(ch);
+  m_currentDeadlines->clear(ch);
   Q_EMIT stateChanged(ch);
 }
 
@@ -206,6 +210,7 @@ void PowerSupply::failCurrent(int ch, const QString &error)
   if (!valid(ch)) return;
   m_states[ch].currentSetState = SetState::Failed;
   m_states[ch].error = error;
+  m_currentDeadlines->clear(ch);
   Q_EMIT stateChanged(ch);
 }
 
@@ -228,11 +233,13 @@ void PowerSupply::allOff()
 
 void PowerSupply::expired(int ch)
 {
-  if (!valid(ch))
-    return;
-  if (m_states[ch].setState == SetState::Pending)
+  if (valid(ch) && m_states[ch].setState == SetState::Pending)
     failVoltage(ch, tr("No answer"));
-  else if (m_states[ch].currentSetState == SetState::Pending)
+}
+
+void PowerSupply::currentExpired(int ch)
+{
+  if (valid(ch) && m_states[ch].currentSetState == SetState::Pending)
     failCurrent(ch, tr("No answer"));
 }
 
@@ -313,6 +320,7 @@ void PowerSupply::channelsChanged()
   m_states.resize(n);
   m_settings.resize(n);
   m_deadlines->resize(n);
+  m_currentDeadlines->resize(n);
   for (int ch = 0; ch < n; ++ch)
     Q_EMIT settingsChanged(ch);
 }

@@ -149,11 +149,11 @@ int main(int argc, char **argv)
     w.setChannels(channels(1, true));
     w.setValues(0, 4.0, 0.5, 2.0);
     w.setSetpoints(0, 12.34, 1.250);
-    QMouseEvent press(QEvent::MouseButtonPress, QPointF(10, 10), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    QMouseEvent press(QEvent::MouseButtonPress, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
     QCoreApplication::sendEvent(&w, &press);
     check(w.text(0, 0) == "12.34" && w.text(0, 1) == "1.250" && w.text(0, 2).isEmpty(),
           "left press displays voltage/current SET values, no power");
-    QMouseEvent release(QEvent::MouseButtonRelease, QPointF(10, 10), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    QMouseEvent release(QEvent::MouseButtonRelease, QPointF(10, 10), QPointF(10, 10), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
     QCoreApplication::sendEvent(&w, &release);
     check(w.text(0, 0) == "4.00" && w.text(0, 1) == "0.500" && w.text(0, 2) == "2.00",
           "release restores measured values");

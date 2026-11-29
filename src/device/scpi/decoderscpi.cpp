@@ -70,15 +70,20 @@ QByteArray DecoderScpi::pollRequest() const
 {
   if (m_plan.isEmpty())
     return {};
-  // A queued write/query (e.g. VOLT 1.00 followed by VOLT?) must retain
-  // its pairing until the reply arrives. Fast transports may ask again
-  // after two ticks; replacing m_pending here makes that reply look like
-  // the next periodic measurement and the set request times out as "No answer".
-  // Retry only the query (never the write) so a lost reply does not wedge polling.
+  // A queued write/query (e.g. VOLT 1.00 followed by VOLT?) keeps its
+  // pairing until the reply arrives: replacing m_pending would make a late
+  // reply look like the next measurement. One tick is skipped before the
+  // query (never the write) goes again, so a reply still on its way is not
+  // asked for twice; after kQueuedRetries the query is dropped and the
+  // measurements go on.
   if (m_pending && m_pending->step >= m_plan.size())
   {
     ++m_missed;
-    return m_pending->query + m_terminator;
+    if (++m_queuedWaits % 2 == 1)
+      return {};
+    if (m_queuedWaits / 2 <= kQueuedRetries)
+      return m_pending->query + m_terminator;
+    m_pending.reset();
   }
   if (m_pending)
     ++m_missed;
@@ -92,6 +97,7 @@ QByteArray DecoderScpi::pollRequest() const
   if (!queued.first.isEmpty())
   {
     m_pending = Asked { int(m_plan.size()), 0, queued.first };
+    m_queuedWaits = 0;
     QByteArray out;
     if (!queued.second.isEmpty())
       out += queued.second + m_terminator;

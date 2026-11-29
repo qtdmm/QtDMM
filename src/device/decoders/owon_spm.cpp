@@ -110,20 +110,9 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::parseAnswer(const Asked &
   Q_UNUSED(id);
   // Control-query replies are status, never a DMM response (avoids clearing the LCD).
   const QByteArray query = asked.query.toUpper();
-  if (query == QByteArrayLiteral("VOLT?") || query == QByteArrayLiteral("CURR?"))
-  {
-    bool ok = false;
-    const double value = line.trimmed().toDouble(&ok);
-    Q_UNUSED(value);
-    Q_UNUSED(ok);
+  // (the supply's front reads them from MeterConnection::scpiAnswer)
+  if (query == QByteArrayLiteral("VOLT?") || query == QByteArrayLiteral("CURR?") || query == QByteArrayLiteral("OUTP?"))
     return std::nullopt;
-  }
-  if (query == QByteArrayLiteral("OUTP?"))
-  {
-    const QString state = line.trimmed();
-    Q_UNUSED(state);
-    return std::nullopt;
-  }
   // the answers tell what they are; a line that is neither (an echo, an
   // error, before the answer in the frame) gives nothing
   if (const QStringList f = supplyFields(line); isSupply(f))

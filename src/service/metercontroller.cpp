@@ -50,21 +50,6 @@ public:
       confirmOutput(0, output);
       setMode(0, mode == 1 ? Mode::CV : mode == 2 ? Mode::CC : Mode::None);
     });
-    connect(connection, &MeterConnection::scpiAnswer, this, [this](const QByteArray &query, const QString &answer)
-    {
-      if (query.compare(QByteArrayLiteral("MEAS:ALL:INFO?"), Qt::CaseInsensitive) != 0)
-        return;
-      const QStringList f = answer.split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
-      if (f.size() < 7)
-        return;
-      bool ok = false;
-      const int mode = f[6].toInt(&ok);
-      if (ok && mode >= 0 && mode <= 3)
-      {
-        confirmOutput(0, mode != 0);
-        setMode(0, mode == 1 ? Mode::CV : mode == 2 ? Mode::CC : Mode::None);
-      }
-    });
     connect(connection, &MeterConnection::scpiAnswer, this,
             [this](const QByteArray &query, const QString &answer) { gotAnswer(query, answer); });
     connect(connection, &MeterConnection::response, this,

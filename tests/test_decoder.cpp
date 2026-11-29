@@ -352,7 +352,8 @@ int main(int argc, char **argv)
       }
       if (scpi)
       {
-        if (spm->pollRequest() != "MEAS:ALL:INFO?\n")
+        // the plan goes on where it was: its read-back of the voltage set
+        if (spm->pollRequest() != "VOLT?\n")
           bad("the measurement plan did not resume after a queued control query");
         scpi->queueQuery("OUTP?");
         if (spm->pollRequest() != "OUTP?\n")
@@ -383,6 +384,17 @@ int main(int argc, char **argv)
         bad("multimeter: KOhm read as kOhm");
       if (spm->decode("SPM6103 garbage\n", 0))
         bad("a line that is no answer is read");
+      if (auto *q = qobject_cast<DecoderScpi *>(spm.get()))
+      {
+        // no answer: a tick skipped, the query again (twice at most), then the plan
+        q->queueQuery("VOLT?", "VOLT 1.00");
+        QByteArrayList polls;
+        for (int k = 0; k < 6; ++k)
+          polls << spm->pollRequest();
+        const QByteArray after = spm->pollRequest();
+        if (polls != QByteArrayList { "VOLT 1.00\nVOLT?\n", "", "VOLT?\n", "", "VOLT?\n", "" } || after.isEmpty() || after == "VOLT?\n")
+          bad("a queued query without answer must not stop the plan");
+      }
     }
     // UT117C (synthetic frames, ut117c.md): the poll and the keys as the
     // app sends them, keys greyed out by function, NCV, µF and low

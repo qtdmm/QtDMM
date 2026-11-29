@@ -177,18 +177,24 @@ void PsuFrontPanel::rebuild()
         m_supply->allOff();
     });
   }
-  m_emergencyStop = new QToolButton(controls());
-  m_emergencyStop->setText(tr("EMERGENCY STOP"));
-  m_emergencyStop->setToolTip(tr("Immediately switch every shown output off, without confirmation"));
-  m_emergencyStop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
-  m_grid->addWidget(m_emergencyStop, (int(shown.size()) + columns - 1) / columns + 1, 0, 1, columns, Qt::AlignRight);
-  connect(m_emergencyStop, &QToolButton::clicked, this, [this]
+  else if (shown.size() == 1)
   {
-    if (!m_supply) return;
-    for (Strip &strip : m_strips) strip.hasPending = false;
-    m_send->stop();
-    m_supply->allOff();
-  });
+    // one channel: no All OUT off, an emergency stop instead
+    m_emergencyStop = new QToolButton(controls());
+    m_emergencyStop->setText(tr("EMERGENCY STOP"));
+    m_emergencyStop->setToolTip(tr("Switch the output off at once, without confirmation"));
+    m_emergencyStop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
+    m_grid->addWidget(m_emergencyStop, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignRight);
+    connect(m_emergencyStop, &QToolButton::clicked, this, [this]
+    {
+      if (!m_supply)
+        return;
+      for (Strip &strip : m_strips)
+        strip.hasPending = false;
+      m_send->stop();
+      m_supply->allOff();
+    });
+  }
   for (int c = 0; c < 2; ++c)
     m_grid->setColumnStretch(c, c < columns ? 1 : 0);
 }

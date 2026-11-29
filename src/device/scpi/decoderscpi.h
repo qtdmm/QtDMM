@@ -117,6 +117,8 @@ private:
   mutable int m_soon = -1;     ///< askSoon()'s step, -1: none
   mutable int m_missed = 0;
   mutable std::optional<Asked> m_pending;   ///< sent, not answered yet
+  static constexpr int kQueuedRetries = 2;  ///< a queued query sent again at most so often
+  mutable int m_queuedWaits = 0;            ///< ticks a queued query waited for its answer
   mutable QMutex m_queueMutex;
   mutable QQueue<QPair<QByteArray, QByteArray>> m_queries;
   bool m_lastQueuedAnswer = false;
