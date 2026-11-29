@@ -305,6 +305,11 @@ protected:
   GraphView *graphViewOf(const QMdiSubWindow *win) const;
   /// What a new graph @p win starts with ticked (GraphAutofill).
   QList<ValueRef> autofillGraphValues(const QMdiSubWindow *win) const;
+  QList<ValueRef> autofillFrom(const MeterController *ctl, const GraphView *view) const;
+  /// Every value of @p ctl has said its unit.
+  static bool unitsKnown(const MeterController *ctl);
+  /// Readings an empty graph waits for the units before it fills anyway.
+  static constexpr int kAutofillReadings = 20;
   /// The graph windows, the first one first.
   QList<QMdiSubWindow *> graphWindows() const;
   /// The recording of @p ctl when a graph shows a value of it, else nullptr:
