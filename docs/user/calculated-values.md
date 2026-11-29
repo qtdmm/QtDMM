@@ -131,7 +131,12 @@ front panel:
   logic node (`EXT`); **Ctrl+Pause** does the same from every window of
   QtDMM. Channels hidden in the settings stay untouched, as always.
 
-A real power supply (the OWON SPM series) has the same front, with more:
+A real power supply (the OWON SPM series) has the same front, with more.
+The SPM has a multimeter in the same case: it gets a window of its own,
+*OWON SPM6103 · Multimeter*, beside the supply's (*· Power supply*). The
+first time the device connects both open; after that the bench keeps
+which are open. Both go through the one connection.
+
 
 - A second knob sets the **current limit**.
 - **OUT** asks first, naming the voltage and the limit the device has

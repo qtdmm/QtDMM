@@ -319,6 +319,20 @@ std::optional<WorkspaceFile> WorkspaceFile::read(const QString &path, QString *e
         ws.keys.insert("Windows/panel-" + d.id + QLatin1String(p.key), fromJson(panel.value(QLatin1String(p.member)), p.kind));
     if (panel.contains("geometry"))
       ws.keys.insert(kPanelGeometry + d.id, panel.value("geometry").toString());
+    // an "x in 1" device's further functions, each a window of its own
+    const QJsonObject functions = panel.value("functions").toObject();
+    for (auto f = functions.constBegin(); f != functions.constEnd(); ++f)
+    {
+      const QJsonObject fp = f.value().toObject();
+      for (const Place &p : kPanel)
+        if (fp.contains(QLatin1String(p.member)))
+          ws.keys.insert("Windows/panel-" + d.id + '.' + f.key() + QLatin1String(p.key),
+                         fromJson(fp.value(QLatin1String(p.member)), p.kind));
+      if (fp.contains("geometry"))
+        ws.keys.insert(kPanelGeometry + d.id + '.' + f.key(), fp.value("geometry").toString());
+    }
+    if (!functions.isEmpty())
+      ws.keys.insert("Windows/panel-" + d.id + "-functions", functions.keys().join(' '));
   }
   ws.keys.insert(kOpen, beside.join(' '));
   return ws;
@@ -383,6 +397,24 @@ bool WorkspaceFile::write(const QString &path, QString *error) const
       }
       if (rest.contains(kPanelGeometry + id))
         panel.insert("geometry", rest.take(kPanelGeometry + id).toString());
+      // "Windows/panel-<id>.<function>-<suffix>": the further functions
+      QJsonObject functions;
+      const QStringList names = rest.take("Windows/panel-" + id + "-functions").toString().split(' ', Qt::SkipEmptyParts);
+      for (const QString &fn : names)
+      {
+        QJsonObject fp;
+        for (const Place &p : kPanel)
+        {
+          const QString key = "Windows/panel-" + id + '.' + fn + QLatin1String(p.key);
+          if (rest.contains(key))
+            fp.insert(QLatin1String(p.member), toJson(rest.take(key), p.kind));
+        }
+        if (rest.contains(kPanelGeometry + id + '.' + fn))
+          fp.insert("geometry", rest.take(kPanelGeometry + id + '.' + fn).toString());
+        functions.insert(fn, fp);
+      }
+      if (!functions.isEmpty())
+        panel.insert("functions", functions);
       o.insert("panel", panel);
     }
     deviceArray << o;

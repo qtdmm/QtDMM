@@ -43,6 +43,18 @@ class PowerSupply;
 /// its signals; none of them talks to another. Whatever needs a question to
 /// the user (a message box, a beep, raising the window) is left to the UI:
 /// the controller reports it by a signal.
+/// One function of a device that has several in one case (an "x in 1"
+/// device: a supply with a multimeter, a scope with a generator). Each has
+/// its own front panel and window; the device's connection is one.
+struct DeviceFunction
+{
+  enum class Kind { Measurement, Supply, Generator };
+  QString    key;    ///< "psu", "dmm": in the window's name and the workspace's keys
+  QString    name;   ///< shown, translated ("Multimeter")
+  Kind       kind = Kind::Measurement;
+  QList<int> ids;    ///< its values (Reading ids)
+};
+
 class MeterController : public QObject
 {
   Q_OBJECT
@@ -59,6 +71,9 @@ public:
   MeterConnection        *dmm() const { return m_dmm; }
   /// A real device's power-supply front, when its protocol provides one.
   PowerSupply            *powerSupply() const { return m_powerSupply; }
+  /// The device's functions, the main one first; empty: one, as before
+  /// (every device but an "x in 1" one, and a logic node).
+  QList<DeviceFunction>   functions() const;
 
   /// @name The source, device or logic node
   /// @{

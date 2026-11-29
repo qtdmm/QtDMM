@@ -156,6 +156,9 @@ protected:
   /// hides them all.
   /// @{
   QMap<QString, QMdiSubWindow *> m_panelWins;
+  /// The panels of an "x in 1" device's further functions (DeviceFunction),
+  /// by its source; the main function is in m_panelWins.
+  QMultiMap<QString, QMdiSubWindow *> m_functionWins;
   /// What a workspace said of a panel, by the entry of My devices, until
   /// its meter is open.
   struct PanelState
@@ -178,6 +181,9 @@ protected:
   QString     m_pendingLayout;
   /// A front panel for @p ctl, in its state of the workspace.
   void        addPanel(MeterController *ctl);
+  /// A front panel's window for @p ctl, named @p name ("panel-<id>", for a
+  /// further function "panel-<id>.<key>"), with its signals.
+  QMdiSubWindow *makePanel(MeterController *ctl, const QString &name, const QString &title);
   void        removePanel(const QString &source);
   /// The workspace's @p state of a panel on its window @p win.
   void        applyPanelState(QMdiSubWindow *win, const PanelState &state);
@@ -195,7 +201,7 @@ protected:
   /// the user discards it after @p text.
   bool        keepRecordingOf(const QString &id, const QString &text);
   /// The front panel windows.
-  QList<QMdiSubWindow *> panelWindows() const { return m_panelWins.values(); }
+  QList<QMdiSubWindow *> panelWindows() const { return m_panelWins.values() + m_functionWins.values(); }
   /// Whether @p win shows an instrument: a front panel or an analog meter.
   bool        isInstrument(const QMdiSubWindow *win) const;
   /// Connect (@p on) or disconnect all devices of the bench: Connect in the
