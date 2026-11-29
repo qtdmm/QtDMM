@@ -230,7 +230,7 @@ GenFrontPanel *FrontPanel::generatorPanel() const
 void FrontPanel::setMeasurementOnly(bool only)
 {
   m_measurementOnly = only;
-  followOutputs();
+  updateKeys();   // the output's front goes, the meter's keys (if any) come
 }
 
 void FrontPanel::followOutputs()
