@@ -330,7 +330,7 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
   connect(m_wid->devices(), &DeviceLibrary::changed, this, &MainWindow::updateEmptyStart);
   connect(m_wid, &InstanceWidget::configChanged, this, [this]
   {
-    for (QMdiSubWindow *win : std::as_const(m_panelWins))
+    for (QMdiSubWindow *win : panelWindows())
       applyLcdLook(panelOf(win));
   });
   connect(m_wid, &InstanceWidget::configChanged, this, &MainWindow::updateRecentWorkspaces);
@@ -591,7 +591,7 @@ void MainWindow::createViews()
   {
     if (m_restoring)
       return;
-    for (QMdiSubWindow *win : std::as_const(m_panelWins))
+    for (QMdiSubWindow *win : panelWindows())
     {
       win->setVisible(on);
       if (on)
@@ -815,13 +815,43 @@ void MainWindow::addPanel(MeterController *ctl)
   if (m_panelWins.contains(ctl->source()))
     return;
   const QString id = ctl->deviceId();
+  // an "x in 1" device: a window for each function, all shown the first
+  // time (Sarah 29.11.), then as the bench keeps them
+  const QList<DeviceFunction> functions = ctl->functions();
+  const QString title = functions.isEmpty() ? ctl->deviceName()
+                                            : QString("%1 · %2").arg(ctl->deviceName(), functions.first().name);
+  QMdiSubWindow *win = makePanel(ctl, "panel-" + id, title);
+  m_panelWins.insert(ctl->source(), win);
+  for (const DeviceFunction &f : functions.mid(1))
+  {
+    QMdiSubWindow *fwin = makePanel(ctl, "panel-" + id + '.' + f.key, QString("%1 · %2").arg(ctl->deviceName(), f.name));
+    FrontPanel *fpanel = panelOf(fwin);
+    fpanel->setMeasurementOnly(f.kind == DeviceFunction::Kind::Measurement);
+    m_functionWins.insert(ctl->source(), fwin);
+    PanelState state = m_panelStates.contains(id + '.' + f.key) ? m_panelStates.take(id + '.' + f.key) : PanelState();
+    if (!f.ids.contains(state.value.id))
+      state.value = ValueRef(f.ids.value(0));
+    fpanel->display()->setOwnValues(f.ids);   // not the main function's values
+    state.shown = state.shown && m_displayAction->isChecked();
+    applyPanelState(fwin, state);
+    if (state.shown && !m_restoring)
+      growFor(fwin);
+  }
+  PanelState state = m_panelStates.take(id);
+  state.shown = state.shown && m_displayAction->isChecked();
+  applyPanelState(win, state);
+  if (state.shown && !m_restoring)
+    growFor(win);
+}
+
+QMdiSubWindow *MainWindow::makePanel(MeterController *ctl, const QString &name, const QString &title)
+{
   auto *panel = new FrontPanel(m_session, this);
   panel->display()->installEventFilter(this);   // a click: the active device
   panel->setValue(ValueRef(0, ctl->source()));
   applyLcdLook(panel);
   applyFrame(panel);
-  QMdiSubWindow *win = addView(panel, ctl->deviceName(), MdiArranger::Instrument, "panel-" + id);
-  m_panelWins.insert(ctl->source(), win);
+  QMdiSubWindow *win = addView(panel, title, MdiArranger::Instrument, name);
   connect(panel, &FrontPanel::foldToggled, this, [this] { updateControls(); });
   connect(panel, &FrontPanel::settingsRequested, this, [this](const QString &id) { deviceSettings(id); });
   connect(panel, &FrontPanel::keysChanged, this, [this] { updateControls(); });
@@ -840,11 +870,7 @@ void MainWindow::addPanel(MeterController *ctl)
         windowMenu(w, at);
     });
   });
-  PanelState state = m_panelStates.take(id);
-  state.shown = state.shown && m_displayAction->isChecked();
-  applyPanelState(win, state);
-  if (state.shown && !m_restoring)
-    growFor(win);
+  return win;
 }
 
 void MainWindow::applyPanelState(QMdiSubWindow *win, const PanelState &state)
@@ -854,7 +880,9 @@ void MainWindow::applyPanelState(QMdiSubWindow *win, const PanelState &state)
   if (ctl)
   {
     panel->setValue(ValueRef(state.value.id, ctl->source()));
-    ctl->setMinMaxValue(state.value.id);
+    // the device's min/max follow its main window (one memory per device)
+    if (m_panelWins.value(ctl->source()) == win)
+      ctl->setMinMaxValue(state.value.id);
   }
   if (ctl)
     setPanelLcdVariant(ctl->source(), state.lcdVariant);
@@ -871,6 +899,13 @@ void MainWindow::applyPanelState(QMdiSubWindow *win, const PanelState &state)
 void MainWindow::removePanel(const QString &source)
 {
   m_panelLcd.remove(source);   // connected again: the settings' colours
+  for (QMdiSubWindow *f : m_functionWins.values(source))
+  {
+    m_grown.remove(f->widget());
+    m_grown.remove(f);
+    delete f;
+  }
+  m_functionWins.remove(source);
   QMdiSubWindow *win = m_panelWins.take(source);
   if (!win)
     return;
@@ -1800,7 +1835,11 @@ void MainWindow::fillViewToolbar()
   {
     for (auto it = m_panelWins.cbegin(); it != m_panelWins.cend(); ++it)
       if (const FrontPanel *panel = panelOf(it.value()); panel && panel->controller())
-        addViewEntry(menu, it.value(), panel->controller()->deviceName());
+      {
+        addViewEntry(menu, it.value(), it.value()->windowTitle());
+        for (QMdiSubWindow *f : m_functionWins.values(it.key()))
+          addViewEntry(menu, f, f->windowTitle());
+      }
   });
   addViewMenu(m_meterAction, [this](QMenu *menu)
   {
@@ -4372,7 +4411,8 @@ void MainWindow::saveWindows()
   auto kept = [&open](const QString &key)
   {
     return std::any_of(open.cbegin(), open.cend(), [&key](const QString &id)
-    { return key.startsWith("Windows/panel-" + id + '-') || key == "Windows/geometry-panel-" + id; });
+    { return key.startsWith("Windows/panel-" + id + '-') || key.startsWith("Windows/panel-" + id + '.')
+             || key == "Windows/geometry-panel-" + id || key.startsWith("Windows/geometry-panel-" + id + '.'); });
   };
   for (const QString &key : cfg->keysIn("Windows"))
     if ((key.startsWith(QLatin1String("Windows/panel-")) || key.startsWith(QLatin1String("Windows/geometry-panel-")))
@@ -4427,6 +4467,24 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
       applyPanelState(win, state);
     else
       m_panelStates.insert(id, state);
+    // the windows of an "x in 1" device's further functions
+    for (const QString &fn : get(key + "-functions", QString()).toString().split(' ', Qt::SkipEmptyParts))
+    {
+      const QString fkey = key + '.' + fn;
+      PanelState f;
+      f.value = ValueRef::fromString(get(fkey + "-value", QString("0")).toString());
+      f.folded = get(fkey + "-folded", false).toBool();
+      f.shown = get(fkey + "-shown", true).toBool();
+      f.geometry = get("Windows/geometry-panel-" + id + '.' + fn, QString()).toString();
+      QMdiSubWindow *fwin = nullptr;
+      for (QMdiSubWindow *w : m_functionWins.values("device:" + id))
+        if (w->objectName() == "panel-" + id + '.' + fn)
+          fwin = w;
+      if (fwin)
+        applyPanelState(fwin, f);
+      else
+        m_panelStates.insert(id + '.' + fn, f);
+    }
   }
   // the analog meters: the first one's style ("" for the settings'), the
   // ones added ("2 3") with their values and styles; before the layout,
@@ -4555,7 +4613,7 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
   for (QAction *a : { m_meterAction, action_Graph, m_readingsAction, m_poincareAction, m_xyAction, m_histogramAction, m_heatmapAction, m_basketAction })
     qobject_cast<QWidget *>(a->property("window").value<QObject *>())->setVisible(a->isChecked());
   if (!m_displayAction->isChecked())
-    for (QMdiSubWindow *win : std::as_const(m_panelWins))
+    for (QMdiSubWindow *win : panelWindows())
       win->hide();
   m_restoring = false;
   syncArrangeActions();
@@ -4651,6 +4709,19 @@ void MainWindow::storeWorkspace(const WorkspaceSet &set)
     set(key + "-lcd", m_panelLcd.contains(source)
                         ? LcdWidget::lcdVariantName(static_cast<LcdWidget::LcdVariant>(m_panelLcd.value(source)))
                         : QString());
+    // an "x in 1" device's further functions: their windows
+    QStringList functions;
+    for (QMdiSubWindow *f : m_functionWins.values(source))
+    {
+      const QString fn = f->objectName().section('.', -1);
+      const QString fkey = key + '.' + fn;
+      functions.prepend(fn);
+      set(fkey + "-value", ValueRef(panelOf(f)->value().id).toString());
+      set(fkey + "-folded", panelOf(f)->isFolded());
+      set(fkey + "-shown", !f->isHidden());
+    }
+    if (!functions.isEmpty())
+      set(key + "-functions", functions.join(' '));
   }
   set("Windows/open-devices", open.join(' '));
   set("Display/show", m_displayAction->isChecked());
@@ -5909,7 +5980,7 @@ void MainWindow::setDesign(int design)
   for (QMdiSubWindow *win : meterWindows())
     applyFrame(win->widget());
   applyFrame(m_readings, false);
-  for (QMdiSubWindow *win : std::as_const(m_panelWins))
+  for (QMdiSubWindow *win : panelWindows())
     applyFrame(win->widget());
   const Designs::GraphColors g = Designs::graphColors(d);
   for (const GraphView *view : std::as_const(m_graphViews))

@@ -333,6 +333,16 @@ void MeterController::configure(const MeterSetup &setup)
   setupPowerSupply();
 }
 
+QList<DeviceFunction> MeterController::functions() const
+{
+  if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)
+    return { { QStringLiteral("psu"), tr("Power supply"), DeviceFunction::Kind::Supply,
+               { DecoderOwonSPM::Voltage, DecoderOwonSPM::Current, DecoderOwonSPM::Power } },
+             { QStringLiteral("dmm"), tr("Multimeter"), DeviceFunction::Kind::Measurement,
+               { DecoderOwonSPM::Multimeter } } };
+  return {};
+}
+
 void MeterController::setupPowerSupply()
 {
   delete m_powerSupply;

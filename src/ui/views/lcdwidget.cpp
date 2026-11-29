@@ -82,18 +82,27 @@ void LcdWidget::setSecondaries(const std::optional<QList<int>> &ids)
   update();
 }
 
+void LcdWidget::setOwnValues(const QList<int> &ids)
+{
+  if (m_own == ids)
+    return;
+  m_own = ids;
+  invalidateStatic();
+  update();
+}
+
 QList<int> LcdWidget::secondaries() const
 {
   const int primary = primaryShown();
   QList<int> ids;
   if (m_secondaries)
     for (int id : *m_secondaries)
-      if (id >= 0 && id < m_numValues && id != primary && !ids.contains(id) && ids.size() < kSmallLineValues)
+      if (id >= 0 && id < m_numValues && id != primary && !ids.contains(id) && ids.size() < kSmallLineValues && own(id))
         ids << id;
   // a free place takes the next value: a choice made with a meter of two
   // values left the third one of the next meter off the display
   for (int id = 0; id < m_numValues && ids.size() < kSmallLineValues; ++id)
-    if (id != primary && !ids.contains(id))
+    if (id != primary && !ids.contains(id) && own(id))
       ids << id;
   return ids;
 }
@@ -104,7 +113,7 @@ int LcdWidget::idAt(int line) const
   QList<int> order = secondaries();
   order.prepend(primaryShown());
   for (int id = 0; id < kMaxValues; ++id)
-    if (!order.contains(id))
+    if (!order.contains(id) && own(id))
       order << id;
   return order.value(line, 0);
 }

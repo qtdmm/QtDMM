@@ -227,6 +227,12 @@ GenFrontPanel *FrontPanel::generatorPanel() const
   return qobject_cast<GenFrontPanel *>(m_output);
 }
 
+void FrontPanel::setMeasurementOnly(bool only)
+{
+  m_measurementOnly = only;
+  followOutputs();
+}
+
 void FrontPanel::followOutputs()
 {
   PowerSupply *supply = nullptr;
@@ -239,7 +245,7 @@ void FrontPanel::followOutputs()
       generator = runner->node()->functionGenerator();
     }
   }
-  else if (m_ctl)
+  else if (m_ctl && !m_measurementOnly)
     supply = m_ctl->powerSupply();
   QObject *device = supply ? static_cast<QObject *>(supply) : generator;
   if (m_output && m_outputDevice == device)

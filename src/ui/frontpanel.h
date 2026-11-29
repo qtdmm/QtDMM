@@ -49,6 +49,9 @@ public:
   /// meter (or none) clears the LCD.
   void        setValue(const ValueRef &value);
   ValueRef    value() const;
+  /// The panel of a device's measuring function beside its supply or
+  /// generator (an "x in 1" device): the LCD, never the output's front.
+  void        setMeasurementOnly(bool only);
   /// The LCD's small line (LcdWidget::setSecondaries()); std::nullopt: the
   /// first values after the big one.
   void        setSecondaries(const std::optional<QList<int>> &ids);
@@ -128,6 +131,7 @@ private:
   bool        m_keysSupported = false;
   bool        m_secondariesChosen = false;
   QPointer<MeterController> m_ctl;
+  bool        m_measurementOnly = false;   ///< setMeasurementOnly()
   QMetaObject::Connection m_link;   ///< the meter's connection state, for the keys
   QList<QMetaObject::Connection> m_rules;   ///< the meter's alarm colour and limit test
   QColor      m_alertColor;   ///< the raised alarm's colour, invalid when none

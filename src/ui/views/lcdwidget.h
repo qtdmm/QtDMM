@@ -105,6 +105,9 @@ public:
   /// left out, at most kSmallLineValues. A place left free (nothing chosen,
   /// or fewer than the meter has) takes the next value after the big one.
   void setSecondaries(const std::optional<QList<int>> &ids);
+  /// Only these values on the display (one function of an "x in 1"
+  /// device); empty: all of the meter.
+  void setOwnValues(const QList<int> &ids);
   /// The values on the small line now (lines 1 .. of lineValue()).
   QList<int> secondaries() const;
   /// How many values the small line shows now.
@@ -200,6 +203,8 @@ private:
   int m_numValues = 1;
   int m_primary = 0;   ///< setPrimary()
   std::optional<QList<int>> m_secondaries;   ///< setSecondaries(), unset: the first ones
+  QList<int> m_own;   ///< setOwnValues()
+  bool own(int id) const { return m_own.isEmpty() || m_own.contains(id); }
   bool m_hold = false;
   Battery m_battery = Battery::Unknown;   ///< setBattery()
   bool m_auto = false;
