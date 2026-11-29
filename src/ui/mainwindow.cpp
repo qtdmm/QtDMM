@@ -400,6 +400,12 @@ void MainWindow::createViews()
   // with them, where the others stay at hand
   connect(m_emptyConnect, &QPushButton::clicked, this, [this]
   {
+    // just one: connected at once
+    if (const auto list = m_wid->devices()->list(); list.size() == 1)
+    {
+      openBeside(list.first().id);
+      return;
+    }
     showSidebar(true);
     m_wid->settings()->setBool("Windows/sidebar", true);
     m_sidebar->devicesNode()->setExpanded(true);
@@ -1590,7 +1596,7 @@ void MainWindow::createSidebar()
   addAction(sidebar);   // F9 also with the toolbar hidden
   sidebar->setWhatsThis(tr("<html><head/><body><p><span style=\" font-weight:600;\">Devices</span></p>"
                            "<p>The sidebar with My devices: the context menu of one connects it, has its settings, "
-                           "rename and remove; a double click shows its info and settings. Drag an entry to change "
+                           "rename and remove; a double click connects it or shows its front panel. Drag an entry to change "
                            "the order."
                            "</p></body></html>"));
   connect(sidebar, &QAction::triggered, this, [this](bool on)

@@ -13,8 +13,11 @@ show), sigrok options, the signal of the simulated meter, and its rules
 window. An older `devices.conf` with more in it is tidied up when QtDMM
 starts.
 
-**Info and settings...** of an entry in the sidebar, or a double click on
-it, shows and changes the entry (Shift+F8: the settings of the device
+A double click on an entry connects it, or shows its front panel when it
+is connected already; with a single entry **Connect a device from My
+devices** on the empty start connects it at once.
+
+**Info and settings...** of an entry in the sidebar shows and changes the entry (Shift+F8: the settings of the device
 chosen in the sidebar); a device connected takes the change at once.
 
 ## The sidebar
@@ -136,7 +139,7 @@ and the limit band of it), the others are drawn on its time.
 
 The context menu of a device:
 
-- **Info and settings...** (also a double click) - two or three tabs:
+- **Info and settings...** - two or three tabs:
   - **Info**: the device at a glance as on the assistant's last page
     (picture, name, model, type, protocol, connection); whether it is
     connected, how long ago the last reading came, a low battery, and its
