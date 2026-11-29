@@ -23,6 +23,7 @@
 #include "service/scpiserver.h"
 #include "service/servicehost.h"
 #include "core/siprefix.h"
+#include "core/outputregistry.h"
 #include "core/powersupply.h"
 #include <QElapsedTimer>
 #include "device/frameformat.h"
@@ -370,6 +371,9 @@ void MeterController::setupPowerSupply()
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)
   {
     m_powerSupply = new OwonSPMPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
+    // for the emergency off (ALL OFF, Ctrl+Pause, closing the bench); it
+    // leaves the registry on its own when deleted (R21-01)
+    OutputRegistry::instance().add(m_powerSupply);
   }
 }
 

@@ -13,6 +13,8 @@
 #include "core/functiongenerator.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
+#include "device/metersetup.h"
+#include "service/metercontroller.h"
 #include "testutil.h"
 
 namespace
@@ -93,6 +95,19 @@ int main(int argc, char **argv)
   check(reg.count() == 0 && changes == 4, "a supply removed leaves");
   supply.reset();
   check(changes == 4, "destroyed after it was removed: no second change");
+
+  // the real OWON SPM: its controller adds the supply, deleting it leaves
+  // (R21-01; a fake port name, nothing opened)
+  {
+    auto ctl = std::make_unique<MeterController>();
+    ctl->configure(MeterSetup::fromKeys({ { "DMM/model", "Manual" },
+                                          { "Port settings/device", "/dev/ttyQTDMMFAKE9" },
+                                          { "DMM/data-format", "OwonSPM" } }));
+    check(ctl->powerSupply() != nullptr, "the OWON SPM controller has a power supply");
+    check(reg.count() == 1, "the SPM supply is in the registry (ALL OFF, Ctrl+Pause)");
+    ctl.reset();
+    check(reg.count() == 0, "the SPM controller deleted: its supply left");
+  }
 
   if (failed == 0)
     qInfo() << "All output registry tests passed.";
