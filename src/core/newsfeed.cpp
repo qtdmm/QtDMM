@@ -44,7 +44,11 @@ QList<NewsItem> NewsFeed::parse(const QByteArray &rss)
       if (name == QLatin1String("title"))
         item.title = xml.readElementText().simplified();
       else if (name == QLatin1String("link"))
-        item.link = QUrl(xml.readElementText().trimmed());
+      {
+        // only https opens from the banner, no file: or smb: (R21-06)
+        const QUrl link(xml.readElementText().trimmed());
+        item.link = link.scheme() == QLatin1String("https") ? link : QUrl();
+      }
       else if (name == QLatin1String("guid"))
         item.guid = xml.readElementText().trimmed();
       else if (name == QLatin1String("pubDate"))

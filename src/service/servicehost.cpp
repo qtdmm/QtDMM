@@ -191,7 +191,8 @@ void ServiceHost::applyWebView(const WebViewConfig &config)
       Q_EMIT error(tr("The web view could not start: %1").arg(m_webViewError));
     }
     else
-      qInfo().noquote() << "Web view:" << webViewUrl();
+      // without the token: the log goes to terminals, journals and issues (R21-07)
+      qInfo().noquote() << "Web view:" << QUrl(webViewUrl()).adjusted(QUrl::RemovePath).toString() + "/…/";
   }
   // announced only where others can reach it; the token stays out of the
   // records: who finds the address gets the page that says where the link is

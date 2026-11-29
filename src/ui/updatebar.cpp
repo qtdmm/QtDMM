@@ -29,6 +29,8 @@ UpdateBar::UpdateBar(Settings *settings, QWidget *parent)
   layout->setContentsMargins(10, 4, 6, 4);
   m_text = new QLabel(this);
   m_text->setWordWrap(true);
+  // titles and versions come from the net: shown as they are, never as markup (R21-06)
+  m_text->setTextFormat(Qt::PlainText);
   layout->addWidget(m_text, 1);
   m_buttons = new QHBoxLayout;
   layout->addLayout(m_buttons);

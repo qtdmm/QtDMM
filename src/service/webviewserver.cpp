@@ -122,7 +122,9 @@ void WebViewServer::prune()
 
 void WebViewServer::handle(QTcpSocket *socket, const Request &request)
 {
-  if (request.method != "GET" && request.method != "HEAD")
+  // GET only: answer() always sends the body, which after a HEAD would
+  // stand before the next answer on the connection (R21-05)
+  if (request.method != "GET")
   {
     answer(socket, 405, "text/plain", "Only to look at");
     return;
