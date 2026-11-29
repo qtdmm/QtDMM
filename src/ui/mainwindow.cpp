@@ -2646,7 +2646,7 @@ void MainWindow::updateWindowTitle()
 void MainWindow::setConsoleLogging(bool on)
 {
   if (on)
-    QLoggingCategory::setFilterRules("qtdmm.hid.debug=true\nqtdmm.ble.debug=true\nqtdmm.mdns.debug=true\nqtdmm.scpi.debug=true");
+    QLoggingCategory::setFilterRules("qtdmm.hid.debug=true\nqtdmm.ble.debug=true\nqtdmm.mdns.debug=true\nqtdmm.scpi.debug=true\nqtdmm.usbtmc.debug=true");
   m_wid->setConsoleLogging(on);
 }
 
@@ -5512,13 +5512,16 @@ void MainWindow::moveBenchTo(const QString &project)
   QString file = m_workspaceFile;
   if (!file.isEmpty() && BasketWidget::projectOf(file, project) != project)
     if (const std::optional<WorkspaceFile> ws = WorkspaceFile::read(file))
-      if (const QString target = placeBench(file, *ws, false, project, true); !target.isEmpty())
-      {
-        RecentFiles recent = recentWorkspaces();
-        recent.remove(file);
-        recent.add(target);
-        file = target;
-      }
+    {
+      const QString target = placeBench(file, *ws, false, project, true);
+      // not moved (placeBench said why): the project stays, no "moved" (R21-02)
+      if (target.isEmpty())
+        return;
+      RecentFiles recent = recentWorkspaces();
+      recent.remove(file);
+      recent.add(target);
+      file = target;
+    }
   {
     const QScopedValueRollback<bool> runs(m_benchIntoProjectRuns, true);
     m_basket->setFolder(project);
@@ -5549,17 +5552,21 @@ QString MainWindow::placeBench(const QString &file, WorkspaceFile ws, bool chang
     target = BasketWidget::freeName(dir, free + '.' + kWorkspaceSuffix);
     changed = true;
   }
-  bool ok;
-  if (changed)
-    ok = ws.write(target) && (!move || QFile::remove(file));
-  else if (move)
-    ok = QFile::rename(file, target) || (QFile::copy(file, target) && QFile::remove(file));
-  else
-    ok = QFile::copy(file, target);
-  if (!ok)
+  const QString title = move ? tr("QtDMM: Move bench") : tr("QtDMM: Load bench");
+  if (move && !changed && QFile::rename(file, target))
+    return target;
+  if (!(changed ? ws.write(target) : QFile::copy(file, target)))
   {
-    QMessageBox::warning(this, move ? tr("QtDMM: Move bench") : tr("QtDMM: Load bench"),
-                         tr("Could not write %1.").arg(QDir::toNativeSeparators(target)));
+    QMessageBox::warning(this, title, tr("Could not write %1.").arg(QDir::toNativeSeparators(target)));
+    return QString();
+  }
+  // written, but the original stays (read-only, not one's own): the copy
+  // goes again, no second file the lists do not know (R21-03)
+  if (move && !QFile::remove(file))
+  {
+    QFile::remove(target);
+    QMessageBox::warning(this, title, tr("Could not move %1: it cannot be removed where it is.")
+                                        .arg(QDir::toNativeSeparators(file)));
     return QString();
   }
   return target;

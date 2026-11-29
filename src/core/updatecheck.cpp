@@ -47,17 +47,27 @@ std::optional<std::array<int, 6>> versionParts(const QString &v)
                              m.captured(5).toInt(), m.captured(6).toInt() };
 }
 
+// only https opens from the banner, no file: or smb: (R21-06)
+QUrl httpsOnly(const QString &text)
+{
+  const QUrl url(text);
+  // a test server of one's own (QTDMM_UPDATE_URL) may serve plain http
+  if (url.scheme() == QLatin1String("https") || qEnvironmentVariableIsSet("QTDMM_UPDATE_URL"))
+    return url;
+  return QUrl();
+}
+
 UpdateRelease releaseFrom(const QJsonObject &o)
 {
   UpdateRelease r;
   r.version = o.value("version").toString();
   r.date = QDate::fromString(o.value("date").toString(), Qt::ISODate);
-  r.notes = QUrl(o.value("notes").toString());
+  r.notes = httpsOnly(o.value("notes").toString());
   const QJsonObject files = o.value("files").toObject();
   for (auto it = files.begin(); it != files.end(); ++it)
   {
     const QJsonObject f = it.value().toObject();
-    r.files.insert(it.key(), { QUrl(f.value("url").toString()), f.value("sha256").toString(),
+    r.files.insert(it.key(), { httpsOnly(f.value("url").toString()), f.value("sha256").toString(),
                                qint64(f.value("size").toDouble()) });
   }
   return r;

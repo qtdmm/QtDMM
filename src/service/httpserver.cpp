@@ -205,6 +205,12 @@ void HttpServer::onData(QTcpSocket *socket)
         answer(socket, 400, "text/plain", "Request head too long");
       return;
     }
+    // the limit also for a long head that came in one piece (R21-04)
+    if (end > kMaxHead)
+    {
+      answer(socket, 400, "text/plain", "Request head too long");
+      return;
+    }
     c.body = c.head.mid(end + 4);
     c.head.truncate(end);
     const QList<QByteArray> lines = c.head.split('\n');
@@ -264,11 +270,16 @@ void HttpServer::onData(QTcpSocket *socket)
     c.body += socket->readAll();
   if (c.body.size() < c.length)
     return;
-  c.body.truncate(c.length);
   Request done = c.request;
-  done.body = c.body;
-  c = Client();   // a next request on the same connection starts anew
+  done.body = c.body.left(c.length);
+  // a next request on the same connection starts anew; one already sent
+  // behind this one (pipelining) is its beginning (R21-08)
+  const QByteArray rest = c.body.mid(c.length);
+  c = Client();
+  c.head = rest;
   handle(socket, done);
+  if (!rest.isEmpty())
+    QTimer::singleShot(0, socket, [this, socket] { onData(socket); });
 }
 
 void HttpServer::answer(QTcpSocket *socket, int status, const QByteArray &type, const QByteArray &body,

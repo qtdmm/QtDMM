@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLoggingCategory>
 
 #ifdef Q_OS_LINUX
 #include <cerrno>
@@ -15,6 +16,9 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 #endif
+
+// outside Q_OS_LINUX: the warnings are on every platform
+Q_LOGGING_CATEGORY(lcUsbTmc, "qtdmm.usbtmc", QtWarningMsg)
 
 namespace
 {
@@ -244,7 +248,7 @@ void UsbTmcDevice::stopWorker()
   else
   {
     // should not happen; a leaked thread rather than a crash in it
-    qWarning() << "USBTMC: worker thread did not stop";
+    qCWarning(lcUsbTmc) << "USBTMC: worker thread did not stop";
     m_thread->setParent(nullptr);
   }
   m_worker = nullptr;
@@ -288,7 +292,7 @@ void UsbTmcDevice::onFailed(const QString &what)
   if (!m_isOpen)
     return;   // our own close()
   setErrorString(tr("%1: %2").arg(m_path, what));
-  qWarning() << "USBTMC:" << errorString();
+  qCWarning(lcUsbTmc) << "USBTMC:" << errorString();
   close();
   Q_EMIT finished();
 }

@@ -6279,7 +6279,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
         <location filename="../../src/ui/mainwindow.cpp" line="1710"/>
         <location filename="../../src/ui/mainwindow.cpp" line="1716"/>
         <location filename="../../src/ui/mainwindow.cpp" line="4014"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5628"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5635"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -6644,72 +6644,77 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
         <translation>&amp;Odrzuć</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5533"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5536"/>
         <source>Bench “%1” moved into “%2”</source>
         <translation>Stanowisko „%1” przeniesiono do „%2”</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5561"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5555"/>
         <source>QtDMM: Move bench</source>
         <translation>QtDMM: Przenieś stanowisko</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5585"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5568"/>
+        <source>Could not move %1: it cannot be removed where it is.</source>
+        <translation>Nie można przenieść %1: nie da się go usunąć z obecnego miejsca.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/mainwindow.cpp" line="5592"/>
         <source>&amp;New project...</source>
         <translation>&amp;Nowy projekt...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5595"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5602"/>
         <source>&amp;Other project...</source>
         <translation>&amp;Inny projekt...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5598"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5605"/>
         <source>Move bench to project</source>
         <translation>Przenieś stanowisko do projektu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5599"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5606"/>
         <source>QtDMM project (%1 %2)</source>
         <translation>Projekt QtDMM (%1 %2)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5672"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5679"/>
         <source>“%1” is not in the project “%2”. Copy it into the project?</source>
         <translation>„%1” nie jest w projekcie „%2”. Skopiować do projektu?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5674"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5681"/>
         <source>“%1” is not with your benches. Copy it there?</source>
         <translation>„%1” nie leży przy twoich stanowiskach. Skopiować tam?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5676"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5683"/>
         <source>&amp;Copy</source>
         <translation>&amp;Kopiuj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5677"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5684"/>
         <source>&amp;Only open</source>
         <translation>Tylko &amp;otwórz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5743"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5750"/>
         <source>Bench loaded</source>
         <translation>Stanowisko pomiarowe wczytane</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5747"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5754"/>
         <source>back in My devices: %1</source>
         <translation>ponownie w Moich urządzeniach: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5749"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5756"/>
         <source>the programs of their alarms were left out, set them again in Alarms...</source>
         <translation>programy ich alarmów pominięto, ustaw je ponownie w Alarmy...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5751"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5758"/>
         <source>%1 without its key: enter it in the device settings</source>
         <translation>%1 bez klucza: wpisz go w ustawieniach urządzenia</translation>
     </message>
@@ -7438,7 +7443,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5201"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5615"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5622"/>
         <source>QtDMM bench (*.%1)</source>
         <translation>Stanowisko pomiarowe QtDMM (*.%1)</translation>
     </message>
@@ -7534,7 +7539,7 @@ Skonfiguruj jego wzór od nowa.</translation>
         <location filename="../../src/ui/mainwindow.cpp" line="5468"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5473"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5495"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5662"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5669"/>
         <source>Discard</source>
         <translation>Odrzuć</translation>
     </message>
@@ -7544,56 +7549,56 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>QtDMM: Projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5614"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5621"/>
         <source>Load bench</source>
         <translation>Wczytaj stanowisko pomiarowe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5561"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5628"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5662"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5671"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5555"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5635"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5669"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5678"/>
         <source>QtDMM: Load bench</source>
         <translation>QtDMM: Wczytaj stanowisko pomiarowe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5745"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5752"/>
         <source>a copy of it in the project</source>
         <translation>kopia w projekcie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5779"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5786"/>
         <source>Of “%1”, only opened: the project stays “%2”</source>
         <translation>Z „%1”, tylko otwarte: projekt pozostaje „%2”</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5901"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5908"/>
         <source>Project “%1”: no bench yet</source>
         <translation>Projekt „%1”: jeszcze bez stanowiska</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5902"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5909"/>
         <source>Benches in project “%1”:</source>
         <translation>Stanowiska w projekcie „%1”:</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5254"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5562"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5560"/>
         <source>Could not write %1.</source>
         <translation>Nie można zapisać %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5904"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5911"/>
         <source>Benches:</source>
         <translation>Stanowiska:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5926"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5933"/>
         <source>Recent projects:</source>
         <translation>Ostatnie projekty:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6028"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6035"/>
         <source>&amp;Clear list</source>
         <translation>&amp;Wyczyść listę</translation>
     </message>
@@ -10011,7 +10016,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>Nie udało się uruchomić widoku WWW: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="271"/>
+        <location filename="../../src/service/servicehost.cpp" line="272"/>
         <source>Web view</source>
         <translation>Widok WWW</translation>
     </message>
@@ -11248,68 +11253,68 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>UpdateBar</name>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="38"/>
+        <location filename="../../src/ui/updatebar.cpp" line="40"/>
         <source>Close</source>
         <translation>Zamknij</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="47"/>
+        <location filename="../../src/ui/updatebar.cpp" line="49"/>
         <source>Could not look for a new version: %1</source>
         <translation>Nie udało się wyszukać nowej wersji: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="118"/>
+        <location filename="../../src/ui/updatebar.cpp" line="120"/>
         <source>Yes</source>
         <translation>Tak</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="118"/>
+        <location filename="../../src/ui/updatebar.cpp" line="120"/>
         <source>No</source>
         <translation>Nie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="153"/>
+        <location filename="../../src/ui/updatebar.cpp" line="155"/>
         <source>QtDMM %1 is the newest version.</source>
         <translation>QtDMM %1 to najnowsza wersja.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="195"/>
+        <location filename="../../src/ui/updatebar.cpp" line="197"/>
         <source>QtDMM %1 is out (this is %2).</source>
         <translation>Wyszło QtDMM %1 (to jest %2).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="201"/>
+        <location filename="../../src/ui/updatebar.cpp" line="203"/>
         <source>Your software centre or &quot;flatpak update&quot; installs it.</source>
         <translation>Centrum oprogramowania lub „flatpak update” ją zainstaluje.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="199"/>
-        <location filename="../../src/ui/updatebar.cpp" line="205"/>
+        <location filename="../../src/ui/updatebar.cpp" line="201"/>
+        <location filename="../../src/ui/updatebar.cpp" line="207"/>
         <source>Install</source>
         <translation>Zainstaluj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="115"/>
+        <location filename="../../src/ui/updatebar.cpp" line="117"/>
         <source>Should QtDMM look for new versions and news when it starts? Once a day it fetches the list of releases from qtdmm.github.io and the news from qtdmm.de; nothing else is sent. Settings, General can change it.</source>
         <translation>Czy QtDMM ma przy starcie szukać nowych wersji i wiadomości? Raz dziennie pobiera listę wydań z qtdmm.github.io i wiadomości z qtdmm.de; nic innego nie jest wysyłane. Można to zmienić w Ustawienia, Ogólne.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="151"/>
+        <location filename="../../src/ui/updatebar.cpp" line="153"/>
         <source>No newer release, and master has no commits that this build (%1) lacks.</source>
         <translation>Brak nowszej wersji, a master nie ma commitów, których brakuje tej kompilacji (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="176"/>
+        <location filename="../../src/ui/updatebar.cpp" line="178"/>
         <source>New on qtdmm.de: %1</source>
         <translation>Nowość na qtdmm.de: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="177"/>
+        <location filename="../../src/ui/updatebar.cpp" line="179"/>
         <source>Read</source>
         <translation>Czytaj</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/updatebar.cpp" line="183"/>
+        <location filename="../../src/ui/updatebar.cpp" line="185"/>
         <source>(and %n more)</source>
         <translation>
             <numerusform>(i %n kolejna)</numerusform>
@@ -11318,29 +11323,29 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="184"/>
+        <location filename="../../src/ui/updatebar.cpp" line="186"/>
         <source>All news</source>
         <translation>Wszystkie wiadomości</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="207"/>
-        <location filename="../../src/ui/updatebar.cpp" line="316"/>
+        <location filename="../../src/ui/updatebar.cpp" line="209"/>
+        <location filename="../../src/ui/updatebar.cpp" line="318"/>
         <source>Download</source>
         <translation>Pobierz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="208"/>
-        <location filename="../../src/ui/updatebar.cpp" line="258"/>
+        <location filename="../../src/ui/updatebar.cpp" line="210"/>
+        <location filename="../../src/ui/updatebar.cpp" line="260"/>
         <source>What&apos;s new</source>
         <translation>Co nowego</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="209"/>
+        <location filename="../../src/ui/updatebar.cpp" line="211"/>
         <source>Skip this version</source>
         <translation>Pomiń tę wersję</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/updatebar.cpp" line="222"/>
+        <location filename="../../src/ui/updatebar.cpp" line="224"/>
         <source>New commits on master: %n (this build is %1, master %2). &quot;git pull&quot; and building again bring them.</source>
         <translation>
             <numerusform>Nowe commity w master: %n (ta kompilacja to %1, master %2). „git pull” i ponowna kompilacja je przyniosą.</numerusform>
@@ -11349,104 +11354,104 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="225"/>
+        <location filename="../../src/ui/updatebar.cpp" line="227"/>
         <source>New commits on master (this build is %1, master %2). &quot;git pull&quot; and building again bring them.</source>
         <translation>Nowe commity w master (ta kompilacja to %1, master %2). „git pull” i ponowna kompilacja je przyniosą.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="230"/>
+        <location filename="../../src/ui/updatebar.cpp" line="232"/>
         <source>Update and build</source>
         <translation>Aktualizuj i skompiluj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="237"/>
+        <location filename="../../src/ui/updatebar.cpp" line="239"/>
         <source>Changes</source>
         <translation>Zmiany</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="251"/>
-        <location filename="../../src/ui/updatebar.cpp" line="260"/>
+        <location filename="../../src/ui/updatebar.cpp" line="253"/>
+        <location filename="../../src/ui/updatebar.cpp" line="262"/>
         <source>Downloading QtDMM %1 ... %2 %</source>
         <translation>Pobieranie QtDMM %1 ... %2 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="277"/>
-        <location filename="../../src/ui/updatebar.cpp" line="291"/>
+        <location filename="../../src/ui/updatebar.cpp" line="279"/>
+        <location filename="../../src/ui/updatebar.cpp" line="293"/>
         <source>Updating QtDMM %1 ... %2 %</source>
         <translation>Aktualizowanie QtDMM %1 ... %2 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="285"/>
+        <location filename="../../src/ui/updatebar.cpp" line="287"/>
         <source>QtDMM %1 is not in the Flatpak repository yet; try again later.</source>
         <translation>QtDMM %1 nie ma jeszcze w repozytorium Flatpak; spróbuj później.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="288"/>
+        <location filename="../../src/ui/updatebar.cpp" line="290"/>
         <source>The update failed: %1. Your software centre or &quot;flatpak update&quot; can install it.</source>
         <translation>Aktualizacja nie powiodła się: %1. Centrum oprogramowania lub „flatpak update” może ją zainstalować.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="304"/>
+        <location filename="../../src/ui/updatebar.cpp" line="306"/>
         <source>QtDMM %1 is downloaded and checked. QtDMM closes for the installation and starts again when it is done.</source>
         <translation>QtDMM %1 zostało pobrane i sprawdzone. QtDMM zamknie się na czas instalacji i uruchomi ponownie po jej zakończeniu.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="306"/>
+        <location filename="../../src/ui/updatebar.cpp" line="308"/>
         <source>Install now</source>
         <translation>Zainstaluj teraz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="327"/>
+        <location filename="../../src/ui/updatebar.cpp" line="329"/>
         <source>Installing QtDMM %1 ...</source>
         <translation>Instalowanie QtDMM %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="334"/>
+        <location filename="../../src/ui/updatebar.cpp" line="336"/>
         <source>Open disk image</source>
         <translation>Otwórz obraz dysku</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="241"/>
-        <location filename="../../src/ui/updatebar.cpp" line="282"/>
-        <location filename="../../src/ui/updatebar.cpp" line="307"/>
-        <location filename="../../src/ui/updatebar.cpp" line="321"/>
-        <location filename="../../src/ui/updatebar.cpp" line="339"/>
+        <location filename="../../src/ui/updatebar.cpp" line="243"/>
+        <location filename="../../src/ui/updatebar.cpp" line="284"/>
+        <location filename="../../src/ui/updatebar.cpp" line="309"/>
+        <location filename="../../src/ui/updatebar.cpp" line="323"/>
+        <location filename="../../src/ui/updatebar.cpp" line="341"/>
         <source>Later</source>
         <translation>Później</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="315"/>
-        <location filename="../../src/ui/updatebar.cpp" line="333"/>
+        <location filename="../../src/ui/updatebar.cpp" line="317"/>
+        <location filename="../../src/ui/updatebar.cpp" line="335"/>
         <source>QtDMM %1 could not replace %2: %3</source>
         <translation>QtDMM %1 nie mogło zastąpić %2: %3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="280"/>
-        <location filename="../../src/ui/updatebar.cpp" line="319"/>
-        <location filename="../../src/ui/updatebar.cpp" line="337"/>
+        <location filename="../../src/ui/updatebar.cpp" line="282"/>
+        <location filename="../../src/ui/updatebar.cpp" line="321"/>
+        <location filename="../../src/ui/updatebar.cpp" line="339"/>
         <source>QtDMM %1 is installed; it starts with the next start of QtDMM.</source>
         <translation>QtDMM %1 jest zainstalowane; uruchomi się przy następnym starcie QtDMM.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="281"/>
-        <location filename="../../src/ui/updatebar.cpp" line="320"/>
-        <location filename="../../src/ui/updatebar.cpp" line="338"/>
+        <location filename="../../src/ui/updatebar.cpp" line="283"/>
+        <location filename="../../src/ui/updatebar.cpp" line="322"/>
+        <location filename="../../src/ui/updatebar.cpp" line="340"/>
         <source>Restart now</source>
         <translation>Uruchom ponownie teraz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="256"/>
+        <location filename="../../src/ui/updatebar.cpp" line="258"/>
         <source>The download failed: %1</source>
         <translation>Pobieranie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="257"/>
-        <location filename="../../src/ui/updatebar.cpp" line="289"/>
+        <location filename="../../src/ui/updatebar.cpp" line="259"/>
+        <location filename="../../src/ui/updatebar.cpp" line="291"/>
         <source>Try again</source>
         <translation>Spróbuj ponownie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="261"/>
+        <location filename="../../src/ui/updatebar.cpp" line="263"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
@@ -11454,24 +11459,24 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>UpdateCheck</name>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="208"/>
+        <location filename="../../src/core/updatecheck.cpp" line="218"/>
         <source>%1 is no file</source>
         <translation>%1 nie jest plikiem</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="213"/>
-        <location filename="../../src/core/updatecheck.cpp" line="304"/>
-        <location filename="../../src/core/updatecheck.cpp" line="308"/>
+        <location filename="../../src/core/updatecheck.cpp" line="223"/>
+        <location filename="../../src/core/updatecheck.cpp" line="314"/>
+        <location filename="../../src/core/updatecheck.cpp" line="318"/>
         <source>Cannot write into %1</source>
         <translation>Nie można zapisać w %1</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="276"/>
+        <location filename="../../src/core/updatecheck.cpp" line="286"/>
         <source>The disk image holds no program</source>
         <translation>Obraz dysku nie zawiera programu</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="293"/>
+        <location filename="../../src/core/updatecheck.cpp" line="303"/>
         <source>Only on macOS</source>
         <translation>Tylko w macOS</translation>
     </message>
@@ -11499,27 +11504,27 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>UsbTmcDevice</name>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="196"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="199"/>
         <source>No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.</source>
         <translation>Brak dostępu do %1: potrzebna jest reguła udev QtDMM dla przyrządów USB-TMC.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="197"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="200"/>
         <source>Cannot open %1: %2</source>
         <translation>Nie można otworzyć %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="217"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="220"/>
         <source>USB-TMC instruments can only be read on Linux so far (%1).</source>
         <translation>Przyrządy USB-TMC można na razie odczytywać tylko w systemie Linux (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="280"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="283"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Przekroczono limit bufora odbiorczego.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="290"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="293"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
