@@ -75,6 +75,11 @@ GraphView::GraphView(DeviceSession *session, GraphWidget *graph, const QString &
     const MeterController *ctl = m_session->controller(source);
     return ctl ? ctl->deviceName() : QString();
   });
+  m_graph->setValueNames([this](const ValueRef &v)
+  {
+    const MeterController *ctl = m_session->controller(v.source);
+    return ctl ? ctl->nameOf(v.id) : QString();
+  });
   m_graph->setValues(m_model->values());
   m_graph->setValueAxes(m_model->valueAxes());
   m_graph->setFixedRanges(m_model->fixedRanges());

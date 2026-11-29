@@ -47,6 +47,8 @@ constexpr int kShown = 2;
 constexpr int kMark = 13;   // one mark of kShown
 // a row's marks of kShown (shownMarks())
 constexpr int kMarks = Qt::UserRole + 5;
+// a function row of an "x in 1" device: its DeviceFunction::key
+constexpr int kFunction = Qt::UserRole + 6;
 
 // the state of a device on the bench or a service: readings coming in or
 // not; invalid: an empty picture that keeps the room. At the right of its
@@ -271,8 +273,15 @@ DeviceSidebar::DeviceSidebar(DeviceLibrary *library, QWidget *parent)
         Q_EMIT serviceSettingsRequested(service);
       return;
     }
+    // a function of an "x in 1" device: its window ("<id>.<key>")
+    if (item && item->data(0, kFunction).isValid())
+    {
+      if (const QString open = openOf(item->parent()); !open.isEmpty())
+        Q_EMIT frontPanelRequested(open + '.' + item->data(0, kFunction).toString());
+      return;
+    }
     // a device on the bench or one of its values: its front panel
-    if (const QString open = openOf(item && item->data(0, kValueId).isValid() ? item->parent() : item); !open.isEmpty())
+    if (const QString open = openOf(deviceRowOf(item)); !open.isEmpty())
     {
       Q_EMIT frontPanelRequested(open);
       return;
@@ -323,7 +332,15 @@ QString DeviceSidebar::chosenDevice() const
     return QString();
   if (const QString id = idOf(item); !id.isEmpty())
     return id;
-  return openOf(item->data(0, kValueId).isValid() ? item->parent() : item);
+  return openOf(deviceRowOf(item));
+}
+
+const QTreeWidgetItem *DeviceSidebar::deviceRowOf(const QTreeWidgetItem *item)
+{
+  // a value's row, a function's row ("x in 1"), a value below a function
+  while (item && item->parent() && (item->data(0, kValueId).isValid() || item->data(0, kFunction).isValid()))
+    item = item->parent();
+  return item;
 }
 
 QTreeWidgetItem *DeviceSidebar::openItem(const QString &id) const
@@ -373,7 +390,47 @@ void DeviceSidebar::setOpenDevices(const QList<OpenDevice> &devices)
                          : device.connected ? palette().color(QPalette::Disabled, QPalette::WindowText)
                                             : QColor(),
                          devicePixelRatioF()));
-    fillValues(item, 0, device.values);
+    // an "x in 1" device: its functions first, then its values
+    QStringList keys, have;
+    for (const OpenDevice::Function &f : device.functions)
+      keys << f.key;
+    for (int c = 0; c < item->childCount() && item->child(c)->data(0, kFunction).isValid(); ++c)
+      have << item->child(c)->data(0, kFunction).toString();
+    if (keys != have)
+      qDeleteAll(item->takeChildren());
+    for (int f = 0; f < device.functions.size(); ++f)
+    {
+      const OpenDevice::Function &fn = device.functions[f];
+      QTreeWidgetItem *row = item->child(f);
+      if (!row)
+      {
+        row = new QTreeWidgetItem(item);
+        row->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+        row->setData(0, kFunction, fn.key);
+        row->setFirstColumnSpanned(true);
+      }
+      QFont font = row->font(0);
+      font.setItalic(!fn.shown);
+      row->setFont(0, font);
+      row->setText(0, fn.fault.isEmpty() ? fn.name : QString("%1 (%2)").arg(fn.name, fn.fault));
+      row->setIcon(0, dot(fn.fault.isEmpty() ? QColor() : QColor(0xcc, 0x22, 0x22), devicePixelRatioF()));
+      row->setForeground(0, fn.shown ? palette().text() : palette().brush(QPalette::Disabled, QPalette::Text));
+      row->setToolTip(0, fn.shown ? tr("%1: a double click brings its window to the front").arg(fn.name)
+                                  : tr("%1: its window is closed; a double click opens it").arg(fn.name));
+    }
+    // the values below their function; those of none below the device
+    QList<Value> rest = device.values;
+    for (int f = 0; f < device.functions.size(); ++f)
+    {
+      QList<Value> own;
+      for (const Value &v : device.values)
+        if (device.functions[f].ids.contains(v.id))
+          own << v;
+      rest.removeIf([&](const Value &v) { return device.functions[f].ids.contains(v.id); });
+      fillValues(item->child(f), 0, own);
+      item->child(f)->setExpanded(true);
+    }
+    fillValues(item, int(device.functions.size()), rest);
   }
   updateMarks();
   m_filling = false;
@@ -416,12 +473,12 @@ void DeviceSidebar::fillValues(QTreeWidgetItem *parent, int first, const QList<V
 
 ValueRef DeviceSidebar::valueOf(const QTreeWidgetItem *item) const
 {
-  const QTreeWidgetItem *row = item && item->data(0, kValueId).isValid() ? item->parent() : item;
+  const QTreeWidgetItem *row = deviceRowOf(item);
   if (!row || row->parent() != m_open)
     return ValueRef(0, "-");
   const QString device = row->data(0, Qt::UserRole).toString();
   const QString source = "device:" + device;
-  if (item != row)
+  if (item != row && item->data(0, kValueId).isValid())
     return ValueRef(item->data(0, kValueId).toInt(), source);
   // a device row stands for none: its values have rows of their own
   return ValueRef(0, "-");
@@ -431,8 +488,14 @@ QTreeWidgetItem *DeviceSidebar::valueItem(int id, const QString &device) const
 {
   const QTreeWidgetItem *row = openItem(device);
   for (int i = 0; row && i < row->childCount(); ++i)
+  {
     if (row->child(i)->data(0, kValueId).isValid() && row->child(i)->data(0, kValueId).toInt() == id)
       return row->child(i);
+    // below a function of an "x in 1" device
+    for (int j = 0; row->child(i)->data(0, kFunction).isValid() && j < row->child(i)->childCount(); ++j)
+      if (row->child(i)->child(j)->data(0, kValueId).toInt() == id)
+        return row->child(i)->child(j);
+  }
   return nullptr;
 }
 

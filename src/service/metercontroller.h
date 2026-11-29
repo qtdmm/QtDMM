@@ -74,6 +74,9 @@ public:
   /// The device's functions, the main one first; empty: one, as before
   /// (every device but an "x in 1" one, and a logic node).
   QList<DeviceFunction>   functions() const;
+  /// The name value @p id goes by in a legend or a table: the device's, of
+  /// an "x in 1" device with its function's ("SPM6103 · Multimeter").
+  QString                 nameOf(int id) const;
 
   /// @name The source, device or logic node
   /// @{

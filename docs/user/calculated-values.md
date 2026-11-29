@@ -135,7 +135,11 @@ A real power supply (the OWON SPM series) has the same front, with more.
 The SPM has a multimeter in the same case: it gets a window of its own,
 *OWON SPM6103 · Multimeter*, beside the supply's (*· Power supply*). The
 first time the device connects both open; after that the bench keeps
-which are open. Both go through the one connection.
+which are open. Both go through the one connection. Under *Bench* in the
+sidebar the device has a row for each function with its values below it;
+a double click on one shows its window, also one that was closed. What
+tripped (OVP ...) shows at the supply's row too. In the graph's legend and
+the readings table the values go by *OWON SPM6103 · Multimeter*.
 
 
 - A second knob sets the **current limit**.

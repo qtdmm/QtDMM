@@ -35,6 +35,7 @@
 #include <cmath>
 
 #include "ui/mainwindow.h"
+#include "core/powersupply.h"
 #include "ui/frameclock.h"
 #include "ui/meterview.h"
 #include "ui/poincareview.h"
@@ -1612,7 +1613,16 @@ void MainWindow::createSidebar()
   });
   connect(m_sidebar, &DeviceSidebar::frontPanelRequested, this, [this](const QString &id)
   {
+    // "<id>.<function>": that function's window, the main one's is the device's
     QMdiSubWindow *win = m_panelWins.value("device:" + id);
+    if (const qsizetype dot = id.lastIndexOf('.'); !win && dot > 0)
+    {
+      const QString device = id.left(dot);
+      win = m_panelWins.value("device:" + device);
+      for (QMdiSubWindow *f : m_functionWins.values("device:" + device))
+        if (f->objectName() == "panel-" + id)
+          win = f;
+    }
     if (!win)
       return;
     if (win->isHidden())
@@ -3923,8 +3933,19 @@ void MainWindow::applyTableSources()
   ReadingsModel *log = m_readings->log();
   const int rows = log->maxRows();
   const QStringList sources = tableSources();
-  // a column with the meter's name with more than one
-  log->setDevices(sources.size() > 1, QString(), [this](const QString &source) { return sourceName(source); });
+  // a column with the meter's name with more than one, or with the
+  // function's of an "x in 1" device
+  const bool functions = std::any_of(sources.cbegin(), sources.cend(), [this](const QString &source)
+  {
+    const MeterController *ctl = m_session->controller(source);
+    return ctl && ctl->functions().size() > 1;
+  });
+  log->setDevices(sources.size() > 1 || functions, QString(), [this](const QString &source) { return sourceName(source); });
+  log->setValueDeviceNames([this](const QString &source, int id)
+  {
+    const MeterController *ctl = m_session->controller(source);
+    return ctl ? ctl->nameOf(id) : sourceName(source);
+  });
   // the rows the meters' recorders hold, merged by time, into the table's own store
   QList<LoggedReading> merged;
   for (const MeterController *ctl : m_session->controllers())
@@ -3987,12 +4008,15 @@ DeviceSidebar::Value MainWindow::otherValueRow(const MeterController *ctl, int i
       inGraphs << win->windowTitle();
     }
   // the views showing it, for the marks of its row
-  if (QMdiSubWindow *win = m_panelWins.value(ctl->source()); win && !win->isHidden())
-    if (const FrontPanel *panel = panelOf(win))
-      row.onPanel = panel->value().id == id || panel->secondaries().contains(id);
+  // the device's panel, an "x in 1" device's function panels
   row.views << inGraphs;
-  if (row.onPanel)
-    row.views << m_panelWins.value(ctl->source())->windowTitle();
+  for (QMdiSubWindow *win : QList<QMdiSubWindow *>{ m_panelWins.value(ctl->source()) } + m_functionWins.values(ctl->source()))
+    if (const FrontPanel *panel = win && !win->isHidden() ? panelOf(win) : nullptr;
+        panel && (panel->value().id == id || panel->secondaries().contains(id)))
+    {
+      row.onPanel = true;
+      row.views << win->windowTitle();
+    }
   for (QMdiSubWindow *win : meterWindows())
     if (const MeterView *meter = meterViewOf(win); meter && !win->isHidden() && meter->value() == value)
     {
@@ -4043,6 +4067,25 @@ void MainWindow::updateOpenDevices()
     // its values, with what the graph shows
     for (int value = 0; value < ctl->valueCount(); ++value)
       row.values << otherValueRow(ctl, value);
+    // an "x in 1" device: a row for each function (concept redesign 29.11.)
+    if (const QList<DeviceFunction> functions = ctl->functions(); functions.size() > 1)
+      for (int f = 0; f < functions.size(); ++f)
+      {
+        DeviceSidebar::OpenDevice::Function fn;
+        fn.key = functions[f].key;
+        fn.name = functions[f].name;
+        fn.ids = functions[f].ids;
+        QMdiSubWindow *win = m_panelWins.value(ctl->source());
+        for (QMdiSubWindow *w : m_functionWins.values(ctl->source()))
+          if (f > 0 && w->objectName().endsWith('.' + fn.key))
+            win = w;
+        fn.shown = win && !win->isHidden();
+        // what tripped stays with its function (OVP of the supply)
+        if (functions[f].kind == DeviceFunction::Kind::Supply && ctl->powerSupply())
+          for (int ch = 0; ch < ctl->powerSupply()->channelCount() && fn.fault.isEmpty(); ++ch)
+            fn.fault = ctl->powerSupply()->state(ch).fault;
+        row.functions << fn;
+      }
     rows << row;
   }
   m_sidebar->setOpenDevices(rows);
