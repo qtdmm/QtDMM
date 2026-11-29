@@ -44,6 +44,7 @@
 #include "ui/graphmodel.h"
 #include "ui/graphview.h"
 #include "ui/settings/graphprefs.h"
+#include "ui/views/graphautofill.h"
 #include "ui/views/graphwidget.h"
 #include "ui/histogramview.h"
 #include "ui/heatmapview.h"
@@ -1085,8 +1086,10 @@ QMdiSubWindow *MainWindow::newView(Added kind, const ValueRef &value, bool ask)
   // nothing to pick from.
   if (ask && kind == Added::Graph)
   {
-    // one device with one value has nothing to choose from
+    // ticked from the start: the values no other graph shows yet
     const QList<MeterController *> meters = m_session->controllers();
+    graphViewOf(win)->model()->setValues(autofillGraphValues(win));
+    // one device with one value has nothing to choose from
     if ((meters.size() > 1 || (meters.size() == 1 && meters.first()->valueCount() > 1)) && !editGraphSources(graphViewOf(win)))
     {
       removeAddedWindow(win);
@@ -1360,6 +1363,28 @@ void MainWindow::applyGraphLook(GraphView *view)
   settings.statsLeft = prefs->statsLeft();
   view->graph()->setLookSettings(settings);
   view->setDefaultVariant(prefs->variant());
+}
+
+QList<ValueRef> MainWindow::autofillGraphValues(const QMdiSubWindow *win) const
+{
+  QList<ValueRef> taken;
+  QList<const QMdiSubWindow *> graphs{ m_graphWin };
+  for (const QMdiSubWindow *w : m_added)
+    graphs << w;
+  for (const QMdiSubWindow *w : graphs)
+    if (const GraphView *view = w != win ? graphViewOf(w) : nullptr)
+      taken << view->model()->values();
+  QList<GraphAutofill::Candidate> candidates;
+  for (const MeterController *ctl : m_session->controllers())
+    for (int id = 0; id < ctl->valueCount(); ++id)
+      candidates << GraphAutofill::Candidate{ ValueRef(id, ctl->source()), ctl->valueUnit(id) };
+  // the active meter: the one whose panel is active, else the first
+  const MeterController *active = m_session->controllers().value(0);
+  const QString activeSource = m_panelWins.key(m_mdi->activeSubWindow());
+  for (const MeterController *ctl : m_session->controllers())
+    if (!activeSource.isEmpty() && ctl->source() == activeSource)
+      active = ctl;
+  return GraphAutofill::pick(candidates, taken, active ? ValueRef(0, active->source()) : ValueRef());
 }
 
 bool MainWindow::editGraphSources(GraphView *view)
@@ -4492,7 +4517,7 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
 {
   setDesign(Designs::fromName(get("Windows/design", QString("dark-metal")).toString()));
   m_restoring = true;
-  const QString arrange = get("Windows/arrange", QString("left")).toString();
+  const QString arrange = get("Windows/arrange", QString("top")).toString();
   const bool free = arrange == "free";
   const MdiArranger::Mode mode = free ? MdiArranger::Free : arrange == "left" ? MdiArranger::DisplaysOnLeft
                                  : arrange == "fixed" ? MdiArranger::Fixed : MdiArranger::DisplaysOnTop;
@@ -5417,6 +5442,9 @@ void MainWindow::markNewBench()
 {
   m_benchNew = true;
   m_benchBaseline = true;
+  // a new bench starts with the displays on top; saved ones keep theirs
+  m_arranger->setMode(MdiArranger::DisplaysOnTop);
+  syncArrangeActions();
   m_sidebar->setCurrentWorkspace(QString(), QString(), true);
   updateRecentWorkspaces();   // none of them bold any more
   updateEmptyStart();
