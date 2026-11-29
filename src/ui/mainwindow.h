@@ -233,12 +233,6 @@ protected:
   QHash<XYPlot *, XYView *> m_xyViews;
   /// The graphs: the first one in m_graphWin, more added.
   QHash<GraphWidget *, GraphView *> m_graphViews;
-  /// The bench's meters in the order they were connected (sources), a
-  /// closed one keeping its place: a channel's colour in every graph.
-  /// Anew with a new or loaded bench.
-  QStringList m_meterOrder;
-  void        setMeterOrder(const QStringList &sources);
-  void        resetMeterOrder();
   /// The graph (QCP) the window's picture actions are for (Print, the export's
   /// picture, Into the project): the one used last; nullptr: none used yet.
   QPointer<GraphView> m_pictureGraph;

@@ -761,8 +761,6 @@ void MainWindow::createViews()
   // while the workspace's meters open one by one only when none was chosen
   connect(m_session, &DeviceSession::opened, this, [this](MeterController *ctl)
   {
-    if (!m_meterOrder.contains(ctl->source()))
-      setMeterOrder(m_meterOrder + QStringList{ ctl->source() });
     auto free = [this](const ValueRef &v)
     { return !m_session->controller(v) && !m_openingPending.contains(v.source.section(':', 1)); };
     // a microcontroller's values all, as the Arduino IDE's plotter shows
@@ -959,7 +957,6 @@ QMdiSubWindow *MainWindow::addGraphWindow(const QString &name, const QString &ti
   graph->setWindowTitle(title);
   auto *view = new GraphView(m_session, graph, name, this);
   m_graphViews.insert(graph, view);
-  graph->setMeterOrder(m_meterOrder);
   view->model()->setWindowSeconds(m_wid->settingsDialog()->graphPage()->windowSeconds());
   const Designs::GraphColors g = Designs::graphColors(Designs::current());
   graph->setThemeColors(g.background, g.grid, g.labels, g.data);
@@ -4568,7 +4565,6 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
 {
   setDesign(Designs::fromName(get("Windows/design", QString("dark-metal")).toString()));
   m_restoring = true;
-  resetMeterOrder();
   const QString arrange = get("Windows/arrange", QString("top")).toString();
   const bool free = arrange == "free";
   const MdiArranger::Mode mode = free ? MdiArranger::Free : arrange == "left" ? MdiArranger::DisplaysOnLeft
@@ -5490,27 +5486,10 @@ void MainWindow::newEmptyBench()
   markNewBench();
 }
 
-void MainWindow::setMeterOrder(const QStringList &sources)
-{
-  m_meterOrder = sources;
-  for (auto it = m_graphViews.cbegin(); it != m_graphViews.cend(); ++it)
-    it.key()->setMeterOrder(sources);
-}
-
-// the meters still open keep their places, in the session's order
-void MainWindow::resetMeterOrder()
-{
-  QStringList sources;
-  for (const MeterController *ctl : m_session->controllers())
-    sources << ctl->source();
-  setMeterOrder(sources);
-}
-
 void MainWindow::markNewBench()
 {
   m_benchNew = true;
   m_benchBaseline = true;
-  resetMeterOrder();
   // a new bench starts with the displays on top; saved ones keep theirs
   m_arranger->setMode(MdiArranger::DisplaysOnTop);
   syncArrangeActions();

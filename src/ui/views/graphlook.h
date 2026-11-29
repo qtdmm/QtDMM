@@ -93,12 +93,6 @@ struct CurveKey
 /// its meter a hue by its id, another meter's curve a hue by its turn (the
 /// line style still says which of its values).
 QColor curveColor(const Look &look, const CurveKey &key);
-/// The key of value @p id of meter @p meter (its place in the bench's
-/// order, 0 the first): the same in every graph, so a channel keeps its
-/// colour and line in all of them. The first meter's main value has the
-/// data colour, its other values a hue by id, every other meter a hue of
-/// its own (its values told apart by the line).
-CurveKey channelKey(int meter, int id);
 /// Its pen: the first curve in the settings' line and width, the others
 /// thinner and dashed by the value they are of their meter (1 dashes, 2
 /// dots, more dash-dots) - with @p patterns, and always where the colour
