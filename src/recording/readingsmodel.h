@@ -73,6 +73,9 @@ public:
   /// The Device column: the rows' meters (LoggedReading::source) by @p name,
   /// shown while @p on (readings of more than one meter). @p own is a meter
   /// whose values go by an empty source (ValueRef); none since 26.4.
+  /// The column Device by the value too (source, id): one function of an
+  /// "x in 1" device; unset: by the meter (setDevices()).
+  void        setValueDeviceNames(std::function<QString(const QString &, int)> name) { m_valueDeviceName = std::move(name); }
   void setDevices(bool on, const QString &own, std::function<QString(const QString &source)> name);
   bool hasDevices() const { return m_devices; }
   /// The value of row @p row; @p own's (setDevices()) by an empty source.
@@ -174,6 +177,7 @@ private:
   bool m_devices = false;   ///< setDevices()
   QString m_ownSource;
   std::function<QString(const QString &)> m_deviceName;
+  std::function<QString(const QString &, int)> m_valueDeviceName;   ///< setValueDeviceNames()
   bool m_otherValues = false;
   bool m_verdicts = false;
   QStringList m_names;

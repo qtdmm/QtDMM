@@ -343,6 +343,15 @@ QList<DeviceFunction> MeterController::functions() const
   return {};
 }
 
+QString MeterController::nameOf(int id) const
+{
+  const QList<DeviceFunction> all = functions();
+  for (const DeviceFunction &f : all)
+    if (all.size() > 1 && f.ids.contains(id))
+      return QString("%1 · %2").arg(deviceName(), f.name);
+  return deviceName();
+}
+
 void MeterController::setupPowerSupply()
 {
   delete m_powerSupply;

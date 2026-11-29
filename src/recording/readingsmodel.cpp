@@ -245,7 +245,7 @@ QVariant ReadingsModel::data(const QModelIndex &index, int role) const
       const QDateTime when = QDateTime::fromMSecsSinceEpoch(e.when);
       return m_singleDay ? when.toString("HH:mm:ss.zzz") : formatTime(when);
     }
-    case Device: return m_deviceName ? m_deviceName(e.source) : e.source;
+    case Device: return m_valueDeviceName ? m_valueDeviceName(e.source, e.id) : m_deviceName ? m_deviceName(e.source) : e.source;
     case Number: return e.id + 1;
     case Value: return SiPrefix::withoutLeadingZeros(e.text);   // "000.00" -> "0.00", as the meter shows it
     case Unit:  return SiPrefix::displayText(e.unit);   // "°C", "kΩ" as on the display

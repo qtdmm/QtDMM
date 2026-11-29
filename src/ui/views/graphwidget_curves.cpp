@@ -37,6 +37,12 @@ QSize GraphWidget::minimumSizeHint() const
   return QSize(qMax(qMax(300, 20 * line), (m_timeBar ? m_timeBar->fixedWidth() : 0) + 60), qMax(220, 13 * line));
 }
 
+void GraphWidget::setValueNames(std::function<QString(const ValueRef &value)> nameOf)
+{
+  m_valueNameOf = std::move(nameOf);
+  makeCurves();
+}
+
 void GraphWidget::setSources(std::function<RecordingStore *(const QString &source)> storeOf,
                           std::function<QString(const QString &source)> nameOf)
 {
@@ -116,7 +122,7 @@ void GraphWidget::makeCurves()
   else if (m_storeOf)
     for (const ValueRef &v : std::as_const(m_values))
       if (RecordingStore *store = m_storeOf(v.source))
-        add(v, store, m_nameOf ? m_nameOf(v.source) : QString());
+        add(v, store, m_valueNameOf ? m_valueNameOf(v) : m_nameOf ? m_nameOf(v.source) : QString());
 
   RecordingStore *base = m_curves.isEmpty() ? nullptr : m_curves.first().store.data();
   if (base != m_store)

@@ -64,6 +64,17 @@ public:
     bool    active = false; ///< readings come in
     QList<Value> values;    ///< a row each below the device
     bool    connected = true; ///< its connection is wanted (MeterConnection::isWanted())
+    /// An "x in 1" device's functions (more than one), a row each above
+    /// its values; a double click shows its window.
+    struct Function
+    {
+      QString key;          ///< DeviceFunction::key; the main one's window is the device's
+      QString name;
+      bool    shown = true; ///< its window is open
+      QString fault;        ///< what it reports (OVP ...), empty: none
+      QList<int> ids;       ///< its values: their rows go below it
+    };
+    QList<Function> functions;
   };
 
   /// One row of the node "Services".
@@ -225,6 +236,9 @@ private:
   QTreeWidgetItem *m_addItem = nullptr;
   /// The id of an open device's row, else empty.
   QString     openOf(const QTreeWidgetItem *item) const;
+  /// The device row above @p item: the row itself, or the one of its value
+  /// or function (also a value below a function).
+  static const QTreeWidgetItem *deviceRowOf(const QTreeWidgetItem *item);
   void        openMenu(QTreeWidgetItem *item, const QPoint &pos);
   /// "Capture..." in @p menu for device @p id, bold for a meter QtDMM does
   /// not know (FrameFormat::RawCapture).

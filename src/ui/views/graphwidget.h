@@ -118,6 +118,9 @@ public:
   /// (nullptr: not open) and the meter's name for the legend.
   void        setSources(std::function<RecordingStore *(const QString &source)> storeOf,
                          std::function<QString(const QString &source)> nameOf);
+  /// The legend's name of a value, instead of its meter's (nameOf of
+  /// setSources()): one function of an "x in 1" device.
+  void        setValueNames(std::function<QString(const ValueRef &value)> nameOf);
   /// A meter opened or closed: the stores are asked for again.
   void        sourcesChanged();
   /// The values drawn, each a curve; the first one whose meter is open gives the time.
@@ -603,6 +606,7 @@ private:
 
   std::function<RecordingStore *(const QString &source)> m_storeOf;
   std::function<QString(const QString &source)> m_nameOf;
+  std::function<QString(const ValueRef &value)> m_valueNameOf;   ///< setValueNames()
   QList<ValueRef> m_values;
   QHash<ValueRef, int> m_valueAxes;
   QMap<QString, QPair<double, double>> m_fixedRanges;
