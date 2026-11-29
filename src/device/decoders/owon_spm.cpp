@@ -88,7 +88,8 @@ QString unitOf(QString unit)
 
 DecoderOwonSPM::DecoderOwonSPM(FrameFormat::DataFormat df)
   : DecoderScpi(df, { { "MEAS:ALL:INFO?" }, { "CONF:ALL?" }, { "OUTP?", {}, 0, 3, false, true },
-                      { "VOLT?", {}, 0, 4, false, true }, { "CURR?", {}, 0, 4, false, true } })
+                      { "VOLT?", {}, 0, 4, false, true }, { "CURR?", {}, 0, 4, false, true },
+                      { "VOLT:LIM?", {}, 0, 8, false, true }, { "CURR:LIM?", {}, 0, 8, false, true } })
 {
   m_name = "OwonSPM";
 }
@@ -111,7 +112,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::parseAnswer(const Asked &
   // Control-query replies are status, never a DMM response (avoids clearing the LCD).
   const QByteArray query = asked.query.toUpper();
   // (the supply's front reads them from MeterConnection::scpiAnswer)
-  if (query == QByteArrayLiteral("VOLT?") || query == QByteArrayLiteral("CURR?") || query == QByteArrayLiteral("OUTP?"))
+  if (query == QByteArrayLiteral("VOLT?") || query == QByteArrayLiteral("CURR?") || query == QByteArrayLiteral("OUTP?")
+      || query == QByteArrayLiteral("VOLT:LIM?") || query == QByteArrayLiteral("CURR:LIM?"))
     return std::nullopt;
   // the answers tell what they are; a line that is neither (an echo, an
   // error, before the answer in the frame) gives nothing

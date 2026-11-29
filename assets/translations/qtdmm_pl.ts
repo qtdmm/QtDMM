@@ -2358,27 +2358,27 @@
 <context>
     <name>DecoderOwonSPM</name>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="145"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="147"/>
         <source>Voltage</source>
         <translation>Napięcie</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="145"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="147"/>
         <source>Current</source>
         <translation>Prąd</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="145"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="147"/>
         <source>Power</source>
         <translation>Moc</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="182"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="184"/>
         <source>Failure</source>
         <translation>Awaria</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="195"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="197"/>
         <source>Multimeter</source>
         <translation>Multimetr</translation>
     </message>
@@ -7716,84 +7716,84 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>MeterController</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="181"/>
+        <location filename="../../src/service/metercontroller.cpp" line="190"/>
         <source>Recording stopped: the meter measures %2 now, not %1</source>
         <translation>Nagrywanie zatrzymane: miernik mierzy teraz %2, a nie %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="182"/>
+        <location filename="../../src/service/metercontroller.cpp" line="191"/>
         <source>Function changed</source>
         <translation>Zmiana funkcji</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="188"/>
+        <location filename="../../src/service/metercontroller.cpp" line="197"/>
         <source>%1 cleared</source>
         <translation>%1 zgasł</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="202"/>
+        <location filename="../../src/service/metercontroller.cpp" line="211"/>
         <source>already starting, the recording goes on</source>
         <translation>nagrywanie już się uruchamia i jest kontynuowane</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="212"/>
-        <location filename="../../src/service/metercontroller.cpp" line="219"/>
+        <location filename="../../src/service/metercontroller.cpp" line="221"/>
+        <location filename="../../src/service/metercontroller.cpp" line="228"/>
         <source>SCPI: %1</source>
         <translation>SCPI: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="253"/>
+        <location filename="../../src/service/metercontroller.cpp" line="262"/>
         <source>%1 ended with exit code %2</source>
         <translation>%1 zakończył się z kodem wyjścia %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="368"/>
+        <location filename="../../src/service/metercontroller.cpp" line="377"/>
         <source>off</source>
         <translation>wył.</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="369"/>
+        <location filename="../../src/service/metercontroller.cpp" line="378"/>
         <source>waiting</source>
         <translation>czeka</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="529"/>
+        <location filename="../../src/service/metercontroller.cpp" line="538"/>
         <source>The meter shows %1</source>
         <translation>Miernik pokazuje %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="580"/>
+        <location filename="../../src/service/metercontroller.cpp" line="589"/>
         <source>already recording, the recording goes on</source>
         <translation>nagrywanie już trwa i jest kontynuowane</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="582"/>
+        <location filename="../../src/service/metercontroller.cpp" line="591"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>start zignorowany, wyświetlane nagranie nie jest jeszcze zapisane</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="623"/>
+        <location filename="../../src/service/metercontroller.cpp" line="632"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI: nagranie zapisano jako %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="795"/>
+        <location filename="../../src/service/metercontroller.cpp" line="804"/>
         <source>%1: %2 (%3)</source>
         <translation>%1: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="801"/>
+        <location filename="../../src/service/metercontroller.cpp" line="810"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="817"/>
-        <location filename="../../src/service/metercontroller.cpp" line="842"/>
+        <location filename="../../src/service/metercontroller.cpp" line="826"/>
+        <location filename="../../src/service/metercontroller.cpp" line="851"/>
         <source>%1: could not run %2</source>
         <translation>%1: nie można uruchomić %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="820"/>
+        <location filename="../../src/service/metercontroller.cpp" line="829"/>
         <source>%1: %2 is still running</source>
         <translation>%1: %2 nadal działa</translation>
     </message>
@@ -7925,6 +7925,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/service/metercontroller.cpp" line="93"/>
         <location filename="../../src/service/metercontroller.cpp" line="99"/>
+        <location filename="../../src/service/metercontroller.cpp" line="106"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
@@ -8286,8 +8287,9 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>PowerSupply</name>
     <message>
-        <location filename="../../src/core/powersupply.cpp" line="237"/>
-        <location filename="../../src/core/powersupply.cpp" line="243"/>
+        <location filename="../../src/core/powersupply.cpp" line="262"/>
+        <location filename="../../src/core/powersupply.cpp" line="294"/>
+        <location filename="../../src/core/powersupply.cpp" line="300"/>
         <source>No answer</source>
         <translation>Brak odpowiedzi</translation>
     </message>
@@ -8661,52 +8663,77 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>PsuFrontPanel</name>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="125"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="182"/>
         <source>%1: the voltage. Wheel or drag: %2 V a step, with Shift %3 V; double click: type it.</source>
         <translation>%1: napięcie. Kółko lub przeciąganie: %2 V na krok, z Shift %3 V; dwuklik: wpisać.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="135"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="192"/>
         <source>%1: current limit</source>
         <translation>%1: ograniczenie prądu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="141"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="198"/>
         <source>%1: output on or off</source>
         <translation>%1: wyjście włączone lub wyłączone</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="169"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="226"/>
+        <source>%1: over-voltage protection, the output goes off above it</source>
+        <translation>%1: zabezpieczenie nadnapięciowe, powyżej wyjście się wyłącza</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="228"/>
+        <source>%1: over-current protection, the output goes off above it</source>
+        <translation>%1: zabezpieczenie nadprądowe, powyżej wyjście się wyłącza</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="258"/>
         <source>All OUT off</source>
         <translation>Wyłącz OUT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="170"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="259"/>
         <source>Every output of this device shown off</source>
         <translation>Wyłącz wszystkie pokazane wyjścia tego urządzenia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="184"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="273"/>
         <source>EMERGENCY STOP</source>
         <translation>STOP AWARYJNY</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="185"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="274"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Natychmiast wyłącza wyjście, bez potwierdzenia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="224"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="299"/>
+        <source>OVP/OCP</source>
+        <translation>OVP/OCP</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="302"/>
+        <source>Shows the protection thresholds: above them the device switches the output off</source>
+        <translation>Pokazuje progi zabezpieczeń: powyżej urządzenie wyłącza wyjście</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="319"/>
+        <source>ARM: OUT switches the output on without asking. Not kept: off again after disconnecting, the emergency off or another bench.</source>
+        <translation>ARM: OUT włącza wyjście bez pytania. Nie jest zapisywane: wyłącza się po rozłączeniu, stopie awaryjnym lub zmianie stanowiska.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="369"/>
         <source>%1: the voltage was not set: %2</source>
         <translation>%1: napięcie nie zostało ustawione: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="286"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="445"/>
         <source>Output on</source>
         <translation>Włączenie wyjścia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="286"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="445"/>
         <source>Switch the output on? The voltage reaches what is connected.</source>
         <translation>Włączyć wyjście? Napięcie trafi do tego, co jest podłączone.</translation>
     </message>

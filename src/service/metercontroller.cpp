@@ -80,7 +80,7 @@ public:
     info.iMax = m_currentMax;
     info.uDecimals = 2;
     info.iDecimals = 3;
-    info.caps = SetVoltage | SetCurrent | MeasureCurrent | Regulation;
+    info.caps = SetVoltage | SetCurrent | MeasureCurrent | Regulation | Protection;
     Q_UNUSED(ch);
     return info;
   }
@@ -97,6 +97,13 @@ protected:
     if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("CURR?"),
                                                  QByteArrayLiteral("CURR ") + QByteArray::number(i, 'f', 3)))
       failCurrent(ch, tr("Not connected"));
+  }
+  void sendProtection(int ch, Limit which, double value) override
+  {
+    const bool ovp = which == Limit::Ovp;
+    const QByteArray what = ovp ? QByteArrayLiteral("VOLT:LIM") : QByteArrayLiteral("CURR:LIM");
+    if (ch != 0 || !m_connection->queueScpiQuery(what + '?', what + ' ' + QByteArray::number(value, 'f', ovp ? 2 : 3)))
+      failProtection(ch, tr("Not connected"));
   }
   void sendOutput(int ch, bool on) override
   {
@@ -121,6 +128,8 @@ private:
     if (!ok || !std::isfinite(value)) return;
     if (query.compare(QByteArrayLiteral("VOLT?"), Qt::CaseInsensitive) == 0) confirmVoltage(0, value);
     else if (query.compare(QByteArrayLiteral("CURR?"), Qt::CaseInsensitive) == 0) confirmCurrent(0, value);
+    else if (query.compare(QByteArrayLiteral("VOLT:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ovp, value);
+    else if (query.compare(QByteArrayLiteral("CURR:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ocp, value);
   }
 
   MeterConnection *m_connection;

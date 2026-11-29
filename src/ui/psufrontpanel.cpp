@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/psufrontpanel.h"
 
+#include <QDoubleSpinBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -11,6 +12,10 @@
 #include <QPixmap>
 #include <QTimer>
 #include <QToolButton>
+#include <QVBoxLayout>
+
+#include <algorithm>
+#include <cmath>
 
 #include "core/powersupply.h"
 #include "ui/controlbar.h"
@@ -78,6 +83,22 @@ PsuFrontPanel::PsuFrontPanel(PowerSupply *supply, QWidget *parent)
   rebuild();
 }
 
+QDoubleSpinBox *PsuFrontPanel::ovpBox(int ch) const
+{
+  for (const Strip &s : m_strips)
+    if (s.ch == ch)
+      return s.ovp;
+  return nullptr;
+}
+
+QDoubleSpinBox *PsuFrontPanel::ocpBox(int ch) const
+{
+  for (const Strip &s : m_strips)
+    if (s.ch == ch)
+      return s.ocp;
+  return nullptr;
+}
+
 RotaryKnob *PsuFrontPanel::knob(int ch) const
 {
   for (const Strip &s : m_strips)
@@ -105,8 +126,10 @@ void PsuFrontPanel::rebuild()
   m_allOff = nullptr;
   delete m_emergencyStop;
   m_emergencyStop = nullptr;
-  delete m_arm;
+  delete m_bottomLeft;   // ARM and the protection key with it
+  m_bottomLeft = nullptr;
   m_arm = nullptr;
+  m_protection = nullptr;
   if (!m_supply)
     return;
 
@@ -138,9 +161,12 @@ void PsuFrontPanel::rebuild()
     Strip s;
     s.ch = ch;
     s.box = new QWidget(controls());
-    auto *row = new QHBoxLayout(s.box);
-    row->setContentsMargins(0, 0, 0, 0);
+    auto *column = new QVBoxLayout(s.box);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(2);
+    auto *row = new QHBoxLayout;
     row->setSpacing(6);
+    column->addLayout(row);
     // the channel's name on its colour, as on the LCD, for knob and key
     auto *name = new QLabel(info.name, s.box);
     const QColor color = m_supply->color(ch);
@@ -176,6 +202,38 @@ void PsuFrontPanel::rebuild()
     if (s.current) row->addWidget(s.current, 0, Qt::AlignVCenter);
     row->addWidget(s.out, 0, Qt::AlignVCenter);
     row->addStretch(1);
+    if (info.caps & PowerSupply::Protection)
+    {
+      // OVP and OCP below the knobs: set seldom, so shown on request
+      s.protection = new QWidget(s.box);
+      auto *limits = new QHBoxLayout(s.protection);
+      limits->setContentsMargins(0, 0, 0, 0);
+      limits->addStretch(1);
+      auto field = [&](const QString &label, const QString &unit, int decimals, double max, const QString &tip)
+      {
+        auto *l = new QLabel(label, s.protection);
+        auto *box = new QDoubleSpinBox(s.protection);
+        box->setDecimals(decimals);
+        box->setRange(0, max);
+        box->setSuffix(' ' + unit);
+        box->setKeyboardTracking(false);
+        box->setToolTip(tip);
+        limits->addWidget(l);
+        limits->addWidget(box);
+        return box;
+      };
+      s.ovp = field(QStringLiteral("OVP"), QStringLiteral("V"), info.uDecimals, info.uMax * 1.1,
+                    tr("%1: over-voltage protection, the output goes off above it").arg(info.name));
+      s.ocp = field(QStringLiteral("OCP"), QStringLiteral("A"), info.iDecimals, info.iMax * 1.1,
+                    tr("%1: over-current protection, the output goes off above it").arg(info.name));
+      limits->addStretch(1);
+      s.protection->hide();
+      column->addWidget(s.protection);
+      connect(s.ovp, &QDoubleSpinBox::valueChanged, this, [this, ch](double v)
+      { if (m_supply) m_supply->requestProtection(ch, PowerSupply::Limit::Ovp, v); });
+      connect(s.ocp, &QDoubleSpinBox::valueChanged, this, [this, ch](double v)
+      { if (m_supply) m_supply->requestProtection(ch, PowerSupply::Limit::Ocp, v); });
+    }
     m_grid->addWidget(s.box, k / columns, k % columns);
     connect(s.knob, &RotaryKnob::turned, this, [this, ch](double v) { turned(ch, v); });
     if (s.current)
@@ -226,9 +284,33 @@ void PsuFrontPanel::rebuild()
       m_supply->allOff();
     });
   }
-  if (m_supply->confirmOutputOn() && !shown.isEmpty())
+  const bool protection = std::any_of(m_strips.cbegin(), m_strips.cend(), [](const Strip &s) { return s.protection; });
+  if ((m_supply->confirmOutputOn() || protection) && !shown.isEmpty())
   {
-    m_arm = new QToolButton(controls());
+    m_bottomLeft = new QWidget(controls());
+    auto *left = new QHBoxLayout(m_bottomLeft);
+    left->setContentsMargins(0, 0, 0, 0);
+    left->setSpacing(8);
+    m_grid->addWidget(m_bottomLeft, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignLeft);
+  }
+  if (protection && m_bottomLeft)
+  {
+    m_protection = new QToolButton(m_bottomLeft);
+    m_protection->setText(tr("OVP/OCP"));
+    m_protection->setCheckable(true);
+    m_protection->setStyleSheet(ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee)));
+    m_protection->setToolTip(tr("Shows the protection thresholds: above them the device switches the output off"));
+    m_bottomLeft->layout()->addWidget(m_protection);
+    connect(m_protection, &QToolButton::toggled, this, [this](bool on)
+    {
+      for (const Strip &s : std::as_const(m_strips))
+        if (s.protection)
+          s.protection->setVisible(on);
+    });
+  }
+  if (m_supply->confirmOutputOn() && m_bottomLeft)
+  {
+    m_arm = new QToolButton(m_bottomLeft);
     m_arm->setText(QStringLiteral("ARM"));
     m_arm->setCheckable(true);
     m_arm->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -236,7 +318,7 @@ void PsuFrontPanel::rebuild()
     m_arm->setStyleSheet(QStringLiteral("QToolButton { border: none; background: transparent; font-weight: bold; }"));
     m_arm->setToolTip(tr("ARM: OUT switches the output on without asking. Not kept: off again after "
                          "disconnecting, the emergency off or another bench."));
-    m_grid->addWidget(m_arm, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignLeft);
+    m_bottomLeft->layout()->addWidget(m_arm);
     connect(m_arm, &QToolButton::toggled, this, [this](bool on)
     {
       if (m_supply)
@@ -302,6 +384,20 @@ void PsuFrontPanel::showState(int ch)
     s.knob->setValue(st.setpoint);
   if (s.current && st.currentSetState == PowerSupply::SetState::Confirmed && !s.current->isEditing())
     s.current->setValue(st.currentSetpoint);
+  // the thresholds as the device has them, unless one is being typed
+  auto follow = [&](QDoubleSpinBox *box, double value)
+  {
+    if (!box)
+      return;
+    box->setEnabled(settable);
+    if (!box->hasFocus() && !std::isnan(value))
+    {
+      const QSignalBlocker block(box);
+      box->setValue(value);
+    }
+  };
+  follow(s.ovp, st.ovp);
+  follow(s.ocp, st.ocp);
 }
 
 void PsuFrontPanel::turned(int ch, double value)

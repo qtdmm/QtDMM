@@ -12,6 +12,7 @@ class PsuLcdWidget;
 class QGridLayout;
 class QLabel;
 class QTimer;
+class QDoubleSpinBox;
 class QToolButton;
 class RotaryKnob;
 
@@ -48,6 +49,10 @@ public:
   QToolButton  *emergencyStopKey() const { return m_emergencyStop; }
   /// ARM (PowerSupply::armed()); nullptr when the supply does not ask.
   QToolButton  *armKey() const { return m_arm; }
+  /// Shows the OVP/OCP thresholds; nullptr when the supply has none.
+  QToolButton  *protectionKey() const { return m_protection; }
+  QDoubleSpinBox *ovpBox(int ch) const;
+  QDoubleSpinBox *ocpBox(int ch) const;
 
 private:
   /// The LCD's channels and the controls anew (channels shown, colours, limits).
@@ -66,6 +71,9 @@ private:
     QWidget     *box = nullptr;
     RotaryKnob  *knob = nullptr;
     RotaryKnob  *current = nullptr;
+    QWidget     *protection = nullptr;   ///< OVP and OCP, shown with m_protection
+    QDoubleSpinBox *ovp = nullptr;
+    QDoubleSpinBox *ocp = nullptr;
     QToolButton *out = nullptr;
     bool         turning = false;   ///< turned since the last answer: the knob is the user's
     double       pending = 0;       ///< to send
@@ -78,6 +86,8 @@ private:
   QToolButton  *m_allOff = nullptr;
   QToolButton  *m_emergencyStop = nullptr;
   QToolButton  *m_arm = nullptr;
+  QToolButton  *m_protection = nullptr;   ///< shows the OVP/OCP fields
+  QWidget      *m_bottomLeft = nullptr;   ///< ARM and m_protection
   /// ARM's look and the OUT keys' frame for @p armed.
   void          showArmed(bool armed);
   QTimer       *m_send;

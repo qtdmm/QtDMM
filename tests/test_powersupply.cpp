@@ -51,6 +51,7 @@ public:
   bool asks = false;   ///< confirmOutputOn()
   QList<std::pair<int, double>> voltages;   ///< what was sent
   QList<std::pair<int, bool>> outputs;
+  QList<std::pair<int, double>> limits;   ///< (Limit, value) sent
   using PowerSupply::confirmVoltage;
   using PowerSupply::setConnected;
   using PowerSupply::setExternal;
@@ -64,6 +65,11 @@ protected:
       confirmVoltage(ch, u);
     else if (answer == Answer::Refuse)
       failVoltage(ch, "Out of range");
+  }
+  void sendProtection(int ch, Limit which, double value) override
+  {
+    limits << std::make_pair(int(which), value);
+    confirmProtection(ch, which, value);
   }
   void sendOutput(int ch, bool on) override
   {
@@ -319,6 +325,18 @@ int main(int argc, char **argv)
       asking.setArmed(true);
       asking.setConnected(false);
       check(!asking.armed(), "disconnected: ARM off again");
+    }
+    // OVP/OCP: sent, read back into the fields, shown on request
+    {
+      FakeSupply prot(1, PowerSupply::SetVoltage | PowerSupply::Protection);
+      PsuFrontPanel protPanel(&prot);
+      check(protPanel.protectionKey() && protPanel.ovpBox(0) && !protPanel.ovpBox(0)->isVisibleTo(&protPanel),
+            "OVP/OCP: the key, the fields hidden at first");
+      protPanel.protectionKey()->click();
+      protPanel.ovpBox(0)->setValue(12.5);
+      check(prot.state(0).ovp == 12.5 && prot.limits == QList<std::pair<int, double>>({ { 0, 12.5 } }),
+            "OVP sent and read back");
+      check(!prot.requestProtection(0, PowerSupply::Limit::Ocp, std::nan("")), "no threshold: nothing sent");
     }
 
     // locked, failed, measured
