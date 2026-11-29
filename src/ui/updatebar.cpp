@@ -176,10 +176,13 @@ void UpdateBar::finish(const QList<NewsItem> &news)
 void UpdateBar::showNews(const QList<NewsItem> &news)
 {
   QString text = tr("New on qtdmm.de: %1").arg(news.first().title);
-  QList<Button> buttons{ { tr("Read"), [this, url = news.first().link] {
-                            QDesktopServices::openUrl(url);
-                            hide();
-                          } } };
+  QList<Button> buttons;
+  // a link that was not https was dropped (NewsFeed::parse): no Read then
+  if (const QUrl url = news.first().link; url.isValid())
+    buttons.append({ tr("Read"), [this, url] {
+                      QDesktopServices::openUrl(url);
+                      hide();
+                    } });
   if (news.size() > 1)
   {
     text += ' ' + tr("(and %n more)", nullptr, int(news.size() - 1));

@@ -149,6 +149,21 @@ int main(int argc, char **argv)
   check(appimage.url.toString().endsWith("QtDMM-26.4-x86_64.AppImage") && appimage.sha256.size() == 64
           && appimage.size > 1000000,
         "the AppImage: url, SHA256, size");
+  // R21-06: only https from the feed (no test server named here)
+  {
+    const QByteArray bad = R"({"format": 1, "beta": null, "stable": {"version": "26.5", "date": "2027-01-01",
+      "notes": "file:///etc/passwd", "files": {"appimage": {"url": "smb://x/QtDMM.AppImage", "sha256": "", "size": 1}}}})";
+    const QByteArray saved = qgetenv("QTDMM_UPDATE_URL");
+    qunsetenv("QTDMM_UPDATE_URL");
+    const auto o = UpdateCheck::offer(bad, "26.3", false);
+    check(o && o->notes.isEmpty() && o->files.value("appimage").url.isEmpty(),
+          "file: and smb: links of the feed dropped");
+    const QList<NewsItem> news = NewsFeed::parse("<rss><channel><item><title>&lt;b&gt;x&lt;/b&gt;</title>"
+                                                 "<link>file:///etc/passwd</link><guid>g</guid></item></channel></rss>");
+    check(news.size() == 1 && news[0].link.isEmpty(), "a news link not https: dropped");
+    if (!saved.isEmpty())
+      qputenv("QTDMM_UPDATE_URL", saved);
+  }
   check(UpdateCheck::fileKind(UpdateCheck::Install::WindowsInstaller) == "windows-installer"
           && UpdateCheck::fileKind(UpdateCheck::Install::Source).isEmpty(),
         "file kinds");
@@ -197,6 +212,7 @@ int main(int argc, char **argv)
   bar.findChildren<QPushButton *>().first()->click();
   const bool shown = waitFor([&] { return buttons(bar).contains("Skip this version"); });
   const QString text = bar.findChild<QLabel *>()->text();
+  check(bar.findChild<QLabel *>()->textFormat() == Qt::PlainText, "the banner shows plain text, never markup (R21-06)");
   check(shown && text.contains("26.4") && settings.getString("Update/last") == QDate::currentDate().toString(Qt::ISODate),
         "Yes: 26.4 offered: " + text);
   check(!buttons(bar).contains("Download") || UpdateCheck::installKind() != UpdateCheck::Install::Source,
