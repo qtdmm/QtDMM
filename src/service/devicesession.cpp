@@ -478,6 +478,19 @@ QList<MeterController *> DeviceSession::controllers() const
   return m_opened;
 }
 
+void DeviceSession::setOrder(const QStringList &deviceIds)
+{
+  QList<MeterController *> ordered;
+  for (const QString &id : deviceIds)
+    for (MeterController *ctl : std::as_const(m_opened))
+      if (ctl->deviceId() == id && !ordered.contains(ctl))
+        ordered << ctl;
+  for (MeterController *ctl : std::as_const(m_opened))
+    if (!ordered.contains(ctl))
+      ordered << ctl;
+  m_opened = ordered;
+}
+
 MeterController *DeviceSession::controller(const QString &source) const
 {
   for (MeterController *ctl : controllers())

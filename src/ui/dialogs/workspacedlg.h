@@ -13,7 +13,8 @@ class WorkspaceDlg : public QDialog
 {
   Q_OBJECT
 public:
-  WorkspaceDlg(const QString &name, const QString &description, const QPixmap &picture, QWidget *parent = nullptr);
+  WorkspaceDlg(const QString &name, const QString &description, const QPixmap &picture, QWidget *parent = nullptr,
+               bool chooseFile = true);
   QString name() const;
   QString description() const;
 

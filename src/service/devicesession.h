@@ -119,6 +119,9 @@ public:
 
   /// The meters open() opened, in their order.
   QList<MeterController *> controllers() const;
+  /// The meters of these My devices ids first, in this order (a bench
+  /// loaded); the others after them as they were.
+  void        setOrder(const QStringList &deviceIds);
   /// The meter whose readings come from @p source (MeterController::source()).
   MeterController *controller(const QString &source) const;
   /// The meter of @p value; nullptr for an empty source or while that meter

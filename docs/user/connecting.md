@@ -329,7 +329,8 @@ of the project button:
 
 - **Save bench** (Ctrl+S) writes into the file of the bench in use, without
   a question, with a new picture of the windows. A bench not saved yet
-  asks for its name first, as *Save bench as*.
+  asks for its name and description only, one dialog: it goes into the
+  project's benches under its name (a name taken there gets a number).
 - **Save bench as...** asks for a name and a description, shows the
   picture of the windows that goes into the file, then for the file.
 - **New empty bench** switches the outputs of supplies and generators off,
@@ -380,8 +381,9 @@ loaded last.
 last by their names, favourites first, then newest first; the tooltip shows
 the description, the picture and the file. **Clear list** empties it but for
 the favourites. The node **Recent benches** at
-the top of the sidebar shows the same list, folded at the start; the name
-of the bench in use stands after **Bench**. A double click or Enter loads one, its context menu also opens its folder or takes
+the top of the sidebar shows the same benches, shown once one was saved:
+favourites first, then by name, so they keep their places; the bench in
+use is bold, its name also stands after **Bench**. A double click or Enter loads one, its context menu also opens its folder or takes
 it off the list; its star makes it a favourite (see [My devices](my-devices.md)). A file that is gone is grey. The list is shared by all
 QtDMM windows; how many it shows is set under **Preferences** >
 **Appearance** > **Recent benches** (10, *none* hides it).

@@ -10,7 +10,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-WorkspaceDlg::WorkspaceDlg(const QString &name, const QString &description, const QPixmap &picture, QWidget *parent)
+WorkspaceDlg::WorkspaceDlg(const QString &name, const QString &description, const QPixmap &picture, QWidget *parent,
+                           bool chooseFile)
   : QDialog(parent)
 {
   setWindowTitle(tr("Save bench"));
@@ -34,7 +35,7 @@ WorkspaceDlg::WorkspaceDlg(const QString &name, const QString &description, cons
   layout->addWidget(preview);
 
   auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
-  buttons->button(QDialogButtonBox::Ok)->setText(tr("&Save..."));
+  buttons->button(QDialogButtonBox::Ok)->setText(chooseFile ? tr("&Save...") : tr("&Save"));
   buttons->button(QDialogButtonBox::Ok)->setDefault(true);
   connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
   connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);

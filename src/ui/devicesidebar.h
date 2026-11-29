@@ -85,6 +85,7 @@ public:
     QString name;           ///< empty: the file's name without the suffix
     QString tooltip;        ///< empty: the path
     bool    favorite = false;   ///< starred: first, never drops out of the list
+    bool    current = false;    ///< the bench in use: bold
   };
   struct Service
   {
