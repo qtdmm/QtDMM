@@ -104,6 +104,8 @@ public:
   static QString projectOf(const QString &file, const QString &open = QString());
   /// @p name in @p dir if free, else "name (2).ext", "name (3).ext" ...
   static QString freeName(const QString &dir, const QString &name);
+  /// While New project asks what becomes of the bench: the new project's name.
+  QString     newProjectName() const { return m_newName; }
   /// @p name if no bench in the project @p project has it (its name, else
   /// its file's), else "name (2)", "name (3)" ... (case does not count).
   static QString freeBenchName(const QString &project, const QString &name);
@@ -159,6 +161,7 @@ private:
 
   QString           m_folder;
   QString           m_baseFolder;
+  QString           m_newName;   ///< newProjectName()
   QStackedWidget   *m_pages;
   QAction          *m_newAction;
   QAction          *m_openAction;

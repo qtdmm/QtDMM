@@ -249,7 +249,7 @@ DeviceSidebar::DeviceSidebar(DeviceLibrary *library, QWidget *parent)
     else if (item == m_newBenchItem)
       Q_EMIT newBenchRequested();
     else if (item == m_newProjectItem)
-      Q_EMIT newProjectRequested();
+      Q_EMIT newBenchRequested();   // a bench more in the project [E 29.11.]
     else if (item->parent() == m_workspaces && column == kShown)
       Q_EMIT favoriteRequested(item->data(0, Qt::UserRole).toString(), !item->data(0, Qt::UserRole + 1).toBool());
     else if (column == kShown && !item->data(kShown, kMarks).isNull())
@@ -641,11 +641,11 @@ void DeviceSidebar::setProject(const QString &name, const QList<Workspace> &benc
       item->setFont(0, f);
     }
   }
-  m_newProjectItem = new QTreeWidgetItem(m_project, { tr("+ New project...") });
+  m_newProjectItem = new QTreeWidgetItem(m_project, { tr("+ New bench...") });
   m_newProjectItem->setFlags(Qt::ItemIsEnabled);
   m_newProjectItem->setFirstColumnSpanned(true);
   m_newProjectItem->setForeground(0, palette().color(QPalette::Disabled, QPalette::WindowText));
-  m_newProjectItem->setToolTip(0, tr("Make another project and open it"));
+  m_newProjectItem->setToolTip(0, tr("A new empty bench in this project: outputs off, every device closed"));
   m_project->setExpanded(true);
   m_filling = false;
 }

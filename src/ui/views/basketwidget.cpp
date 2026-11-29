@@ -338,25 +338,35 @@ void BasketWidget::setFolder(const QString &folder)
 
 void BasketWidget::newSLOT()
 {
-  if (m_leaveCheck && !m_leaveCheck(Leave::New))
+  // the name first, as for a bench; the folder is made in the projects'
+  // folder [E 29.11.]; then what becomes of the bench (the leave check asks
+  // with the name)
+  QInputDialog dlg(this);
+  dlg.setWindowTitle(tr("New project"));
+  dlg.setLabelText(tr("&Name:"));
+  dlg.setOkButtonText(tr("&Make"));
+  if (dlg.exec() != QDialog::Accepted)
+    return;
+  QString name = dlg.textValue().trimmed();
+  name.replace(QRegularExpression(R"([/\\:*?"<>|])"), "_");
+  if (name.isEmpty())
     return;
   QDir().mkpath(m_baseFolder);
-  // a folder to be made: folders only, no "All files (*)" [V 09.11.]
-  QFileDialog dlg(this, tr("New project: the name of its folder"), m_baseFolder);
-  dlg.setAcceptMode(QFileDialog::AcceptSave);
-  dlg.setFileMode(QFileDialog::AnyFile);
-  dlg.setFilter(QDir::AllDirs | QDir::NoDotAndDotDot | QDir::Drives);
-  dlg.setNameFilter(tr("Project folder (*)"));
-  dlg.setLabelText(QFileDialog::FileName, tr("Project:"));
-  dlg.setLabelText(QFileDialog::Accept, tr("Make"));
-  if (dlg.exec() != QDialog::Accepted || dlg.selectedFiles().isEmpty())
+  const QString dir = QDir(m_baseFolder).filePath(freeName(m_baseFolder, name));
+  m_newName = QFileInfo(dir).fileName();
+  const bool leave = !m_leaveCheck || m_leaveCheck(Leave::New);
+  if (!leave)
+  {
+    m_newName.clear();
     return;
-  const QString dir = dlg.selectedFiles().constFirst();
+  }
   if (!QDir().mkpath(dir) || !writeProjectFile(dir))
   {
+    m_newName.clear();
     Q_EMIT error(tr("Project: cannot make the folder %1").arg(QDir::toNativeSeparators(dir)));
     return;
   }
+  m_newName.clear();
   setFolder(dir);
   Q_EMIT projectOpened();
 }
