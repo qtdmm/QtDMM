@@ -303,6 +303,8 @@ protected:
   /// showing @p value; not shown yet, not among m_added.
   QMdiSubWindow *addGraphWindow(const QString &name, const QString &title, const ValueRef &value);
   GraphView *graphViewOf(const QMdiSubWindow *win) const;
+  /// What a new graph @p win starts with ticked (GraphAutofill).
+  QList<ValueRef> autofillGraphValues(const QMdiSubWindow *win) const;
   /// The graph windows, the first one first.
   QList<QMdiSubWindow *> graphWindows() const;
   /// The recording of @p ctl when a graph shows a value of it, else nullptr:
