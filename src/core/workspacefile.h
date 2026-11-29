@@ -28,6 +28,9 @@ public:
 
   QString     name;
   QString     description;
+  /// Where an imported bench was copied from (its absolute path); empty:
+  /// made here. Loading that file again offers this copy.
+  QString     importedFrom;
   int         width = 0;      ///< the main window's size, 0: none
   int         height = 0;
   /// The window's device of a file before 26.4 (its id in My devices),

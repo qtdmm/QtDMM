@@ -264,6 +264,7 @@ std::optional<WorkspaceFile> WorkspaceFile::read(const QString &path, QString *e
   ws.version = root.value("version").toInt();
   ws.name = root.value("name").toString();
   ws.description = root.value("description").toString();
+  ws.importedFrom = root.value("importedFrom").toString();
   const QJsonObject window = root.value("window").toObject();
   ws.width = window.value("width").toInt();
   ws.height = window.value("height").toInt();
@@ -441,6 +442,8 @@ bool WorkspaceFile::write(const QString &path, QString *error) const
                     { "layout", layout }, { "views", views } };
   if (!rest.isEmpty())
     root.insert("other", QJsonObject::fromVariantMap(rest));
+  if (!importedFrom.isEmpty())
+    root.insert("importedFrom", importedFrom);
   if (!thumbnail.isEmpty())
     root.insert("thumbnail", QString::fromLatin1(thumbnail.toBase64()));
   const QByteArray data = QJsonDocument(root).toJson(QJsonDocument::Indented);

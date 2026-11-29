@@ -90,7 +90,9 @@ A bench belongs to the project in whose folder it lies, also in a
 subfolder of it. Loading a bench that lies outside the open project -
 saved anywhere, or in another project - imports it: a message says from
 where, **Import** copies it into the project under a free name and loads
-the copy, the original stays as it is; or cancel. The bench in use always
+the copy, the original stays as it is; or cancel. A bench imported before
+is offered again instead: **Open existing** loads that copy, **Import
+again** makes another one ("Lab 1 (2)"). The bench in use always
 belongs to the open project, and the project never switches by
 itself. A bench saved with another configuration (another
 computer, another user) takes a device of the same name and model from
