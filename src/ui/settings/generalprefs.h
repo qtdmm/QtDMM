@@ -10,7 +10,7 @@ class QLineEdit;
 /// Settings page "General": what QtDMM does at program exit (warn about
 /// unsaved data, keep the window's position and size) and the programs it
 /// runs (sigrok-cli, LabPlot), the folder for new project baskets. Keys
-/// Alert/unsaved-file, Save/window-pos, Save/window-size,
+/// Windows/auto-save, Alert/unsaved-file, Save/window-pos, Save/window-size,
 /// Port settings/sigrok_exe, Programs/labplot, Basket/base-dir, Basket/by-type,
 /// and whether to look for a new version and news (Update/check, Update/beta,
 /// Update/news; not in
@@ -38,6 +38,7 @@ public Q_SLOTS:
   void applySLOT() override;
 
 private:
+  QCheckBox *ui_saveBench;   ///< Windows/auto-save
   QCheckBox *ui_alertUnsavedData, *ui_saveWindowPos, *ui_saveWindowSize;
   QCheckBox *ui_byType;   ///< Basket/by-type
   QCheckBox *ui_updateCheck = nullptr, *ui_updateBeta = nullptr;   ///< Update/check, Update/beta

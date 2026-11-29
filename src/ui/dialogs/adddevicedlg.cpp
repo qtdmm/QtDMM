@@ -286,6 +286,8 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   m_saveOnly->setFixedSize(kTargetSize);
   connect(m_connect, &QToolButton::clicked, this, [this] { finish(Connect); });
   connect(m_saveOnly, &QToolButton::clicked, this, [this] { finish(SaveOnly); });
+  // the first device: just connected [E 29.11.]; Save only from the second on
+  m_saveOnly->setVisible(m_library && !m_library->list().isEmpty());
   targets->addStretch();
   targets->addWidget(m_connect);
   targets->addWidget(m_saveOnly);
