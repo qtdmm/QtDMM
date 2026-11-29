@@ -616,7 +616,7 @@ protected:
   /// offers first to move the bench along (Leave::New); asked then also for
   /// a bench unchanged, true and @p moved when it moves.
   bool        leaveBench(const QString &title, const QStringList &unsaved, const QString &discard,
-                         const QString &moveInto = QString(), bool *moved = nullptr);
+                         const QString &moveInto = QString(), bool *moved = nullptr, const QString &project = QString());
   /// New empty bench: outputs off, every device closed, the windows as at
   /// a first start; the project stays open. Save bench then asks its name.
   void        newEmptyBench();

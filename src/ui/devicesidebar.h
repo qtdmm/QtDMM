@@ -207,8 +207,6 @@ Q_SIGNALS:
   void        workspaceRequested(const QString &path);
   /// "+ New bench..." at Recent benches: a new empty bench.
   void        newBenchRequested();
-  /// "+ New project..." in the project's node.
-  void        newProjectRequested();
   /// Take @p path off the list of workspaces used last.
   void        removeWorkspaceRequested(const QString &path);
   /// Make @p path a favourite (@p on) or no more: its star, its menu.
@@ -253,7 +251,7 @@ private:
   DeviceLibrary   *m_library = nullptr;
   QTreeWidgetItem *m_project = nullptr;
   QTreeWidgetItem *m_newBenchItem = nullptr;     ///< "+ New bench..." at Recent benches
-  QTreeWidgetItem *m_newProjectItem = nullptr;   ///< "+ New project..." in the project's node
+  QTreeWidgetItem *m_newProjectItem = nullptr;   ///< "+ New bench..." in the project's node
   bool        m_offerNewBench = false;           ///< setWorkspaces()
   QTreeWidgetItem *m_workspaces = nullptr;
   QTreeWidgetItem *m_devices = nullptr;

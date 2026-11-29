@@ -21,8 +21,8 @@ Switch the window on with **Project** in the menu (Ctrl+6).
 
 The project's name at the top of the window has **New project...**,
 **Open project...** and **Close project**, which goes back to the default
-project (the default project itself is not closed). New projects are made
-in the folder set under **Settings → General → Folder for new projects**
+project (the default project itself is not closed). **New project...**
+asks for its name only; new projects are made in the folder set under **Settings → General → Folder for new projects**
 (Documents/QtDMM at first).
 
 The second button of the toolbar shows and hides the project's window;
@@ -41,10 +41,11 @@ changed, the outputs of supplies and generators go off first. Then the
 project you open loads a bench of its own: the one used last in it (kept
 in `project.qtdmm`), else its only one. With more benches and none used
 last the start page lists them, a click loads one; without any it says
-so. **New project...** with a bench running asks once whether to **move**
-the bench into the new project (the default) or not, or to cancel; a
-changed bench not moved is saved or discarded with the same answer
-(**Don't move, save** / **Don't move, discard**) before it closes. The project's window does not open by itself; a
+so. **New project...** with a bench running asks after the name: a saved
+bench whether to **move** it into the new project (the default) or not, or
+to cancel; a changed bench not moved is saved or discarded with the same
+answer (**Don't move, save** / **Don't move, discard**) before it closes.
+A bench never saved is **taken along** (the default) or **discarded**. The project's window does not open by itself; a
 new project made with the project button shows it. A window not yet
 placed goes to the right, like the readings table. The list leaves out
 `project.qtdmm`, the file in which QtDMM keeps the project's name,
@@ -62,7 +63,10 @@ restarts.
 
 While a project is open, the sidebar shows **Project: name** at the top
 with its benches (the one in use in bold; a double click loads one) and
-**+ New project...**, which makes another project and opens it. To save
+**+ New bench...**, a new empty bench in the project. *Recent benches*
+then lists the benches of the other projects, with their project after
+the name ("Sine - Default"); the default project is among the recent
+projects of the start page once there is another. To save
 the devices and windows as they are as a new bench of the project use
 **Save bench as...** (menu of the node Bench).
 
@@ -86,8 +90,10 @@ A bench belongs to the project in whose folder it lies, also in a
 subfolder of it. Loading a bench that lies outside the open project -
 saved anywhere, or in another project - asks: **Copy** it into the project
 (the copy is loaded, the file stays where it is), **Only open** it where it
-lies (*Save bench* then proposes the project), or cancel. The project
-never switches by itself. A bench saved with another configuration (another
+lies (the default, *Save bench* then proposes the project; the node Bench
+shows its project after the name, "Bench - Sine (Default)", and at exit
+it is saved into its own file), or cancel. The project never switches by
+itself. A bench saved with another configuration (another
 computer, another user) takes a device of the same name and model from
 *My devices* instead of adding it a second time.
 

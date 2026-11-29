@@ -539,6 +539,7 @@ void MainWindow::createViews()
       recentProjects().add(folder);
     updateWindowTitle();
     updateProjectSidebar();
+    updateRecentWorkspaces();   // the open project's benches are in its node
     fillEmptyProject();
     // without a basket everything is as before
     for (QAction *a : { m_graphToBasket, m_tableToBasket })
@@ -1732,7 +1733,6 @@ void MainWindow::createSidebar()
   connect(m_sidebar, &DeviceSidebar::serviceCodeRequested, this, &MainWindow::showWebViewCode);
   connect(m_sidebar, &DeviceSidebar::workspaceRequested, this, &MainWindow::loadWorkspaceFile);
   connect(m_sidebar, &DeviceSidebar::newBenchRequested, this, &MainWindow::newEmptyBench);
-  connect(m_sidebar, &DeviceSidebar::newProjectRequested, m_basket->newAction(), &QAction::trigger);
   connect(m_sidebar, &DeviceSidebar::removeWorkspaceRequested, this, [this](const QString &file)
   {
     recentWorkspaces().remove(file);
@@ -5302,7 +5302,7 @@ void MainWindow::updateBenchChanged()
 }
 
 bool MainWindow::leaveBench(const QString &title, const QStringList &unsaved, const QString &discard,
-                            const QString &moveInto, bool *moved)
+                            const QString &moveInto, bool *moved, const QString &project)
 {
   updateBenchChanged();
   // a bench never saved nor loaded, built by hand: asked once it has a
@@ -5319,7 +5319,11 @@ bool MainWindow::leaveBench(const QString &title, const QStringList &unsaved, co
       changed = false;
     else if (changed && autoSaveBench())
     {
-      saveBench();
+      // into its own file, also one of another project (Only open): no
+      // dialog at exit, no copy in the open project [E 29.11.]
+      writeWorkspace(m_workspaceFile,
+                     m_workspaceName.isEmpty() ? QFileInfo(m_workspaceFile).completeBaseName() : m_workspaceName,
+                     m_workspaceDescription);
       changed = m_benchChanged;
     }
   }
@@ -5331,7 +5335,9 @@ bool MainWindow::leaveBench(const QString &title, const QStringList &unsaved, co
   QStringList text;
   // [E 25.11.] moving along first, then what becomes of the bench when not
   if (move)
-    text << tr("Move the bench \u201c%1\u201d into the new project?").arg(moveInto).toHtmlEscaped();
+    text << (project.isEmpty() ? tr("Move the bench \u201c%1\u201d into the new project?").arg(moveInto)
+                               : tr("Move the bench \u201c%1\u201d into \u201c%2\u201d?").arg(moveInto, project))
+              .toHtmlEscaped();
   if (neverSaved)
     text << tr("The bench has not been saved yet. Save it?");
   else if (bench)
@@ -5413,8 +5419,29 @@ bool MainWindow::leaveProject(BasketWidget::Leave why)
   if (why == BasketWidget::Leave::New)
   {
     bool moved = false;
-    const QString name = m_benchNew || m_workspaceName.isEmpty() ? tr("new") : m_workspaceName;
-    if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard"), name, &moved))
+    const QString project = m_basket->newProjectName();
+    if (m_workspaceFile.isEmpty() && m_session->controllers().isEmpty())
+      ;   // nothing to take along
+    else if (m_workspaceFile.isEmpty())
+    {
+      // a bench never saved: taken along or not, one question [E 29.11.]
+      QMessageBox question(QMessageBox::Question, tr("QtDMM: New project"),
+                           tr("Take the bench along into \u201c%1\u201d?").arg(project),
+                           QMessageBox::Cancel, this);
+      QPushButton *take = question.addButton(tr("&Take along"), QMessageBox::AcceptRole);
+      QPushButton *discard = question.addButton(tr("&Discard"), QMessageBox::DestructiveRole);
+      question.setDefaultButton(take);
+      question.exec();
+      if (question.clickedButton() == take)
+        moved = true;
+      else if (question.clickedButton() != discard)
+        return false;
+      // its recordings: asked about when they go
+      else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard")))
+        return false;
+    }
+    else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard"), m_workspaceName,
+                         &moved, project))
       return false;
     if (moved)
       m_moveBenchPending = true;   // openProjectBench() moves it once the project is there
@@ -5598,7 +5625,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
                          QMessageBox::Cancel, this);
     QPushButton *copyButton = question.addButton(tr("&Copy"), QMessageBox::AcceptRole);
     QPushButton *openButton = question.addButton(tr("&Only open"), QMessageBox::ActionRole);
-    question.setDefaultButton(copyButton);
+    question.setDefaultButton(openButton);   // a quick Enter makes no copies [E 29.11.]
     question.exec();
     if (question.clickedButton() != copyButton && question.clickedButton() != openButton)
       return false;
@@ -5689,7 +5716,15 @@ void MainWindow::setCurrentWorkspace(const QString &file)
   if (ws && m_basket)
     if (const QString project = BasketWidget::projectOf(file, m_basket->folder()); !project.isEmpty())
       BasketWidget::setProjectValue(project, "lastBench", QDir(project).relativeFilePath(file));
-  m_sidebar->setCurrentWorkspace(m_workspaceName, ws ? workspaceTooltip(file, *ws) : QString());
+  // one of another project (Only open): its project after the name, the
+  // project node is not its [E 29.11.]
+  QString shown = m_workspaceName;
+  if (ws && m_basket && projectShown())
+    if (const QString project = BasketWidget::projectOf(file, m_basket->folder());
+        !project.isEmpty() && project != QDir(m_basket->folder()).absolutePath())
+      shown = QString("%1 (%2)").arg(shown.isEmpty() ? QFileInfo(file).completeBaseName() : shown,
+                                     BasketWidget::projectName(project));
+  m_sidebar->setCurrentWorkspace(shown, ws ? workspaceTooltip(file, *ws) : QString());
   // just loaded or saved: no star; the clock compares from now on (here
   // in the constructor the windows are not all there yet)
   m_benchSaved = ws ? benchState(ws->keys, ws->devices) : QMap<QString, QString>();
@@ -5699,6 +5734,7 @@ void MainWindow::setCurrentWorkspace(const QString &file)
   m_sidebar->setBenchChanged(false);
   updateWindowTitle();
   updateProjectSidebar();
+  updateRecentWorkspaces();   // the one in use bold
 }
 
 
@@ -5822,6 +5858,10 @@ void MainWindow::fillEmptyProject()
     for (const QString &dir : recentProjects().list())
       if (dir != project && QFileInfo(dir).isDir() && dirs.size() < 5)
         dirs << dir;
+  // the default project too, once it is not the only one: the way back to it
+  if (const QString def = ProjectFolder::defaultProject();
+      shown && def != project && !dirs.contains(def) && QFileInfo(def).isDir())
+    dirs << def;
   if (dirs.isEmpty())
     return;
   heading(tr("Recent projects:"));
@@ -5883,8 +5923,29 @@ void MainWindow::updateRecentWorkspaces()
     const QString nb = b.name.isEmpty() ? QFileInfo(b.file).completeBaseName() : b.name;
     return QString::localeAwareCompare(na, nb) < 0;
   });
+  // with projects to see: the open project's benches are in its node, the
+  // others say their project ("Sine - Default") [E 29.11.]
+  const bool projects = projectShown();
+  const bool projectNode = projects && m_basket && !m_basket->folder().isEmpty();
+  if (projects)
+  {
+    const QString open = m_basket ? m_basket->folder() : QString();
+    QList<DeviceSidebar::Workspace> others;
+    for (DeviceSidebar::Workspace ws : std::as_const(sorted))
+    {
+      const QString project = BasketWidget::projectOf(ws.file, open);
+      if (!open.isEmpty() && project == QDir(open).absolutePath())
+        continue;
+      if (!project.isEmpty())
+        ws.name = QString("%1 \u2014 %2").arg(ws.name.isEmpty() ? QFileInfo(ws.file).completeBaseName() : ws.name,
+                                              BasketWidget::projectName(project));
+      others << ws;
+    }
+    sorted = others;
+  }
   const bool noDevices = m_wid->devices()->list().isEmpty();
-  m_sidebar->setWorkspaces(noDevices ? QList<DeviceSidebar::Workspace>() : sorted, !noDevices);
+  // "+ New bench..." is in the project's node then
+  m_sidebar->setWorkspaces(noDevices ? QList<DeviceSidebar::Workspace>() : sorted, !noDevices && !projectNode);
   m_recentMenu->clear();
   for (int i = 0; i < rows.size(); ++i)
   {
