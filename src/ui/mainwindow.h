@@ -593,7 +593,9 @@ protected:
   /// Loads the workspace @p file; false (with a message) when it is none.
   bool        loadWorkspaceFile(const QString &file);
   /// Save bench as: the set-up under a name and a description, into a file.
-  void        saveWorkspace();
+  /// Name and description asked; the file chosen when \a chooseFile (Save
+  /// bench as), else named after it in the project's benches [E 25.11.].
+  void        saveWorkspace(bool chooseFile = true);
   /// Save bench: into the file of the bench in use, without a question;
   /// none yet: saveWorkspace().
   void        saveBench();

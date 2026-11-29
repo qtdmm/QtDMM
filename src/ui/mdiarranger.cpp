@@ -464,6 +464,31 @@ bool MdiArranger::titleBarHidden(const QMdiSubWindow *window)
   return window->property("titleBarHidden").toBool();
 }
 
+void MdiArranger::setOrder(const QList<QMdiSubWindow *> &windows)
+{
+  QList<int> places;
+  for (QMdiSubWindow *w : windows)
+    if (const int i = int(m_order.indexOf(w)); i >= 0)
+      places << i;
+  if (places.size() < 2)
+    return;
+  QList<int> sorted = places;
+  std::sort(sorted.begin(), sorted.end());
+  if (sorted == places)
+    return;
+  const QList<QMdiSubWindow *> order = m_order;
+  const QList<Role> roles = m_roles;
+  const QList<Fit> fits = m_fits;
+  for (int k = 0; k < places.size(); ++k)
+  {
+    m_order[sorted[k]] = order[places[k]];
+    m_roles[sorted[k]] = roles[places[k]];
+    m_fits[sorted[k]] = fits[places[k]];
+  }
+  // the leaves are indices: the tree starts over
+  m_hasTree = false;
+}
+
 void MdiArranger::setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight)
 {
   const int i = int(m_order.indexOf(window));

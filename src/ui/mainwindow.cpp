@@ -1568,6 +1568,18 @@ void MainWindow::openPending()
       if (!m_session->controller("device:" + id))
         openBeside(id, true);   // one not plugged in yet: its panel waits for it
   }
+  // those open already (a bench loaded over another) take the bench's order
+  if (ids.size() > 1)
+  {
+    m_session->setOrder(ids);
+    QList<QMdiSubWindow *> wins;
+    for (const QString &id : ids)
+      if (QMdiSubWindow *win = m_panelWins.value("device:" + id))
+        wins << win;
+    m_arranger->setOrder(wins);
+    m_arranger->arrange();
+    updateOpenDevices();
+  }
   updateEmptyStart();
   // a layout naming panels takes once they are there
   if (!m_pendingLayout.isEmpty() && m_arranger->setLayoutText(m_pendingLayout))
@@ -5132,7 +5144,7 @@ void MainWindow::tableToBasket()
     Q_EMIT m_wid->error(tr("Into the project: %1").arg(QFileInfo(csv).fileName()));
 }
 
-void MainWindow::saveWorkspace()
+void MainWindow::saveWorkspace(bool chooseFile)
 {
   Settings *cfg = m_wid->settings();
   // the default project deleted meanwhile: there again, empty
@@ -5142,7 +5154,7 @@ void MainWindow::saveWorkspace()
   const QPixmap shot = m_mdi->grab().scaledToWidth(480, Qt::SmoothTransformation);
   const QString currentName = m_workspaceName;
   const QString currentFile = m_workspaceFile;
-  WorkspaceDlg dlg(currentName, m_workspaceDescription, shot, this);
+  WorkspaceDlg dlg(currentName, m_workspaceDescription, shot, this, chooseFile);
   if (dlg.exec() != QDialog::Accepted)
     return;
   // a project basket open: the bench goes into it
@@ -5162,8 +5174,21 @@ void MainWindow::saveWorkspace()
   const bool ofProject = proposal == currentFile && !project.isEmpty()
                          && BasketWidget::projectOf(currentFile, project) == project;
   const ProjectFolder::Proposal where(proposal, ofProject ? ProjectFolder::Root : ProjectFolder::Benches);
-  QString file = QFileDialog::getSaveFileName(this, tr("Save bench"), ofProject ? currentFile : where.path(),
-                                              tr("QtDMM bench (*.%1)").arg(kWorkspaceSuffix));
+  QString file;
+  if (chooseFile)
+    file = QFileDialog::getSaveFileName(this, tr("Save bench"), ofProject ? currentFile : where.path(),
+                                        tr("QtDMM bench (*.%1)").arg(kWorkspaceSuffix));
+  else if (ofProject)
+    file = currentFile;
+  else
+  {
+    // one dialog only: the name's file, another one there taken: "Name 2"
+    file = where.path();
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    const QFileInfo fi(file);
+    for (int n = 2; QFileInfo::exists(file) && file != currentFile; ++n)
+      file = fi.dir().filePath(QString("%1 %2.%3").arg(fi.completeBaseName()).arg(n).arg(kWorkspaceSuffix));
+  }
   if (file.isEmpty())
     return;
   if (QFileInfo(file).suffix().isEmpty())
@@ -5176,7 +5201,7 @@ void MainWindow::saveBench()
   // [E 25.11.] into the open project only: a file outside it asks where
   const QString project = m_basket->folder();
   if (m_workspaceFile.isEmpty() || (!project.isEmpty() && BasketWidget::projectOf(m_workspaceFile, project) != project))
-    saveWorkspace();
+    saveWorkspace(false);
   else
     writeWorkspace(m_workspaceFile, m_workspaceName.isEmpty() ? QFileInfo(m_workspaceFile).completeBaseName() : m_workspaceName,
                    m_workspaceDescription);
@@ -5366,6 +5391,7 @@ void MainWindow::newEmptyBench()
   m_benchNew = true;
   m_benchBaseline = true;
   m_sidebar->setCurrentWorkspace(QString(), QString(), true);
+  updateRecentWorkspaces();   // none of them bold any more
   updateEmptyStart();
 }
 
@@ -5843,10 +5869,22 @@ void MainWindow::updateRecentWorkspaces()
   for (const QString &file : files)
   {
     const std::optional<WorkspaceFile> ws = QFileInfo::exists(file) ? WorkspaceFile::read(file) : std::nullopt;
-    rows.append({ file, ws ? ws->name : QString(), ws ? workspaceTooltip(file, *ws) : QString(), favorites.contains(file) });
+    rows.append({ file, ws ? ws->name : QString(), ws ? workspaceTooltip(file, *ws) : QString(), favorites.contains(file),
+                  file == m_workspaceFile });
   }
+  // in the sidebar a steady order: the favourites, then by name (by use
+  // they jumped at every switch); the menu keeps the last used first
+  QList<DeviceSidebar::Workspace> sorted = rows;
+  std::stable_sort(sorted.begin(), sorted.end(), [](const DeviceSidebar::Workspace &a, const DeviceSidebar::Workspace &b)
+  {
+    if (a.favorite != b.favorite)
+      return a.favorite;
+    const QString na = a.name.isEmpty() ? QFileInfo(a.file).completeBaseName() : a.name;
+    const QString nb = b.name.isEmpty() ? QFileInfo(b.file).completeBaseName() : b.name;
+    return QString::localeAwareCompare(na, nb) < 0;
+  });
   const bool noDevices = m_wid->devices()->list().isEmpty();
-  m_sidebar->setWorkspaces(noDevices ? QList<DeviceSidebar::Workspace>() : rows, !noDevices);
+  m_sidebar->setWorkspaces(noDevices ? QList<DeviceSidebar::Workspace>() : sorted, !noDevices);
   m_recentMenu->clear();
   for (int i = 0; i < rows.size(); ++i)
   {

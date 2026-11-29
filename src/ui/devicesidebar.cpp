@@ -581,6 +581,12 @@ void DeviceSidebar::setWorkspaces(const QList<Workspace> &workspaces, bool offer
     item->setData(0, Qt::UserRole, ws.file);
     item->setData(0, Qt::UserRole + 1, ws.favorite);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
+    if (ws.current)
+    {
+      QFont f = item->font(0);
+      f.setBold(true);
+      item->setFont(0, f);
+    }
     // the star at the right: a click makes it a favourite or no more
     item->setData(kShown, kMarks, star(ws.favorite, grey, devicePixelRatioF()));
     item->setToolTip(kShown, ws.favorite ? tr("Favourite: stays on the list. A click takes the star away.")

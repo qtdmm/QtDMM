@@ -86,6 +86,9 @@ public:
 
   /// Takes part in the arrangement, in the order added.
   void addWindow(QMdiSubWindow *window, Role role);
+  /// These windows in this order, in the places they hold among the others
+  /// (a bench loaded: its devices' order, those open already included).
+  void setOrder(const QList<QMdiSubWindow *> &windows);
 
   Mode mode() const { return m_mode; }
   /// Switches the mode. The arranged modes hide the title bars, Free shows
