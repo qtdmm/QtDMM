@@ -242,6 +242,9 @@ AccessProblem usbTmcAccessProblem(const QString &path)
 {
   AccessProblem a;
 #ifdef Q_OS_LINUX
+  // "usb:5345:1235" (libusb): a missing right shows when it is opened
+  if (!path.startsWith('/'))
+    return a;
   const QFileInfo info(path);
   if (!info.exists() || (info.isReadable() && info.isWritable()))
     return a;
@@ -316,7 +319,12 @@ void UsbTmcDiscoverer::start()
                           : QString("USB-TMC · %1").arg(path);
       c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI over USB. Choose its model.");
       // the models whose protocol is SCPI lines, which USB-TMC carries
-      c.models = Families::preferByName(Families::models(FrameFormat::OwonSPM, true) + Families::models(FrameFormat::OpenOSC, true), name);
+      c.models = Families::preferByName(Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
+                                          + Families::models(FrameFormat::OpenOSC, true),
+                                        name);
+      // the OWON SDS200 scopes call themselves "System CPU Oscilloscope": their ids tell
+      if (info.vid == 0x5345 && info.pid == 0x1235)
+        c.models = Families::preferByName(c.models, QStringLiteral("OWON SDS215S"));
       c.keys.insert("Port settings/device", entry);
       const AccessProblem a = usbTmcAccessProblem(path);
       c.problem = a.problem;

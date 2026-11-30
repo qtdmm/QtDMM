@@ -134,6 +134,7 @@ int main(int argc, char **argv)
             "access: USB-TMC fix is the udev rule:\n" + tmc.fix);
     }
     check(accessProblem(dir.path() + "/gone", true).problem.isEmpty(), "access: a missing path says nothing");
+    check(usbTmcAccessProblem("usb:5345:1235").problem.isEmpty(), "access: a libusb instrument is not a path to check");
   }
 #endif
   const QString rules = udevRules();

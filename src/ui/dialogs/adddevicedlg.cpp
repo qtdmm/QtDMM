@@ -801,7 +801,8 @@ void AddDeviceDlg::takePort()
   else
     found.insert("Port settings/device", port.contains(' ')                             ? port
                                          : m_connection == Network                          ? "RFC2217 " + port
-                                         : port.startsWith(QLatin1String("/dev/usbtmc")) ? "USBTMC " + port
+                                         : port.startsWith(QLatin1String("/dev/usbtmc")) || port.startsWith(QLatin1String("usb:"))
+                                           ? "USBTMC " + port
                                                                                             : "SERIAL " + port);
 
   m_known = m_library ? m_library->findByPlace(found) : QString();
