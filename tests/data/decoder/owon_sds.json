@@ -10,7 +10,7 @@
         "unit": "kHz",
         "hold": false,
         "port": "frequency",
-        "id": 0
+        "id": 1
       }
     },
     {
@@ -21,7 +21,7 @@
         "unit": "V",
         "hold": false,
         "port": "voltage",
-        "id": 1
+        "id": 0
       }
     },
     {
@@ -43,7 +43,7 @@
         "unit": "mV",
         "hold": false,
         "port": "voltage",
-        "id": 1
+        "id": 0
       }
     },
     {
@@ -55,7 +55,7 @@
         "val": "----",
         "noValue": true,
         "port": "frequency",
-        "id": 0
+        "id": 1
       }
     },
     {
@@ -67,7 +67,7 @@
         "val": "----",
         "noValue": true,
         "port": "voltage",
-        "id": 1
+        "id": 0
       }
     },
     {

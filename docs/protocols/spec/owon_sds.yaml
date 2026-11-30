@@ -11,8 +11,8 @@ sources:
 # /dev/usbtmcN). QtDMM reads four automatic measurements, one question at a
 # time, and sets nothing:
 #
+#   :MEAS:CH1:PKPK?  -> "Vpp : 1.120V->"   (the main value)
 #   :MEAS:CH1:FREQ?  -> "F : 2.148kHz->"
-#   :MEAS:CH1:PKPK?  -> "Vpp : 1.120V->"
 #   :MEAS:CH1:CYCR?  -> "TR : 400.2mV->"   (RMS of whole periods)
 #   :MEAS:CH2:PKPK?  -> "Vpp : 600.0mV->"
 #
@@ -34,11 +34,11 @@ vectors:
   - source_line: "F : 2.148kHz->"   # CH1 frequency, generator 2147.484 Hz
     bytes: 46 20 3A 20 32 2E 31 34 38 6B 48 7A 2D 3E 0A
     reading: {value: "2.148", unit: "kHz"}
-    expect: {id: 0}
+    expect: {id: 1}
   - source_line: "Vpp : 1.120V->"   # CH1 peak-to-peak, generator 1.1 Vpp
     bytes: 56 70 70 20 3A 20 31 2E 31 32 30 56 2D 3E 0A
     reading: {value: "1.120", unit: "V"}
-    expect: {id: 1}
+    expect: {id: 0}
   - source_line: "TR : 400.2mV->"   # CH1 RMS of whole periods (CYCRms)
     bytes: 54 52 20 3A 20 34 30 30 2E 32 6D 56 2D 3E 0A
     reading: {value: "400.2", unit: "mV"}
@@ -46,15 +46,15 @@ vectors:
   - source_line: "Vpp : 600.0mV->"   # peak-to-peak (CH2 probe reference, taken as CH1 without the question)
     bytes: 56 70 70 20 3A 20 36 30 30 2E 30 6D 56 2D 3E 0A
     reading: {value: "600.0", unit: "mV"}
-    expect: {id: 1}
+    expect: {id: 0}
   - source_line: "F :   ?->"   # no signal: nothing measured
     bytes: 46 20 3A 20 20 20 3F 2D 3E 0A
     reading: {value: "----", unit: "Hz", shown: none}
-    expect: {id: 0}
+    expect: {id: 1}
   - source_line: "Vpp : OFF->"   # channel switched off
     bytes: 56 70 70 20 3A 20 4F 46 46 2D 3E 0A
     reading: {value: "----", unit: "V", shown: none}
-    expect: {id: 1}
+    expect: {id: 0}
   - source_line: "F : 2.148kHz->"   # CR before LF taken too
     bytes: 46 20 3A 20 32 2E 31 34 38 6B 48 7A 2D 3E 0D 0A
     reading: {value: "2.148", unit: "kHz"}

@@ -347,7 +347,7 @@ QList<DeviceFunction> MeterController::functions() const
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSDS)
     return { { QStringLiteral("gen"), tr("Generator"), DeviceFunction::Kind::Generator, {} },
              { QStringLiteral("scope"), tr("Oscilloscope"), DeviceFunction::Kind::Measurement,
-               { DecoderOwonSDS::Ch1Frequency, DecoderOwonSDS::Ch1PeakToPeak, DecoderOwonSDS::Ch1Rms,
+               { DecoderOwonSDS::Ch1PeakToPeak, DecoderOwonSDS::Ch1Frequency, DecoderOwonSDS::Ch1Rms,
                  DecoderOwonSDS::Ch2PeakToPeak } } };
   return {};
 }
