@@ -144,6 +144,22 @@ only carries it.
   commands when the access is missing).
 - macOS, Windows and FreeBSD have no such driver; there a USB-TMC
   instrument can be read through sigrok-cli ([Bench meters](bench-meters.md)).
+- **Cable and port:** some instruments are picky. The OWON SDS215S runs at
+  USB 2.0 high speed but reports bulk endpoints of 64 bytes, where high
+  speed requires 512 (a firmware fault, not the driver's). A USB 3 port
+  (xHCI) often refuses such a device or loses it; behind a USB 2.0 hub it
+  works. A short, good cable matters more than with a serial adapter. To
+  look at an instrument: `lsusb -t` shows the speed (480M) and the hub it
+  hangs on, `lsusb -v -d <vendor>:<product> | grep wMaxPacketSize` its
+  endpoints.
+- **Instruments on a bench away from the computer:** put a USB 2.0 hub with
+  its own power supply on the bench and run one good cable to the computer
+  (1.5 m is no problem, USB 2.0 allows up to 5 m); keep the cables from the
+  hub to the instruments short. Better not a USB 3 hub for instruments like the SDS215S above.
+- An instrument keeps an answer that was asked for but not read (another
+  program quit while asking, or the answer came after QtDMM stopped
+  waiting). QtDMM clears it when it opens the instrument and after a
+  question without an answer, so the next question gets its own answer.
 
 ### OWON SPM series (power supply with multimeter)
 
