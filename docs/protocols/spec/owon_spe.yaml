@@ -1,0 +1,40 @@
+protocol: OwonSPE
+decoder: src/device/decoders/owon_spm.cpp
+devices: [OWON SPE3051 *, OWON SPE3102 *, OWON SPE3103 *, OWON SPE6053 *, OWON SPE6102 *, OWON SPE6103 *]
+frames_per_reading: 1
+sources:
+  - "github.com/Xorlent/OWON-SPE6053: driver tried on an SPE6053, firmware V5.4.0 (MEAS:ALL:INFO? with commas)"
+  - "github.com/kakuteki/owon-spe6103-mcp: tried on an SPE6103, firmware V5.2.0; CH340 1A86:7523, 115200 8N1"
+  - "libsigrok src/hardware/scpi-pps/profiles.c: OWON SPE6103"
+  - "OWON product pages: SPE3051 30 V/5 A, SPE3102 30 V/10 A, SPE3103 30 V/10 A, SPE6102 60 V/10 A, SPE6053 60 V/5 A, SPE6103 60 V/10 A"
+
+# The SPE series is the supply of the SPM series (owon_spm.yaml) without
+# the multimeter, over a CH340 USB serial port at 115200 8N1. The decoder
+# is the SPM's, asking the same questions except CONF:ALL?:
+#
+# MEAS:ALL:INFO? -> "U,I,P,NR1,NR2,NR3,NR4"; the SPE6053 separates with
+#   commas (its manual with spaces); both are taken. Fields as for the SPM:
+#   U, I, P, over-voltage, over-current, over-temperature (1|ON a fault),
+#   mode 0 standby, 1 CV, 2 CC, 3 failure.
+# OUTP? -> ON|OFF (not 1|0 as in the manual); VOLT?, CURR?, VOLT:LIM?,
+#   CURR:LIM? -> a number ("40.000"). Answers end with CR LF.
+#
+# Open until a device is tried here: the other models, and whether all
+# firmware versions answer MEAS:ALL:INFO?.
+vectors:
+  - source_line: "0.000,0.000,0.000,0,0,0,0"   # standby: output off, commas as SPE6053 V5.4.0 answers
+    bytes: 30 2E 30 30 30 2C 30 2E 30 30 30 2C 30 2E 30 30 30 2C 30 2C 30 2C 30 2C 30 0A
+    reading: {value: "0.000", unit: "V", coupling: DC}
+    expect: {special: DC, val: "0.000", id: 0, error: ""}
+  - source_line: "12.000,0.500,6.000,0,0,0,1"   # CV
+    bytes: 31 32 2E 30 30 30 2C 30 2E 35 30 30 2C 36 2E 30 30 30 2C 30 2C 30 2C 30 2C 31 0A
+    reading: {value: "12.000", unit: "V", coupling: DC}
+    expect: {val: "12.000", val2: "0.500", unit2: "A", id2: 1, error: ""}
+  - source_line: "5.000,2.000,10.000,0,0,0,2"   # CC
+    bytes: 35 2E 30 30 30 2C 32 2E 30 30 30 2C 31 30 2E 30 30 30 2C 30 2C 30 2C 30 2C 32 0A
+    reading: {value: "5.000", unit: "V", coupling: DC}
+    expect: {error: ""}
+  - source_line: "0.000,0.000,0.000,0,1,0,0"   # over-current protection tripped
+    bytes: 30 2E 30 30 30 2C 30 2E 30 30 30 2C 30 2E 30 30 30 2C 30 2C 31 2C 30 2C 30 0A
+    reading: {value: "0.000", unit: "V", coupling: DC}
+    expect: {error: "OCP"}

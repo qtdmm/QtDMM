@@ -320,6 +320,7 @@ void UsbTmcDiscoverer::start()
       c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI over USB. Choose its model.");
       // the models whose protocol is SCPI lines, which USB-TMC carries
       c.models = Families::preferByName(Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
+                                          + Families::models(FrameFormat::OwonSPE, true)
                                           + Families::models(FrameFormat::OpenOSC, true),
                                         name);
       // the OWON SDS200 scopes call themselves "System CPU Oscilloscope": their ids tell

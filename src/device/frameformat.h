@@ -104,6 +104,7 @@ public:
     OwonSPM,
     BTHome,
     OwonSDS,
+    OwonSPE,
     EndOfList              // new stuff always before!
   };
 

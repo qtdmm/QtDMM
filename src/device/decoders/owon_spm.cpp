@@ -16,6 +16,14 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"OWON", "SPM6053 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
   DmmDecoder::addConfig({"OWON", "SPM3103 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
   DmmDecoder::addConfig({"OWON", "SPM6103 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
+  // SPE series: the same supply without the multimeter (SPE6053, SPE6103
+  // tried by others: github.com/Xorlent/OWON-SPE6053, kakuteki/owon-spe6103-mcp)
+  DmmDecoder::addConfig({"OWON", "SPE3051 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"OWON", "SPE3102 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"OWON", "SPE3103 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"OWON", "SPE6053 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"OWON", "SPE6102 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"OWON", "SPE6103 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
   return true;
 }();
 
@@ -86,10 +94,22 @@ QString unitOf(QString unit)
 }
 }   // namespace
 
+QList<DecoderScpi::Step> DecoderOwonSPM::stepsFor(FrameFormat::DataFormat df)
+{
+  QList<Step> steps = { { "MEAS:ALL:INFO?" },
+                        { "OUTP?", {}, 0, 3, false, true },
+                        { "VOLT?", {}, 0, 4, false, true },
+                        { "CURR?", {}, 0, 4, false, true },
+                        { "VOLT:LIM?", {}, 0, 8, false, true },
+                        { "CURR:LIM?", {}, 0, 8, false, true } };
+  // the SPE has no multimeter
+  if (df == FrameFormat::OwonSPM)
+    steps.insert(1, { "CONF:ALL?" });
+  return steps;
+}
+
 DecoderOwonSPM::DecoderOwonSPM(FrameFormat::DataFormat df)
-  : DecoderScpi(df, { { "MEAS:ALL:INFO?" }, { "CONF:ALL?" }, { "OUTP?", {}, 0, 3, false, true },
-                      { "VOLT?", {}, 0, 4, false, true }, { "CURR?", {}, 0, 4, false, true },
-                      { "VOLT:LIM?", {}, 0, 8, false, true }, { "CURR:LIM?", {}, 0, 8, false, true } })
+  : DecoderScpi(df, stepsFor(df))
 {
   m_name = "OwonSPM";
 }

@@ -59,6 +59,8 @@ protected:
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:
+  /// What is asked: the SPM also its multimeter (CONF:ALL?), the SPE not.
+  static QList<Step> stepsFor(FrameFormat::DataFormat df);
   std::optional<DmmResponse> decodeSupply(const QStringList &fields);
   std::optional<DmmResponse> decodeMultimeter(const QStringList &fields);
 };
