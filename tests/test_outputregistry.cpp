@@ -130,6 +130,10 @@ int main(int argc, char **argv)
           && std::abs(st.get(FunctionGenerator::Value::Frequency) - 2147.484) < 1e-6
           && std::abs(st.get(FunctionGenerator::Value::Amplitude) - 1.1) < 1e-9,
           "the SDS generator reads its answers back");
+    // an answer one question late: the frequency as the amplitude is none
+    gen->gotAnswer(":FUNC:AMPL?", "2.000000e+06->");
+    check(std::abs(gen->state(0).get(FunctionGenerator::Value::Amplitude) - 1.1) < 1e-9,
+          "a late frequency is not taken for the amplitude");
     gen->gotAnswer(":FUNC?", "Sinc->");
     check(gen->state(0).shape == FunctionGenerator::Shape::Arbitrary && gen->state(0).arbitrary == "Sinc",
           "another shape of the scope's is Arbitrary by its name");

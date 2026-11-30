@@ -34,6 +34,8 @@ protected:
 
 private:
   void send(const QByteArray &command, const QByteArray &query);
+  /// Whether @p value can be a read back @p v of this generator.
+  bool possible(Value v, double value) const;
 
   MeterConnection *m_connection;
 };
