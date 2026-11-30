@@ -77,7 +77,17 @@ void UsbTmcWorker::send(const QByteArray &message)
       return;
     }
     if (bytes.isEmpty())
-      continue;   // no answer within the timeout: asked again later
+    {
+      // no answer within the timeout: asked again later. One that is only
+      // late would come with the next question's read, and every answer
+      // after it one question late (an OWON SDS215S after a setting):
+      // the instrument's pending answer goes
+#ifdef Q_OS_LINUX
+      if (m_usbtmc)
+        ::ioctl(m_fd, USBTMC_IOCTL_CLEAR);
+#endif
+      continue;
+    }
     if (!bytes.endsWith('\n'))
       bytes.append('\n');
     Q_EMIT answer(bytes);

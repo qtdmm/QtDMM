@@ -73,6 +73,27 @@ void OwonSdsGenerator::sendOutput(int ch, bool on)
   send(on ? ":CHAN ON" : ":CHAN OFF", ":CHAN?");
 }
 
+bool OwonSdsGenerator::possible(Value v, double value) const
+{
+  // a number out of the device's range is the answer to another question
+  // that came late (2000000 as the amplitude): not taken
+  const ChannelInfo info = channel(0);
+  constexpr double kSlack = 1.001;   // the device's rounding
+  switch (v)
+  {
+    case Value::Frequency:
+      return value >= info.fMin / kSlack && value <= *std::max_element(info.fMax.cbegin(), info.fMax.cend()) * kSlack;
+    case Value::Amplitude:
+      return value >= info.ampMin / kSlack && value <= info.ampMax * kSlack;
+    case Value::Offset:
+      return std::abs(value) <= info.offsetMax * kSlack;
+    case Value::Duty:
+    case Value::Symmetry:
+      return value >= 0 && value <= 100;
+  }
+  return false;
+}
+
 void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
 {
   const QByteArray q = query.toUpper();
@@ -108,7 +129,7 @@ void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
     {
       bool ok = false;
       const double value = text.toDouble(&ok);
-      if (ok && std::isfinite(value))
+      if (ok && std::isfinite(value) && possible(Value(v), value))
         confirmValue(0, Value(v), value);
       return;
     }
