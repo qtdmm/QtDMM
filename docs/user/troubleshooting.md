@@ -81,8 +81,10 @@ real cable yet; a report either way is welcome.
 
 On FreeBSD hidapi talks to the cable through libusb, so the entry shows a USB
 address instead of a device file, and your user needs access to the `ugen`
-node — a `devfs.rules` entry (`add path 'ugen*' mode 0660 group dialer`, same
-for `usb/*`) does that; `usbconfig` lists the attached devices.
+node. QtDMM's devd file `/usr/local/etc/devd/qtdmm.conf` (in the sources
+`assets/freebsd/qtdmm.conf`) gives the known cables to the group `dialer`:
+`service devd restart`, `sudo pw groupmod dialer -m $USER`, log in again and
+plug the cable in again. `usbconfig` lists the attached devices.
 
 ## The AppImage does not start
 

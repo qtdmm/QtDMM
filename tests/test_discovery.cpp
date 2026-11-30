@@ -152,6 +152,19 @@ int main(int argc, char **argv)
           "udev rules: assets/linux/70-qtdmm.rules differs from udevRules()");
   }
 
+  const QString devd = devdRules();
+  check(devd.count("notify 100 {") == 7 && devd.count("chgrp dialer /dev/$cdev") == 7,
+        "devd rules: one for each cable and one for USB-TMC");
+  check(devd.contains("match \"vendor\" \"0x1a86\";\n\tmatch \"product\" \"0xe008\";")
+          && devd.contains("match \"intclass\" \"0xfe\";\n\tmatch \"intsubclass\" \"0x03\";"),
+        "devd rules: a cable by VID/PID, USB-TMC by its interface class");
+  if (argc > 1)
+  {
+    QFile file(QString::fromLocal8Bit(argv[1]) + "/assets/freebsd/qtdmm.conf");
+    check(file.open(QIODevice::ReadOnly | QIODevice::Text) && QString::fromUtf8(file.readAll()) == devd,
+          "devd rules: assets/freebsd/qtdmm.conf differs from devdRules()");
+  }
+
   // --- 4. the discoverers end their search (whatever is plugged in) ---
   {
     UsbDiscoverer usb;

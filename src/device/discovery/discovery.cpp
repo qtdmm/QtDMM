@@ -176,22 +176,55 @@ QString Families::board(quint16 vid, quint16 pid)
 
 // ---------------------------------------------------------------- access
 
+namespace
+{
+// The USB-HID cables and sensors whose node the user may open (udev, devd)
+struct AccessCable
+{
+  const char *vid, *pid, *what, *name;
+};
+const AccessCable kAccessCables[] = {
+  { "1a86", "e008", "WCH CH9325 (UNI-T UT-D04)", "ut-d04-ch9325" },
+  { "04fa", "2490", "Hoitek HE2325U (UNI-T UT-D04)", "ut-d04-he2325u" },
+  { "10c4", "ea80", "SiLabs CP2110 (UNI-T UT-D09)", "ut-d09-cp2110" },
+  { "1a86", "e429", "WCH CH9329 (UNI-T UT-D09)", "ut-d09-ch9329" },
+  { "0820", "0001", "Brymen BU-86X", "brymen-bu86x" },
+  { "04d9", "a052", "Holtek (TFA AIRCO2NTROL)", "holtek-co2" },
+};
+}   // namespace
+
+QString devdRules()
+{
+  // on FreeBSD hidapi and the USB-TMC transport open /dev/ugenX.Y through
+  // libusb: devd gives the node of a known cable or of a USB-TMC
+  // instrument (an interface of class FE/03) to the group dialer
+  QString rules = "# QtDMM on FreeBSD: the group dialer may open the USB-HID cables and sensors\n"
+                  "# of meters and USB-TMC instruments (SCPI over USB), through libusb.\n"
+                  "# Put this file into /usr/local/etc/devd/, then: service devd restart,\n"
+                  "# pw groupmod dialer -m $USER, log in again and plug the device in again.\n";
+  const QString action = QStringLiteral("\taction \"chgrp dialer /dev/$cdev && chmod 0660 /dev/$cdev\";\n};\n");
+  for (const AccessCable &c : kAccessCables)
+    rules += QString("\n# %3\nnotify 100 {\n\tmatch \"system\" \"USB\";\n\tmatch \"subsystem\" \"DEVICE\";\n"
+                     "\tmatch \"type\" \"ATTACH\";\n\tmatch \"vendor\" \"0x%1\";\n\tmatch \"product\" \"0x%2\";\n")
+               .arg(QLatin1String(c.vid), QLatin1String(c.pid), QLatin1String(c.what))
+             + action;
+  rules += "\n# USB-TMC instruments: an interface of class FE, subclass 03\n"
+           "notify 100 {\n\tmatch \"system\" \"USB\";\n\tmatch \"subsystem\" \"INTERFACE\";\n"
+           "\tmatch \"type\" \"ATTACH\";\n\tmatch \"intclass\" \"0xfe\";\n\tmatch \"intsubclass\" \"0x03\";\n"
+           + action;
+  return rules;
+}
+
 QString udevRules()
 {
   QString rules = "# QtDMM: the logged-in user may open the USB-HID cables and sensors of meters,\n"
                   "# and each gets a link that stays the same across plugging in again and\n"
                   "# restarts as long as it is in the same USB port:\n"
                   "# /dev/qtdmm/<cable>-<USB port>, e.g. /dev/qtdmm/ut-d04-ch9325-pci-0000_00_14_0-usb-0_2_1_0\n";
-  for (const auto &[vid, pid, what, name] :
-       { std::tuple { "1a86", "e008", "WCH CH9325 (UNI-T UT-D04)", "ut-d04-ch9325" },
-         std::tuple { "04fa", "2490", "Hoitek HE2325U (UNI-T UT-D04)", "ut-d04-he2325u" },
-         std::tuple { "10c4", "ea80", "SiLabs CP2110 (UNI-T UT-D09)", "ut-d09-cp2110" },
-         std::tuple { "1a86", "e429", "WCH CH9329 (UNI-T UT-D09)", "ut-d09-ch9329" },
-         std::tuple { "0820", "0001", "Brymen BU-86X", "brymen-bu86x" },
-         std::tuple { "04d9", "a052", "Holtek (TFA AIRCO2NTROL)", "holtek-co2" } })
+  for (const AccessCable &c : kAccessCables)
     rules += QString("# %3\nKERNEL==\"hidraw*\", ATTRS{idVendor}==\"%1\", ATTRS{idProduct}==\"%2\", TAG+=\"uaccess\", "
                      "ENV{QTDMM_CABLE}=\"%4\"\n")
-               .arg(vid, pid, what, name);
+               .arg(QLatin1String(c.vid), QLatin1String(c.pid), QLatin1String(c.what), QLatin1String(c.name));
   // the stable link (HidPath finds the cable without it, too, when it is
   // the only one of its kind)
   rules += "\n# the stable link: the cable's name and its USB port\n"
