@@ -144,6 +144,10 @@ void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
                           Qt::CaseInsensitive) == 0))
       {
         confirmShape(0, Shape(s));
+        // a ramp's symmetry is not in the decoder's plan: asked with each
+        // read back shape (after a shape key, every 8th round, on connect)
+        if (Shape(s) == Shape::Ramp)
+          m_connection->queueScpiQuery(":FUNC:SYMM?");
         return;
       }
     confirmShape(0, Shape::Arbitrary, text);
