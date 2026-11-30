@@ -876,8 +876,8 @@
       "url": "https://www.rigolna.com/",
       "example_device": "DG1022Z",
       "colors": {
-        "primary": "#1F3A5F",
-        "secondary": "#C8CDD2"
+        "primary": "#34383C",
+        "secondary": "#BFC4C9"
       },
       "types": [
         "function_generator"
