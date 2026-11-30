@@ -151,8 +151,9 @@ only carries it.
 - **Linux through libusb** (for tests, or when the kernel driver gives
   trouble): start QtDMM with `QTDMM_USBTMC_LIBUSB=1` in the environment.
   QtDMM then takes the instrument from the usbtmc driver while it is
-  connected and gives it back afterwards; the udev rule above has a second
-  line for this (the USB device with a USB-TMC interface).
+  connected and gives it back afterwards (`/dev/usbtmcN` is gone
+  meanwhile, so choose the `USBTMC usb:…` entry); the udev rule above has
+  a second line for this (the USB device with a USB-TMC interface).
 - **Windows** has no way yet; a USB-TMC instrument can be read through
   sigrok-cli there ([Bench meters](bench-meters.md)).
 - **Cable and port:** some instruments are picky. The OWON SDS215S runs at
