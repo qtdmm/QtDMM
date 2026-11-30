@@ -417,6 +417,33 @@ int main(int argc, char **argv)
       DecoderKorad::ranges("72-2535 *", vMax, iMax);
       if (vMax != 30 || iMax != 3)
         bad("72-2535: 30 V 3 A");
+      DecoderKorad::ranges("KA3010P *", vMax, iMax);
+      if (vMax != 30 || iMax != 10)
+        bad("KA3010P: 30 V 10 A");
+      DecoderKorad::ranges("KA6002P *", vMax, iMax);
+      if (vMax != 60 || iMax != 2)
+        bad("KA6002P: 60 V 2 A");
+    }
+    // OWON P4000 (TestController): MEAS:VOLT? then MEAS:CURR?, the reading
+    // with the current, P = U·I
+    {
+      auto p4 = DmmDecoder::getInstance(FrameFormat::OwonP4000);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "OwonP4000:" << what;
+        ++problems;
+      };
+      if (p4->pollRequest() != "MEAS:VOLT?\n" || p4->pollRequest() != "MEAS:CURR?\n")
+        bad("U, then I");
+      double u = 0, i = 0, p = 0;
+      auto p4b = DmmDecoder::getInstance(FrameFormat::OwonP4000);   // a fresh plan
+      p4b->pollRequest();
+      if (p4b->decode("12.000\r\n", 0))
+        bad("MEAS:VOLT? alone gives no reading");
+      p4b->pollRequest();
+      const auto r = p4b->decode("0.500\r\n", 0);
+      if (!r || !DecoderOwonSPM::supplyValues(*r, u, i, p) || u != 12.0 || i != 0.5 || p != 6.0 || !r->error.isEmpty())
+        bad("MEAS:CURR? gives U, I, P");
     }
     // OWON SPM (programming manual): the supply's and the multimeter's
     // question in turn; the supply's line gives three values, P third; an

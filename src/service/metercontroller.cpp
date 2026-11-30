@@ -70,9 +70,10 @@ public:
       DecoderKorad::ranges(model, m_voltageMax, m_currentMax);
     else
     {
-      // SPM/SPE<V><A>: 3051 30 V 5 A, 6103 60 V 10 A, 3102 30 V 10 A
-      m_voltageMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME]6"))) ? 60 : 30;
-      m_currentMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME][36]10"))) ? 10 : 5;
+      // SPM/SPE<V><A>: 3051 30 V 5 A, 6103 60 V 10 A, 3102 30 V 10 A;
+      // P4305 30 V 5 A, P4603 60 V 3 A
+      m_voltageMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME]6|P46"))) ? 60 : 30;
+      m_currentMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME][36]10"))) ? 10 : upper.contains(QLatin1String("P4603")) ? 3 : 5;
     }
     channelsChanged();
     connect(connection, &MeterConnection::powerStatus, this, [this](bool output, int mode)
@@ -376,7 +377,8 @@ void MeterController::configure(const MeterSetup &setup)
 
 QList<DeviceFunction> MeterController::functions() const
 {
-  if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPE || m_dmm->format() == FrameFormat::Korad))
+  if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPE || m_dmm->format() == FrameFormat::Korad
+                || m_dmm->format() == FrameFormat::OwonP4000))
     return { { QStringLiteral("psu"), tr("Power supply"), DeviceFunction::Kind::Supply,
                { DecoderOwonSPM::Voltage, DecoderOwonSPM::Current, DecoderOwonSPM::Power } } };
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)
@@ -420,7 +422,7 @@ void MeterController::setupPowerSupply()
   delete m_powerSupply;
   m_powerSupply = nullptr;
   if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPM || m_dmm->format() == FrameFormat::OwonSPE
-                || m_dmm->format() == FrameFormat::Korad))
+                || m_dmm->format() == FrameFormat::Korad || m_dmm->format() == FrameFormat::OwonP4000))
   {
     m_powerSupply = new PolledPowerSupply(m_dmm, m_dmm->dmmInfo().model,
                                           m_dmm->format() == FrameFormat::Korad ? kKoradCommands : kOwonCommands, this);

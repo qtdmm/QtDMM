@@ -63,4 +63,6 @@ private:
   static QList<Step> stepsFor(FrameFormat::DataFormat df);
   std::optional<DmmResponse> decodeSupply(const QStringList &fields);
   std::optional<DmmResponse> decodeMultimeter(const QStringList &fields);
+
+  std::optional<double> m_p4Voltage;   ///< P4000: MEAS:VOLT?'s answer until MEAS:CURR?'s
 };
