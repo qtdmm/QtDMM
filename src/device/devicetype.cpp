@@ -84,6 +84,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
       return BatteryMonitor;
     case FrameFormat::OwonSPM:
     case FrameFormat::OwonSPE:
+    case FrameFormat::Korad:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;

@@ -1,0 +1,27 @@
+protocol: Korad
+decoder: src/device/decoders/korad.cpp
+devices: [Korad KA3005P *, Korad KD3005P *, Korad KD6005P *, RND 320-KA3005P *, RND 320-KD3005P *, Stamos Soldering S-LS-31 *, Tenma 72-2535 *, Tenma 72-2540 *, Tenma 72-2550 *, Tenma 72-2705 *, Tenma 72-2710 *, Velleman LABPS3005D *, Velleman PS3005D *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/korad-kaxxxxp (api.c models, protocol.c commands and status bits), 9600 8N1"
+
+# One-channel bench supplies with their own command set, not SCPI, over a
+# USB serial chip at 9600 8N1. Nothing is terminated:
+#
+#   VOUT1?  IOUT1?  VSET1?  ISET1?   -> 5 ASCII characters: "12.00", "0.500"
+#                                       (ISET1? adds a sixth byte on some)
+#   STATUS?                          -> one byte: bit 0 CV (0: CC), bit 4 beep,
+#                                       bit 5 OCP on, bit 6 output on, bit 7 OVP on
+#   VSET1:12.00  ISET1:0.500  OUT1  OUT0   commands, no answer
+#
+# The supply needs about 80 ms per command before the next. The decoder
+# cuts frames by the pause after them and knows what they are from the
+# question it asked: a round VOUT1?, IOUT1?, STATUS?, every 8th also the
+# setpoints. The reading (U, I, P = U*I, ids 0 1 2) comes with STATUS?.
+#
+# A frame alone cannot be read without its question, hence no vectors here;
+# tests/test_decoder.cpp asks and answers in turn.
+#
+# Open until a device is tried: the models' ranges as libsigrok lists them,
+# the Velleman LABPS3005D's OVP bit (only valid with the output on).
+vectors: []

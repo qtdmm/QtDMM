@@ -40,6 +40,7 @@
 #include <QSerialPort>
 #include "decoders.h"
 #include "device/scpi/decoderscpi.h"
+#include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
 
 #include <stdio.h>
@@ -161,6 +162,11 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
       connect(scpi, &DecoderScpi::answerReceived, this, &MeterConnection::scpiAnswer);
     if (auto *owon = qobject_cast<DecoderOwonSPM *>(m_decoder.get()))
       connect(owon, &DecoderOwonSPM::powerStatus, this, &MeterConnection::powerStatus);
+    if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
+    {
+      connect(korad, &DecoderKorad::answerReceived, this, &MeterConnection::scpiAnswer);
+      connect(korad, &DecoderKorad::powerStatus, this, &MeterConnection::powerStatus);
+    }
   }
   m_decoder->setModel(m_dmmInfo.model);
   m_decoder->setUnits(m_dmmInfo.units);
@@ -176,10 +182,14 @@ bool MeterConnection::sendKey(const QString &key)
 
 bool MeterConnection::queueScpiQuery(const QByteArray &query, const QByteArray &before)
 {
-  auto *scpi = m_decoder ? qobject_cast<DecoderScpi *>(m_decoder.get()) : nullptr;
-  if (!scpi || !isOpen() || query.isEmpty())
+  if (!m_decoder || !isOpen() || query.isEmpty())
     return false;
-  scpi->queueQuery(query, before);
+  if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
+    scpi->queueQuery(query, before);
+  else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
+    korad->queueQuery(query, before);
+  else
+    return false;
   return true;
 }
 
@@ -561,6 +571,9 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
   else if (m_decoder->getType() == FrameFormat::RawCapture)
     // no value by design: the bytes are only for the capture window
     setState(LinkState::Connected, tr("Capture only %1").arg(deviceName()));
+  else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()); korad && korad->lastWasQueuedAnswer())
+    // VOUT1?, IOUT1?, a read-back: the reading comes with STATUS?
+    ;
   else if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()); !scpi || !scpi->lastWasQueuedAnswer())
     setState(LinkState::Connected, tr("Error %1").arg(deviceName()));
 }

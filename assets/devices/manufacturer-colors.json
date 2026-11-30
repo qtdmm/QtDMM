@@ -146,7 +146,8 @@
       "types": [
         "handheld_dmm",
         "bench_dmm",
-        "thermometer"
+        "thermometer",
+        "power_supply"
       ]
     },
     "fluke": {
@@ -707,7 +708,8 @@
         "secondary": "#454A50"
       },
       "types": [
-        "handheld_dmm"
+        "handheld_dmm",
+        "power_supply"
       ]
     },
     "vichy": {

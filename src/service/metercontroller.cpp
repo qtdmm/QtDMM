@@ -27,6 +27,7 @@
 #include "core/powersupply.h"
 #include <QElapsedTimer>
 #include "device/frameformat.h"
+#include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/owon_sds.h"
 #include "service/owonsdsgenerator.h"
@@ -37,16 +38,40 @@ namespace
 {
 /// OWON SPM's one physical channel. All I/O enters MeterConnection's serialized
 /// SCPI poll queue; answers (never optimistic sends) update the shared UI model.
-class OwonSPMPowerSupply final : public PowerSupply
+/// The commands of a one-channel supply polled by its decoder: a setpoint
+/// goes out as `set` + value and is read back with `query`.
+struct SupplyCommands
+{
+  QByteArray voltageQuery, voltageSet;   ///< "VOLT?", "VOLT "
+  QByteArray currentQuery, currentSet;
+  QByteArray outputQuery, outputOn, outputOff;
+  bool protection = false;               ///< OVP/OCP thresholds (VOLT:LIM, CURR:LIM)
+  int voltageWidth = 0, currentWidth = 0;   ///< digits with zeros in front ("05.00"), 0: none
+};
+
+const SupplyCommands kOwonCommands = { "VOLT?", "VOLT ", "CURR?", "CURR ", "OUTP?", "OUTP 1", "OUTP 0", true };
+// Korad: the output is read back from STATUS? (powerStatus), not answered
+const SupplyCommands kKoradCommands = { "VSET1?", "VSET1:", "ISET1?", "ISET1:", "STATUS?", "OUT1", "OUT0", false, 5, 5 };
+
+/// OWON SPM/SPE and Korad KA3005P-style supplies: their decoder polls
+/// U, I and the status, the supply sends setpoints through
+/// MeterConnection::queueScpiQuery() and confirms them from the read-back.
+class PolledPowerSupply final : public PowerSupply
 {
 public:
-  explicit OwonSPMPowerSupply(MeterConnection *connection, const QString &model, QObject *parent)
-    : PowerSupply(parent), m_connection(connection)
+  explicit PolledPowerSupply(MeterConnection *connection, const QString &model, const SupplyCommands &commands,
+                             QObject *parent)
+    : PowerSupply(parent), m_connection(connection), m_commands(commands)
   {
     const QString upper = model.toUpper();
-    // SPM/SPE<V><A>: 3051 30 V 5 A, 6103 60 V 10 A, 3102 30 V 10 A
-    m_voltageMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME]6"))) ? 60 : 30;
-    m_currentMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME][36]10"))) ? 10 : 5;
+    if (connection->format() == FrameFormat::Korad)
+      DecoderKorad::ranges(model, m_voltageMax, m_currentMax);
+    else
+    {
+      // SPM/SPE<V><A>: 3051 30 V 5 A, 6103 60 V 10 A, 3102 30 V 10 A
+      m_voltageMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME]6"))) ? 60 : 30;
+      m_currentMax = upper.contains(QRegularExpression(QStringLiteral("SP[ME][36]10"))) ? 10 : 5;
+    }
     channelsChanged();
     connect(connection, &MeterConnection::powerStatus, this, [this](bool output, int mode)
     {
@@ -85,7 +110,9 @@ public:
     info.iMax = m_currentMax;
     info.uDecimals = 2;
     info.iDecimals = 3;
-    info.caps = SetVoltage | SetCurrent | MeasureCurrent | Regulation | Protection;
+    info.caps = SetVoltage | SetCurrent | MeasureCurrent | Regulation;
+    if (m_commands.protection)
+      info.caps |= Protection;
     Q_UNUSED(ch);
     return info;
   }
@@ -94,15 +121,15 @@ protected:
   void sendVoltage(int ch, double u) override
   {
     m_sent.start();
-    if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("VOLT?"),
-                                                 QByteArrayLiteral("VOLT ") + QByteArray::number(u, 'f', 2)))
+    if (ch != 0 || !m_connection->queueScpiQuery(m_commands.voltageQuery,
+                                                 m_commands.voltageSet + number(u, 2, m_commands.voltageWidth)))
       failVoltage(ch, tr("Not connected"));
   }
   void sendCurrent(int ch, double i) override
   {
     m_sent.start();
-    if (ch != 0 || !m_connection->queueScpiQuery(QByteArrayLiteral("CURR?"),
-                                                 QByteArrayLiteral("CURR ") + QByteArray::number(i, 'f', 3)))
+    if (ch != 0 || !m_connection->queueScpiQuery(m_commands.currentQuery,
+                                                 m_commands.currentSet + number(i, 3, m_commands.currentWidth)))
       failCurrent(ch, tr("Not connected"));
   }
   void sendProtection(int ch, Limit which, double value) override
@@ -110,18 +137,23 @@ protected:
     m_sent.start();
     const bool ovp = which == Limit::Ovp;
     const QByteArray what = ovp ? QByteArrayLiteral("VOLT:LIM") : QByteArrayLiteral("CURR:LIM");
-    if (ch != 0 || !m_connection->queueScpiQuery(what + '?', what + ' ' + QByteArray::number(value, 'f', ovp ? 2 : 3)))
+    if (ch != 0 || !m_commands.protection || !m_connection->queueScpiQuery(what + '?', what + ' ' + QByteArray::number(value, 'f', ovp ? 2 : 3)))
       failProtection(ch, tr("Not connected"));
   }
   void sendOutput(int ch, bool on) override
   {
     m_sent.start();
     if (ch == 0)
-      m_connection->queueScpiQuery(QByteArrayLiteral("OUTP?"),
-                                   QByteArrayLiteral("OUTP ") + (on ? QByteArrayLiteral("1") : QByteArrayLiteral("0")));
+      m_connection->queueScpiQuery(m_commands.outputQuery, on ? m_commands.outputOn : m_commands.outputOff);
   }
 
 private:
+  /// @p value with @p decimals, zeros in front up to @p width characters
+  static QByteArray number(double value, int decimals, int width)
+  {
+    return QString::number(value, 'f', decimals).rightJustified(width, QLatin1Char('0')).toLatin1();
+  }
+
   /// While the supply settles on a new setpoint it does not answer: a
   /// timeout then is no lost link, the front stays live (redesign 29.11.).
   void followLink(MeterConnection::LinkState state)
@@ -136,6 +168,8 @@ private:
     bool ok = false;
     const QString reply = answer.trimmed();
     const double value = reply.toDouble(&ok);
+    if (query == "STATUS?")   // Korad: the output comes as powerStatus
+      return;
     if (query.compare(QByteArrayLiteral("OUTP?"), Qt::CaseInsensitive) == 0)
     {
       if (ok && std::isfinite(value)) confirmOutput(0, value != 0);
@@ -144,14 +178,15 @@ private:
       return;
     }
     if (!ok || !std::isfinite(value)) return;
-    if (query.compare(QByteArrayLiteral("VOLT?"), Qt::CaseInsensitive) == 0) confirmVoltage(0, value);
-    else if (query.compare(QByteArrayLiteral("CURR?"), Qt::CaseInsensitive) == 0) confirmCurrent(0, value);
+    if (query.compare(m_commands.voltageQuery, Qt::CaseInsensitive) == 0) confirmVoltage(0, value);
+    else if (query.compare(m_commands.currentQuery, Qt::CaseInsensitive) == 0) confirmCurrent(0, value);
     else if (query.compare(QByteArrayLiteral("VOLT:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ovp, value);
     else if (query.compare(QByteArrayLiteral("CURR:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ocp, value);
   }
 
   static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet
   MeterConnection *m_connection;
+  SupplyCommands m_commands;
   QElapsedTimer m_sent;   ///< since the last request
   double m_voltageMax = 60;
   double m_currentMax = 10;
@@ -339,7 +374,7 @@ void MeterController::configure(const MeterSetup &setup)
 
 QList<DeviceFunction> MeterController::functions() const
 {
-  if (m_dmm && m_dmm->format() == FrameFormat::OwonSPE)
+  if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPE || m_dmm->format() == FrameFormat::Korad))
     return { { QStringLiteral("psu"), tr("Power supply"), DeviceFunction::Kind::Supply,
                { DecoderOwonSPM::Voltage, DecoderOwonSPM::Current, DecoderOwonSPM::Power } } };
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)
@@ -380,9 +415,11 @@ void MeterController::setupPowerSupply()
 
   delete m_powerSupply;
   m_powerSupply = nullptr;
-  if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPM || m_dmm->format() == FrameFormat::OwonSPE))
+  if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPM || m_dmm->format() == FrameFormat::OwonSPE
+                || m_dmm->format() == FrameFormat::Korad))
   {
-    m_powerSupply = new OwonSPMPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
+    m_powerSupply = new PolledPowerSupply(m_dmm, m_dmm->dmmInfo().model,
+                                          m_dmm->format() == FrameFormat::Korad ? kKoradCommands : kOwonCommands, this);
     // for the emergency off (ALL OFF, Ctrl+Pause, closing the bench); it
     // leaves the registry on its own when deleted (R21-01)
     OutputRegistry::instance().add(m_powerSupply);
