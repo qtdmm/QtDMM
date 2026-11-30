@@ -104,6 +104,49 @@ void initTranslation(QApplication *app, QTranslator *QtTranslation, QTranslator 
     qWarning() << "Could not load App translation for" << locale.name();
 }
 
+#ifdef Q_OS_UNIX
+#include <QSocketNotifier>
+#include <csignal>
+#include <sys/socket.h>
+#include <unistd.h>
+
+namespace
+{
+int quitPipe[2] = { -1, -1 };
+
+void quitSignal(int)
+{
+  // only what a signal handler may do: the event loop does the rest
+  const char byte = 1;
+  [[maybe_unused]] const ssize_t n = ::write(quitPipe[1], &byte, 1);
+}
+
+/// SIGTERM, SIGINT and SIGHUP (kill, Ctrl+C in a terminal, logging out)
+/// end the event loop: main() returns, the windows and devices go as after
+/// Ctrl+Q, the ports are closed and a USB-TMC instrument taken through
+/// libusb goes back to its kernel driver (~Transport).
+void quitOnSignals(QApplication &app)
+{
+  if (::socketpair(AF_UNIX, SOCK_STREAM, 0, quitPipe) != 0)
+    return;
+  auto *notifier = new QSocketNotifier(quitPipe[0], QSocketNotifier::Read, &app);
+  QObject::connect(notifier, &QSocketNotifier::activated, &app, [notifier]
+  {
+    notifier->setEnabled(false);
+    char byte;
+    [[maybe_unused]] const ssize_t n = ::read(quitPipe[0], &byte, 1);
+    QCoreApplication::quit();
+  });
+  struct sigaction action = {};
+  action.sa_handler = quitSignal;
+  sigemptyset(&action.sa_mask);
+  action.sa_flags = SA_RESTART;
+  for (const int sig : { SIGTERM, SIGINT, SIGHUP })
+    ::sigaction(sig, &action, nullptr);
+}
+}   // namespace
+#endif
+
 int main(int argc, char **argv)
 {
 #ifdef Q_OS_WIN
@@ -111,6 +154,9 @@ int main(int argc, char **argv)
 #endif
   qInstallMessageHandler(qtdmmMessageOutput);
   QApplication app(argc, argv);
+#ifdef Q_OS_UNIX
+  quitOnSignals(app);
+#endif
   QTranslator QtTranslation;
   QTranslator AppTranslation;
   QCommandLineParser parser;
