@@ -147,7 +147,10 @@ only carries it.
   through libusb itself, port entry `USBTMC usb:5345:1235` (vendor and
   product id; a serial number after a third colon when two alike are
   plugged in). macOS needs nothing more. On FreeBSD your user needs access
-  to the instrument's `/dev/ugen*` (devfs rules, or the group `operator`).
+  to the instrument's `/dev/ugen*`: the package installs
+  `/usr/local/etc/devd/qtdmm.conf` (in the sources `assets/freebsd/qtdmm.conf`),
+  which gives it to the group `dialer`; then `service devd restart`,
+  `sudo pw groupmod dialer -m $USER`, log in again and plug the instrument in again.
 - **Linux through libusb** (for tests, or when the kernel driver gives
   trouble): start QtDMM with `QTDMM_USBTMC_LIBUSB=1` in the environment.
   QtDMM then takes the instrument from the usbtmc driver while it is

@@ -114,6 +114,9 @@ AccessProblem usbTmcAccessProblem(const QString &path);
 /// The udev rule that lets the logged-in user open the HID cables and
 /// sensors QtDMM knows (what the packages install).
 QString udevRules();
+/// The same for FreeBSD: devd rules giving the nodes (/dev/ugenX.Y) of the
+/// cables and of USB-TMC instruments to the group dialer (assets/freebsd/qtdmm.conf).
+QString devdRules();
 
 /// USB-HID cables and sensors of the known families (hidapi).
 class UsbDiscoverer : public Discoverer
