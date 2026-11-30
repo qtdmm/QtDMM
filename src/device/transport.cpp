@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "device/transport.h"
+
+#include <utility>
 #include "device/transports/serial.h"
 #include "device/transports/hidserial.h"
 #include "device/transports/hidholtek.h"
@@ -37,6 +39,15 @@ bool Transport::create(const DmmDecoder::DMMInfo &spec, PortType t, QString devi
   m_type   = t;
   m_device = device;
   return true;
+}
+
+Transport::~Transport()
+{
+  if (QIODevice *port = std::exchange(m_port, nullptr))
+  {
+    port->close();
+    delete port;
+  }
 }
 
 void Transport::close()

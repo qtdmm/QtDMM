@@ -357,6 +357,11 @@ void UsbTmcDevice::availablePorts(QStringList &portlist)
   const QStringList names = QDir(QStringLiteral("/dev")).entryList({ QStringLiteral("usbtmc*") }, QDir::System, QDir::Name);
   for (const QString &name : names)
     portlist << QStringLiteral("USBTMC /dev/") + name;
+#ifdef QTDMM_WITH_LIBUSB
+  if (qEnvironmentVariableIntValue("QTDMM_USBTMC_LIBUSB") != 0)
+    for (const QString &id : UsbTmcLibusbLink::instruments())
+      portlist << QStringLiteral("USBTMC ") + id;
+#endif
 #elif defined(QTDMM_WITH_LIBUSB)
   for (const QString &id : UsbTmcLibusbLink::instruments())
     portlist << QStringLiteral("USBTMC ") + id;
