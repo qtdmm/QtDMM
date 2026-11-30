@@ -88,6 +88,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;
+    case FrameFormat::RigolDG:   // no kind of its own for function generators yet
     case FrameFormat::Invalid:
     case FrameFormat::EndOfList:
       return Generic;

@@ -29,8 +29,10 @@
 #include "device/frameformat.h"
 #include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/rigol_dg.h"
 #include "device/decoders/owon_sds.h"
 #include "service/owonsdsgenerator.h"
+#include "service/rigoldggenerator.h"
 
 
 
@@ -388,6 +390,8 @@ QList<DeviceFunction> MeterController::functions() const
              { QStringLiteral("scope"), tr("Oscilloscope"), DeviceFunction::Kind::Measurement,
                { DecoderOwonSDS::Ch1PeakToPeak, DecoderOwonSDS::Ch1Frequency, DecoderOwonSDS::Ch1Rms,
                  DecoderOwonSDS::Ch2PeakToPeak } } };
+  if (m_dmm && m_dmm->format() == FrameFormat::RigolDG)
+    return { { QStringLiteral("gen"), tr("Generator"), DeviceFunction::Kind::Generator, {} } };
   return {};
 }
 
@@ -430,6 +434,11 @@ void MeterController::setupPowerSupply()
   {
     m_generator = new OwonSdsGenerator(m_dmm, this);
     OutputRegistry::instance().add(m_generator);   // the emergency off, as the supply
+  }
+  else if (m_dmm && m_dmm->format() == FrameFormat::RigolDG)
+  {
+    m_generator = new RigolDgGenerator(m_dmm, m_dmm->dmmInfo().model, this);
+    OutputRegistry::instance().add(m_generator);
   }
 }
 

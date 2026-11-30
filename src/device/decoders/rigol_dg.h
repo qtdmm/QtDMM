@@ -1,0 +1,35 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include "device/scpi/decoderscpi.h"
+
+/// The settings of a Rigol DG800/DG900/DG1000Z function generator over USB
+/// (USBTMC), from libsigrok's rigol-dg driver (no device tried here,
+/// docs/protocols/spec/rigol_dg.yaml). For each channel the plan asks
+/// `SOUR<n>:FREQ?` and `SOUR<n>:VOLT?` (readings: frequency in Hz,
+/// amplitude in Vpp) and every 8th round the shape (`SOUR<n>:FUNC?` →
+/// "SIN"), the offset, duty, symmetry and the output (`OUTP<n>?` → ON|OFF).
+/// Answers are plain numbers ("1.000000E+03") or names, LF-ended.
+/// RigolDgGenerator reads them all (MeterConnection::scpiAnswer) and sets
+/// the generator.
+class DecoderRigolDG : public DecoderScpi
+{
+  Q_OBJECT
+public:
+  DecoderRigolDG(FrameFormat::DataFormat df);
+
+  int pollInterval() const override { return 200; }
+  /// One channel for DG811/821/831, else two.
+  void setModel(const QString &model) override;
+  static int channelsOf(const QString &model);
+
+  enum Value { Ch1Frequency = 0, Ch1Amplitude = 1, Ch2Frequency = 2, Ch2Amplitude = 3 };
+
+protected:
+  int planChannels() const override { return m_channels; }
+  std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
+
+private:
+  int m_channels = 2;
+};

@@ -5,6 +5,7 @@
 #include "device/scpi/decoderscpi.h"
 #include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/rigol_dg.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -321,6 +322,36 @@ int main(int argc, char **argv)
         bad("version 1: the error says so");
       if (DecoderBTHome::frame(QByteArray::fromHex("4002fa03")) != "BTHOME 4002fa03\n")
         bad("the transport's line");
+    }
+    // Rigol DG (libsigrok rigol-dg): frequency and amplitude of each channel,
+    // the shape, offset and output every 8th round; one channel on a DG811
+    {
+      auto base = DmmDecoder::getInstance(FrameFormat::RigolDG);
+      auto *dg = qobject_cast<DecoderRigolDG *>(base.get());
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "RigolDG:" << what;
+        ++problems;
+      };
+      dg->setModel("DG1022Z *");
+      QByteArrayList asked;
+      for (int i = 0; i < 10; ++i)
+        asked << dg->pollRequest().trimmed();
+      if (asked != QByteArrayList{ "SOUR1:FREQ?", "SOUR2:FREQ?", "SOUR1:VOLT?", "SOUR2:VOLT?", "SOUR1:FUNC?",
+                                   "SOUR2:FUNC?", "SOUR1:VOLT:OFFS?", "SOUR2:VOLT:OFFS?", "OUTP1?", "OUTP2?" })
+        bad("the plan for two channels");
+      dg->pollRequest();   // SOUR1:FREQ?
+      const auto f = dg->decode("1.000000E+03\n", 0);
+      if (!f || f->main().id != DecoderRigolDG::Ch1Frequency || f->main().dval != 1000.0 || f->main().unit != "kHz")
+        bad("SOUR1:FREQ? gives CH1's frequency in kHz");
+      dg->pollRequest();   // SOUR2:FREQ?
+      dg->decode("2.000000E+06\n", 0);
+      dg->pollRequest();   // SOUR1:VOLT?
+      const auto a = dg->decode("5.000000E+00\n", 0);
+      if (!a || a->main().id != DecoderRigolDG::Ch1Amplitude || a->main().dval != 5.0 || a->main().unit != "V")
+        bad("SOUR1:VOLT? gives CH1's amplitude");
+      if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
+        bad("channels by model");
     }
     // Korad KA3005P (libsigrok korad-kaxxxxp): VOUT1?, IOUT1?, STATUS? in
     // turn, the setpoints every 8th round; 5 characters without a
