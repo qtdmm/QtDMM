@@ -105,6 +105,7 @@ public:
     BTHome,
     OwonSDS,
     OwonSPE,
+    Korad,
     EndOfList              // new stuff always before!
   };
 

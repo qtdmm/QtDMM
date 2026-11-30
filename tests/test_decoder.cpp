@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include "device/scpi/decoderscpi.h"
+#include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
 
 #include <QCoreApplication>
@@ -320,6 +321,71 @@ int main(int argc, char **argv)
         bad("version 1: the error says so");
       if (DecoderBTHome::frame(QByteArray::fromHex("4002fa03")) != "BTHOME 4002fa03\n")
         bad("the transport's line");
+    }
+    // Korad KA3005P (libsigrok korad-kaxxxxp): VOUT1?, IOUT1?, STATUS? in
+    // turn, the setpoints every 8th round; 5 characters without a
+    // terminator, STATUS? one byte; the reading with STATUS?; a command goes
+    // out alone, its read-back on the next tick
+    {
+      auto base = DmmDecoder::getInstance(FrameFormat::Korad);
+      auto *korad = qobject_cast<DecoderKorad *>(base.get());
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "Korad:" << what;
+        ++problems;
+      };
+      QList<QPair<QByteArray, QString>> answers;
+      QList<QPair<bool, int>> status;
+      QObject::connect(korad, &DecoderKorad::answerReceived,
+                       [&](const QByteArray &q, const QString &a) { answers.append({ q, a }); });
+      QObject::connect(korad, &DecoderKorad::powerStatus, [&](bool on, int mode) { status.append({ on, mode }); });
+      QByteArrayList asked;
+      for (int i = 0; i < 8; ++i)
+        asked << korad->pollRequest();
+      if (asked != QByteArrayList{ "VOUT1?", "IOUT1?", "STATUS?", "VSET1?", "ISET1?", "VOUT1?", "IOUT1?", "STATUS?" })
+        bad("the round, the setpoints in the first");
+
+      korad->pollRequest();   // VOUT1?
+      if (korad->decode("12.00", 0))
+        bad("VOUT1? gives no reading yet");
+      korad->pollRequest();   // IOUT1?
+      korad->decode("0.500", 0);
+      korad->pollRequest();   // STATUS?
+      const auto r = korad->decode(QByteArray(1, char(0x41)), 0);   // output on, CV
+      double u = 0, i = 0, p = 0;
+      if (!r || !DecoderOwonSPM::supplyValues(*r, u, i, p) || u != 12.0 || i != 0.5 || std::abs(p - 6.0) > 1e-9
+          || r->channels[0].unit != "V" || r->channels[2].unit != "W")
+        bad("STATUS? gives U, I, P");
+      if (status.isEmpty() || status.last() != qMakePair(true, 1))
+        bad("0x41: output on, CV");
+      korad->pollRequest();
+      korad->decode("1.000", 0);
+      korad->pollRequest();
+      korad->decode("1.000", 0);
+      korad->pollRequest();
+      korad->decode(QByteArray(1, char(0x40)), 0);
+      if (status.last() != qMakePair(true, 2))
+        bad("0x40: CC");
+
+      korad->queueQuery("VSET1?", "VSET1:05.00");
+      if (korad->pollRequest() != "VSET1:05.00" || korad->pollRequest() != "VSET1?")
+        bad("a command alone, then its read-back");
+      answers.clear();
+      korad->decode("05.00", 0);
+      if (answers.size() != 1 || answers[0].first != "VSET1?" || answers[0].second != "05.00" || !korad->lastWasQueuedAnswer())
+        bad("the read-back's answer");
+      korad->pollRequest();
+      answers.clear();
+      if (korad->decode("12.34", 0) || !answers.isEmpty())
+        bad("after the queue the round goes on (VOUT1?), not an answer");
+
+      double vMax = 0, iMax = 0;
+      DecoderKorad::ranges("KD6005P *", vMax, iMax);
+      if (vMax != 60 || iMax != 5)
+        bad("KD6005P: 60 V 5 A");
+      DecoderKorad::ranges("72-2535 *", vMax, iMax);
+      if (vMax != 30 || iMax != 3)
+        bad("72-2535: 30 V 3 A");
     }
     // OWON SPM (programming manual): the supply's and the multimeter's
     // question in turn; the supply's line gives three values, P third; an
