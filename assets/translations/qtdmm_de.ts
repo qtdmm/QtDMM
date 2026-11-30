@@ -7817,94 +7817,104 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
 <context>
     <name>MeterController</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="207"/>
+        <location filename="../../src/service/metercontroller.cpp" line="209"/>
         <source>Recording stopped: the meter measures %2 now, not %1</source>
         <translation>Aufnahme beendet: Das Messgerät misst jetzt %2 statt %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="208"/>
+        <location filename="../../src/service/metercontroller.cpp" line="210"/>
         <source>Function changed</source>
         <translation>Funktion gewechselt</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="214"/>
+        <location filename="../../src/service/metercontroller.cpp" line="216"/>
         <source>%1 cleared</source>
         <translation>%1 erloschen</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="228"/>
+        <location filename="../../src/service/metercontroller.cpp" line="230"/>
         <source>already starting, the recording goes on</source>
         <translation>Aufnahme startet bereits und geht weiter</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="238"/>
-        <location filename="../../src/service/metercontroller.cpp" line="245"/>
+        <location filename="../../src/service/metercontroller.cpp" line="240"/>
+        <location filename="../../src/service/metercontroller.cpp" line="247"/>
         <source>SCPI: %1</source>
         <translation>SCPI: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="279"/>
+        <location filename="../../src/service/metercontroller.cpp" line="281"/>
         <source>%1 ended with exit code %2</source>
         <translation>%1 beendet mit Exit-Code %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="340"/>
+        <location filename="../../src/service/metercontroller.cpp" line="342"/>
         <source>Power supply</source>
         <translation>Netzteil</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="342"/>
+        <location filename="../../src/service/metercontroller.cpp" line="344"/>
         <source>Multimeter</source>
         <translation>Multimeter</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="427"/>
+        <location filename="../../src/service/metercontroller.cpp" line="348"/>
+        <source>Generator</source>
+        <translation>Generator</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/metercontroller.cpp" line="349"/>
+        <source>Oscilloscope</source>
+        <translation>Oszilloskop</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/metercontroller.cpp" line="442"/>
         <source>off</source>
         <translation>aus</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="428"/>
+        <location filename="../../src/service/metercontroller.cpp" line="443"/>
         <source>waiting</source>
         <translation>wartet</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="588"/>
+        <location filename="../../src/service/metercontroller.cpp" line="603"/>
         <source>The meter shows %1</source>
         <translation>Das Messgerät zeigt %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="639"/>
+        <location filename="../../src/service/metercontroller.cpp" line="654"/>
         <source>already recording, the recording goes on</source>
         <translation>Aufnahme läuft bereits und geht weiter</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="641"/>
+        <location filename="../../src/service/metercontroller.cpp" line="656"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>Start ignoriert, die angezeigte Aufnahme ist noch nicht gespeichert</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="682"/>
+        <location filename="../../src/service/metercontroller.cpp" line="697"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI: Aufnahme gespeichert als %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="854"/>
+        <location filename="../../src/service/metercontroller.cpp" line="869"/>
         <source>%1: %2 (%3)</source>
         <translation>%1: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="860"/>
+        <location filename="../../src/service/metercontroller.cpp" line="875"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="876"/>
-        <location filename="../../src/service/metercontroller.cpp" line="901"/>
+        <location filename="../../src/service/metercontroller.cpp" line="891"/>
+        <location filename="../../src/service/metercontroller.cpp" line="916"/>
         <source>%1: could not run %2</source>
         <translation>%1: %2 konnte nicht gestartet werden</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="879"/>
+        <location filename="../../src/service/metercontroller.cpp" line="894"/>
         <source>%1: %2 is still running</source>
         <translation>%1: %2 läuft noch</translation>
     </message>
@@ -8034,9 +8044,17 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
 <context>
     <name>OwonSPMPowerSupply</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="96"/>
-        <location filename="../../src/service/metercontroller.cpp" line="103"/>
-        <location filename="../../src/service/metercontroller.cpp" line="111"/>
+        <location filename="../../src/service/metercontroller.cpp" line="98"/>
+        <location filename="../../src/service/metercontroller.cpp" line="105"/>
+        <location filename="../../src/service/metercontroller.cpp" line="113"/>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
+    </message>
+</context>
+<context>
+    <name>OwonSdsGenerator</name>
+    <message>
+        <location filename="../../src/service/owonsdsgenerator.cpp" line="51"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
@@ -11548,17 +11566,17 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
         <translation>%1 lässt sich nicht öffnen: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="221"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="226"/>
         <source>USB-TMC instruments can only be read on Linux so far (%1).</source>
         <translation>USB-TMC-Geräte lassen sich bisher nur unter Linux lesen (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="284"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="289"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Grenze des Empfangspuffers überschritten.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="294"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="299"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>

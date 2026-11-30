@@ -1,0 +1,115 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "service/owonsdsgenerator.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "device/meterconnection.h"
+
+namespace
+{
+// The scope's names of the basic shapes, as it takes them
+const char *const kShapeNames[] = { "SINE", "SQUare", "RAMP", "PULSe" };
+
+// What sets value v and asks it back
+const char *const kValueCommands[] = { ":FUNC:FREQ", ":FUNC:AMPL", ":FUNC:OFFS", ":FUNC:DTYC", ":FUNC:SYMM" };
+
+// The answer without the scope's "->"
+QString answerText(QString answer)
+{
+  answer = answer.trimmed();
+  if (answer.endsWith(QLatin1String("->")))
+    answer.chop(2);
+  return answer.trimmed();
+}
+}   // namespace
+
+OwonSdsGenerator::OwonSdsGenerator(MeterConnection *connection, QObject *parent)
+  : FunctionGenerator(parent), m_connection(connection)
+{
+  channelsChanged();
+  connect(connection, &MeterConnection::scpiAnswer, this, &OwonSdsGenerator::gotAnswer);
+  auto follow = [this](MeterConnection::LinkState state)
+  { setConnected(state == MeterConnection::LinkState::Connected); };
+  connect(connection, &MeterConnection::linkStateChanged, this,
+          [follow](MeterConnection::LinkState state, const QString &) { follow(state); });
+  follow(connection->linkState());
+}
+
+FunctionGenerator::ChannelInfo OwonSdsGenerator::channel(int ch) const
+{
+  Q_UNUSED(ch);
+  ChannelInfo info;   // the defaults are the SDS215S's: 25 MHz sine, 5 mVpp to 3 Vpp
+  info.name = QStringLiteral("GEN");
+  return info;
+}
+
+void OwonSdsGenerator::send(const QByteArray &command, const QByteArray &query)
+{
+  if (!m_connection->queueScpiQuery(query, command))
+    failRequest(0, tr("Not connected"));
+}
+
+void OwonSdsGenerator::sendShape(int ch, Shape shape, const QString &arbitrary)
+{
+  Q_UNUSED(ch);
+  const QByteArray name = shape == Shape::Arbitrary ? arbitrary.toLatin1() : QByteArray(kShapeNames[int(shape)]);
+  send(":FUNC " + name, ":FUNC?");
+}
+
+void OwonSdsGenerator::sendValue(int ch, Value v, double value)
+{
+  Q_UNUSED(ch);
+  // plain numbers: the scope ignores a unit after one
+  const int decimals = v == Value::Frequency ? 3 : v == Value::Duty || v == Value::Symmetry ? 1 : 3;
+  const QByteArray command = kValueCommands[int(v)];
+  send(command + ' ' + QByteArray::number(value, 'f', decimals), command + '?');
+}
+
+void OwonSdsGenerator::sendOutput(int ch, bool on)
+{
+  Q_UNUSED(ch);
+  send(on ? ":CHAN ON" : ":CHAN OFF", ":CHAN?");
+}
+
+void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
+{
+  const QByteArray q = query.toUpper();
+  const QString text = answerText(answer);
+  if (q == ":CHAN?")
+  {
+    if (text.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0)
+      confirmOutput(0, true);
+    else if (text.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0)
+      confirmOutput(0, false);
+    return;
+  }
+  if (q == ":FUNC?")
+  {
+    // a shape is a name: a number or a measurement is an answer that came late
+    if (text.isEmpty() || !text[0].isLetter() || text.contains(':'))
+      return;
+    // the whole name or its short form ("SQUare", "SQU"); "Sinc" is another shape
+    for (int s = 0; s < kBasicShapes; ++s)
+      if (const QString name = QLatin1String(kShapeNames[s]);
+          text.compare(name, Qt::CaseInsensitive) == 0
+          || text.compare(name.left(int(std::count_if(name.cbegin(), name.cend(), [](QChar c) { return c.isUpper(); }))),
+                          Qt::CaseInsensitive) == 0)
+      {
+        confirmShape(0, Shape(s));
+        return;
+      }
+    confirmShape(0, Shape::Arbitrary, text);
+    return;
+  }
+  for (int v = 0; v < kValues; ++v)
+    if (q == QByteArray(kValueCommands[v]).toUpper() + '?')
+    {
+      bool ok = false;
+      const double value = text.toDouble(&ok);
+      if (ok && std::isfinite(value))
+        confirmValue(0, Value(v), value);
+      return;
+    }
+}

@@ -800,7 +800,7 @@ void MainWindow::createViews()
     // a supply or a generator is set and read on its front panel: no needle
     // meter for it; the one with nothing to show yet goes
     const NodeRunner *runner = NodeRunner::of(ctl);
-    const bool outputs = ctl->powerSupply()
+    const bool outputs = ctl->powerSupply() || ctl->functionGenerator()
                          || (runner && (runner->node()->powerSupply() || runner->node()->functionGenerator()));
     for (MeterView *meter : m_wid->meters())
       if (free(meter->value()) && !outputs)

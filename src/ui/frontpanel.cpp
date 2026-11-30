@@ -246,7 +246,10 @@ void FrontPanel::followOutputs()
     }
   }
   else if (m_ctl && !m_measurementOnly)
+  {
     supply = m_ctl->powerSupply();
+    generator = m_ctl->functionGenerator();
+  }
   QObject *device = supply ? static_cast<QObject *>(supply) : generator;
   if (m_output && m_outputDevice == device)
     return;

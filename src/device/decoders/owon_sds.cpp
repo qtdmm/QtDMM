@@ -39,6 +39,10 @@ QList<DecoderScpi::Step> itemPlan()
   QList<DecoderScpi::Step> steps;
   for (const Item &item : kItems)
     steps.append({ QByteArray(item.query) });
+  // the generator's settings, read back now and then (a change on the
+  // scope's keys); OwonSdsGenerator reads the answers
+  for (const char *query : { ":FUNC?", ":FUNC:FREQ?", ":FUNC:AMPL?", ":FUNC:OFFS?", ":CHAN?" })
+    steps.append({ QByteArray(query), {}, 0, 8, false, true });
   return steps;
 }
 
@@ -76,8 +80,15 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSDS::parseAnswer(const Asked &
   // the question tells which value it is; without one (a test vector) the
   // answer's short name, taken as CH1
   const Item *item = nullptr;
-  if (asked.isValid() && asked.step < int(std::size(kItems)))
+  if (asked.isValid() && asked.step >= int(std::size(kItems)))
+    return std::nullopt;   // the generator's settings, a queued question
+  if (asked.isValid())
+  {
     item = &kItems[asked.step];
+    // an answer of another question (one that came late) is no value of this one
+    if (!shortName.isEmpty() && shortName != QLatin1String(item->shortName))
+      return std::nullopt;
+  }
   else
     for (const Item &i : kItems)
       if (shortName == QLatin1String(i.shortName))

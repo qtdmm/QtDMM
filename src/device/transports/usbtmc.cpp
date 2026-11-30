@@ -205,6 +205,11 @@ bool UsbTmcDevice::open(OpenMode mode)
   // terminal (the tests) does not know the request
   unsigned int timeout = kTimeoutMs;
   const bool usbtmc = ::ioctl(fd, USBTMC_IOCTL_SET_TIMEOUT, &timeout) == 0;
+  // an answer the instrument still holds (the last program quit while it
+  // was asking: an OWON SDS215S then gives it to our first read and every
+  // answer after comes one question late) goes
+  if (usbtmc)
+    ::ioctl(fd, USBTMC_IOCTL_CLEAR);
 
   clearBuffer();
   m_thread = new QThread(this);

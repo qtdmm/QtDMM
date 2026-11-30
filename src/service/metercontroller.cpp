@@ -28,6 +28,8 @@
 #include <QElapsedTimer>
 #include "device/frameformat.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/owon_sds.h"
+#include "service/owonsdsgenerator.h"
 
 
 
@@ -341,6 +343,12 @@ QList<DeviceFunction> MeterController::functions() const
                { DecoderOwonSPM::Voltage, DecoderOwonSPM::Current, DecoderOwonSPM::Power } },
              { QStringLiteral("dmm"), tr("Multimeter"), DeviceFunction::Kind::Measurement,
                { DecoderOwonSPM::Multimeter } } };
+  // the generator first: the device's main window shows an output's front
+  if (m_dmm && m_dmm->format() == FrameFormat::OwonSDS)
+    return { { QStringLiteral("gen"), tr("Generator"), DeviceFunction::Kind::Generator, {} },
+             { QStringLiteral("scope"), tr("Oscilloscope"), DeviceFunction::Kind::Measurement,
+               { DecoderOwonSDS::Ch1Frequency, DecoderOwonSDS::Ch1PeakToPeak, DecoderOwonSDS::Ch1Rms,
+                 DecoderOwonSDS::Ch2PeakToPeak } } };
   return {};
 }
 
@@ -374,6 +382,13 @@ void MeterController::setupPowerSupply()
     // for the emergency off (ALL OFF, Ctrl+Pause, closing the bench); it
     // leaves the registry on its own when deleted (R21-01)
     OutputRegistry::instance().add(m_powerSupply);
+  }
+  delete m_generator;
+  m_generator = nullptr;
+  if (m_dmm && m_dmm->format() == FrameFormat::OwonSDS)
+  {
+    m_generator = new OwonSdsGenerator(m_dmm, this);
+    OutputRegistry::instance().add(m_generator);   // the emergency off, as the supply
   }
 }
 
