@@ -21,7 +21,7 @@
 /// - SQUAresum (RMS in OWON's manual), RTIMe and RPHase get no answer at all;
 ///   CYCRms is the RMS of whole periods.
 ///
-/// The values (ids): CH1 frequency, CH1 peak-to-peak, CH1 RMS, CH2
+/// The values (ids): CH1 peak-to-peak, CH1 frequency, CH1 RMS, CH2
 /// peak-to-peak. Each answer is a frame of its own and carries its value
 /// only, the others keep theirs. Every 8th round the plan also asks the
 /// generator's settings (shape, frequency, amplitude, offset, output); they
@@ -35,7 +35,8 @@ public:
   /// The scope answers in about 250 ms.
   int pollInterval() const override { return 300; }
 
-  enum Value { Ch1Frequency = 0, Ch1PeakToPeak = 1, Ch1Rms = 2, Ch2PeakToPeak = 3 };
+  /// CH1 peak-to-peak first: the main value, there without a periodic signal too.
+  enum Value { Ch1PeakToPeak = 0, Ch1Frequency = 1, Ch1Rms = 2, Ch2PeakToPeak = 3 };
 
 protected:
   /// An answer ends with "->".

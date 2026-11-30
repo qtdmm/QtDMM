@@ -28,8 +28,8 @@ struct Item
 };
 
 const Item kItems[] = {
-  { DecoderOwonSDS::Ch1Frequency, ":MEAS:CH1:FREQ?", QT_TRANSLATE_NOOP("DecoderOwonSDS", "CH1 Frequency"), "Hz", "F" },
   { DecoderOwonSDS::Ch1PeakToPeak, ":MEAS:CH1:PKPK?", QT_TRANSLATE_NOOP("DecoderOwonSDS", "CH1 Peak-to-peak"), "V", "Vpp" },
+  { DecoderOwonSDS::Ch1Frequency, ":MEAS:CH1:FREQ?", QT_TRANSLATE_NOOP("DecoderOwonSDS", "CH1 Frequency"), "Hz", "F" },
   { DecoderOwonSDS::Ch1Rms, ":MEAS:CH1:CYCR?", QT_TRANSLATE_NOOP("DecoderOwonSDS", "CH1 RMS"), "V", "TR" },
   { DecoderOwonSDS::Ch2PeakToPeak, ":MEAS:CH2:PKPK?", QT_TRANSLATE_NOOP("DecoderOwonSDS", "CH2 Peak-to-peak"), "V", "Vpp" },
 };
