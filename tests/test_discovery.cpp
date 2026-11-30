@@ -141,7 +141,7 @@ int main(int argc, char **argv)
                           "\"10c4\", ATTRS{idProduct}==\"ea80\"", "\"1a86\", ATTRS{idProduct}==\"e429\"",
                           "\"0820\", ATTRS{idProduct}==\"0001\"", "\"04d9\", ATTRS{idProduct}==\"a052\"" })
     check(rules.contains(id), QString("udev rules: %1").arg(id));
-  check(rules.count("TAG+=\"uaccess\"") == 7, "udev rules: uaccess for each, and for the USB-TMC instruments");
+  check(rules.count("TAG+=\"uaccess\"") == 8, "udev rules: uaccess for each, and for the USB-TMC instruments (usbtmc and libusb)");
   check(rules.contains("SUBSYSTEM==\"usbmisc\", KERNEL==\"usbtmc*\", TAG+=\"uaccess\""), "udev rules: USB-TMC");
   if (argc > 1)
   {
