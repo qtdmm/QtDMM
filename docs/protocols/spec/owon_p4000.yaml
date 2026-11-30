@@ -1,0 +1,20 @@
+protocol: OwonP4000
+decoder: src/device/decoders/owon_spm.cpp
+devices: [OWON P4305 *, OWON P4603 *]
+frames_per_reading: 1
+sources:
+  - "HKJ TestController device file Owon P4xxxx.txt (30.11.2026): MEAS:VOLT?, MEAS:CURR?, OUTP, VOLT, CURR, OVP/OCP"
+  - "OWON product page: P4305 30 V/5 A, P4603 60 V/3 A, RS-232 (USB module optional)"
+
+# The P4000 linear supplies speak the SCPI of the SPE/SPM supplies over
+# RS-232, but are read with two questions instead of MEAS:ALL:INFO?:
+#
+#   MEAS:VOLT?   -> "12.000"   output voltage (V)
+#   MEAS:CURR?   -> "0.500"    output current (A); the reading, P = U*I
+#   OUTP?, VOLT?, CURR?, VOLT:LIM?, CURR:LIM?   read-backs as on the SPM
+#
+# No CV/CC mode and no tripped protection in these answers. The baud rate
+# is set on the supply (TestController lets the user choose); 9600 until
+# a device is tried. A plain number cannot be read without its question,
+# hence no vectors here; tests/test_decoder.cpp asks and answers.
+vectors: []

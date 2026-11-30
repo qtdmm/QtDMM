@@ -5,6 +5,7 @@
 #include <QRegularExpression>
 
 #include <cmath>
+#include <utility>
 
 #include "core/siprefix.h"
 
@@ -18,6 +19,11 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"OWON", "SPM6103 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
   // SPE series: the same supply without the multimeter (SPE6053, SPE6103
   // tried by others: github.com/Xorlent/OWON-SPE6053, kakuteki/owon-spe6103-mcp)
+  // P4000 series: RS-232 (USB module optional), the same commands but U and
+  // I asked one by one (HKJ's TestController, Owon P4xxxx.txt); the baud rate
+  // is the user's, 9600 until known
+  DmmDecoder::addConfig({"OWON", "P4305 *", "", 9600, FrameFormat::OwonP4000, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"OWON", "P4603 *", "", 9600, FrameFormat::OwonP4000, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"OWON", "SPE3051 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"OWON", "SPE3102 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"OWON", "SPE3103 *", "", 115200, FrameFormat::OwonSPE, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 3});
@@ -105,6 +111,12 @@ QList<DecoderScpi::Step> DecoderOwonSPM::stepsFor(FrameFormat::DataFormat df)
   // the SPE has no multimeter
   if (df == FrameFormat::OwonSPM)
     steps.insert(1, { "CONF:ALL?" });
+  // the P4000 answers U and I one by one; MEAS:VOLT? gives no reading itself
+  if (df == FrameFormat::OwonP4000)
+  {
+    steps[0] = { "MEAS:VOLT?", {}, 0, 1, false, true };
+    steps.insert(1, { "MEAS:CURR?" });
+  }
   return steps;
 }
 
@@ -135,6 +147,25 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonSPM::parseAnswer(const Asked &
   if (query == QByteArrayLiteral("VOLT?") || query == QByteArrayLiteral("CURR?") || query == QByteArrayLiteral("OUTP?")
       || query == QByteArrayLiteral("VOLT:LIM?") || query == QByteArrayLiteral("CURR:LIM?"))
     return std::nullopt;
+  // P4000: the voltage, then the current makes the reading (P = U·I; no
+  // protection or mode in these answers: mode -1 tells nothing)
+  if (query == QByteArrayLiteral("MEAS:VOLT?") || query == QByteArrayLiteral("MEAS:CURR?"))
+  {
+    bool ok = false;
+    const double value = line.trimmed().toDouble(&ok);
+    if (!ok || !std::isfinite(value))
+      return std::nullopt;
+    if (query == QByteArrayLiteral("MEAS:VOLT?"))
+    {
+      m_p4Voltage = value;
+      return std::nullopt;
+    }
+    if (!m_p4Voltage)
+      return std::nullopt;
+    const double u = *std::exchange(m_p4Voltage, std::nullopt);
+    return decodeSupply({ QString::number(u, 'f', 3), QString::number(value, 'f', 3), QString::number(u * value, 'f', 3),
+                          QStringLiteral("0"), QStringLiteral("0"), QStringLiteral("0"), QStringLiteral("-1") });
+  }
   // the answers tell what they are; a line that is neither (an echo, an
   // error, before the answer in the frame) gives nothing
   if (const QStringList f = supplyFields(line); isSupply(f))

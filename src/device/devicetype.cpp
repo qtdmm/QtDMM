@@ -85,6 +85,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::OwonSPM:
     case FrameFormat::OwonSPE:
     case FrameFormat::Korad:
+    case FrameFormat::OwonP4000:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;

@@ -14,6 +14,12 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"Korad", "KA3005P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"Korad", "KD3005P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"Korad", "KD6005P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
+  // from HKJ's TestController (Korad KAxxxxP.txt, 30.11.2026)
+  DmmDecoder::addConfig({"Korad", "KA3003P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Korad", "KA3010P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Korad", "KA6002P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Korad", "KA6003P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Korad", "KA6005P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"RND", "320-KA3005P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"RND", "320-KD3005P *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"Stamos Soldering", "S-LS-31 *", "", 9600, FrameFormat::Korad, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 3});
@@ -51,12 +57,28 @@ DecoderKorad::DecoderKorad(FrameFormat::DataFormat df)
 
 void DecoderKorad::ranges(const QString &model, double &voltageMax, double &currentMax)
 {
+  // the model's volts and amps: KA3005P 30 V 5 A, KA6002P 60 V 2 A,
+  // KA3010P 30 V 10 A; the Tenmas by their numbers
+  struct Range
+  {
+    const char *model;
+    double volts, amps;
+  };
+  static const Range kRanges[] = {
+    { "3003P", 30, 3 }, { "3005P", 30, 5 }, { "3010P", 30, 10 }, { "6002P", 60, 2 }, { "6003P", 60, 3 },
+    { "6005P", 60, 5 }, { "S-LS-31", 30, 5 }, { "72-2535", 30, 3 }, { "72-2540", 30, 5 }, { "72-2550", 60, 3 },
+    { "72-2705", 30, 3 }, { "72-2710", 30, 5 },
+  };
+  voltageMax = 30;
+  currentMax = 5;
   const QString m = model.toUpper();
-  voltageMax = m.contains(QLatin1String("6005")) || m.contains(QLatin1String("72-2550")) ? 60 : 30;
-  currentMax = m.contains(QLatin1String("72-2535")) || m.contains(QLatin1String("72-2550"))
-                   || m.contains(QLatin1String("72-2705"))
-                 ? 3
-                 : 5;
+  for (const Range &r : kRanges)
+    if (m.contains(QLatin1String(r.model)))
+    {
+      voltageMax = r.volts;
+      currentMax = r.amps;
+      return;
+    }
 }
 
 bool DecoderKorad::checkFormat(const char *data, size_t idx)
