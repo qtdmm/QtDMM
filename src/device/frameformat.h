@@ -103,6 +103,7 @@ public:
     OpenOSC,
     OwonSPM,
     BTHome,
+    OwonSDS,
     EndOfList              // new stuff always before!
   };
 

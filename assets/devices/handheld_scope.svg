@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 228 388" width="228" height="388">
+  <!-- Generic handheld oscilloscope. Template: #FF00FF = primary, #00FFFF = secondary, #FFFF00 = outline (replaced at build time; outline dark grey in light design, light in dark design). -->
+  <style>
+    .primary { fill: #FF00FF; }
+    .secondary { fill: #00FFFF; }
+    .lcd { fill: #101418; }
+    .grid { stroke: #3A4048; stroke-width: 1; fill: none; }
+    .ch1 { stroke: #F2D33A; stroke-width: 2.5; fill: none; }
+    .ch2 { stroke: #3AC8F2; stroke-width: 2.5; fill: none; }
+    .light { fill: #E6E8EA; }
+    .key { fill: #8A9096; }
+    .dark { fill: #1E2124; }
+  </style>
+  <!-- BNC inputs on top -->
+  <g>
+    <rect class="dark" x="44" y="0" width="28" height="14" rx="3"/>
+    <rect class="dark" x="128" y="0" width="28" height="14" rx="3"/>
+  </g>
+  <!-- holster -->
+  <rect class="primary" x="4" y="10" stroke="#FFFF00" stroke-width="2" vector-effect="non-scaling-stroke" width="192" height="346" rx="28"/>
+  <rect class="primary" x="4" y="10" width="192" height="346" rx="28"/>
+  <rect class="dark" x="44" y="0" width="28" height="10" rx="3" stroke="#FFFF00" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  <rect class="dark" x="128" y="0" width="28" height="10" rx="3" stroke="#FFFF00" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  <rect x="50" y="2" width="16" height="4" rx="2" fill="#F2D33A"/>
+  <rect x="134" y="2" width="16" height="4" rx="2" fill="#3AC8F2"/>
+  <!-- face -->
+  <rect class="secondary" x="22" y="28" width="156" height="310" rx="14"/>
+  <!-- screen -->
+  <rect class="dark" x="28" y="36" width="144" height="118" rx="6"/>
+  <rect class="lcd" x="33" y="41" width="134" height="108" rx="3"/>
+  <path class="grid" d="M66.5 41V149M100 41V149M133.5 41V149M33 68H167M33 95H167M33 122H167"/>
+  <path class="ch1" d="M33 80C44 80 48 52 60 52S78 80 89 80S104 108 116 108S134 80 145 80S160 52 167 56"/>
+  <path class="ch2" d="M33 138H55V122H78V138H100V122H122V138H145V122H167"/>
+  <!-- softkeys -->
+  <g class="key">
+    <rect x="30" y="164" width="28" height="10" rx="3"/>
+    <rect x="66" y="164" width="28" height="10" rx="3"/>
+    <rect x="102" y="164" width="28" height="10" rx="3"/>
+    <rect x="138" y="164" width="28" height="10" rx="3"/>
+  </g>
+  <!-- navigation pad -->
+  <circle class="dark" cx="100" cy="232" r="40"/>
+  <circle class="key" cx="100" cy="232" r="14"/>
+  <g class="light">
+    <path d="M100 198l8 10h-16z"/><path d="M100 266l8-10h-16z"/>
+    <path d="M66 232l10-8v16z"/><path d="M134 232l-10-8v16z"/>
+  </g>
+  <!-- function keys -->
+  <g class="light">
+    <rect x="32" y="292" width="36" height="14" rx="4"/>
+    <rect x="82" y="292" width="36" height="14" rx="4"/>
+    <rect x="132" y="292" width="36" height="14" rx="4"/>
+  </g>
+  <rect class="dark" x="88" y="316" width="24" height="12" rx="4"/>
+</svg>
