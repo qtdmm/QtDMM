@@ -7,18 +7,36 @@
 #include <QStringList>
 #include <QThread>
 #include <atomic>
+#include <memory>
+
+/// The way to an instrument the worker writes and reads through: the
+/// kernel driver's /dev/usbtmcN (Linux; a pseudo terminal in the tests) or
+/// libusb (UsbTmcLibusbLink: macOS, FreeBSD, Linux on request). Used in the
+/// worker's thread only.
+class UsbTmcLink
+{
+public:
+  virtual ~UsbTmcLink() = default;
+  /// One message (a line without its LF); false when the instrument is gone.
+  virtual bool write(const QByteArray &line) = 0;
+  /// The answer of the question just written; empty when none came within
+  /// the timeout. @p gone: the instrument is gone (unplugged), @p stop ends
+  /// a wait early.
+  virtual QByteArray read(bool *gone, const std::atomic<bool> &stop) = 0;
+  /// A question got no answer: one that comes late must not answer the next.
+  virtual void noAnswer() {}
+  /// Why the last write or read failed.
+  virtual QString error() const = 0;
+};
 
 /// The blocking writes and reads of a UsbTmcDevice, in its own thread. It
-/// owns the file descriptor and closes it when it is deleted (after its
-/// thread has ended).
+/// owns the link and deletes it (closing the instrument) when it is deleted,
+/// after its thread has ended.
 class UsbTmcWorker : public QObject
 {
   Q_OBJECT
 public:
-  /// @p usbtmc: the descriptor is the kernel's usbtmc driver (its read
-  /// returns after the driver's timeout); otherwise a stream such as a
-  /// pseudo terminal, read with poll() (the tests).
-  UsbTmcWorker(int fd, bool usbtmc) : m_fd(fd), m_usbtmc(usbtmc) {}
+  explicit UsbTmcWorker(std::unique_ptr<UsbTmcLink> link) : m_link(std::move(link)) {}
   ~UsbTmcWorker() override;
   /// Ends a wait for an answer at its next slice (100 ms); thread-safe.
   void stop() { m_stop.store(true); }
@@ -38,18 +56,13 @@ Q_SIGNALS:
   void failed(const QString &what);
 
 private:
-  bool    writeLine(const QByteArray &line);
-  /// The answer, empty when none came within the timeout.
-  QByteArray readAnswer(bool *gone);
-
-  int     m_fd;
-  bool    m_usbtmc;
+  std::unique_ptr<UsbTmcLink> m_link;
   std::atomic<bool> m_stop{false};
 };
 
 /// An instrument on USB-TMC (USB Test & Measurement Class): oscilloscopes,
 /// bench meters, generators that speak SCPI over USB without a serial port.
-/// Linux only for now: the kernel's usbtmc driver makes each one a
+/// On Linux the kernel's usbtmc driver makes each one a
 /// /dev/usbtmcN; every write() is one message, and after a question one
 /// read() returns its whole answer or fails after the driver's timeout
 /// (set to 1 s here). Port entry: "USBTMC /dev/usbtmc0".
@@ -66,8 +79,11 @@ private:
 /// the poll requests. A failed write or read (the cable unplugged) ends the
 /// device with finished(), MeterConnection reopens it later.
 ///
-/// Elsewhere (macOS, Windows, FreeBSD) open() fails with a message: there
-/// is no driver to talk to without libusb or VISA.
+/// macOS and FreeBSD (built with QTDMM_WITH_LIBUSB) reach the instrument
+/// through libusb, port entry "USBTMC usb:5345:1235" (vendor:product, a
+/// serial number after a third colon when there are two alike); so does
+/// Linux with QTDMM_USBTMC_LIBUSB=1 in the environment, for /dev/usbtmcN
+/// too. Windows has no way yet: open() fails with a message.
 class UsbTmcDevice : public BufferedDevice
 {
   Q_OBJECT
@@ -82,18 +98,18 @@ public:
 
   /// The path of a port entry ("USBTMC /dev/usbtmc0" -> "/dev/usbtmc0").
   static QString pathForEntry(const QString &entry);
-  /// The instruments the usbtmc driver has, as port entries.
+  /// The instruments, as port entries: the usbtmc driver's on Linux, libusb's elsewhere.
   static void availablePorts(QStringList &portlist);
-  /// What sysfs says of /dev/usbtmcN: manufacturer, product, vid, pid
-  /// (empty / 0 when not known).
+  /// What sysfs says of /dev/usbtmcN, or libusb of "usb:vid:pid":
+  /// manufacturer, product, vid, pid (empty / 0 when not known).
   struct Info
   {
     QString manufacturer, product;
     quint16 vid = 0, pid = 0;
   };
   static Info info(const QString &path);
-  /// "Linux only" elsewhere, for the message of a device that cannot be
-  /// opened on this system.
+  /// Whether this build can reach a USB-TMC instrument at all (not on
+  /// Windows yet), for the message of a device that cannot be opened.
   static bool supported();
 
 Q_SIGNALS:

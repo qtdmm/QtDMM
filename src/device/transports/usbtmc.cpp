@@ -1,6 +1,9 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/transports/usbtmc.h"
+#ifdef QTDMM_WITH_LIBUSB
+#include "device/transports/usbtmclibusb.h"
+#endif
 
 #include <QDir>
 #include <QFile>
@@ -29,19 +32,116 @@ constexpr int kChunk = 65536;      ///< read at once; a longer answer takes more
 #endif
 }
 
+// ---------------------------------------------------------------- the kernel driver's file
+
+#ifdef Q_OS_LINUX
+namespace
+{
+/// /dev/usbtmcN of the kernel driver usbtmc: every write() one message,
+/// one read() the whole answer or ETIMEDOUT; or a stream such as a pseudo
+/// terminal (the tests), read with poll() until the line ends.
+class FileLink final : public UsbTmcLink
+{
+public:
+  FileLink(int fd, bool usbtmc) : m_fd(fd), m_usbtmc(usbtmc) {}
+  ~FileLink() override { ::close(m_fd); }
+
+  bool write(const QByteArray &line) override
+  {
+    const QByteArray out = line + '\n';
+    qsizetype done = 0;
+    while (done < out.size())
+    {
+      const ssize_t n = ::write(m_fd, out.constData() + done, size_t(out.size() - done));
+      if (n < 0 && errno == EINTR)
+        continue;
+      if (n <= 0)
+      {
+        m_error = QString::fromLocal8Bit(std::strerror(errno));
+        return false;
+      }
+      done += n;
+    }
+    return true;
+  }
+
+  QByteArray read(bool *gone, const std::atomic<bool> &stop) override
+  {
+    *gone = false;
+    QByteArray bytes;
+    char buffer[kChunk];
+    if (m_usbtmc)
+    {
+      // one read is the whole answer, or as much as fits; the driver ends a
+      // read without an answer after its timeout (ETIMEDOUT)
+      for (;;)
+      {
+        const ssize_t n = ::read(m_fd, buffer, sizeof(buffer));
+        if (n < 0 && errno == EINTR)
+          continue;
+        if (n < 0)
+        {
+          // no answer, or a stalled pipe the driver clears: not gone
+          *gone = errno != ETIMEDOUT && errno != EPIPE && errno != EAGAIN;
+          m_error = QString::fromLocal8Bit(std::strerror(errno));
+          return bytes;
+        }
+        bytes.append(buffer, n);
+        if (n < qsizetype(sizeof(buffer)))
+          return bytes;
+      }
+    }
+    // a stream: what comes until the line ends or the time is up
+    for (int waited = 0; waited < kTimeoutMs && !stop.load(); waited += kSliceMs)
+    {
+      pollfd p { m_fd, POLLIN, 0 };
+      const int ready = ::poll(&p, 1, kSliceMs);
+      if (ready < 0 && errno == EINTR)
+        continue;
+      if (ready < 0 || (p.revents & (POLLERR | POLLNVAL)) || (p.revents & POLLHUP && !(p.revents & POLLIN)))
+      {
+        *gone = true;
+        m_error = QString::fromLocal8Bit(std::strerror(EIO));
+        return {};
+      }
+      if (ready == 0)
+        continue;
+      const ssize_t n = ::read(m_fd, buffer, sizeof(buffer));
+      if (n <= 0)
+      {
+        *gone = true;
+        m_error = QString::fromLocal8Bit(std::strerror(n == 0 ? EIO : errno));
+        return {};
+      }
+      bytes.append(buffer, n);
+      if (bytes.endsWith('\n'))
+        break;
+    }
+    return bytes;
+  }
+
+  // One that is only late would come with the next question's read, and
+  // every answer after it one question late (an OWON SDS215S after a
+  // setting): the instrument's pending answer goes
+  void noAnswer() override
+  {
+    if (m_usbtmc)
+      ::ioctl(m_fd, USBTMC_IOCTL_CLEAR);
+  }
+
+  QString error() const override { return m_error; }
+
+private:
+  int     m_fd;
+  bool    m_usbtmc;
+  QString m_error;
+};
+}   // namespace
+#endif
+
 // ---------------------------------------------------------------- worker
 
-UsbTmcWorker::~UsbTmcWorker()
-{
-#ifdef Q_OS_LINUX
-  if (m_fd >= 0)
-    ::close(m_fd);
-#else
-  // never opened elsewhere (UsbTmcDevice::open() fails first)
-  Q_UNUSED(m_fd)
-  Q_UNUSED(m_usbtmc)
-#endif
-}
+UsbTmcWorker::~UsbTmcWorker() = default;
 
 void UsbTmcWorker::send(const QByteArray &message)
 {
@@ -57,119 +157,31 @@ void UsbTmcWorker::send(const QByteArray &message)
       continue;
     if (m_stop.load())
       return;
-    if (!writeLine(line))
+    if (!m_link->write(line))
     {
-#ifdef Q_OS_LINUX
-      Q_EMIT failed(QString::fromLocal8Bit(std::strerror(errno)));
-#endif
+      Q_EMIT failed(m_link->error());
       return;
     }
     // a command without "?" has no answer, and a read would wait for one
     if (!line.contains('?'))
       continue;
     bool gone = false;
-    QByteArray bytes = readAnswer(&gone);
+    QByteArray bytes = m_link->read(&gone, m_stop);
     if (gone)
     {
-#ifdef Q_OS_LINUX
-      Q_EMIT failed(bytes.isEmpty() ? QString::fromLocal8Bit(std::strerror(errno)) : QString::fromLocal8Bit(bytes));
-#endif
+      Q_EMIT failed(m_link->error());
       return;
     }
     if (bytes.isEmpty())
     {
-      // no answer within the timeout: asked again later. One that is only
-      // late would come with the next question's read, and every answer
-      // after it one question late (an OWON SDS215S after a setting):
-      // the instrument's pending answer goes
-#ifdef Q_OS_LINUX
-      if (m_usbtmc)
-        ::ioctl(m_fd, USBTMC_IOCTL_CLEAR);
-#endif
+      // no answer within the timeout: asked again later
+      m_link->noAnswer();
       continue;
     }
     if (!bytes.endsWith('\n'))
       bytes.append('\n');
     Q_EMIT answer(bytes);
   }
-}
-
-bool UsbTmcWorker::writeLine(const QByteArray &line)
-{
-#ifdef Q_OS_LINUX
-  const QByteArray out = line + '\n';
-  qsizetype done = 0;
-  while (done < out.size())
-  {
-    const ssize_t n = ::write(m_fd, out.constData() + done, size_t(out.size() - done));
-    if (n < 0 && errno == EINTR)
-      continue;
-    if (n <= 0)
-      return false;
-    done += n;
-  }
-  return true;
-#else
-  Q_UNUSED(line)
-  return false;
-#endif
-}
-
-QByteArray UsbTmcWorker::readAnswer(bool *gone)
-{
-  *gone = false;
-  QByteArray bytes;
-#ifdef Q_OS_LINUX
-  char buffer[kChunk];
-  if (m_usbtmc)
-  {
-    // one read is the whole answer, or as much as fits; the driver ends a
-    // read without an answer after its timeout (ETIMEDOUT)
-    for (;;)
-    {
-      const ssize_t n = ::read(m_fd, buffer, sizeof(buffer));
-      if (n < 0 && errno == EINTR)
-        continue;
-      if (n < 0)
-      {
-        // no answer, or a stalled pipe the driver clears: not gone
-        *gone = errno != ETIMEDOUT && errno != EPIPE && errno != EAGAIN;
-        return bytes;
-      }
-      bytes.append(buffer, n);
-      if (n < qsizetype(sizeof(buffer)))
-        return bytes;
-    }
-  }
-  // a stream: what comes until the line ends or the time is up
-  for (int waited = 0; waited < kTimeoutMs && !m_stop.load(); waited += kSliceMs)
-  {
-    pollfd p { m_fd, POLLIN, 0 };
-    const int ready = ::poll(&p, 1, kSliceMs);
-    if (ready < 0 && errno == EINTR)
-      continue;
-    if (ready < 0 || (p.revents & (POLLERR | POLLNVAL)) || (p.revents & POLLHUP && !(p.revents & POLLIN)))
-    {
-      *gone = true;
-      errno = EIO;
-      return {};
-    }
-    if (ready == 0)
-      continue;
-    const ssize_t n = ::read(m_fd, buffer, sizeof(buffer));
-    if (n <= 0)
-    {
-      *gone = true;
-      if (n == 0)
-        errno = EIO;
-      return {};
-    }
-    bytes.append(buffer, n);
-    if (bytes.endsWith('\n'))
-      break;
-  }
-#endif
-  return bytes;
 }
 
 // ---------------------------------------------------------------- device
@@ -191,7 +203,7 @@ QString UsbTmcDevice::pathForEntry(const QString &entry)
 
 bool UsbTmcDevice::supported()
 {
-#ifdef Q_OS_LINUX
+#if defined(Q_OS_LINUX) || defined(QTDMM_WITH_LIBUSB)
   return true;
 #else
   return false;
@@ -202,28 +214,58 @@ bool UsbTmcDevice::open(OpenMode mode)
 {
   if (m_isOpen)
     return true;
+  std::unique_ptr<UsbTmcLink> link;
+#ifdef QTDMM_WITH_LIBUSB
+  // libusb where no kernel driver does the framing; on Linux on request
+  bool viaLibusb = m_path.startsWith(QLatin1String("usb:"));
 #ifdef Q_OS_LINUX
-  const int fd = ::open(QFile::encodeName(m_path).constData(), O_RDWR | O_NOCTTY | O_CLOEXEC);
-  if (fd < 0)
+  viaLibusb = viaLibusb || qEnvironmentVariableIntValue("QTDMM_USBTMC_LIBUSB") != 0;
+#else
+  viaLibusb = true;
+#endif
+  if (viaLibusb)
   {
-    const int err = errno;
-    setErrorString(err == EACCES ? tr("No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.").arg(m_path)
-                                 : tr("Cannot open %1: %2").arg(m_path, QString::fromLocal8Bit(std::strerror(err))));
+    QString error;
+    link = UsbTmcLibusbLink::open(m_path, kTimeoutMs, &error);
+    if (!link)
+    {
+      setErrorString(error);
+      return false;
+    }
+  }
+#endif
+#ifdef Q_OS_LINUX
+  if (!link)
+  {
+    const int fd = ::open(QFile::encodeName(m_path).constData(), O_RDWR | O_NOCTTY | O_CLOEXEC);
+    if (fd < 0)
+    {
+      const int err = errno;
+      setErrorString(err == EACCES ? tr("No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.").arg(m_path)
+                                   : tr("Cannot open %1: %2").arg(m_path, QString::fromLocal8Bit(std::strerror(err))));
+      return false;
+    }
+    // the usbtmc driver waits 5 s for an answer by default; a pseudo
+    // terminal (the tests) does not know the request
+    unsigned int timeout = kTimeoutMs;
+    const bool usbtmc = ::ioctl(fd, USBTMC_IOCTL_SET_TIMEOUT, &timeout) == 0;
+    // an answer the instrument still holds (the last program quit while it
+    // was asking: an OWON SDS215S then gives it to our first read and every
+    // answer after comes one question late) goes
+    if (usbtmc)
+      ::ioctl(fd, USBTMC_IOCTL_CLEAR);
+    link = std::make_unique<FileLink>(fd, usbtmc);
+  }
+#endif
+  if (!link)
+  {
+    setErrorString(tr("USB-TMC instruments cannot be read on this system yet (%1).").arg(m_path));
     return false;
   }
-  // the usbtmc driver waits 5 s for an answer by default; a pseudo
-  // terminal (the tests) does not know the request
-  unsigned int timeout = kTimeoutMs;
-  const bool usbtmc = ::ioctl(fd, USBTMC_IOCTL_SET_TIMEOUT, &timeout) == 0;
-  // an answer the instrument still holds (the last program quit while it
-  // was asking: an OWON SDS215S then gives it to our first read and every
-  // answer after comes one question late) goes
-  if (usbtmc)
-    ::ioctl(fd, USBTMC_IOCTL_CLEAR);
 
   clearBuffer();
   m_thread = new QThread(this);
-  m_worker = new UsbTmcWorker(fd, usbtmc);
+  m_worker = new UsbTmcWorker(std::move(link));
   m_worker->moveToThread(m_thread);
   connect(this, &UsbTmcDevice::sendRequested, m_worker, &UsbTmcWorker::send, Qt::QueuedConnection);
   connect(m_worker, &UsbTmcWorker::answer, this, &UsbTmcDevice::onAnswer, Qt::QueuedConnection);
@@ -231,11 +273,6 @@ bool UsbTmcDevice::open(OpenMode mode)
   m_thread->start();
   m_isOpen = true;
   return QIODevice::open(mode);
-#else
-  Q_UNUSED(mode)
-  setErrorString(tr("USB-TMC instruments can only be read on Linux so far (%1).").arg(m_path));
-  return false;
-#endif
 }
 
 void UsbTmcDevice::close()
@@ -320,6 +357,14 @@ void UsbTmcDevice::availablePorts(QStringList &portlist)
   const QStringList names = QDir(QStringLiteral("/dev")).entryList({ QStringLiteral("usbtmc*") }, QDir::System, QDir::Name);
   for (const QString &name : names)
     portlist << QStringLiteral("USBTMC /dev/") + name;
+#ifdef QTDMM_WITH_LIBUSB
+  if (qEnvironmentVariableIntValue("QTDMM_USBTMC_LIBUSB") != 0)
+    for (const QString &id : UsbTmcLibusbLink::instruments())
+      portlist << QStringLiteral("USBTMC ") + id;
+#endif
+#elif defined(QTDMM_WITH_LIBUSB)
+  for (const QString &id : UsbTmcLibusbLink::instruments())
+    portlist << QStringLiteral("USBTMC ") + id;
 #else
   Q_UNUSED(portlist)
 #endif
@@ -328,6 +373,17 @@ void UsbTmcDevice::availablePorts(QStringList &portlist)
 UsbTmcDevice::Info UsbTmcDevice::info(const QString &path)
 {
   Info i;
+#ifdef QTDMM_WITH_LIBUSB
+  if (pathForEntry(path).startsWith(QLatin1String("usb:")))
+  {
+    const UsbTmcLibusbLink::Strings s = UsbTmcLibusbLink::strings(pathForEntry(path));
+    i.manufacturer = s.manufacturer;
+    i.product = s.product;
+    i.vid = s.vid;
+    i.pid = s.pid;
+    return i;
+  }
+#endif
 #ifdef Q_OS_LINUX
   // /sys/class/usbmisc/usbtmc0/device is the interface; the USB device
   // with its ids and strings is the directory above it

@@ -77,7 +77,7 @@ The port box lists everything QtDMM found, prefixed with its type:
 | `Sigrok` | any meter that `sigrok-cli` supports; the SCPI bench meters in the model list set this up in their own group ([Bench meters](bench-meters.md)) | `scpi-dmm:conn=/dev/ttyUSB0` |
 | `BLE` | Bluetooth LE broadcasts: Victron SmartShunt / MPPT / Phoenix Inverter ([Bluetooth LE](bluetooth.md)); set up in its own group instead of the port box | `CB:09:E4:16:33:DB` |
 | `BLEGATT` | Bluetooth LE connection: UNI-T UT60BT ([Bluetooth LE](bluetooth.md)); set up in the same group | `18:90:67:F1:AB:9E` |
-| `USBTMC` | instruments that speak SCPI over USB without a serial port (USB-TMC), through the kernel's `usbtmc` driver; Linux only so far ([USB-TMC instruments](#usb-tmc-instruments)) | `USBTMC /dev/usbtmc0` |
+| `USBTMC` | instruments that speak SCPI over USB without a serial port (USB-TMC), on Linux through the kernel's `usbtmc` driver, on macOS and FreeBSD through libusb ([USB-TMC instruments](#usb-tmc-instruments)) | `USBTMC /dev/usbtmc0`, `USBTMC usb:5345:1235` |
 
 RFC2217 and sigrok entries are not detected automatically - except the
 ports of a [qtdmm-bridge](remote-bridge.md) announcing itself by mDNS, which
@@ -141,9 +141,21 @@ only carries it.
   install QtDMM's udev rule for it; for the AppImage or Flatpak, put
   `SUBSYSTEM=="usbmisc", KERNEL=="usbtmc*", TAG+="uaccess"` into
   `/etc/udev/rules.d/70-qtdmm.rules` (*Add device* shows the line and the
-  commands when the access is missing).
-- macOS, Windows and FreeBSD have no such driver; there a USB-TMC
-  instrument can be read through sigrok-cli ([Bench meters](bench-meters.md)).
+  commands when the access is missing). For libusb (below) add
+  `SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:fe03??:*", TAG+="uaccess"`.
+- **macOS and FreeBSD** have no such driver: QtDMM talks to the instrument
+  through libusb itself, port entry `USBTMC usb:5345:1235` (vendor and
+  product id; a serial number after a third colon when two alike are
+  plugged in). macOS needs nothing more. On FreeBSD your user needs access
+  to the instrument's `/dev/ugen*` (devfs rules, or the group `operator`).
+- **Linux through libusb** (for tests, or when the kernel driver gives
+  trouble): start QtDMM with `QTDMM_USBTMC_LIBUSB=1` in the environment.
+  QtDMM then takes the instrument from the usbtmc driver while it is
+  connected and gives it back afterwards (`/dev/usbtmcN` is gone
+  meanwhile, so choose the `USBTMC usb:…` entry); the udev rule above has
+  a second line for this (the USB device with a USB-TMC interface).
+- **Windows** has no way yet; a USB-TMC instrument can be read through
+  sigrok-cli there ([Bench meters](bench-meters.md)).
 - **Cable and port:** some instruments are picky. The OWON SDS215S runs at
   USB 2.0 high speed but reports bulk endpoints of 64 bytes, where high
   speed requires 512 (a firmware fault, not the driver's). Plugged directly

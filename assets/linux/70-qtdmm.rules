@@ -21,3 +21,6 @@ KERNEL=="hidraw*", ENV{QTDMM_CABLE}=="?*", ENV{ID_PATH_TAG}=="?*", SYMLINK+="qtd
 
 # USB-TMC instruments (SCPI over USB) through the kernel's usbtmc driver
 SUBSYSTEM=="usbmisc", KERNEL=="usbtmc*", TAG+="uaccess"
+# ... and the same instruments through libusb (QTDMM_USBTMC_LIBUSB=1): the
+# USB device with an interface of class FE/03
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:fe03??:*", TAG+="uaccess"

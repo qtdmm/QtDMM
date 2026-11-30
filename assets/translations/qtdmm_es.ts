@@ -2353,12 +2353,12 @@
 <context>
     <name>DecoderOwonSDS</name>
     <message>
-        <location filename="../../src/device/decoders/owon_sds.cpp" line="31"/>
+        <location filename="../../src/device/decoders/owon_sds.cpp" line="32"/>
         <source>CH1 Frequency</source>
         <translation>CH1 Frecuencia</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_sds.cpp" line="32"/>
+        <location filename="../../src/device/decoders/owon_sds.cpp" line="31"/>
         <source>CH1 Peak-to-peak</source>
         <translation>CH1 Pico a pico</translation>
     </message>
@@ -3168,13 +3168,13 @@
         <translation>Monitor de CO2 TFA AIRCO2NTROL</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="215"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="245"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="218"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="248"/>
         <source>No access: %1 belongs to %2:%3</source>
         <translation>Sin acceso: %1 pertenece a %2:%3</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="220"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="223"/>
         <source>A udev rule lets you open the cable. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -3191,7 +3191,7 @@ cárguela y vuelva a conectar el cable:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="228"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="231"/>
         <source>Serial ports belong to the group %1. Add yourself to it:
 
 sudo usermod -aG %1 $USER
@@ -3204,7 +3204,7 @@ sudo usermod -aG %1 $USER
 y cierre la sesión y vuelva a entrar.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="246"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="249"/>
         <source>A udev rule lets you open USB-TMC instruments. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -3221,113 +3221,113 @@ luego cárguela y vuelva a conectar el instrumento:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="279"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="282"/>
         <source>%1 cable · %2</source>
         <translation>Cable %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="311"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="314"/>
         <source>USB-TMC instrument</source>
         <translation>Instrumento USB-TMC</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="314"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="317"/>
         <source>An instrument that speaks SCPI over USB. Choose its model.</source>
         <translation>Un instrumento que habla SCPI por USB. Elija su modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="356"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="359"/>
         <source>Microcontroller board (%1)</source>
         <translation>Placa de microcontrolador (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="357"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="360"/>
         <source>If it prints its values as text lines (Serial Plotter, Teleplot), choose the microcontroller.</source>
         <translation>Si envía sus valores como líneas de texto (Serial Plotter, Teleplot), elige el microcontrolador.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="368"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="371"/>
         <source>A meter&apos;s cable or a microcontroller board, QtDMM cannot tell yet: choose the model.</source>
         <translation>Un cable de multímetro o una placa de microcontrolador, QtDMM aún no lo distingue: elige el modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="373"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="376"/>
         <source>Serial port</source>
         <translation>Puerto serie</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="367"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="370"/>
         <source>USB-serial adapter (%1)</source>
         <translation>Adaptador USB-serie (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="374"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="403"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="377"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="406"/>
         <source>Which meter is on it, QtDMM cannot tell yet: choose the model.</source>
         <translation>QtDMM aún no sabe qué medidor está conectado: elija el modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="401"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="404"/>
         <source>qtdmm-bridge on %1</source>
         <translation>qtdmm-bridge en %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="445"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="448"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>No se ha encontrado ningún adaptador Bluetooth (o el servicio Bluetooth no está en marcha).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="449"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="452"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth está apagado.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="451"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="454"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Esta versión de QtDMM no tiene Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="492"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="495"/>
         <source>BTHome device</source>
         <translation>Aparato BTHome</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="498"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="501"/>
         <source>encrypted (not read yet)</source>
         <translation>cifrado (aún no se lee)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="503"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="506"/>
         <source>Sends BTHome v2.</source>
         <translation>Envía BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="504"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="507"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Envía BTHome v2: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="508"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="511"/>
         <source>Victron device</source>
         <translation>Dispositivo Victron</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="508"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="511"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="509"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="512"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>La clave del dispositivo está en la app VictronConnect: Información del producto, Instant readout.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="535"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="538"/>
         <source>Bluetooth meter</source>
         <translation>Medidor Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="536"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="539"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Active el Bluetooth en el medidor.</translation>
     </message>
@@ -8054,7 +8054,7 @@ DMM connected and switched on?</source>
 <context>
     <name>OwonSdsGenerator</name>
     <message>
-        <location filename="../../src/service/owonsdsgenerator.cpp" line="51"/>
+        <location filename="../../src/service/owonsdsgenerator.cpp" line="57"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
     </message>
@@ -11556,29 +11556,61 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
 <context>
     <name>UsbTmcDevice</name>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="200"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="244"/>
         <source>No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.</source>
         <translation>Sin acceso a %1: necesita la regla udev de QtDMM para instrumentos USB-TMC.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="201"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="245"/>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="199"/>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="207"/>
         <source>Cannot open %1: %2</source>
         <translation>No se puede abrir %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="226"/>
-        <source>USB-TMC instruments can only be read on Linux so far (%1).</source>
-        <translation>Por ahora los instrumentos USB-TMC solo se pueden leer en Linux (%1).</translation>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="262"/>
+        <source>USB-TMC instruments cannot be read on this system yet (%1).</source>
+        <translation>Los instrumentos USB-TMC aún no se pueden leer en este sistema (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="289"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="336"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Se superó el límite del búfer de recepción.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="299"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="346"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="174"/>
+        <source>%1 is not there (the usbtmc driver lets go of it while libusb has it): choose the instrument as USBTMC usb:vendor:product.</source>
+        <translation>%1 no está (el controlador usbtmc lo suelta mientras libusb lo tiene): elija el instrumento como USBTMC usb:fabricante:producto.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="175"/>
+        <source>%1 is no USB-TMC instrument.</source>
+        <translation>%1 no es un instrumento USB-TMC.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="183"/>
+        <source>libusb: %1</source>
+        <translation>libusb: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="190"/>
+        <source>%1 is not plugged in.</source>
+        <translation>%1 no está conectado.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="198"/>
+        <source>No access to %1: the user needs the right to the USB device.</source>
+        <translation>Sin acceso a %1: el usuario necesita permiso sobre el dispositivo USB.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="206"/>
+        <source>%1 is in use by another program.</source>
+        <translation>%1 está en uso por otro programa.</translation>
     </message>
 </context>
 <context>

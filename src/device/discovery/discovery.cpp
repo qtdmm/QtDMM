@@ -201,7 +201,10 @@ QString udevRules()
   // instruments on USB-TMC (oscilloscopes, bench meters, generators): the
   // kernel's usbtmc driver, any maker
   rules += "\n# USB-TMC instruments (SCPI over USB) through the kernel's usbtmc driver\n"
-           "SUBSYSTEM==\"usbmisc\", KERNEL==\"usbtmc*\", TAG+=\"uaccess\"\n";
+           "SUBSYSTEM==\"usbmisc\", KERNEL==\"usbtmc*\", TAG+=\"uaccess\"\n"
+           "# ... and the same instruments through libusb (QTDMM_USBTMC_LIBUSB=1): the\n"
+           "# USB device with an interface of class FE/03\n"
+           "SUBSYSTEM==\"usb\", ENV{DEVTYPE}==\"usb_device\", ENV{ID_USB_INTERFACES}==\"*:fe03??:*\", TAG+=\"uaccess\"\n";
   return rules;
 }
 

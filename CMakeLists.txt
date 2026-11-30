@@ -313,6 +313,38 @@ else()
 	set(HIDAPI_TARGET PkgConfig::HIDAPI)
 endif()
 
+## libusb for USB-TMC instruments where no kernel driver does the framing:
+## macOS (built from source through libusb-cmake and linked in statically,
+## like hidapi) and FreeBSD (libusb is in the base system). Linux keeps the
+## kernel driver usbtmc; built with this, QTDMM_USBTMC_LIBUSB=1 makes it use
+## libusb instead (for tests). Windows later (WinUSB).
+if(APPLE OR CMAKE_SYSTEM_NAME MATCHES "BSD")
+	set(QTDMM_WITH_LIBUSB_DEFAULT ON)
+else()
+	set(QTDMM_WITH_LIBUSB_DEFAULT OFF)
+endif()
+option(QTDMM_WITH_LIBUSB "USB-TMC instruments through libusb (macOS, FreeBSD; on Linux on request)" ${QTDMM_WITH_LIBUSB_DEFAULT})
+if(QTDMM_WITH_LIBUSB)
+	if(APPLE)
+		include(FetchContent)
+		FetchContent_Declare(libusb
+			GIT_REPOSITORY https://github.com/libusb/libusb-cmake.git
+			GIT_TAG v1.0.29-0
+			GIT_SHALLOW TRUE
+		)
+		set(LIBUSB_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+		set(LIBUSB_INSTALL_TARGETS OFF CACHE BOOL "" FORCE)
+		FetchContent_MakeAvailable(libusb)
+		set(LIBUSB_TARGET usb-1.0)
+	else()
+		find_package(PkgConfig REQUIRED)
+		pkg_check_modules(LIBUSB REQUIRED IMPORTED_TARGET libusb-1.0)
+		set(LIBUSB_TARGET PkgConfig::LIBUSB)
+	endif()
+else()
+	list(FILTER SRC_FILES EXCLUDE REGEX "transports/usbtmclibusb\\.(h|cpp)$")
+endif()
+
 if(APPLE)
 	set(MACOSX_BUNDLE_GUI_IDENTIFIER "org.qtdmm.qtdmm")
 	set(MACOSX_BUNDLE_BUNDLE_NAME "${APP_NAME}")
@@ -388,6 +420,10 @@ if (QTDMM_WITH_BLE)
 endif()
 if (QTDMM_WITH_MULTIMEDIA)
 	target_compile_definitions(qtdmm_core PUBLIC QTDMM_WITH_MULTIMEDIA)
+endif()
+if (QTDMM_WITH_LIBUSB)
+	target_link_libraries(qtdmm_core PUBLIC ${LIBUSB_TARGET})
+	target_compile_definitions(qtdmm_core PUBLIC QTDMM_WITH_LIBUSB)
 endif()
 
 if (Qt6DBus_FOUND)

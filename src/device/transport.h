@@ -24,6 +24,11 @@ public:
     enum class PortType { None, Serial, Hid, HidHoltek, Sigrok, RFC2217, Ble, BleGatt, UsbTmc };
 
     explicit Transport(QObject *parent = nullptr) : QObject(parent) {}
+    /// Closes and deletes the open port at once: at the end of the program
+    /// no event loop is left for close()'s deleteLater(), and a port that
+    /// lets go of something outside the process when it closes (libusb gives
+    /// the instrument back to the usbtmc kernel driver) must do so.
+    ~Transport() override;
     /// Creates the device object for @p type (closing any previous one). The
     /// port is not opened yet; call port()->open() and then init().
     bool create(const DmmDecoder::DMMInfo &spec, PortType type, QString device);
