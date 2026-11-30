@@ -189,9 +189,12 @@ protected:
   void        applyPanelState(QMdiSubWindow *win, const PanelState &state);
   /// The LCD's look on @p panel: its colours (its own or the Appearance
   /// page's), the tint, its meter's display.
-  void        applyLcdLook(FrontPanel *panel);
+  void        applyLcdLook(QMdiSubWindow *win);
+  /// The key of @p win's own LCD colours in m_panelLcd: its source, for an
+  /// "x in 1" device's further function source.function (each window its own).
+  static QString lcdKey(const QMdiSubWindow *win);
   /// The LCD colours of the panel of @p source, unset: the settings' again.
-  void        setPanelLcdVariant(const QString &source, std::optional<int> variant);
+  void        setPanelLcdVariant(const QString &key, std::optional<int> variant);
   /// The LCD colours chosen in a panel's context menu (LcdWidget::LcdVariant),
   /// by source; gone with its meter closed.
   QHash<QString, int> m_panelLcd;

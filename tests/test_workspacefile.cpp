@@ -57,7 +57,9 @@ int main(int argc, char **argv)
                 { "Windows/geometry-panel-a", "10 10 200 100" }, { "Windows/future-key", "kept" },
                 // an "x in 1" device's further function: its own window
                 { "Windows/panel-a-functions", "dmm" }, { "Windows/panel-a.dmm-value", "3" },
-                { "Windows/panel-a.dmm-shown", false }, { "Windows/geometry-panel-a.dmm", "220 10 200 100" } };
+                { "Windows/panel-a.dmm-shown", false }, { "Windows/geometry-panel-a.dmm", "220 10 200 100" },
+                // each window its own LCD colours
+                { "Windows/panel-a-lcd", "amber" }, { "Windows/panel-a.dmm-lcd", "blue" } };
     ws.thumbnail = QByteArray("\x89PNG\r\n\x1a\nfake", 12);
     QString error;
     check(ws.write(path("v2.qtdmm-workspace"), &error), "v2 written: " + error);
@@ -69,6 +71,9 @@ int main(int argc, char **argv)
             && root.value("devices").toArray().at(1).toObject().value("panel").toObject().value("geometry") == "10 10 200 100"
             && root.value("devices").toArray().at(1).toObject().value("panel").toObject().value("functions").toObject()
                  .value("dmm").toObject().value("geometry") == "220 10 200 100"
+            && root.value("devices").toArray().at(1).toObject().value("panel").toObject().value("lcd") == "amber"
+            && root.value("devices").toArray().at(1).toObject().value("panel").toObject().value("functions").toObject()
+                 .value("dmm").toObject().value("lcd") == "blue"
             && root.value("devices").toArray().at(0).toObject().value("alarms").isArray()
             && root.value("other").toObject().value("Windows/future-key") == "kept",
           "v2: sorted into layout, views, devices and other");
