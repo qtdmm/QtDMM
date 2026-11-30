@@ -88,7 +88,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;
-    case FrameFormat::RigolDG:   // no kind of its own for function generators yet
+    case FrameFormat::RigolDG:
+      return FunctionGenerator;
     case FrameFormat::Invalid:
     case FrameFormat::EndOfList:
       return Generic;
@@ -191,7 +192,7 @@ QString id(Type type)
 {
   static const char *const ids[] = { "handheld_dmm", "bench_dmm", "clamp_meter", "thermometer", "luxmeter",
                                      "environment", "sound_level", "anemometer", "tachometer", "microcontroller", "battery_monitor",
-                                     "solar_charger", "inverter", "power_supply", "bench_scope", "handheld_scope", "virtual", "generic" };
+                                     "solar_charger", "inverter", "power_supply", "bench_scope", "handheld_scope", "function_generator", "virtual", "generic" };
   return QString::fromLatin1(ids[type]);
 }
 
@@ -215,6 +216,7 @@ QString displayName(Type type)
     case PowerSupply:    return QCoreApplication::translate("DeviceType", "Power supply");
     case BenchScope:     return QCoreApplication::translate("DeviceType", "Bench oscilloscope");
     case HandheldScope:  return QCoreApplication::translate("DeviceType", "Handheld oscilloscope");
+    case FunctionGenerator: return QCoreApplication::translate("DeviceType", "Function generator");
     case Virtual:        return QCoreApplication::translate("DeviceType", "Virtual meter");
     case Generic:        return QCoreApplication::translate("DeviceType", "Generic");
   }

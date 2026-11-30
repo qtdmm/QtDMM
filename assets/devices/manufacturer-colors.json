@@ -868,6 +868,21 @@
         "handheld_dmm"
       ]
     },
+    "rigol": {
+      "name": "Rigol",
+      "match": [
+        "Rigol"
+      ],
+      "url": "https://www.rigolna.com/",
+      "example_device": "DG1022Z",
+      "colors": {
+        "primary": "#1F3A5F",
+        "secondary": "#C8CDD2"
+      },
+      "types": [
+        "function_generator"
+      ]
+    },
     "owon": {
       "name": "OWON",
       "match": [
