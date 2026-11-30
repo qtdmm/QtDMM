@@ -881,7 +881,7 @@
         "handheld_dmm",
         "clamp_meter",
         "power_supply",
-        "bench_dmm"
+        "handheld_scope"
       ]
     }
   },

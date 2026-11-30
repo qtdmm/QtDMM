@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 432 232" width="432" height="232">
+  <!-- Generic bench oscilloscope. Template: #FF00FF = primary, #00FFFF = secondary, #FFFF00 = outline (replaced at build time; outline dark grey in light design, light in dark design). -->
+  <style>
+    .primary { fill: #FF00FF; }
+    .secondary { fill: #00FFFF; }
+    .bezel { fill: #2B2E32; }
+    .lcd { fill: #101418; }
+    .grid { stroke: #3A4048; stroke-width: 1; fill: none; }
+    .ch1 { stroke: #F2D33A; stroke-width: 2.5; fill: none; }
+    .ch2 { stroke: #3AC8F2; stroke-width: 2.5; fill: none; }
+    .light { fill: #E6E8EA; }
+    .key { fill: #8A9096; }
+    .dark { fill: #1E2124; }
+  </style>
+  <!-- feet -->
+  <rect class="dark" x="24" y="186" stroke="#FFFF00" stroke-width="2" vector-effect="non-scaling-stroke" width="40" height="10" rx="3"/>
+  <rect class="dark" x="24" y="186" width="40" height="10" rx="3"/>
+  <rect class="dark" x="336" y="186" stroke="#FFFF00" stroke-width="2" vector-effect="non-scaling-stroke" width="40" height="10" rx="3"/>
+  <rect class="dark" x="336" y="186" width="40" height="10" rx="3"/>
+  <!-- case -->
+  <rect class="primary" x="4" y="4" stroke="#FFFF00" stroke-width="2" vector-effect="non-scaling-stroke" width="392" height="184" rx="10"/>
+  <rect class="primary" x="4" y="4" width="392" height="184" rx="10"/>
+  <!-- front panel -->
+  <rect class="bezel" x="14" y="14" width="372" height="164" rx="6"/>
+  <rect class="secondary" x="17" y="17" width="366" height="158" rx="5"/>
+  <!-- screen -->
+  <rect class="bezel" x="26" y="26" width="200" height="126" rx="4"/>
+  <rect class="lcd" x="30" y="30" width="192" height="118" rx="2"/>
+  <path class="grid" d="M54 30V148M78 30V148M102 30V148M126 30V148M150 30V148M174 30V148M198 30V148M30 59.5H222M30 89H222M30 118.5H222"/>
+  <path class="ch1" d="M30 74C46 74 50 44 66 44S86 74 102 74S118 104 134 104S154 74 170 74S186 44 202 44S218 60 222 66"/>
+  <path class="ch2" d="M30 132H62V110H94V132H126V110H158V132H190V110H222"/>
+  <!-- softkeys under screen -->
+  <g class="key">
+    <rect x="30" y="160" width="32" height="8" rx="2"/>
+    <rect x="70" y="160" width="32" height="8" rx="2"/>
+    <rect x="110" y="160" width="32" height="8" rx="2"/>
+    <rect x="150" y="160" width="32" height="8" rx="2"/>
+    <rect x="190" y="160" width="32" height="8" rx="2"/>
+  </g>
+  <!-- knobs: vertical / horizontal / trigger -->
+  <g>
+    <circle class="dark" cx="254" cy="48" r="13"/><circle class="key" cx="254" cy="48" r="8"/>
+    <circle class="dark" cx="296" cy="48" r="13"/><circle class="key" cx="296" cy="48" r="8"/>
+    <circle class="dark" cx="254" cy="94" r="10"/><circle class="key" cx="254" cy="94" r="6"/>
+    <circle class="dark" cx="296" cy="94" r="10"/><circle class="key" cx="296" cy="94" r="6"/>
+    <circle class="dark" cx="346" cy="48" r="10"/><circle class="key" cx="346" cy="48" r="6"/>
+  </g>
+  <g class="light">
+    <rect x="330" y="76" width="32" height="10" rx="3"/>
+    <rect x="330" y="92" width="32" height="10" rx="3"/>
+  </g>
+  <!-- BNC inputs -->
+  <g>
+    <circle class="dark" cx="254" cy="146" r="12"/><circle class="light" cx="254" cy="146" r="6"/><circle class="dark" cx="254" cy="146" r="2.5"/>
+    <circle class="dark" cx="296" cy="146" r="12"/><circle class="light" cx="296" cy="146" r="6"/><circle class="dark" cx="296" cy="146" r="2.5"/>
+    <circle class="dark" cx="346" cy="146" r="12"/><circle class="light" cx="346" cy="146" r="6"/><circle class="dark" cx="346" cy="146" r="2.5"/>
+  </g>
+  <rect x="246" y="124" width="16" height="4" rx="2" fill="#F2D33A"/>
+  <rect x="288" y="124" width="16" height="4" rx="2" fill="#3AC8F2"/>
+</svg>

@@ -57,7 +57,6 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::Fluke45:
     case FrameFormat::UniTUT8802:
     case FrameFormat::UniTUT8803:
-    case FrameFormat::OwonSDS:   // an oscilloscope: no type of its own yet, its measurements read like a bench meter's
       return BenchDmm;
     case FrameFormat::UniTUT32x:
     case FrameFormat::UniTUT320i:
@@ -85,6 +84,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
       return BatteryMonitor;
     case FrameFormat::OwonSPM:
       return PowerSupply;
+    case FrameFormat::OwonSDS:
+      return HandheldScope;
     case FrameFormat::Invalid:
     case FrameFormat::EndOfList:
       return Generic;
@@ -186,7 +187,7 @@ QString id(Type type)
 {
   static const char *const ids[] = { "handheld_dmm", "bench_dmm", "clamp_meter", "thermometer", "luxmeter",
                                      "environment", "sound_level", "anemometer", "tachometer", "microcontroller", "battery_monitor",
-                                     "solar_charger", "inverter", "power_supply", "virtual", "generic" };
+                                     "solar_charger", "inverter", "power_supply", "bench_scope", "handheld_scope", "virtual", "generic" };
   return QString::fromLatin1(ids[type]);
 }
 
@@ -208,6 +209,8 @@ QString displayName(Type type)
     case SolarCharger:   return QCoreApplication::translate("DeviceType", "Solar charge controller");
     case Inverter:       return QCoreApplication::translate("DeviceType", "Inverter");
     case PowerSupply:    return QCoreApplication::translate("DeviceType", "Power supply");
+    case BenchScope:     return QCoreApplication::translate("DeviceType", "Bench oscilloscope");
+    case HandheldScope:  return QCoreApplication::translate("DeviceType", "Handheld oscilloscope");
     case Virtual:        return QCoreApplication::translate("DeviceType", "Virtual meter");
     case Generic:        return QCoreApplication::translate("DeviceType", "Generic");
   }

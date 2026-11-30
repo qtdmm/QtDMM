@@ -200,7 +200,7 @@ meter working, please report it on the
 | OWON | OW65B ¹ | Handheld multimeter | - | `OwonBLE15` | Bluetooth LE | - | 6000 |
 | OWON | OW67B ¹ | Handheld multimeter | - | `OwonBLE15` | Bluetooth LE | - | 60000 |
 | OWON | OW69B ¹ | Handheld multimeter | - | `OwonBLE15` | Bluetooth LE | - | 60000 |
-| OWON | SDS215S | Bench multimeter | - | `OwonSDS` | 115200 8N1 | - | 10000 |
+| OWON | SDS215S | Handheld oscilloscope | - | `OwonSDS` | 115200 8N1 | - | 10000 |
 | OWON | SPM3051 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM3103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6053 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
@@ -377,4 +377,4 @@ meter working, please report it on the
 
 343 devices across 60 vendors.
 
-By type: Handheld multimeter 248, Bench multimeter 34, Clamp meter 26, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Power supply 4, Battery monitor 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.
+By type: Handheld multimeter 248, Bench multimeter 33, Clamp meter 26, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Power supply 4, Battery monitor 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1.
