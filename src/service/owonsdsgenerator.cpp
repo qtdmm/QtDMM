@@ -21,7 +21,10 @@ QString answerText(QString answer)
   answer = answer.trimmed();
   if (answer.endsWith(QLatin1String("->")))
     answer.chop(2);
-  return answer.trimmed();
+  answer = answer.trimmed();
+  if (answer.endsWith('%'))   // duty and symmetry: "30.000%"
+    answer.chop(1);
+  return answer;
 }
 }   // namespace
 
@@ -42,6 +45,9 @@ FunctionGenerator::ChannelInfo OwonSdsGenerator::channel(int ch) const
   Q_UNUSED(ch);
   ChannelInfo info;   // the defaults are the SDS215S's: 25 MHz sine, 5 mVpp to 3 Vpp
   info.name = QStringLiteral("GEN");
+  // no pulse key: its duty is clamped without a word (25 % at 2 kHz stays
+  // 92 %, at 1 kHz it becomes 0.1 %); a pulse set on the scope shows by name
+  info.shapes = { Shape::Sine, Shape::Square, Shape::Ramp };
   return info;
 }
 
@@ -55,7 +61,12 @@ void OwonSdsGenerator::sendShape(int ch, Shape shape, const QString &arbitrary)
 {
   Q_UNUSED(ch);
   const QByteArray name = shape == Shape::Arbitrary ? arbitrary.toLatin1() : QByteArray(kShapeNames[int(shape)]);
-  send(":FUNC " + name, ":FUNC?");
+  // ":FUNC <shape>" switches the output on: an output that is off stays
+  // off, in the same write (and read back after the shape)
+  const bool off = !state(0).output;
+  send(":FUNC " + name + (off ? QByteArrayLiteral("\n:CHAN OFF") : QByteArray()), ":FUNC?");
+  if (off)
+    m_connection->queueScpiQuery(":CHAN?");
 }
 
 void OwonSdsGenerator::sendValue(int ch, Value v, double value)
@@ -70,6 +81,7 @@ void OwonSdsGenerator::sendValue(int ch, Value v, double value)
 void OwonSdsGenerator::sendOutput(int ch, bool on)
 {
   Q_UNUSED(ch);
+  m_offRetries = on ? 0 : kOffRetries;
   send(on ? ":CHAN ON" : ":CHAN OFF", ":CHAN?");
 }
 
@@ -101,9 +113,21 @@ void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
   if (q == ":CHAN?")
   {
     if (text.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0)
+    {
       confirmOutput(0, true);
+      // off was asked (ALL OFF too) and the scope says on: a command it
+      // dropped, or a shape that switched it on - off again
+      if (m_offRetries > 0)
+      {
+        --m_offRetries;
+        send(":CHAN OFF", ":CHAN?");
+      }
+    }
     else if (text.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0)
+    {
+      m_offRetries = 0;
       confirmOutput(0, false);
+    }
     return;
   }
   if (q == ":FUNC?")
@@ -112,11 +136,12 @@ void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
     if (text.isEmpty() || !text[0].isLetter() || text.contains(':'))
       return;
     // the whole name or its short form ("SQUare", "SQU"); "Sinc" is another shape
+    const QList<Shape> shapes = channel(0).shapes;
     for (int s = 0; s < kBasicShapes; ++s)
       if (const QString name = QLatin1String(kShapeNames[s]);
-          text.compare(name, Qt::CaseInsensitive) == 0
+          shapes.contains(Shape(s)) && (text.compare(name, Qt::CaseInsensitive) == 0
           || text.compare(name.left(int(std::count_if(name.cbegin(), name.cend(), [](QChar c) { return c.isUpper(); }))),
-                          Qt::CaseInsensitive) == 0)
+                          Qt::CaseInsensitive) == 0))
       {
         confirmShape(0, Shape(s));
         return;

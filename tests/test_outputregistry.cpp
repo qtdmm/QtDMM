@@ -134,6 +134,11 @@ int main(int argc, char **argv)
     gen->gotAnswer(":FUNC:AMPL?", "2.000000e+06->");
     check(std::abs(gen->state(0).get(FunctionGenerator::Value::Amplitude) - 1.1) < 1e-9,
           "a late frequency is not taken for the amplitude");
+    gen->gotAnswer(":FUNC:SYMM?", "30.000%->");
+    check(std::abs(gen->state(0).get(FunctionGenerator::Value::Symmetry) - 30) < 1e-9, "symmetry read back with its %");
+    gen->gotAnswer(":FUNC?", "PULSe->");
+    check(gen->state(0).shape == FunctionGenerator::Shape::Arbitrary && gen->state(0).arbitrary == "PULSe",
+          "no pulse key on the SDS215S: a pulse set on the scope shows by name");
     gen->gotAnswer(":FUNC?", "Sinc->");
     check(gen->state(0).shape == FunctionGenerator::Shape::Arbitrary && gen->state(0).arbitrary == "Sinc",
           "another shape of the scope's is Arbitrary by its name");
