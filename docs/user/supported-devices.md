@@ -229,18 +229,18 @@ meter working, please report it on the
 | Radioshack | 22-805 DMM | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Radioshack | 22-812 | Handheld multimeter | - | `RS22812Continuous` | 4800 8N1 | DTR | 4000 |
 | Radioshack | RS22-168A | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
-| Rigol | DG1022Z ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG1032Z ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG1062Z ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG811 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG812 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG821 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG822 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG831 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG832 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG952 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG972 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG992 ¹ | Generic | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG1022Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG1032Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG1062Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG811 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG812 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG821 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG822 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG831 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG832 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG952 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG972 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG992 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
 | RND | 320-KA3005P ¹ | Power supply | - | `Korad` | 9600 8N1 | - | 6000 |
 | RND | 320-KD3005P ¹ | Power supply | - | `Korad` | 9600 8N1 | - | 6000 |
 | RS PRO | 155B ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 50000 |
@@ -409,4 +409,4 @@ meter working, please report it on the
 
 375 devices across 65 vendors.
 
-By type: Handheld multimeter 248, Bench multimeter 33, Clamp meter 26, Power supply 23, Generic 16, Thermometer 8, Luxmeter 5, Air quality meter 4, Battery monitor 2, Handheld oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.
+By type: Handheld multimeter 248, Bench multimeter 33, Clamp meter 26, Power supply 23, Function generator 12, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Handheld oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.
