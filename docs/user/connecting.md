@@ -146,9 +146,10 @@ only carries it.
   instrument can be read through sigrok-cli ([Bench meters](bench-meters.md)).
 - **Cable and port:** some instruments are picky. The OWON SDS215S runs at
   USB 2.0 high speed but reports bulk endpoints of 64 bytes, where high
-  speed requires 512 (a firmware fault, not the driver's). A USB 3 port
-  (xHCI) often refuses such a device or loses it; behind a USB 2.0 hub it
-  works. A short, good cable matters more than with a serial adapter. To
+  speed requires 512 (a firmware fault, not the driver's). Plugged directly
+  into a USB 3 port it may not work; behind a USB 2.0 hub it does (also on
+  today's computers, whose USB 2.0 ports are driven by the same xHCI
+  controller). A short, good cable matters more than with a serial adapter. To
   look at an instrument: `lsusb -t` shows the speed (480M) and the hub it
   hangs on, `lsusb -v -d <vendor>:<product> | grep wMaxPacketSize` its
   endpoints.
