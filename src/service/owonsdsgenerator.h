@@ -14,7 +14,9 @@ class MeterConnection;
 ///
 /// Tried on the device (firmware V2.2.0): numbers go plain, a unit after
 /// one is ignored (":FUNC:FREQ 1kHz" sets 1 Hz); answers are "SINE->",
-/// "2.147484e+03->", "ON->".
+/// "2.147484e+03->", "ON->", "30.000%->" (duty, symmetry). ":FUNC <shape>"
+/// switches the output on, and a command right after a question can be
+/// dropped: off is sent again while the scope reads back on.
 class OwonSdsGenerator final : public FunctionGenerator
 {
   Q_OBJECT
@@ -37,5 +39,7 @@ private:
   /// Whether @p value can be a read back @p v of this generator.
   bool possible(Value v, double value) const;
 
+  static constexpr int kOffRetries = 3;   ///< "off" sent again so often while the scope says on
   MeterConnection *m_connection;
+  int m_offRetries = 0;                    ///< off was asked and not read back yet
 };
