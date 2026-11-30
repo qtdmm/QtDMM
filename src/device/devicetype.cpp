@@ -83,6 +83,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::VictronBLE:
       return BatteryMonitor;
     case FrameFormat::OwonSPM:
+    case FrameFormat::OwonSPE:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;
