@@ -23,7 +23,9 @@
 ///
 /// The values (ids): CH1 frequency, CH1 peak-to-peak, CH1 RMS, CH2
 /// peak-to-peak. Each answer is a frame of its own and carries its value
-/// only, the others keep theirs.
+/// only, the others keep theirs. Every 8th round the plan also asks the
+/// generator's settings (shape, frequency, amplitude, offset, output); they
+/// give no reading, OwonSdsGenerator reads them (MeterConnection::scpiAnswer).
 class DecoderOwonSDS : public DecoderScpi
 {
   Q_OBJECT

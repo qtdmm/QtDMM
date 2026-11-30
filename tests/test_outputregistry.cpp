@@ -15,6 +15,7 @@
 #include "core/powersupply.h"
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
+#include "service/owonsdsgenerator.h"
 #include "testutil.h"
 
 namespace
@@ -107,6 +108,33 @@ int main(int argc, char **argv)
     check(reg.count() == 1, "the SPM supply is in the registry (ALL OFF, Ctrl+Pause)");
     ctl.reset();
     check(reg.count() == 0, "the SPM controller deleted: its supply left");
+  }
+
+  // the OWON SDS215S: its generator is an output too (a fake port name)
+  {
+    auto ctl = std::make_unique<MeterController>();
+    ctl->configure(MeterSetup::fromKeys({ { "DMM/model", "OWON SDS215S" },
+                                          { "Port settings/device", "USBTMC /dev/usbtmcQTDMMFAKE9" } }));
+    check(ctl->functionGenerator() != nullptr && ctl->powerSupply() == nullptr, "the SDS215S controller has a generator");
+    check(ctl->functions().size() == 2 && ctl->functions().first().kind == DeviceFunction::Kind::Generator,
+          "the SDS215S: generator first, then the scope");
+    check(reg.count() == 1, "the SDS generator is in the registry (ALL OFF, Ctrl+Pause)");
+    // its answers as the scope gives them (FW V2.2.0)
+    auto *gen = static_cast<OwonSdsGenerator *>(ctl->functionGenerator());
+    gen->gotAnswer(":FUNC?", "SQUare->");
+    gen->gotAnswer(":FUNC:FREQ?", "2.147484e+03->");
+    gen->gotAnswer(":FUNC:AMPL?", "1.100000e+00->");
+    gen->gotAnswer(":CHAN?", "ON->");
+    const FunctionGenerator::ChannelState st = gen->state(0);
+    check(st.shape == FunctionGenerator::Shape::Square && st.output
+          && std::abs(st.get(FunctionGenerator::Value::Frequency) - 2147.484) < 1e-6
+          && std::abs(st.get(FunctionGenerator::Value::Amplitude) - 1.1) < 1e-9,
+          "the SDS generator reads its answers back");
+    gen->gotAnswer(":FUNC?", "Sinc->");
+    check(gen->state(0).shape == FunctionGenerator::Shape::Arbitrary && gen->state(0).arbitrary == "Sinc",
+          "another shape of the scope's is Arbitrary by its name");
+    ctl.reset();
+    check(reg.count() == 0, "the SDS controller deleted: its generator left");
   }
 
   if (failed == 0)

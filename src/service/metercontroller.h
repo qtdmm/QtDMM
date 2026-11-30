@@ -29,6 +29,7 @@ struct MeterSetup;
 class QProcess;
 class ScpiDevice;
 class PowerSupply;
+class FunctionGenerator;
 
 /// The meter session without any user interface: the connection (MeterConnection), the
 /// min/max memory, the alarms, its part in the SCPI server (ScpiDevice in a ServiceHost),
@@ -71,6 +72,8 @@ public:
   MeterConnection        *dmm() const { return m_dmm; }
   /// A real device's power-supply front, when its protocol provides one.
   PowerSupply            *powerSupply() const { return m_powerSupply; }
+  /// The device's function generator (OWON SDS215S), if it has one.
+  FunctionGenerator      *functionGenerator() const { return m_generator; }
   /// The device's functions, the main one first; empty: one, as before
   /// (every device but an "x in 1" one, and a logic node).
   QList<DeviceFunction>   functions() const;
@@ -340,6 +343,7 @@ private:
 
   MeterConnection                *m_dmm;   ///< null for a node
   PowerSupply                     *m_powerSupply = nullptr; ///< child device output front, if supported
+  FunctionGenerator               *m_generator = nullptr;   ///< child, the device's generator, if it has one
   DmmDecoder::DMMInfo             m_nodeInfo;
   MeterConnection::LinkState      m_nodeState = MeterConnection::LinkState::Closed;
   QString                         m_nodeError;
