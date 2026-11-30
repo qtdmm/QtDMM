@@ -354,14 +354,19 @@ void UsbTmcDevice::onFailed(const QString &what)
 void UsbTmcDevice::availablePorts(QStringList &portlist)
 {
 #ifdef Q_OS_LINUX
+#ifdef QTDMM_WITH_LIBUSB
+  // libusb on request: its entries only, the same instrument as /dev/usbtmcN
+  // would be listed twice (and that node goes away while libusb has it)
+  if (qEnvironmentVariableIntValue("QTDMM_USBTMC_LIBUSB") != 0)
+  {
+    for (const QString &id : UsbTmcLibusbLink::instruments())
+      portlist << QStringLiteral("USBTMC ") + id;
+    return;
+  }
+#endif
   const QStringList names = QDir(QStringLiteral("/dev")).entryList({ QStringLiteral("usbtmc*") }, QDir::System, QDir::Name);
   for (const QString &name : names)
     portlist << QStringLiteral("USBTMC /dev/") + name;
-#ifdef QTDMM_WITH_LIBUSB
-  if (qEnvironmentVariableIntValue("QTDMM_USBTMC_LIBUSB") != 0)
-    for (const QString &id : UsbTmcLibusbLink::instruments())
-      portlist << QStringLiteral("USBTMC ") + id;
-#endif
 #elif defined(QTDMM_WITH_LIBUSB)
   for (const QString &id : UsbTmcLibusbLink::instruments())
     portlist << QStringLiteral("USBTMC ") + id;

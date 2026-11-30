@@ -310,7 +310,9 @@ void UsbTmcDiscoverer::start()
     {
       const QString path = UsbTmcDevice::pathForEntry(entry);
       const UsbTmcDevice::Info info = UsbTmcDevice::info(path);
-      const QString name = QString("%1 %2").arg(info.manufacturer, info.product).trimmed();
+      // the OWON SDS200 scopes call themselves "System CPU Oscilloscope": their ids tell
+      const QString known = info.vid == 0x5345 && info.pid == 0x1235 ? QStringLiteral("OWON SDS215S") : QString();
+      const QString name = !known.isEmpty() ? known : QString("%1 %2").arg(info.manufacturer, info.product).trimmed();
       Candidate c;
       c.kind = Candidate::UsbCable;
       c.key = path;
@@ -324,9 +326,6 @@ void UsbTmcDiscoverer::start()
                                           + Families::models(FrameFormat::OpenOSC, true)
                                           + Families::models(FrameFormat::RigolDG, true),
                                         name);
-      // the OWON SDS200 scopes call themselves "System CPU Oscilloscope": their ids tell
-      if (info.vid == 0x5345 && info.pid == 0x1235)
-        c.models = Families::preferByName(c.models, QStringLiteral("OWON SDS215S"));
       c.keys.insert("Port settings/device", entry);
       const AccessProblem a = usbTmcAccessProblem(path);
       c.problem = a.problem;

@@ -52,7 +52,8 @@ QString DeviceSummary::connection(const DeviceSettings *settings)
   const bool hid = kind.startsWith(QLatin1String("HID"));
   QString text = hid ? tr("USB-HID %1").arg(device.section(' ', -1))
                  : kind == QLatin1String("SERIAL") ? device.section(' ', 1) : device;
-  if (settings->speed() > 0 && !hid)
+  // USB-TMC has no serial parameters either ("USBTMC usb:5345:1235")
+  if (settings->speed() > 0 && !hid && kind != QLatin1String("USBTMC"))
   {
     const char parity = settings->parity() == QSerialPort::EvenParity ? 'E'
                         : settings->parity() == QSerialPort::OddParity ? 'O' : 'N';
