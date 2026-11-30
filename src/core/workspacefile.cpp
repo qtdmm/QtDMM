@@ -106,6 +106,7 @@ const Place kPanel[] = {
   { "-folded", "", "folded", Kind::Flag },
   { "-secondary-values", "", "secondaryValues", Kind::List },
   { "-shown", "", "shown", Kind::Flag },
+  { "-lcd", "", "lcd", Kind::Text },   // its own LCD colours, empty: the settings'
 };
 
 const QLatin1String kOpen("Windows/open-devices");
