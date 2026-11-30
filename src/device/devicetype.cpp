@@ -143,6 +143,7 @@ const Exception kExceptions[] = {
   { "ZOTEK", "ZT-5566SE", BenchDmm },
   { "ANENG", "AN999S", BenchDmm },
   { "OWON", "CM2100B", ClampMeter },
+  { "Zeeweii", "DSO3D12 (ZeeTweak)", HandheldScope },
   { "Generic", "DTM0660 4000 count", Generic },
   { "Generic", "DTM0660 6000 count", Generic },
   { "Generic", "DTM0660 8000 count", Generic },
