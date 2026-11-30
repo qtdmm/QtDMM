@@ -880,7 +880,8 @@
       "types": [
         "handheld_dmm",
         "clamp_meter",
-        "power_supply"
+        "power_supply",
+        "bench_dmm"
       ]
     }
   },

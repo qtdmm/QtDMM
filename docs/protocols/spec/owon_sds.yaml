@@ -1,0 +1,60 @@
+protocol: OwonSDS
+decoder: src/device/decoders/owon_sds.cpp
+devices: [OWON SDS215S]
+frames_per_reading: 1
+sources:
+  - "OWON SDS200 Series Programming Manual (ablage/owon/), :MEASurement chapter"
+  - "Tried on an OWON SDS215S, firmware V2.2.0, USB 5345:1235 (USBTMC), 30.11.2026"
+
+# The SDS200 oscilloscopes speak SCPI over their rear USB port once Utility ->
+# Configure -> Device is set to USBTMC (Linux: kernel driver usbtmc,
+# /dev/usbtmcN). QtDMM reads four automatic measurements, one question at a
+# time, and sets nothing:
+#
+#   :MEAS:CH1:FREQ?  -> "F : 2.148kHz->"
+#   :MEAS:CH1:PKPK?  -> "Vpp : 1.120V->"
+#   :MEAS:CH1:CYCR?  -> "TR : 400.2mV->"   (RMS of whole periods)
+#   :MEAS:CH2:PKPK?  -> "Vpp : 600.0mV->"
+#
+# Every answer ends with "->" LF and takes about 250 ms. "?" means the scope
+# cannot measure it (no signal, not a whole period on screen), "OFF" that the
+# channel is switched off. Seen on the device as well: PER "T : 0.466ms",
+# AVER "V : 85.29mV", VAMP "Va : 1.100V", MAX "Ma : 1.100V", PDUT
+# "+D : 51.1%", the counter HARD "2.14749KHz" (CH1 only, "<2Hz" on CH2).
+#
+# Do not send :MEASurement:ALL?: its answer starts with a 4-byte length
+# (1237), stops after 52 bytes and the scope answers nothing more until it
+# is plugged in again. SQUAresum (RMS in the manual), RTIMe and
+# ":MEAS:RPHase? CH1,CH2" get no answer. A unit after a number in a setting
+# is ignored (":FUNC:FREQ 1kHz" sets 1 Hz).
+#
+# An answer does not name its channel: the decoder takes it from the question;
+# a vector without one is read as CH1.
+vectors:
+  - source_line: "F : 2.148kHz->"   # CH1 frequency, generator 2147.484 Hz
+    bytes: 46 20 3A 20 32 2E 31 34 38 6B 48 7A 2D 3E 0A
+    reading: {value: "2.148", unit: "kHz"}
+    expect: {id: 0}
+  - source_line: "Vpp : 1.120V->"   # CH1 peak-to-peak, generator 1.1 Vpp
+    bytes: 56 70 70 20 3A 20 31 2E 31 32 30 56 2D 3E 0A
+    reading: {value: "1.120", unit: "V"}
+    expect: {id: 1}
+  - source_line: "TR : 400.2mV->"   # CH1 RMS of whole periods (CYCRms)
+    bytes: 54 52 20 3A 20 34 30 30 2E 32 6D 56 2D 3E 0A
+    reading: {value: "400.2", unit: "mV"}
+    expect: {id: 2}
+  - source_line: "Vpp : 600.0mV->"   # peak-to-peak (CH2 probe reference, taken as CH1 without the question)
+    bytes: 56 70 70 20 3A 20 36 30 30 2E 30 6D 56 2D 3E 0A
+    reading: {value: "600.0", unit: "mV"}
+    expect: {id: 1}
+  - source_line: "F :   ?->"   # no signal: nothing measured
+    bytes: 46 20 3A 20 20 20 3F 2D 3E 0A
+    reading: {value: "----", unit: "Hz", shown: none}
+    expect: {id: 0}
+  - source_line: "Vpp : OFF->"   # channel switched off
+    bytes: 56 70 70 20 3A 20 4F 46 46 2D 3E 0A
+    reading: {value: "----", unit: "V", shown: none}
+    expect: {id: 1}
+  - source_line: "F : 2.148kHz->"   # CR before LF taken too
+    bytes: 46 20 3A 20 32 2E 31 34 38 6B 48 7A 2D 3E 0D 0A
+    reading: {value: "2.148", unit: "kHz"}

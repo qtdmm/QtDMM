@@ -57,6 +57,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::Fluke45:
     case FrameFormat::UniTUT8802:
     case FrameFormat::UniTUT8803:
+    case FrameFormat::OwonSDS:   // an oscilloscope: no type of its own yet, its measurements read like a bench meter's
       return BenchDmm;
     case FrameFormat::UniTUT32x:
     case FrameFormat::UniTUT320i:
