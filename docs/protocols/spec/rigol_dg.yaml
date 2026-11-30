@@ -1,0 +1,28 @@
+protocol: RigolDG
+decoder: src/device/decoders/rigol_dg.cpp
+devices: [Rigol DG811 *, Rigol DG812 *, Rigol DG821 *, Rigol DG822 *, Rigol DG831 *, Rigol DG832 *, Rigol DG952 *, Rigol DG972 *, Rigol DG992 *, Rigol DG1022Z *, Rigol DG1032Z *, Rigol DG1062Z *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/rigol-dg (api.c: models, command set dg1000z, shapes and frequency limits)"
+
+# Rigol DG800/DG900/DG1000Z function generators speak SCPI over USBTMC.
+# DG811/821/831 have one channel, the others two. QtDMM asks, for each
+# channel n, LF-ended:
+#
+#   SOUR<n>:FREQ?        -> "1.000000E+03"   frequency (Hz), a reading
+#   SOUR<n>:VOLT?        -> "5.000000E+00"   amplitude (Vpp), a reading
+#   SOUR<n>:FUNC?        -> "SIN"            SQU, RAMP, PULS(E), USER, NOIS, DC, ...  (every 8th round)
+#   SOUR<n>:VOLT:OFFS?   -> "0.000000E+00"   offset (V)                                (every 8th round)
+#   OUTP<n>?             -> "ON" | "OFF"                                                 (every 8th round)
+#
+# and sets with SOUR<n>:FUNC <shape>, SOUR<n>:FREQ, :VOLT, :VOLT:OFFS,
+# :FUNC:SQU:DCYC, :FUNC:PULS:DCYC, :FUNC:RAMP:SYMM, OUTP<n> ON|OFF, each
+# followed by its question.
+#
+# Values (ids): CH1 frequency, CH1 amplitude, CH2 frequency, CH2 amplitude.
+# An answer is a plain number and cannot be read without its question,
+# hence no vectors here; tests/test_decoder.cpp asks and answers.
+#
+# Open until a device is tried: whether OUTP<n>? answers ON/OFF or 1/0
+# (both taken), the shape names of each series.
+vectors: []

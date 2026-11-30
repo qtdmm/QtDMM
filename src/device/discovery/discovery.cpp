@@ -321,7 +321,8 @@ void UsbTmcDiscoverer::start()
       // the models whose protocol is SCPI lines, which USB-TMC carries
       c.models = Families::preferByName(Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
                                           + Families::models(FrameFormat::OwonSPE, true)
-                                          + Families::models(FrameFormat::OpenOSC, true),
+                                          + Families::models(FrameFormat::OpenOSC, true)
+                                          + Families::models(FrameFormat::RigolDG, true),
                                         name);
       // the OWON SDS200 scopes call themselves "System CPU Oscilloscope": their ids tell
       if (info.vid == 0x5345 && info.pid == 0x1235)

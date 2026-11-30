@@ -106,6 +106,7 @@ public:
     OwonSDS,
     OwonSPE,
     Korad,
+    RigolDG,
     EndOfList              // new stuff always before!
   };
 
