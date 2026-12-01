@@ -242,10 +242,11 @@ struct Range
 };
 
 /// Which value of a meter: main display or the n-th display showing the same
-/// quantity again.
-enum class Slot : quint8 { Main, Sub, Sub2, Sub3 };
-/// Values of one meter at most: the main value and three secondary ones (Slot).
-constexpr int kMaxValues = 4;
+/// quantity again: Slot(n) for the n-th, up to kMaxValues - 1.
+enum class Slot : quint8 { Main, Sub };
+/// Values of one meter at most: the main value and up to 15 secondary ones
+/// (four-channel supplies with U, I, P; loggers) [E 01.12.].
+constexpr int kMaxValues = 16;
 
 /// The key of a meter's port: channel, quantity, the defining flags (AC, DC,
 /// RMS, Diode, FourWire) and the slot. Text form "voltage.dc",
@@ -270,9 +271,11 @@ struct PortKey
     for (const FlagName &f : kFlagNames)
       if (defining & f.flag)
         parts << QLatin1String(f.text);
-    static const char *const kSlots[] = { nullptr, "sub", "sub2", "sub3" };
-    if (slot != Slot::Main)
-      parts << QLatin1String(kSlots[int(slot)]);
+    // "sub", "sub2", "sub3" ...
+    if (slot == Slot::Sub)
+      parts << QStringLiteral("sub");
+    else if (slot != Slot::Main)
+      parts << QStringLiteral("sub%1").arg(int(slot));
     const QString text = parts.join('.');
     return channel == 1 ? text : QString::number(channel) + ':' + text;
   }
@@ -305,9 +308,21 @@ struct PortKey
           k.defining |= f.flag;
           known = true;
         }
-      if (parts[i] == QLatin1String("sub"))  { k.slot = Slot::Sub;  known = true; }
-      if (parts[i] == QLatin1String("sub2")) { k.slot = Slot::Sub2; known = true; }
-      if (parts[i] == QLatin1String("sub3")) { k.slot = Slot::Sub3; known = true; }
+      if (parts[i] == QLatin1String("sub"))
+      {
+        k.slot = Slot::Sub;
+        known = true;
+      }
+      else if (parts[i].startsWith(QLatin1String("sub")))
+      {
+        bool ok = false;
+        const int n = parts[i].mid(3).toInt(&ok);
+        if (ok && n >= 2 && n < kMaxValues)
+        {
+          k.slot = Slot(n);
+          known = true;
+        }
+      }
       if (!known)
         return PortKey{};
     }

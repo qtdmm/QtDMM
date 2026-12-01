@@ -20,7 +20,7 @@
 ///
 /// BleAdvertisementDevice listens to the advertisements of one address
 /// and hands each new service data over as a line "BTHOME <hex>"; this
-/// decoder turns it into up to four values, the sensor's objects in their
+/// decoder turns it into up to kMaxValues values, the sensor's objects in their
 /// order (the first the main value), named by what they are
 /// ("Temperature", "Count"). The packet id (0x00) only tells a repeated
 /// advertisement from a new one (the transport drops repeats); device

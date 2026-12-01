@@ -42,10 +42,13 @@ QString key(const QVariantMap &keys, const QString &name, const QString &fallbac
   return keys.contains(name) ? v : fallback;
 }
 
+// the virtual meter of before 26.4 had four values at most
+constexpr int kLegacyValues = 4;
+
 // v1..v3 of before, the values before this one, are y1..y3 now
 QString earlierAsY(QString formula)
 {
-  for (int i = 1; i < kMaxValues; ++i)
+  for (int i = 1; i < kLegacyValues; ++i)
     formula = CalcExpr::renameVariable(formula, QString("v%1").arg(i), FormulaNode::outputName(i - 1));
   return formula;
 }
@@ -82,7 +85,7 @@ std::unique_ptr<LogicNode> LegacyNodes::fromKeys(const QVariantMap &keys,
     first.noise = key(keys, "DMM/virtual-noise", "0");
     first.formula = key(keys, "DMM/virtual-formula", QString());
     waves << first;
-    const int values = qBound(1, keys.value("DMM/virtual-values", 1).toInt(), kMaxValues);
+    const int values = qBound(1, keys.value("DMM/virtual-values", 1).toInt(), kLegacyValues);
     for (int i = 0; i < values - 1; ++i)
     {
       const QString n = QString::number(i + 2);
@@ -112,7 +115,7 @@ std::unique_ptr<LogicNode> LegacyNodes::fromKeys(const QVariantMap &keys,
     f.text = earlierAsY(space < 0 ? QString() : d.mid(space + 1).trimmed());
     formulas << f;
   }
-  formulas = formulas.mid(0, kMaxValues);
+  formulas = formulas.mid(0, kLegacyValues);
   // one that does not parse did not open before either
   for (const FormulaNode::Formula &f : std::as_const(formulas))
   {

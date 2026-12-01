@@ -155,11 +155,6 @@
         <translation>Señales de prueba</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="318"/>
-        <source>&lt;p&gt;Up to four values on a clock, each a shape between a minimum and a maximum - sine, triangle, square, sawtooth, random, a discharge - plus noise, or a formula over time.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a sine between 0 and 10 V every 20 s to try the graph and the alarms.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Hasta cuatro valores a un ritmo, cada uno una forma entre un mínimo y un máximo - seno, triángulo, cuadrada, diente de sierra, aleatorio, una descarga - más ruido, o una fórmula en el tiempo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ejemplo:&lt;/b&gt; un seno entre 0 y 10 V cada 20 s para probar el gráfico y las alarmas.&lt;/p&gt;</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="321"/>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="493"/>
         <source>Power supply</source>
@@ -180,11 +175,6 @@
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="327"/>
         <source>&lt;p&gt;A function generator operated on its front: sine, square, ramp or pulse, knobs for frequency, amplitude and offset, OUT. It gives what a meter at its output reads - RMS, peak to peak, frequency, mean - and up to 0.5 Hz the voltage itself as a curve.&lt;/p&gt;&lt;p&gt;Ideal at first; frequency and amplitude errors, a cutoff and noise make it a worse one.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; the generator of the OWON SDS215S before it is there.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Un generador de funciones manejado en su frontal: seno, cuadrada, rampa o pulso, mandos de frecuencia, amplitud y offset, OUT. Da lo que lee un multímetro en su salida – valor eficaz, pico a pico, frecuencia, media – y hasta 0,5 Hz la tensión misma como curva.&lt;/p&gt;&lt;p&gt;Ideal al principio; errores de frecuencia y amplitud, un corte y ruido lo empeoran.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ejemplo:&lt;/b&gt; el generador del OWON SDS215S antes de que llegue.&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="333"/>
-        <source>&lt;p&gt;Computes up to four values from the readings of your devices with formulas of your own: a power from a voltage and a current, a resistance, a dew point.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Inputs:&lt;/b&gt; one or more devices, each with all its values (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; ...).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; in W - a supply&apos;s voltage times a load&apos;s current is the power the load takes.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Calcula hasta cuatro valores a partir de las lecturas de tus dispositivos con fórmulas propias: una potencia a partir de una tensión y una corriente, una resistencia, un punto de rocío.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Entradas:&lt;/b&gt; uno o varios dispositivos, cada uno con todos sus valores (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; …).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ejemplo:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; en W: la tensión de una fuente por la corriente de una carga es la potencia que toma la carga.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="487"/>
@@ -337,6 +327,11 @@
         <translation>Lo guarda en Mis aparatos; Conectar en su menú contextual lo lee más tarde</translation>
     </message>
     <message>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="318"/>
+        <source>&lt;p&gt;Up to 16 values on a clock, each a shape between a minimum and a maximum - sine, triangle, square, sawtooth, random, a discharge - plus noise, or a formula over time.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a sine between 0 and 10 V every 20 s to try the graph and the alarms.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Hasta 16 valores a un ritmo, cada uno una forma entre un mínimo y un máximo - seno, triángulo, cuadrada, diente de sierra, aleatorio, una descarga - más ruido, o una fórmula en el tiempo.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ejemplo:&lt;/b&gt; un seno entre 0 y 10 V cada 20 s para probar el gráfico y las alarmas.&lt;/p&gt;</translation>
+    </message>
+    <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="332"/>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="338"/>
         <source>Calculate</source>
@@ -346,6 +341,11 @@
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="332"/>
         <source>Formula</source>
         <translation>Fórmula</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="333"/>
+        <source>&lt;p&gt;Computes up to 16 values from the readings of your devices with formulas of your own: a power from a voltage and a current, a resistance, a dew point.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Inputs:&lt;/b&gt; one or more devices, each with all its values (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; ...).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; in W - a supply&apos;s voltage times a load&apos;s current is the power the load takes.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Calcula hasta 16 valores a partir de las lecturas de tus dispositivos con fórmulas propias: una potencia a partir de una tensión y una corriente, una resistencia, un punto de rocío.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Entradas:&lt;/b&gt; uno o varios dispositivos, cada uno con todos sus valores (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; …).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Ejemplo:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; en W: la tensión de una fuente por la corriente de una carga es la potencia que toma la carga.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="338"/>
@@ -5972,12 +5972,12 @@ No permission? The sensor needs a udev rule for USB ID %1:%2.</source>
 <context>
     <name>LegacyNodes</name>
     <message>
-        <location filename="../../src/logic/legacynodes.cpp" line="123"/>
+        <location filename="../../src/logic/legacynodes.cpp" line="126"/>
         <source>Formula error: %1</source>
         <translation>Error de fórmula: %1</translation>
     </message>
     <message>
-        <location filename="../../src/logic/legacynodes.cpp" line="144"/>
+        <location filename="../../src/logic/legacynodes.cpp" line="147"/>
         <source>Unknown device in the formula: %1</source>
         <translation>Dispositivo desconocido en la fórmula: %1</translation>
     </message>
@@ -9413,117 +9413,117 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
 <context>
     <name>ReadingsModel</name>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="201"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="202"/>
         <source>AC+DC</source>
         <translation>AC+DC</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="198"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="199"/>
         <source>Diode</source>
         <translation>Diodo</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="207"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="208"/>
         <source>Continuity</source>
         <translation>Continuidad</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="208"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="209"/>
         <source>Resistance</source>
         <translation>Resistencia</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="209"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="210"/>
         <source>Capacitance</source>
         <translation>Capacidad</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="210"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="211"/>
         <source>Frequency</source>
         <translation>Frecuencia</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="211"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="212"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="254"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="493"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="255"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="494"/>
         <source>HOLD</source>
         <translation>HOLD</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="268"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="269"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Time</source>
         <translation>Hora</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="269"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="270"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="483"/>
         <source>Device</source>
         <translation>Dispositivo</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="270"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="271"/>
         <source>No.</source>
         <translation>N.º</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="271"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="272"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Value</source>
         <translation>Valor</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="272"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="273"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Unit</source>
         <translation>Unidad</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="273"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="274"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Mode</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="274"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="275"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Range</source>
         <translation>Rango</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="275"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="276"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Hold</source>
         <translation>Hold</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="276"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="484"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="277"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="485"/>
         <source>Limit</source>
         <translation>Límite</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="447"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="476"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="448"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="477"/>
         <source>Nothing to export.</source>
         <translation>Nada que exportar.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="450"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="451"/>
         <source>Cannot open file.</source>
         <translation>No se puede abrir el archivo.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="479"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
         <source>Readings</source>
         <translation>Lecturas</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Alarm</source>
         <translation>Alarma</translation>
     </message>

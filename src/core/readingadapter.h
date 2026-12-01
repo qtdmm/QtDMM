@@ -14,7 +14,7 @@
 /// the views that show it as before (the unit with the decoder's spelling).
 struct PortSample
 {
-  int     id = 0;           ///< the decoder's value id: 0 the main display, 1..3 the others
+  int     id = 0;           ///< the decoder's value id: 0 the main display, 1..kMaxValues-1 the others
   PortKey port;
   Unit    unit;             ///< the port's unit in one spelling: "Ω", "°C"
   Sample  sample;

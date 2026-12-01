@@ -6,6 +6,7 @@
 #include "core/sampletypes.h"
 #include "device/protocols.h"
 #include "device/victronble.h"
+#include "device/decoders/text_lines.h"
 #ifdef QTDMM_WITH_BLE
 #include "device/transports/blegatt.h"
 #endif
@@ -86,7 +87,7 @@ MeterSetup MeterSetup::fromKeys(const QVariantMap &keys, const QString &sigrokEx
       if (cfg.baudChoosable() && cfgInt("Port settings/baud") > 0)
         s.info.baud = cfgInt("Port settings/baud");
       if (cfg.unitsChoosable())
-        for (int i = 1; i <= kMaxValues; ++i)
+        for (int i = 1; i <= DecoderTextLines::kMaxLineValues; ++i)
           s.info.units << cfgString(QString("DMM/unit-%1").arg(i)).trimmed();
       break;
     }

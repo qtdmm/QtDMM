@@ -17,7 +17,7 @@
 struct ValueRef
 {
   QString source;   ///< Reading::source; empty = none
-  int     id = 0;   ///< 0 = main value, 1..3 = secondary values
+  int     id = 0;   ///< 0 = main value, 1..kMaxValues-1 = secondary values
 
   ValueRef() = default;
   explicit ValueRef(int valueId, const QString &from = QString()) : source(from), id(valueId) {}

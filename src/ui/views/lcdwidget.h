@@ -35,7 +35,7 @@
 /// The digital display of a multimeter: the LcdPanel layout with the
 /// annunciator row (AUTO; AC, "+" for AC+DC, DC, diode, continuity, HOLD as
 /// an H in a square), the big value with its unit, the min/max memory, up
-/// to three secondary values, a bar graph and, with the limit test, the
+/// to kSmallLineValues secondary values, a bar graph and, with the limit test, the
 /// verdict's column. All drawn with QPainter, scaling with the widget.
 
 class LcdWidget : public LcdPanel
@@ -48,7 +48,7 @@ public:
   static constexpr double kMaxAspect = 3.2;
   LcdWidget(QWidget *parent = nullptr);
 
-  /// Value text as the meter shows it; id 0 is the main display, 1..3 the
+  /// Value text as the meter shows it; id 0 is the main display, 1..kMaxValues-1 the
   /// secondary values of multi-line meters. The small line shows the first
   /// kSmallLineValues values after the big one, the others only as primary.
   void setValue(int id, const QString &);
@@ -192,7 +192,7 @@ private:
   QString m_value[kMaxValues];
   QString m_unit[kMaxValues];
   quint32  m_flags[kMaxValues] = {};
-  Quantity m_quantity[kMaxValues] = { Quantity::Unknown, Quantity::Unknown, Quantity::Unknown, Quantity::Unknown };
+  Quantity m_quantity[kMaxValues] = {};   // Quantity::Unknown
   QString m_minValue, m_maxValue, m_minUnit, m_maxUnit;
   int m_counts = 4000;
   int m_seenDigits = 0;   ///< widest value since the display count was set

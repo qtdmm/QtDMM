@@ -28,8 +28,8 @@ int main()
   check(ValueRef::fromString(" 1 @ device:x ") == ValueRef(1, "device:x"), "blanks around the parts");
   for (const char *bad : { "", "x", "1.5", "@device:x" })
     check(ValueRef::fromString(bad) == ValueRef(), QString("unreadable '%1': the main value").arg(bad));
-  check(ValueRef::fromString("-1") == ValueRef(0) && ValueRef::fromString("7") == ValueRef(3)
-          && ValueRef::fromString("9@device:x") == ValueRef(3, "device:x"),
+  check(ValueRef::fromString("-1") == ValueRef(0) && ValueRef::fromString("7") == ValueRef(7)
+          && ValueRef::fromString("40@device:x") == ValueRef(kMaxValues - 1, "device:x"),
         "an id beyond the values: bounded, as the settings always did");
 
   // JSON (alarms): a number as before, text only for another meter

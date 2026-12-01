@@ -315,7 +315,7 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   // each kind with the tile that leads to it
   const struct { Connection tile; Connection id; const char *icon; QString group; QString name; QString about; } nodeKinds[] = {
     { SimKinds, Simulated, "qtdmm-simulated", tr("Simulate"), tr("Test signals"),
-      tr("<p>Up to four values on a clock, each a shape between a minimum and a maximum - sine, triangle, "
+      tr("<p>Up to 16 values on a clock, each a shape between a minimum and a maximum - sine, triangle, "
          "square, sawtooth, random, a discharge - plus noise, or a formula over time.</p>"
          "<p><b>Example:</b> a sine between 0 and 10 V every 20 s to try the graph and the alarms.</p>") },
     { SimKinds, SimulatedPsu, "qtdmm-simulated", tr("Simulate"), tr("Power supply"),
@@ -330,7 +330,7 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
          "<p>Ideal at first; frequency and amplitude errors, a cutoff and noise make it a worse one.</p>"
          "<p><b>Example:</b> the generator of the OWON SDS215S before it is there.</p>") },
     { NodeKinds, Calculated, "qtdmm-calculated", tr("Calculate"), tr("Formula"),
-      tr("<p>Computes up to four values from the readings of your devices with formulas of your own: "
+      tr("<p>Computes up to 16 values from the readings of your devices with formulas of your own: "
          "a power from a voltage and a current, a resistance, a dew point.</p>"
          "<p><b>Inputs:</b> one or more devices, each with all its values (<tt>v1</tt>, <tt>v1.2</tt> ...).</p>"
          "<p><b>Example:</b> <tt>v1*v2</tt> in W - a supply's voltage times a load's current is the "

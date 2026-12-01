@@ -71,8 +71,8 @@ int main(int argc, char **argv)
             && two[3].name == "CH2 f",
           "two channels by default: Vrms and f of each");
     gen->setGiven(0, { true, true, true, true, true });
-    check(gen->outputs().size() == kMaxValues && gen->outputs().last().name == "CH1 Vavg",
-          "more than four chosen: the rest left out");
+    check(gen->outputs().size() == 7 && gen->outputs()[3].name == "CH1 Vavg" && gen->outputs().last().name == "CH2 f",
+          "all of channel 1 chosen: all of them, below kMaxValues");
   }
 
   // what a meter reads of each shape
@@ -205,7 +205,7 @@ int main(int argc, char **argv)
     check(made->channels() == 2 && made->setting(0).frequency == 440 && made->faults() == f && made->outputs().size() == 4
             && made->given(1) == SimGenNode::defaultGiven(2),
           "editor: two channels, the frequency kept, the faults as set, Vrms and f of each");
-    // at most four ticked: the others locked
+    // ten boxes, below kMaxValues: none locked
     const QList<QCheckBox *> boxes = editor.findChildren<QCheckBox *>();
     int ticked = 0, locked = 0;
     for (QCheckBox *b : boxes)
@@ -215,7 +215,7 @@ int main(int argc, char **argv)
         ticked += b->isChecked();
         locked += !b->isEnabled();
       }
-    check(ticked == 4 && locked == 6, QString("four ticked, the other six locked (%1, %2)").arg(ticked).arg(locked));
+    check(ticked == 4 && locked == 0, QString("four ticked, none locked (%1, %2)").arg(ticked).arg(locked));
     check(editor.model() == "QtDMM Function generator", "its model");
   }
 

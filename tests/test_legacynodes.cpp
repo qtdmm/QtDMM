@@ -51,7 +51,7 @@ QString oldDevice(const QVariantMap &keys)
                                                       key("DMM/virtual-noise", "0"));
   QString device = QString("calc %1/%2 %3").arg(key("DMM/virtual-unit", "V"), key("DMM/virtual-coupling", "DC"), first);
   // 1 to 4 values, as MeterSetup took them: the defaults hold values 2-4
-  const int values = qBound(1, keys.value("DMM/virtual-values", 1).toInt(), kMaxValues);
+  const int values = qBound(1, keys.value("DMM/virtual-values", 1).toInt(), 4);
   for (int i = 0; i < values - 1; ++i)
   {
     const QString n = QString::number(i + 2);

@@ -406,7 +406,10 @@ int main(int argc, char **argv)
     check(f.secondaries() == QList<int>{ 1 }, "a value the meter lacks is left out, got " + QString::number(f.smallLineValues()));
     f.setValueCount(5);
     f.setPrimary(4);
-    check(f.primaryShown() == 0, "at most four values: a fifth is none");
+    check(f.primaryShown() == 4, "a fifth value shown as the big one");
+    f.setValueCount(kMaxValues + 1);
+    f.setPrimary(kMaxValues);
+    check(f.primaryShown() == 0, "at most kMaxValues values: one beyond is none");
   }
 
   // --- an alarm's colour over the variant, and back ---

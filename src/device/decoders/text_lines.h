@@ -37,6 +37,8 @@ class DecoderTextLines : public DmmDecoder
 {
   Q_OBJECT
 public:
+  /// Values of a sketch at most: one unit row each in the settings.
+  static constexpr int kMaxLineValues = 4;
   DecoderTextLines(FrameFormat::DataFormat df) : DmmDecoder(df) { m_name = "TextLines"; }
 
   std::optional<DmmDecoder::DmmResponse> decode(const QByteArray &data, int id) override;

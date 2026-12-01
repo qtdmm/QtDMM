@@ -25,7 +25,7 @@ struct Reading
   bool    hold = false;    ///< the display is frozen (HOLD): an old value again
   bool    showBar = false; ///< the views draw a bar graph (the decoder has one, and the quantity a range)
   bool    overload = false;///< no number: OL, EFLO and the like
-  int     id = 0;          ///< 0 = main value, 1..3 = secondary values
+  int     id = 0;          ///< 0 = main value, 1..kMaxValues-1 = secondary values
   qint64  msecs = 0;       ///< when it arrived (ms since the epoch)
   qint64  t = 0;           ///< when it arrived on the core clock (Sample::now()), ms, monotonic
 

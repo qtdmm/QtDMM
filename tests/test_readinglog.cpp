@@ -66,7 +66,9 @@ int main(int argc, char **argv)
           && !log.data(log.index(3, ReadingsModel::Mode)).toString().startsWith("2nd") && log.hasOtherValues(),
         "the value by its number, the mode the function alone: " + log.data(log.index(3, ReadingsModel::Mode)).toString());
   check(ReadingsModel::modeColumn(2, PortKey{}, 0) == "3rd" && ReadingsModel::modeColumn(3, PortKey{}, 0) == "4th"
-        && ReadingsModel::modeColumn(0, PortKey{}, 0).isEmpty(), "the third and fourth value by their place: "
+        && ReadingsModel::modeColumn(0, PortKey{}, 0).isEmpty()
+        && ReadingsModel::modeColumn(4, PortKey{}, 0) == "5th" && ReadingsModel::modeColumn(kMaxValues - 1, PortKey{}, 0) == "16th",
+        "the third and fourth value by their place: "
         + ReadingsModel::modeColumn(2, PortKey{}, 0) + "/" + ReadingsModel::modeColumn(3, PortKey{}, 0));
   check(log.data(log.index(1, ReadingsModel::Value), ReadingsModel::DvalRole).toDouble() == 0.0122, "dval role");
   check(log.headerData(ReadingsModel::Value, Qt::Horizontal).toString() == "Value", "header");
