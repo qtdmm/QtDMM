@@ -92,10 +92,13 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::Motech:
     case FrameFormat::GwInstekGPD:
     case FrameFormat::GwInstekPSP:
+    case FrameFormat::RDTechDPS:
+    case FrameFormat::RDTechRD:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;
     case FrameFormat::RigolDG:
+    case FrameFormat::JDS6600:
       return FunctionGenerator;
     case FrameFormat::Invalid:
     case FrameFormat::EndOfList:

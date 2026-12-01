@@ -1,0 +1,20 @@
+protocol: RDTechRD
+decoder: src/device/decoders/rdtech.cpp
+devices: [RDTech RD6006 *, RDTech RD6006P *, RDTech RD6012 *, RDTech RD6018 *, RDTech RD6024 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/rdtech-dps (api.c models and ranges, protocol.c REG_RD_*), 115200 8N1, Modbus address 1"
+
+# The RD60xx bench supplies (Riden), Modbus RTU at 115200 8N1 over USB,
+# slave address 1. QtDMM reads holding registers 8-18 in one request:
+#
+#   01 03 00 08 00 0B CRC   ->   01 03 16 <11 registers big endian> CRC
+#
+#   8 USET  9 ISET  10 UOUT  11 IOUT  12 energy  13 POWER (10 mW)
+#   14 UIN (10 mV)  15 -  16 PROTECT (1 OVP, 2 OCP)  17 CV_CC  18 ENABLE
+#
+# Voltage 2 decimals (RD6006P 3), current 3 (RD6006), 4 (RD6006P), 2
+# (RD6012/6018/6024). The RD6012P switches its current range (register 20)
+# and is not listed yet. Values U, I, P = U*I, input voltage (ids 0-3).
+# Read only.
+vectors: []

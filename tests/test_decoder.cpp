@@ -5,6 +5,7 @@
 #include "device/scpi/decoderscpi.h"
 #include "device/decoders/korad.h"
 #include "device/decoders/oksupply.h"
+#include "device/decoders/rdtech.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
 
@@ -353,6 +354,52 @@ int main(int argc, char **argv)
         bad("SOUR1:VOLT? gives CH1's amplitude");
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
+    }
+    // RDTech DPS/RD (libsigrok rdtech-dps): Modbus RTU, one request for
+    // all registers; JDS6600 (libsigrok juntek-jds6600): :r23=0. and so on
+    {
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "RDTech/JDS6600:" << what;
+        ++problems;
+      };
+      auto dps = DmmDecoder::getInstance(FrameFormat::RDTechDPS);
+      if (dps->pollRequest() != QByteArray::fromHex("01030000000AC5CD"))
+        bad("DPS: 01 03 00 00 00 0A C5 CD");
+      dps->setModel("DPS5005 *");
+      const QByteArray frame = QByteArray::fromHex("010314" "04B001F404B000FA012C0960000000000000" "0001" "59C5");
+      char ring[FIFO_LENGTH] = {};
+      for (int i = 0; i < frame.size(); ++i)
+        ring[i] = frame[i];
+      if (dps->getPacketLength() != size_t(frame.size()) || !dps->checkFormat(ring, frame.size() - 1))
+        bad("DPS: 25 bytes with a right CRC");
+      ring[frame.size() - 1] ^= 1;
+      if (dps->checkFormat(ring, frame.size() - 1))
+        bad("DPS: a wrong CRC is no frame");
+      auto r = dps->decode(frame, 0);
+      if (!r || r->channels.size() != 4 || r->channels[0].dval != 12.0 || r->channels[1].dval != 0.25
+          || std::abs(r->channels[2].dval - 3.0) > 1e-9 || r->channels[3].dval != 24.0 || !r->error.isEmpty())
+        bad("DPS: 12 V 0.25 A 3 W, 24 V in");
+      int v = 0, c = 0;
+      DecoderRDTech::decimals("RD6006P *", v, c);
+      if (v != 3 || c != 4)
+        bad("RD6006P: 3 and 4 decimals");
+      auto rd = DmmDecoder::getInstance(FrameFormat::RDTechRD);
+      if (rd->pollRequest().left(6) != QByteArray::fromHex("01030008000B") || rd->getPacketLength() != 27)
+        bad("RD: registers 8-18, 27 bytes");
+
+      auto jds = DmmDecoder::getInstance(FrameFormat::JDS6600);
+      if (jds->pollRequest() != ":r23=0.\r\n")
+        bad("JDS6600: :r23=0. with CR LF");
+      r = jds->decode(":r23=100000,0.\r\n", 0);
+      if (!r || r->main().id != 0 || r->main().dval != 1000.0)
+        bad("JDS6600: CH1 1 kHz");
+      r = jds->decode(":r26=2500.\r\n", 0);
+      if (!r || r->main().id != 3 || r->main().dval != 2.5 || r->main().unit != "V")
+        bad("JDS6600: CH2 2.5 V");
+      r = jds->decode(":r24=123456,3.\r\n", 0);
+      if (!r || r->main().id != 2 || std::abs(r->main().dval - 1.23456) > 1e-12)
+        bad("JDS6600: CH2 in mHz");
     }
     // GW Instek GPD (libsigrok gwinstek-gpd): VOUT1? IOUT1? VOUT2? IOUT2?
     // with LF, the reading with IOUT2?; PSP: L, one line, U 0 with output off

@@ -114,6 +114,9 @@ public:
     GwInstekGPD,
     GwInstekPSP,
     PeakTech2025A,
+    RDTechDPS,
+    RDTechRD,
+    JDS6600,
     EndOfList              // new stuff always before!
   };
 
