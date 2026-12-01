@@ -9,14 +9,15 @@
 
 #include "core/siprefix.h"
 
-// OWON SPM series, from OWON's SPM programming manual (no device tried yet,
-// hence the "*"). USB CDC serial, 115200 as TestController uses; 4½ digits
+// OWON SPM series, from OWON's SPM programming manual; the SPM6103 tried
+// on a device (11/2026), the others not yet, hence their "*". USB CDC
+// serial, 115200 as TestController uses; 4½ digits
 // in the multimeter (200.00 Ohm, 2.0000 V): 20000 counts.
 static const bool registered = []() {
   DmmDecoder::addConfig({"OWON", "SPM3051 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
   DmmDecoder::addConfig({"OWON", "SPM6053 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
   DmmDecoder::addConfig({"OWON", "SPM3103 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
-  DmmDecoder::addConfig({"OWON", "SPM6103 *", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
+  DmmDecoder::addConfig({"OWON", "SPM6103", "", 115200, FrameFormat::OwonSPM, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
   // SPE series: the same supply without the multimeter (SPE6053, SPE6103
   // tried by others: github.com/Xorlent/OWON-SPE6053, kakuteki/owon-spe6103-mcp)
   // P4000 series: RS-232 (USB module optional), the same commands but U and

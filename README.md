@@ -336,7 +336,7 @@ meter working, please report it on the
 | OWON | SPM3051 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM3103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6053 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
-| OWON | SPM6103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
+| OWON | SPM6103 | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | XDM1041 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
 | OWON | XDM1241 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
 | OWON | XDM2041 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |

@@ -86,8 +86,8 @@ int main(int argc, char **argv)
   {
     const MeterSetup s = MeterSetup::fromKeys({{"DMM/model", "Victron SmartShunt"}, {"Port settings/ble-address", "AA:BB:CC:DD:EE:FF"},
                                                {"Port settings/ble-key", "0011 2233"}});
-    check(s.device.startsWith("ble AA:BB:CC:DD:EE:FF 00112233 ") && s.device.count(' ') == 4 && s.valueCount == 2,
-          "Victron: address, key, main and second value: " + s.device);
+    check(s.device.startsWith("ble AA:BB:CC:DD:EE:FF 00112233 ") && s.device.count(' ') == 4 && s.valueCount == 7,
+          "Victron: address, key, main and second value, seven values: " + s.device);
   }
 
   // 5. sigrok: a typed driver goes into the saved port string and comes back

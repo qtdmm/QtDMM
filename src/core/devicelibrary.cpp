@@ -35,7 +35,7 @@ std::function<QString(const QString &)> g_modelTransport;
 const QStringList kBaseKeys { "DMM/model", "DMM/data-format", "DMM/display", "DMM/number-of-values",
                               "Port settings/device" };
 const QStringList kBleKeys { "Port settings/ble-address", "Port settings/ble-key", "Port settings/ble-main",
-                             "Port settings/ble-second", "Port settings/ble-third", "Port settings/ble-fourth" };
+                             "Port settings/ble-second" };
 const QStringList kSigrokKeys { "Port settings/sigrok-conn", "Port settings/sigrok-options" };
 const QStringList kCalcKeys { "DMM/calc-unit", "DMM/calc-expression" };
 const QStringList kSerialKeys { "Port settings/baud", "Port settings/bits", "Port settings/parity",

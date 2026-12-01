@@ -114,6 +114,15 @@ int main(int argc, char **argv)
         check(r->main().dval == 19.0 && r->main().val == "19" && r->main().unit == "W", QString("PV power 19 W: %1 %2").arg(r->main().val, r->main().unit));
         check(second(*r).id == 1 && qFuzzyCompare(second(*r).dval, 13.88) && second(*r).val == "13.88" && second(*r).unit == "V",
               QString("battery 13.88 V as second value: %1 %2").arg(second(*r).val, second(*r).unit));
+        // all the others after them, always: I, charging power, yield, load
+        QStringList units;
+        for (const auto &c : r->channels)
+          units << QString("%1:%2").arg(c.id).arg(c.unit);
+        check(r->channels.size() == 6 && units.join(' ') == "0:W 1:V 2:A 3:W 4:Wh 5:A",
+              "all six fields, ids 0-5: " + units.join(' '));
+        check(r->channels.size() == 6 && r->channels[2].val == "1.4" && r->channels[3].name == "Charging power"
+                && qFuzzyCompare(r->channels[3].dval, 13.88 * 1.4),
+              "charging current 1.4 A, charging power U*I: " + (r->channels.size() == 6 ? r->channels[3].val : QString()));
       }
     }
   }
@@ -150,8 +159,14 @@ int main(int argc, char **argv)
     check(soc && qFuzzyCompare(soc->main().dval, 50.0) && soc->main().val == "50.0" && soc->main().unit == "%",
           QString("SOC as main value: %1 %2").arg(soc ? soc->main().val : "-", soc ? soc->main().unit : "-"));
     check(soc && second(*soc).id == 1 && qFuzzyCompare(second(*soc).dval, -50.0) && second(*soc).unit == "Ah", "consumed Ah as second value");
+    check(soc && soc->channels.size() == 7 && soc->channels[2].unit == "V" && soc->channels[2].id == 2 && soc->channels[6].id == 6,
+          "the five others after SOC and Ah, voltage first");
+    // a line of before 27.1 with a third and fourth field: those ids aside
+    const auto old = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"SOC", "AH", "V", "I"}), 0);
+    check(old && old->channels.size() == 7 && old->main().unit == "%", "a third and fourth id of before: all seven anyway");
     const auto none = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"P", "-"}), 0);
-    check(none && second(*none).id == 1 && second(*none).val.isEmpty() && none->main().unit == "W" && qFuzzyCompare(none->main().dval + 1, 1.0), "power main, no second value");
+    check(none && second(*none).id == 1 && second(*none).unit == "V" && none->main().unit == "W" && qFuzzyCompare(none->main().dval + 1, 1.0),
+          "power main, no second value chosen: the voltage follows as id 1");
     check(!decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"NOPE", "V"}), 0).has_value(),
           "unknown field id gives nothing");
     const QList<DecoderVictronBLE::Value> all = DecoderVictronBLE::values(VictronBle::BatteryMonitor, *plain);
@@ -165,7 +180,7 @@ int main(int argc, char **argv)
     check(VictronBle::frame(2, QByteArray::fromHex("aa"), {"V", ""}) == "02aa V -\n", "frame with fields: " + VictronBle::frame(2, QByteArray::fromHex("aa"), {"V", ""}));
     check(VictronBle::frame(2, QByteArray::fromHex("aa"), {"V", "I", "-", "SOC"}) == "02aa V I - SOC\n",
           "frame with four fields: " + VictronBle::frame(2, QByteArray::fromHex("aa"), {"V", "I", "-", "SOC"}));
-    // a third and fourth value, when chosen; the fourth alone keeps its id 3
+    // every field a value, always: the chosen two first, the others after
     auto ids = [](const std::optional<DmmDecoder::DmmResponse> &r)
     {
       QStringList out;
@@ -173,14 +188,10 @@ int main(int argc, char **argv)
         out << QString("%1:%2%3").arg(c.id).arg(c.val, c.unit);
       return out.join(' ');
     };
-    const auto four = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"V", "I", "SOC", "AH"}), 0);
-    check(ids(four) == "0:12.53V 1:0.000A 2:50.0% 3:-50.0Ah", "four fields: " + ids(four));
-    const auto third = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"V", "-", "SOC", "-"}), 0);
-    check(ids(third) == "0:12.53V 1: 2:50.0%", "third field alone: " + ids(third));
-    const auto fourth = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"V", "I", "-", "SOC"}), 0);
-    check(ids(fourth) == "0:12.53V 1:0.000A 2: 3:50.0%", "fourth field alone: " + ids(fourth));
-    const auto two = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"V", "I", "-", "-"}), 0);
-    check(ids(two) == "0:12.53V 1:0.000A", "third and fourth none: two values, got " + ids(two));
+    const auto both = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"SOC", "V"}), 0);
+    check(ids(both) == "0:50.0% 1:12.53V 2:0.000A 3:0.0W 4:-50.0Ah 5:--h 6:", "SOC and V first, the others after: " + ids(both));
+    const auto alone = decoder.decode(VictronBle::frame(VictronBle::BatteryMonitor, *plain, {"V", "-"}), 0);
+    check(ids(alone) == "0:12.53V 1:0.000A 2:0.0W 3:50.0% 4:-50.0Ah 5:--h 6:", "no second value: the others from id 1: " + ids(alone));
   }
 
   // --- 4d. the time to go: minutes below an hour, decimal hours above, --

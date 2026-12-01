@@ -10,8 +10,11 @@
 /// listens to the advertisements and decrypts them (src/device/victronble.h);
 /// this decoder gets one line per advertisement - readout type and
 /// plaintext as hex, then the ids of the fields wanted as main and second
-/// value - and turns the packed bit fields into readings. Without field
-/// ids the first two fields of the type are taken (VictronBle::fields()).
+/// value - and turns the packed bit fields into readings: those two as
+/// values 0 and 1, every other field of the record after them (2 ...), so
+/// all of them reach graph and recording [E 01.12.]. Without field ids the
+/// first two fields of the type are the main and second value
+/// (VictronBle::fields()).
 ///
 /// Bit layouts from victron-ble (keshavdv); spec in
 /// docs/protocols/spec/victron_ble.yaml.

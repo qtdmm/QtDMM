@@ -159,8 +159,8 @@ int main(int argc, char **argv)
     victron.insert("Port settings/device", "ble 18:90:67:00:00:01");
     const QStringList ble = DeviceLibrary::entryKeys(victron).keys();
     check(ble.join(',') == "DMM/data-format,DMM/display,DMM/model,DMM/number-of-values,Port settings/ble-address,"
-                           "Port settings/ble-fourth,Port settings/ble-key,Port settings/ble-main,Port settings/ble-second,"
-                           "Port settings/ble-third,Port settings/device",
+                           "Port settings/ble-key,Port settings/ble-main,Port settings/ble-second,"
+                           "Port settings/device",
           "entry: Victron, got " + ble.join(','));
     QVariantMap gatt = snapshot;
     gatt.insert("DMM/model", "Uni-Trend UT60BT");

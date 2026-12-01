@@ -16,11 +16,11 @@
 // fits 12/24/48 V systems (13.23 V -> 60 V); the chargers show whole watts,
 // 1000 counts = a 1 kW scale.
 static const bool registered = []() {
-  DmmDecoder::addConfig({"Victron", "SmartShunt", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 2});
-  DmmDecoder::addConfig({"Victron", "BMV-712 Smart *", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 2});
-  DmmDecoder::addConfig({"Victron", "SmartSolar MPPT", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 1000, 0, 0, 0, "", "", 2});
-  DmmDecoder::addConfig({"Victron", "BlueSolar MPPT *", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 1000, 0, 0, 0, "", "", 2});
-  DmmDecoder::addConfig({"Victron", "Phoenix Inverter Smart", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 2});
+  DmmDecoder::addConfig({"Victron", "SmartShunt", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 7});
+  DmmDecoder::addConfig({"Victron", "BMV-712 Smart *", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 7});
+  DmmDecoder::addConfig({"Victron", "SmartSolar MPPT", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 1000, 0, 0, 0, "", "", 6});
+  DmmDecoder::addConfig({"Victron", "BlueSolar MPPT *", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 1000, 0, 0, 0, "", "", 6});
+  DmmDecoder::addConfig({"Victron", "Phoenix Inverter Smart", "", 0, FrameFormat::VictronBLE, 8, 1, 1, 0, 6000, 0, 0, 0, "", "", 4});
   return true;
 }();
 
@@ -78,7 +78,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderVictronBLE::decode(const QByteArra
   DmmChannel &secondValue = m_result.addChannel(1);
   m_result.showBar = true;
 
-  // "<type hex><plaintext hex> [<main> <second> [<third> <fourth>]]\n", see
+  // "<type hex><plaintext hex> [<main> <second>]\n", see
   // VictronBle::frame()
   const QList<QByteArray> parts = data.trimmed().split(' ');
   const QByteArray bytes = QByteArray::fromHex(parts.value(0));
@@ -130,14 +130,15 @@ std::optional<DmmDecoder::DmmResponse> DecoderVictronBLE::decode(const QByteArra
     c.noValue = std::isnan(v->dval);
   };
   fill(secondValue, second);
-  // the third and fourth value only when chosen; the fourth alone brings an
-  // empty third, so its id stays 3
-  const QString thirdId = QString::fromLatin1(parts.value(3)), fourthId = QString::fromLatin1(parts.value(4));
-  auto chosen = [](const QString &id) { return !id.isEmpty() && id != "-"; };
-  if (chosen(thirdId) || chosen(fourthId))
-    fill(m_result.addChannel(2), chosen(thirdId) ? pick(thirdId, -1) : nullptr);
-  if (chosen(fourthId))
-    fill(m_result.addChannel(3), pick(fourthId, -1));
+  // all the other fields after them, always, in the record's order (ids
+  // 2 ..., 1 ... with no second value); a third and fourth id of the lines
+  // of before 27.1 are left aside
+  int next = second ? 2 : 1;
+  if (!second)
+    m_result.channels.removeLast();   // no empty second value
+  for (const Value &v : all)
+    if (&v != main && &v != second)
+      fill(m_result.addChannel(next++), &v);
   return m_result;
 }
 
@@ -206,7 +207,10 @@ QList<Value> DecoderVictronBLE::solarCharger(const QByteArray &plain)
   QList<Value> v;
   v << (power != 0xFFFF ? value("PV", power, 0, "W", "DC") : invalid("PV", "W", "DC"));
   v << (voltage != 0x7FFF && voltageComplete ? value("V", voltage / 100.0, 2, "V", "DC") : invalid("V", "V", "DC"));
-  v << (current != 0x7FFF && currentComplete ? value("I", current / 10.0, 1, "A", "DC") : invalid("I", "A", "DC"));
+  const bool vOk = voltage != 0x7FFF && voltageComplete, iOk = current != 0x7FFF && currentComplete;
+  v << (iOk ? value("I", current / 10.0, 1, "A", "DC") : invalid("I", "A", "DC"));
+  // what goes into the battery: its voltage times the charging current
+  v << (vOk && iOk ? value("PCH", voltage / 100.0 * current / 10.0, 0, "W", "DC") : invalid("PCH", "W", "DC"));
   v << (yield != 0xFFFF ? value("YIELD", yield * 10.0, 0, "Wh", "DC") : invalid("YIELD", "Wh", "DC"));
   v << (load != 0x1FF ? value("LOAD", load / 10.0, 1, "A", "DC") : invalid("LOAD", "A", "DC"));
   return v;

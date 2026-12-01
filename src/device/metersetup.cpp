@@ -50,8 +50,8 @@ bool MeterSetup::isBluetooth(const DmmDecoder::DMMInfo &info)
 namespace
 {
 /// The Victron fields as the settings page chooses them: the saved ones if
-/// the model has them, else the first as the main value, the model's second
-/// one, no third and fourth. "-" is none.
+/// the model has them, else the first as the main value and the model's
+/// second one. "-" is none. The other fields come after them anyway.
 QStringList victronFields(const QString &model, const QVariantMap &keys)
 {
   QStringList ids;
@@ -60,13 +60,9 @@ QStringList victronFields(const QString &model, const QVariantMap &keys)
   auto saved = [&keys](const char *key) { return keys.value(QString("Port settings/") + key).toString(); };
   const QString main = saved("ble-main");
   const QString second = saved("ble-second");
-  const QString third = saved("ble-third");
-  const QString fourth = saved("ble-fourth");
-  auto orNone = [&ids](const QString &id) { return id == "-" || ids.contains(id) ? id : QString("-"); };
   QStringList out;
   out << (ids.contains(main) ? main : ids.value(0));
   out << (second == "-" || ids.contains(second) ? second : ids.isEmpty() ? QString("-") : ids.value(qMin(1, int(ids.size()) - 1)));
-  out << orNone(third) << orNone(fourth);
   return out;
 }
 }
@@ -141,12 +137,8 @@ MeterSetup MeterSetup::fromKeys(const QVariantMap &keys, const QString &sigrokEx
     const QStringList fields = victronFields(info.model, keys);
     s.device = QString("ble %1 %2 %3 %4").arg(address, cfgString("Port settings/ble-key").simplified().remove(' '),
                                               fields[0], fields[1]);
-    // the third and fourth field only when chosen: the string of before
-    const int extra = fields[3] != "-" ? 2 : fields[2] != "-" ? 1 : 0;
-    if (extra > 0)
-      s.device += QString(" %1 %2").arg(fields[2], fields[3]);
-    // main and second value, and the third and fourth chosen
-    s.valueCount = info.valueCount() + extra;
+    // main and second value, then all the others of the record
+    s.valueCount = info.valueCount();
   }
   else if (!stored.section(' ', 0, 0).startsWith("ble", Qt::CaseInsensitive))
     s.device = stored;   // a Bluetooth meter's string is no port for a cable meter
