@@ -5,7 +5,7 @@ name: Windows build
 
 on:
   push:
-    branches: [ "master", "release/**" ]
+    branches: [ "master", "release/**", "feature/peaktech-2025a" ]
   pull_request:
     branches: [ "master", "release/**" ]
   workflow_call:   # from release.yml for a version tag
