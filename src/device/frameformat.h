@@ -108,6 +108,9 @@ public:
     Korad,
     RigolDG,
     OwonP4000,
+    OwonXDM,
+    Manson,
+    Motech,
     EndOfList              // new stuff always before!
   };
 

@@ -166,6 +166,22 @@ meter working, please report it on the
 | KPS | DMM3500BT ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 6000 |
 | KPS | DMM9000BT (Bluetooth) ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 50000 |
 | KPS | DMM9000BT ¹ | Handheld multimeter | - | `AppaDmm` | 9600 8N1 | - | 50000 |
+| Manson | HCS-3100 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3102 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3104 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3150 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3200 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3202 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3204 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3300-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3302-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3304-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3400-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3402-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3404-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3600-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3602-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
+| Manson | HCS-3604-USB ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
 | MASTECH | M9803R | Handheld multimeter | - | `M9803RContinuous` | 9600 7E1 | DTR | 4000 |
 | MASTECH | MAS-343 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | MASTECH | MAS-345 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
@@ -195,6 +211,11 @@ meter working, please report it on the
 | Metrel | MD9015 ¹ | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | Minipa | ET-2517A | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |
 | Minipa | ET-2615A | Handheld multimeter | Brymen BM52x (BU-86X) | `BrymenBM52x` | USB-HID (BU-86X) | - | 6000 |
+| Motech | LPS-301 ¹ | Power supply | - | `Motech` | 2400 8N1 | DTR RTS | 4000 |
+| Motech | LPS-302 ¹ | Power supply | - | `Motech` | 2400 8N1 | DTR RTS | 4000 |
+| Motech | LPS-303 ¹ | Power supply | - | `Motech` | 2400 8N1 | DTR RTS | 4000 |
+| Motech | LPS-304 ¹ | Power supply | - | `Motech` | 2400 8N1 | DTR RTS | 4000 |
+| Motech | LPS-305 ¹ | Power supply | - | `Motech` | 2400 8N1 | DTR RTS | 4000 |
 | OWON | B33 ¹ | Handheld multimeter | - | `OwonBLE` | Bluetooth LE | - | 4000 |
 | OWON | B33T+ ¹ | Handheld multimeter | - | `OwonBLE` | Bluetooth LE | - | 4000 |
 | OWON | B35T+ ¹ | Handheld multimeter | - | `OwonBLE` | Bluetooth LE | - | 6000 |
@@ -221,6 +242,9 @@ meter working, please report it on the
 | OWON | SPM3103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6053 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
+| OWON | XDM1041 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
+| OWON | XDM1241 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
+| OWON | XDM2041 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
 | PCE | PCE-DM32 ¹ | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | PeakTech | 2025 ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 4000 |
 | PeakTech | 3315 | Handheld multimeter | ES51962 | `CyrustekES51962` | 2400 7N1 | DTR | 4000 |
@@ -414,6 +438,6 @@ meter working, please report it on the
 - **Generic DTM0660 4000 count, DTM0660 6000 count, DTM0660 8000 count**: the DTM0660 chip has a UART, but meters built on it (Victor VC921 and similar) ship without an interface: an IR LED with a 100 Ω resistor goes on the chip's TX pin and the RS232 bit in the 24C02 EEPROM has to be set - [eevblog: hacking the Victor VC-921](https://www.eevblog.com/forum/testgear/hacking-the-victor-vc-921/). PeakTech 3415 and Velleman DVM4100 use the same chip but come with a cable and need no change.
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 
-382 devices across 65 vendors.
+406 devices across 67 vendors.
 
-By type: Handheld multimeter 248, Bench multimeter 33, Power supply 30, Clamp meter 26, Function generator 12, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Handheld oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.
+By type: Handheld multimeter 248, Power supply 51, Bench multimeter 36, Clamp meter 26, Function generator 12, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Handheld oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.

@@ -4,6 +4,7 @@
 #include <cmath>
 #include "device/scpi/decoderscpi.h"
 #include "device/decoders/korad.h"
+#include "device/decoders/oksupply.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
 
@@ -351,6 +352,89 @@ int main(int argc, char **argv)
       if (!a || a->main().id != DecoderRigolDG::Ch1Amplitude || a->main().dval != 5.0 || a->main().unit != "V")
         bad("SOUR1:VOLT? gives CH1's amplitude");
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
+        bad("channels by model");
+    }
+    // OWON XDM (libsigrok scpi-dmm): FUNC? every 4th round, MEAS1? the
+    // value in base units; 1E+9 overload
+    {
+      auto xdm = DmmDecoder::getInstance(FrameFormat::OwonXDM);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "OwonXDM:" << what;
+        ++problems;
+      };
+      if (xdm->pollRequest() != "FUNC?\n" || xdm->pollRequest() != "MEAS1?\n" || xdm->pollRequest() != "MEAS1?\n")
+        bad("the plan: FUNC?, then MEAS1?");
+      xdm = DmmDecoder::getInstance(FrameFormat::OwonXDM);   // the plan from the start
+      xdm->pollRequest();
+      if (xdm->decode("\"VOLT AC\"\n", 0))
+        bad("FUNC? gives no reading");
+      xdm->pollRequest();
+      auto r = xdm->decode("+1.23456E-01\n", 0);
+      if (!r || r->main().special != "AC" || std::abs(r->main().dval - 0.123456) > 1e-12 || !r->main().unit.endsWith("V"))
+        bad("MEAS1? after VOLT AC: 0.123456 V AC");
+      xdm->pollRequest();
+      r = xdm->decode("1E+9\n", 0);
+      if (!r || r->main().val != "OL")
+        bad("1E+9 is the overload");
+    }
+    // Manson HCS (libsigrok manson-hcs-3xxx): GETD -> VVVVCCCCM, then OK
+    {
+      auto manson = DmmDecoder::getInstance(FrameFormat::Manson);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "Manson:" << what;
+        ++problems;
+      };
+      if (manson->pollRequest() != "GETD\r")
+        bad("GETD with CR");
+      const QByteArray frame = "120000500\rOK\r";
+      char ring[FIFO_LENGTH] = {};
+      bool cut = false;
+      for (int i = 0; i < frame.size(); ++i)
+      {
+        ring[i] = frame[i];
+        cut = manson->checkFormat(ring, i);
+        if (cut && i != frame.size() - 1)
+          bad("cut before the OK line");
+      }
+      if (!cut)
+        bad("the OK line ends the frame");
+      double u = 0, i = 0, p = 0;
+      const auto r = manson->decode(frame, 0);
+      if (!r || !DecoderOwonSPM::supplyValues(*r, u, i, p) || u != 12.0 || i != 0.5 || std::abs(p - 6.0) > 1e-9)
+        bad("12.00 V 0.50 A 6 W");
+    }
+    // Motech LPS-30x (libsigrok motech-lps-30x): VOUT1, IOUT1, (VOUT2,
+    // IOUT2,) STATUS, each answered with a line and OK; the reading with STATUS
+    {
+      auto base = DmmDecoder::getInstance(FrameFormat::Motech);
+      auto *motech = qobject_cast<DecoderOkSupply *>(base.get());
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "Motech:" << what;
+        ++problems;
+      };
+      motech->setModel("LPS-305 *");
+      QByteArrayList asked;
+      for (int k = 0; k < 6; ++k)
+        asked << motech->pollRequest();
+      if (asked != QByteArrayList{ "VOUT1\r\n", "IOUT1\r\n", "VOUT2\r\n", "IOUT2\r\n", "STATUS\r\n", "VOUT1\r\n" })
+        bad("the round of two channels");
+      motech->setModel("LPS-301 *");
+      const QByteArrayList answers = { "12.34\r\nOK\r", "\n0.500\r\nOK\r", "\n64\r\nOK\r" };
+      std::optional<DmmDecoder::DmmResponse> r;
+      for (const QByteArray &a : answers)
+      {
+        motech->pollRequest();
+        r = motech->decode(a, 0);
+        if (!r && !motech->lastWasQueuedAnswer())
+          bad("a part of the round is no error");
+      }
+      double u = 0, i = 0, p = 0;
+      if (!r || r->channels.size() != 3 || !DecoderOwonSPM::supplyValues(*r, u, i, p) || u != 12.34 || i != 0.5)
+        bad("STATUS gives U, I, P of channel 1");
+      if (DecoderOkSupply::motechChannels("LPS-304 *") != 2 || DecoderOkSupply::motechChannels("LPS-303 *") != 1)
         bad("channels by model");
     }
     // Korad KA3005P (libsigrok korad-kaxxxxp): VOUT1?, IOUT1?, STATUS? in

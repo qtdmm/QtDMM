@@ -1,0 +1,25 @@
+protocol: OwonXDM
+decoder: src/device/decoders/owon_xdm.cpp
+devices: [OWON XDM1041 *, OWON XDM1241 *, OWON XDM2041 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/scpi-dmm (api.c: cmdset_owon FUNC?/MEAS1?, mqopts_owon_xdm2041; overload 1E9)"
+  - "HKJ TestController device files OwonXDM1041.txt, OwonXDM1241.txt (30.11.2026): 115200, FUNC?, MEAS?"
+
+# Bench multimeters with SCPI over a USB serial chip at 115200; answers end
+# with LF. QtDMM sends no SYST:REM, so the keys stay usable, and asks:
+#
+#   FUNC?   -> "VOLT", "VOLT AC", "CURR", "CURR AC", "RES", "FRES", "CONT",
+#              "DIOD", "CAP", "FREQ", "PER", "TEMP" (quoted)   every 4th round
+#   MEAS1?  -> "+1.23456E+00"  the main display in base units; 1E+9 and up:
+#              overload (OL)
+#
+# TestController notes that firmware 3.3.1 swaps CONT and DIOD in FUNC?'s
+# answer. The XDM3041/3051 ask SENS:FUNC? instead; not listed yet.
+#
+# A number cannot be read without the function before it, hence no vectors
+# here; tests/test_decoder.cpp asks and answers.
+#
+# Open until a device is tried: the quotes, the overload value, whether
+# MEAS1? waits for a new measurement, the XDM2041's baud rate.
+vectors: []
