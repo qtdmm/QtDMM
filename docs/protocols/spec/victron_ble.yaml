@@ -15,7 +15,10 @@ sources:
 # + key), decrypted. The decryption itself is tested in test_victronble.
 # Battery monitor: voltage main, current second value; solar charger: PV
 # power main, battery voltage second value; inverter: AC apparent power
-# main, battery voltage second value. The inverter line is a live capture
+# main, battery voltage second value. All the other fields of the record
+# follow as values 2 ... (27.1), the solar charger's charging power (battery
+# voltage x charging current) computed. The PV voltage is not in the
+# advertisement (Victron's instant readout has none). The inverter line is a live capture
 # from a Phoenix Inverter 12V 500VA 230V (its ciphertext is device-keyed,
 # so only the plaintext is kept).
 vectors:

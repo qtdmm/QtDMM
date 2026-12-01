@@ -199,22 +199,26 @@ MPPT chargers and the Phoenix Inverter Smart broadcast their readings in their B
 advertisements ("Instant Readout"). QtDMM listens to those broadcasts - no
 connection, no pairing - and shows them like a meter's reading:
 
-Each device broadcasts several values; you choose which one QtDMM treats
-as the reading (**Main value**: display, needle meter, recorder) and which
-go to the display's second line, the graph and the
-[readings table](readings-table.md) (**Second value**, **Third value**,
-**Fourth value**, each or none):
+Each device broadcasts several values, and QtDMM takes all of them: to the
+graph, the recorder, the [readings table](readings-table.md) and the
+sidebar. You choose which one is the reading (**Main value**: display,
+needle meter) and which comes next (**Second value**, or none); the others
+follow in the order of the table below:
 
 | Device | Values |
 |---|---|
 | SmartShunt, BMV-712 | battery voltage (V), battery current (A, negative when discharging), battery power (W, computed), state of charge (%), consumed Ah, time to go (in min below an hour, in hours with a decimal above - 1.5 h is 90 min; *--* while charging, when there is none), aux input (starter or midpoint voltage in V, or temperature in °C - as configured on the device) |
-| SmartSolar, BlueSolar MPPT | PV power (W), battery voltage (V), battery charging current (A), yield today (Wh), load current (A) |
+| SmartSolar, BlueSolar MPPT | PV power (W), battery voltage (V), battery charging current (A), charging power (W, computed), yield today (Wh), load current (A) |
 | Phoenix Inverter Smart | AC apparent power (VA), battery voltage (V), AC voltage (V), AC current (A) |
 
-The defaults are the first two of each row, no third and fourth value.
-About one reading per second arrives. The graph, min/max and the export
-keep the time to go in minutes throughout; while charging it has a gap.
-Four values are the most at once.
+The defaults are the first two of each row. About one reading per second
+arrives. The graph, min/max and the export keep the time to go in minutes
+throughout; while charging it has a gap.
+
+The MPPT's **PV voltage** and PV current are not in the broadcast (Victron's
+instant readout has no field for them); VictronConnect reads them over a
+Bluetooth connection, which QtDMM does not make. With VE.Smart networking
+the MPPT's battery voltage is the one its SmartShunt measures.
 
 ### Setting it up
 
@@ -231,8 +235,8 @@ In QtDMM, **Add device**, *Bluetooth*: choose the device found, then vendor
   seconds; their names as in VictronConnect), or type the address.
 - **Key** - the 32-digit key. It is stored in QtDMM's settings file and
   never shown in the status line.
-- **Main value** / **Second value** / **Third value** / **Fourth value** -
-  which of the device's values to show (table above).
+- **Main value** / **Second value** - which of the device's values come
+  first (table above); the others follow.
 
 Then **Connect** as usual. The status line says *Connected* once the first
 advertisement decrypted. With the wrong key it reports *The encryption key

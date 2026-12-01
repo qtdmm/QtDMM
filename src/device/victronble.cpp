@@ -116,6 +116,7 @@ QList<VictronBle::Field> VictronBle::fields(quint8 readoutType)
       return { { "PV", QT_TRANSLATE_NOOP("VictronBle", "PV power") },
                { "V", QT_TRANSLATE_NOOP("VictronBle", "Battery voltage") },
                { "I", QT_TRANSLATE_NOOP("VictronBle", "Battery charging current") },
+               { "PCH", QT_TRANSLATE_NOOP("VictronBle", "Charging power") },
                { "YIELD", QT_TRANSLATE_NOOP("VictronBle", "Yield today") },
                { "LOAD", QT_TRANSLATE_NOOP("VictronBle", "Load current") } };
     case Inverter:

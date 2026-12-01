@@ -31,9 +31,9 @@ not jump while readings come in; a table narrower than that scrolls
 sideways. Copied rows always carry the date.
 
 Meters that send a second value with each reading (a frequency next to the
-voltage, say) get an extra row for it, with 2 in the No. column; a third
-and fourth value (the humidity of an AirCO2ntrol, the fields chosen for a
-Victron) have 3 and 4. Four rows for each reading are a lot: **Readings
+voltage, say) get an extra row for it, with 2 in the No. column; further
+values (the humidity of an AirCO2ntrol, the fields of a Victron) have 3,
+4 and on, up to 16. Many rows for each reading are a lot: **Readings
 table** in the menu of a value in the sidebar (see
 [The meter's values](my-devices.md#the-meters-values)) leaves a value out
 of the table and switches it on again. Kept with the window layout.
@@ -83,6 +83,6 @@ is of: *Value 1 (Battery voltage): 4 readings  Min ...*.
   type picked in the dialog, as an Excel / OpenDocument sheet with date and
   number cells and an extra *Alarm* column. The recorder's own export
   ([The recorder](recorder.md)) remains the one to use for the time-gridded
-  series the graph shows. The export has no No. column: a second, third and
-  fourth value are marked `2nd`, `3rd` and `4th` in its mode
+  series the graph shows. The export has no No. column: a second, third,
+  fourth ... value is marked `2nd`, `3rd`, `4th` ... in its mode
   (`2nd DC`), as before.

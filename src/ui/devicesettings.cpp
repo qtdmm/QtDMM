@@ -365,8 +365,6 @@ void DeviceSettings::load(const QVariantMap &keys)
   ui_bleMain->setProperty("readoutType", QVariant());
   ui_bleMain->clear();
   ui_bleSecond->clear();
-  ui_bleThird->clear();
-  ui_bleFourth->clear();
   for (int i = 0; i < DecoderTextLines::kMaxLineValues; ++i)
   {
     const int idx = m_unitCombos[size_t(i)]->findData(cfgString(QString("DMM/unit-%1").arg(i + 1)).trimmed());
@@ -495,8 +493,6 @@ QVariantMap DeviceSettings::keys() const
   keys.insert("Port settings/ble-key", isBluetooth() && !isGatt() && !isBtHome() ? ui_bleKey->text().trimmed() : QString());
   keys.insert("Port settings/ble-main", ui_bleMain->currentData().toString());
   keys.insert("Port settings/ble-second", ui_bleSecond->currentData().toString());
-  keys.insert("Port settings/ble-third", ui_bleThird->currentData().toString());
-  keys.insert("Port settings/ble-fourth", ui_bleFourth->currentData().toString());
   keys.insert("Port settings/baud", baudRate->currentText());
   // only a microcontroller's, and only a chosen one: the other meters'
   // entries stay as they were (an extra key would read as a change)
@@ -582,8 +578,7 @@ void DeviceSettings::updateConnectionMode()
   // neither key nor a choice of values: a GATT meter, a BTHome sensor
   const bool gatt = isGatt() || isBtHome();
   for (QWidget *w : std::initializer_list<QWidget *>{ ui_bleKeyLabel, ui_bleKey, ui_bleMainLabel, ui_bleMain,
-                                                      ui_bleSecondLabel, ui_bleSecond, ui_bleThirdLabel, ui_bleThird,
-                                                      ui_bleFourthLabel, ui_bleFourth })
+                                                      ui_bleSecondLabel, ui_bleSecond })
     w->setVisible(ble && !gatt);
   if (ble)
     updateBleHint();
@@ -820,40 +815,29 @@ void DeviceSettings::updateBleFields()
   // before it), so the saved choice is the fallback
   QString main = ui_bleMain->currentData().toString();
   QString second = ui_bleSecond->currentData().toString();
-  QString third = ui_bleThird->currentData().toString();
-  QString fourth = ui_bleFourth->currentData().toString();
   if (main.isEmpty())
   {
     main = m_loaded.value("Port settings/ble-main").toString();
     second = m_loaded.value("Port settings/ble-second").toString();
-    third = m_loaded.value("Port settings/ble-third").toString();
-    fourth = m_loaded.value("Port settings/ble-fourth").toString();
   }
   const QList<VictronBle::Field> fields = VictronBle::fields(type);
   if (ui_bleMain->property("readoutType").toInt() == type && !fields.isEmpty())
     return;
   ui_bleMain->setProperty("readoutType", type);
   ui_bleMain->clear();
-  QComboBox *const more[] = { ui_bleSecond, ui_bleThird, ui_bleFourth };
-  for (QComboBox *c : more)
-  {
-    c->clear();
-    c->addItem(tr("none"), "-");
-  }
+  ui_bleSecond->clear();
+  ui_bleSecond->addItem(tr("none"), "-");
   for (const VictronBle::Field &f : fields)
   {
     const QString label = QCoreApplication::translate("VictronBle", f.label);
     ui_bleMain->addItem(label, QString::fromLatin1(f.id));
-    for (QComboBox *c : more)
-      c->addItem(label, QString::fromLatin1(f.id));
+    ui_bleSecond->addItem(label, QString::fromLatin1(f.id));
   }
   ui_bleMain->setCurrentIndex(qMax(0, ui_bleMain->findData(main)));
   // "none" (index 0) is a choice too; nothing chosen yet: the model's second
-  // value, no third and fourth
+  // value
   const int secondIndex = ui_bleSecond->findData(second);
   ui_bleSecond->setCurrentIndex(secondIndex >= 0 ? secondIndex : qMin(2, ui_bleSecond->count() - 1));
-  ui_bleThird->setCurrentIndex(qMax(0, ui_bleThird->findData(third)));
-  ui_bleFourth->setCurrentIndex(qMax(0, ui_bleFourth->findData(fourth)));
 }
 
 namespace
