@@ -280,7 +280,9 @@ int main(int argc, char **argv)
             && !Alarm().toJson().contains("value"),
           "JSON: the value kept as a number, the main one not written");
     check(Alarm::fromJson(QJsonObject{ { "value", 3 } }).value == ValueRef(3), "JSON: the fourth value kept");
-    check(Alarm::fromJson(QJsonObject{ { "value", 7 } }).value == ValueRef(3), "JSON: a value beyond the fourth is the fourth");
+    check(Alarm::fromJson(QJsonObject{ { "value", 7 } }).value == ValueRef(7)
+            && Alarm::fromJson(QJsonObject{ { "value", 40 } }).value == ValueRef(kMaxValues - 1),
+          "JSON: the eighth value kept, one beyond the values is the last");
     al.value = ValueRef(1, "device:ab12cd34");
     check(Alarm::fromJson(al.toJson()).value == al.value && al.toJson()["value"].toString() == "1@device:ab12cd34",
           "JSON: another meter's value as text");

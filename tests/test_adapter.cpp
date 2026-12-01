@@ -33,6 +33,12 @@ int main(int argc, char **argv)
     k.slot = Slot::Sub;
     check(k.toString() == "2:voltage.dc.sub", "2:voltage.dc.sub: " + k.toString());
     check(PortKey::fromString("2:voltage.dc.sub") == k, "round trip with channel and slot");
+    k.slot = Slot(kMaxValues - 1);
+    check(k.toString() == "2:voltage.dc.sub15" && PortKey::fromString(k.toString()) == k,
+          "the last slot round trip: " + k.toString());
+    check(!PortKey::fromString("voltage.sub16").isValid() && !PortKey::fromString("voltage.sub1").isValid()
+            && !PortKey::fromString("voltage.subx").isValid(),
+          "a slot beyond the values, sub1 or no number: invalid key");
     check(PortKey::fromString("voltage.ac.dc").defining == (SampleFlag::AC | SampleFlag::DC), "ac.dc");
     check(PortKey::fromString("duty_cycle").quantity == Quantity::DutyCycle, "duty_cycle");
     check(!PortKey::fromString("voltage.xyz").isValid(), "unknown part: invalid key");
@@ -222,6 +228,19 @@ int main(int argc, char **argv)
     r.channels[1].val.clear(); r.channels[1].unit.clear();
     s = a.adapt(r, 0);
     check(s.size() == 2 && s[1].sample.text.isEmpty(), "an empty second value comes along, to clear the display");
+    {
+      // a four-channel supply: U and I of each, eight values, the voltages
+      // slots of the main one
+      DmmDecoder::DmmResponse psu{};
+      psu.main() = { 0, 5.0, "5.000", "V", "DC", 0 };
+      for (int id = 1; id < 8; ++id)
+        psu.addChannel(id) = id % 2 ? DmmDecoder::DmmChannel{ id, 0.1, "0.100", "A", "DC", 0 }
+                                    : DmmDecoder::DmmChannel{ id, 3.3, "3.300", "V", "DC", 0 };
+      ReadingAdapter b;
+      const QList<PortSample> p = b.adapt(psu, 0);
+      check(p.size() == 8 && p[7].id == 7 && p[6].port.toString() == "voltage.dc.sub6" && p[7].port.toString() == "current.dc",
+            "eight values: all of them, U4 a slot of U1: " + (p.size() == 8 ? p[6].port.toString() : QString()));
+    }
     r.lowBat = true;
     check(a.adapt(r, 0)[0].sample.flags & SampleFlag::LowBattery, "low battery flag");
     // the battery: a level the meter sends, else its low-battery annunciator;

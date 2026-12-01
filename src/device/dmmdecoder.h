@@ -122,7 +122,7 @@ public:
     QString sigrokExe{""};             ///< sigrok-cli path for SigrokDevice, empty otherwise
     QString sigrokDriver{""};          ///< libsigrok driver of a bench meter read through sigrok-cli ("scpi-dmm"), empty otherwise
     int   channels{0};                 ///< values the meter shows (main + secondary displays); 0 = framesPerReading
-    QStringList units;                 ///< the user's unit of values 1..4 (unitsChoosable()), empty entry = automatic
+    QStringList units;                 ///< the user's unit of values 1..DecoderTextLines::kMaxLineValues (unitsChoosable()), empty entry = automatic
 
     /// How many values the meter has: channels, or one per frame.
     int valueCount() const { return channels > 0 ? channels : framesPerReading; }

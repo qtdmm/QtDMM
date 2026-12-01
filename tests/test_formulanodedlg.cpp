@@ -91,8 +91,8 @@ int main(int argc, char **argv)
   formula->setText("v1 * v3");
   check(!ok->isEnabled() && dlg.findChild<QLabel *>("ui_formulaStatus")->text().contains("v3"),
         "v3 unknown: OK off, said so");
-  formula->setText("v2.5");
-  check(!ok->isEnabled(), "v2.5: no fifth value");
+  formula->setText(QString("v2.%1").arg(kMaxValues + 1));
+  check(!ok->isEnabled(), "v2.17: beyond the values");
 
   // the probe ticked as v3, used; moved up to v2: the formula follows
   tree->topLevelItem(2)->setCheckState(0, Qt::Checked);

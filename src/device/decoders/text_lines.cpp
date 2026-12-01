@@ -16,8 +16,6 @@ static const bool registered = []() {
 
 namespace
 {
-constexpr int kMaxValues = 4;
-
 // a number as the sketch prints it: sign, digits, point, exponent; no nan/inf
 bool number(const QString &s, double *value)
 {
@@ -181,7 +179,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderTextLines::decode(const QByteArray
     int slot = m_keys.indexOf(item.key);
     if (slot < 0)
     {
-      if (m_keys.size() >= kMaxValues)
+      if (m_keys.size() >= kMaxLineValues)
         continue;   // a fifth name: left out
       slot = int(m_keys.size());
       m_keys << item.key;

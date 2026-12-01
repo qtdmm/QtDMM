@@ -131,12 +131,13 @@ QString ReadingsModel::formatTime(const QDateTime &when)
 
 QString ReadingsModel::modeColumn(int id, const PortKey &port, quint32 flags)
 {
-  // the other values of the meter by their place: 2nd, 3rd, 4th
-  static const char *const ordinals[] = { "2nd", "3rd", "4th" };
+  // the other values of the meter by their place: 2nd, 3rd, 4th ... 16th
   const QString mode = modeText(port, flags);
   if (id <= 0)
     return mode;
-  return (QString::fromLatin1(ordinals[qMin(id, kMaxValues - 1) - 1]) + ' ' + mode).trimmed();
+  const int place = qMin(id, kMaxValues - 1) + 1;
+  const char *suffix = place == 2 ? "nd" : place == 3 ? "rd" : "th";
+  return (QString::number(place) + QLatin1String(suffix) + ' ' + mode).trimmed();
 }
 
 void ReadingsModel::setValueHidden(const ValueRef &value, bool hidden)

@@ -33,6 +33,7 @@ class QGroupBox;
 #include "device/frameformat.h"
 #include "core/sampletypes.h"
 #include "device/dmmdecoder.h"
+#include "device/decoders/text_lines.h"
 #include <QTimer>
 #include <array>
 #include <functional>
@@ -181,6 +182,6 @@ private:
   QString        m_sigrokExe = QStringLiteral("sigrok-cli");
   /// A microcontroller's unit per value (DMMInfo::unitsChoosable()).
   QGroupBox     *m_unitsGroup = nullptr;
-  std::array<QLabel *, kMaxValues> m_unitLabels {};
-  std::array<QComboBox *, kMaxValues> m_unitCombos {};
+  std::array<QLabel *, DecoderTextLines::kMaxLineValues> m_unitLabels {};
+  std::array<QComboBox *, DecoderTextLines::kMaxLineValues> m_unitCombos {};
 };

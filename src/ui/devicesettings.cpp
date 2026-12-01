@@ -66,7 +66,7 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
     m_unitsGroup = new QGroupBox(tr("Values"), this);
     m_unitsGroup->setObjectName("ui_unitsGroup");
     auto *grid = new QGridLayout(m_unitsGroup);
-    for (int i = 0; i < kMaxValues; ++i)
+    for (int i = 0; i < DecoderTextLines::kMaxLineValues; ++i)
     {
       m_unitLabels[size_t(i)] = new QLabel(m_unitsGroup);
       auto *combo = new QComboBox(m_unitsGroup);
@@ -367,7 +367,7 @@ void DeviceSettings::load(const QVariantMap &keys)
   ui_bleSecond->clear();
   ui_bleThird->clear();
   ui_bleFourth->clear();
-  for (int i = 0; i < kMaxValues; ++i)
+  for (int i = 0; i < DecoderTextLines::kMaxLineValues; ++i)
   {
     const int idx = m_unitCombos[size_t(i)]->findData(cfgString(QString("DMM/unit-%1").arg(i + 1)).trimmed());
     m_unitCombos[size_t(i)]->setCurrentIndex(qMax(0, idx));
@@ -420,7 +420,7 @@ void DeviceSettings::load(const QVariantMap &keys)
 
 void DeviceSettings::setValueNames(const QStringList &names)
 {
-  for (int i = 0; i < kMaxValues; ++i)
+  for (int i = 0; i < DecoderTextLines::kMaxLineValues; ++i)
   {
     const QString name = names.value(i);
     m_unitLabels[size_t(i)]->setText(name.isEmpty() ? tr("Value %1:").arg(i + 1) : tr("Value %1 (%2):").arg(i + 1).arg(name));
@@ -501,7 +501,7 @@ QVariantMap DeviceSettings::keys() const
   // only a microcontroller's, and only a chosen one: the other meters'
   // entries stay as they were (an extra key would read as a change)
   if (ui_vendor->currentIndex() != 0 && m_dmmInfo.unitsChoosable())
-    for (int i = 0; i < kMaxValues; ++i)
+    for (int i = 0; i < DecoderTextLines::kMaxLineValues; ++i)
       if (const QString unit = m_unitCombos[size_t(i)]->currentData().toString(); !unit.isEmpty())
         keys.insert(QString("DMM/unit-%1").arg(i + 1), unit);
   keys.insert("Port settings/bits", bitsCombo->currentText());
