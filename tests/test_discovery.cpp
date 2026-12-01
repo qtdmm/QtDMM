@@ -94,6 +94,20 @@ int main(int argc, char **argv)
   check(Families::models(FrameFormat::Invalid, true).size() > 50, "all serial models");
   {
     const QStringList victron = Families::models(FrameFormat::VictronBLE, false);
+    // USB-TMC: the maker by the vendor id, the model the product names first
+    const QStringList tmc { "OWON SDS215S", "Rigol DG1022Z *", "Rigol DP832 *", "Rigol DP832A *",
+                            "Keysight E36312A *", "Rohde & Schwarz HMP4040 *" };
+    check(Families::usbTmcVendor(0x1AB1) == "Rigol" && Families::usbTmcVendor(0x0957) == "Keysight"
+            && Families::usbTmcVendor(0x0AAD) == "Rohde & Schwarz" && Families::usbTmcVendor(0x1234).isEmpty(),
+          "USB-TMC makers by vendor id");
+    check(Families::preferForUsbTmc(tmc, "Rigol", "DP832").mid(0, 4)
+            == QStringList({ "Rigol DP832 *", "Rigol DG1022Z *", "Rigol DP832A *", "OWON SDS215S" }),
+          "Rigol DP832: the model named first (not DP832A), then Rigol's: "
+            + Families::preferForUsbTmc(tmc, "Rigol", "DP832").join(", "));
+    check(Families::preferForUsbTmc(tmc, "Rohde & Schwarz", "HMP4040 Power Supply").first() == "Rohde & Schwarz HMP4040 *"
+            && Families::preferForUsbTmc(tmc, "Keysight", "").first() == "Keysight E36312A *"
+            && Families::preferForUsbTmc(tmc, "", "") == tmc,
+          "R&S by its product, Keysight by its id alone, nothing known: as they were");
     check(Families::preferByName(victron, "SmartShunt HQ2203").first() == "Victron SmartShunt"
             && Families::preferByName(victron, "SmartSolar HQ2105").first() == "Victron SmartSolar MPPT"
             && Families::preferByName(victron, "").first() == victron.first(),

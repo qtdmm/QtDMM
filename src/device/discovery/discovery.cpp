@@ -4,6 +4,7 @@
 
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <QSerialPortInfo>
 #include <algorithm>
 
@@ -96,6 +97,44 @@ QStringList Families::preferByName(QStringList models, const QString &deviceName
       break;
     }
   return models;
+}
+
+QString Families::usbTmcVendor(quint16 vid)
+{
+  switch (vid)
+  {
+    case 0x1AB1: return QStringLiteral("Rigol");
+    case 0x2A8D:   // Keysight
+    case 0x0957: return QStringLiteral("Keysight");   // the Agilent id Keysight kept
+    case 0x0AAD: return QStringLiteral("Rohde & Schwarz");
+    case 0x5345: return QStringLiteral("OWON");
+    default: return {};
+  }
+}
+
+QStringList Families::preferForUsbTmc(QStringList models, const QString &vendor, const QString &product)
+{
+  // the model of "Rigol DP832 *": its last word, without the "*"
+  auto modelOf = [](QString name)
+  {
+    if (name.endsWith(QLatin1String(" *")))
+      name.chop(2);
+    return name.trimmed().section(' ', -1).toUpper();
+  };
+  QStringList named, own, others;
+  // a whole word of the product: "DP832" matches "DP832", not "DP832A"
+  const QStringList words = product.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
+  for (const QString &m : std::as_const(models))
+  {
+    const bool ofVendor = !vendor.isEmpty() && m.startsWith(vendor + ' ');
+    if (words.contains(modelOf(m)))
+      named << m;
+    else if (ofVendor)
+      own << m;
+    else
+      others << m;
+  }
+  return named + own + others;
 }
 
 std::optional<Families::Family> Families::forUsb(quint16 vid, quint16 pid)
@@ -353,12 +392,18 @@ void UsbTmcDiscoverer::start()
       c.detail = info.vid ? QString("USB-TMC %1:%2 · %3").arg(info.vid, 4, 16, QLatin1Char('0')).arg(info.pid, 4, 16, QLatin1Char('0')).arg(path)
                           : QString("USB-TMC · %1").arg(path);
       c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI over USB. Choose its model.");
-      // the models whose protocol is SCPI lines, which USB-TMC carries
-      c.models = Families::preferByName(Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
-                                          + Families::models(FrameFormat::OwonSPE, true)
-                                          + Families::models(FrameFormat::OpenOSC, true)
-                                          + Families::models(FrameFormat::RigolDG, true),
-                                        name);
+      // the models whose protocol is SCPI lines, which USB-TMC carries; the
+      // maker's first by the USB vendor id, the one the product names
+      // before them ("Rigol" 0x1AB1, product "DP832"). No *IDN?: opening
+      // the instrument here would disturb a program that uses it.
+      c.models = Families::preferForUsbTmc(
+        Families::preferByName(Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
+                                 + Families::models(FrameFormat::OwonSPE, true)
+                                 + Families::models(FrameFormat::OpenOSC, true)
+                                 + Families::models(FrameFormat::RigolDG, true)
+                                 + Families::models(FrameFormat::ScpiPsu, true),
+                               name),
+        Families::usbTmcVendor(info.vid), info.product);
       c.keys.insert("Port settings/device", entry);
       const AccessProblem a = usbTmcAccessProblem(path);
       c.problem = a.problem;

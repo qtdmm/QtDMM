@@ -99,6 +99,13 @@ QStringList vendorModels(const QString &vendor);
 /// (spaces, " *" and " (Bluetooth)" aside); otherwise by the first word, a
 /// Victron "SmartShunt HQ2203" is the "Victron SmartShunt".
 QStringList preferByName(QStringList models, const QString &deviceName);
+/// The vendor of a USB-TMC instrument by its USB vendor id ("Rigol" for
+/// 0x1AB1); empty for one not known.
+QString usbTmcVendor(quint16 vid);
+/// @p models of a USB-TMC instrument, likeliest first: the one its USB
+/// product names ("DP832" in "DP832A" no, in "DP832" yes), then those of
+/// @p vendor, then the others - each group in its order.
+QStringList preferForUsbTmc(QStringList models, const QString &vendor, const QString &product);
 }
 
 /// Why QtDMM cannot open @p path, and how to fix it; empty when it can.
