@@ -219,9 +219,16 @@ void GraphWidget::refreshNow()
   refreshPlot();
 }
 
+QPoint GraphWidget::holdCorner() const
+{
+  // the plot's top right, under the time bar
+  return m_plot->geometry().topRight();
+}
+
 void GraphWidget::resizeEvent(QResizeEvent *event)
 {
   QcpPlotBase::resizeEvent(event);
+  placeHold();
   layoutStats();
   scheduleRefresh();   // another width: other buckets
 }

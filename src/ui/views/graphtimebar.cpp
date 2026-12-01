@@ -74,6 +74,23 @@ GraphTimeBar::GraphTimeBar(QWidget *parent) : QWidget(parent)
   m_stats->setToolTip(tr("Statistics: the values at the cursors, from A to B and over the time shown"));
   connect(m_stats, &QToolButton::clicked, this, &GraphTimeBar::statsToggled);
   bar->addWidget(m_stats);
+  // hold at the right end, as in the corner of every other graph
+  m_hold = new QToolButton(this);
+  m_hold->setObjectName("ui_graphHoldButton");
+  m_hold->setCheckable(true);
+  m_hold->setAutoRaise(true);
+  m_hold->setFocusPolicy(Qt::NoFocus);
+  connect(m_hold, &QToolButton::clicked, this, &GraphTimeBar::holdToggled);
+  bar->addWidget(m_hold);
+  setHoldChecked(false);
+}
+
+void GraphTimeBar::setHoldChecked(bool on)
+{
+  m_hold->setChecked(on);
+  m_hold->setText(QString(QChar(on ? 0x25b6 : 0x23f8)));   // ▶ / ⏸
+  m_hold->setToolTip(on ? QCoreApplication::translate("GraphCommon", "Go on")
+                        : QCoreApplication::translate("GraphCommon", "Hold picture"));
 }
 
 void GraphTimeBar::setOverviewChecked(bool on)
@@ -138,7 +155,7 @@ int GraphTimeBar::fixedWidth() const
   for (const QToolButton *b : std::as_const(m_buttons))
     w += b->sizeHint().width() + 2;
   return w + m_overview->sizeHint().width() + m_envelope->sizeHint().width() + m_note->sizeHint().width()
-         + m_stats->sizeHint().width() + 14;
+         + m_stats->sizeHint().width() + m_hold->sizeHint().width() + 14;
 }
 
 QString GraphTimeBar::legendText() const

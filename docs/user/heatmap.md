@@ -24,7 +24,7 @@ that have not received a point.
 ## The context menu
 
 - **Picture** ▸ **Hold** - freeze the current heatmap while new points continue to
-  collect; the **HOLD** mark appears in the plot. Releasing Hold displays the
+  collect; *paused* shows next to the ⏸ / ▶ button at the top right, which does the same. Releasing Hold displays the
   accumulated points.
 - **Picture** ▸ **Reset** - clear the heatmap.
 - **Picture** ▸ **Copy** - copy it to the clipboard.

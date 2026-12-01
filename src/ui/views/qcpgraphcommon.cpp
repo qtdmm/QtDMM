@@ -24,13 +24,6 @@ QcpGraphCommon::QcpGraphCommon(QWidget *parent, const QString &noData) : QcpPlot
   m_noData->position->setCoords(0.5, 0.5);
   m_noData->setPositionAlignment(Qt::AlignCenter);
   m_noData->setText(noData);
-
-  m_holdItem = new QCPItemText(m_plot);
-  m_holdItem->position->setType(QCPItemPosition::ptAxisRectRatio);
-  m_holdItem->position->setCoords(0.98, 0.02);
-  m_holdItem->setPositionAlignment(Qt::AlignRight | Qt::AlignTop);
-  m_holdItem->setText(QStringLiteral("HOLD"));
-  m_holdItem->setVisible(false);
 }
 
 void QcpGraphCommon::setNoDataText(const QString &text)
@@ -95,8 +88,7 @@ void QcpGraphCommon::setTheme(const PlotTheme &theme)
 {
   const QColor labels = theme.resolved(palette()).labels;
   m_titleElement->setTextColor(labels);
-  for (QCPItemText *text : { m_noData, m_holdItem })
-    text->setColor(labels);
+  m_noData->setColor(labels);
   QcpPlotBase::setTheme(theme);
 }
 
@@ -107,7 +99,6 @@ void QcpGraphCommon::setHold(bool hold)
   cancelRefresh();
   GraphCommon::setHold(hold);
   holdChanged(hold);
-  m_holdItem->setVisible(hold);
   refreshPlot();
 }
 

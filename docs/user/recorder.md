@@ -405,7 +405,9 @@ as in every other window):
   the states' strip, without the buttons, the overview and the statistics.
 - **Configure...** (*Settings → Graph*).
 - **Picture**: **Hold**, **Reset**, **Copy**, **Save...** - the same
-  four in every graph window.
+  four in every graph window. **Hold** is also the ⏸ / ▶ button at the
+  right end of the time bar; while the picture stands, *paused* shows at
+  the plot's top right and the readings go on being recorded.
 - **Hide view** / **Close window** last.
 
 ## Colours

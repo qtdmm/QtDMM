@@ -13,7 +13,7 @@ class QToolButton;
 /// The row above a graph: what it shows on the left ("Live", "Recording ·
 /// 0:01:20"), the legend of its curves next to it, and the time buttons on
 /// the right - "All" and the last 1, 5 or 30 minutes -, then the buttons
-/// for the overview, the min/max band, a note and the statistics. It knows no graph: the
+/// for the overview, the min/max band, a note, the statistics and hold. It knows no graph: the
 /// window is set and asked for.
 class GraphTimeBar : public QWidget
 {
@@ -28,6 +28,8 @@ public:
   void        setEnvelopeChecked(bool on);
   /// The statistics button is down.
   void        setStatsChecked(bool on);
+  /// The hold button is down (▶), else up (⏸).
+  void        setHoldChecked(bool on);
   /// The note button can be clicked.
   void        setNoteEnabled(bool on);
   void        setStateText(const QString &text);
@@ -55,6 +57,8 @@ Q_SIGNALS:
   void        noteClicked();
   /// The statistics button (Σ, at the right end) was clicked.
   void        statsToggled(bool on);
+  /// The hold button (⏸ / ▶, at the right end) was clicked.
+  void        holdToggled(bool on);
 
 protected:
   void        resizeEvent(QResizeEvent *event) override;
@@ -72,6 +76,7 @@ private:
   QToolButton *m_envelope;
   QToolButton *m_note;
   QToolButton *m_stats;
+  QToolButton *m_hold;
   int         m_seconds = 0;
   bool        m_all = false;
 };

@@ -3284,7 +3284,7 @@ void MainWindow::addPictureMenu(QMenu *menu, QWidget *context, bool held, const 
 void MainWindow::addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QString &fileName)
 {
   addPictureMenu(menu, plot, plot->hold(), [plot](bool on) { plot->setHold(on); }, [plot] { plot->clear(); },
-                 [plot] { QGuiApplication::clipboard()->setImage(plot->grab().toImage()); },
+                 [plot] { QGuiApplication::clipboard()->setImage(plot->picture().toImage()); },
                  [this, plot, fileName]
                  {
                    const QString png = tr("PNG image (*.png)");
@@ -3294,7 +3294,7 @@ void MainWindow::addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QStrin
                      return;
                    if (QFileInfo(path).suffix().isEmpty())
                      path += ".png";
-                   if (!plot->grab().save(path))
+                   if (!plot->picture().save(path))
                      QMessageBox::warning(this, tr("Save image"), tr("Could not save the image."));
                  });
 }
@@ -3572,7 +3572,7 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
     {
       PoincarePlot *p = plot->plot();
       addPictureMenu(&menu, p, p->hold(), [p](bool on) { p->setHold(on); }, [p] { p->clear(); },
-                     [p] { QGuiApplication::clipboard()->setImage(p->grab().toImage()); }, [p] { p->exportImageSLOT(); });
+                     [p] { QGuiApplication::clipboard()->setImage(p->picture().toImage()); }, [p] { p->exportImageSLOT(); });
     }
     if (xy)
       addPlotPictureMenu(&menu, xy->plot(), QStringLiteral("xy.png"));
