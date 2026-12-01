@@ -311,8 +311,8 @@ meter working, please report it on the
 | OWON | SPM6053 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | PCE | PCE-DM32 ¹ | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
-| PeakTech | 2025 ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 4000 |
 | PeakTech | 2025 A | Handheld multimeter | - | `PeakTech2025A` | 9600 8N1 | DTR RTS | 6000 |
+| PeakTech | 2025 ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 4000 |
 | PeakTech | 3315 | Handheld multimeter | ES51962 | `CyrustekES51962` | 2400 7N1 | DTR | 4000 |
 | PeakTech | 3330 | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | PeakTech | 3415 ¹ | Handheld multimeter | DTM0660 | `DTM0660` | 2400 8N1 | DTR | 6000 |
