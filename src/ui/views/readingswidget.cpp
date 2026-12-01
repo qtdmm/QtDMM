@@ -93,6 +93,11 @@ ReadingsWidget::ReadingsWidget(QWidget *parent) :
     menu.addSeparator();
     menu.addAction(tr("&Export..."), this, &ReadingsWidget::exportSLOT);
     menu.addAction(tr("C&lear table"), this, &ReadingsWidget::clearSLOT);
+    if (m_hideAction)
+    {
+      menu.addSeparator();
+      menu.addAction(m_hideAction);
+    }
     menu.exec(m_view->viewport()->mapToGlobal(pos));
   });
   // Ctrl+C copies whole rows while the table has the focus. Elsewhere in

@@ -26,9 +26,13 @@ public:
   explicit ReadingsWidget(QWidget *parent = nullptr);
 
   ReadingsModel *log() { return m_log; }
-  /// Entries of the window around the table ("Hide window"), first in its
-  /// context menu; not owned.
-  void setWindowActions(const QList<QAction *> &actions) { m_windowActions = actions; }
+  /// Entries of the window around the table, first in its context menu
+  /// ("Sources..."), and @p hide ("Hide view") last; not owned.
+  void setWindowActions(const QList<QAction *> &actions, QAction *hide)
+  {
+    m_windowActions = actions;
+    m_hideAction = hide;
+  }
   /// Rows to keep (persisted by MainWindow).
   int maxRows() const;
   void setMaxRows(int rows);
@@ -64,6 +68,7 @@ private Q_SLOTS:
 private:
   ReadingsModel *m_log;
   QList<QAction *> m_windowActions;
+  QAction         *m_hideAction = nullptr;
   class ValueFilter;
   ValueFilter *m_filter = nullptr;
   QTableView *m_view;

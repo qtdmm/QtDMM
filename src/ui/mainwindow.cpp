@@ -745,7 +745,7 @@ void MainWindow::createViews()
     if (GraphView *graphView = graphViewOf(win))
       setPictureGraph(graphView);
   });
-  m_readings->setWindowActions({ hideWindow(m_readingsWin), m_tableSources, m_tableToBasket, m_tableExport });
+  m_readings->setWindowActions({ m_tableSources, m_tableToBasket, m_tableExport }, hideWindow(m_readingsWin));
   m_displayAction->setObjectName("action_WindowDisplay");
   m_meterAction->setObjectName("action_WindowMeter");
   m_readingsAction->setObjectName("action_WindowReadings");
@@ -3272,13 +3272,13 @@ void MainWindow::addPictureMenu(QMenu *menu, QWidget *context, bool held, const 
 {
   // the same four in every graph (tmp/redesign/kontextmenue_einheitlich.md)
   QMenu *picture = menu->addMenu(tr("Pi&cture"));
-  QAction *hold = picture->addAction(tr("&Hold picture"));
+  QAction *hold = picture->addAction(tr("&Hold"));
   hold->setCheckable(true);
   hold->setChecked(held);
   connect(hold, &QAction::toggled, context, [setHold](bool on) { setHold(on); });
   connect(picture->addAction(tr("&Reset")), &QAction::triggered, context, [reset] { reset(); });
-  connect(picture->addAction(tr("C&opy image")), &QAction::triggered, context, [copy] { copy(); });
-  connect(picture->addAction(tr("&Save image...")), &QAction::triggered, context, [save] { save(); });
+  connect(picture->addAction(tr("&Copy")), &QAction::triggered, context, [copy] { copy(); });
+  connect(picture->addAction(tr("&Save...")), &QAction::triggered, context, [save] { save(); });
 }
 
 void MainWindow::addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QString &fileName)
@@ -3309,7 +3309,7 @@ void MainWindow::addPanelColourMenu(QMenu *menu, QMdiSubWindow *win)
   // this window's own (each function of an "x in 1" device its own), or those of the settings
   const QString source = lcdKey(win);
   auto *group = new QActionGroup(lcd);
-  QAction *settings = lcd->addAction(tr("As in the &settings"));
+  QAction *settings = lcd->addAction(tr("&Default"));
   settings->setCheckable(true);
   settings->setChecked(!m_panelLcd.contains(source));
   group->addAction(settings);
@@ -3362,7 +3362,7 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
       group->addAction(a);
       connect(a, &QAction::triggered, graphView, [model, name] { model->setVariant(name); });
     };
-    entry(tr("As in the &settings"), QString());
+    entry(tr("&Default"), QString());
     variants->addSeparator();
     for (GraphLook::Variant v : GraphLook::variants())
       entry(GraphLook::title(v), GraphLook::name(v));
@@ -3443,7 +3443,6 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
   {
     // pictures and the recording; the window's actions without their letters
     QMenu *output = menu->addMenu(tr("Out&put"));
-    connect(output->addAction(word("Export image...")), &QAction::triggered, this, [this, graphView] { exportGraphImage(graphView); });
     for (QAction *shared : { action_Print, m_graphExport, m_graphToBasket, m_labPlotLive })
     {
       QAction *a = output->addAction(shared->icon(), QString(shared->text()).remove('&'));
@@ -3518,14 +3517,19 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
     {
       // this meter's own, the settings' until one is picked
       QMenu *style = menu.addMenu(tr("Colour &scheme"));
-      const std::pair<int, QString> styles[] = { { 0, tr("&Dark studio") }, { 1, tr("Classic &ivory") } };
-      for (const auto &[s, text] : styles)
+      auto *group = new QActionGroup(style);
+      auto entry = [&](const QString &text, int s)
       {
         QAction *a = style->addAction(text);
         a->setCheckable(true);
-        a->setChecked(meter->shownStyle() == s);
-        connect(a, &QAction::triggered, meter, [meter, s = s] { meter->setStyle(s); });
-      }
+        a->setChecked(meter->style() == s);
+        group->addAction(a);
+        connect(a, &QAction::triggered, meter, [meter, s] { meter->setStyle(s); });
+      };
+      entry(tr("&Default"), -1);
+      style->addSeparator();
+      entry(tr("&Dark studio"), 0);
+      entry(tr("Classic &ivory"), 1);
     }
     if (heatmap)
     {

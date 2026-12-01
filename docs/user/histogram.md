@@ -32,12 +32,12 @@ by another one. Above the plot stand the device and the name of the value.
 
 Right-click the histogram to:
 
-- **Picture** ▸ **Hold picture** - freeze the current bars while new readings continue to
+- **Picture** ▸ **Hold** - freeze the current bars while new readings continue to
   collect; the **HOLD** mark appears in the plot. Releasing Hold shows the
   accumulated readings again.
 - **Picture** ▸ **Reset** - remove all collected readings.
-- **Picture** ▸ **Copy image** - copy it to the clipboard.
-- **Picture** ▸ **Save image...** - save the visible histogram as a PNG image.
+- **Picture** ▸ **Copy** - copy it to the clipboard.
+- **Picture** ▸ **Save...** - save the visible histogram as a PNG image.
 
 Hovering over the plot shows dotted crosshair lines and, at the top left, the values under the mouse with their units (the value and the number of readings).
 

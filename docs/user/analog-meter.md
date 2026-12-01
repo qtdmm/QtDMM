@@ -74,7 +74,7 @@ value counts as gone.
 
 Two colour schemes are available: a dark studio dial with a white scale and needle, and
 a classic ivory dial with black lettering (the default). **Colour scheme** in a
-meter's right-click menu sets it for that meter only; the *Appearance* settings
+meter's right-click menu sets it for that meter only (*Default* goes back to the setting); the *Appearance* settings
 page sets it for all of them.
 
 For a meter with more than one value, **Sources...** in the needle meter's

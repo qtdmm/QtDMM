@@ -87,11 +87,11 @@ GraphPrefs::GraphPrefs(QWidget *parent) : SettingsPage(parent)
 
   // first: a graphics driver that draws the plots blank or flickering is
   // the first thing to rule out
-  ui_openGl = new QCheckBox(tr("Draw the XY diagram, histogram and heatmap with Open&GL (from the next start)"), this);
+  ui_openGl = new QCheckBox(tr("XY diagram, histogram and heatmap (from the next start)"), this);
   ui_openGl->setObjectName("ui_openGl");
   ui_openGl->setToolTip(tr("Experimental, off by default: with several plots open it can show artefacts and "
                            "raise the load. QtDMM takes it at its next start."));
-  m_form->addRow(QString(), ui_openGl);
+  m_form->addRow(tr("Open&GL:"), ui_openGl);
 #ifdef QTDMM_NEOQCP
   // NeoQCP always draws on the GPU: nothing to choose
   m_form->setRowVisible(ui_openGl, false);
