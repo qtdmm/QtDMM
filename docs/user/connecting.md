@@ -148,7 +148,10 @@ kernel's `usbtmc` driver makes each one a `/dev/usbtmc0`, `/dev/usbtmc1`, ...;
 *Add device* lists them under *Cable* with the maker and product the
 instrument tells USB, and the port box offers them as `USBTMC /dev/usbtmc0`.
 Choose the model as usual: the instrument's protocol is the model's, USB-TMC
-only carries it.
+only carries it. The list puts the maker's models first (Rigol, Keysight,
+Rohde & Schwarz, OWON by their USB vendor id) and the model the instrument's
+USB product name mentions before them; QtDMM does not open the instrument
+for that, a program using it is not disturbed.
 
 - QtDMM asks one question at a time and waits up to a second for the
   answer; a command without a question mark is only sent.
