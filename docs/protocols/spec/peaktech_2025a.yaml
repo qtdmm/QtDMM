@@ -1,0 +1,31 @@
+protocol: PeakTech2025A
+decoder: src/device/decoders/qm1537.cpp
+devices: [PeakTech 2025 A]
+frames_per_reading: 1
+unit_map:
+  "°C": "C"
+sources:
+  - docs/protocols/sources/peaktech_2025a_capture.txt
+# Byte 6 is ASCII fractional digit count (1, 2, 3 observed).
+# Hardware tests on Windows, 2026-12-01: 16 of 20 checklist items passed.
+# Confirmed: temperature (C), resistance (Ohm/kOhm/MOhm), DC voltage
+# with two and three fractional digits and negative polarity, AC voltage,
+# capacitance (nF/uF), frequency, diode, continuity, OL, HOLD, auto/manual range.
+# Not tested: DC mV, DC current, AC current, duty cycle.
+# Raw vectors below cover only the captured readings, not all manual tests.
+vectors:
+  - source_line: "22.0 °C"
+    bytes: 2B 30 32 32 30 20 31 21 48 00 02 02 0D 0A
+    reading: {value: "22.0", unit: "°C"}
+  - source_line: "21.9 °C"
+    bytes: 2B 30 32 31 39 20 31 21 48 00 02 02 0D 0A
+    reading: {value: "21.9", unit: "°C"}
+  - source_line: "13.48 V DC"
+    bytes: 2B 31 33 34 38 20 32 11 48 00 80 0D 0D 0A
+    reading: {value: "13.48", unit: "V", coupling: DC}
+  - source_line: "8.1 Ohm"
+    bytes: 2B 30 30 38 31 20 31 21 48 00 20 00 0D 0A
+    reading: {value: "8.1", unit: "Ohm"}
+  - source_line: "1.682 V DC"
+    bytes: 2B 31 36 38 32 20 33 11 48 00 80 10 0D 0A
+    reading: {value: "1.682", unit: "V", coupling: DC}
