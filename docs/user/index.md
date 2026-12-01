@@ -1,15 +1,17 @@
 # QtDMM Handbook
 
-QtDMM reads a digital multimeter over a serial, USB-HID, RFC2217 or sigrok
-connection, shows the live reading on an LCD-style display and an analog
-meter, and records it in a transient recorder with thresholds, statistics, CSV
-export and printing. Several meters run side by
-side, one window each, and can be combined into calculated values.
+QtDMM reads digital multimeters and other instruments over serial, USB-HID,
+USB-TMC, Bluetooth LE, RFC 2217 or sigrok, shows the live readings on an
+LCD-style display and a needle meter, and records them in a transient
+recorder with thresholds, statistics and export. Several devices run side by
+side on one bench, each with its own front panel; they can be combined into
+calculated values, and power supplies and function generators are
+controlled from their front panels too.
 
 ## Contents
 
 - [Connecting a meter](connecting.md) — choosing the device, port types,
-  manual settings, the status line.
+  manual settings, the status line; power supplies (OWON SPM, SCPI supplies).
 - [My devices](my-devices.md) — your meters with their connections, switched
   with two clicks.
 - [Needle meter](analog-meter.md) — the moving-coil style instrument: scale,
@@ -43,12 +45,14 @@ side, one window each, and can be combined into calculated values.
 - [Bench meters through sigrok-cli](bench-meters.md) — Keysight, Agilent, HP
   and Siglent SCPI meters over USB-TMC, LAN or serial, with sigrok-cli doing
   the talking.
-- [Bluetooth LE](bluetooth.md) — the UNI-T UT60BT over a Bluetooth connection;
-  Victron SmartShunt and MPPT chargers over their encrypted broadcasts.
+- [Bluetooth LE](bluetooth.md) — UNI-T, APPA, ZOTEK, OWON and HoldPeak meters
+  over a Bluetooth connection; Victron devices and BTHome sensors over their
+  broadcasts.
 - [Meters over the network](remote-bridge.md) — qtdmm-bridge on a Raspberry Pi,
   serial and HID meters over RFC 2217, running it as a service.
 - [SCPI server](scpi-server.md) — the meter as a network instrument: `*IDN?`,
-  `READ?` over TCP for lxi-tools, Python or LabVIEW, announced by mDNS.
+  `READ?` over raw TCP, VXI-11 or HiSLIP for lxi-tools, Python or LabVIEW,
+  announced by mDNS.
 - [Web view](web-view.md) — the windows of QtDMM in a browser, to look at:
   a second screen, a colleague, a kiosk.
 - [Command line](command-line.md) — options, several meters at once, debug output.
