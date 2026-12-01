@@ -19,6 +19,7 @@
 #include <QMenu>
 #include <QScrollBar>
 #include <QTemporaryDir>
+#include <QLabel>
 #include <QToolButton>
 #include <QTest>
 #include <QTimer>
@@ -29,6 +30,7 @@
 #include "recording/recordingstore.h"
 #include "recording/seriesdecimator.h"
 #include "service/devicesession.h"
+#include "ui/graphdisplaypanel.h"
 #include "ui/graphmodel.h"
 #include "ui/graphview.h"
 #include "ui/views/graphband.h"
@@ -268,6 +270,12 @@ static void testModelSettings()
   check(keys.size() == 15 && std::all_of(keys.cbegin(), keys.cend(), [](const QString &k) { return k.startsWith("Windows/graphView-2-"); }),
         "15 keys under the window's: " + keys.join(' '));
 
+  {
+    // a layout from before the tabs: "-stats" opens the statistics tab
+    GraphModel old;
+    old.readSettings([](const QString &key, const QVariant &def) { return key.endsWith("-stats") ? QVariant(true) : def; }, "W/g");
+    check(old.sidePage() == GraphModel::SideStats, "an old \"-stats\" opens the side area on Σ");
+  }
   GraphModel back;
   back.readSettings([&](const QString &key, const QVariant &def) { return kept.value(key, def); }, "Windows/graphView-2");
   QMap<QString, QVariant> again;
@@ -1217,6 +1225,27 @@ static void testCrosshairAndCursors()
   graph.setStatsVisible(false);
   QTest::qWait(30);
   check(graph.plotRect().width() == width, "switched off: the plot has its width again");
+
+  // the side area's tabs: Σ and ⚙ open their tab, again closes it
+  {
+    auto *gear = graph.timeBar()->findChild<QToolButton *>("ui_graphDisplayButton");
+    auto *display = new QLabel("display page");
+    graph.setDisplayPage(display);
+    int pages = 0;
+    QObject::connect(&graph, &GraphWidget::sidePageChanged, [&] { pages++; });
+    check(gear != nullptr, "a ⚙ button in the time bar");
+    gear->click();
+    QTest::qWait(30);
+    check(graph.sidePage() == 2 && !graph.statsVisible() && display->isVisible() && graph.plotRect().width() < width && pages == 1,
+          "⚙ opens the display tab beside the plot");
+    graph.setStatsVisible(true);
+    QTest::qWait(30);
+    check(graph.sidePage() == 1 && !display->isVisible() && gear->isChecked() == false, "Σ switches to the statistics tab");
+    gear->click();
+    gear->click();
+    QTest::qWait(30);
+    check(graph.sidePage() == 0 && graph.plotRect().width() == width, "⚙ twice: open, then closed");
+  }
 }
 
 static void shot()
@@ -1271,6 +1300,12 @@ static void shot()
   bench.graph.refreshNow();
   QTest::qWait(300);
   bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_stats.png");
+  // the ⚙ tab
+  GraphModel shotModel;
+  bench.graph.setDisplayPage(new GraphDisplayPanel(&shotModel));
+  bench.graph.setSidePage(GraphModel::SideDisplay);
+  QTest::qWait(100);
+  bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_display.png");
   bench.graph.setStatsVisible(false);
   bench.graph.clearTimeCursors();
   bench.graph.resize(900, 400);
@@ -1820,10 +1855,9 @@ static void testOverview()
   graph.refreshNow();
   check(graph.following(), "brought to the end it follows the newest reading");
   graph.setMinimapVisible(false);
-  check(!minimap->isVisible() && graph.scrollBar()->isVisible() && !graph.timeBar()->findChild<QToolButton *>("ui_graphOverviewButton")->isChecked(),
-        "switched off: the scrollbar again, the button up");
-  graph.timeBar()->findChild<QToolButton *>("ui_graphOverviewButton")->click();
-  check(graph.minimapVisible() && minimap->isVisible(), "the button brings it back");
+  check(!minimap->isVisible() && graph.scrollBar()->isVisible(), "switched off: the scrollbar again");
+  graph.setMinimapVisible(true);
+  check(graph.minimapVisible() && minimap->isVisible(), "switched on again");
 
   // the states of the left value in the time shown
   graph.setWindowSeconds(60);
@@ -1858,7 +1892,6 @@ static void testOverview()
   const double perColumn = double(graph.windowSeconds()) / plot.width();
   check(graph.bandAt(-1, 10500, &lo, &hi) && lo <= 10.5 - 3.9 * perColumn && lo >= 10.5 - 6 * perColumn && hi >= 10.5 + 3.9 * perColumn
         && hi <= 10.5 + 6 * perColumn, QString("the min/max band at 10.5 s spans the curve 4 columns either side (%1 .. %2)").arg(lo).arg(hi));
-  check(graph.timeBar()->findChild<QToolButton *>("ui_graphEnvelopeButton")->isChecked(), "its button is down");
   graph.setEnvelopeVisible(false);
 
   // dense: more points than columns is a band, a narrower window a line again

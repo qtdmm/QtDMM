@@ -178,12 +178,21 @@ void GraphModel::setPatternedLines(bool on)
   Q_EMIT lookChanged();
 }
 
+void GraphModel::setSidePage(int page)
+{
+  page = qBound(int(SideNone), page, int(SideDisplay));
+  if (page == m_side)
+    return;
+  m_side = page;
+  Q_EMIT sidePageChanged(page);
+}
+
 void GraphModel::setStatsVisible(bool on)
 {
-  if (on == m_stats)
-    return;
-  m_stats = on;
-  Q_EMIT statsVisibleChanged(on);
+  if (on)
+    setSidePage(SideStats);
+  else if (m_side == SideStats)
+    setSidePage(SideNone);
 }
 
 void GraphModel::setMinimapVisible(bool on)
@@ -251,7 +260,8 @@ void GraphModel::readSettings(const Get &get, const QString &key)
   setFixedRangesSetting(get(key + "-fixed-ranges", QString()).toString());
   setVariant(get(key + "-variant", QString()).toString());
   setPatternedLines(get(key + "-patterns", false).toBool());
-  setStatsVisible(get(key + "-stats", false).toBool());
+  // before the tabs only the statistics
+  setSidePage(get(key + "-side", get(key + "-stats", false).toBool() ? SideStats : SideNone).toInt());
   setMinimapVisible(get(key + "-minimap", true).toBool());
   setStatesVisible(get(key + "-states", true).toBool());
   setEnvelopeVisible(get(key + "-envelope", false).toBool());
@@ -271,7 +281,7 @@ void GraphModel::writeSettings(const Set &set, const QString &key) const
   set(key + "-fixed-ranges", fixedRangesSetting());
   set(key + "-variant", variant());
   set(key + "-patterns", patternedLines());
-  set(key + "-stats", statsVisible());
+  set(key + "-side", sidePage());
   set(key + "-minimap", minimapVisible());
   set(key + "-states", statesVisible());
   set(key + "-envelope", envelopeVisible());

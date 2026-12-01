@@ -55,10 +55,6 @@ GraphTimeBar::GraphTimeBar(QWidget *parent) : QWidget(parent)
     bar->addWidget(b);
     return b;
   };
-  m_overview = toggle("ui_graphOverviewButton", 0x229f, "Overview below the graph");
-  connect(m_overview, &QToolButton::clicked, this, &GraphTimeBar::overviewToggled);
-  m_envelope = toggle("ui_graphEnvelopeButton", 0x224b, "Min/max band");
-  connect(m_envelope, &QToolButton::clicked, this, &GraphTimeBar::envelopeToggled);
   m_note = new QToolButton(this);
   m_note->setObjectName("ui_graphNoteButton");
   m_note->setText(QString(QChar(0x270e)));   // the pencil
@@ -76,6 +72,9 @@ GraphTimeBar::GraphTimeBar(QWidget *parent) : QWidget(parent)
   m_stats->setToolTip(tr("Statistics: the values at the cursors, from A to B and over the time shown"));
   connect(m_stats, &QToolButton::clicked, this, &GraphTimeBar::statsToggled);
   bar->addWidget(m_stats);
+  // the display settings, the second tab of the side area
+  m_display = toggle("ui_graphDisplayButton", 0x2699, "Display: overview, band, axes, reference line, outliers");
+  connect(m_display, &QToolButton::clicked, this, &GraphTimeBar::displayToggled);
   // hold at the right end, as in the corner of every other graph
   m_hold = new QToolButton(this);
   m_hold->setObjectName("ui_graphHoldButton");
@@ -95,14 +94,9 @@ void GraphTimeBar::setHoldChecked(bool on)
                         : QCoreApplication::translate("GraphCommon", "Hold picture"));
 }
 
-void GraphTimeBar::setOverviewChecked(bool on)
+void GraphTimeBar::setDisplayChecked(bool on)
 {
-  m_overview->setChecked(on);
-}
-
-void GraphTimeBar::setEnvelopeChecked(bool on)
-{
-  m_envelope->setChecked(on);
+  m_display->setChecked(on);
 }
 
 void GraphTimeBar::setStatsChecked(bool on)
@@ -156,7 +150,7 @@ int GraphTimeBar::fixedWidth() const
   int w = m_state->sizeHint().width() + 12 + 12 + 2 * 6;
   for (const QToolButton *b : std::as_const(m_buttons))
     w += b->sizeHint().width() + 2;
-  return w + m_overview->sizeHint().width() + m_envelope->sizeHint().width() + m_note->sizeHint().width()
+  return w + m_note->sizeHint().width() + m_display->sizeHint().width()
          + m_stats->sizeHint().width() + m_hold->sizeHint().width() + 14;
 }
 

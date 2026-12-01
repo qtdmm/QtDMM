@@ -6,6 +6,7 @@
 #include <QPointer>
 
 class DeviceSession;
+class GraphDisplayPanel;
 class GraphModel;
 class MeterController;
 class GraphWidget;
@@ -40,6 +41,8 @@ public:
 Q_SIGNALS:
   /// A file is shown now, or no longer (loadFile(), closeFile()).
   void        fileShownChanged(bool shown);
+  /// "More settings..." in the ⚙ tab: the Graph page of the settings.
+  void        moreSettings();
 
 private:
   /// The meters open now: the graph asks for their stores again.
@@ -56,6 +59,7 @@ private:
   GraphModel *m_model;
   QString     m_key;
   QString     m_defaultVariant;
+  GraphDisplayPanel *m_display = nullptr;   ///< the ⚙ tab, owned by the graph
   MeterController *m_closing = nullptr;  ///< the meter closing now (DeviceSession::closing())
   RecordingStore *m_fileStore = nullptr; ///< the file loaded, made with the first one
   bool        m_showsFile = false;

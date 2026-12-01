@@ -300,8 +300,8 @@ were; the integration curve carries on across a gap.
   cursors (as above) and, under **Shown**, each value's mean, σ, minimum,
   maximum, peak-peak and number of readings over the window the graph
   shows; it follows the readings a few times a second. It is hidden at
-  first: the **Σ** button beside the time buttons, or **Display → Statistics**
-  in the right-click menu, shows and hides it; whether it shows is kept with
+  first: the **Σ** button beside the time buttons opens the side area on its
+  **Statistics** tab and closes it again; which tab is open is kept with
   the graph (window layout and bench). *Settings → Graph → Statistics* puts
   it left or right of the graph, for every graph. The mean and σ weigh each
   reading for as long as it held.
@@ -322,9 +322,13 @@ were; the integration curve carries on across a gap.
   right-click menu switches it off, kept with the graph. A recording saved
   keeps the states (see Export), so a file loaded shows them again; files
   written before 27.1 have only OL.
-- **Buttons beside the time buttons:** ⊟ the overview, ≋ the min/max
-  band, ✎ sets a note now and Σ the statistics; the right-click menu has
-  the same. A dashed line across the graph at the
+- **Buttons beside the time buttons:** ✎ sets a note now, Σ the
+  statistics, ⚙ the display settings and the pause button holds the
+  picture. Σ and ⚙ open the side area on their tab (**Statistics** or
+  **Display**); the same button again closes it, the tabs switch between
+  them. The **Display** tab works at once: the switches **Overview**,
+  **Min/max band**, **Meter states** and **Patterned lines**, and at the
+  bottom **More settings...** (*Settings → Graph*). A dashed line across the graph at the
   value of the left axis under each cursor shows the change as the distance between them;
   the cursors' names hang as flags under the graph, at the time labels.
 - **Zoom on a frame:** hold Shift and drag a frame over the graph: the

@@ -135,6 +135,26 @@ void GraphWidget::applyLook()
     m_cursorLevel[i]->setPen(QPen(m_look.cursor, 1, Qt::DashLine));
   }
   m_statsPanel->setColors(background, theme.labels);
+  {
+    // the tabs and the display page on the graph's background too
+    QPalette p = m_side->palette();
+    for (QPalette::ColorRole role : { QPalette::Window, QPalette::Base, QPalette::Button })
+      p.setBrush(role, background);
+    for (QPalette::ColorRole role : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText })
+      p.setColor(role, theme.labels);
+    p.setColor(QPalette::Link, theme.labels);
+    m_side->setPalette(p);
+    m_side->setAutoFillBackground(true);
+    // switches as in the time bar: a frame when on
+    const QColor text = theme.labels;
+    const QColor frame(text.red(), text.green(), text.blue(), 90);
+    m_sideStyle = QString("QToolButton { color: %1; border: 1px solid %2; border-radius: 3px; padding: 2px 6px; }"
+                                         "QToolButton:checked { border-color: %1; background: %3; }"
+                                         "QToolButton[autoRaise=\"true\"] { border-color: transparent; background: transparent; }")
+                                     .arg(text.name(), frame.name(QColor::HexArgb),
+                                          QColor(text.red(), text.green(), text.blue(), 40).name(QColor::HexArgb));
+    m_displayPage->setStyleSheet(m_sideStyle);
+  }
   layoutStats();   // its side
   styleCurves();
   updateLegend();

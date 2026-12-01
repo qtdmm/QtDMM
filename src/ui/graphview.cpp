@@ -10,6 +10,7 @@
 
 #include "service/devicesession.h"
 #include "service/metercontroller.h"
+#include "ui/graphdisplaypanel.h"
 #include "ui/graphmodel.h"
 #include "ui/views/graphwidget.h"
 
@@ -24,9 +25,13 @@ GraphView::GraphView(DeviceSession *session, GraphWidget *graph, const QString &
   connect(m_model, &GraphModel::followAllChanged, m_graph, &GraphWidget::setFollowAll);
   connect(m_graph, &GraphWidget::windowChanged, m_model, &GraphModel::setWindowSeconds);
   connect(m_graph, &GraphWidget::followAllChanged, m_model, &GraphModel::setFollowAll);
-  m_graph->setStatsVisible(m_model->statsVisible());
-  connect(m_model, &GraphModel::statsVisibleChanged, m_graph, &GraphWidget::setStatsVisible);
-  connect(m_graph, &GraphWidget::statsVisibleChanged, m_model, &GraphModel::setStatsVisible);
+  // the side area both ways: Σ and ⚙ in the graph, the tab kept by the model
+  m_graph->setSidePage(m_model->sidePage());
+  connect(m_model, &GraphModel::sidePageChanged, m_graph, &GraphWidget::setSidePage);
+  connect(m_graph, &GraphWidget::sidePageChanged, m_model, &GraphModel::setSidePage);
+  m_display = new GraphDisplayPanel(m_model);
+  connect(m_display, &GraphDisplayPanel::moreSettings, this, &GraphView::moreSettings);
+  m_graph->setDisplayPage(m_display);
   // overview, states and band both ways: the graph's buttons switch them
   auto overviewToGraph = [this]
   {

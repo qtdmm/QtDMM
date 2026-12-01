@@ -6,6 +6,10 @@
 // crossings, the limit band, the start threshold - and the statistics column.
 #include "ui/views/graphwidget.h"
 
+#include <QStackedWidget>
+#include <QTabBar>
+#include <QVBoxLayout>
+
 #include "core/siprefix.h"
 #include "recording/recordingstore.h"
 #include "ui/views/graphstatspanel.h"
@@ -137,12 +141,35 @@ void GraphWidget::setupOverlays()
       item->setVisible(false);
     }
   }
-  m_statsPanel = new GraphStatsPanel(this);
-  m_statsPanel->hide();
+  // the side area: tabs Σ and ⚙ over the statistics or the display page
+  m_side = new QWidget(this);
+  m_side->setObjectName("ui_graphSide");
+  auto *sideBox = new QVBoxLayout(m_side);
+  sideBox->setContentsMargins(0, 0, 0, 0);
+  sideBox->setSpacing(0);
+  m_sideTabs = new QTabBar(m_side);
+  m_sideTabs->setObjectName("ui_graphSideTabs");
+  m_sideTabs->setExpanding(false);
+  m_sideTabs->setDrawBase(false);
+  m_sideTabs->setFocusPolicy(Qt::NoFocus);
+  m_sideTabs->addTab(QString(QChar(0x03a3)) + ' ' + tr("Statistics"));
+  m_sideTabs->addTab(QString(QChar(0x2699)) + ' ' + tr("Display"));
+  m_sideStack = new QStackedWidget(m_side);
+  m_statsPanel = new GraphStatsPanel(m_sideStack);
+  m_displayPage = new QWidget(m_sideStack);
+  m_sideStack->addWidget(m_statsPanel);
+  m_sideStack->addWidget(m_displayPage);
+  sideBox->addWidget(m_sideTabs);
+  sideBox->addWidget(m_sideStack, 1);
+  m_side->hide();
+  connect(m_sideTabs, &QTabBar::tabBarClicked, this, [this](int tab) { setSidePage(tab + 1); });
   m_statsTimer.setSingleShot(true);
   m_statsTimer.setInterval(250);
   connect(&m_statsTimer, &QTimer::timeout, this, &GraphWidget::updateStats);
-  connect(m_timeBar, &GraphTimeBar::statsToggled, this, &GraphWidget::setStatsVisible);
+  // Σ and ⚙ open their tab, again closes it
+  connect(m_timeBar, &GraphTimeBar::statsToggled, this, [this] { setSidePage(m_sidePage == kSideStats ? 0 : kSideStats); });
+  connect(m_timeBar, &GraphTimeBar::displayToggled, this,
+          [this] { setSidePage(m_sidePage == kSideDisplay ? 0 : kSideDisplay); });
 }
 
 int GraphWidget::leftCurve() const
@@ -356,24 +383,57 @@ int GraphWidget::cursorPixel(int which) const
 
 void GraphWidget::setStatsVisible(bool on)
 {
-  if (on == m_statsOn)
-    return;
-  m_statsOn = on;
-  m_timeBar->setStatsChecked(on);
+  if (on)
+    setSidePage(kSideStats);
+  else if (m_sidePage == kSideStats)
+    setSidePage(0);
+}
+
+void GraphWidget::setSidePage(int page)
+{
+  page = qBound(0, page, int(kSideDisplay));
+  const bool statsBefore = statsVisible();
+  if (page != m_sidePage)
+  {
+    m_sidePage = page;
+    m_timeBar->setStatsChecked(page == kSideStats);
+    m_timeBar->setDisplayChecked(page == kSideDisplay);
+    if (page > 0)
+    {
+      QSignalBlocker block(m_sideTabs);
+      m_sideTabs->setCurrentIndex(page - 1);
+      m_sideStack->setCurrentIndex(page - 1);
+    }
+    layoutStats();
+    updateStats();
+    Q_EMIT sidePageChanged(page);
+  }
+  if (statsVisible() != statsBefore)
+    Q_EMIT statsVisibleChanged(statsVisible());
+}
+
+void GraphWidget::setDisplayPage(QWidget *page)
+{
+  const int at = m_sideStack->indexOf(m_displayPage);
+  m_sideStack->removeWidget(m_displayPage);
+  m_displayPage->deleteLater();
+  m_displayPage = page;
+  page->setParent(m_sideStack);
+  m_sideStack->insertWidget(at, page);
+  page->setStyleSheet(m_sideStyle);
+  m_sideStack->setCurrentIndex(qMax(0, m_sidePage - 1));
   layoutStats();
-  updateStats();
-  Q_EMIT statsVisibleChanged(on);
 }
 
 void GraphWidget::scheduleStats()
 {
-  if (m_statsOn && !m_statsTimer.isActive())
+  if (statsVisible() && !m_statsTimer.isActive())
     m_statsTimer.start();
 }
 
 void GraphWidget::updateStats()
 {
-  if (!m_statsOn)
+  if (!statsVisible())
     return;
   QElapsedTimer cost;
   cost.start();
@@ -397,11 +457,15 @@ void GraphWidget::updateStats()
 
 void GraphWidget::layoutStats()
 {
-  const int side = m_statsOn ? m_statsPanel->wantedWidth(width() / 2) : 0;
+  // as wide as the page wants, half the graph at most
+  const int most = width() / 2;
+  const int side = m_sidePage == kSideStats     ? qMax(m_statsPanel->wantedWidth(most), m_sideTabs->sizeHint().width())
+                   : m_sidePage == kSideDisplay ? qMin(most, qMax(m_displayPage->sizeHint().width(), m_sideTabs->sizeHint().width()))
+                                                : 0;
   const bool left = m_lookSettings.statsLeft;
   layout()->setContentsMargins(left ? side : 0, 0, left ? 0 : side, 0);
-  m_statsPanel->setGeometry(left ? 0 : width() - side, 0, side, height());
-  m_statsPanel->setVisible(m_statsOn);
+  m_side->setGeometry(left ? 0 : width() - side, 0, side, height());
+  m_side->setVisible(m_sidePage > 0);
 }
 
 QString GraphWidget::statsText() const

@@ -161,10 +161,6 @@ void GraphWidget::setupOverview()
   });
   // the axes' rectangle is known when the plot was laid out
   connect(m_plot, &QCustomPlot::afterReplot, this, &GraphWidget::placeStates);
-  connect(m_timeBar, &GraphTimeBar::overviewToggled, this, &GraphWidget::setMinimapVisible);
-  connect(m_timeBar, &GraphTimeBar::envelopeToggled, this, &GraphWidget::setEnvelopeVisible);
-  m_timeBar->setOverviewChecked(m_minimapOn);
-  m_timeBar->setEnvelopeChecked(m_envelopeOn);
 }
 
 void GraphWidget::setMinimapVisible(bool on)
@@ -174,7 +170,6 @@ void GraphWidget::setMinimapVisible(bool on)
   m_minimapOn = on;
   m_minimap->setVisible(on);
   m_scrollBar->setVisible(!on);
-  m_timeBar->setOverviewChecked(on);
   updateOverview();
   Q_EMIT overviewChanged();
 }
@@ -193,7 +188,6 @@ void GraphWidget::setEnvelopeVisible(bool on)
   if (on == m_envelopeOn)
     return;
   m_envelopeOn = on;
-  m_timeBar->setEnvelopeChecked(on);
   updateOverview();
   m_plot->replot(QCustomPlot::rpQueuedReplot);
   Q_EMIT overviewChanged();
