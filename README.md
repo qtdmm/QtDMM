@@ -38,36 +38,73 @@ Source code and bug reports: <https://github.com/qtdmm/QtDMM>.
 
 ## Features
 
-- Transient Recorder
-  - Manual start
-  - Scheduled start at a specific time
-  - Automatic start triggered when defined thresholds are reached
-- Needle meter display with auto-ranging scale; display, meter, graph and readings table arranged automatically or freely
-- Alarms: banner, beep, popup, program or recorder start/stop when the reading leaves its range, stays there for a while, overloads or stops coming (see [Alarms](docs/user/alarms.md))
-- Export as CSV, Excel (.xlsx) or OpenDocument (.ods) - recorder and readings table
-- Export the graph as SVG, PDF, PNG or JPEG - vector output for documents and the web
-- Readings table: every value the meter sent, with time, mode and range; copy to a spreadsheet or export (see [Readings table](docs/user/readings-table.md))
-- Several meters at once, one window each, recording in sync
-- Calculated values across meters (power from voltage and current, ...)
-- SCPI server: the meter answers `*IDN?` and `READ?` on a TCP port for lxi-tools, Python or LabVIEW, announced by mDNS (see [SCPI server](docs/user/scpi-server.md))
-- Simulated meter (sine, square, noise, discharge curve, ...) for demos and testing
-- various connection backends
-  - RS232 Serial (USB-Serial and native UART)
-  - USB HID-serial support (HOITEK HE2325U & compatible)
-  - RFC2217 remote serial, with **qtdmm-bridge** to serve serial and HID meters from a Raspberry Pi, found by mDNS (see [Meters over the network](docs/user/remote-bridge.md))
-  - Sigrok support via sigrok-cli application - Keysight, Agilent, HP and Siglent SCPI bench meters are in the model list (see [Bench meters](docs/user/bench-meters.md))
-  - Bluetooth LE: the UNI-T UT60BT (and the UT61B+/D+/E+ with the UT-D07B adapter) over a Bluetooth connection, and Victron SmartShunt / BMV-712, SmartSolar / BlueSolar MPPT and Phoenix Inverter Smart over their encrypted "Instant Readout" broadcasts (see [Bluetooth LE](docs/user/bluetooth.md))
-- supports lots of DMMs, see [Supported devices](docs/user/supported-devices.md)
-  - custom serial settings dialog for yet unknown DMMs
+**Measure**
+
+- Hundreds of meters: handheld and bench multimeters, clamp meters,
+  thermometers, luxmeters, air quality and battery monitors, solar
+  chargers, your own Arduino/ESP32 board (see [Supported devices](docs/user/supported-devices.md))
+- Manual settings for meters not in the list yet
+- Several devices at once on one bench, each with its own front panel,
+  recording on one time base (see [My devices](docs/user/my-devices.md))
+- Up to 16 values per device: every channel of a supply, every probe of a
+  thermometer
+- Calculated values across devices (power from a voltage and a current),
+  simulated meters, power supplies and function generators for demos and
+  testing (see [Calculated values](docs/user/calculated-values.md))
+
+**Control**
+
+- Power supplies: OWON SPM/SPE, Korad and clones, Rigol DP, Keysight
+  E36300 and Rohde & Schwarz HMC/NGE/HMP with all channels - voltage,
+  current limit, output, OVP/OCP, every setting read back
+- Function generators: Rigol DG, the generator of the OWON SDS215S
+- ARM and an emergency off for all outputs (ALL OFF, Ctrl+Pause)
+
+**Show and analyse**
+
+- LCD display and needle meter with auto-ranging scale; windows arranged
+  automatically or freely
+- Live graph with zoom, cursors, statistics and notes; several graphs
+- XY diagram, histogram, heatmap and Poincaré plot
+- Readings table: every value the meter sent, with time, mode and range
+  (see [Readings table](docs/user/readings-table.md))
+- PASS/FAIL limit test with tolerance (see [Limit test](docs/user/limit-test.md))
+- Alarms: banner, sound, popup, program or recorder start/stop when a
+  reading leaves its range, overloads or stops coming (see [Alarms](docs/user/alarms.md))
+
+**Record and export**
+
+- Transient recorder: started by hand, at a time or on a threshold
+- Export as CSV, Excel (.xlsx), OpenDocument (.ods) or a LabPlot project;
+  the graph as SVG, PDF, PNG or JPEG
+- Projects: recordings, pictures, a photo of the setup and data sheets of a
+  measurement in one folder (see [Project](docs/user/project-basket.md))
+
+**Connect**
+
+- RS-232 and USB-serial, USB-HID cables (HE2325U/CH9325, CP2110, CH9329,
+  Brymen BU-86X), USB-TMC instruments
+- Bluetooth LE: UNI-T, APPA, ZOTEK/ANENG, OWON and HoldPeak meters, Victron
+  "Instant Readout", BTHome sensors (see [Bluetooth LE](docs/user/bluetooth.md))
+- RFC 2217 with **qtdmm-bridge** on a Raspberry Pi, found by mDNS (see
+  [Meters over the network](docs/user/remote-bridge.md)); sigrok-cli for further
+  bench meters (see [Bench meters](docs/user/bench-meters.md))
+
+**Automate and share**
+
+- SCPI server over raw TCP, VXI-11 and HiSLIP: every device answers
+  `*IDN?` and `READ?` for lxi-tools, Python or LabVIEW, announced by mDNS
+  (see [SCPI server](docs/user/scpi-server.md))
+- Web view: QtDMM's windows in a browser (see [Web view](docs/user/web-view.md))
 
 ## Key Advantages
 
-- Supports many RS232-based/USB-based multimeters
-- Recording via network remote with RFC2217 remote serial support
-- Runs several meters side by side and combines them (power from U and I)
-- No proprietary software required
+- Old and new meters alike, where the maker's software no longer runs
+- Meters, supplies and generators on one bench, measured and controlled
+  together
+- Linux, Windows, macOS and FreeBSD; no proprietary software required
 - Fully **open source**, licensed under the GPL version 3 or later
-- Easy to use and extend
+- Easy to extend: a new meter is one decoder with its test vectors
 
 ## Documentation
 
