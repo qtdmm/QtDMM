@@ -55,7 +55,7 @@ Right-click into the plot:
   later. With a larger distance slow changes show more clearly.
 - **Points** - how many readings the plot keeps, 100 to 5000.
 - **Ellipse SD1/SD2** - the ellipse on or off; the numbers stay.
-- **Picture** ▸ **Hold** (or the ⏸ / ▶ button at the top right; *paused* shows next to it) - freezes what you see; the readings go on being
+- **Picture** ▸ **Hold** (or the pause button at the top right) - freezes what you see; the readings go on being
   collected, and the next update after releasing it shows them.
 - **Picture** ▸ **Reset** - starts afresh.
 - **Picture** ▸ **Copy** - copies it to the clipboard.

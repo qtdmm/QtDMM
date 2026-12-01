@@ -50,7 +50,7 @@ void GraphWidget::setupAxes()
   m_timeBar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
   box->insertWidget(0, m_timeBar);
   box->setStretchFactor(m_plot, 1);
-  // hold: its button in the bar, the hint in the plot's corner
+  // hold: its button in the bar
   setHoldButtonShown(false);
   connect(m_timeBar, &GraphTimeBar::holdToggled, this, &GraphWidget::setHold);
   connect(this, &GraphCommon::holdToggled, m_timeBar, &GraphTimeBar::setHoldChecked);

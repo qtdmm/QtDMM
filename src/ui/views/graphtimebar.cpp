@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/views/graphtimebar.h"
 
+#include "ui/views/graphcommon.h"
+
 #include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -88,7 +90,7 @@ GraphTimeBar::GraphTimeBar(QWidget *parent) : QWidget(parent)
 void GraphTimeBar::setHoldChecked(bool on)
 {
   m_hold->setChecked(on);
-  m_hold->setText(QString(QChar(on ? 0x25b6 : 0x23f8)));   // ▶ / ⏸
+  m_hold->setIcon(GraphCommon::holdIcon(on));
   m_hold->setToolTip(on ? QCoreApplication::translate("GraphCommon", "Go on")
                         : QCoreApplication::translate("GraphCommon", "Hold picture"));
 }

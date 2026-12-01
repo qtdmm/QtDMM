@@ -6,7 +6,7 @@
 
 #include <QWidget>
 
-class QLabel;
+class QIcon;
 class QToolButton;
 
 /// What every side plot has, whatever draws it: the design's colours, a
@@ -15,8 +15,7 @@ class QToolButton;
 /// with QPainter (QCustomPlot does not suit it).
 ///
 /// Hold has the same face in every graph: a button ⏸ / ▶ at the top right
-/// (the main graph has it in its time bar instead), and "paused" next to it while
-/// the picture stands.
+/// (the main graph has it in its time bar instead),, ▶ while the picture stands.
 class GraphCommon : public QWidget
 {
   Q_OBJECT
@@ -34,8 +33,10 @@ public:
   virtual void     setHold(bool hold);
   bool             hold() const { return m_hold; }
   virtual void     clear() = 0;
-  /// The picture as it is, without the hold button and hint.
+  /// The picture as it is, without the hold button.
   QPixmap          picture();
+  /// Pause, or play while @p held (the readings table's icons).
+  static QIcon     holdIcon(bool held);
   /// For tests: the hold button.
   QToolButton     *holdButton() const { return m_holdButton; }
 
@@ -44,18 +45,13 @@ Q_SIGNALS:
   void             holdToggled(bool hold);
 
 protected:
-  /// The main graph: the button is in its time bar, only the hint here.
+  /// The main graph: the button is in its time bar.
   void             setHoldButtonShown(bool shown);
-  /// The top right corner the button and hint sit in; the widget's by default.
-  virtual QPoint   holdCorner() const;
-  /// Puts button and hint at holdCorner() again.
-  void             placeHold();
   void             resizeEvent(QResizeEvent *event) override;
 
 private:
   QToolButton *m_holdButton;
-  QLabel      *m_holdHint;
-  bool         m_holdButtonShown = true;
+
   PlotTheme m_theme;
   QString   m_title;
   bool      m_hold = false;

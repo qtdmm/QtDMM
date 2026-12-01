@@ -10,7 +10,6 @@
 #include "testutil.h"
 
 #include <QApplication>
-#include <QLabel>
 #include <QMouseEvent>
 #include <QToolButton>
 
@@ -97,23 +96,20 @@ int main(int argc, char **argv)
     histogram.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/histogram_system_dark.png");
   }
 
-  // hold: the button in the corner, the hint while it stands, the picture without both
+  // hold: the button in the corner, the picture without it
   {
     QToolButton *button = histogram.holdButton();
-    auto *hint = histogram.findChild<QLabel *>("ui_holdHint");
     int toggled = 0;
     QObject::connect(&histogram, &GraphCommon::holdToggled, &histogram, [&toggled] { ++toggled; });
-    check(button && hint && button->isVisible() && !hint->isVisible(), "hold button shown, hint hidden");
+    check(button && button->isVisible(), "hold button shown");
     check(button && button->geometry().right() > histogram.width() - 8 && button->geometry().top() < 8,
           "hold button at the top right");
     button->click();
-    check(histogram.hold() && button->isChecked() && hint->isVisible() && toggled == 1, "the button holds, the hint shows");
-    check(button->text() == QString(QChar(0x25b6)), "held: the play symbol");
+    check(histogram.hold() && button->isChecked() && toggled == 1, "the button holds");
     const QPixmap shot = histogram.picture();
-    check(!shot.isNull() && button->isVisible() && hint->isVisible(), "picture() keeps button and hint on screen");
+    check(!shot.isNull() && button->isVisible(), "picture() keeps the button on screen");
     histogram.setHold(false);   // the menu's way
-    check(!button->isChecked() && !hint->isVisible() && button->text() == QString(QChar(0x23f8)) && toggled == 2,
-          "released from the menu: button up, pause symbol, no hint");
+    check(!button->isChecked() && toggled == 2, "released from the menu: button up");
   }
 
   if (failed == 0)

@@ -4312,20 +4312,15 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GraphCommon</name>
     <message>
-        <location filename="../../src/ui/views/graphcommon.cpp" line="22"/>
-        <location filename="../../src/ui/views/graphcommon.cpp" line="61"/>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="93"/>
+        <location filename="../../src/ui/views/graphcommon.cpp" line="16"/>
+        <location filename="../../src/ui/views/graphcommon.cpp" line="49"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="95"/>
         <source>Hold picture</source>
         <translation>Detener imagen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphcommon.cpp" line="24"/>
-        <source>paused</source>
-        <translation>en pausa</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/views/graphcommon.cpp" line="61"/>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="92"/>
+        <location filename="../../src/ui/views/graphcommon.cpp" line="49"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="94"/>
         <source>Go on</source>
         <translation>Continuar</translation>
     </message>
@@ -4589,37 +4584,37 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GraphTimeBar</name>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="22"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
         <source>All</source>
         <translation>Todo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="22"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
         <source>1 min</source>
         <translation>1 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="22"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
         <source>5 min</source>
         <translation>5 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="23"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="25"/>
         <source>30 min</source>
         <translation>30 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="32"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="34"/>
         <source>Show the whole recording, growing with it</source>
         <translation>Mostrar toda la grabación; la ventana crece con ella</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="33"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="35"/>
         <source>Show the last %1</source>
         <translation>Mostrar los últimos %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="74"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="76"/>
         <source>Statistics: the values at the cursors, from A to B and over the time shown</source>
         <translation>Estadísticas: los valores en los cursores, de A a B y en el tiempo mostrado</translation>
     </message>
@@ -4687,7 +4682,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Banda mín/máx</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="66"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="68"/>
         <source>Note now... (N)</source>
         <translation>Nota ahora… (N)</translation>
     </message>

@@ -38,7 +38,7 @@ Above the plot stands what each axis shows, device and name of the value.
 Right-click the plot to:
 
 - **Picture** ▸ **Hold** - freeze the current picture while new points continue to
-  collect; *paused* shows next to the ⏸ / ▶ button at the top right, which does the same. Releasing Hold shows the
+  collect; the pause button at the top right does the same. Releasing Hold shows the
   accumulated points again.
 - **Picture** ▸ **Reset** - remove all points.
 - **Picture** ▸ **Copy** - copy it to the clipboard.
