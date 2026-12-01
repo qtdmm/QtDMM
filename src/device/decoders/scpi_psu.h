@@ -6,8 +6,9 @@
 
 /// Bench supplies that speak SCPI over USB (USBTMC): Rigol DP700/DP800,
 /// Keysight E36311A/12A/13A, Rohde & Schwarz HMC804x, NGE100B and
-/// HMP2000/4000. Read only: QtDMM measures, it sets nothing and sends no
-/// SYST:REM, so the keys stay usable (docs/protocols/spec/scpi_psu.yaml).
+/// HMP2000/4000. QtDMM sends no SYST:REM, so the keys stay usable
+/// (docs/protocols/spec/scpi_psu.yaml); ScpiPowerSupply sets voltage,
+/// current, outputs and protection through the queue.
 /// The models and their commands from libsigrok scpi-pps (profiles.c); no
 /// device tried here, hence the "*".
 ///
@@ -32,6 +33,12 @@ public:
   void setModel(const QString &model) override;
 
   enum class Family { Rigol, Keysight, RohdeSchwarz };
+  /// What a channel can set (libsigrok's channel_spec).
+  struct Rating
+  {
+    double uMin = 0, uMax = 0;   ///< V; a negative channel goes below 0
+    double iMax = 0;             ///< A
+  };
   /// A model QtDMM knows: its family and output channels.
   struct Profile
   {
@@ -39,7 +46,22 @@ public:
     const char *model;   ///< as in the device list, without the "*"
     Family family;
     int channels;
+    Rating ratings[4];
   };
+  /// A family's commands (libsigrok profiles.c), without channel and value.
+  struct Commands
+  {
+    QByteArray select;                          ///< "INST:NSEL"
+    QByteArray voltage, current;                ///< setpoints; "?" reads back
+    QByteArray outputQuery, outputOn, outputOff;
+    QByteArray ovp, ocp;                        ///< thresholds; empty: none
+    QByteArray mode;                            ///< CV/CC query; empty: none
+  };
+  static const Commands &commands(Family family);
+  /// @p command for channel @p ch (1..) of a model with @p channels: as it
+  /// is with one channel, else "INST:NSEL 2;:VOLT 5.000" - one line, so its
+  /// read-back names the channel too.
+  static QByteArray onChannel(Family family, int channels, int ch, const QByteArray &command);
   static const QList<Profile> &profiles();
   /// The profile of @p model ("DP832 *", "Rigol DP832"); nullptr if none.
   static const Profile *profileOf(const QString &model);
@@ -57,5 +79,6 @@ private:
   static void fill(DmmChannel &c, int id, double value, const QString &unit, const QString &name);
 
   int m_channels = 1;
+  Family m_family = Family::Rigol;
   double m_voltage[4] = {};   ///< the last voltage of each channel, for P
 };

@@ -198,14 +198,31 @@ The SPM3051, SPM6053, SPM3103 and SPM6103 are a one-channel power supply
 and a 4½-digit multimeter in one box. Their USB port at the back is a
 serial port (`/dev/ttyACM0`, `COM5`) that QtDMM asks for the readings
 (SCPI), at 115200 baud. Choose *OWON SPM6103* (or your model) and that
-port. QtDMM only reads, it sets nothing; the keys on the device stay usable.
+port; the keys on the device stay usable.
 
 The device has four values: the output's voltage (the main value), current
 and power, and the multimeter's reading. A protection that tripped (OVP,
-OCP, over-temperature) shows in the status line.
+OCP, over-temperature) shows in the status line. Its front panel in QtDMM
+sets the voltage, the current limit, OVP/OCP and the output.
 
-Made from OWON's programming manual; no device has been tried yet (the `*`
-in the model list).
+Made from OWON's programming manual; the SPM6103 has been tried on a device,
+the other models not yet (the `*` in the model list).
+
+### SCPI bench supplies (Rigol DP, Keysight E36300, R&S)
+
+Rigol DP711/712 and DP821A/831A/832(A), Keysight E36311A/12A/13A and Rohde &
+Schwarz HMC804x, NGE102B/103B and HMP2020-4040 connect over USB as
+[USB-TMC instruments](#usb-tmc-instruments): choose the model and the
+`USBTMC` port. Every output channel gives voltage, current and power as
+values (12 on the HMP4040). Their front panel in QtDMM shows all channels
+and sets each one's voltage and current limit, its output (ON asks first,
+or ARM), the OVP threshold (Rigol also OCP) and shows CV/CC on a Rigol;
+every setting is read back from the supply. ALL OFF and Ctrl+Pause switch
+their outputs off too. QtDMM sends no remote command, the keys on the
+supply stay usable.
+
+Made from libsigrok's scpi-pps profiles; no supply has been tried yet (the
+`*` in the model list).
 
 ## Connecting
 

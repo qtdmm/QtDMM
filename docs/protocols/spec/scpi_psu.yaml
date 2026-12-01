@@ -5,8 +5,8 @@ frames_per_reading: 1
 sources:
   - "libsigrok src/hardware/scpi-pps (profiles.c: models, channels, command sets of Rigol DP700/DP800, Keysight E36300, R&S HMC804x/HMP/NGE)"
 
-# SCPI bench supplies over USBTMC, LF-ended. Read only: QtDMM sends no
-# SYST:REM and sets nothing. Each round, for every output channel n:
+# SCPI bench supplies over USBTMC, LF-ended. QtDMM sends no SYST:REM (the
+# keys stay usable). Each round, for every output channel n:
 #
 #   Rigol, Keysight  :INST:NSEL n, then :MEAS:VOLT? / :MEAS:CURR?
 #   R&S HMC/NGE/HMP  INST:NSEL n, then MEAS:VOLT? / MEAS:CURR?
@@ -15,6 +15,19 @@ sources:
 # without INST:NSEL)
 #
 #   -> "12.000" or "+1.20000000E+01": volts, amperes
+#
+# Read back in one line with the channel (the answer names it), the output
+# and mode every 4th round, the setpoints every 8th:
+#
+#   :INST:NSEL n;:OUTP?        Rigol ON|OFF, R&S 1|0  (Keysight OUTP:STAT?)
+#   :INST:NSEL n;:OUTP:MODE?   Rigol only: CV, CC, UR
+#   :INST:NSEL n;:SOUR:VOLT?   R&S :VOLT?, likewise CURR
+#
+# Setting (ScpiPowerSupply), each followed by its question in the same
+# form: Rigol :SOUR:VOLT/:SOUR:CURR, :OUTP ON|OFF, OVP :OUTP:OVP:VAL, OCP
+# :OUTP:OCP:VAL; Keysight :SOUR:VOLT/:SOUR:CURR, OUTP:STAT ON|OFF, OVP
+# :VOLT:PROT; R&S VOLT/CURR, OUTP ON|OFF, OVP VOLT:PROT:LEV (libsigrok
+# profiles.c). One-channel models without INST:NSEL.
 #
 # Values (ids): per channel U, I, P = U*I (channel 1: 0 1 2, channel 2:
 # 3 4 5, ... HMP4040: 12 values). An answer is a plain number and cannot be
