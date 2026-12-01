@@ -108,6 +108,7 @@ public:
     Korad,
     RigolDG,
     OwonP4000,
+    PeakTech2025A,
     EndOfList              // new stuff always before!
   };
 

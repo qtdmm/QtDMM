@@ -31,12 +31,13 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"Victor", "86C *", "", 2400, FrameFormat::QM1537Continuous, 8, 1, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Voltcraft", "VC 850 *", "", 2400, FrameFormat::QM1537Continuous, 8, 1, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"EZA", "EZ-735 *", "", 2400, FrameFormat::QM1537Continuous, 8, 1, 1, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"PeakTech", "2025 A", "", 9600, FrameFormat::PeakTech2025A, 8, 1, 1, 0, 6000, false, true, true});
   return true;
 }();
 
 size_t DecoderQM1537::getPacketLength()
 {
-  return  (m_type == FrameFormat::QM1537Continuous ? 14 : 0);
+  return  ((m_type == FrameFormat::QM1537Continuous || m_type == FrameFormat::PeakTech2025A) ? 14 : 0);
 }
 
 bool DecoderQM1537::checkFormat(const char* data, size_t idx)
@@ -45,7 +46,7 @@ bool DecoderQM1537::checkFormat(const char* data, size_t idx)
   // Firing on the CR alone, as this used to, handed the reader the previous
   // frame's LF plus 13 bytes - decode() then saw the LF where the sign
   // belongs and reported "Data error!" for every reading.
-  return (m_type == FrameFormat::QM1537Continuous && idx && data[idx - 1] == 0x0d && data[idx] == 0x0a);
+  return ((m_type == FrameFormat::QM1537Continuous || m_type == FrameFormat::PeakTech2025A) && idx && data[idx - 1] == 0x0d && data[idx] == 0x0a);
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderQM1537::decode(const QByteArray &data, int id)
@@ -95,7 +96,19 @@ std::optional<DmmDecoder::DmmResponse> DecoderQM1537::decode(const QByteArray &d
 
   bool doUnits = true;
 
-  switch (data[6])
+  // The PeakTech 2025 A encodes the number of fractional digits as ASCII
+  // 0..3, rather than the FS9922 decimal-position bit mask.
+  if (m_type == FrameFormat::PeakTech2025A)
+  {
+    switch (data[6])
+    {
+      case '1': m_result.main().val = insertCommaIT(m_result.main().val, 3); break;
+      case '2': m_result.main().val = insertCommaIT(m_result.main().val, 2); break;
+      case '3': m_result.main().val = insertCommaIT(m_result.main().val, 1); break;
+      // '0' means no decimal point (not yet captured).
+    }
+  }
+  else switch (data[6])
   {
     case 0x31: m_result.main().val = insertCommaIT (m_result.main().val,1); break;
     case 0x32: m_result.main().val = insertCommaIT (m_result.main().val,2); break;
