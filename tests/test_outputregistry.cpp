@@ -6,6 +6,8 @@
 // (EXT) and while control is not allowed - a hidden channel untouched, a
 // device destroyed or removed leaving with changed().
 
+#include <cmath>
+
 #include <QCoreApplication>
 
 #include <memory>
@@ -16,6 +18,7 @@
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
 #include "service/owonsdsgenerator.h"
+#include "service/scpipowersupply.h"
 #include "testutil.h"
 
 namespace
@@ -108,6 +111,56 @@ int main(int argc, char **argv)
     check(reg.count() == 1, "the SPM supply is in the registry (ALL OFF, Ctrl+Pause)");
     ctl.reset();
     check(reg.count() == 0, "the SPM controller deleted: its supply left");
+  }
+
+  // a SCPI bench supply (Rigol DP832, three channels): in the registry,
+  // its answers by channel (a fake port name, nothing opened)
+  {
+    auto ctl = std::make_unique<MeterController>();
+    ctl->configure(MeterSetup::fromKeys({ { "DMM/model", "Rigol DP832 *" },
+                                          { "Port settings/device", "USBTMC /dev/usbtmcQTDMMFAKE9" } }));
+    auto *psu = qobject_cast<ScpiPowerSupply *>(ctl->powerSupply());
+    check(psu && psu->channelCount() == 3 && reg.count() == 1, "the DP832: a SCPI supply with three channels, in the registry");
+    if (psu)
+    {
+      check(psu->channel(2).uMax == 5 && psu->channel(0).iMax == 3 && psu->channel(1).name == "CH2"
+              && (psu->channel(0).caps & PowerSupply::Protection) && (psu->channel(0).caps & PowerSupply::Regulation),
+            "the DP832's ratings: CH3 5 V, 3 A; OVP/OCP, CV/CC");
+      psu->gotAnswer(":INST:NSEL 2;:SOUR:VOLT?", "5.000");
+      psu->gotAnswer(":INST:NSEL 3;:OUTP?", "ON");
+      psu->gotAnswer(":INST:NSEL 1;:OUTP:MODE?", "CC");
+      psu->gotAnswer(":INST:NSEL 1;:OUTP:OVP:VAL?", "12.500");
+      check(psu->state(1).setpoint == 5.0 && std::isnan(psu->state(0).setpoint), "CH2's setpoint read back, CH1's not");
+      check(psu->state(2).output && !psu->state(0).output, "CH3's output on");
+      check(psu->state(0).mode == PowerSupply::Mode::CC && psu->state(0).ovp == 12.5, "CH1 in CC, OVP 12.5 V");
+      DmmDecoder::DmmResponse r;
+      r.main() = { 3, 5.0, "5.000", "V", "DC", 0 };
+      psu->gotReading(r);
+      DmmDecoder::DmmResponse ri;
+      ri.main() = { 4, 0.2, "0.200", "A", "DC", 0 };
+      ri.addChannel(5) = { 5, 1.0, "1.000", "W", "DC", 0 };
+      psu->gotReading(ri);
+      check(psu->state(1).u == 5.0 && psu->state(1).i == 0.2 && psu->state(1).p == 1.0, "CH2 measured from ids 3 4");
+    }
+    ctl.reset();
+    check(reg.count() == 0, "the SCPI supply left with its controller");
+  }
+  {
+    // an R&S HMP4040: four channels, the compound line from the root again
+    auto ctl = std::make_unique<MeterController>();
+    ctl->configure(MeterSetup::fromKeys({ { "DMM/model", "Rohde & Schwarz HMP4040 *" },
+                                          { "Port settings/device", "USBTMC /dev/usbtmcQTDMMFAKE9" } }));
+    auto *psu = qobject_cast<ScpiPowerSupply *>(ctl->powerSupply());
+    check(psu && psu->channelCount() == 4 && !(psu->channel(0).caps & PowerSupply::Regulation), "the HMP4040: four channels, no CV/CC query");
+    if (psu)
+    {
+      psu->gotAnswer(":INST:NSEL 4;:VOLT?", "12.000");
+      psu->gotAnswer(":INST:NSEL 4;:OUTP?", "1");
+      check(psu->state(3).setpoint == 12.0 && psu->state(3).output, "CH4: VOLT? and OUTP? 1");
+    }
+    check(DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::RohdeSchwarz, 4, 2, "VOLT 5.000") == ":INST:NSEL 2;:VOLT 5.000"
+            && DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::Rigol, 1, 1, ":SOUR:VOLT?") == ":SOUR:VOLT?",
+          "a channel's line: INST:NSEL;: before; one channel: as it is");
   }
 
   // the OWON SDS215S: its generator is an output too (a fake port name)

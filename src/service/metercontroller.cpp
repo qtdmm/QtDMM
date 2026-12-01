@@ -30,6 +30,7 @@
 #include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
+#include "service/scpipowersupply.h"
 #include "device/decoders/owon_sds.h"
 #include "service/owonsdsgenerator.h"
 #include "service/rigoldggenerator.h"
@@ -428,6 +429,12 @@ void MeterController::setupPowerSupply()
                                           m_dmm->format() == FrameFormat::Korad ? kKoradCommands : kOwonCommands, this);
     // for the emergency off (ALL OFF, Ctrl+Pause, closing the bench); it
     // leaves the registry on its own when deleted (R21-01)
+    OutputRegistry::instance().add(m_powerSupply);
+  }
+  else if (m_dmm && m_dmm->format() == FrameFormat::ScpiPsu)
+  {
+    // a SCPI bench supply, all its channels (Rigol DP, Keysight E36300, R&S)
+    m_powerSupply = new ScpiPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
     OutputRegistry::instance().add(m_powerSupply);
   }
   delete m_generator;

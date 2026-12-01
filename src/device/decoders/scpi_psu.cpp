@@ -21,28 +21,66 @@ enum StepIndex { kVoltage = 0, kCurrent = 1 };
 
 const QList<DecoderScpiPsu::Profile> &DecoderScpiPsu::profiles()
 {
+  // the ratings from libsigrok's channel_spec (the HMC8041/8042 and
+  // HMP4030 from their data sheets)
   using F = Family;
   static const QList<Profile> list = {
-    { "Rigol", "DP711", F::Rigol, 1 },
-    { "Rigol", "DP712", F::Rigol, 1 },
-    { "Rigol", "DP821A", F::Rigol, 2 },
-    { "Rigol", "DP831A", F::Rigol, 3 },
-    { "Rigol", "DP832", F::Rigol, 3 },
-    { "Rigol", "DP832A", F::Rigol, 3 },
-    { "Keysight", "E36311A", F::Keysight, 3 },
-    { "Keysight", "E36312A", F::Keysight, 3 },
-    { "Keysight", "E36313A", F::Keysight, 3 },
-    { "Rohde & Schwarz", "HMC8041", F::RohdeSchwarz, 1 },
-    { "Rohde & Schwarz", "HMC8042", F::RohdeSchwarz, 2 },
-    { "Rohde & Schwarz", "HMC8043", F::RohdeSchwarz, 3 },
-    { "Rohde & Schwarz", "NGE102B", F::RohdeSchwarz, 2 },
-    { "Rohde & Schwarz", "NGE103B", F::RohdeSchwarz, 3 },
-    { "Rohde & Schwarz", "HMP2020", F::RohdeSchwarz, 2 },
-    { "Rohde & Schwarz", "HMP2030", F::RohdeSchwarz, 3 },
-    { "Rohde & Schwarz", "HMP4030", F::RohdeSchwarz, 3 },
-    { "Rohde & Schwarz", "HMP4040", F::RohdeSchwarz, 4 },
+    { "Rigol", "DP711", F::Rigol, 1, { { 0, 30, 5 } } },
+    { "Rigol", "DP712", F::Rigol, 1, { { 0, 50, 3 } } },
+    { "Rigol", "DP821A", F::Rigol, 2, { { 0, 60, 1 }, { 0, 8, 10 } } },
+    { "Rigol", "DP831A", F::Rigol, 3, { { 0, 8, 5 }, { 0, 30, 2 }, { -30, 0, 2 } } },
+    { "Rigol", "DP832", F::Rigol, 3, { { 0, 30, 3 }, { 0, 30, 3 }, { 0, 5, 3 } } },
+    { "Rigol", "DP832A", F::Rigol, 3, { { 0, 30, 3 }, { 0, 30, 3 }, { 0, 5, 3 } } },
+    { "Keysight", "E36311A", F::Keysight, 3, { { 0, 6.18, 5.15 }, { 0, 25.75, 1.03 }, { -25.75, 0, 1.03 } } },
+    { "Keysight", "E36312A", F::Keysight, 3, { { 0, 6.18, 5.15 }, { 0, 25.75, 1.03 }, { 0, 25.75, 1.03 } } },
+    { "Keysight", "E36313A", F::Keysight, 3, { { 0, 6.18, 10.3 }, { 0, 25.75, 2.06 }, { 0, 25.75, 2.06 } } },
+    { "Rohde & Schwarz", "HMC8041", F::RohdeSchwarz, 1, { { 0, 32.05, 10 } } },
+    { "Rohde & Schwarz", "HMC8042", F::RohdeSchwarz, 2, { { 0, 32.05, 5 }, { 0, 32.05, 5 } } },
+    { "Rohde & Schwarz", "HMC8043", F::RohdeSchwarz, 3, { { 0, 32.05, 3 }, { 0, 32.05, 3 }, { 0, 32.05, 3 } } },
+    { "Rohde & Schwarz", "NGE102B", F::RohdeSchwarz, 2, { { 0, 32.05, 3 }, { 0, 32.05, 3 } } },
+    { "Rohde & Schwarz", "NGE103B", F::RohdeSchwarz, 3, { { 0, 32.05, 3 }, { 0, 32.05, 3 }, { 0, 32.05, 3 } } },
+    { "Rohde & Schwarz", "HMP2020", F::RohdeSchwarz, 2, { { 0, 32.05, 10.01 }, { 0, 32.05, 5.01 } } },
+    { "Rohde & Schwarz", "HMP2030", F::RohdeSchwarz, 3, { { 0, 32.05, 5.01 }, { 0, 32.05, 5.01 }, { 0, 32.05, 5.01 } } },
+    { "Rohde & Schwarz", "HMP4030", F::RohdeSchwarz, 3, { { 0, 32.05, 10.01 }, { 0, 32.05, 10.01 }, { 0, 32.05, 10.01 } } },
+    { "Rohde & Schwarz", "HMP4040", F::RohdeSchwarz, 4,
+      { { 0, 32.05, 10.01 }, { 0, 32.05, 10.01 }, { 0, 32.05, 10.01 }, { 0, 32.05, 10.01 } } },
   };
   return list;
+}
+
+const DecoderScpiPsu::Commands &DecoderScpiPsu::commands(Family family)
+{
+  // libsigrok profiles.c: rigol_dp700/dp800_cmd, keysight_e36300a_cmd,
+  // rs_hmc8043/nge100b/hmp4040_cmd
+  static const Commands rigol { ":INST:NSEL", ":SOUR:VOLT", ":SOUR:CURR", ":OUTP?", ":OUTP ON", ":OUTP OFF",
+                                ":OUTP:OVP:VAL", ":OUTP:OCP:VAL", ":OUTP:MODE?" };
+  static const Commands keysight { ":INST:NSEL", ":SOUR:VOLT", ":SOUR:CURR", "OUTP:STAT?", "OUTP:STAT ON", "OUTP:STAT OFF",
+                                   ":VOLT:PROT", {}, {} };
+  static const Commands rs { "INST:NSEL", "VOLT", "CURR", "OUTP?", "OUTP ON", "OUTP OFF", "VOLT:PROT:LEV", {}, {} };
+  switch (family)
+  {
+    case Family::Keysight: return keysight;
+    case Family::RohdeSchwarz: return rs;
+    case Family::Rigol: break;
+  }
+  return rigol;
+}
+
+namespace
+{
+// @p command after the channel's choice in one line, the channel @p ch as
+// text ("2", the plan's "{ch}"): the second header from the root again
+// (";:"), so an R&S "VOLT" is not taken as INST:VOLT
+QByteArray selected(const QByteArray &select, const QByteArray &ch, const QByteArray &command)
+{
+  auto rooted = [](const QByteArray &c) { return c.startsWith(':') ? c.mid(1) : c; };
+  return ':' + rooted(select) + ' ' + ch + ";:" + rooted(command);
+}
+}   // namespace
+
+QByteArray DecoderScpiPsu::onChannel(Family family, int channels, int ch, const QByteArray &command)
+{
+  return channels <= 1 ? command : selected(commands(family).select, QByteArray::number(ch), command);
 }
 
 const DecoderScpiPsu::Profile *DecoderScpiPsu::profileOf(const QString &model)
@@ -65,10 +103,21 @@ QList<DecoderScpi::Step> DecoderScpiPsu::planOf(Family family, int channels)
   // every family chooses the channel with INST:NSEL, as libsigrok does
   // (Rigol and Keysight with a colon in front); one channel: no choice
   const QByteArray colon = family == Family::RohdeSchwarz ? QByteArray() : QByteArrayLiteral(":");
-  if (channels <= 1)
-    return { { colon + "MEAS:VOLT?" }, { colon + "MEAS:CURR?" } };
-  const QByteArray select = colon + "INST:NSEL {ch}";
-  return { { colon + "MEAS:VOLT?", select, 0, 1, true }, { colon + "MEAS:CURR?", select, 0, 1, true } };
+  const bool many = channels > 1;
+  const QByteArray select = many ? colon + "INST:NSEL {ch}" : QByteArray();
+  QList<Step> plan { { colon + "MEAS:VOLT?", select, 0, 1, many }, { colon + "MEAS:CURR?", select, 0, 1, many } };
+  // read back now and then, for the front panel (ScpiPowerSupply): the
+  // output and the mode every 4th round, the setpoints every 8th; one line
+  // with the channel, so the answer names it
+  const Commands &cmd = commands(family);
+  auto control = [&](const QByteArray &query, int every)
+  { plan << Step { many ? selected(cmd.select, "{ch}", query) : query, {}, 0, every, many, true }; };
+  control(cmd.outputQuery, 4);
+  if (!cmd.mode.isEmpty())
+    control(cmd.mode, 4);
+  control(cmd.voltage + '?', 8);
+  control(cmd.current + '?', 8);
+  return plan;
 }
 
 DecoderScpiPsu::DecoderScpiPsu(FrameFormat::DataFormat df) : DecoderScpi(df, planOf(Family::Rigol, 1))
@@ -80,7 +129,8 @@ void DecoderScpiPsu::setModel(const QString &model)
 {
   const Profile *p = profileOf(model);
   m_channels = p ? qBound(1, p->channels, 4) : 1;
-  setPlan(planOf(p ? p->family : Family::Rigol, m_channels));
+  m_family = p ? p->family : Family::Rigol;
+  setPlan(planOf(m_family, m_channels));
   for (double &u : m_voltage)
     u = 0;
 }

@@ -373,8 +373,16 @@ int main(int argc, char **argv)
           asked << base->pollRequest();
         return asked;
       };
-      if (plan("DP711 *", 3) != QByteArrayList{ ":MEAS:VOLT?\n", ":MEAS:CURR?\n", ":MEAS:VOLT?\n" })
-        bad("DP711: one channel, no INST:NSEL");
+      if (plan("DP711 *", 7) != QByteArrayList{ ":MEAS:VOLT?\n", ":MEAS:CURR?\n", ":OUTP?\n", ":OUTP:MODE?\n",
+                                                ":SOUR:VOLT?\n", ":SOUR:CURR?\n", ":MEAS:VOLT?\n" })
+        bad("DP711: one channel, no INST:NSEL; output, mode, setpoints read back, got "
+            + QString::fromLatin1(plan("DP711 *", 7).join('|')));
+      {
+        // the read-backs of a channel in one line, every 4th / 8th round
+        const QByteArrayList hmp = plan("HMP2020 *", 8);
+        if (hmp.mid(4) != QByteArrayList{ ":INST:NSEL 1;:OUTP?\n", ":INST:NSEL 2;:OUTP?\n", ":INST:NSEL 1;:VOLT?\n", ":INST:NSEL 2;:VOLT?\n" })
+          bad("R&S read-backs: \":INST:NSEL n;:OUTP?\", got " + QString::fromLatin1(hmp.join('|')));
+      }
       if (plan("Rigol DP832 *", 4) != QByteArrayList{ ":INST:NSEL 1\n:MEAS:VOLT?\n", ":INST:NSEL 2\n:MEAS:VOLT?\n",
                                                       ":INST:NSEL 3\n:MEAS:VOLT?\n", ":INST:NSEL 1\n:MEAS:CURR?\n" })
         bad("DP832: three channels with :INST:NSEL");
