@@ -1,0 +1,29 @@
+protocol: JDS6600
+decoder: src/device/decoders/jds6600.cpp
+devices: [Juntek JDS6600 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/juntek-jds6600 (protocol.c: requests, register indices, scaling), 115200 8N1"
+
+# Two-channel DDS function generator (also Joy-IT JDS6600) over a USB
+# serial chip (CH340) at 115200 8N1. Requests and answers are text lines
+# ending with CR LF:
+#
+#   :r00=0.   -> ":r00=60."            model, its maximum frequency in MHz
+#   :r20=0.   -> ":r20=1,1."           outputs on/off
+#   :r21=0.   -> ":r21=0."             CH1 waveform (0 sine, 1 square, ...)
+#   :r23=0.   -> ":r23=100000,0."      CH1 frequency: centi-hertz, scale
+#                                      (0-2 Hz, 3 mHz, 4 uHz)
+#   :r24=0.                            CH2 frequency
+#   :r25=0.   -> ":r25=5000."          CH1 amplitude in mV
+#   :r26=0.                            CH2 amplitude
+#   :wNN=...  -> ":ok"                 writes
+#
+# QtDMM asks :r23, :r25, :r24, :r26 in turn; each answer is a value of its
+# own (ids 0-3: CH1 frequency, CH1 amplitude, CH2 frequency, CH2 amplitude,
+# as the Rigol DG's). Read only.
+vectors:
+  - source_line: ":r23=100000,0."   # CH1 1 kHz
+    bytes: 3A 72 32 33 3D 31 30 30 30 30 30 2C 30 2E 0D 0A
+    reading: {value: "1", unit: "kHz"}
+    expect: {val: "1", id: 0}

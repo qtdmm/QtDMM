@@ -1,0 +1,26 @@
+protocol: RDTechDPS
+decoder: src/device/decoders/rdtech.cpp
+devices: [RDTech DPS3005 *, RDTech DPS5005 *, RDTech DPH5005 *, RDTech DPS5015 *, RDTech DPS5020 *, RDTech DPS8005 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/rdtech-dps (api.c models and ranges, protocol.c registers), 9600 8N1, Modbus address 1"
+
+# Programmable step-down supply modules, Modbus RTU over a USB serial chip
+# (or the Bluetooth/WiFi module's serial side), slave address 1, 9600 8N1.
+# QtDMM reads holding registers 0x00-0x09 in one request:
+#
+#   01 03 00 00 00 0A C5 CD   ->   01 03 14 <10 registers big endian> CRC
+#
+#   0 USET (10 mV)  1 ISET  2 UOUT (10 mV)  3 IOUT  4 POWER (10 mW)
+#   5 UIN (10 mV)   6 LOCK  7 PROTECT (1 OVP, 2 OCP, 3 OPP)  8 CV_CC (1 CC)
+#   9 ENABLE
+#
+# The current has 3 decimals on the 5 A models, 2 on DPS5015/5020. Values
+# U, I, P = U*I, input voltage (ids 0-3); OVP/OCP the reading's error. The
+# CRC is Modbus's (0xA001, low byte first). Read only; the slave address
+# and baud rate are set on the module (QtDMM asks address 1).
+vectors:
+  - source_line: "12.00 V set, 0.500 A set, 12.00 V 0.250 A out, 3.00 W, 24.00 V in, output on"
+    bytes: 01 03 14 04 B0 01 F4 04 B0 00 FA 01 2C 09 60 00 00 00 00 00 00 00 01 59 C5
+    reading: {value: "12.00", unit: "V", coupling: DC}
+    expect: {special: DC, val: "12.00", id: 0, val2: "0.250", unit2: "A", dval2: 0.25, id2: 1, error: ""}

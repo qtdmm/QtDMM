@@ -152,6 +152,7 @@ meter working, please report it on the
 | Iso-Tech | IDM 503 ¹ | Handheld multimeter | - | `Appa500` | 9600 8N1 | - | 50000 |
 | Iso-Tech | IDM 505 ¹ | Handheld multimeter | - | `Appa500` | 9600 8N1 | - | 50000 |
 | Iso-Tech | IDM 73 | Handheld multimeter | ES51986 | `CyrustekES51986` | 19200 7O1 | DTR | 6000 |
+| Juntek | JDS6600 ¹ | Function generator | - | `JDS6600` | 115200 8N1 | - | 10000 |
 | Keysight | 34465A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
 | Keysight | U1241C ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 10000 |
 | Keysight | U1242C ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 10000 |
@@ -265,6 +266,17 @@ meter working, please report it on the
 | Radioshack | 22-805 DMM | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Radioshack | 22-812 | Handheld multimeter | - | `RS22812Continuous` | 4800 8N1 | DTR | 4000 |
 | Radioshack | RS22-168A | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
+| RDTech | DPH5005 ¹ | Power supply | - | `RDTechDPS` | 9600 8N1 | - | 4000 |
+| RDTech | DPS3005 ¹ | Power supply | - | `RDTechDPS` | 9600 8N1 | - | 4000 |
+| RDTech | DPS5005 ¹ | Power supply | - | `RDTechDPS` | 9600 8N1 | - | 4000 |
+| RDTech | DPS5015 ¹ | Power supply | - | `RDTechDPS` | 9600 8N1 | - | 4000 |
+| RDTech | DPS5020 ¹ | Power supply | - | `RDTechDPS` | 9600 8N1 | - | 4000 |
+| RDTech | DPS8005 ¹ | Power supply | - | `RDTechDPS` | 9600 8N1 | - | 4000 |
+| RDTech | RD6006 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
+| RDTech | RD6006P ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 60000 |
+| RDTech | RD6012 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
+| RDTech | RD6018 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
+| RDTech | RD6024 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
 | Rigol | DG1022Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
 | Rigol | DG1032Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
 | Rigol | DG1062Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
@@ -443,6 +455,6 @@ meter working, please report it on the
 - **Generic DTM0660 4000 count, DTM0660 6000 count, DTM0660 8000 count**: the DTM0660 chip has a UART, but meters built on it (Victor VC921 and similar) ship without an interface: an IR LED with a 100 Ω resistor goes on the chip's TX pin and the RS232 bit in the 24C02 EEPROM has to be set - [eevblog: hacking the Victor VC-921](https://www.eevblog.com/forum/testgear/hacking-the-victor-vc-921/). PeakTech 3415 and Velleman DVM4100 use the same chip but come with a cable and need no change.
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 
-411 devices across 67 vendors.
+423 devices across 69 vendors.
 
-By type: Handheld multimeter 248, Power supply 56, Bench multimeter 36, Clamp meter 26, Function generator 12, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Handheld oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.
+By type: Handheld multimeter 248, Power supply 67, Bench multimeter 36, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Handheld oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Inverter 1, Sound level meter 1, Tachometer 1.

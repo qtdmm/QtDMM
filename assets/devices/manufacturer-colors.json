@@ -884,6 +884,36 @@
         "function_generator"
       ]
     },
+    "rdtech": {
+      "name": "RDTech",
+      "match": [
+        "RDTech"
+      ],
+      "url": "",
+      "example_device": "RD6006",
+      "colors": {
+        "primary": "#1E1E1E",
+        "secondary": "#3FA9F5"
+      },
+      "types": [
+        "power_supply"
+      ]
+    },
+    "juntek": {
+      "name": "Juntek",
+      "match": [
+        "Juntek"
+      ],
+      "url": "",
+      "example_device": "JDS6600",
+      "colors": {
+        "primary": "#E8E8E8",
+        "secondary": "#1F6FB2"
+      },
+      "types": [
+        "function_generator"
+      ]
+    },
     "owon": {
       "name": "OWON",
       "match": [

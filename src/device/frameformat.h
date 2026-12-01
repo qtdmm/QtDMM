@@ -113,6 +113,9 @@ public:
     Motech,
     GwInstekGPD,
     GwInstekPSP,
+    RDTechDPS,
+    RDTechRD,
+    JDS6600,
     EndOfList              // new stuff always before!
   };
 
