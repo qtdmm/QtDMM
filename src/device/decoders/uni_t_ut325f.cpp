@@ -9,7 +9,7 @@
 
 // No meter has been tried: the "*".
 static const bool registered = []() {
-  DmmDecoder::addConfig({"Uni-Trend", "UT325F *", "", 0, FrameFormat::UniTUT325F, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 4});
+  DmmDecoder::addConfig({"Uni-Trend", "UT325F *", "", 0, FrameFormat::UniTUT325F, 8, 1, 1, 0, 20000, 0, 0, 0, "", "", 5});
   return true;
 }();
 
@@ -149,7 +149,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderUT325F::decode(const QByteArray &d
     default: break;
   }
   m_result = {};
-  m_result.channels.resize(4);
+  m_result.channels.resize(5);
   for (int i = 0; i < 4; ++i)
   {
     DmmChannel &c = m_result.channels[i];
@@ -157,6 +157,11 @@ std::optional<DmmDecoder::DmmResponse> DecoderUT325F::decode(const QByteArray &d
     c.states = states;
     fill(c, i + 1, f + 5 + 4 * i, f[21 + i], unit);
   }
+  // the ambient temperature (the cold junction): no status, always valid
+  DmmChannel &ambient = m_result.channels[4];
+  ambient.id = id + 4;
+  fill(ambient, 5, f + 25, 0, unit);
+  ambient.name = tr("Ambient");
   m_result.hold = m_panel.size() == kPanelFields && m_panel[kHold] == 1;
   m_result.battery = m_battery;
   return m_result;

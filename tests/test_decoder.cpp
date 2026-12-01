@@ -255,7 +255,7 @@ int main(int argc, char **argv)
       if (ut325f->keyRequest("unit") != QByteArray::fromHex("aa55001036010001000000000001000100000149"))
         bad("UNIT is not the panel with unit 1");
       const auto c = ut325f->decode(live, 0);
-      if (!c || c->channels.size() != 4 || c->main().val != "23.4" || c->channels[3].val != "850.0"
+      if (!c || c->channels.size() != 5 || c->channels[4].val != "21.5" || c->channels[4].name != "Ambient" || c->main().val != "23.4" || c->channels[3].val != "850.0"
           || c->channels[2].val != "-12.3" || c->channels[1].name != "T2 (K)" || c->hold)
         bad("not four values T1-T4 (K) 23.4 ... 850.0 C");
       if (!c || c->battery != Battery::Mid)
@@ -420,9 +420,10 @@ int main(int argc, char **argv)
         if (r && a != answers.last())
           bad("the reading only with IOUT2?");
       }
-      if (!r || r->channels.size() != 4 || r->channels[0].dval != 12.0 || r->channels[1].dval != 0.5
-          || r->channels[2].dval != 5.0 || r->channels[3].dval != 1.0 || r->channels[3].unit != "A")
-        bad("U1 I1 U2 I2");
+      if (!r || r->channels.size() != 6 || r->channels[0].dval != 12.0 || r->channels[1].dval != 0.5
+          || r->channels[2].dval != 5.0 || r->channels[3].dval != 1.0 || r->channels[3].unit != "A"
+          || r->channels[4].dval != 6.0 || r->channels[5].dval != 5.0 || r->channels[5].unit != "W")
+        bad("U1 I1 U2 I2 P1 P2");
       if (gpd->pollRequest() != "VOUT1?\n")
         bad("the round starts again");
 
@@ -500,6 +501,21 @@ int main(int argc, char **argv)
         asked << motech->pollRequest();
       if (asked != QByteArrayList{ "VOUT1\r\n", "IOUT1\r\n", "VOUT2\r\n", "IOUT2\r\n", "STATUS\r\n", "VOUT1\r\n" })
         bad("the round of two channels");
+      {
+        // two channels: U1 I1 U2 I2, then P1 P2 (ids 4 5)
+        motech->setModel("LPS-305 *");
+        const QByteArrayList two = { "12.00\r\nOK\r", "\n0.500\r\nOK\r", "\n5.00\r\nOK\r", "\n1.000\r\nOK\r", "\n64\r\nOK\r" };
+        std::optional<DmmDecoder::DmmResponse> dual;
+        for (const QByteArray &a : two)
+        {
+          motech->pollRequest();
+          dual = motech->decode(a, 0);
+        }
+        if (!dual || dual->channels.size() != 6 || dual->channels[2].dval != 5.0 || dual->channels[3].dval != 1.0
+            || dual->channels[4].id != 4 || dual->channels[4].dval != 6.0 || dual->channels[5].dval != 5.0
+            || dual->channels[5].unit != "W")
+          bad("two channels: U1 I1 U2 I2 P1 P2");
+      }
       motech->setModel("LPS-301 *");
       const QByteArrayList answers = { "12.34\r\nOK\r", "\n0.500\r\nOK\r", "\n64\r\nOK\r" };
       std::optional<DmmDecoder::DmmResponse> r;
@@ -1590,7 +1606,7 @@ int main(int argc, char **argv)
       }
     }
     for (const auto &c : DmmDecoder::getDeviceConfigurations())
-      if (c.framesPerReading < 1 || c.framesPerReading > 4 || c.valueCount() < 1 || c.valueCount() > 4)
+      if (c.framesPerReading < 1 || c.framesPerReading > kMaxValues || c.valueCount() < 1 || c.valueCount() > kMaxValues)
       {
         qWarning() << c.name << "has" << c.framesPerReading << "frames per reading and" << c.valueCount() << "values";
         ++problems;

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/decoders/oksupply.h"
 
+#include <algorithm>
+
 #include <cmath>
 
 #include "core/siprefix.h"
@@ -31,8 +33,8 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"Motech", "LPS-301 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 3});
   DmmDecoder::addConfig({"Motech", "LPS-302 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 3});
   DmmDecoder::addConfig({"Motech", "LPS-303 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 3});
-  DmmDecoder::addConfig({"Motech", "LPS-304 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 4});
-  DmmDecoder::addConfig({"Motech", "LPS-305 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 4});
+  DmmDecoder::addConfig({"Motech", "LPS-304 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 6});
+  DmmDecoder::addConfig({"Motech", "LPS-305 *", "", 2400, FrameFormat::Motech, 8, 1, 1, 0, 4000, 0, 1, 1, "", "", 6});
   return true;
 }();
 
@@ -150,12 +152,13 @@ std::optional<DmmDecoder::DmmResponse> DecoderOkSupply::reading() const
       const char *unit;
       QString name;
     };
-    // two channels: U and I each (four values at most), one: U, I, P
+    // one channel: U, I, P; two: U1 I1 U2 I2, then P1 P2 (ids 4 5, so
+    // U2 and I2 kept theirs from when four values were the limit)
     const int base = channels > 1 ? 2 * ch : 0;
     const Column all[] = { { base + Voltage, u, 2, "V", tr("Voltage") + suffix },
                            { base + Current, i, m_type == FrameFormat::Manson ? 2 : 3, "A", tr("Current") + suffix },
-                           { Power, u * i, 3, "W", tr("Power") } };
-    for (int k = 0; k < (channels > 1 ? 2 : 3); ++k)
+                           { channels > 1 ? 2 * channels + ch : int(Power), u * i, 3, "W", tr("Power") + suffix } };
+    for (int k = 0; k < 3; ++k)
     {
       const Column &column = all[k];
       DmmChannel c;
@@ -168,5 +171,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderOkSupply::reading() const
       result.channels.append(c);
     }
   }
+  // in the order of their ids: P1 P2 after U2 I2
+  std::sort(result.channels.begin(), result.channels.end(), [](const DmmChannel &a, const DmmChannel &b) { return a.id < b.id; });
   return result;
 }

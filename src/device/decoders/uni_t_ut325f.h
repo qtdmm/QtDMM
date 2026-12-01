@@ -23,7 +23,7 @@
 /// Live frame (type 1, 36 bytes): T1-T4 as float32 little-endian in °C, a
 /// status byte each (high nibble 0 valid, 1 -OL, 2 OL, 3 no probe; low
 /// nibble the thermocouple type K, J, T, E, R, S, N, B), the ambient
-/// temperature (left out: four values are QtDMM's limit), a counter and
+/// temperature (value 5, "Ambient"), a counter and
 /// the MAX/MIN/AVG mode. T1-T4 are the values 1-4, named with their type
 /// ("T1 (K)") [E 18.11.], in the unit the meter shows (°C, °F, K) [E 18.11.].
 ///

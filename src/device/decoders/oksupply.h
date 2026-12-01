@@ -16,7 +16,7 @@
 ///   The reading comes with STATUS, as the Korad's.
 ///
 /// Values U, I, P = U·I (ids 0 1 2), as DecoderKorad's; the two-channel
-/// Motechs U1, I1, U2, I2 (ids 0 1 2 3, no P: four values at most). A frame ends with the OK line; an answer that is not
+/// Motechs U1, I1, U2, I2, P1, P2 (ids 0..5). A frame ends with the OK line; an answer that is not
 /// the reading (VOUT1 of the Motech) gives none and is no error
 /// (lastWasQueuedAnswer(), the name MeterConnection asks for).
 class DecoderOkSupply : public DmmDecoder

@@ -2355,19 +2355,21 @@
     <message>
         <location filename="../../src/device/decoders/gwinstek.cpp" line="85"/>
         <location filename="../../src/device/decoders/gwinstek.cpp" line="87"/>
-        <location filename="../../src/device/decoders/gwinstek.cpp" line="101"/>
+        <location filename="../../src/device/decoders/gwinstek.cpp" line="104"/>
         <source>Voltage</source>
         <translation>Napięcie</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/gwinstek.cpp" line="86"/>
         <location filename="../../src/device/decoders/gwinstek.cpp" line="88"/>
-        <location filename="../../src/device/decoders/gwinstek.cpp" line="101"/>
+        <location filename="../../src/device/decoders/gwinstek.cpp" line="104"/>
         <source>Current</source>
         <translation>Prąd</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/gwinstek.cpp" line="101"/>
+        <location filename="../../src/device/decoders/gwinstek.cpp" line="90"/>
+        <location filename="../../src/device/decoders/gwinstek.cpp" line="91"/>
+        <location filename="../../src/device/decoders/gwinstek.cpp" line="104"/>
         <source>Power</source>
         <translation>Moc</translation>
     </message>
@@ -2406,17 +2408,17 @@
 <context>
     <name>DecoderOkSupply</name>
     <message>
-        <location filename="../../src/device/decoders/oksupply.cpp" line="155"/>
+        <location filename="../../src/device/decoders/oksupply.cpp" line="158"/>
         <source>Voltage</source>
         <translation>Napięcie</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/oksupply.cpp" line="156"/>
+        <location filename="../../src/device/decoders/oksupply.cpp" line="159"/>
         <source>Current</source>
         <translation>Prąd</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/oksupply.cpp" line="157"/>
+        <location filename="../../src/device/decoders/oksupply.cpp" line="160"/>
         <source>Power</source>
         <translation>Moc</translation>
     </message>
@@ -2506,6 +2508,14 @@
         <location filename="../../src/device/decoders/rigol_dg.cpp" line="74"/>
         <source>CH%1 Amplitude</source>
         <translation>CH%1 Amplituda</translation>
+    </message>
+</context>
+<context>
+    <name>DecoderUT325F</name>
+    <message>
+        <location filename="../../src/device/decoders/uni_t_ut325f.cpp" line="164"/>
+        <source>Ambient</source>
+        <translation>Otoczenie</translation>
     </message>
 </context>
 <context>
