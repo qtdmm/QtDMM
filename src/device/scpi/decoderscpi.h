@@ -102,6 +102,9 @@ protected:
   virtual int planChannels() const { return 1; }
   /// Step @p step is asked next, before the plan goes on.
   void askSoon(int step) { m_soon = step; }
+  /// Another plan (a model of another family, another channel count): it
+  /// starts at its first step; a question still pending answers none.
+  void setPlan(const QList<Step> &plan);
   const QList<Step> &plan() const { return m_plan; }
 
 private:

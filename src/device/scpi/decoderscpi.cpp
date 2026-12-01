@@ -13,6 +13,17 @@ DecoderScpi::DecoderScpi(FrameFormat::DataFormat df, const QList<Step> &plan, co
   Q_ASSERT(std::any_of(m_plan.cbegin(), m_plan.cend(), [](const Step &s) { return s.every <= 1; }));
 }
 
+void DecoderScpi::setPlan(const QList<Step> &plan)
+{
+  Q_ASSERT(std::any_of(plan.cbegin(), plan.cend(), [](const Step &s) { return s.every <= 1; }));
+  m_plan = plan;
+  m_step = 0;
+  m_channel = 1;
+  m_round = 0;
+  m_soon = -1;
+  m_pending.reset();
+}
+
 bool DecoderScpi::checkFormat(const char *data, size_t idx)
 {
   // the last line, without CR and spaces; the frame starts at index 0

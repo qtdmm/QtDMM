@@ -117,6 +117,7 @@ public:
     RDTechDPS,
     RDTechRD,
     JDS6600,
+    ScpiPsu,
     EndOfList              // new stuff always before!
   };
 

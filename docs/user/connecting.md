@@ -142,7 +142,7 @@ does not matter.
 
 ### USB-TMC instruments
 
-Oscilloscopes, bench meters and generators often speak SCPI over USB as a
+Oscilloscopes, bench meters, power supplies and generators often speak SCPI over USB as a
 *USB Test & Measurement Class* device instead of a serial port. On Linux the
 kernel's `usbtmc` driver makes each one a `/dev/usbtmc0`, `/dev/usbtmc1`, ...;
 *Add device* lists them under *Cable* with the maker and product the
