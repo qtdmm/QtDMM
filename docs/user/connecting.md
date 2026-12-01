@@ -109,6 +109,20 @@ file, the udev rule and the SSH-tunnel setup; there is no authentication, so
 keep it on a trusted network. The whole setup, including running the bridge
 as a service, is on [Meters over the network](remote-bridge.md).
 
+### PeakTech 2025 A
+
+The 2025 A uses a Silicon Labs CP2102 USB-to-UART bridge. On Windows,
+if the cable appears as "CP2102 USB to UART Bridge Controller" without
+a COM port, install the [Silicon Labs CP210x VCP driver](https://www.silabs.com/software-and-tools/usb-to-uart-bridge-vcp-drivers)
+(Universal Windows Driver for Windows 10/11). Versions 6.6.0.0 and
+11.6.0.420 were tested successfully on hardware.
+
+Choose *PeakTech 2025 A* and the cable's serial port in QtDMM. The
+preset uses 9600 8N1, DTR and RTS, 6000 counts and the dedicated
+PeakTech2025A protocol. Enable data transmission on the meter.
+Existing manually configured QM1537 devices must be switched to the
+new preset; the older PeakTech 2025 is a different model.
+
 ### ZOYI ZT-703S with OpenOSC
 
 The ZT-703S sends nothing with its own firmware. With
