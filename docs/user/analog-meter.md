@@ -73,7 +73,7 @@ value counts as gone.
 ## Style
 
 Two colour schemes are available: a dark studio dial with a white scale and needle, and
-a classic ivory dial with black lettering (the default). **Meter style** in a
+a classic ivory dial with black lettering (the default). **Colour scheme** in a
 meter's right-click menu sets it for that meter only; the *Appearance* settings
 page sets it for all of them.
 

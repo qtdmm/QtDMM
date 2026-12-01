@@ -3266,321 +3266,321 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
   return QMainWindow::eventFilter(watched, event);
 }
 
+void MainWindow::addPictureMenu(QMenu *menu, QWidget *context, bool held, const std::function<void(bool)> &setHold,
+                                const std::function<void()> &reset, const std::function<void()> &copy,
+                                const std::function<void()> &save)
+{
+  // the same four in every graph (tmp/redesign/kontextmenue_einheitlich.md)
+  QMenu *picture = menu->addMenu(tr("Pi&cture"));
+  QAction *hold = picture->addAction(tr("&Hold picture"));
+  hold->setCheckable(true);
+  hold->setChecked(held);
+  connect(hold, &QAction::toggled, context, [setHold](bool on) { setHold(on); });
+  connect(picture->addAction(tr("&Reset")), &QAction::triggered, context, [reset] { reset(); });
+  connect(picture->addAction(tr("C&opy image")), &QAction::triggered, context, [copy] { copy(); });
+  connect(picture->addAction(tr("&Save image...")), &QAction::triggered, context, [save] { save(); });
+}
+
+void MainWindow::addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QString &fileName)
+{
+  addPictureMenu(menu, plot, plot->hold(), [plot](bool on) { plot->setHold(on); }, [plot] { plot->clear(); },
+                 [plot] { QGuiApplication::clipboard()->setImage(plot->grab().toImage()); },
+                 [this, plot, fileName]
+                 {
+                   const QString png = tr("PNG image (*.png)");
+                   const ProjectFolder::Proposal where(fileName, ProjectFolder::Images);
+                   QString path = QFileDialog::getSaveFileName(this, tr("Save image"), where.path(), png);
+                   if (path.isEmpty())
+                     return;
+                   if (QFileInfo(path).suffix().isEmpty())
+                     path += ".png";
+                   if (!plot->grab().save(path))
+                     QMessageBox::warning(this, tr("Save image"), tr("Could not save the image."));
+                 });
+}
+
+void MainWindow::addPanelColourMenu(QMenu *menu, QMdiSubWindow *win)
+{
+  QMenu *lcd = menu->addMenu(tr("Colour &scheme"));
+  const std::pair<LcdWidget::LcdVariant, QString> variants[] = {
+    { LcdWidget::Classic, tr("&Classic") }, { LcdWidget::BacklightBlue, tr("&Backlight blue") },
+    { LcdWidget::Amber, tr("&Amber") }, { LcdWidget::HighContrast, tr("&High contrast") },
+    { LcdWidget::Custom, tr("C&ustom (from the settings)") } };
+  // this window's own (each function of an "x in 1" device its own), or those of the settings
+  const QString source = lcdKey(win);
+  auto *group = new QActionGroup(lcd);
+  QAction *settings = lcd->addAction(tr("As in the &settings"));
+  settings->setCheckable(true);
+  settings->setChecked(!m_panelLcd.contains(source));
+  group->addAction(settings);
+  connect(settings, &QAction::triggered, this, [this, source] { setPanelLcdVariant(source, std::nullopt); });
+  lcd->addSeparator();
+  for (const auto &[v, text] : variants)
+  {
+    QAction *a = lcd->addAction(text);
+    a->setCheckable(true);
+    a->setChecked(m_panelLcd.value(source, -1) == v);
+    group->addAction(a);
+    connect(a, &QAction::triggered, this, [this, source, v = v] { setPanelLcdVariant(source, v); });
+  }
+}
+
+void MainWindow::addGraphMarkActions(QMenu *menu, GraphWidget *graph, int mark)
+{
+  // on a mark's flag: its note (words of the context GraphWidget)
+  auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
+  if (const QString photo = graph->markPhoto(mark); !photo.isEmpty())
+    connect(menu->addAction(tr("Show &photo")), &QAction::triggered, this, [this, photo] { showPhoto(photo); });
+  if (graph->markIsNote(mark) && graph->marksEditable())
+    connect(menu->addAction(word("&Edit note...")), &QAction::triggered, graph, [graph, mark] { graph->editMark(mark); });
+  if (graph->marksEditable())
+    connect(menu->addAction(word("&Remove mark")), &QAction::triggered, graph, [graph, mark] { graph->removeMark(mark); });
+}
+
+void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &globalPos)
+{
+  // the core menu (tmp/redesign/kontextmenue_einheitlich.md): what it shows,
+  // its colours, what the click point means, recording, the switches in
+  // "Display", the files in "Output", the picture
+  GraphWidget *graph = graphView->graph();
+  GraphModel *model = graphView->model();
+  auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
+  if (!graphView->showsFile() && !m_session->controllers().isEmpty())
+    connect(menu->addAction(tr("S&ources...")), &QAction::triggered, this, [this, graphView] { editGraphSources(graphView); });
+  connect(menu->addAction(tr("&Load recording...")), &QAction::triggered, this, [this, graphView] { loadIntoGraph(graphView); });
+  if (graphView->showsFile())
+    connect(menu->addAction(tr("Back to the &device")), &QAction::triggered, graphView, &GraphView::closeFile);
+  {
+    // this graph's own colours, or those of the settings
+    QMenu *variants = menu->addMenu(tr("Colour &scheme"));
+    auto *group = new QActionGroup(variants);
+    auto entry = [&](const QString &text, const QString &name)
+    {
+      QAction *a = variants->addAction(text);
+      a->setCheckable(true);
+      a->setChecked(model->variant() == name);
+      group->addAction(a);
+      connect(a, &QAction::triggered, graphView, [model, name] { model->setVariant(name); });
+    };
+    entry(tr("As in the &settings"), QString());
+    variants->addSeparator();
+    for (GraphLook::Variant v : GraphLook::variants())
+      entry(GraphLook::title(v), GraphLook::name(v));
+  }
+  menu->addSeparator();
+  // at the click point: a note, the time cursors (a click sets A, Shift+click B)
+  const qint64 at = graph->timeAt(globalPos);
+  if (graph->store() && graph->marksEditable() && at >= 0)
+  {
+    QAction *note = menu->addAction(word("Note here..."));
+    note->setShortcut(QKeySequence(Qt::Key_N));   // shown as a hint: N alone notes at the newest reading
+    connect(note, &QAction::triggered, graph, [graph, at] { graph->askNote(at); });
+  }
+  if (at >= 0)
+    for (int which : { 0, 1 })
+      connect(menu->addAction(which == 0 ? word("Cursor A here") : word("Cursor B here")), &QAction::triggered, graph,
+              [graph, which, at] { graph->setTimeCursor(which, at); });
+  // only when they do something
+  if (graph->zoomed())
+    connect(menu->addAction(tr("&Undo zoom")), &QAction::triggered, graph, [graph] { graph->endZoom(true); });
+  if (graph->timeCursor(0) >= 0 || graph->timeCursor(1) >= 0)
+    connect(menu->addAction(tr("Remove &time cursors")), &QAction::triggered, graph, &GraphWidget::clearTimeCursors);
+  menu->addSeparator();
+  // recording, as the button does: only the devices whose values it shows
+  if (graph->store() && graph->store()->isRunning())
+    connect(menu->addAction(word("Stop recording")), &QAction::triggered, action_Stop, &QAction::trigger);
+  else if (!graphView->showsFile() && action_Start->isEnabled())
+    connect(menu->addAction(word("Start recording")), &QAction::triggered, this, [this, graphView]
+    {
+      QStringList sources;
+      for (const ValueRef &v : graphView->model()->values())
+        sources << v.source;
+      m_session->setRecordingScope(sources);
+      action_Start->trigger();
+      if (!m_session->isRecording())
+        m_session->clearRecordingScope();   // cancelled
+    });
+  {
+    // what it shows (own texts: the letters of the GraphWidget words are
+    // taken in this menu)
+    QMenu *display = menu->addMenu(tr("Displa&y"));
+    auto toggle = [&](const QString &text, bool on, void (GraphModel::*set)(bool))
+    {
+      QAction *a = display->addAction(text);
+      a->setCheckable(true);
+      a->setChecked(on);
+      connect(a, &QAction::toggled, model, set);
+    };
+    toggle(tr("Overvie&w"), model->minimapVisible(), &GraphModel::setMinimapVisible);
+    toggle(tr("Min/max &band"), model->envelopeVisible(), &GraphModel::setEnvelopeVisible);
+    toggle(tr("&Meter states"), model->statesVisible(), &GraphModel::setStatesVisible);
+    toggle(tr("Stat&istics"), model->statsVisible(), &GraphModel::setStatsVisible);
+    display->addSeparator();
+    toggle(tr("&Patterned lines"), model->patternedLines(), &GraphModel::setPatternedLines);
+    if (!graphView->showsFile() && !m_session->controllers().isEmpty() && !model->values().isEmpty())
+      fillGraphAxisMenu(display->addMenu(tr("A&xis")), graphView);
+    if (!graphView->showsFile())
+      fillGraphReferenceMenu(display->addMenu(tr("Re&ference line")), graphView, QCursor::pos());
+    // readings not drawn, the recording keeps them; the entries are the
+    // words of the context GraphWidget, the menu's letter its own
+    using namespace GraphOutliers;
+    QMenu *outliers = display->addMenu(tr("Outli&ers"));
+    const Rule rule = model->outliers();
+    const QString unit = SiPrefix::displayText(rule.unit);
+    auto mode = [&](const QString &text, Mode m)
+    {
+      QAction *a = outliers->addAction(text);
+      a->setCheckable(true);
+      a->setChecked(rule.mode == m);
+      connect(a, &QAction::triggered, graph, [graph, m] { graph->askOutliers(m); });
+    };
+    mode(word("&Show all"), Shown);
+    mode(rule.mode == Sigma ? word("&More than %1 σ from their neighbours...").arg(rule.a)
+                            : word("&More than n σ from their neighbours..."), Sigma);
+    mode(rule.mode == Jump ? word("&Spikes larger than %1 %2...").arg(rule.a).arg(unit) : word("&Spikes larger than..."), Jump);
+    mode(rule.mode == Limits ? word("Outside %1 .. %2 %3...").arg(rule.a).arg(rule.b).arg(unit) : word("Outside &limits..."), Limits);
+  }
+  {
+    // pictures and the recording; the window's actions without their letters
+    QMenu *output = menu->addMenu(tr("Out&put"));
+    connect(output->addAction(word("Export image...")), &QAction::triggered, this, [this, graphView] { exportGraphImage(graphView); });
+    for (QAction *shared : { action_Print, m_graphExport, m_graphToBasket, m_labPlotLive })
+    {
+      QAction *a = output->addAction(shared->icon(), QString(shared->text()).remove('&'));
+      a->setEnabled(shared->isEnabled());
+      connect(a, &QAction::triggered, shared, &QAction::trigger);
+    }
+  }
+  // the Graph page of the settings: colours, line, points, width
+  connect(menu->addAction(word("Configure...")), &QAction::triggered, m_wid, &InstanceWidget::configGraphSLOT);
+  menu->addSeparator();
+  // this graph's: a file it shows closes; else, outside a recording, the
+  // readings of the devices whose values it shows go (asked first when not
+  // saved) - not the leading meter's, which another graph may show
+  addPictureMenu(menu, graph, graph->hold(), [graph](bool on) { graph->setHold(on); },
+                 [this, graphView = QPointer<GraphView>(graphView)]
+                 {
+                   if (graphView)
+                     resetGraph(graphView);
+                 },
+                 [graph] { graph->copyImage(); }, [this, graphView] { exportGraphImage(graphView); });
+}
+
 void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
 {
+  // one frame for every window (tmp/redesign/kontextmenue_einheitlich.md):
+  // Sources first, then the colour scheme, the window's own entries, the
+  // picture of a graph, hiding or closing the window last
   QMenu menu(this);
   MeterView *meter = meterViewOf(win);
   const bool added = m_added.contains(win);
   PoincareView *plot = poincareViewOf(win);
   HistogramView *histogram = histogramViewOf(win);
   HeatmapView *heatmap = heatmapViewOf(win);
-  QAction *hide = menu.addAction(added ? tr("&Close window") : tr("&Hide view"));
+  XYView *xy = xyViewOf(win);
   FrontPanel *panel = panelOf(win);
+  GraphView *graphView = graphViewOf(win);
   // a front panel goes with its device, also while the menu is open
   QPointer<QMdiSubWindow> window(win);
   QPointer<FrontPanel> open(panel);
-  if (panel && panel->keysSupported())
-  {
-    QAction *hideControls = menu.addAction(tr("Hide &controls"));
-    hideControls->setCheckable(true);
-    hideControls->setChecked(panel->isFolded());
-    connect(hideControls, &QAction::toggled, this, [this, open](bool on)
-    {
-      if (!open)
-        return;
-      open->setFolded(on);
-      updateControls();
-    });
-  }
-  if (panel)
-  {
-    QMenu *lcd = menu.addMenu(tr("&LCD colours"));
-    const std::pair<LcdWidget::LcdVariant, QString> variants[] = {
-      { LcdWidget::Classic, tr("&Classic") }, { LcdWidget::BacklightBlue, tr("&Backlight blue") },
-      { LcdWidget::Amber, tr("&Amber") }, { LcdWidget::HighContrast, tr("&High contrast") },
-      { LcdWidget::Custom, tr("C&ustom (from the settings)") } };
-    // this window's own (each function of an "x in 1" device its own), or those of the settings
-    const QString source = lcdKey(win);
-    auto *group = new QActionGroup(lcd);
-    QAction *settings = lcd->addAction(tr("As in the &settings"));
-    settings->setCheckable(true);
-    settings->setChecked(!m_panelLcd.contains(source));
-    group->addAction(settings);
-    connect(settings, &QAction::triggered, this, [this, source] { setPanelLcdVariant(source, std::nullopt); });
-    lcd->addSeparator();
-    for (const auto &[v, text] : variants)
-    {
-      QAction *a = lcd->addAction(text);
-      a->setCheckable(true);
-      a->setChecked(m_panelLcd.value(source, -1) == v);
-      group->addAction(a);
-      connect(a, &QAction::triggered, this, [this, source, v = v] { setPanelLcdVariant(source, v); });
-    }
-  }
-  // which of its device's values it shows, big and on the small line
-  if (panel && panel->controller() && panel->controller()->valueCount() > 1)
-    connect(menu.addAction(tr("&Values...")), &QAction::triggered, this, [this, open]
-    {
-      if (open)
-        editPanelValues(open);
-    });
-  if (panel && panel->controller())
-  {
-    menu.addSeparator();
-    addRulesMenu(&menu, panel->controller());
-  }
-  // the value it shows, of any open meter
-  if ((meter || plot || histogram || heatmap) && !m_session->controllers().isEmpty())
-    connect(menu.addAction(tr("S&ources...")), &QAction::triggered, this, [this, meter, plot, histogram, heatmap]
-    {
-      editSources(meter ? ValueMenu::View::Meter : heatmap ? ValueMenu::View::Heatmap
-                            : histogram ? ValueMenu::View::Histogram : ValueMenu::View::Poincare,
-                  meter, plot, nullptr, histogram, heatmap);
-    });
-  auto addBasicPlotActions = [this, &menu](QWidget *widget, bool held, std::function<void(bool)> setHold,
-                                            std::function<void()> reset, const QString &fileName)
-  {
-    QAction *hold = menu.addAction(tr("&Hold picture"));
-    hold->setCheckable(true);
-    hold->setChecked(held);
-    connect(hold, &QAction::toggled, widget, [setHold](bool on) { setHold(on); });
-    connect(menu.addAction(tr("&Reset")), &QAction::triggered, widget, [reset] { reset(); });
-    connect(menu.addAction(tr("&Save image...")), &QAction::triggered, this, [this, widget, fileName]
-    {
-      const QString png = tr("PNG image (*.png)");
-      const ProjectFolder::Proposal where(fileName, ProjectFolder::Images);
-      QString path = QFileDialog::getSaveFileName(this, tr("Save image"), where.path(), png);
-      if (path.isEmpty()) return;
-      if (QFileInfo(path).suffix().isEmpty()) path += ".png";
-      if (!widget->grab().save(path))
-        QMessageBox::warning(this, tr("Save image"), tr("Could not save the image."));
-    });
-  };
-  GraphView *graphView = graphViewOf(win);
+  const bool devices = !m_session->controllers().isEmpty();
   if (graphView)
     setPictureGraph(graphView);   // the window's picture actions are for it now
-  // on a mark's flag: its note (words of the context GraphWidget)
   const int graphMark = graphView ? graphView->graph()->markAtGlobal(globalPos) : -1;
+
   if (graphMark >= 0)
-  {
-    GraphWidget *graph = graphView->graph();
-    auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
-    if (const QString photo = graph->markPhoto(graphMark); !photo.isEmpty())
-      connect(menu.addAction(tr("Show &photo")), &QAction::triggered, this, [this, photo] { showPhoto(photo); });
-    if (graph->markIsNote(graphMark) && graph->marksEditable())
-      connect(menu.addAction(word("&Edit note...")), &QAction::triggered, graph, [graph, graphMark] { graph->editMark(graphMark); });
-    if (graph->marksEditable())
-      connect(menu.addAction(word("&Remove mark")), &QAction::triggered, graph, [graph, graphMark] { graph->removeMark(graphMark); });
-  }
+    addGraphMarkActions(&menu, graphView->graph(), graphMark);
   else if (graphView)
+    addGraphMenu(&menu, graphView, globalPos);
+  else
   {
-    // the core menu (tmp/redesign/graph_kontextmenue.md): first what the
-    // click point means, then recording and picture, the switches and the
-    // looks in "Display", the pictures and files in "Output", the window last
-    GraphWidget *graph = graphView->graph();
-    GraphModel *model = graphView->model();
-    auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
-    // at the click point: a note, the time cursors (a click sets A, Shift+click B)
-    const qint64 at = graph->timeAt(globalPos);
-    if (graph->store() && graph->marksEditable() && at >= 0)
-    {
-      QAction *note = menu.addAction(word("Note here..."));
-      note->setShortcut(QKeySequence(Qt::Key_N));   // shown as a hint: N alone notes at the newest reading
-      connect(note, &QAction::triggered, graph, [graph, at] { graph->askNote(at); });
-    }
-    if (at >= 0)
-      for (int which : { 0, 1 })
-        connect(menu.addAction(which == 0 ? word("Cursor A here") : word("Cursor B here")), &QAction::triggered, graph,
-                [graph, which, at] { graph->setTimeCursor(which, at); });
-    // only when they do something
-    if (graph->zoomed())
-      connect(menu.addAction(tr("&Undo zoom")), &QAction::triggered, graph, [graph] { graph->endZoom(true); });
-    if (graph->timeCursor(0) >= 0 || graph->timeCursor(1) >= 0)
-      connect(menu.addAction(tr("Remove &time cursors")), &QAction::triggered, graph, &GraphWidget::clearTimeCursors);
-    menu.addSeparator();
-    // recording, as the button does: only the devices whose values it shows
-    if (graph->store() && graph->store()->isRunning())
-      connect(menu.addAction(word("Stop recording")), &QAction::triggered, action_Stop, &QAction::trigger);
-    else if (!graphView->showsFile() && action_Start->isEnabled())
-      connect(menu.addAction(word("Start recording")), &QAction::triggered, this, [this, graphView]
+    // Sources: which values it shows
+    if (panel && panel->controller() && panel->controller()->valueCount() > 1)
+      connect(menu.addAction(tr("S&ources...")), &QAction::triggered, this, [this, open]
       {
-        QStringList sources;
-        for (const ValueRef &v : graphView->model()->values())
-          sources << v.source;
-        m_session->setRecordingScope(sources);
-        action_Start->trigger();
-        if (!m_session->isRecording())
-          m_session->clearRecordingScope();   // cancelled
+        if (open)
+          editPanelValues(open);
       });
-    QAction *hold = menu.addAction(tr("&Hold picture"));
-    hold->setCheckable(true);
-    hold->setChecked(graph->hold());
-    connect(hold, &QAction::toggled, graph, [graph](bool on) { graph->setHold(on); });
-    // this graph's: a file it shows closes; else, outside a recording, the
-    // readings of the devices whose values it shows go (asked first when not
-    // saved) - not the leading meter's, which another graph may show
-    connect(menu.addAction(tr("&Reset")), &QAction::triggered, this, [this, graphView = QPointer<GraphView>(graphView)]
+    if ((meter || plot || histogram || heatmap) && devices)
+      connect(menu.addAction(tr("S&ources...")), &QAction::triggered, this, [this, meter, plot, histogram, heatmap]
+      {
+        editSources(meter ? ValueMenu::View::Meter : heatmap ? ValueMenu::View::Heatmap
+                              : histogram ? ValueMenu::View::Histogram : ValueMenu::View::Poincare,
+                    meter, plot, nullptr, histogram, heatmap);
+      });
+    if (xy && devices)
+      connect(menu.addAction(tr("S&ources...")), &QAction::triggered, this, [this, xy] { editXYSources(xy); });
+
+    // the colour scheme
+    if (panel)
+      addPanelColourMenu(&menu, win);
+    if (meter)
     {
-      if (graphView)
-        resetGraph(graphView);
-    });
-    menu.addSeparator();
-    {
-      // what it shows: the switches, then its looks (own texts: the letters
-      // of the GraphWidget words are taken in this menu)
-      QMenu *display = menu.addMenu(tr("Displa&y"));
-      auto toggle = [&](const QString &text, bool on, void (GraphModel::*set)(bool))
+      // this meter's own, the settings' until one is picked
+      QMenu *style = menu.addMenu(tr("Colour &scheme"));
+      const std::pair<int, QString> styles[] = { { 0, tr("&Dark studio") }, { 1, tr("Classic &ivory") } };
+      for (const auto &[s, text] : styles)
       {
-        QAction *a = display->addAction(text);
+        QAction *a = style->addAction(text);
         a->setCheckable(true);
-        a->setChecked(on);
-        connect(a, &QAction::toggled, model, set);
-      };
-      toggle(tr("Overvie&w"), model->minimapVisible(), &GraphModel::setMinimapVisible);
-      toggle(tr("Min/max &band"), model->envelopeVisible(), &GraphModel::setEnvelopeVisible);
-      toggle(tr("&Meter states"), model->statesVisible(), &GraphModel::setStatesVisible);
-      toggle(tr("Stat&istics"), model->statsVisible(), &GraphModel::setStatsVisible);
-      display->addSeparator();
-      // this graph's own colours, or those of the settings
-      QMenu *variants = display->addMenu(tr("Colour &variant"));
-      auto *group = new QActionGroup(variants);
-      auto entry = [&](const QString &text, const QString &name)
-      {
-        QAction *a = variants->addAction(text);
-        a->setCheckable(true);
-        a->setChecked(model->variant() == name);
-        group->addAction(a);
-        connect(a, &QAction::triggered, graphView, [model, name] { model->setVariant(name); });
-      };
-      entry(tr("As in the &settings"), QString());
-      variants->addSeparator();
-      for (GraphLook::Variant v : GraphLook::variants())
-        entry(GraphLook::title(v), GraphLook::name(v));
-      toggle(tr("&Patterned lines"), model->patternedLines(), &GraphModel::setPatternedLines);
-      if (!graphView->showsFile() && !m_session->controllers().isEmpty() && !model->values().isEmpty())
-        fillGraphAxisMenu(display->addMenu(tr("A&xis")), graphView);
-      if (!graphView->showsFile())
-        fillGraphReferenceMenu(display->addMenu(tr("Re&ference line")), graphView, QCursor::pos());
-      // readings not drawn, the recording keeps them; the entries are the
-      // words of the context GraphWidget, the menu's letter its own
-      using namespace GraphOutliers;
-      QMenu *outliers = display->addMenu(tr("Outli&ers"));
-      const Rule rule = model->outliers();
-      const QString unit = SiPrefix::displayText(rule.unit);
-      auto mode = [&](const QString &text, Mode m)
-      {
-        QAction *a = outliers->addAction(text);
-        a->setCheckable(true);
-        a->setChecked(rule.mode == m);
-        connect(a, &QAction::triggered, graph, [graph, m] { graph->askOutliers(m); });
-      };
-      mode(word("&Show all"), Shown);
-      mode(rule.mode == Sigma ? word("&More than %1 σ from their neighbours...").arg(rule.a)
-                              : word("&More than n σ from their neighbours..."), Sigma);
-      mode(rule.mode == Jump ? word("&Spikes larger than %1 %2...").arg(rule.a).arg(unit) : word("&Spikes larger than..."), Jump);
-      mode(rule.mode == Limits ? word("Outside %1 .. %2 %3...").arg(rule.a).arg(rule.b).arg(unit) : word("Outside &limits..."), Limits);
-    }
-    {
-      // pictures and the recording; the window's actions without their letters
-      QMenu *output = menu.addMenu(tr("Out&put"));
-      connect(output->addAction(word("Copy image")), &QAction::triggered, graph, &GraphWidget::copyImage);
-      connect(output->addAction(word("Export image...")), &QAction::triggered, this, [this, graphView] { exportGraphImage(graphView); });
-      for (QAction *shared : { action_Print, m_graphExport, m_graphToBasket, m_labPlotLive })
-      {
-        QAction *a = output->addAction(shared->icon(), QString(shared->text()).remove('&'));
-        a->setEnabled(shared->isEnabled());
-        connect(a, &QAction::triggered, shared, &QAction::trigger);
+        a->setChecked(meter->shownStyle() == s);
+        connect(a, &QAction::triggered, meter, [meter, s = s] { meter->setStyle(s); });
       }
     }
-    menu.addSeparator();
-    if (!graphView->showsFile() && !m_session->controllers().isEmpty())
-      connect(menu.addAction(tr("S&ources...")), &QAction::triggered, this, [this, graphView] { editGraphSources(graphView); });
-    connect(menu.addAction(tr("&Load recording...")), &QAction::triggered, this, [this, graphView] { loadIntoGraph(graphView); });
-    if (graphView->showsFile())
-      connect(menu.addAction(tr("Back to the &device")), &QAction::triggered, graphView, &GraphView::closeFile);
-    // another one, first with the same value
-    const QList<ValueRef> values = model->values();
-    connect(menu.addAction(tr("&New graph")), &QAction::triggered, this, [this, values] { newGraph(values.value(0)); });
-    // the Graph page of the settings: colours, line, points, width
-    connect(menu.addAction(word("Configure...")), &QAction::triggered, m_wid, &InstanceWidget::configGraphSLOT);
-    // the window last
-    menu.removeAction(hide);
-    menu.addSeparator();
-    menu.addAction(hide);
-  }
-  if (XYView *xy = xyViewOf(win))
-  {
-    if (!m_session->controllers().isEmpty())
-      connect(menu.addAction(tr("S&ources...")), &QAction::triggered, this, [this, xy] { editXYSources(xy); });
-    connect(menu.addAction(m_newXYAction->text()), &QAction::triggered, this, [this, xy]
+    if (heatmap)
     {
-      newView(Added::XY, xy->xValue());
-    });
-    menu.addSeparator();
-    addBasicPlotActions(xy->plot(), xy->plot()->hold(), [plot = xy->plot()](bool on) { plot->setHold(on); },
-                        [plot = xy->plot()] { plot->clear(); }, QStringLiteral("xy.png"));
-  }
-  if (meter)
-  {
-    // this meter's own, the settings' until one is picked
-    QMenu *style = menu.addMenu(tr("Meter &style"));
-    const std::pair<int, QString> styles[] = { { 0, tr("&Dark studio") }, { 1, tr("Classic &ivory") } };
-    for (const auto &[s, text] : styles)
-    {
-      QAction *a = style->addAction(text);
-      a->setCheckable(true);
-      a->setChecked(meter->shownStyle() == s);
-      connect(a, &QAction::triggered, meter, [meter, s = s] { meter->setStyle(s); });
-    }
-    // another one, first with the same value
-    connect(menu.addAction(m_newMeterAction->text()), &QAction::triggered, this,
-            [this, meter] { newMeter(meter->value()); });
-  }
-  if (plot)
-  {
-    // another one, first with the same value
-    connect(menu.addAction(m_newPoincareAction->text()), &QAction::triggered, this,
-            [this, plot] { newView(Added::Poincare, plot->value()); });
-    menu.addSeparator();
-    plot->plot()->addMenuActions(&menu);
-  }
-  if (histogram)
-  {
-    connect(menu.addAction(m_newHistogramAction->text()), &QAction::triggered, this, [this, histogram]
-    {
-      newView(Added::Histogram, histogram->value());
-    });
-    menu.addSeparator();
-    addBasicPlotActions(histogram->plot(), histogram->plot()->hold(),
-                        [plot = histogram->plot()](bool on) { plot->setHold(on); },
-                        [plot = histogram->plot()] { plot->clear(); }, QStringLiteral("histogram.png"));
-  }
-  if (heatmap)
-  {
-    QMenu *colorScheme = menu.addMenu(tr("&Color scheme"));
-    auto *group = new QActionGroup(colorScheme);
-    group->setExclusive(true);
-    for (ColorMap::Scheme scheme : ColorMap::all())
-    {
-      QAction *action = colorScheme->addAction(ColorMap::name(scheme));
-      action->setCheckable(true);
-      action->setChecked(scheme == heatmap->plot()->colorScheme());
-      group->addAction(action);
-      connect(action, &QAction::triggered, this, [heatmap, scheme]
+      QMenu *colorScheme = menu.addMenu(tr("Colour &scheme"));
+      auto *group = new QActionGroup(colorScheme);
+      group->setExclusive(true);
+      for (ColorMap::Scheme scheme : ColorMap::all())
       {
-        heatmap->plot()->setColorScheme(scheme);
-      });
+        QAction *action = colorScheme->addAction(ColorMap::name(scheme));
+        action->setCheckable(true);
+        action->setChecked(scheme == heatmap->plot()->colorScheme());
+        group->addAction(action);
+        connect(action, &QAction::triggered, this, [heatmap, scheme] { heatmap->plot()->setColorScheme(scheme); });
+      }
     }
 
-    connect(menu.addAction(m_newHeatmapAction->text()), &QAction::triggered, this, [this, heatmap]
-    {
-      newView(Added::Heatmap, heatmap->value(0));
-    });
+    // the window's own
     menu.addSeparator();
-    addBasicPlotActions(heatmap->plot(), heatmap->plot()->hold(),
-                        [plot = heatmap->plot()](bool on) { plot->setHold(on); },
-                        [plot = heatmap->plot()] { plot->clear(); }, QStringLiteral("heatmap.png"));
+    if (panel && panel->keysSupported())
+    {
+      QAction *hideControls = menu.addAction(tr("Hide &controls"));
+      hideControls->setCheckable(true);
+      hideControls->setChecked(panel->isFolded());
+      connect(hideControls, &QAction::toggled, this, [this, open](bool on)
+      {
+        if (!open)
+          return;
+        open->setFolded(on);
+        updateControls();
+      });
+    }
+    if (panel && panel->controller())
+      addRulesMenu(&menu, panel->controller());
+    if (plot)
+      plot->plot()->addMenuActions(&menu);
+
+    // the picture
+    menu.addSeparator();
+    if (plot)
+    {
+      PoincarePlot *p = plot->plot();
+      addPictureMenu(&menu, p, p->hold(), [p](bool on) { p->setHold(on); }, [p] { p->clear(); },
+                     [p] { QGuiApplication::clipboard()->setImage(p->grab().toImage()); }, [p] { p->exportImageSLOT(); });
+    }
+    if (xy)
+      addPlotPictureMenu(&menu, xy->plot(), QStringLiteral("xy.png"));
+    if (histogram)
+      addPlotPictureMenu(&menu, histogram->plot(), QStringLiteral("histogram.png"));
+    if (heatmap)
+      addPlotPictureMenu(&menu, heatmap->plot(), QStringLiteral("heatmap.png"));
   }
+
+  // the window last
+  menu.addSeparator();
+  QAction *hide = menu.addAction(added ? tr("&Close window") : tr("&Hide view"));
   if (menu.exec(globalPos) != hide || !window)
     return;
   if (added)

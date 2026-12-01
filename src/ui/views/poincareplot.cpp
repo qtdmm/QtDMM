@@ -179,12 +179,6 @@ void PoincarePlot::addMenuActions(QMenu *menu)
   ellipse->setCheckable(true);
   ellipse->setChecked(m_ellipse);
   connect(ellipse, &QAction::toggled, this, &PoincarePlot::setEllipse);
-  QAction *holdAction = menu->addAction(tr("&Hold picture"));
-  holdAction->setCheckable(true);
-  holdAction->setChecked(hold());
-  connect(holdAction, &QAction::toggled, this, &PoincarePlot::setHold);
-  connect(menu->addAction(tr("&Reset")), &QAction::triggered, this, &PoincarePlot::clear);
-  connect(menu->addAction(tr("&Save image...")), &QAction::triggered, this, &PoincarePlot::exportImageSLOT);
 }
 
 bool PoincarePlot::exportImageSLOT()

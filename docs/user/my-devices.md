@@ -57,7 +57,7 @@ in the toolbar act on the whole bench: Connect is pressed while one device
 is connected and then disconnects them all; one device alone connects or
 disconnects by its context menu here or at its front panel. All front
 panels take the LCD colours of the settings, one can have its own (see
-[LCD colours](connecting.md)). Each device has its own [alarms](alarms.md) and
+[Colour scheme](connecting.md)). Each device has its own [alarms](alarms.md) and
 [PASS/FAIL test](limit-test.md); its front panel takes their colours, and
 *PASS/FAIL test*, *Limits...* and *Alarms...* are in the context menu of
 its front panel and of its row. The window layout remembers the meters
@@ -100,7 +100,7 @@ a value:
 - **LCD** ▸ **Main value**, **Secondary value left**, **Secondary value
   right** - the place on the device's front panel: big (the min/max memory
   follows it) or on the small line below it. The value that had the place goes where
-  this one was, or off the display when this one was not on it. **Values...** in the
+  this one was, or off the display when this one was not on it. **Sources...** in the
   context menu of the front panel sets all places at once.
 - **Graph** ▸ **Off**, **Left axis**, **Right axis**, **Third axis** - the
   value's curve off or on that axis; the third axis sits outside the right

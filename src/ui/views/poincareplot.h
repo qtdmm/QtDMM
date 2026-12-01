@@ -36,6 +36,8 @@ public:
   void        setTitle(const QString &title) override;
   /// The plot's own entries for the window's context menu.
   void        addMenuActions(QMenu *menu);
+  /// Asks for a file and saves the picture (PNG, JPEG or SVG).
+  bool        exportImageSLOT();
 
   const PoincareSeries &series() const { return m_series; }
   void        setLag(int k);
@@ -71,7 +73,6 @@ private:
   void        render(QPainter &p, const QRect &area);
   /// The square plot area inside @p area, room for the labels around it.
   QRect       plotRect(const QRect &area) const;
-  bool        exportImageSLOT();
 
   PoincareSeries m_series;
   QVector<PoincareSeries::Pair> m_shown;   ///< the pairs drawn (frozen while held)
