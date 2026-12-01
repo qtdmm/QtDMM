@@ -2449,27 +2449,27 @@
 <context>
     <name>DecoderOwonSPM</name>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="198"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="199"/>
         <source>Voltage</source>
         <translation>Napięcie</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="198"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="199"/>
         <source>Current</source>
         <translation>Prąd</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="198"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="199"/>
         <source>Power</source>
         <translation>Moc</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="235"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="236"/>
         <source>Failure</source>
         <translation>Awaria</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/owon_spm.cpp" line="248"/>
+        <location filename="../../src/device/decoders/owon_spm.cpp" line="249"/>
         <source>Multimeter</source>
         <translation>Multimetr</translation>
     </message>
@@ -2508,6 +2508,24 @@
         <location filename="../../src/device/decoders/rigol_dg.cpp" line="74"/>
         <source>CH%1 Amplitude</source>
         <translation>CH%1 Amplituda</translation>
+    </message>
+</context>
+<context>
+    <name>DecoderScpiPsu</name>
+    <message>
+        <location filename="../../src/device/decoders/scpi_psu.cpp" line="122"/>
+        <source>Voltage</source>
+        <translation>Napięcie</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/scpi_psu.cpp" line="125"/>
+        <source>Current</source>
+        <translation>Prąd</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/scpi_psu.cpp" line="126"/>
+        <source>Power</source>
+        <translation>Moc</translation>
     </message>
 </context>
 <context>
@@ -3157,97 +3175,97 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="213"/>
+        <location filename="../../src/device/devicetype.cpp" line="214"/>
         <source>Handheld multimeter</source>
         <translation>Multimetr ręczny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="214"/>
+        <location filename="../../src/device/devicetype.cpp" line="215"/>
         <source>Bench multimeter</source>
         <translation>Multimetr stacjonarny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="215"/>
+        <location filename="../../src/device/devicetype.cpp" line="216"/>
         <source>Clamp meter</source>
         <translation>Miernik cęgowy</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="216"/>
+        <location filename="../../src/device/devicetype.cpp" line="217"/>
         <source>Thermometer</source>
         <translation>Termometr</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="217"/>
+        <location filename="../../src/device/devicetype.cpp" line="218"/>
         <source>Luxmeter</source>
         <translation>Luksomierz</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="218"/>
+        <location filename="../../src/device/devicetype.cpp" line="219"/>
         <source>Air quality meter</source>
         <translation>Miernik jakości powietrza</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="219"/>
+        <location filename="../../src/device/devicetype.cpp" line="220"/>
         <source>Sound level meter</source>
         <translation>Miernik poziomu dźwięku</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="220"/>
+        <location filename="../../src/device/devicetype.cpp" line="221"/>
         <source>Anemometer</source>
         <translation>Anemometr</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="221"/>
+        <location filename="../../src/device/devicetype.cpp" line="222"/>
         <source>Tachometer</source>
         <translation>Tachometr</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="222"/>
+        <location filename="../../src/device/devicetype.cpp" line="223"/>
         <source>Microcontroller</source>
         <translation>Mikrokontroler</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="223"/>
+        <location filename="../../src/device/devicetype.cpp" line="224"/>
         <source>Battery monitor</source>
         <translation>Monitor baterii</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="224"/>
+        <location filename="../../src/device/devicetype.cpp" line="225"/>
         <source>Solar charge controller</source>
         <translation>Regulator ładowania solarnego</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="225"/>
+        <location filename="../../src/device/devicetype.cpp" line="226"/>
         <source>Inverter</source>
         <translation>Falownik</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="226"/>
+        <location filename="../../src/device/devicetype.cpp" line="227"/>
         <source>Power supply</source>
         <translation>Zasilacz</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="227"/>
+        <location filename="../../src/device/devicetype.cpp" line="228"/>
         <source>Bench oscilloscope</source>
         <translation>Oscyloskop stacjonarny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="228"/>
+        <location filename="../../src/device/devicetype.cpp" line="229"/>
         <source>Handheld oscilloscope</source>
         <translation>Oscyloskop ręczny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="229"/>
+        <location filename="../../src/device/devicetype.cpp" line="230"/>
         <source>Function generator</source>
         <translation>Generator funkcyjny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="230"/>
+        <location filename="../../src/device/devicetype.cpp" line="231"/>
         <source>Virtual meter</source>
         <translation>Miernik wirtualny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="231"/>
+        <location filename="../../src/device/devicetype.cpp" line="232"/>
         <source>Generic</source>
         <translation>Ogólny</translation>
     </message>
@@ -8817,111 +8835,116 @@ Czy multimetr jest podłączony i włączony?</translation>
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="75"/>
+        <source>variable bytes ASCII, SCPI polled over USBTMC, power supply (Rigol DP700/DP800, Keysight E3631xA, R&amp;S HMC804x/NGE100/HMP)</source>
+        <translation>zmienna liczba bajtów ASCII, SCPI odpytywane przez USBTMC, zasilacz (Rigol DP700/DP800, Keysight E3631xA, R&amp;S HMC804x/NGE100/HMP)</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="76"/>
         <source>variable bytes ASCII, polled, function generator (Juntek JDS6600)</source>
         <translation>bajty o zmiennej długości ASCII, odpytywane, generator funkcyjny (Juntek JDS6600)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="76"/>
+        <location filename="../../src/device/protocols.cpp" line="77"/>
         <source>text lines from HID records, CO2/temperature/humidity (TFA AIRCO2NTROL)</source>
         <translation>wiersze tekstu z rekordów HID, CO2/temperatura/wilgotność (TFA AIRCO2NTROL)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="77"/>
+        <location filename="../../src/device/protocols.cpp" line="78"/>
         <source>variable bytes ASCII, polled with CONF?/FETC? (Agilent/Keysight U12xx)</source>
         <translation>zmienna liczba bajtów ASCII, odpytywany przez CONF?/FETC? (Agilent/Keysight U12xx)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="78"/>
+        <location filename="../../src/device/protocols.cpp" line="79"/>
         <source>19 bytes ASCII, continuous after a start byte (UNI-T UT32x thermometers)</source>
         <translation>19 bajtów ASCII, ciągły po bajcie startowym (termometry UNI-T UT32x)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="79"/>
+        <location filename="../../src/device/protocols.cpp" line="80"/>
         <source>18 bytes binary, continuous, two values (MASTECH MS6514 thermometer)</source>
         <translation>18 bajtów binarnych, ciągły, dwie wartości (termometr MASTECH MS6514)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="80"/>
+        <location filename="../../src/device/protocols.cpp" line="81"/>
         <source>17 bytes binary, polled (APPA 506/208, BENNING MM 12; APPA S, 150B, 170B over Bluetooth LE)</source>
         <translation>17 bajtów binarnych, odpytywany (APPA 506/208, BENNING MM 12; APPA S, 150B, 170B przez Bluetooth LE)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="81"/>
+        <location filename="../../src/device/protocols.cpp" line="82"/>
         <source>59 bytes binary, polled (APPA 503/505, Voltcraft VC-930/950)</source>
         <translation>59 bajtów binarnych, odpytywany (APPA 503/505, Voltcraft VC-930/950)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="82"/>
+        <location filename="../../src/device/protocols.cpp" line="83"/>
         <source>33 bytes, continuous, lx or fc (UNI-T UT382 luxmeter)</source>
         <translation>33 bajty, ciągły, lx lub fc (luksomierz UNI-T UT382)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="83"/>
+        <location filename="../../src/device/protocols.cpp" line="84"/>
         <source>8 bytes binary, continuous after a start command, lx and °C (Benetech GM1020)</source>
         <translation>8 bajtów binarnych, ciągły po poleceniu startowym, lx i °C (Benetech GM1020)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="84"/>
+        <location filename="../../src/device/protocols.cpp" line="85"/>
         <source>10 to 19 bytes, scrambled LCD segments, streamed over Bluetooth LE (ZOTEK, ANENG)</source>
         <translation>10 do 19 bajtów, zaszyfrowane segmenty LCD, wysyłane przez Bluetooth LE (ZOTEK, ANENG)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="85"/>
+        <location filename="../../src/device/protocols.cpp" line="86"/>
         <source>14 bytes binary, streamed over Bluetooth LE (FS9721, HoldPeak HP-570C-APP)</source>
         <translation>14 bajtów binarnych, wysyłane przez Bluetooth LE (FS9721, HoldPeak HP-570C-APP)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="86"/>
+        <location filename="../../src/device/protocols.cpp" line="87"/>
         <source>6 bytes binary, streamed over Bluetooth LE (OWON B35T+, B41T+, OW18E, CM2100B)</source>
         <translation>6 bajtów binarnie, wysyłane przez Bluetooth LE (OWON B35T+, B41T+, OW18E, CM2100B)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="87"/>
+        <location filename="../../src/device/protocols.cpp" line="88"/>
         <source>15 bytes binary, streamed over Bluetooth LE (OWON CMS101, OW65B-OW69B, Voltcraft VC871-VC925 PV)</source>
         <translation>15 bajtów binarnie, przesyłane przez Bluetooth LE (OWON CMS101, OW65B-OW69B, Voltcraft VC871-VC925 PV)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="88"/>
+        <location filename="../../src/device/protocols.cpp" line="89"/>
         <source>AB CD frames of any length with float values, streamed once asked (UNI-T UT181A, UT-D09 cable or UT-D07B adapter)</source>
         <translation>Ramki AB CD o dowolnej długości z wartościami zmiennoprzecinkowymi, wysyłane na żądanie (UNI-T UT181A, kabel UT-D09 lub adapter UT-D07B)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="89"/>
+        <location filename="../../src/device/protocols.cpp" line="90"/>
         <source>39 bytes, streamed (Voltcraft VC-880, VC650BT, CP2110 USB cable)</source>
         <translation>39 bajtów, strumieniowo (Voltcraft VC-880, VC650BT, kabel USB CP2110)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="90"/>
+        <location filename="../../src/device/protocols.cpp" line="91"/>
         <source>66 bytes, polled (Voltcraft VC-890, CP2110 USB cable)</source>
         <translation>66 bajtów, odpytywany (Voltcraft VC-890, kabel USB CP2110)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="91"/>
+        <location filename="../../src/device/protocols.cpp" line="92"/>
         <source>AB CD frames with float values, streamed after a connect command (UNI-T UT171A/B/C, UT-D09 cable or UT-D07B adapter)</source>
         <translation>Ramki AB CD z wartościami zmiennoprzecinkowymi, wysyłane po poleceniu połączenia (UNI-T UT171A/B/C, kabel UT-D09 lub adapter UT-D07B)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="92"/>
+        <location filename="../../src/device/protocols.cpp" line="93"/>
         <source>8 bytes from AC, BCD digits, no checksum (UNI-T UT8802 bench meter, CP2110 USB)</source>
         <translation>8 bajtów od AC, cyfry BCD, bez sumy kontrolnej (multimetr stołowy UNI-T UT8802, CP2110 USB)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="93"/>
+        <location filename="../../src/device/protocols.cpp" line="94"/>
         <source>21 bytes from AB CD, ASCII display (UNI-T UT8803 bench meter with LCR, CP2110 USB)</source>
         <translation>21 bajtów od AB CD, wyświetlacz ASCII (multimetr stołowy UNI-T UT8803 z LCR, CP2110 USB)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="94"/>
+        <location filename="../../src/device/protocols.cpp" line="95"/>
         <source>19 bytes from F2 with an XOR check, main and secondary display (EEVblog 121GW, Bluetooth LE)</source>
         <translation>19 bajtów od F2 z kontrolą XOR, wyświetlacz główny i pomocniczy (EEVblog 121GW, Bluetooth LE)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="95"/>
+        <location filename="../../src/device/protocols.cpp" line="96"/>
         <source>32-byte reading packets with CRC-16 after a password login (Brymen BM788BT, BM787BT, Bluetooth LE)</source>
         <translation>32-bajtowe pakiety odczytu z CRC-16 po logowaniu hasłem (Brymen BM788BT, BM787BT, Bluetooth LE)</translation>
     </message>
     <message>
-        <location filename="../../src/device/protocols.cpp" line="96"/>
+        <location filename="../../src/device/protocols.cpp" line="97"/>
         <source>Unknown meter: bytes only, for a capture (Capture...)</source>
         <translation>Nieznany miernik: tylko bajty, do zapisu ramek (Zapis ramek…)</translation>
     </message>

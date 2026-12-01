@@ -94,6 +94,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::GwInstekPSP:
     case FrameFormat::RDTechDPS:
     case FrameFormat::RDTechRD:
+    case FrameFormat::ScpiPsu:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;

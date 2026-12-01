@@ -1,0 +1,24 @@
+protocol: ScpiPsu
+decoder: src/device/decoders/scpi_psu.cpp
+devices: [Rigol DP711 *, Rigol DP712 *, Rigol DP821A *, Rigol DP831A *, Rigol DP832 *, Rigol DP832A *, Keysight E36311A *, Keysight E36312A *, Keysight E36313A *, Rohde & Schwarz HMC8041 *, Rohde & Schwarz HMC8042 *, Rohde & Schwarz HMC8043 *, Rohde & Schwarz NGE102B *, Rohde & Schwarz NGE103B *, Rohde & Schwarz HMP2020 *, Rohde & Schwarz HMP2030 *, Rohde & Schwarz HMP4030 *, Rohde & Schwarz HMP4040 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/scpi-pps (profiles.c: models, channels, command sets of Rigol DP700/DP800, Keysight E36300, R&S HMC804x/HMP/NGE)"
+
+# SCPI bench supplies over USBTMC, LF-ended. Read only: QtDMM sends no
+# SYST:REM and sets nothing. Each round, for every output channel n:
+#
+#   Rigol DP800      :MEAS:VOLT? CHn   :MEAS:CURR? CHn     (DP700: without CHn)
+#   Keysight E3631xA MEAS:VOLT? (@n)   MEAS:CURR? (@n)
+#   R&S HMC/NGE/HMP  INST:NSEL n, then MEAS:VOLT? / MEAS:CURR?
+#
+#   -> "12.000" or "+1.20000000E+01": volts, amperes
+#
+# Values (ids): per channel U, I, P = U*I (channel 1: 0 1 2, channel 2:
+# 3 4 5, ... HMP4040: 12 values). An answer is a plain number and cannot be
+# read without its question, hence no vectors here; tests/test_decoder.cpp
+# asks and answers.
+#
+# Open until a device is tried: the answer forms of each family, how fast
+# they answer over USBTMC, the USB VID/PID of each model.
+vectors: []

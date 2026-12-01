@@ -8,6 +8,7 @@
 #include "device/decoders/rdtech.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
+#include "device/decoders/scpi_psu.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -354,6 +355,57 @@ int main(int argc, char **argv)
         bad("SOUR1:VOLT? gives CH1's amplitude");
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
+    }
+    // SCPI supplies (libsigrok scpi-pps): each family its way to choose the
+    // channel; U, I, P per channel
+    {
+      auto bad = [&](const QString &what)
+      {
+        qWarning() << "ScpiPsu:" << what;
+        ++problems;
+      };
+      auto base = DmmDecoder::getInstance(FrameFormat::ScpiPsu);
+      auto plan = [&](const char *model, int n)
+      {
+        base->setModel(model);
+        QByteArrayList asked;
+        for (int i = 0; i < n; ++i)
+          asked << base->pollRequest();
+        return asked;
+      };
+      if (plan("DP711 *", 3) != QByteArrayList{ ":MEAS:VOLT?\n", ":MEAS:CURR?\n", ":MEAS:VOLT?\n" })
+        bad("DP711: one channel, no CHn");
+      if (plan("Rigol DP832 *", 6) != QByteArrayList{ ":MEAS:VOLT? CH1\n", ":MEAS:VOLT? CH2\n", ":MEAS:VOLT? CH3\n",
+                                                      ":MEAS:CURR? CH1\n", ":MEAS:CURR? CH2\n", ":MEAS:CURR? CH3\n" })
+        bad("DP832: three channels with CHn");
+      if (plan("E36313A *", 2) != QByteArrayList{ "MEAS:VOLT? (@1)\n", "MEAS:VOLT? (@2)\n" })
+        bad("Keysight: (@n)");
+      if (plan("HMP4040 *", 5) != QByteArrayList{ "INST:NSEL 1\nMEAS:VOLT?\n", "INST:NSEL 2\nMEAS:VOLT?\n", "INST:NSEL 3\nMEAS:VOLT?\n",
+                                                  "INST:NSEL 4\nMEAS:VOLT?\n", "INST:NSEL 1\nMEAS:CURR?\n" })
+        bad("R&S: INST:NSEL before, four channels, got " + QString::fromLatin1(plan("HMP4040 *", 5).join('|')));
+
+      // DP832: 12 V on CH1, 5 V on CH2; 0.5 A on CH1 gives P 6 W
+      base->setModel("DP832 *");
+      base->pollRequest();
+      const auto u1 = base->decode("12.000\n", 0);
+      if (!u1 || u1->main().id != 0 || u1->main().dval != 12.0 || u1->main().unit != "V" || u1->main().name != "Voltage 1")
+        bad("CH1 voltage, id 0");
+      base->pollRequest();
+      const auto u2 = base->decode("+5.00000000E+00\n", 0);
+      if (!u2 || u2->main().id != 3 || u2->main().dval != 5.0)
+        bad("CH2 voltage, id 3, from an E-form answer");
+      base->pollRequest();
+      base->decode("0.000\n", 0);   // CH3
+      base->pollRequest();
+      const auto i1 = base->decode("0.500\n", 0);
+      if (!i1 || i1->channels.size() != 2 || i1->main().id != 1 || i1->main().dval != 0.5 || i1->channels[1].id != 2
+          || i1->channels[1].dval != 6.0 || i1->channels[1].unit != "W")
+        bad("CH1 current id 1 and power 6 W id 2");
+      if (base->decode("12.000\n", 0))   // no question pending: a bare number is nothing
+        bad("an answer without its question");
+      const DecoderScpiPsu::Profile *hmp = DecoderScpiPsu::profileOf("Rohde & Schwarz HMP4040 *");
+      if (!hmp || hmp->channels != 4 || DecoderScpiPsu::profileOf("DP999") != nullptr)
+        bad("profiles by model");
     }
     // RDTech DPS/RD (libsigrok rdtech-dps): Modbus RTU, one request for
     // all registers; JDS6600 (libsigrok juntek-jds6600): :r23=0. and so on

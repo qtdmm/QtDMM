@@ -185,7 +185,8 @@
       },
       "types": [
         "handheld_dmm",
-        "bench_dmm"
+        "bench_dmm",
+        "power_supply"
       ]
     },
     "victron": {
@@ -881,7 +882,23 @@
         "secondary": "#BFC4C9"
       },
       "types": [
-        "function_generator"
+        "function_generator",
+        "power_supply"
+      ]
+    },
+    "rohde_schwarz": {
+      "name": "Rohde & Schwarz",
+      "match": [
+        "Rohde & Schwarz"
+      ],
+      "url": "https://www.rohde-schwarz.com/",
+      "example_device": "HMP4040",
+      "colors": {
+        "primary": "#4A5560",
+        "secondary": "#00A0DC"
+      },
+      "types": [
+        "power_supply"
       ]
     },
     "rdtech": {
