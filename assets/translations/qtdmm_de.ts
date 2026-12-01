@@ -8510,6 +8510,11 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="32"/>
+        <source>14 bytes ASCII/binary, continuous (PeakTech 2025 A)</source>
+        <translation>14 Bytes ASCII/Binär, kontinuierlich (PeakTech 2025 A)</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="32"/>
         <source>9 bytes binary, continuous (RS 22-812)</source>
         <translation>9 Bytes binär, kontinuierlich (RS 22-812)</translation>
     </message>

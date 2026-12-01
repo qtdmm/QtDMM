@@ -31,7 +31,7 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"Victor", "86C *", "", 2400, FrameFormat::QM1537Continuous, 8, 1, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Voltcraft", "VC 850 *", "", 2400, FrameFormat::QM1537Continuous, 8, 1, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"EZA", "EZ-735 *", "", 2400, FrameFormat::QM1537Continuous, 8, 1, 1, 0, 4000, 0, 0, 1});
-  DmmDecoder::addConfig({"PeakTech", "2025 A", "", 9600, FrameFormat::PeakTech2025A, 8, 1, 1, 0, 6000, false, true, true});
+  DmmDecoder::addConfig({"PeakTech", "2025 A", "", 9600, FrameFormat::PeakTech2025A, 8, 1, 1, 0, 6000, 0, 1, 1});
   return true;
 }();
 

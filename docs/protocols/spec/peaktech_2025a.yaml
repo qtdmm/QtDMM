@@ -7,7 +7,12 @@ unit_map:
 sources:
   - docs/protocols/sources/peaktech_2025a_capture.txt
 # Byte 6 is ASCII fractional digit count (1, 2, 3 observed).
-# Range mode and other functions have not yet been verified on hardware.
+# Hardware tests on Windows, 2026-12-01: 16 of 20 checklist items passed.
+# Confirmed: temperature (C), resistance (Ohm/kOhm/MOhm), DC voltage
+# with two and three fractional digits and negative polarity, AC voltage,
+# capacitance (nF/uF), frequency, diode, continuity, OL, HOLD, auto/manual range.
+# Not tested: DC mV, DC current, AC current, duty cycle.
+# Raw vectors below cover only the captured readings, not all manual tests.
 vectors:
   - source_line: "22.0 °C"
     bytes: 2B 30 32 32 30 20 31 21 48 00 02 02 0D 0A
