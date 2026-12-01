@@ -1,0 +1,27 @@
+protocol: GwInstekPSP
+decoder: src/device/decoders/gwinstek.cpp
+devices: [GW Instek PSP-405 *, GW Instek PSP-603 *, GW Instek PSP-2010 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/gwinstek-psp (api.c models, protocol.c L query, 37 bytes, flags at 31/32), 2400 8N1"
+
+# One-channel programmable supplies (PSP-405 40 V 5 A, PSP-603 60 V 3.5 A,
+# PSP-2010 20 V 10 A) over RS-232 at 2400 8N1. Commands end with CR LF:
+#
+#   L   -> 37 characters, then CR LF (CR CR LF in the URPSP1 mode):
+#          V<voltage>A<current>W<power>U<voltage limit>I<current limit>
+#          followed by status flags; character 31 output on, 32 OTP.
+#          libsigrok reads it with sscanf "V%fA%fW%fU%dI%f".
+#   KOE / KOD   output on / off
+#
+# With the output off the line carries the voltage setpoint; QtDMM then
+# shows 0 V, as libsigrok does. Values U, I, P (ids 0 1 2); OTP is the
+# reading's error. Read only.
+#
+# The vector is built from libsigrok's description (no capture): the flag
+# characters after the limits are not known beyond 31 and 32.
+vectors:
+  - source_line: "V12.34A1.234W015.2U40I5.0000000100000"   # 12.34 V, 1.234 A, 15.2 W, output on
+    bytes: 56 31 32 2E 33 34 41 31 2E 32 33 34 57 30 31 35 2E 32 55 34 30 49 35 2E 30 30 30 30 30 30 30 31 30 30 30 30 30 0D 0A
+    reading: {value: "12.34", unit: "V", coupling: DC}
+    expect: {special: DC, val: "12.34", id: 0, val2: "1.234", unit2: "A", dval2: 1.234, id2: 1}

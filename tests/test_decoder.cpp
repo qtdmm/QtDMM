@@ -354,6 +354,38 @@ int main(int argc, char **argv)
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
     }
+    // GW Instek GPD (libsigrok gwinstek-gpd): VOUT1? IOUT1? VOUT2? IOUT2?
+    // with LF, the reading with IOUT2?; PSP: L, one line, U 0 with output off
+    {
+      auto gpd = DmmDecoder::getInstance(FrameFormat::GwInstekGPD);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "GwInstek:" << what;
+        ++problems;
+      };
+      const QByteArrayList answers = { "12.000V\n", "0.500A\n", "5.000V\n", "1.000A\n" };
+      std::optional<DmmDecoder::DmmResponse> r;
+      for (const QByteArray &a : answers)
+      {
+        if (!gpd->pollRequest().endsWith("?\n"))
+          bad("questions end with LF");
+        r = gpd->decode(a, 0);
+        if (r && a != answers.last())
+          bad("the reading only with IOUT2?");
+      }
+      if (!r || r->channels.size() != 4 || r->channels[0].dval != 12.0 || r->channels[1].dval != 0.5
+          || r->channels[2].dval != 5.0 || r->channels[3].dval != 1.0 || r->channels[3].unit != "A")
+        bad("U1 I1 U2 I2");
+      if (gpd->pollRequest() != "VOUT1?\n")
+        bad("the round starts again");
+
+      auto psp = DmmDecoder::getInstance(FrameFormat::GwInstekPSP);
+      if (psp->pollRequest() != "L\r\n")
+        bad("PSP: L with CR LF");
+      r = psp->decode("V12.34A1.234W015.2U40I5.0000000000000\r\n", 0);   // output off
+      if (!r || r->channels[0].dval != 0.0 || r->channels[1].dval != 1.234)
+        bad("PSP: U 0 with the output off");
+    }
     // OWON XDM (libsigrok scpi-dmm): FUNC? every 4th round, MEAS1? the
     // value in base units; 1E+9 overload
     {

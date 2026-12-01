@@ -511,7 +511,8 @@
         "secondary": "#24282D"
       },
       "types": [
-        "handheld_dmm"
+        "handheld_dmm",
+        "power_supply"
       ]
     },
     "holdpeak": {

@@ -89,6 +89,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::OwonP4000:
     case FrameFormat::Manson:
     case FrameFormat::Motech:
+    case FrameFormat::GwInstekGPD:
+    case FrameFormat::GwInstekPSP:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;

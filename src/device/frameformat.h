@@ -111,6 +111,8 @@ public:
     OwonXDM,
     Manson,
     Motech,
+    GwInstekGPD,
+    GwInstekPSP,
     EndOfList              // new stuff always before!
   };
 
