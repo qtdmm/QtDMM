@@ -255,11 +255,6 @@ void PoincarePlot::render(QPainter &p, const QRect &area)
     p.drawText(area, Qt::AlignCenter, !m_notice.isEmpty() ? m_notice
                                       : m_series.valueCount() > 0 ? tr("Waiting for the next reading")
                                                                   : tr("No readings yet"));
-    if (hold())
-    {
-      p.setPen(labels);
-      p.drawText(QPoint(plot.left() + 6, plot.top() + fm.ascent() + 4), tr("HOLD"));
-    }
     return;
   }
 
@@ -366,8 +361,6 @@ void PoincarePlot::render(QPainter &p, const QRect &area)
   if (std::isfinite(m_stats.sd1))
     lines << tr("SD1 %1").arg(valueText(m_stats.sd1)) << tr("SD2 %1").arg(valueText(m_stats.sd2));
   lines << tr("n = %1, k = %2").arg(m_stats.count).arg(m_series.lag());
-  if (hold())
-    lines << tr("HOLD");
   int y = plot.top() + fm.ascent() + 4;
   p.setPen(labels);
   for (const QString &line : lines)

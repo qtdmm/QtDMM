@@ -11,6 +11,7 @@
 
 #include <QApplication>
 #include <QMouseEvent>
+#include <QToolButton>
 
 int main(int argc, char **argv)
 {
@@ -93,6 +94,22 @@ int main(int argc, char **argv)
   {
     plot->replot();
     histogram.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/histogram_system_dark.png");
+  }
+
+  // hold: the button in the corner, the picture without it
+  {
+    QToolButton *button = histogram.holdButton();
+    int toggled = 0;
+    QObject::connect(&histogram, &GraphCommon::holdToggled, &histogram, [&toggled] { ++toggled; });
+    check(button && button->isVisible(), "hold button shown");
+    check(button && button->geometry().right() > histogram.width() - 8 && button->geometry().top() < 8,
+          "hold button at the top right");
+    button->click();
+    check(histogram.hold() && button->isChecked() && toggled == 1, "the button holds");
+    const QPixmap shot = histogram.picture();
+    check(!shot.isNull() && button->isVisible(), "picture() keeps the button on screen");
+    histogram.setHold(false);   // the menu's way
+    check(!button->isChecked() && toggled == 2, "released from the menu: button up");
   }
 
   if (failed == 0)

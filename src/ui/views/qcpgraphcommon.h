@@ -7,7 +7,7 @@
 class QCPTextElement;
 
 /// A side plot drawn with QCustomPlot (XY diagram, histogram, heatmap): the
-/// plot of QcpPlotBase with a title row and the "no data" and HOLD notes.
+/// plot of QcpPlotBase with a title row and the "no data" note.
 /// A plot keeps its samples, draws them in refreshPlot() and freezes a copy
 /// in holdChanged().
 class QcpGraphCommon : public QcpPlotBase
@@ -47,5 +47,4 @@ private:
   QString         m_shortTitle;
   QCPTextElement *m_titleElement = nullptr;
   QCPItemText    *m_noData = nullptr;
-  QCPItemText    *m_holdItem = nullptr;
 };

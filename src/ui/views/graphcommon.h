@@ -6,10 +6,16 @@
 
 #include <QWidget>
 
+class QIcon;
+class QToolButton;
+
 /// What every side plot has, whatever draws it: the design's colours, a
 /// title and hold. The plots keep and draw their samples themselves; the
 /// ones on QCustomPlot build on QcpGraphCommon, the Poincaré plot paints
 /// with QPainter (QCustomPlot does not suit it).
+///
+/// Hold has the same face in every graph: a button ⏸ / ▶ at the top right
+/// (the main graph has it in its time bar instead),, ▶ while the picture stands.
 class GraphCommon : public QWidget
 {
   Q_OBJECT
@@ -27,8 +33,25 @@ public:
   virtual void     setHold(bool hold);
   bool             hold() const { return m_hold; }
   virtual void     clear() = 0;
+  /// The picture as it is, without the hold button.
+  QPixmap          picture();
+  /// Pause, or play while @p held (the readings table's icons).
+  static QIcon     holdIcon(bool held);
+  /// For tests: the hold button.
+  QToolButton     *holdButton() const { return m_holdButton; }
+
+Q_SIGNALS:
+  /// Hold went on or off (button or menu).
+  void             holdToggled(bool hold);
+
+protected:
+  /// The main graph: the button is in its time bar.
+  void             setHoldButtonShown(bool shown);
+  void             resizeEvent(QResizeEvent *event) override;
 
 private:
+  QToolButton *m_holdButton;
+
   PlotTheme m_theme;
   QString   m_title;
   bool      m_hold = false;

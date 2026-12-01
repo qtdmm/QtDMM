@@ -33,7 +33,7 @@ by another one. Above the plot stand the device and the name of the value.
 Right-click the histogram to:
 
 - **Picture** ▸ **Hold** - freeze the current bars while new readings continue to
-  collect; the **HOLD** mark appears in the plot. Releasing Hold shows the
+  collect; the pause button at the top right does the same. Releasing Hold shows the
   accumulated readings again.
 - **Picture** ▸ **Reset** - remove all collected readings.
 - **Picture** ▸ **Copy** - copy it to the clipboard.

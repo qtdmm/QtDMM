@@ -4310,6 +4310,22 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
 </context>
 <context>
+    <name>GraphCommon</name>
+    <message>
+        <location filename="../../src/ui/views/graphcommon.cpp" line="16"/>
+        <location filename="../../src/ui/views/graphcommon.cpp" line="49"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="95"/>
+        <source>Hold picture</source>
+        <translation>Zatrzymaj obraz</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/graphcommon.cpp" line="49"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="94"/>
+        <source>Go on</source>
+        <translation>Wznów</translation>
+    </message>
+</context>
+<context>
     <name>GraphMinimap</name>
     <message>
         <location filename="../../src/ui/views/graphminimap.cpp" line="15"/>
@@ -4568,37 +4584,37 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GraphTimeBar</name>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="22"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
         <source>All</source>
         <translation>Wszystko</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="22"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
         <source>1 min</source>
         <translation>1 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="22"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
         <source>5 min</source>
         <translation>5 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="23"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="25"/>
         <source>30 min</source>
         <translation>30 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="32"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="34"/>
         <source>Show the whole recording, growing with it</source>
         <translation>Pokaż całe nagranie; okno rośnie razem z nim</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="33"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="35"/>
         <source>Show the last %1</source>
         <translation>Pokaż ostatnie %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="74"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="76"/>
         <source>Statistics: the values at the cursors, from A to B and over the time shown</source>
         <translation>Statystyka: wartości przy kursorach, od A do B i w pokazanym czasie</translation>
     </message>
@@ -4666,18 +4682,18 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Pasmo min/maks</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="66"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="68"/>
         <source>Note now... (N)</source>
         <translation>Notatka teraz… (N)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="395"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="399"/>
         <location filename="../../src/ui/views/graphwords.h" line="26"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="401"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="405"/>
         <source>%n outlier(s) hidden</source>
         <translation>
             <numerusform>%n wartość odstająca ukryta</numerusform>
@@ -4686,7 +4702,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="391"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="395"/>
         <location filename="../../src/ui/views/graphwords.h" line="27"/>
         <source>Live</source>
         <translation>Na żywo</translation>
@@ -5107,27 +5123,27 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Stały zakres [%1]</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="241"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="245"/>
         <source>no unit</source>
         <translation>bez jednostki</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="287"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="291"/>
         <source>%1: no free axis</source>
         <translation>%1: brak wolnej osi</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="391"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="395"/>
         <source>Live · held</source>
         <translation>Na żywo · wstrzymane</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="393"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="397"/>
         <source>Recording · %1</source>
         <translation>Nagranie · %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="397"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="401"/>
         <source>Stopped · %1</source>
         <translation>Zatrzymane · %1</translation>
     </message>
@@ -8498,35 +8514,29 @@ Czy multimetr jest podłączony i włączony?</translation>
         <translation>Brak odczytów</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="310"/>
+        <location filename="../../src/ui/views/poincareplot.cpp" line="305"/>
         <source>x(n)</source>
         <translation>x(n)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="311"/>
+        <location filename="../../src/ui/views/poincareplot.cpp" line="306"/>
         <source>x(n+%1)</source>
         <translation>x(n+%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="367"/>
+        <location filename="../../src/ui/views/poincareplot.cpp" line="362"/>
         <source>SD1 %1</source>
         <translation>SD1 %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="367"/>
+        <location filename="../../src/ui/views/poincareplot.cpp" line="362"/>
         <source>SD2 %1</source>
         <translation>SD2 %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="368"/>
+        <location filename="../../src/ui/views/poincareplot.cpp" line="363"/>
         <source>n = %1, k = %2</source>
         <translation>n = %1, k = %2</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="261"/>
-        <location filename="../../src/ui/views/poincareplot.cpp" line="370"/>
-        <source>HOLD</source>
-        <translation>HOLD</translation>
     </message>
 </context>
 <context>
