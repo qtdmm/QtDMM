@@ -374,12 +374,12 @@ int main(int argc, char **argv)
         return asked;
       };
       if (plan("DP711 *", 3) != QByteArrayList{ ":MEAS:VOLT?\n", ":MEAS:CURR?\n", ":MEAS:VOLT?\n" })
-        bad("DP711: one channel, no CHn");
-      if (plan("Rigol DP832 *", 6) != QByteArrayList{ ":MEAS:VOLT? CH1\n", ":MEAS:VOLT? CH2\n", ":MEAS:VOLT? CH3\n",
-                                                      ":MEAS:CURR? CH1\n", ":MEAS:CURR? CH2\n", ":MEAS:CURR? CH3\n" })
-        bad("DP832: three channels with CHn");
-      if (plan("E36313A *", 2) != QByteArrayList{ "MEAS:VOLT? (@1)\n", "MEAS:VOLT? (@2)\n" })
-        bad("Keysight: (@n)");
+        bad("DP711: one channel, no INST:NSEL");
+      if (plan("Rigol DP832 *", 4) != QByteArrayList{ ":INST:NSEL 1\n:MEAS:VOLT?\n", ":INST:NSEL 2\n:MEAS:VOLT?\n",
+                                                      ":INST:NSEL 3\n:MEAS:VOLT?\n", ":INST:NSEL 1\n:MEAS:CURR?\n" })
+        bad("DP832: three channels with :INST:NSEL");
+      if (plan("E36313A *", 2) != QByteArrayList{ ":INST:NSEL 1\n:MEAS:VOLT?\n", ":INST:NSEL 2\n:MEAS:VOLT?\n" })
+        bad("Keysight: :INST:NSEL");
       if (plan("HMP4040 *", 5) != QByteArrayList{ "INST:NSEL 1\nMEAS:VOLT?\n", "INST:NSEL 2\nMEAS:VOLT?\n", "INST:NSEL 3\nMEAS:VOLT?\n",
                                                   "INST:NSEL 4\nMEAS:VOLT?\n", "INST:NSEL 1\nMEAS:CURR?\n" })
         bad("R&S: INST:NSEL before, four channels, got " + QString::fromLatin1(plan("HMP4040 *", 5).join('|')));

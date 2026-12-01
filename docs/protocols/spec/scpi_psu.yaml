@@ -8,9 +8,11 @@ sources:
 # SCPI bench supplies over USBTMC, LF-ended. Read only: QtDMM sends no
 # SYST:REM and sets nothing. Each round, for every output channel n:
 #
-#   Rigol DP800      :MEAS:VOLT? CHn   :MEAS:CURR? CHn     (DP700: without CHn)
-#   Keysight E3631xA MEAS:VOLT? (@n)   MEAS:CURR? (@n)
+#   Rigol, Keysight  :INST:NSEL n, then :MEAS:VOLT? / :MEAS:CURR?
 #   R&S HMC/NGE/HMP  INST:NSEL n, then MEAS:VOLT? / MEAS:CURR?
+#
+# (as libsigrok selects the channel for all of them; one-channel models
+# without INST:NSEL)
 #
 #   -> "12.000" or "+1.20000000E+01": volts, amperes
 #

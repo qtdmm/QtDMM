@@ -12,10 +12,10 @@
 /// device tried here, hence the "*".
 ///
 /// Every channel of the model is measured, `MEAS:VOLT?` and `MEAS:CURR?`
-/// each round; the channel is chosen as the family does it:
-/// - **Rigol:** `:MEAS:VOLT? CH2` (no channel on the one-channel DP700);
-/// - **Keysight:** `MEAS:VOLT? (@2)`;
-/// - **R&S:** `INST:NSEL 2` before `MEAS:VOLT?`.
+/// each round, the channel chosen with `INST:NSEL 2` before them in the
+/// same write (libsigrok's way for all three families; Rigol and Keysight
+/// with a colon in front, `:INST:NSEL 2`; a one-channel model without).
+/// The family tells the setting commands apart (control, ScpiPowerSupply).
 /// Answers are plain numbers ("12.000", "+1.20000000E+01").
 ///
 /// Values per channel U, I and P = U·I: ids 0 1 2 for channel 1, 3 4 5 for

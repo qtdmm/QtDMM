@@ -62,19 +62,13 @@ const DecoderScpiPsu::Profile *DecoderScpiPsu::profileOf(const QString &model)
 
 QList<DecoderScpi::Step> DecoderScpiPsu::planOf(Family family, int channels)
 {
-  const bool one = channels <= 1;
-  switch (family)
-  {
-    case Family::Rigol:
-      if (one)
-        return { { ":MEAS:VOLT?" }, { ":MEAS:CURR?" } };
-      return { { ":MEAS:VOLT? CH{ch}", {}, 0, 1, true }, { ":MEAS:CURR? CH{ch}", {}, 0, 1, true } };
-    case Family::Keysight:
-      return { { "MEAS:VOLT? (@{ch})", {}, 0, 1, true }, { "MEAS:CURR? (@{ch})", {}, 0, 1, true } };
-    case Family::RohdeSchwarz:
-      return { { "MEAS:VOLT?", "INST:NSEL {ch}", 0, 1, true }, { "MEAS:CURR?", "INST:NSEL {ch}", 0, 1, true } };
-  }
-  return {};
+  // every family chooses the channel with INST:NSEL, as libsigrok does
+  // (Rigol and Keysight with a colon in front); one channel: no choice
+  const QByteArray colon = family == Family::RohdeSchwarz ? QByteArray() : QByteArrayLiteral(":");
+  if (channels <= 1)
+    return { { colon + "MEAS:VOLT?" }, { colon + "MEAS:CURR?" } };
+  const QByteArray select = colon + "INST:NSEL {ch}";
+  return { { colon + "MEAS:VOLT?", select, 0, 1, true }, { colon + "MEAS:CURR?", select, 0, 1, true } };
 }
 
 DecoderScpiPsu::DecoderScpiPsu(FrameFormat::DataFormat df) : DecoderScpi(df, planOf(Family::Rigol, 1))
