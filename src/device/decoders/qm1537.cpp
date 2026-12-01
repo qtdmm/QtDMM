@@ -100,13 +100,9 @@ std::optional<DmmDecoder::DmmResponse> DecoderQM1537::decode(const QByteArray &d
   // 0..3, rather than the FS9922 decimal-position bit mask.
   if (m_type == FrameFormat::PeakTech2025A)
   {
-    switch (data[6])
-    {
-      case '1': m_result.main().val = insertCommaIT(m_result.main().val, 3); break;
-      case '2': m_result.main().val = insertCommaIT(m_result.main().val, 2); break;
-      case '3': m_result.main().val = insertCommaIT(m_result.main().val, 1); break;
-      // '0' means no decimal point (not yet captured).
-    }
+    // '1'..'3' digits after the point; '0' none (not captured yet)
+    if (const int after = data[6] - '0'; after >= 1 && after <= 3)
+      m_result.main().val = insertCommaIT(m_result.main().val, 4 - after);
   }
   else switch (data[6])
   {
