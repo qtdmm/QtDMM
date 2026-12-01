@@ -113,6 +113,7 @@ public:
     Motech,
     GwInstekGPD,
     GwInstekPSP,
+    PeakTech2025A,
     RDTechDPS,
     RDTechRD,
     JDS6600,
