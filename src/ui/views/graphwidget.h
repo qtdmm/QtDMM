@@ -27,6 +27,8 @@ class GraphMinimap;
 class GraphStateStrip;
 class GraphStatsPanel;
 class GraphTimeBar;
+class QStackedWidget;
+class QTabBar;
 class QCPAbstractItem;
 class QCPAxis;
 class QCPGraph;
@@ -195,9 +197,15 @@ public:
   void        setTimeCursor(int which, qint64 t);
   qint64      timeCursor(int which) const { return m_cursorT[which & 1]; }
   void        clearTimeCursors();
-  /// The statistics column next to the plot.
+  /// The side area next to the plot, its tabs Σ statistics and ⚙ display
+  /// (GraphModel::SidePage); 0 closed.
+  void        setSidePage(int page);
+  int         sidePage() const { return m_sidePage; }
+  /// The ⚙ tab's page (GraphDisplayPanel, made by GraphView); the graph owns it.
+  void        setDisplayPage(QWidget *page);
+  /// The side area open on the statistics.
   void        setStatsVisible(bool on);
-  bool        statsVisible() const { return m_statsOn; }
+  bool        statsVisible() const { return m_sidePage == kSideStats; }
   /// @}
 
   /// @name Lines on the left axis' value
@@ -424,6 +432,7 @@ Q_SIGNALS:
   void        windowChanged(int seconds);
   void        followAllChanged(bool on);
   void        statsVisibleChanged(bool on);
+  void        sidePageChanged(int page);
   void        cursorsChanged();
   /// The reference line, the added lines or the crossings' switch changed, by a drag too.
   void        referenceChanged();
@@ -628,7 +637,13 @@ private:
   QRubberBand *m_zoomBand = nullptr;
   GraphStatsPanel *m_statsPanel = nullptr;
   QTimer      m_statsTimer;
-  bool        m_statsOn = false;
+  QWidget    *m_side = nullptr;           ///< tabs and pages, next to the plot
+  QTabBar    *m_sideTabs = nullptr;
+  QStackedWidget *m_sideStack = nullptr;
+  QWidget    *m_displayPage = nullptr;
+  QString     m_sideStyle;                ///< the display page's switches in the theme's colours
+  int         m_sidePage = 0;
+  static constexpr int kSideStats = 1, kSideDisplay = 2;   ///< GraphModel::SidePage
   qint64      m_cursorT[2] = { -1, -1 };   ///< ms since the start of the recording, -1: none
   QCPItemStraightLine *m_cursorLine[2] = {};
   QCPItemStraightLine *m_cursorLevel[2] = {};

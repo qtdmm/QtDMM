@@ -62,8 +62,12 @@ public:
   bool        patternedLines() const { return m_patterns; }
   void        setPatternedLines(bool on);
 
-  /// The statistics column next to the plot.
-  bool        statsVisible() const { return m_stats; }
+  /// The side area next to the plot and its tab: none, Σ statistics or ⚙ display.
+  enum SidePage { SideNone = 0, SideStats = 1, SideDisplay = 2 };
+  int         sidePage() const { return m_side; }
+  void        setSidePage(int page);
+  /// The side area open on the statistics.
+  bool        statsVisible() const { return m_side == SideStats; }
   void        setStatsVisible(bool on);
 
   /// The overview strip below the plot, the strip of the meter's states in
@@ -110,7 +114,7 @@ public:
 
   /// Its settings in a window layout or bench under @p key ("Windows/graphView-2"):
   /// @p key + "-values", "-value-axes", "-fixed-ranges", "-variant",
-  /// "-patterns", "-stats", "-minimap", "-states", "-envelope",
+  /// "-patterns", "-side" (old: "-stats"), "-minimap", "-states", "-envelope",
   /// "-reference", "-reference-lines", "-crossings", "-outliers",
   /// "-window", "-all". What @p get does not have takes its default.
   using Get = std::function<QVariant(const QString &key, const QVariant &def)>;
@@ -123,7 +127,7 @@ Q_SIGNALS:
   void        valueAxesChanged();
   void        fixedRangesChanged();
   void        lookChanged();
-  void        statsVisibleChanged(bool on);
+  void        sidePageChanged(int page);
   void        overviewChanged();
   void        referenceChanged();
   void        outliersChanged();
@@ -136,7 +140,7 @@ private:
   QMap<QString, Range> m_fixedRanges;
   QString     m_variant;
   bool        m_patterns = false;
-  bool        m_stats = false;
+  int         m_side = SideNone;
   bool        m_minimap = true;
   bool        m_states = true;
   bool        m_envelope = false;

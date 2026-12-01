@@ -13,7 +13,7 @@ class QToolButton;
 /// The row above a graph: what it shows on the left ("Live", "Recording ·
 /// 0:01:20"), the legend of its curves next to it, and the time buttons on
 /// the right - "All" and the last 1, 5 or 30 minutes -, then the buttons
-/// for the overview, the min/max band, a note, the statistics and hold. It knows no graph: the
+/// for a note, the statistics (Σ), the display settings (⚙) and hold. It knows no graph: the
 /// window is set and asked for.
 class GraphTimeBar : public QWidget
 {
@@ -23,9 +23,8 @@ public:
 
   /// The button of the window shown is down: @p all, else the one of @p seconds if there is one.
   void        setWindow(int seconds, bool all);
-  /// The overview and the min/max band buttons are down.
-  void        setOverviewChecked(bool on);
-  void        setEnvelopeChecked(bool on);
+  /// The display button (⚙) is down: the side area shows its tab.
+  void        setDisplayChecked(bool on);
   /// The statistics button is down.
   void        setStatsChecked(bool on);
   /// The hold button is down (▶), else up (⏸).
@@ -50,9 +49,8 @@ public:
 Q_SIGNALS:
   /// A time button was clicked: @p seconds, 0 for "All".
   void        windowChosen(int seconds);
-  /// The overview button or the min/max band button was clicked.
-  void        overviewToggled(bool on);
-  void        envelopeToggled(bool on);
+  /// The display button (⚙) was clicked.
+  void        displayToggled(bool on);
   /// The note button (the pencil) was clicked.
   void        noteClicked();
   /// The statistics button (Σ, at the right end) was clicked.
@@ -72,8 +70,7 @@ private:
   QList<GraphLegend::Entry> m_entries;
   QColor      m_ink;
   QList<QToolButton *> m_buttons;
-  QToolButton *m_overview;
-  QToolButton *m_envelope;
+  QToolButton *m_display;
   QToolButton *m_note;
   QToolButton *m_stats;
   QToolButton *m_hold;

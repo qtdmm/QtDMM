@@ -959,6 +959,7 @@ QMdiSubWindow *MainWindow::addGraphWindow(const QString &name, const QString &ti
   graph->setWindowTitle(title);
   auto *view = new GraphView(m_session, graph, name, this);
   m_graphViews.insert(graph, view);
+  connect(view, &GraphView::moreSettings, m_wid, &InstanceWidget::configGraphSLOT);
   view->model()->setWindowSeconds(m_wid->settingsDialog()->graphPage()->windowSeconds());
   const Designs::GraphColors g = Designs::graphColors(Designs::current());
   graph->setThemeColors(g.background, g.grid, g.labels, g.data);
