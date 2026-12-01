@@ -284,9 +284,8 @@ next to the device, with a grey dot. **LCD** in the toolbar or the menu
 **LCD colours** on the *Appearance* settings page, for all displays:
 *Classic* (the yellow-green of most meters), *Backlight blue* (light
 segments on blue, the default), *Amber*, *High contrast* (black on white) or
-*Custom*, the tint set below it (*Custom face*). The same colours in a
-display's right-click menu are that display's own, until *As in the
-settings* or until its device is closed; the bench keeps them. Colours
+*Custom*, the tint set below it (*Custom face*). The same colours under **Colour scheme** in a
+display's right-click menu are that display's own, until *Default* or until its device is closed; the bench keeps them. Colours
 changed in the settings reach every display without colours of its own.
 
 **PASS/FAIL test** and **Limits...** in the same menu judge each reading

@@ -55,10 +55,11 @@ Right-click into the plot:
   later. With a larger distance slow changes show more clearly.
 - **Points** - how many readings the plot keeps, 100 to 5000.
 - **Ellipse SD1/SD2** - the ellipse on or off; the numbers stay.
-- **Hold picture** - freezes what you see; the readings go on being
+- **Picture** ▸ **Hold** - freezes what you see; the readings go on being
   collected, and the next update after releasing it shows them.
-- **Reset** - starts afresh.
-- **Save image...** - the plot as PNG or SVG.
+- **Picture** ▸ **Reset** - starts afresh.
+- **Picture** ▸ **Copy** - copies it to the clipboard.
+- **Picture** ▸ **Save...** - the plot as PNG or SVG.
 
 **Sources...** in its right-click menu chooses the value plotted, of any
 connected device; another one starts afresh. Kept with the window layout.

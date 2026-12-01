@@ -232,9 +232,9 @@ were; the integration curve carries on across a gap.
   keyboard: Ctrl++ / Ctrl+- zoom, Ctrl+0 shows the whole recording, after a
   click into the graph also `+`, `-`, `0`, the arrow keys, Home and End (see
   [Keyboard and mouse](keyboard.md)).
-- **Copy image** (right-click menu or Ctrl+Shift+C) puts a picture of the graph
+- **Copy image** (right-click menu **Picture ▸ Copy**, or Ctrl+Shift+C) puts a picture of the graph
   on the clipboard.
-- **Export image...** (right-click menu) writes the graph to a file: **SVG** or
+- **Export image...** (right-click menu **Picture ▸ Save...**) writes the graph to a file: **SVG** or
   **PDF** keep the curve, the axes and their labels as vectors, so they stay
   sharp at any size and can be edited in Inkscape or dropped into a document;
   **PNG** and **JPEG** are pixels. The picture is what the graph shows, so zoom
@@ -382,34 +382,36 @@ recording.
 
 ## The graph's menu
 
-The right-click menu of a graph holds, from top to bottom:
+The right-click menu of a graph holds, from top to bottom (the same order
+as in every other window):
 
-- What the click point means: **Note here...** (a note where you clicked;
-  N alone sets one at the newest reading), **Cursor A here** / **Cursor B
-  here**, and only when there is something to undo **Undo zoom** and
-  **Remove time cursors**.
-- **Start recording** / **Stop recording**, **Hold picture**, **Reset**.
-- **Display**: the switches **Overview**, **Min/max band**, **Meter
-  states**, **Statistics**, then the looks of this graph: **Colour
-  variant**, **Patterned lines**, **Axis** (each value on the left axis, one
-  of the right ones or Automatic; the range of each axis), **Reference
-  line** (with its crossings), **Outliers**.
-- **Output**: **Copy image**, **Export image...** (SVG and PDF keep the
-  plot as vectors, PNG, JPEG), **Print**, **Export...**, **Into the
-  project**, **Live in LabPlot**. The picture is the legend, the plot and
-  the states' strip, without the buttons, the overview and the statistics.
 - **Sources...** (the values of any open device), **Load recording...**
   (a file in this graph instead of the devices' readings; **Back to the
   device** returns. A device that starts recording or goes live ends the
   look at the file, and so do *Live* and *Clear* in the toolbar. A value
-  dragged onto a graph that shows a file is not taken), **New graph** (with
-  the same first value), **Configure...** (*Settings → Graph*).
+  dragged onto a graph that shows a file is not taken).
+- **Colour scheme**: this graph's colours (see below).
+- What the click point means: **Note here...** (a note where you clicked;
+  N alone sets one at the newest reading), **Cursor A here** / **Cursor B
+  here**, and only when there is something to undo **Undo zoom** and
+  **Remove time cursors**.
+- **Start recording** / **Stop recording**.
+- **Display**: the switches **Overview**, **Min/max band**, **Meter
+  states**, **Statistics**, then **Patterned lines**, **Axis** (each value
+  on the left axis, one of the right ones or Automatic; the range of each
+  axis), **Reference line** (with its crossings), **Outliers**.
+- **Output**: **Print**, **Export...**, **Into the
+  project**, **Live in LabPlot**. The picture is the legend, the plot and
+  the states' strip, without the buttons, the overview and the statistics.
+- **Configure...** (*Settings → Graph*).
+- **Picture**: **Hold**, **Reset**, **Copy**, **Save...** - the same
+  four in every graph window.
 - **Hide view** / **Close window** last.
 
 ## Colours
 
-At the top of **Settings → Graph**, **Draw the XY diagram, histogram and
-heatmap with OpenGL** lets the graphics card draw those three plots. It is
+At the top of **Settings → Graph**, **OpenGL: XY diagram, histogram and
+heatmap** lets the graphics card draw those three plots. It is
 off at first and still experimental: with several plots open it can leave
 artefacts and raise the load. QtDMM takes it at its next start.
 
@@ -443,8 +445,8 @@ colours; the meter's own values are dashed, dotted and dash-dotted anyway.
 Where the readings lie closer together than one round of a pattern, the
 curve is drawn solid: dashes on a dense line only flicker. The legend shows the patterns. It is off at first; whether it is on is kept
 with the window layout. The graph's
-right-click menu, **Display → Colour variant**, can choose other colours for this graph
-only; *As in the settings* goes back to the setting.
+right-click menu, **Colour scheme**, can choose other colours for this graph
+only; *Default* goes back to the setting.
 
 ## Export and import
 

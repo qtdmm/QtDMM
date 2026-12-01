@@ -571,6 +571,14 @@ protected:
   void        bindWindowAction(QAction *action, QMdiSubWindow *win);
   /// The window's context menu (from its header line).
   void        windowMenu(QMdiSubWindow *win, const QPoint &globalPos);
+  /// "Picture": hold, reset, copy and save, the same in every graph.
+  void        addPictureMenu(QMenu *menu, QWidget *context, bool held, const std::function<void(bool)> &setHold,
+                             const std::function<void()> &reset, const std::function<void()> &copy,
+                             const std::function<void()> &save);
+  void        addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QString &fileName);
+  void        addPanelColourMenu(QMenu *menu, QMdiSubWindow *win);
+  void        addGraphMarkActions(QMenu *menu, GraphWidget *graph, int mark);
+  void        addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &globalPos);
   /// The limit test's dialog for the meter @p ctl; @p enable ticks "Check
   /// the limits" in it (switched on from the menu without limits yet),
   /// @p id >= 0 sets the value it judges.

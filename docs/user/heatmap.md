@@ -23,11 +23,12 @@ that have not received a point.
 
 ## The context menu
 
-- **Hold picture** - freeze the current heatmap while new points continue to
+- **Picture** ▸ **Hold** - freeze the current heatmap while new points continue to
   collect; the **HOLD** mark appears in the plot. Releasing Hold displays the
   accumulated points.
-- **Reset** - clear the heatmap.
-- **Save image...** - save the visible heatmap as a PNG image.
+- **Picture** ▸ **Reset** - clear the heatmap.
+- **Picture** ▸ **Copy** - copy it to the clipboard.
+- **Picture** ▸ **Save...** - save the visible heatmap as a PNG image.
 
 Right-click **Sources...** also lets you assign different source values. Each
 heatmap window keeps its own source selection.
