@@ -41,6 +41,7 @@
 #include "decoders.h"
 #include "device/scpi/decoderscpi.h"
 #include "device/decoders/korad.h"
+#include "device/decoders/oksupply.h"
 #include "device/decoders/owon_spm.h"
 
 #include <stdio.h>
@@ -573,6 +574,9 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
     setState(LinkState::Connected, tr("Capture only %1").arg(deviceName()));
   else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()); korad && korad->lastWasQueuedAnswer())
     // VOUT1?, IOUT1?, a read-back: the reading comes with STATUS?
+    ;
+  else if (auto *ok = qobject_cast<DecoderOkSupply *>(m_decoder.get()); ok && ok->lastWasQueuedAnswer())
+    // the Motech's VOUT1, IOUT1: the reading comes with STATUS
     ;
   else if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()); !scpi || !scpi->lastWasQueuedAnswer())
     setState(LinkState::Connected, tr("Error %1").arg(deviceName()));

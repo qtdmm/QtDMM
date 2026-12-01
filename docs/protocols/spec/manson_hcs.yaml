@@ -1,0 +1,29 @@
+protocol: Manson
+decoder: src/device/decoders/oksupply.cpp
+devices: [Manson HCS-3100 *, Manson HCS-3102 *, Manson HCS-3104 *, Manson HCS-3150 *, Manson HCS-3200 *, Manson HCS-3202 *, Manson HCS-3204 *, Manson HCS-3300-USB *, Manson HCS-3302-USB *, Manson HCS-3304-USB *, Manson HCS-3400-USB *, Manson HCS-3402-USB *, Manson HCS-3404-USB *, Manson HCS-3600-USB *, Manson HCS-3602-USB *, Manson HCS-3604-USB *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/manson-hcs-3xxx (api.c models, protocol.c GETD), 9600 8N1"
+  - "HKJ TestController device file Manson HCS-3404.txt (30.11.2026): GETD, GETS, VOLT, CURR, SOUT0/1, GMOD"
+
+# One-channel bench supplies (Manson, sold also under other names) over a
+# USB serial chip at 9600 8N1. Commands end with CR, every answer is
+# followed by a line "OK" CR:
+#
+#   GETD    -> VVVVCCCCM   output voltage and current in 10 mV / 10 mA,
+#                          M 0 CV, 1 CC ("120000500": 12.00 V, 0.50 A, CV)
+#   GETS    -> VVVCCC      setpoints in 100 mV / 100 mA
+#   GMOD    -> the model ("HCS-3404")
+#   VOLT xxx, CURR xxx (x10), SOUT0 output on, SOUT1 off: OK only
+#
+# QtDMM reads GETD only (read only for now); a frame ends with the OK line.
+# Values U, I, P = U*I (ids 0 1 2). libsigrok takes the output as on when
+# the voltage is not 0; not shown here.
+#
+# Open until a device is tried: whether all models scale current by 10 mA
+# (the 2.5 A HCS-3104 might send mA), the answer time.
+vectors:
+  - source_line: "120000500 OK"   # 12.00 V, 0.50 A, CV
+    bytes: 31 32 30 30 30 30 35 30 30 0D 4F 4B 0D
+    reading: {value: "12.00", unit: "V", coupling: DC}
+    expect: {special: DC, val: "12.00", id: 0, val2: "0.50", unit2: "A", dval2: 0.5, id2: 1}

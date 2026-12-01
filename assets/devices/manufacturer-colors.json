@@ -511,7 +511,8 @@
         "secondary": "#24282D"
       },
       "types": [
-        "handheld_dmm"
+        "handheld_dmm",
+        "power_supply"
       ]
     },
     "holdpeak": {
@@ -896,9 +897,40 @@
       },
       "types": [
         "handheld_dmm",
+        "bench_dmm",
         "clamp_meter",
         "power_supply",
         "handheld_scope"
+      ]
+    },
+    "manson": {
+      "name": "Manson",
+      "match": [
+        "Manson"
+      ],
+      "url": "https://www.manson.com.hk/",
+      "example_device": "HCS-3302-USB",
+      "colors": {
+        "primary": "#2F6DB5",
+        "secondary": "#2B2E33"
+      },
+      "types": [
+        "power_supply"
+      ]
+    },
+    "motech": {
+      "name": "Motech",
+      "match": [
+        "Motech"
+      ],
+      "url": "",
+      "example_device": "LPS-305",
+      "colors": {
+        "primary": "#C8CCD0",
+        "secondary": "#2B2E33"
+      },
+      "types": [
+        "power_supply"
       ]
     }
   },

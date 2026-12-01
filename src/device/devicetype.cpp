@@ -58,6 +58,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::Fluke45:
     case FrameFormat::UniTUT8802:
     case FrameFormat::UniTUT8803:
+    case FrameFormat::OwonXDM:
       return BenchDmm;
     case FrameFormat::UniTUT32x:
     case FrameFormat::UniTUT320i:
@@ -87,6 +88,10 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::OwonSPE:
     case FrameFormat::Korad:
     case FrameFormat::OwonP4000:
+    case FrameFormat::Manson:
+    case FrameFormat::Motech:
+    case FrameFormat::GwInstekGPD:
+    case FrameFormat::GwInstekPSP:
       return PowerSupply;
     case FrameFormat::OwonSDS:
       return HandheldScope;
