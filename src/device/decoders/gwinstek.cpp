@@ -13,8 +13,8 @@
 // (GWInstek GPD-3303S*.txt); no device tried here, hence the "*".
 static const bool registered = []() {
   // GPD: 9600 8N1 (57600, 115200 settable on the supply); U1, I1, U2, I2
-  DmmDecoder::addConfig({"GW Instek", "GPD-2303S *", "", 9600, FrameFormat::GwInstekGPD, 8, 1, 1, 0, 4000, 0, 0, 0, "", "", 4});
-  DmmDecoder::addConfig({"GW Instek", "GPD-3303S *", "", 9600, FrameFormat::GwInstekGPD, 8, 1, 1, 0, 4000, 0, 0, 0, "", "", 4});
+  DmmDecoder::addConfig({"GW Instek", "GPD-2303S *", "", 9600, FrameFormat::GwInstekGPD, 8, 1, 1, 0, 4000, 0, 0, 0, "", "", 6});
+  DmmDecoder::addConfig({"GW Instek", "GPD-3303S *", "", 9600, FrameFormat::GwInstekGPD, 8, 1, 1, 0, 4000, 0, 0, 0, "", "", 6});
   // PSP: 2400 8N1; U, I, P
   DmmDecoder::addConfig({"GW Instek", "PSP-405 *", "", 2400, FrameFormat::GwInstekPSP, 8, 1, 1, 0, 4000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"GW Instek", "PSP-603 *", "", 2400, FrameFormat::GwInstekPSP, 8, 1, 1, 0, 4000, 0, 0, 0, "", "", 3});
@@ -85,7 +85,10 @@ std::optional<DmmDecoder::DmmResponse> DecoderGwInstek::parseAnswer(const Asked 
   return response({ { 0, m_values[0], 3, "V", tr("Voltage") + " 1" },
                     { 1, m_values[1], 3, "A", tr("Current") + " 1" },
                     { 2, m_values[2], 3, "V", tr("Voltage") + " 2" },
-                    { 3, m_values[3], 3, "A", tr("Current") + " 2" } });
+                    { 3, m_values[3], 3, "A", tr("Current") + " 2" },
+                    // the powers after them: U2, I2 keep their ids
+                    { 4, m_values[0] * m_values[1], 3, "W", tr("Power") + " 1" },
+                    { 5, m_values[2] * m_values[3], 3, "W", tr("Power") + " 2" } });
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderGwInstek::decodePsp(const QString &line)

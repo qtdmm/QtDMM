@@ -15,8 +15,8 @@ sources:
 #                                       beep, output, baud rate
 #   VSET1:12.000  ISET1:0.500  OUT1  OUT0   commands, no answer
 #
-# QtDMM asks the four values in turn; the reading (U1, I1, U2, I2, ids 0-3)
-# comes with IOUT2?. Read only. A bare value cannot be read without its
+# QtDMM asks the four values in turn; the reading (U1, I1, U2, I2, ids 0-3,
+# then P1, P2 computed, ids 4 5) comes with IOUT2?. Read only. A bare value cannot be read without its
 # question, hence no vectors here; tests/test_decoder.cpp asks and answers.
 #
 # Open until a device is tried: the baud rate set on the supply (9600 by

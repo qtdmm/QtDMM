@@ -15,7 +15,7 @@ sources:
 #   5-20  4 x float32 LE  T1-T4 in °C
 #   21-24 status T1-T4    high nibble 0 valid, 1 -OL, 2 OL, 3 no probe;
 #                         low nibble the thermocouple K J T E R S N B
-#   25-28 float32 LE      ambient temperature (left out)
+#   25-28 float32 LE      ambient temperature (value 5)
 #   29-32 int32 BE        time/count of the MAX/MIN/AVG mode
 #   33    mode            0 normal, 1 MAX, 2 MIN, 3 AVG
 #

@@ -17,8 +17,8 @@ sources:
 # LPS-301/302/303 have one channel (32 V, 2 or 3 A), LPS-304/305 two plus a
 # fixed 5 V (304) or 3.3-5 V (305) output that is not measured. QtDMM asks
 # VOUT1, IOUT1, (VOUT2, IOUT2,) STATUS in turn; the reading comes with
-# STATUS: U, I, P (ids 0 1 2), with two channels U1, I1, U2, I2 (ids 0-3,
-# no P: four values at most). Read only.
+# STATUS: U, I, P (ids 0 1 2), with two channels U1, I1, U2, I2, P1, P2
+# (ids 0-5). Read only.
 #
 # A bare number cannot be read without its question, hence no vectors here;
 # tests/test_decoder.cpp asks and answers in turn.

@@ -31,5 +31,5 @@ private:
   static QList<Step> stepsFor(FrameFormat::DataFormat df);
   std::optional<DmmResponse> decodePsp(const QString &line);
 
-  double m_values[4] = {};   ///< GPD: U1 I1 U2 I2
+  double m_values[4] = {};   ///< GPD: U1 I1 U2 I2 (P1 P2 computed from them)
 };
