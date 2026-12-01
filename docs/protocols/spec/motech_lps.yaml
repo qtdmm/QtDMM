@@ -1,0 +1,25 @@
+protocol: Motech
+decoder: src/device/decoders/oksupply.cpp
+devices: [Motech LPS-301 *, Motech LPS-302 *, Motech LPS-303 *, Motech LPS-304 *, Motech LPS-305 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/motech-lps-30x (api.c models and STATUS bits, protocol.c requests), 2400 8N1, DTR and RTS on"
+
+# Linear bench supplies over RS-232 at 2400 8N1 (DTR and RTS on, they power
+# the interface). Commands end with CR LF; an answer is a line, then "OK":
+#
+#   VOUT1 IOUT1 (VOUT2 IOUT2)   -> "12.34"  output voltage / current
+#   STATUS                      -> a number: bit 0 CC on channel 1, bit 1 CC
+#                                  on channel 2, bits 2-3 tracking, bit 6
+#                                  output on, bit 4 output 3 on
+#   MODEL                       -> "LPS-305"
+#
+# LPS-301/302/303 have one channel (32 V, 2 or 3 A), LPS-304/305 two plus a
+# fixed 5 V (304) or 3.3-5 V (305) output that is not measured. QtDMM asks
+# VOUT1, IOUT1, (VOUT2, IOUT2,) STATUS in turn; the reading comes with
+# STATUS: U, I, P (ids 0 1 2), with two channels U1, I1, U2, I2 (ids 0-3,
+# no P: four values at most). Read only.
+#
+# A bare number cannot be read without its question, hence no vectors here;
+# tests/test_decoder.cpp asks and answers in turn.
+vectors: []
