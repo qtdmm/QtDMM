@@ -1,6 +1,6 @@
 protocol: OwonSPM
 decoder: src/device/decoders/owon_spm.cpp
-devices: [OWON SPM3051 *, OWON SPM6053 *, OWON SPM3103 *, OWON SPM6103 *]
+devices: [OWON SPM3051 *, OWON SPM6053 *, OWON SPM3103 *, OWON SPM6103]
 frames_per_reading: 1
 sources:
   - "OWON SPM Series Source Measuring Unit Programming Manual (files.owon.com.cn/software/Application/SPM_Series_programming_manual.pdf, fetched 24.11.2026)"
@@ -35,7 +35,8 @@ sources:
 # ("2.000 5.000 10.000 NR1 NR2 NR3 NR4"); the supply lines below fill it in
 # as the manual describes each field. The CONF:ALL? lines are the manual's.
 #
-# Open until a device is tried: LF or CR LF (both taken), how an overload
+# The SPM6103 runs on a real device (reading, control, protections;
+# 11/2026), its serial chip a CH340. Not checked one by one there: LF or CR LF (both taken), how an overload
 # shows in CONF:ALL? (a value with "OL" is taken as one), the unit's spelling
 # for kOhm/MOhm/µF, how fast the device answers, its USB VID/PID.
 vectors:
