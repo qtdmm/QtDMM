@@ -263,8 +263,11 @@ vxi11=false
   // the window's recording not saved yet, which nobody could be asked about
   scpi.send("INST SIM_B");
   scpi.send("INIT");
-  waitFor([] { return false; }, 500);
-  check(scpi.ask("SYST:ERR?").startsWith("-213,"), "INIT on Sim B, the window's not saved: -213");
+  // the refusal may come late on a slow machine (FreeBSD CI): asked until
+  // it is there, else it would land on the SAVE below
+  QString refused;
+  waitFor([&] { refused = scpi.ask("SYST:ERR?"); return !refused.startsWith("0,"); }, 5000);
+  check(refused.startsWith("-213,"), "INIT on Sim B, the window's not saved: " + refused);
   scpi.send("INST SIM_A");
   scpi.send("QTDMM:REC:SAVE \"sima\"");
   check(scpi.ask("SYST:ERR?").startsWith("0,"), "the window's saved");

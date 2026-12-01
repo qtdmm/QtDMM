@@ -1,0 +1,7 @@
+# PeakTech 2025 A hardware captures, 2026-12-01
+# Serial 9600 8N1, RTS/DTR enabled. Values inferred from user-reported readings and transmitted digits.
+22.0 °C: 2B 30 32 32 30 20 31 21 48 00 02 02 0D 0A
+21.9 °C: 2B 30 32 31 39 20 31 21 48 00 02 02 0D 0A
+13.48 V DC: 2B 31 33 34 38 20 32 11 48 00 80 0D 0D 0A
+8.1 Ohm: 2B 30 30 38 31 20 31 21 48 00 20 00 0D 0A
+1.682 V DC: 2B 31 36 38 32 20 33 11 48 00 80 10 0D 0A
