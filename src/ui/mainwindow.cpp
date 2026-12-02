@@ -25,8 +25,8 @@
 #include <algorithm>
 #include <memory>
 
-#include <QCryptographicHash>
 #include <QActionGroup>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QHostInfo>
 #include <QJsonObject>
@@ -3014,10 +3014,8 @@ void MainWindow::on_action_Menu_triggered()
 }
 
 
-void MainWindow::saveForQuit(bool logUnsaved)
+void MainWindow::saveForQuit()
 {
-  if (const QStringList unsaved = m_session->unsavedRecordings(); logUnsaved && !unsaved.isEmpty())
-    AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
   storeDisplaySLOT();
   // the settings dialog saves "Show display" as well: without auto-save it
   // keeps the start layout's
@@ -3028,11 +3026,24 @@ void MainWindow::saveForQuit(bool logUnsaved)
   m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
 }
 
+void MainWindow::quitBySignal()
+{
+  m_bySignal = true;
+  QCoreApplication::quit();   // closes the windows: closeEvent()
+}
+
 void MainWindow::closeEvent(QCloseEvent *ev)
 {
-  // one question for the bench and the recordings; closeWin() asks no more
+  // one question for the bench and the recordings; closeWin() asks no more.
+  // By a signal (kill, Ctrl+C, logging out) nobody is there to answer: no
+  // question, what is not saved goes to the log (R22-07)
   const QScopedValueRollback<bool> quitting(m_quitting, true);
-  if (!leaveBench(tr("QtDMM: Quit"), m_session->unsavedRecordings(), tr("Quit without saving")))
+  if (m_bySignal)
+  {
+    if (const QStringList unsaved = m_session->unsavedRecordings(); !unsaved.isEmpty())
+      AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
+  }
+  else if (!leaveBench(tr("QtDMM: Quit"), m_session->unsavedRecordings(), tr("Quit without saving")))
   {
     ev->ignore();
     return;
@@ -5647,12 +5658,12 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
     // imported before: that copy offered, no "Name (2)" unasked [E 29.11.]
     // the original's path as a hash: the copy may go on to others, the
     // path with the user's name not along (benches of before keep the path)
-    const QString path = QFileInfo(file).absoluteFilePath();
-    const QString origin = "sha256:" + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha256).toHex());
+    const QString original = QFileInfo(file).absoluteFilePath();
+    const QString origin = "sha256:" + QString::fromLatin1(QCryptographicHash::hash(original.toUtf8(), QCryptographicHash::Sha256).toHex());
     QString existing;
     for (const DeviceSidebar::Workspace &b : projectBenches(project))
       if (const std::optional<WorkspaceFile> other = WorkspaceFile::read(b.file);
-          other && (other->importedFrom == origin || other->importedFrom == path))
+          other && (other->importedFrom == origin || other->importedFrom == original))
       {
         existing = b.file;
         break;

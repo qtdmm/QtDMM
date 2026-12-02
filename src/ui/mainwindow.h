@@ -98,10 +98,11 @@ public:
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
   /// What quitting keeps, asking nothing: the display, the bench (auto-save),
-  /// the window layout, the table's rows. closeEvent() after its question;
-  /// a quit by signal (kill, Ctrl+C) before the event loop ends, with
-  /// @p logUnsaved: the recordings not saved go to the log (nobody to ask).
-  void        saveForQuit(bool logUnsaved = false);
+  /// the window layout, the table's rows; closeEvent() after its question.
+  void        saveForQuit();
+  /// Quit for a signal (kill, Ctrl+C, logging out): as Ctrl+Q, but asking
+  /// nothing; recordings not saved go to the log.
+  void        quitBySignal();
   /// --debug: frame dump and the qtdmm.hid logging category.
   void      setConsoleLogging(bool);
 
@@ -451,6 +452,7 @@ protected:
   QAction    *m_arrangeFixed;
   QAction    *m_arrangeFree;
   QAction    *m_titleBars;
+  bool        m_bySignal = false;   ///< quitBySignal(): closeEvent() asks nothing
   bool        m_quitting = false;   ///< in closeEvent(): leaveBench() asks as at exit
   bool        m_startDisplay = true;   ///< Display/show of the start layout (auto-save off)
   QMenu      *m_arrangeMenu;
