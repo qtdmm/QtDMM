@@ -46,21 +46,22 @@ void GraphWidget::setupAxes()
     m_axes.append(a);
   }
 
-  // above the plot the state and the time buttons, below it the scrollbar
+  // above everything the state and the time buttons, over the whole width;
+  // below them the body: legend, plot, scrollbar (the side area beside it)
   auto *box = qobject_cast<QVBoxLayout *>(layout());
+  box->removeWidget(m_plot);
+  m_body = new QVBoxLayout;
+  m_body->setContentsMargins(0, 0, 0, 0);
+  m_body->setSpacing(box->spacing());
+  m_body->addWidget(m_plot, 1);
+  box->addLayout(m_body, 1);
   m_timeBar = new GraphTimeBar(this);
   m_timeBar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
   box->insertWidget(0, m_timeBar);
-  m_timeBarLine = new QFrame(this);
-  m_timeBarLine->setFrameShape(QFrame::HLine);
-  m_timeBarLine->setFrameShadow(QFrame::Plain);
-  m_timeBarLine->setForegroundRole(QPalette::Mid);
-  box->insertWidget(1, m_timeBarLine);
   // the legend: a row of its own, centred above the plot (as the small graphs have it)
   m_legend = new GraphLegend(this);
   m_legend->hide();
-  box->insertWidget(2, m_legend, 0, Qt::AlignHCenter);
-  box->setStretchFactor(m_plot, 1);
+  m_body->insertWidget(0, m_legend, 0, Qt::AlignHCenter);
   // hold: its button in the bar
   setHoldButtonShown(false);
   connect(m_timeBar, &GraphTimeBar::holdToggled, this, &GraphWidget::setHold);
@@ -77,7 +78,7 @@ void GraphWidget::setupAxes()
   });
   m_scrollBar = new QScrollBar(Qt::Horizontal, this);
   m_scrollBar->setFocusPolicy(Qt::NoFocus);
-  box->addWidget(m_scrollBar);
+  m_body->addWidget(m_scrollBar);
   // in tenths of a second over what the store keeps
   connect(m_scrollBar, &QScrollBar::valueChanged, this, [this](int value)
   {

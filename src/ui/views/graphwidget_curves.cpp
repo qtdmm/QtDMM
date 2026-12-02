@@ -467,7 +467,7 @@ void GraphWidget::fitLegend()
     return;
   // the room is the graph's, not the plot's: the plot is as wide as the
   // legend once was, so it would never get narrower again
-  const QMargins side = layout()->contentsMargins();
+  const QMargins side = m_body->contentsMargins();
   m_legend->setEntries(m_legendEntries, m_look.theme.labels, qMax(1, width() - side.left() - side.right() - 12));
   m_legend->setFixedHeight(m_legend->sizeHint().height());
   m_legend->setMinimumWidth(0);

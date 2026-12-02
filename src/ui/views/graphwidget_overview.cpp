@@ -132,7 +132,7 @@ void GraphWidget::setupOverview()
 
   m_minimap = new GraphMinimap(this);
   m_minimap->setFixedHeight(GraphMinimap::kHeight);
-  layout()->addWidget(m_minimap);
+  m_body->addWidget(m_minimap);
   connect(m_minimap, &GraphMinimap::moveRequested, this, [this](qint64 start) { showFrom(start + m_minimapShift); });
   connect(m_minimap, &GraphMinimap::endRequested, this, &GraphWidget::followEnd);
   connect(m_minimap, &GraphMinimap::widthRequested, this, [this](qint64 start, qint64 width, bool atEnd)
