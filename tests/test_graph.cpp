@@ -24,6 +24,7 @@
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QLabel>
+#include <QLocale>
 #include <QToolButton>
 #include <QTest>
 #include <QTimer>
@@ -1168,13 +1169,19 @@ static void testCrosshairAndCursors()
 
   // the crosshair: on the reading that holds, on the next one when nearer
   QString text = graph.crosshairTextAt(pixel(3.3));
-  check(text.startsWith("0:00:03.000") && text.contains("3 V"), "the reading that holds at 3.3 s: " + text);
+  check(text.startsWith("0:00:03.000") && text.contains(graph.levelText(3)), "the reading that holds at 3.3 s: " + text);
   text = graph.crosshairTextAt(pixel(3.8));
-  check(text.startsWith("0:00:04.000") && text.contains("4 V"), "the nearer one at 3.8 s: " + text);
+  check(text.startsWith("0:00:04.000") && text.contains(graph.levelText(4)), "the nearer one at 3.8 s: " + text);
   text = graph.crosshairTextAt(pixel(8.4));
   check(text.contains("OL") && !text.contains(" V"), "an overload says so: " + text);
   text = graph.crosshairTextAt(pixel(12.1));
-  check(text.contains("12 V") && text.contains("HOLD"), "a held reading says so: " + text);
+  {
+    // the axis' digits in the locale's form, not the reading's twelve digits
+    const QString level = graph.levelText(75.8841755566);
+    check(level.contains(QLocale().decimalPoint()) && level.section(QLocale().decimalPoint(), 1).section(' ', 0, 0).size() <= 4,
+          "a level as the axis shows it: " + level);
+  }
+  check(text.contains(graph.levelText(12)) && text.contains("HOLD"), "a held reading says so: " + text);
   text = graph.crosshairTextAt(pixel(40));
   check(!text.contains("V"), "after the recording: the time alone: " + text);
 
@@ -1275,6 +1282,28 @@ static void testCrosshairAndCursors()
     check(!units.isEmpty() && mode && mode->count() == 2 && field && field->text().isEmpty() && !field->isEnabled()
           && !field->placeholderText().isEmpty(),
           "Axes: a row per unit, automatic with empty fields and the axis' range as a hint");
+    {
+      // the width does not jump when a group opens
+      const int folded = panel->sizeHint().width();
+      for (QToolButton *head : panel->findChildren<QToolButton *>())
+        if (head->arrowType() == Qt::RightArrow)
+          head->setChecked(true);
+      QTest::qWait(30);
+      check(panel->sizeHint().width() == folded, QString("the ⚙ page as wide folded as opened: %1 / %2").arg(folded).arg(panel->sizeHint().width()));
+    }
+    if (field)
+    {
+      // the hint follows the axis
+      const QString before = field->placeholderText();
+      graph.setWindowSeconds(graph.windowSeconds() * 2);
+      graph.refreshNow();
+      QTest::qWait(50);
+      double lo = 0, hi = 0;
+      graph.axisRange(units.value(0), lo, hi);
+      check(field->placeholderText() == QLocale().toString(lo, 'f', GraphWidget::decimalsFor(hi - lo))
+              || field->placeholderText() == QLocale().toString(hi, 'f', GraphWidget::decimalsFor(hi - lo)),
+            "the hint is the axis' range now: " + before + " -> " + field->placeholderText());
+    }
     if (mode)
     {
       mode->setCurrentIndex(1);
@@ -1391,6 +1420,11 @@ static void shot()
     bench.graph.refreshNow();
     QTest::qWait(50);
     bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_look_" + GraphLook::name(v) + ".png");
+    // and with the ⚙ page open
+    bench.graph.setSidePage(GraphModel::SideDisplay);
+    QTest::qWait(50);
+    bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_side_" + GraphLook::name(v) + ".png");
+    bench.graph.setSidePage(0);
   }
 }
 
@@ -1465,7 +1499,7 @@ static void testLevels()
   check(graph.leftValue() == ValueRef(0, "device:a"), "the left value is the first one's");
   check(graph.reference().kind == GraphReference::Off && std::isnan(graph.referenceValue()), "no reference line by default");
   graph.setReference(GraphReference::line(GraphReference::Zero));
-  check(graph.referenceValue() == 0 && graph.referenceLabel().startsWith("0 V"), "the line at 0: " + graph.referenceLabel());
+  check(graph.referenceValue() == 0 && graph.referenceLabel().startsWith(graph.levelText(0)), "the line at 0: " + graph.referenceLabel());
 
   int changed = 0;
   QObject::connect(&graph, &GraphWidget::referenceChanged, [&] { changed++; });
@@ -1475,10 +1509,10 @@ static void testLevels()
   check(graph.referenceLines() == QList<double>({ 1.2, 2.5, 0.0, 0.5 }), "added lines: four at most");
   check(graph.crossingCount(0) == 8 && graph.crossingCount(1) == 0,
         QString("1.2 V crossed 8 times, 2.5 V never: %1, %2").arg(graph.crossingCount(0)).arg(graph.crossingCount(1)));
-  check(graph.referenceLabel(0) == QString::fromUtf8("1.2 V · 8×") && graph.referenceLabel(1) == "2.5 V",
+  check(graph.referenceLabel(0) == graph.levelText(1.2) + QString::fromUtf8(" · 8×") && graph.referenceLabel(1) == graph.levelText(2.5),
         "the label counts them: " + graph.referenceLabel(0) + " / " + graph.referenceLabel(1));
   graph.setCrossingsVisible(false);
-  check(graph.crossingCount(0) == 0 && graph.referenceLabel(0) == "1.2 V", "crossings off: none counted");
+  check(graph.crossingCount(0) == 0 && graph.referenceLabel(0) == graph.levelText(1.2), "crossings off: none counted");
   graph.setCrossingsVisible(true);
 
   // the lines that follow the readings; none counted on them
@@ -1500,7 +1534,7 @@ static void testLevels()
   // alarm thresholds: a line on one that went stays where it is
   graph.setAlarmThresholds({ 2.0, -0.5 });
   graph.setReference(GraphReference::line(GraphReference::Alarm, 2.0));
-  check(graph.referenceLabel().startsWith("alarm 2 V"), "on an alarm threshold: " + graph.referenceLabel());
+  check(graph.referenceLabel().startsWith("alarm " + graph.levelText(2)), "on an alarm threshold: " + graph.referenceLabel());
   graph.setAlarmThresholds({ -0.5 });
   check(graph.reference().kind == GraphReference::Value && graph.reference().value == 2.0, "the threshold went: a value of its own");
 

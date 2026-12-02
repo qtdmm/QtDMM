@@ -4328,128 +4328,128 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GraphDisplayGroups</name>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="168"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="188"/>
         <source>Left</source>
         <translation>Izquierda</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="168"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="188"/>
         <source>Right</source>
         <translation>Derecha</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="168"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="188"/>
         <source>Third</source>
         <translation>Tercera</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="180"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="200"/>
         <source>Automatic</source>
         <translation>Automático</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="182"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="202"/>
         <source>Axis %1</source>
         <translation>Eje %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="123"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="132"/>
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="124"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="133"/>
         <source>Fixed</source>
         <translation>Fijo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="169"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="189"/>
         <source>Values on the axes</source>
         <translation>Valores en los ejes</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="191"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="211"/>
         <source>No values yet</source>
         <translation>Aún no hay valores</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="219"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="240"/>
         <source>Off</source>
         <translation>Desactivada</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="220"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="241"/>
         <source>At 0</source>
         <translation>En 0</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="221"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="242"/>
         <source>Mean of the window</source>
         <translation>Media de la ventana</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="222"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="243"/>
         <source>Minimum of the window</source>
         <translation>Mínimo de la ventana</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="223"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="244"/>
         <source>Maximum of the window</source>
         <translation>Máximo de la ventana</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="231"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="252"/>
         <source>Line:</source>
         <translation>Línea:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="251"/>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="261"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="272"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="284"/>
         <source>Lines:</source>
         <translation>Líneas:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="256"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="279"/>
         <source>Add</source>
         <translation>Añadir</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="263"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="286"/>
         <source>Mark the crossings</source>
         <translation>Marcar los cruces</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="290"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="313"/>
         <source>Show all</source>
         <translation>Mostrar todo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="291"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="314"/>
         <source>More than n σ from their neighbours</source>
         <translation>Más de n σ de sus vecinos</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="292"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="315"/>
         <source>Spikes larger than</source>
         <translation>Saltos mayores que</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="293"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="316"/>
         <source>Outside limits</source>
         <translation>Fuera de los límites</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="346"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="370"/>
         <source>Axes</source>
         <translation>Ejes</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="347"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="371"/>
         <source>Reference line</source>
         <translation>Línea de referencia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaygroups.cpp" line="348"/>
+        <location filename="../../src/ui/graphdisplaygroups.cpp" line="372"/>
         <source>Outliers</source>
         <translation>Valores atípicos</translation>
     </message>
@@ -4457,32 +4457,32 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GraphDisplayPanel</name>
     <message>
-        <location filename="../../src/ui/graphdisplaypanel.cpp" line="31"/>
+        <location filename="../../src/ui/graphdisplaypanel.cpp" line="33"/>
         <source>Overview</source>
         <translation>Vista general</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaypanel.cpp" line="32"/>
+        <location filename="../../src/ui/graphdisplaypanel.cpp" line="34"/>
         <source>Min/max band</source>
         <translation>Banda mín/máx</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaypanel.cpp" line="33"/>
+        <location filename="../../src/ui/graphdisplaypanel.cpp" line="35"/>
         <source>Meter states</source>
         <translation>Estados del medidor</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaypanel.cpp" line="34"/>
+        <location filename="../../src/ui/graphdisplaypanel.cpp" line="36"/>
         <source>Patterned lines</source>
         <translation>Líneas con patrón</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaypanel.cpp" line="40"/>
+        <location filename="../../src/ui/graphdisplaypanel.cpp" line="45"/>
         <source>More settings...</source>
         <translation>Más ajustes...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/graphdisplaypanel.cpp" line="42"/>
+        <location filename="../../src/ui/graphdisplaypanel.cpp" line="47"/>
         <source>The Graph page of the settings: colours, line, points, width</source>
         <translation>La página Gráfico de la configuración: colores, línea, puntos, ancho</translation>
     </message>
