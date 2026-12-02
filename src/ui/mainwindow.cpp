@@ -3042,7 +3042,9 @@ void MainWindow::closeEvent(QCloseEvent *ev)
   {
     // the bench as at Ctrl+Q with "Save the bench on exit" (R22-08)
     if (!saveBenchAtExit())
-      AppLog::warning("app", "Quit by signal: the bench \"" + m_workspaceName + "\" changed, not saved (Save the bench on exit is off)");
+      AppLog::warning("app", QString("Quit by signal: the bench %1 changed, not saved%2")
+                               .arg(QFileInfo(m_workspaceFile).completeBaseName(),
+                                    autoSaveBench() ? QString(": writing it failed") : QString(" (Save the bench on exit is off)")));
     if (const QStringList unsaved = m_session->unsavedRecordings(); !unsaved.isEmpty())
       AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
   }
