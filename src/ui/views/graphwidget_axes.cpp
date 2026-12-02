@@ -247,6 +247,7 @@ QString GraphWidget::unitText(const QString &unit)
 
 void GraphWidget::assignAxes()
 {
+  const QStringList before = axisUnits();
   for (Axis &a : m_axes)
     a.unit.clear();
   QList<bool> chosenAxis(m_axes.size(), false);
@@ -289,6 +290,8 @@ void GraphWidget::assignAxes()
     }
   if (!left.isEmpty())
     m_notice = tr("%1: no free axis").arg(left.join(", "));
+  if (axisUnits() != before)
+    Q_EMIT axisUnitsChanged();
 }
 
 bool GraphWidget::valueSpan(int axis, double from, double to, double &lo, double &hi) const

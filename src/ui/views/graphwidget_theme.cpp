@@ -148,7 +148,11 @@ void GraphWidget::applyLook()
     // switches as in the time bar: a frame when on
     const QColor text = theme.labels;
     const QColor frame(text.red(), text.green(), text.blue(), 90);
-    m_sideStyle = QString("QToolButton { color: %1; border: 1px solid %2; border-radius: 3px; padding: 2px 6px; }"
+    m_displayScroll->viewport()->setAutoFillBackground(false);
+    m_displayScroll->setStyleSheet("QScrollArea { background: transparent; }");
+    m_sideStyle = QString("QWidget#ui_graphDisplayPanel { background: transparent; }"
+                          "QLabel, QCheckBox, QRadioButton { color: %1; }"
+                          "QToolButton { color: %1; border: 1px solid %2; border-radius: 3px; padding: 2px 6px; }"
                                          "QToolButton:checked { border-color: %1; background: %3; }"
                                          "QToolButton[autoRaise=\"true\"] { border-color: transparent; background: transparent; }")
                                      .arg(text.name(), frame.name(QColor::HexArgb),
