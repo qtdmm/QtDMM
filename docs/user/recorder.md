@@ -173,10 +173,10 @@ were; the integration curve carries on across a gap.
   bracket to widen or narrow the window. Moved back while live, the graph
   stays at that part (`Live paused` top left) while the readings go on; a
   click at the right end of the overview, a time button or *Live* follows
-  the newest reading again. **Display → Overview** in the right-click menu switches it
+  the newest reading again. **Overview** in the ⚙ tab (Display) switches it
   off: the scroll bar is back. Whether it shows is kept with the window
   layout and in a saved bench.
-- **Display → Min/max band** in the right-click menu draws a faint band behind the
+- **Min/max band** in the ⚙ tab draws a faint band behind the
   curve: at each point the lowest to the highest the curve reaches within
   four pixels to either side. It shows how much a value scatters around
   the curve, as wide on screen at 1 minute as at 1 hour. It is off at
@@ -200,9 +200,9 @@ were; the integration curve carries on across a gap.
   right axis takes the prefix of the range it shows: 12 kHz reads 12 under
   [kHz], 3.5 mV 3.5 under [mV]. The curve stays one curve when the meter
   changes range (Hz to kHz, V to mV); a value in mV shares the axis of a
-  value in V. **Axis → Range [Hz]** in
-  the graph's menu chooses **Automatic** or **Fixed range...** for the
-  axis of a unit, left or right: a minimum and a maximum, 49.5 to 50.5 Hz
+  value in V. **Fixed [Hz]** in
+  the ⚙ tab's group **Axes** fixes the axis of a unit, left or right
+  (off: automatic): a minimum and a maximum, 49.5 to 50.5 Hz
   say, while the other axes scale themselves. The axis then shows that
   range, whatever the readings do. It is kept per unit with the window
   layout and in a saved bench. At most three units are
@@ -242,8 +242,8 @@ were; the integration curve carries on across a gap.
 - Hovering shows a crosshair with the time as the axis counts it (to the
   millisecond; the clock time is in the tooltip) and the value on the left
   axis of the reading at the cursor.
-- The **reference line** is off at first. The right-click menu,
-  **Reference line**, puts it across the graph, at 0 for instance: it shows
+- The **reference line** is off at first. The ⚙ tab's group
+  **Reference line** puts it across the graph, at 0 for instance: it shows
   whenever 0 lies inside the vertical scale, with its value small at the
   right end (`0 A`), so a current that charges and discharges, or a voltage
   around zero, reads against it at a glance. The phosphor colours draw it
@@ -263,9 +263,9 @@ were; the integration curve carries on across a gap.
   where the curve rose through the line and down where it fell; the line's
   label counts them (`1.2 V · 8×`). Crossings closer than three pixels
   count once. A line on the mean, minimum or maximum gets none - a noisy
-  curve crosses its mean at every other reading. **Display → Reference line → Crossings**
+  curve crosses its mean at every other reading. **Mark the crossings** in that group
   switches the marks off; kept with the window layout.
-- **Outliers:** **Display → Outliers** leaves single wrong readings out of the
+- **Outliers:** the ⚙ tab's group **Outliers** leaves single wrong readings out of the
   drawing - a contact that bounced, a spike from a motor starting. The
   recording, its export and the readings table keep them; the line runs
   from the reading before to the one after.
@@ -318,8 +318,8 @@ were; the integration curve carries on across a gap.
   value at that time), **REL** (a difference to a reference) and **OL**
   (overload). Each state has a lane, a colour and its name in the bar; the
   line under the mouse names the state of the reading. Without such a state
-  in the window there is no strip. **Display → Meter states** in the
-  right-click menu switches it off, kept with the graph. A recording saved
+  in the window there is no strip. **Meter states** in the
+  ⚙ tab switches it off, kept with the graph. A recording saved
   keeps the states (see Export), so a file loaded shows them again; files
   written before 27.1 have only OL.
 - **Buttons beside the time buttons:** ✎ sets a note now, Σ the
@@ -393,7 +393,8 @@ recording.
 ## The graph's menu
 
 The right-click menu of a graph holds, from top to bottom (the same order
-as in every other window):
+as in every other window); what it shows and how is in the ⚙ tab beside
+the graph (see above):
 
 - **Sources...** (the values of any open device), **Load recording...**
   (a file in this graph instead of the devices' readings; **Back to the
@@ -406,14 +407,9 @@ as in every other window):
   here**, and only when there is something to undo **Undo zoom** and
   **Remove time cursors**.
 - **Start recording** / **Stop recording**.
-- **Display**: the switches **Overview**, **Min/max band**, **Meter
-  states**, **Statistics**, then **Patterned lines**, **Axis** (each value
-  on the left axis, one of the right ones or Automatic; the range of each
-  axis), **Reference line** (with its crossings), **Outliers**.
 - **Output**: **Print**, **Export...**, **Into the
   project**, **Live in LabPlot**. The picture is the legend, the plot and
   the states' strip, without the buttons, the overview and the statistics.
-- **Configure...** (*Settings → Graph*).
 - **Picture**: **Hold**, **Reset**, **Copy**, **Save...** - the same
   four in every graph window. **Hold** is also the pause button at the
   right end of the time bar (play while the picture stands); the readings
@@ -450,7 +446,7 @@ artefacts and raise the load. QtDMM takes it at its next start.
 
 A curve colour you chose yourself stays in every variant.
 
-**Display → Patterned lines** in a graph's right-click menu dashes each curve
+**Patterned lines** in a graph's ⚙ tab dashes each curve
 of another device in a pattern of its own (long dashes, dash-dot-dot,
 sparse dots, long-short), so the curves are told apart without their
 colours; the meter's own values are dashed, dotted and dash-dotted anyway.

@@ -19,12 +19,6 @@
 #include "ui/views/qcp.h"
 
 #include <QCoreApplication>
-#include <QDialog>
-#include <QDialogButtonBox>
-#include <QDoubleSpinBox>
-#include <QFormLayout>
-#include <QInputDialog>
-#include <QPushButton>
 #include <QElapsedTimer>
 #include <QLayout>
 #include <cmath>
@@ -778,48 +772,6 @@ void GraphWidget::dragLevel(int line, double y)
   setReference(dragged(value, span, span / height, snaps));
 }
 
-// How outliers are hidden; Jump and Limits ask in the left axis' unit
-void GraphWidget::askOutliers(GraphOutliers::Mode mode)
-{
-  auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
-  const QString unit = m_axes.isEmpty() ? QString() : m_axes.first().unit;
-  const double factor = m_axes.isEmpty() ? 1 : m_axes.first().factor;
-  const QCPRange shown = m_axes.isEmpty() ? QCPRange(0, 1) : m_axes.first().axis->range();
-  bool ok = true;
-  switch (mode)
-  {
-    case GraphOutliers::Shown:
-      setOutliers({});
-      return;
-    case GraphOutliers::Sigma:
-    {
-      const double n = QInputDialog::getDouble(this, word("Hide outliers"), word("More than n σ from their neighbours, n:"),
-                                               m_outliers.mode == GraphOutliers::Sigma ? m_outliers.a : 3.0, 1.0, 20.0, 1, &ok);
-      if (ok)
-        setOutliers({ GraphOutliers::Sigma, n, 0, QString() });
-      return;
-    }
-    case GraphOutliers::Jump:
-    {
-      const double x = QInputDialog::getDouble(this, word("Hide outliers"),
-                                               word("Spikes larger than (%1):").arg(SiPrefix::displayText(unit)),
-                                               m_outliers.mode == GraphOutliers::Jump ? m_outliers.a : shown.size() * factor / 4,
-                                               0, 1e12, 6, &ok);
-      if (ok && x > 0)
-        setOutliers({ GraphOutliers::Jump, x, 0, unit });
-      return;
-    }
-    case GraphOutliers::Limits:
-    {
-      double lo = m_outliers.mode == GraphOutliers::Limits ? m_outliers.a : shown.lower * factor;
-      double hi = m_outliers.mode == GraphOutliers::Limits ? m_outliers.b : shown.upper * factor;
-      if (askMinMax(word("Hide outliers outside [%1]").arg(SiPrefix::displayText(unit)), unit, lo, hi))
-        setOutliers({ GraphOutliers::Limits, lo, hi, unit });
-      return;
-    }
-  }
-}
-
 QStringList GraphWidget::axisUnits() const
 {
   QStringList units;
@@ -841,51 +793,3 @@ bool GraphWidget::axisRange(const QString &unit, double &min, double &max) const
   return false;
 }
 
-bool GraphWidget::askFixedRange(const QString &unit, double &min, double &max, bool given)
-{
-  if (!given)
-    for (const Axis &a : std::as_const(m_axes))
-      if (a.unit == unit)
-      {
-        min = a.axis->range().lower * a.factor;
-        max = a.axis->range().upper * a.factor;
-      }
-  return askMinMax(QCoreApplication::translate("GraphWidget", "Fixed range [%1]").arg(unitText(unit)),
-                   unit, min, max);
-}
-
-bool GraphWidget::askMinMax(const QString &title, const QString &unit, double &min, double &max)
-{
-  auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
-  QDialog dlg(this);
-  dlg.setWindowTitle(title);
-  auto *form = new QFormLayout(&dlg);
-  auto spin = [&](double v)
-  {
-    auto *s = new QDoubleSpinBox(&dlg);
-    s->setDecimals(6);
-    s->setRange(-1e12, 1e12);
-    s->setSuffix(unit == kNoUnit ? QString() : " " + SiPrefix::displayText(unit));
-    s->setValue(v);
-    return s;
-  };
-  QDoubleSpinBox *low = spin(min);
-  QDoubleSpinBox *high = spin(max);
-  low->setObjectName("ui_axisMin");
-  high->setObjectName("ui_axisMax");
-  form->addRow(word("M&inimum:"), low);
-  form->addRow(word("M&aximum:"), high);
-  auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-  connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
-  connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
-  form->addRow(buttons);
-  auto valid = [=] { buttons->button(QDialogButtonBox::Ok)->setEnabled(high->value() > low->value()); };
-  connect(low, &QDoubleSpinBox::valueChanged, &dlg, valid);
-  connect(high, &QDoubleSpinBox::valueChanged, &dlg, valid);
-  valid();
-  if (dlg.exec() != QDialog::Accepted)
-    return false;
-  min = low->value();
-  max = high->value();
-  return true;
-}

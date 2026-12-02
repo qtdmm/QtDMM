@@ -293,8 +293,6 @@ public:
   int         outliersHidden() const { return m_outliersHidden; }
   /// Counts them now (the tests).
   void        countOutliers();
-  /// Asks for the rule's figures (Jump and Limits in the left axis' unit) and sets it.
-  void        askOutliers(GraphOutliers::Mode mode);
   /// @}
 
   /// The units of the value axes drawn, the left one first.
@@ -306,10 +304,6 @@ public:
   static inline const QString kNoUnit = QStringLiteral("1");
   /// @p unit of an axis as shown: SiPrefix::displayText(), "no unit" for kNoUnit.
   static QString unitText(const QString &unit);
-  /// Asks for a fixed range of the axis of @p unit (base unit), with
-  /// @p min and @p max at first; without them what the axis shows now.
-  /// False when cancelled.
-  bool        askFixedRange(const QString &unit, double &min, double &max, bool given);
 
   void        setHold(bool hold) override;
   /// Draws the store anew; the readings are the store's and stay.
@@ -443,7 +437,7 @@ Q_SIGNALS:
   void        leftValueChanged();
   /// Overview, states or the min/max band were switched.
   void        overviewChanged();
-  /// The rule for outliers changed (setOutliers(), askOutliers()).
+  /// The rule for outliers changed (setOutliers()).
   void        outliersChanged();
   /// The units of the value axes drawn changed (axisUnits()).
   void        axisUnitsChanged();
@@ -559,9 +553,6 @@ private:
   void        redraw();
   // graphwidget_overlays.cpp
   void        setupOverlays();
-  /// A dialog for a minimum and a maximum in @p unit (base unit), titled
-  /// @p title; false when cancelled.
-  bool        askMinMax(const QString &title, const QString &unit, double &min, double &max);
   /// The curve the crosshair, the cursors' levels and later the reference line go by: the first on the left axis; -1: none.
   int         leftCurve() const;
   GraphStats::Curve statsCurve(int curve) const;
