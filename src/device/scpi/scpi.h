@@ -75,4 +75,7 @@ namespace Scpi
   /// digits, C locale ("0.001", "12.5", "1e-06"); infinity as ±9.9E37,
   /// NaN as 9.91E37.
   QByteArray format(double value);
+  /// Whether @p a and @p b name the same command or query: spaces around,
+  /// one leading ':' and upper/lower case aside (":SOUR:VOLT?" is "sour:volt?").
+  bool sameCommand(QByteArrayView a, QByteArrayView b);
 }

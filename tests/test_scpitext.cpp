@@ -117,6 +117,8 @@ void formats()
 {
   check(Scpi::format(12.5) == "12.5", "12.5");
   check(Scpi::format(0.001) == "0.001", "0.001");
+  check(Scpi::sameCommand(":SOUR:VOLT?", "sour:volt?") && Scpi::sameCommand(" OUTP? ", ":OUTP?") && !Scpi::sameCommand("OUTP?", "OUTP:MODE?")
+          && !Scpi::sameCommand("", ""), "sameCommand: leading colon, case and spaces aside");
   check(Scpi::format(-3) == "-3", "-3");
   check(Scpi::format(1.0 / 3) == "0.333333333333", "12 significant digits");
   check(Scpi::format(INFINITY) == "9.9E37", "infinity");

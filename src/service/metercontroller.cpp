@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/metercontroller.h"
+#include "device/scpi/scpi.h"
 #include "service/noderunner.h"
 
 #include <cmath>
@@ -172,9 +173,9 @@ private:
     bool ok = false;
     const QString reply = answer.trimmed();
     const double value = reply.toDouble(&ok);
-    if (query == "STATUS?")   // Korad: the output comes as powerStatus
+    if (Scpi::sameCommand(query, "STATUS?"))   // Korad: the output comes as powerStatus
       return;
-    if (query.compare(QByteArrayLiteral("OUTP?"), Qt::CaseInsensitive) == 0)
+    if (Scpi::sameCommand(query, QByteArrayLiteral("OUTP?")))
     {
       if (ok && std::isfinite(value)) confirmOutput(0, value != 0);
       else if (reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0) confirmOutput(0, true);
@@ -182,10 +183,10 @@ private:
       return;
     }
     if (!ok || !std::isfinite(value)) return;
-    if (query.compare(m_commands.voltageQuery, Qt::CaseInsensitive) == 0) confirmVoltage(0, value);
-    else if (query.compare(m_commands.currentQuery, Qt::CaseInsensitive) == 0) confirmCurrent(0, value);
-    else if (query.compare(QByteArrayLiteral("VOLT:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ovp, value);
-    else if (query.compare(QByteArrayLiteral("CURR:LIM?"), Qt::CaseInsensitive) == 0) confirmProtection(0, Limit::Ocp, value);
+    if (Scpi::sameCommand(query, m_commands.voltageQuery)) confirmVoltage(0, value);
+    else if (Scpi::sameCommand(query, m_commands.currentQuery)) confirmCurrent(0, value);
+    else if (Scpi::sameCommand(query, QByteArrayLiteral("VOLT:LIM?"))) confirmProtection(0, Limit::Ovp, value);
+    else if (Scpi::sameCommand(query, QByteArrayLiteral("CURR:LIM?"))) confirmProtection(0, Limit::Ocp, value);
   }
 
   static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet
