@@ -404,7 +404,7 @@ void FormulaNodeEditor::updateResults()
     const SiPrefix::Split unit = SiPrefix::split(m_outputs[i].unit->currentText().trimmed());
     QString prefix;
     const double scaled = SiPrefix::scale(*v * SiPrefix::factor(unit.prefix), unit.baseUnit, &prefix);
-    const QString number = QLocale().toString(scaled, 'g', 5);
+    const QString number = QString::number(scaled, 'g', 5);
     m_outputs[i].result->setText(QString("= %1 %2").arg(number, SiPrefix::displayText(prefix + unit.baseUnit)).trimmed());
   }
 }

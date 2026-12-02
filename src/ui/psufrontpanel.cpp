@@ -6,7 +6,6 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QLocale>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
@@ -493,9 +492,9 @@ bool PsuFrontPanel::mayTurnOn(int ch)
   const PowerSupply::ChannelInfo info = m_supply->channel(ch);
   QString values;
   if (!std::isnan(st.setpoint))
-    values = QLocale().toString(st.setpoint, 'f', info.uDecimals) + " V";
+    values = QString::number(st.setpoint, 'f', info.uDecimals) + " V";
   if (!std::isnan(st.currentSetpoint))
-    values = tr("%1, limit %2 A").arg(values, QLocale().toString(st.currentSetpoint, 'f', info.iDecimals));
+    values = tr("%1, limit %2 A").arg(values, QString::number(st.currentSetpoint, 'f', info.iDecimals));
   const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
                                         : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
   return QMessageBox::question(this, tr("Output on"), text) == QMessageBox::Yes;

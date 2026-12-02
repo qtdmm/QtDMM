@@ -192,8 +192,7 @@ void FrontPanel::showLimitCount(const LimitTest::Count &count)
     m_display->setToolTip(QString());
     return;
   }
-  const QLocale locale;
-  const QString share = count.total() > 0 ? locale.toString(100.0 * count.fail() / count.total(), 'f', 1) : "-";
+  const QString share = count.total() > 0 ? QString::number(100.0 * count.fail() / count.total(), 'f', 1) : "-";
   m_display->setToolTip(tr("PASS %1 · FAIL %2 (%3 %)").arg(count.pass).arg(count.fail()).arg(share) + '\n'
                         + tr("Readings judged since the limits were set or min/max was reset: "
                              "%1 too high, %2 too low").arg(count.high).arg(count.low));

@@ -1,12 +1,64 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/views/qcpplotbase.h"
+#include "ui/decimalpoint.h"
 
-#include <QLocale>
 
 #include "ui/views/qcp.h"
 
 #include <QVBoxLayout>
+
+namespace
+{
+/// What the crosshair says, in a box top left of the plot: the first line,
+/// below it a row per curve with a piece of its line (as the legend has it).
+/// Plot colour mostly covering, a thin frame, the scheme's lettering.
+class CrossBox : public QCPAbstractItem
+{
+public:
+  explicit CrossBox(QCustomPlot *plot) : QCPAbstractItem(plot) {}
+  double selectTest(const QPointF &, bool, QVariant * = nullptr) const override { return -1; }
+
+  QString head;
+  QList<std::pair<QPen, QString>> rows;   ///< a curve's line and its value
+  QColor ink;
+  QColor fill;
+  QColor frame;
+
+protected:
+  void draw(QCPPainter *painter) override
+  {
+    const QRect area = clipRect();
+    const QFontMetrics fm(mParentPlot->font());
+    const int stroke = fm.height();
+    const int pad = 4;
+    int w = fm.horizontalAdvance(head);
+    for (const auto &r : rows)
+      w = qMax(w, stroke + pad + fm.horizontalAdvance(r.second));
+    const QRectF box(area.left() + 6.5, area.top() + 6.5, w + 2 * pad, fm.height() * (1 + rows.size()) + 2 * pad);
+    painter->setAntialiasing(false);
+    painter->setPen(QPen(frame, 1));
+    painter->setBrush(fill);
+    painter->drawRect(box);
+    painter->setAntialiasing(true);
+    painter->setFont(mParentPlot->font());
+    painter->setPen(ink);
+    double y = box.top() + pad;
+    painter->drawText(QPointF(box.left() + pad, y + fm.ascent()), head);
+    for (const auto &r : rows)
+    {
+      y += fm.height();
+      QPen pen = r.first;
+      pen.setWidthF(qMax(2.0, pen.widthF()));
+      painter->setPen(pen);
+      const double mid = y + fm.height() / 2.0;
+      painter->drawLine(QPointF(box.left() + pad, mid), QPointF(box.left() + pad + stroke, mid));
+      painter->setPen(ink);
+      painter->drawText(QPointF(box.left() + 2 * pad + stroke, y + fm.ascent()), r.second);
+    }
+  }
+};
+}
 
 bool QcpPlotBase::s_openGlDefault = false;
 
@@ -16,6 +68,7 @@ QcpPlotBase::QcpPlotBase(QWidget *parent) : GraphCommon(parent)
   layout->setContentsMargins(0, 0, 0, 0);
   m_plot = new QCustomPlot(this);
   layout->addWidget(m_plot);
+  m_plot->setLocale(DecimalPoint::locale());   // numbers with the point, as everywhere
 #ifdef QCUSTOMPLOT_USE_OPENGL
   m_plot->setOpenGl(s_openGlDefault, 4);
 #endif
@@ -34,10 +87,7 @@ QcpPlotBase::QcpPlotBase(QWidget *parent) : GraphCommon(parent)
   m_crossLayer->setMode(QCPLayer::lmBuffered);
   m_crossX = new QCPItemStraightLine(m_plot);
   m_crossY = new QCPItemStraightLine(m_plot);
-  m_crossText = new QCPItemText(m_plot);
-  m_crossText->position->setType(QCPItemPosition::ptAxisRectRatio);
-  m_crossText->position->setCoords(0.02, 0.02);
-  m_crossText->setPositionAlignment(Qt::AlignLeft | Qt::AlignTop);
+  m_crossText = new CrossBox(m_plot);
   for (QCPAbstractItem *item : std::initializer_list<QCPAbstractItem *>{ m_crossX, m_crossY, m_crossText })
   {
     item->setLayer(m_crossLayer);
@@ -62,7 +112,14 @@ void QcpPlotBase::setTheme(const PlotTheme &theme)
   GraphCommon::setTheme(theme);
   theme.applyTo(m_plot);
   const QColor labels = theme.resolved(palette()).labels;
-  m_crossText->setColor(labels);
+  auto *box = static_cast<CrossBox *>(m_crossText);
+  const PlotTheme look = theme.resolved(palette());
+  const QBrush back = look.background;
+  QColor fill = back.gradient() && !back.gradient()->stops().isEmpty() ? back.gradient()->stops().constFirst().second : back.color();
+  fill.setAlphaF(0.85);
+  box->ink = labels;
+  box->fill = fill;
+  box->frame = look.grid;
   const QPen cross(labels, 1, Qt::DotLine);
   m_crossX->setPen(cross);
   m_crossY->setPen(cross);
@@ -99,7 +156,7 @@ void QcpPlotBase::setAxisRange(QCPAxis *axis, const PlotAxis::Range &range)
 QString QcpPlotBase::axisValueText(QCPAxis *axis, double value) const
 {
   const QString unit = m_axisUnits.value(axis);
-  const QString number = QLocale().toString(value, 'g', 4);
+  const QString number = QString::number(value, 'g', 4);
   return unit.isEmpty() ? number : QString("%1 %2").arg(number, unit);
 }
 
@@ -132,11 +189,26 @@ void QcpPlotBase::moveCrosshair(QMouseEvent *event)
   m_crossX->point2->setCoords(at.x, 1);
   m_crossY->point1->setCoords(0, at.y);
   m_crossY->point2->setCoords(1, at.y);
-  m_crossText->setText(at.text);
+  auto *box = static_cast<CrossBox *>(m_crossText);
+  box->head = at.head.isEmpty() ? at.text : at.head;
+  box->rows.clear();
+  for (const auto &r : at.rows)
+    box->rows.append({ r.pen, r.text });
   m_crossX->setVisible(true);
   m_crossText->setVisible(true);
   m_crossY->setVisible(at.horizontal);
   m_crossLayer->replot();
+}
+
+QString QcpPlotBase::crosshairShown() const
+{
+  const auto *box = static_cast<const CrossBox *>(m_crossText);
+  if (!box->visible())
+    return QString();
+  QStringList lines{ box->head };
+  for (const auto &r : box->rows)
+    lines << r.second;
+  return lines.join('\n');
 }
 
 void QcpPlotBase::hideCrosshair()

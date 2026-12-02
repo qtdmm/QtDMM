@@ -50,18 +50,14 @@ int main(int argc, char **argv)
   // the crosshair: both values with their units, gone when the mouse leaves
   app.processEvents();
   plot->replot();
-  QCPItemText *cross = nullptr;
-  for (int i = 0; i < plot->itemCount(); ++i)
-    if (auto *text = qobject_cast<QCPItemText *>(plot->item(i)); text && text->layer()->name() == "crosshair")
-      cross = text;
   const QPoint middle = plot->axisRect()->rect().center();
   QMouseEvent move(QEvent::MouseMove, middle, plot->mapToGlobal(middle), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
   QCoreApplication::sendEvent(plot, &move);
-  const QString text = cross ? cross->text() : QString();
-  check(cross && cross->visible() && text.contains(" mV") && text.contains(" mA"), "crosshair under the mouse: " + text);
+  const QString text = xy.crosshairShown();
+  check(text.contains(" mV") && text.contains(" mA"), "crosshair under the mouse: " + text);
   QEvent leave(QEvent::Leave);
   QCoreApplication::sendEvent(plot, &leave);
-  check(cross && !cross->visible(), "crosshair gone when the mouse leaves");
+  check(xy.crosshairShown().isEmpty(), "crosshair gone when the mouse leaves");
 
   xy.setHold(true);
   xy.addPoint(0.003, 0.006);

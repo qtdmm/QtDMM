@@ -19,7 +19,6 @@
 #include "ui/views/graphtimebar.h"
 #include "ui/views/qcp.h"
 
-#include <QLocale>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QLayout>
@@ -288,6 +287,26 @@ QcpPlotBase::CrosshairAt GraphWidget::crosshairAt(double x, double y)
   const RawPoint *reading = curve.readingNear(t, &when);
   // the time as the axis counts it; the clock time in the tooltip
   at.text = GraphStats::timeText(reading ? when : t);
+  at.head = at.text;
+  // in the box a row per curve: what it read there
+  for (int i = 0; i < m_curves.size(); ++i)
+  {
+    const Curve &c = m_curves.at(i);
+    if (c.axis < 0 || c.pen.style() == Qt::NoPen)
+      continue;
+    qint64 at_i = t;
+    const RawPoint *r = statsCurve(i).readingNear(t, &at_i);
+    QString text = QStringLiteral("–");
+    if (r && r->gap())
+      text = r->quality == Quality::Overload ? QStringLiteral("OL") : GraphStats::gapCause(*r);
+    else if (r)
+    {
+      text = levelText(r->value, i);
+      if (const QString state = GraphStats::stateWords(r->flags, Quality::Valid); !state.isEmpty())
+        text += "   " + state;
+    }
+    at.rows.append({ c.pen, text });
+  }
   m_plot->setToolTip(m_store ? m_store->startDateTime().addMSecs(reading ? when : t).time().toString("HH:mm:ss.zzz") : QString());
   if (!reading)
     return at;
@@ -543,15 +562,17 @@ int GraphWidget::decimalsFor(double span)
 
 // As the axis' numbers: the prefix that suits the value, the digits of the
 // axis' span in that prefix
-QString GraphWidget::levelText(double value) const
+QString GraphWidget::levelText(double value, int curve) const
 {
-  const int curve = leftCurve();
+  if (curve < 0)
+    curve = leftCurve();
   const QString base = curve < 0 ? QString() : m_curves.at(curve).unit;
+  const int axis = curve < 0 ? 0 : qMax(0, m_curves.at(curve).axis);
   QString prefix;
   const double v = SiPrefix::scale(value, base, &prefix);
   const double k = value != 0 ? v / value : 1;
-  const double span = m_axes.isEmpty() ? 0 : m_axes.first().axis->range().size() * m_axes.first().factor * k;
-  const QString number = QLocale().toString(v, 'f', decimalsFor(std::abs(span)));
+  const double span = axis >= m_axes.size() ? 0 : m_axes.at(axis).axis->range().size() * m_axes.at(axis).factor * k;
+  const QString number = QString::number(v, 'f', decimalsFor(std::abs(span)));
   return base.isEmpty() || base == kNoUnit ? number : QString("%1 %2").arg(number, SiPrefix::displayText(prefix + base));
 }
 

@@ -45,6 +45,7 @@
 #include "ui/views/graphreference.h"
 #include "ui/views/graphstates.h"
 #include "ui/views/graphstats.h"
+#include "ui/decimalpoint.h"
 #include "ui/views/graphtimebar.h"
 #include "ui/views/qcp.h"
 #include "ui/views/graphwidget.h"
@@ -1176,9 +1177,12 @@ static void testCrosshairAndCursors()
   check(text.contains("OL") && !text.contains(" V"), "an overload says so: " + text);
   text = graph.crosshairTextAt(pixel(12.1));
   {
-    // the axis' digits in the locale's form, not the reading's twelve digits
+    // the axis' digits with the point - also in a German locale -, not the reading's twelve digits
+    const QLocale before;
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
     const QString level = graph.levelText(75.8841755566);
-    check(level.contains(QLocale().decimalPoint()) && level.section(QLocale().decimalPoint(), 1).section(' ', 0, 0).size() <= 4,
+    QLocale::setDefault(before);
+    check(level.contains('.') && !level.contains(',') && level.section('.', 1).section(' ', 0, 0).size() <= 4,
           "a level as the axis shows it: " + level);
   }
   check(text.contains(graph.levelText(12)) && text.contains("HOLD"), "a held reading says so: " + text);
@@ -1307,8 +1311,8 @@ static void testCrosshairAndCursors()
       QTest::qWait(50);
       double lo = 0, hi = 0;
       graph.axisRange(units.value(0), lo, hi);
-      check(field->placeholderText() == QLocale().toString(lo, 'f', GraphWidget::decimalsFor(hi - lo))
-              || field->placeholderText() == QLocale().toString(hi, 'f', GraphWidget::decimalsFor(hi - lo)),
+      check(field->placeholderText() == QString::number(lo, 'f', GraphWidget::decimalsFor(hi - lo))
+              || field->placeholderText() == QString::number(hi, 'f', GraphWidget::decimalsFor(hi - lo)),
             "the hint is the axis' range now: " + before + " -> " + field->placeholderText());
     }
     if (mode)
@@ -1388,6 +1392,16 @@ static void shot()
   bench.graph.refreshNow();
   QTest::qWait(50);
   bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_axes.png");
+  {
+    // the crosshair's box: the time, a row per curve
+    auto *plot = bench.graph.findChild<QCustomPlot *>();
+    const QPoint at = plot->axisRect()->rect().center();
+    QMouseEvent move(QEvent::MouseMove, at, plot->mapToGlobal(at), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+    QCoreApplication::sendEvent(plot, &move);
+    const QStringList rows = bench.graph.crosshairShown().split('\n');
+    check(rows.size() == 4 && rows.value(3).endsWith("A") && rows.value(2).endsWith(" Hz"), "the box: the time and a row per curve: " + rows.join(" | "));
+    bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_crossbox.png");
+  }
   // cursors and the statistics column
   bench.graph.resize(1100, 520);
   bench.graph.setStatsVisible(true);
@@ -2256,11 +2270,33 @@ static void testStatesCache()
         "new readings after clear(): " + cut(cache.spans(curve, 0, feed.now), 0, feed.now));
 }
 
+static void testDecimalPoint()
+{
+  // numbers with the point whatever the locale; a typed comma (the keypad's) is one
+  const QLocale before;
+  QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+  QLineEdit field;
+  field.setValidator(new DecimalValidator(&field));
+  QTest::keyClicks(&field, "1,5");
+  check(field.text() == "1.5" && DecimalPoint::toDouble(field.text()) == 1.5, "a field: the comma becomes a point: " + field.text());
+  QDoubleSpinBox box;
+  box.setDecimals(2);
+  box.show();
+  QTest::qWait(10);
+  box.findChild<QLineEdit *>()->selectAll();
+  QTest::keyClicks(&box, "2,25");
+  box.interpretText();
+  check(box.text() == "2.25" && box.value() == 2.25, "a spin box: shows the point, takes the comma: " + box.text());
+  check(DecimalPoint::toDouble(" 3,5 ") == 3.5, "parsing takes both");
+  QLocale::setDefault(before);
+}
+
 int main(int argc, char **argv)
 {
   if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
     qputenv("QT_QPA_PLATFORM", "offscreen");
   QApplication app(argc, argv);
+  DecimalPoint::install(&app);
   if (argc != 2)
   {
     qCritical() << "Usage: test_graph <data-dir>";
@@ -2295,6 +2331,7 @@ int main(int argc, char **argv)
   testBandRules();
   testOverview();
   testStatesCache();
+  testDecimalPoint();
   testOutliers();
   testPictures();
   shot();

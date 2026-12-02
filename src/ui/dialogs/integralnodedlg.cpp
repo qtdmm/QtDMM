@@ -249,7 +249,7 @@ void IntegralNodeEditor::updateState()
   }
   QString prefix;
   const double scaled = SiPrefix::scale(r->value, r->baseUnit, &prefix);
-  m_now->setText(tr("Now: %1 %2").arg(QLocale().toString(scaled, 'g', 6), SiPrefix::displayText(prefix + r->baseUnit)));
+  m_now->setText(tr("Now: %1 %2").arg(QString::number(scaled, 'g', 6), SiPrefix::displayText(prefix + r->baseUnit)));
 }
 
 std::unique_ptr<LogicNode> IntegralNodeEditor::logicNode() const

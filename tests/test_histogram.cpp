@@ -61,10 +61,6 @@ int main(int argc, char **argv)
   for (int i = 0; i < 4; ++i)
     histogram.addReading(reading(8.0, QStringLiteral("V")));
   check(waitFor([&] { return counted() == 24; }, 1000), "24 readings");
-  QCPItemText *cross = nullptr;
-  for (int i = 0; i < plot->itemCount(); ++i)
-    if (auto *text = qobject_cast<QCPItemText *>(plot->item(i)); text && text->layer()->name() == "crosshair")
-      cross = text;
   double tallest = 0, key = 0;
   for (const QCPBarsData &bar : *bars->data())
     if (bar.value > tallest)
@@ -75,8 +71,8 @@ int main(int argc, char **argv)
   const QPoint half(int(plot->xAxis->coordToPixel(key)), int(plot->yAxis->coordToPixel(tallest / 2)));
   QMouseEvent move(QEvent::MouseMove, half, plot->mapToGlobal(half), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
   QCoreApplication::sendEvent(plot, &move);
-  const QString text = cross ? cross->text() : QString();
-  check(cross && text.contains("20 readings"), "half way up a bar of 20: 20 readings, got " + text);
+  const QString text = histogram.crosshairShown();
+  check(text.contains("20 readings"), "half way up a bar of 20: 20 readings, got " + text);
 
   // the System design leaves the colours to the platform (issue #603, Windows
   // dark mode): bars and grid from the palette, not black on dark grey
