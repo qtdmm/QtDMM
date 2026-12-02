@@ -1468,120 +1468,6 @@ bool MainWindow::editGraphSources(GraphView *view)
   return true;
 }
 
-// "Axis" in the menu of a graph: for each value Automatic or one of the
-// axes the graph has. The entries are words of the context "GraphWidget"
-// (graphwords.h)
-void MainWindow::fillGraphReferenceMenu(QMenu *menu, GraphView *view, const QPoint &globalPos)
-{
-  using namespace GraphReference;
-  auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
-  GraphModel *model = view->model();
-  const GraphWidget *graph = view->graph();
-  const Line now = model->reference();
-  auto entry = [&](const QString &text, const Line &line)
-  {
-    QAction *a = menu->addAction(text);
-    a->setCheckable(true);
-    a->setChecked(now == line);
-    connect(a, &QAction::triggered, model, [model, line] { model->setReference(line); });
-    return a;
-  };
-  entry(word("At &0"), line(Zero));
-  entry(word("&Mean of the window"), line(Mean));
-  entry(word("M&inimum of the window"), line(Min));
-  entry(word("Ma&ximum of the window"), line(Max));
-  if (!graph->alarmThresholds().isEmpty())
-    menu->addSeparator();
-  for (double a : graph->alarmThresholds())
-    entry(word("Alarm threshold %1").arg(graph->levelText(a)), line(GraphReference::Alarm, a));
-  if (now.kind == Value)
-  {
-    menu->addSeparator();
-    entry(word("At %1 (dragged)").arg(graph->levelText(now.value)), now)->setEnabled(false);
-  }
-  menu->addSeparator();
-  entry(word("&Off"), line(Off));
-  // further lines at fixed values: where the menu was opened, else in the middle
-  menu->addSeparator();
-  const QList<double> lines = model->referenceLines();
-  const double at = graph->roundedValueAt(globalPos);
-  QAction *add = menu->addAction(word("&Add a line at %1").arg(graph->levelText(at)));
-  add->setEnabled(lines.size() < kMaxLines && graph->leftValue().id >= 0);
-  connect(add, &QAction::triggered, model, [model, lines, at] { model->setReferenceLines(lines + QList<double>{ at }); });
-  for (int i = 0; i < lines.size(); ++i)
-    connect(menu->addAction(word("Remove the line at %1").arg(graph->levelText(lines.at(i)))), &QAction::triggered, model, [model, lines, i]
-    {
-      QList<double> rest = lines;
-      rest.removeAt(i);
-      model->setReferenceLines(rest);
-    });
-  menu->addSeparator();
-  QAction *crossings = menu->addAction(tr("&Crossings"));
-  crossings->setCheckable(true);
-  crossings->setChecked(model->crossingsVisible());
-  connect(crossings, &QAction::toggled, model, &GraphModel::setCrossingsVisible);
-}
-
-void MainWindow::fillGraphAxisMenu(QMenu *menu, GraphView *view)
-{
-  const QList<ValueRef> values = view->model()->values();
-  const QString places[] = { tr("&Left axis"), tr("&Right axis"), tr("&Third axis") };
-  for (const ValueRef &value : values)
-  {
-    const MeterController *ctl = m_session->controller(value);
-    if (!ctl)
-      continue;
-    QString name = otherValueRow(ctl, value.id).name;
-    if (m_session->controllers().size() > 1)
-      name = ctl->deviceName() + " · " + name;
-    QMenu *sub = values.size() > 1 ? menu->addMenu(name.replace('&', "&&")) : menu;
-    auto *group = new QActionGroup(sub);
-    auto entry = [&](const QString &text, int axis)
-    {
-      QAction *a = sub->addAction(text);
-      a->setCheckable(true);
-      a->setChecked(view->model()->valueAxis(value) == axis);
-      group->addAction(a);
-      connect(a, &QAction::triggered, view, [view, value, axis] { view->model()->setValueAxis(value, axis); });
-    };
-    entry(tr("&Automatic"), GraphModel::kAxisAuto);
-    for (int axis = 0; axis < GraphWidget::kMaxAxes; ++axis)
-      entry(axis < 3 ? places[axis] : tr("Axis %1").arg(axis + 1), axis);
-  }
-  // the range of each axis drawn: fitted to the values, or fixed by unit
-  // (words of the context GraphWidget)
-  auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
-  const QStringList units = view->graph()->axisUnits();
-  if (!units.isEmpty())
-    menu->addSeparator();
-  for (const QString &unit : units)
-  {
-    QMenu *sub = menu->addMenu(tr("Range [%1]").arg(GraphWidget::unitText(unit)).replace('&', "&&"));
-    const QMap<QString, GraphModel::Range> ranges = view->model()->fixedRanges();
-    const bool fixed = ranges.contains(unit);
-    auto *group = new QActionGroup(sub);
-    QAction *automatic = sub->addAction(word("&Automatic"));
-    QAction *range = sub->addAction(fixed ? word("&Fixed: %1 .. %2 %3...")
-                                              .arg(QLocale().toString(ranges.value(unit).first),
-                                                   QLocale().toString(ranges.value(unit).second),
-                                                   unit == GraphWidget::kNoUnit ? QString() : SiPrefix::displayText(unit))
-                                          : word("&Fixed range..."));
-    for (QAction *a : { automatic, range })
-    {
-      a->setCheckable(true);
-      group->addAction(a);
-    }
-    (fixed ? range : automatic)->setChecked(true);
-    connect(automatic, &QAction::triggered, view, [view, unit] { view->model()->clearFixedRange(unit); });
-    connect(range, &QAction::triggered, view, [view, unit, fixed, ranges]
-    {
-      double min = ranges.value(unit).first, max = ranges.value(unit).second;
-      if (view->graph()->askFixedRange(unit, min, max, fixed))
-        view->model()->setFixedRange(unit, min, max);
-    });
-  }
-}
-
 QList<QMdiSubWindow *> MainWindow::xyWindows() const
 {
   QList<QMdiSubWindow *> wins { m_xyWin };
@@ -3411,46 +3297,6 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
         m_session->clearRecordingScope();   // cancelled
     });
   {
-    // what it shows (own texts: the letters of the GraphWidget words are
-    // taken in this menu)
-    QMenu *display = menu->addMenu(tr("Displa&y"));
-    auto toggle = [&](const QString &text, bool on, void (GraphModel::*set)(bool))
-    {
-      QAction *a = display->addAction(text);
-      a->setCheckable(true);
-      a->setChecked(on);
-      connect(a, &QAction::toggled, model, set);
-    };
-    toggle(tr("Overvie&w"), model->minimapVisible(), &GraphModel::setMinimapVisible);
-    toggle(tr("Min/max &band"), model->envelopeVisible(), &GraphModel::setEnvelopeVisible);
-    toggle(tr("&Meter states"), model->statesVisible(), &GraphModel::setStatesVisible);
-    toggle(tr("Stat&istics"), model->statsVisible(), &GraphModel::setStatsVisible);
-    display->addSeparator();
-    toggle(tr("&Patterned lines"), model->patternedLines(), &GraphModel::setPatternedLines);
-    if (!graphView->showsFile() && !m_session->controllers().isEmpty() && !model->values().isEmpty())
-      fillGraphAxisMenu(display->addMenu(tr("A&xis")), graphView);
-    if (!graphView->showsFile())
-      fillGraphReferenceMenu(display->addMenu(tr("Re&ference line")), graphView, QCursor::pos());
-    // readings not drawn, the recording keeps them; the entries are the
-    // words of the context GraphWidget, the menu's letter its own
-    using namespace GraphOutliers;
-    QMenu *outliers = display->addMenu(tr("Outli&ers"));
-    const Rule rule = model->outliers();
-    const QString unit = SiPrefix::displayText(rule.unit);
-    auto mode = [&](const QString &text, Mode m)
-    {
-      QAction *a = outliers->addAction(text);
-      a->setCheckable(true);
-      a->setChecked(rule.mode == m);
-      connect(a, &QAction::triggered, graph, [graph, m] { graph->askOutliers(m); });
-    };
-    mode(word("&Show all"), Shown);
-    mode(rule.mode == Sigma ? word("&More than %1 σ from their neighbours...").arg(rule.a)
-                            : word("&More than n σ from their neighbours..."), Sigma);
-    mode(rule.mode == Jump ? word("&Spikes larger than %1 %2...").arg(rule.a).arg(unit) : word("&Spikes larger than..."), Jump);
-    mode(rule.mode == Limits ? word("Outside %1 .. %2 %3...").arg(rule.a).arg(rule.b).arg(unit) : word("Outside &limits..."), Limits);
-  }
-  {
     // pictures and the recording; the window's actions without their letters
     QMenu *output = menu->addMenu(tr("Out&put"));
     for (QAction *shared : { action_Print, m_graphExport, m_graphToBasket, m_labPlotLive })
@@ -3460,8 +3306,6 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
       connect(a, &QAction::triggered, shared, &QAction::trigger);
     }
   }
-  // the Graph page of the settings: colours, line, points, width
-  connect(menu->addAction(word("Configure...")), &QAction::triggered, m_wid, &InstanceWidget::configGraphSLOT);
   menu->addSeparator();
   // this graph's: a file it shows closes; else, outside a recording, the
   // readings of the devices whose values it shows go (asked first when not

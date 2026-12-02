@@ -268,9 +268,6 @@ protected:
   void        newGraph(const ValueRef &value = ValueRef());
   /// The dialog of the values a graph shows; false when cancelled.
   bool        editGraphSources(GraphView *view);
-  void        fillGraphAxisMenu(QMenu *menu, GraphView *view);
-  /// Where the reference line of a graph stands, its added lines, the crossings.
-  void        fillGraphReferenceMenu(QMenu *menu, GraphView *view, const QPoint &globalPos);
   void        applyGraphLook(GraphView *view);
   /// Asks for a recording and shows it in the graph of @p view.
   void        loadIntoGraph(GraphView *view);
