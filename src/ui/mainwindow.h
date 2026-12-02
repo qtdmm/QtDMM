@@ -97,6 +97,11 @@ public:
   /// The views' lookups (m_graphViews, ...) go before the windows: the
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
+  /// What quitting keeps, asking nothing: the display, the bench (auto-save),
+  /// the window layout, the table's rows. closeEvent() after its question;
+  /// a quit by signal (kill, Ctrl+C) before the event loop ends, with
+  /// @p logUnsaved: the recordings not saved go to the log (nobody to ask).
+  void        saveForQuit(bool logUnsaved = false);
   /// --debug: frame dump and the qtdmm.hid logging category.
   void      setConsoleLogging(bool);
 

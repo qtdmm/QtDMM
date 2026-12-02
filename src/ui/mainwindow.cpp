@@ -36,6 +36,7 @@
 #include <QMenu>
 #include <cmath>
 
+#include "core/applog.h"
 #include "ui/mainwindow.h"
 #include "core/powersupply.h"
 #include "ui/frameclock.h"
@@ -3012,6 +3013,20 @@ void MainWindow::on_action_Menu_triggered()
 }
 
 
+void MainWindow::saveForQuit(bool logUnsaved)
+{
+  if (const QStringList unsaved = m_session->unsavedRecordings(); logUnsaved && !unsaved.isEmpty())
+    AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
+  storeDisplaySLOT();
+  // the settings dialog saves "Show display" as well: without auto-save it
+  // keeps the start layout's
+  if (!autoSaveBench())
+    m_wid->settingsDialog()->guiPage()->setShowDisplay(m_startDisplay);
+  // dock layout (meter position, floating state, size) and toolbar layout
+  saveWindows();
+  m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
+}
+
 void MainWindow::closeEvent(QCloseEvent *ev)
 {
   // one question for the bench and the recordings; closeWin() asks no more
@@ -3021,15 +3036,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
     ev->ignore();
     return;
   }
-  storeDisplaySLOT();
-  // the settings dialog saves "Show display" as well: without auto-save it
-  // keeps the start layout's
-  if (!autoSaveBench())
-    m_wid->settingsDialog()->guiPage()->setShowDisplay(m_startDisplay);
-  // dock layout (meter position, floating state, size) and toolbar layout
-  saveWindows();
-  m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
-
+  saveForQuit();
   if (m_wid->closeWin(false))
     ev->accept();
   else
