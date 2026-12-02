@@ -50,7 +50,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderJDS6600::parseAnswer(const Asked &
   QString prefix;
   main.val = SiPrefix::format(value, base, &prefix);
   main.unit = prefix + base;
-  main.special = frequency ? QString() : QStringLiteral("AC");
+  main.special = frequency ? QString() : QStringLiteral("Vpp");   // r25/r26: mVpp, as the SDS says it
   main.dval = value;
   return result;
 }

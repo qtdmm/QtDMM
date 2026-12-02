@@ -32,4 +32,5 @@ protected:
 
 private:
   int m_channels = 2;
+  QString m_amplitudeUnit[2] = { QStringLiteral("VPP"), QStringLiteral("VPP") };   ///< VOLT:UNIT? per channel
 };
