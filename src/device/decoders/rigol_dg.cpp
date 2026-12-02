@@ -26,14 +26,15 @@ static const bool registered = []() {
 
 namespace
 {
-constexpr int kReadings = 2;   // the plan's first steps: FREQ?, VOLT?
-constexpr int kUnitStep = 2;   // VOLT:UNIT?: what VOLT? answers in (R22-05)
+constexpr int kUnitStep = 0;    // VOLT:UNIT?: what VOLT? answers in, asked first (R22-05)
+constexpr int kFrequency = 1;   // FREQ?, a reading
+constexpr int kAmplitude = 2;   // VOLT?, a reading
 
 QList<DecoderScpi::Step> stepsOf()
 {
-  return { { "SOUR{ch}:FREQ?", {}, 0, 1, true },
+  return { { "SOUR{ch}:VOLT:UNIT?", {}, 0, 8, true, true },
+           { "SOUR{ch}:FREQ?", {}, 0, 1, true },
            { "SOUR{ch}:VOLT?", {}, 0, 1, true },
-           { "SOUR{ch}:VOLT:UNIT?", {}, 0, 8, true, true },
            // the rest now and then (a change on the generator's keys)
            { "SOUR{ch}:FUNC?", {}, 0, 8, true, true },
            { "SOUR{ch}:VOLT:OFFS?", {}, 0, 8, true, true },
@@ -71,13 +72,13 @@ std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &
     m_amplitudeUnit[asked.channel - 1] = line.trimmed().toUpper();
     return std::nullopt;
   }
-  if (asked.step >= kReadings)
+  if (asked.step != kFrequency && asked.step != kAmplitude)
     return std::nullopt;
   bool ok = false;
   const double value = line.trimmed().toDouble(&ok);
   if (!ok || !std::isfinite(value))
     return std::nullopt;
-  const bool frequency = asked.step == 0;
+  const bool frequency = asked.step == kFrequency;
   m_result = {};
   DmmChannel &main = m_result.main();
   main.id = Value((asked.channel - 1) * 2 + (frequency ? 0 : 1));

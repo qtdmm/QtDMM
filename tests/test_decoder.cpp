@@ -340,8 +340,8 @@ int main(int argc, char **argv)
       QByteArrayList asked;
       for (int i = 0; i < 12; ++i)
         asked << dg->pollRequest().trimmed();
-      if (asked != QByteArrayList{ "SOUR1:FREQ?", "SOUR2:FREQ?", "SOUR1:VOLT?", "SOUR2:VOLT?", "SOUR1:VOLT:UNIT?",
-                                   "SOUR2:VOLT:UNIT?", "SOUR1:FUNC?", "SOUR2:FUNC?", "SOUR1:VOLT:OFFS?",
+      if (asked != QByteArrayList{ "SOUR1:VOLT:UNIT?", "SOUR2:VOLT:UNIT?", "SOUR1:FREQ?", "SOUR2:FREQ?", "SOUR1:VOLT?",
+                                   "SOUR2:VOLT?", "SOUR1:FUNC?", "SOUR2:FUNC?", "SOUR1:VOLT:OFFS?",
                                    "SOUR2:VOLT:OFFS?", "OUTP1?", "OUTP2?" })
         bad("the plan for two channels");
       dg->pollRequest();   // SOUR1:FREQ?
