@@ -327,8 +327,14 @@ were; the integration curve carries on across a gap.
   picture. Σ and ⚙ open the side area on their tab (**Statistics** or
   **Display**); the same button again closes it, the tabs switch between
   them. The **Display** tab works at once: the switches **Overview**,
-  **Min/max band**, **Meter states** and **Patterned lines**, and at the
-  bottom **More settings...** (*Settings → Graph*). A dashed line across the graph at the
+  **Min/max band**, **Meter states** and **Patterned lines**; below them
+  groups that fold open: **Axes** (each value's axis - Automatic, Left,
+  Right or Third - and for each unit an automatic or a fixed range with
+  its minimum and maximum), **Reference line** (the line, up to four
+  further lines at fixed values, and whether the crossings are marked) and
+  **Outliers** (show all, more than n σ from their neighbours, spikes
+  larger than a step, outside limits); at the bottom **More settings...**
+  (*Settings → Graph*). The page scrolls when the graph is low. A dashed line across the graph at the
   value of the left axis under each cursor shows the change as the distance between them;
   the cursors' names hang as flags under the graph, at the time labels.
 - **Zoom on a frame:** hold Shift and drag a frame over the graph: the

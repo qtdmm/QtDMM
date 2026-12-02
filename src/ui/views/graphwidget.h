@@ -38,6 +38,7 @@ class QMouseEvent;
 class QPrinter;
 class QRubberBand;
 class QPrinter;
+class QScrollArea;
 class QScrollBar;
 class QWheelEvent;
 class RecordingSeries;
@@ -298,6 +299,8 @@ public:
 
   /// The units of the value axes drawn, the left one first.
   QStringList axisUnits() const;
+  /// The range the axis of @p unit shows now (base unit); false without one.
+  bool        axisRange(const QString &unit, double &min, double &max) const;
   /// The axis key of values that have readings but no unit (a
   /// microcontroller's numbers): they get an axis of their own like a unit.
   static inline const QString kNoUnit = QStringLiteral("1");
@@ -442,6 +445,8 @@ Q_SIGNALS:
   void        overviewChanged();
   /// The rule for outliers changed (setOutliers(), askOutliers()).
   void        outliersChanged();
+  /// The units of the value axes drawn changed (axisUnits()).
+  void        axisUnitsChanged();
   /// The start threshold was dragged to @p value (base unit): the settings take it.
   void        startThresholdDragged(double value);
   /// A note was set at @p when (askNote()): the readings table marks its reading.
@@ -641,6 +646,7 @@ private:
   QTabBar    *m_sideTabs = nullptr;
   QStackedWidget *m_sideStack = nullptr;
   QWidget    *m_displayPage = nullptr;
+  QScrollArea *m_displayScroll = nullptr;
   QString     m_sideStyle;                ///< the display page's switches in the theme's colours
   int         m_sidePage = 0;
   static constexpr int kSideStats = 1, kSideDisplay = 2;   ///< GraphModel::SidePage

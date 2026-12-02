@@ -19,6 +19,8 @@
 #include <QMenu>
 #include <QScrollBar>
 #include <QTemporaryDir>
+#include <QCheckBox>
+#include <QRadioButton>
 #include <QLabel>
 #include <QToolButton>
 #include <QTest>
@@ -30,6 +32,7 @@
 #include "recording/recordingstore.h"
 #include "recording/seriesdecimator.h"
 #include "service/devicesession.h"
+#include "ui/graphdisplaygroups.h"
 #include "ui/graphdisplaypanel.h"
 #include "ui/graphmodel.h"
 #include "ui/graphview.h"
@@ -1246,6 +1249,42 @@ static void testCrosshairAndCursors()
     QTest::qWait(30);
     check(graph.sidePage() == 0 && graph.plotRect().width() == width, "⚙ twice: open, then closed");
   }
+
+  // the ⚙ tab's groups work on the model
+  {
+    GraphModel model;
+    auto *panel = new GraphDisplayPanel(&model);
+    GraphDisplayGroups::add(panel, &model, &graph, [](const ValueRef &v) { return v.source; });
+    graph.setDisplayPage(panel);
+    graph.setSidePage(GraphModel::SideDisplay);
+    QTest::qWait(30);
+    const QStringList units = graph.axisUnits();
+    auto *fixed = panel->findChild<QCheckBox *>();
+    check(!units.isEmpty() && fixed && fixed->text().contains(GraphWidget::unitText(units.first())), "Axes: a fixed-range switch per unit");
+    if (fixed)
+    {
+      fixed->setChecked(true);
+      check(model.fixedRanges().contains(units.value(0)), "switched on: the unit's range is fixed in the model");
+      fixed = nullptr;
+    }
+    QTest::qWait(10);
+    auto *crossings = panel->findChildren<QCheckBox *>().value(1);
+    check(crossings && crossings->text() == QCoreApplication::translate("GraphDisplayGroups", "Mark the crossings"), "Reference line: crossings");
+    if (crossings)
+    {
+      const bool before = model.crossingsVisible();
+      crossings->click();
+      check(model.crossingsVisible() != before, "crossings switched in the model");
+    }
+    QList<QRadioButton *> radios = panel->findChildren<QRadioButton *>();
+    check(radios.size() == 4, "Outliers: four ways");
+    if (radios.size() == 4)
+    {
+      radios.at(1)->click();
+      check(model.outliers().mode == GraphOutliers::Sigma && model.outliers().a == 3, "n σ chosen: 3 σ in the model");
+    }
+    graph.setSidePage(0);
+  }
 }
 
 static void shot()
@@ -1302,7 +1341,13 @@ static void shot()
   bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_stats.png");
   // the ⚙ tab
   GraphModel shotModel;
-  bench.graph.setDisplayPage(new GraphDisplayPanel(&shotModel));
+  shotModel.setValues({ ValueRef(0, "device:a"), ValueRef(1, "device:a"), ValueRef(0, "device:b") });
+  auto *shotPanel = new GraphDisplayPanel(&shotModel);
+  GraphDisplayGroups::add(shotPanel, &shotModel, &bench.graph, [](const ValueRef &v) { return QString("%1 · %2").arg(v.source).arg(v.id); });
+  bench.graph.setDisplayPage(shotPanel);
+  for (QToolButton *head : shotPanel->findChildren<QToolButton *>())
+    if (head->arrowType() == Qt::RightArrow)
+      head->setChecked(true);
   bench.graph.setSidePage(GraphModel::SideDisplay);
   QTest::qWait(100);
   bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_display.png");

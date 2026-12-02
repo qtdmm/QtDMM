@@ -6,6 +6,8 @@
 // crossings, the limit band, the start threshold - and the statistics column.
 #include "ui/views/graphwidget.h"
 
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QStackedWidget>
 #include <QTabBar>
 #include <QVBoxLayout>
@@ -156,9 +158,15 @@ void GraphWidget::setupOverlays()
   m_sideTabs->addTab(QString(QChar(0x2699)) + ' ' + tr("Display"));
   m_sideStack = new QStackedWidget(m_side);
   m_statsPanel = new GraphStatsPanel(m_sideStack);
-  m_displayPage = new QWidget(m_sideStack);
+  // the display page scrolls when the graph is lower than its groups
+  m_displayScroll = new QScrollArea(m_sideStack);
+  m_displayScroll->setWidgetResizable(true);
+  m_displayScroll->setFrameShape(QFrame::NoFrame);
+  m_displayScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  m_displayPage = new QWidget;
+  m_displayScroll->setWidget(m_displayPage);
   m_sideStack->addWidget(m_statsPanel);
-  m_sideStack->addWidget(m_displayPage);
+  m_sideStack->addWidget(m_displayScroll);
   sideBox->addWidget(m_sideTabs);
   sideBox->addWidget(m_sideStack, 1);
   m_side->hide();
@@ -414,14 +422,9 @@ void GraphWidget::setSidePage(int page)
 
 void GraphWidget::setDisplayPage(QWidget *page)
 {
-  const int at = m_sideStack->indexOf(m_displayPage);
-  m_sideStack->removeWidget(m_displayPage);
-  m_displayPage->deleteLater();
   m_displayPage = page;
-  page->setParent(m_sideStack);
-  m_sideStack->insertWidget(at, page);
+  m_displayScroll->setWidget(page);   // the old one goes
   page->setStyleSheet(m_sideStyle);
-  m_sideStack->setCurrentIndex(qMax(0, m_sidePage - 1));
   layoutStats();
 }
 
@@ -460,7 +463,8 @@ void GraphWidget::layoutStats()
   // as wide as the page wants, half the graph at most
   const int most = width() / 2;
   const int side = m_sidePage == kSideStats     ? qMax(m_statsPanel->wantedWidth(most), m_sideTabs->sizeHint().width())
-                   : m_sidePage == kSideDisplay ? qMin(most, qMax(m_displayPage->sizeHint().width(), m_sideTabs->sizeHint().width()))
+                   : m_sidePage == kSideDisplay ? qMin(most, qMax(m_displayPage->sizeHint().width() + m_displayScroll->verticalScrollBar()->sizeHint().width(),
+                                                                m_sideTabs->sizeHint().width()))
                                                 : 0;
   const bool left = m_lookSettings.statsLeft;
   layout()->setContentsMargins(left ? side : 0, 0, left ? 0 : side, 0);
@@ -823,6 +827,18 @@ QStringList GraphWidget::axisUnits() const
     if (!a.unit.isEmpty())
       units << a.unit;
   return units;
+}
+
+bool GraphWidget::axisRange(const QString &unit, double &min, double &max) const
+{
+  for (const Axis &a : m_axes)
+    if (a.unit == unit)
+    {
+      min = a.axis->range().lower * a.factor;
+      max = a.axis->range().upper * a.factor;
+      return true;
+    }
+  return false;
 }
 
 bool GraphWidget::askFixedRange(const QString &unit, double &min, double &max, bool given)

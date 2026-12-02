@@ -43,6 +43,7 @@
 #include "ui/poincareview.h"
 #include "ui/xyview.h"
 #include "ui/graphmodel.h"
+#include "ui/graphdisplaygroups.h"
 #include "ui/graphview.h"
 #include "ui/settings/graphprefs.h"
 #include "ui/views/graphautofill.h"
@@ -960,6 +961,14 @@ QMdiSubWindow *MainWindow::addGraphWindow(const QString &name, const QString &ti
   auto *view = new GraphView(m_session, graph, name, this);
   m_graphViews.insert(graph, view);
   connect(view, &GraphView::moreSettings, m_wid, &InstanceWidget::configGraphSLOT);
+  GraphDisplayGroups::add(view->displayPanel(), view->model(), graph, [this](const ValueRef &value)
+  {
+    const MeterController *ctl = m_session->controller(value);
+    if (!ctl)
+      return QString();
+    const QString name = otherValueRow(ctl, value.id).name;
+    return m_session->controllers().size() > 1 ? ctl->deviceName() + " · " + name : name;
+  });
   view->model()->setWindowSeconds(m_wid->settingsDialog()->graphPage()->windowSeconds());
   const Designs::GraphColors g = Designs::graphColors(Designs::current());
   graph->setThemeColors(g.background, g.grid, g.labels, g.data);

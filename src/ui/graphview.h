@@ -27,6 +27,8 @@ public:
 
   GraphWidget   *graph() const { return m_graph; }
   GraphModel *model() const { return m_model; }
+  /// The ⚙ tab of its side area.
+  GraphDisplayPanel *displayPanel() const { return m_display; }
   QString     key() const { return m_key; }
   /// The settings' colour variant by its name; the model's own goes before it.
   void        setDefaultVariant(const QString &name);
