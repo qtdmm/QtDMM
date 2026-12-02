@@ -146,6 +146,24 @@ int main(int argc, char **argv)
     check(reg.count() == 0, "the SCPI supply left with its controller");
   }
   {
+    // a Rigol DP711: one channel, the commands as they went with their ':' (R22-01)
+    auto ctl = std::make_unique<MeterController>();
+    ctl->configure(MeterSetup::fromKeys({ { "DMM/model", "Rigol DP711 *" },
+                                          { "Port settings/device", "USBTMC /dev/usbtmcQTDMMFAKE9" } }));
+    auto *psu = qobject_cast<ScpiPowerSupply *>(ctl->powerSupply());
+    check(psu && psu->channelCount() == 1, "the DP711: one channel");
+    if (psu)
+    {
+      psu->gotAnswer(":SOUR:VOLT?", "5.000");
+      psu->gotAnswer(":OUTP?", "ON");
+      psu->gotAnswer(":OUTP:MODE?", "CC");
+      psu->gotAnswer(":OUTP:OVP:VAL?", "12.500");
+      check(psu->state(0).setpoint == 5.0 && psu->state(0).output && psu->state(0).mode == PowerSupply::Mode::CC
+              && psu->state(0).ovp == 12.5,
+            "the DP711 confirms setpoint, output, CC and OVP");
+    }
+  }
+  {
     // an R&S HMP4040: four channels, the compound line from the root again
     auto ctl = std::make_unique<MeterController>();
     ctl->configure(MeterSetup::fromKeys({ { "DMM/model", "Rohde & Schwarz HMP4040 *" },
