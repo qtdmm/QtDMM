@@ -9,6 +9,8 @@
 // the statistics (GraphStats); the reference lines; marks, notes and their
 // flags; the overview, the states' strip and the bands; GraphModel's settings texts.
 #include <QApplication>
+#include <QButtonGroup>
+#include <QPointer>
 #include <QPrinter>
 #include <QImage>
 #include <QFileInfo>
@@ -1321,6 +1323,20 @@ static void testCrosshairAndCursors()
       Q_EMIT mode->activated(1);
       check(model.fixedRanges().contains(units.value(0)), "Fixed: the unit's range is fixed in the model");
       check(!field->placeholderText().contains(QString(6, '0')), "the numbers with the axis' digits: " + field->placeholderText());
+      // the minimum typed, Tab: the maximum field stays and has the focus (R22-02)
+      QTest::qWait(30);
+      const QList<QLineEdit *> fields = panel->findChildren<QLineEdit *>();
+      if (fields.size() >= 2)
+      {
+        QPointer<QLineEdit> high(fields[1]);
+        graph.window()->activateWindow();
+        fields[0]->setFocus();
+        fields[0]->selectAll();
+        QTest::keyClicks(fields[0], "0.5");
+        QTest::keyClick(fields[0], Qt::Key_Tab);
+        QTest::qWait(30);
+        check(!high.isNull() && fields[0]->text() == "0.5", "Tab from the minimum: the maximum field stays, the minimum kept");
+      }
     }
     QTest::qWait(10);
     auto *crossings = panel->findChild<QCheckBox *>();
@@ -1336,6 +1352,18 @@ static void testCrosshairAndCursors()
       const bool axisDigits = !numbers.isEmpty() && std::all_of(numbers.cbegin(), numbers.cend(), [](const QDoubleSpinBox *n)
                                                                 { return n->suffix().isEmpty() || n->decimals() < 6; });
       check(axisDigits, "reference line and outliers: numbers with the axis' digits");
+    }
+    {
+      // a new build leaves no QButtonGroup behind (R22-03)
+      const auto before = panel->findChildren<QButtonGroup *>().size();
+      for (int i = 0; i < 5; ++i)
+      {
+        model.setOutliers({ GraphOutliers::Sigma, 3.0 + i, 0, QString() });
+        QTest::qWait(10);
+      }
+      check(panel->findChildren<QButtonGroup *>().size() == before, "Outliers built again: no QButtonGroups pile up");
+      model.setOutliers({});
+      QTest::qWait(10);
     }
     QList<QRadioButton *> radios = panel->findChildren<QRadioButton *>();
     check(radios.size() == 4, "Outliers: four ways");

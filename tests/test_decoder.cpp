@@ -338,10 +338,11 @@ int main(int argc, char **argv)
       };
       dg->setModel("DG1022Z *");
       QByteArrayList asked;
-      for (int i = 0; i < 10; ++i)
+      for (int i = 0; i < 12; ++i)
         asked << dg->pollRequest().trimmed();
-      if (asked != QByteArrayList{ "SOUR1:FREQ?", "SOUR2:FREQ?", "SOUR1:VOLT?", "SOUR2:VOLT?", "SOUR1:FUNC?",
-                                   "SOUR2:FUNC?", "SOUR1:VOLT:OFFS?", "SOUR2:VOLT:OFFS?", "OUTP1?", "OUTP2?" })
+      if (asked != QByteArrayList{ "SOUR1:FREQ?", "SOUR2:FREQ?", "SOUR1:VOLT?", "SOUR2:VOLT?", "SOUR1:VOLT:UNIT?",
+                                   "SOUR2:VOLT:UNIT?", "SOUR1:FUNC?", "SOUR2:FUNC?", "SOUR1:VOLT:OFFS?",
+                                   "SOUR2:VOLT:OFFS?", "OUTP1?", "OUTP2?" })
         bad("the plan for two channels");
       dg->pollRequest();   // SOUR1:FREQ?
       const auto f = dg->decode("1.000000E+03\n", 0);
@@ -351,8 +352,22 @@ int main(int argc, char **argv)
       dg->decode("2.000000E+06\n", 0);
       dg->pollRequest();   // SOUR1:VOLT?
       const auto a = dg->decode("5.000000E+00\n", 0);
-      if (!a || a->main().id != DecoderRigolDG::Ch1Amplitude || a->main().dval != 5.0 || a->main().unit != "V")
-        bad("SOUR1:VOLT? gives CH1's amplitude");
+      if (!a || a->main().id != DecoderRigolDG::Ch1Amplitude || a->main().dval != 5.0 || a->main().unit != "V"
+          || a->main().special != "Vpp")
+        bad("SOUR1:VOLT? gives CH1's amplitude, peak to peak");
+      // the unit set on the generator: VRMS, DBM (R22-05)
+      auto answer = [&](const QByteArray &query, const QByteArray &line)
+      {
+        for (int i = 0; i < 40 && dg->pollRequest().trimmed() != query; ++i)
+          ;
+        return dg->decode(line + '\n', 0);
+      };
+      answer("SOUR1:VOLT:UNIT?", "VRMS");
+      answer("SOUR2:VOLT:UNIT?", "DBM");
+      const auto rms = answer("SOUR1:VOLT?", "2.5");
+      const auto dbm = answer("SOUR2:VOLT?", "-3.5");
+      if (!rms || rms->main().special != "AC" || !dbm || dbm->main().unit != "dBm" || dbm->main().dval != -3.5)
+        bad("VOLT:UNIT? VRMS: an RMS value; DBM: dBm");
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
     }

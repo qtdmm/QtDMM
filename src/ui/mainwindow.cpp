@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <memory>
 
+#include <QCryptographicHash>
 #include <QActionGroup>
 #include <QDesktopServices>
 #include <QHostInfo>
@@ -36,6 +37,7 @@
 #include <QMenu>
 #include <cmath>
 
+#include "core/applog.h"
 #include "ui/mainwindow.h"
 #include "core/powersupply.h"
 #include "ui/frameclock.h"
@@ -3012,6 +3014,20 @@ void MainWindow::on_action_Menu_triggered()
 }
 
 
+void MainWindow::saveForQuit(bool logUnsaved)
+{
+  if (const QStringList unsaved = m_session->unsavedRecordings(); logUnsaved && !unsaved.isEmpty())
+    AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
+  storeDisplaySLOT();
+  // the settings dialog saves "Show display" as well: without auto-save it
+  // keeps the start layout's
+  if (!autoSaveBench())
+    m_wid->settingsDialog()->guiPage()->setShowDisplay(m_startDisplay);
+  // dock layout (meter position, floating state, size) and toolbar layout
+  saveWindows();
+  m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
+}
+
 void MainWindow::closeEvent(QCloseEvent *ev)
 {
   // one question for the bench and the recordings; closeWin() asks no more
@@ -3021,15 +3037,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
     ev->ignore();
     return;
   }
-  storeDisplaySLOT();
-  // the settings dialog saves "Show display" as well: without auto-save it
-  // keeps the start layout's
-  if (!autoSaveBench())
-    m_wid->settingsDialog()->guiPage()->setShowDisplay(m_startDisplay);
-  // dock layout (meter position, floating state, size) and toolbar layout
-  saveWindows();
-  m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
-
+  saveForQuit();
   if (m_wid->closeWin(false))
     ev->accept();
   else
@@ -5637,10 +5645,14 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
                 "The original stays as it is.")
                .arg(name, BasketWidget::projectName(from), BasketWidget::projectName(project));
     // imported before: that copy offered, no "Name (2)" unasked [E 29.11.]
-    const QString origin = QFileInfo(file).absoluteFilePath();
+    // the original's path as a hash: the copy may go on to others, the
+    // path with the user's name not along (benches of before keep the path)
+    const QString path = QFileInfo(file).absoluteFilePath();
+    const QString origin = "sha256:" + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha256).toHex());
     QString existing;
     for (const DeviceSidebar::Workspace &b : projectBenches(project))
-      if (const std::optional<WorkspaceFile> other = WorkspaceFile::read(b.file); other && other->importedFrom == origin)
+      if (const std::optional<WorkspaceFile> other = WorkspaceFile::read(b.file);
+          other && (other->importedFrom == origin || other->importedFrom == path))
       {
         existing = b.file;
         break;

@@ -28,8 +28,9 @@ public:
 
   QString     name;
   QString     description;
-  /// Where an imported bench was copied from (its absolute path); empty:
-  /// made here. Loading that file again offers this copy.
+  /// Where an imported bench was copied from: "sha256:" and the hash of its
+  /// absolute path (the path itself in benches of before); empty: made here.
+  /// Loading that file again offers this copy.
   QString     importedFrom;
   int         width = 0;      ///< the main window's size, 0: none
   int         height = 0;

@@ -100,6 +100,9 @@ void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
   }
   if (ch < 0 || ch >= m_channels)
     return;
+  // one channel: the command as it went, ":SOUR:VOLT?" (Rigol DP711) - compared without the ':' too
+  if (rest.startsWith(QLatin1Char(':')))
+    rest.remove(0, 1);
   auto is = [&rest](const QByteArray &command)
   {
     const QByteArray bare = command.startsWith(':') ? command.mid(1) : command;

@@ -27,11 +27,13 @@ static const bool registered = []() {
 namespace
 {
 constexpr int kReadings = 2;   // the plan's first steps: FREQ?, VOLT?
+constexpr int kUnitStep = 2;   // VOLT:UNIT?: what VOLT? answers in (R22-05)
 
 QList<DecoderScpi::Step> stepsOf()
 {
   return { { "SOUR{ch}:FREQ?", {}, 0, 1, true },
            { "SOUR{ch}:VOLT?", {}, 0, 1, true },
+           { "SOUR{ch}:VOLT:UNIT?", {}, 0, 8, true, true },
            // the rest now and then (a change on the generator's keys)
            { "SOUR{ch}:FUNC?", {}, 0, 8, true, true },
            { "SOUR{ch}:VOLT:OFFS?", {}, 0, 8, true, true },
@@ -61,7 +63,15 @@ void DecoderRigolDG::setModel(const QString &model)
 std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);
-  if (!asked.isValid() || asked.step >= kReadings || asked.channel < 1 || asked.channel > 2)
+  if (!asked.isValid() || asked.channel < 1 || asked.channel > 2)
+    return std::nullopt;
+  if (asked.step == kUnitStep)
+  {
+    // VPP (from the works), VRMS or DBM, as set on the generator
+    m_amplitudeUnit[asked.channel - 1] = line.trimmed().toUpper();
+    return std::nullopt;
+  }
+  if (asked.step >= kReadings)
     return std::nullopt;
   bool ok = false;
   const double value = line.trimmed().toDouble(&ok);
@@ -72,11 +82,21 @@ std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &
   DmmChannel &main = m_result.main();
   main.id = Value((asked.channel - 1) * 2 + (frequency ? 0 : 1));
   main.name = frequency ? tr("CH%1 Frequency").arg(asked.channel) : tr("CH%1 Amplitude").arg(asked.channel);
+  const QString unit = m_amplitudeUnit[asked.channel - 1];
+  if (!frequency && unit == QLatin1String("DBM"))
+  {
+    main.val = QString::number(value, 'f', 2);
+    main.unit = QStringLiteral("dBm");
+    main.dval = value;
+    return m_result;
+  }
   const QString base = frequency ? QStringLiteral("Hz") : QStringLiteral("V");
   QString prefix;
   main.val = SiPrefix::format(value, base, &prefix);   // 1.000000E+03 Hz: "1" kHz
   main.unit = prefix + base;
-  main.special = frequency ? QString() : QStringLiteral("AC");
+  // peak to peak from the works (as the SDS says it), RMS when set so
+  if (!frequency)
+    main.special = unit == QLatin1String("VRMS") ? QStringLiteral("AC") : QStringLiteral("Vpp");
   main.dval = value;
   return m_result;
 }
