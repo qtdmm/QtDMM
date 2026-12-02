@@ -52,33 +52,41 @@ public:
     build();
   }
   void later() { m_rebuild.start(); }
+  /// Something that follows the axes (a placeholder), run after each picture while shown.
+  void addHint(std::function<void()> hint) { m_hints.push_back(std::move(hint)); }
+  void followAxes()
+  {
+    if (isVisible())
+      for (const auto &hint : m_hints)
+        hint();
+  }
+
+protected:
+  void showEvent(QShowEvent *event) override
+  {
+    QWidget::showEvent(event);
+    followAxes();   // opened: the axes as they are now
+  }
 
 private:
   void build()
   {
+    m_hints.clear();
     delete layout();
     for (QWidget *w : findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
       delete w;
     auto *form = new QFormLayout(this);
     form->setContentsMargins(14, 2, 2, 6);
-    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
     m_fill(form);
   }
 
   std::function<void(QFormLayout *)> m_fill;
+  std::vector<std::function<void()>> m_hints;
   QTimer m_rebuild;
 };
 
-/// Digits after the point for numbers of an axis spanning @p span: as many
-/// as its ticks need, and one more.
-int decimalsFor(double span)
-{
-  if (!(span > 0) || !std::isfinite(span))
-    return 2;
-  return qBound(0, 2 - int(std::floor(std::log10(span))), 9);
-}
-
-/// A number in @p unit (base unit) with @p decimals after the point (decimalsFor()).
+/// A number in @p unit (base unit) with @p decimals after the point (GraphWidget::decimalsFor()).
 QDoubleSpinBox *number(QWidget *parent, double value, const QString &unit, int decimals)
 {
   auto *s = new QDoubleSpinBox(parent);
@@ -109,6 +117,7 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
     if (!v)
       return;
     QWidget *host = form->parentWidget();
+    auto *self = static_cast<Group *>(host);
     // one row per unit: automatic, or fixed between a minimum and a maximum
     const QMap<QString, GraphModel::Range> ranges = model->fixedRanges();
     const QStringList units = v->axisUnits();
@@ -118,7 +127,7 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
       double lo = ranges.value(unit).first, hi = ranges.value(unit).second;
       if (!fixed)
         v->axisRange(unit, lo, hi);
-      const int decimals = decimalsFor(hi - lo);
+      const int decimals = GraphWidget::decimalsFor(hi - lo);
       auto *mode = new QComboBox(host);
       mode->addItem(Text::tr("Auto"));
       mode->addItem(Text::tr("Fixed"));
@@ -126,7 +135,8 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
       auto *low = numberField(host);
       auto *high = numberField(host);
       const QLocale locale;
-      // automatic: empty fields, the axis' range only as a hint
+      // automatic: empty fields, the axis' range only as a hint - and it
+      // follows the axis
       for (auto [field, value] : { std::pair{ low, lo }, std::pair{ high, hi } })
       {
         const QString text = locale.toString(value, 'f', decimals);
@@ -136,6 +146,16 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
           field->setPlaceholderText(text);
         field->setEnabled(fixed);
       }
+      if (!fixed)
+        self->addHint([v, unit, low, high]
+        {
+          double a = 0, b = 0;
+          if (!v || !v->axisRange(unit, a, b))
+            return;
+          const int d = GraphWidget::decimalsFor(b - a);
+          low->setPlaceholderText(QLocale().toString(a, 'f', d));
+          high->setPlaceholderText(QLocale().toString(b, 'f', d));
+        });
       auto apply = [model, unit, mode, low, high]
       {
         if (mode->currentIndex() == 0)
@@ -194,6 +214,7 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
   QObject::connect(model, &GraphModel::valueAxesChanged, group, [group] { group->later(); });
   QObject::connect(model, &GraphModel::fixedRangesChanged, group, [group] { group->later(); });
   QObject::connect(graph, &GraphWidget::axisUnitsChanged, group, [group] { group->later(); });
+  QObject::connect(graph, &GraphWidget::pictureDrawn, group, [group] { group->followAxes(); });
   return group;
 }
 
@@ -254,7 +275,7 @@ QWidget *reference(GraphModel *model, GraphWidget *graph)
     {
       double lo = 0, hi = 1;
       graph->axisRange(unit, lo, hi);
-      auto *at = number(host, 0, unit, decimalsFor(hi - lo));   // the digits of the axis
+      auto *at = number(host, 0, unit, GraphWidget::decimalsFor(hi - lo));   // the digits of the axis
       auto *add = new QPushButton(Text::tr("Add"), host);
       QObject::connect(add, &QPushButton::clicked, model, [model, added, at] { model->setReferenceLines(added + QList<double>{ at->value() }); });
       auto *row = new QHBoxLayout;
@@ -299,7 +320,7 @@ QWidget *outliers(GraphModel *model, GraphWidget *graph)
     n->setPrefix("n = ");
     n->setKeyboardTracking(false);
     n->setValue(rule.mode == Sigma ? rule.a : 3.0);
-    const int decimals = decimalsFor(hi - lo);   // the digits of the axis
+    const int decimals = GraphWidget::decimalsFor(hi - lo);   // the digits of the axis
     auto *x = number(host, rule.mode == Jump ? rule.a : (hi - lo) / 4, unit, decimals);
     auto *low = number(host, rule.mode == Limits ? rule.a : lo, unit, decimals);
     auto *high = number(host, rule.mode == Limits ? rule.b : hi, unit, decimals);

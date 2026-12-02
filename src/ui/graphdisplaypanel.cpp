@@ -3,7 +3,6 @@
 #include "ui/graphdisplaypanel.h"
 
 #include <QGridLayout>
-#include <QLabel>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -25,6 +24,9 @@ GraphDisplayPanel::GraphDisplayPanel(GraphModel *model, QWidget *parent) : QWidg
     b->setToolButtonStyle(Qt::ToolButtonTextOnly);
     b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     connect(b, &QToolButton::toggled, m_model, set);
+    // on: the palette's highlight and a tick, so it reads also without colour
+    connect(b, &QToolButton::toggled, b, [b, text](bool on) { b->setText(on ? QString(QChar(0x2713)) + ' ' + text : text); });
+    b->setStyleSheet("QToolButton:checked { background: palette(highlight); color: palette(highlighted-text); }");
     grid->addWidget(b, at / 2, at % 2);
     return b;
   };
@@ -37,11 +39,14 @@ GraphDisplayPanel::GraphDisplayPanel(GraphModel *model, QWidget *parent) : QWidg
   m_groups->setSpacing(2);
   box->addLayout(m_groups);
   box->addStretch(1);
-  auto *more = new QLabel(QString("<a href=\"#\">%1</a>").arg(tr("More settings...")), this);
+  // a flat button in the text colour: readable in every scheme (a link's blue was not)
+  auto *more = new QToolButton(this);
   more->setObjectName("ui_displayMore");
+  more->setText(tr("More settings..."));
+  more->setAutoRaise(true);
   more->setToolTip(tr("The Graph page of the settings: colours, line, points, width"));
-  connect(more, &QLabel::linkActivated, this, &GraphDisplayPanel::moreSettings);
-  box->addWidget(more);
+  connect(more, &QToolButton::clicked, this, &GraphDisplayPanel::moreSettings);
+  box->addWidget(more, 0, Qt::AlignLeft);
   fromModel();
   connect(m_model, &GraphModel::overviewChanged, this, &GraphDisplayPanel::fromModel);
   connect(m_model, &GraphModel::lookChanged, this, &GraphDisplayPanel::fromModel);
@@ -54,10 +59,17 @@ void GraphDisplayPanel::fromModel()
                                                    { m_states, m_model->statesVisible() },
                                                    { m_patterns, m_model->patternedLines() } };
   for (const auto &[b, on] : state)
-  {
-    QSignalBlocker block(b);
-    b->setChecked(on);
-  }
+    b->setChecked(on);   // the model's setters return when nothing changes
+}
+
+QSize GraphDisplayPanel::sizeHint() const
+{
+  // as wide as the widest group opened: the width does not jump on folding
+  QSize size = QWidget::sizeHint();
+  const QMargins m = layout()->contentsMargins();
+  for (const QWidget *content : m_contents)
+    size.setWidth(qMax(size.width(), content->sizeHint().width() + m.left() + m.right()));
+  return size;
 }
 
 void GraphDisplayPanel::addGroup(const QString &title, QWidget *content)
@@ -78,4 +90,5 @@ void GraphDisplayPanel::addGroup(const QString &title, QWidget *content)
   });
   m_groups->addWidget(head);
   m_groups->addWidget(content);
+  m_contents << content;
 }

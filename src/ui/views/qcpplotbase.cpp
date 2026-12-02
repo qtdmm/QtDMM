@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/views/qcpplotbase.h"
 
+#include <QLocale>
+
 #include "ui/views/qcp.h"
 
 #include <QVBoxLayout>
@@ -97,7 +99,8 @@ void QcpPlotBase::setAxisRange(QCPAxis *axis, const PlotAxis::Range &range)
 QString QcpPlotBase::axisValueText(QCPAxis *axis, double value) const
 {
   const QString unit = m_axisUnits.value(axis);
-  return unit.isEmpty() ? QString::number(value, 'g', 4) : QString("%1 %2").arg(QString::number(value, 'g', 4), unit);
+  const QString number = QLocale().toString(value, 'g', 4);
+  return unit.isEmpty() ? number : QString("%1 %2").arg(number, unit);
 }
 
 QString QcpPlotBase::crosshairText(double x, double y) const

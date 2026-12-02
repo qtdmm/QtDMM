@@ -161,6 +161,7 @@ void GraphWidget::setupOverview()
   });
   // the axes' rectangle is known when the plot was laid out
   connect(m_plot, &QCustomPlot::afterReplot, this, &GraphWidget::placeStates);
+  connect(m_plot, &QCustomPlot::afterReplot, this, &GraphWidget::pictureDrawn);
 }
 
 void GraphWidget::setMinimapVisible(bool on)

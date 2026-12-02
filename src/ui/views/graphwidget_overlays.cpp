@@ -19,6 +19,7 @@
 #include "ui/views/graphtimebar.h"
 #include "ui/views/qcp.h"
 
+#include <QLocale>
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QLayout>
@@ -297,9 +298,8 @@ QcpPlotBase::CrosshairAt GraphWidget::crosshairAt(double x, double y)
   }
   at.y = reading->value / m_axes.first().factor;
   at.horizontal = true;
-  QString prefix;
-  const QString number = SiPrefix::format(reading->value, curve.unit, &prefix);
-  at.text += "   " + QString("%1 %2").arg(number, SiPrefix::displayText(prefix + curve.unit));
+  // as the axis shows its numbers, not the twelve digits of the reading
+  at.text += "   " + levelText(reading->value);
   // what the meter said about it: a frozen or stored value, a difference
   if (const QString state = GraphStats::stateWords(reading->flags, Quality::Valid); !state.isEmpty())
     at.text += "   " + state;
@@ -417,7 +417,15 @@ void GraphWidget::setDisplayPage(QWidget *page)
 {
   m_displayPage = page;
   m_displayScroll->setWidget(page);   // the old one goes
+  page->installEventFilter(this);     // its groups rebuilt: another width (eventFilter())
   layoutStats();
+}
+
+bool GraphWidget::eventFilter(QObject *watched, QEvent *event)
+{
+  if (watched == m_displayPage && event->type() == QEvent::LayoutRequest && m_sidePage == kSideDisplay)
+    QTimer::singleShot(0, this, &GraphWidget::layoutStats);
+  return QcpPlotBase::eventFilter(watched, event);
 }
 
 void GraphWidget::scheduleStats()
@@ -523,14 +531,25 @@ void GraphWidget::setLimits(const ValueRef &value, double low, double high)
   redraw();
 }
 
-// As the axis' numbers: four digits with the prefix that suits the value
+int GraphWidget::decimalsFor(double span)
+{
+  if (!(span > 0) || !std::isfinite(span))
+    return 2;
+  return qBound(0, 2 - int(std::floor(std::log10(span))), 9);
+}
+
+// As the axis' numbers: the prefix that suits the value, the digits of the
+// axis' span in that prefix
 QString GraphWidget::levelText(double value) const
 {
   const int curve = leftCurve();
   const QString base = curve < 0 ? QString() : m_curves.at(curve).unit;
   QString prefix;
   const double v = SiPrefix::scale(value, base, &prefix);
-  return base.isEmpty() ? QString::number(v, 'g', 4) : QString("%1 %2").arg(QString::number(v, 'g', 4), SiPrefix::displayText(prefix + base));
+  const double k = value != 0 ? v / value : 1;
+  const double span = m_axes.isEmpty() ? 0 : m_axes.first().axis->range().size() * m_axes.first().factor * k;
+  const QString number = QLocale().toString(v, 'f', decimalsFor(std::abs(span)));
+  return base.isEmpty() || base == kNoUnit ? number : QString("%1 %2").arg(number, SiPrefix::displayText(prefix + base));
 }
 
 // Over millions of readings the statistics of the window take a while:

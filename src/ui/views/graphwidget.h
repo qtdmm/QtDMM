@@ -235,8 +235,12 @@ public:
   /// The left axis' value at @p globalPos on a round step, for a line added
   /// there; outside the plot the middle of the axis.
   double      roundedValueAt(const QPoint &globalPos) const;
-  /// "1.234 mV": a value of the left axis as its numbers.
+  /// "1,234 mV": a value of the left axis as its numbers - its prefix, the
+  /// digits the axis' span needs, the locale's decimal sign.
   QString     levelText(double value) const;
+  /// Digits after the point for numbers of an axis spanning @p span: as
+  /// many as its ticks need, and one more.
+  static int  decimalsFor(double span);
   /// @}
 
   /// @name Marks and notes
@@ -442,6 +446,8 @@ Q_SIGNALS:
   void        outliersChanged();
   /// The units of the value axes drawn changed (axisUnits()).
   void        axisUnitsChanged();
+  /// A picture was drawn (the axes' ranges may be others now).
+  void        pictureDrawn();
   /// The start threshold was dragged to @p value (base unit): the settings take it.
   void        startThresholdDragged(double value);
   /// A note was set at @p when (askNote()): the readings table marks its reading.
@@ -457,6 +463,8 @@ protected:
   CrosshairAt crosshairAt(double x, double y) override;
   void        resizeEvent(QResizeEvent *event) override;
   void        keyPressEvent(QKeyEvent *event) override;
+  /// The display page asks for another layout: the side area's width anew.
+  bool        eventFilter(QObject *watched, QEvent *event) override;
   /// As narrow as the row above still holds its buttons and one short
   /// legend entry; the arrangement of the windows keeps to it.
   QSize       minimumSizeHint() const override;
