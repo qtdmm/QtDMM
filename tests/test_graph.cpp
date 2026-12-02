@@ -1283,6 +1283,13 @@ static void testCrosshairAndCursors()
           && !field->placeholderText().isEmpty(),
           "Axes: a row per unit, automatic with empty fields and the axis' range as a hint");
     {
+      // the time bar stays over the whole width, the side area below it
+      auto *bar = graph.findChild<GraphTimeBar *>();
+      auto *side = graph.findChild<QWidget *>("ui_graphSide");
+      check(bar && side && side->isVisible() && bar->width() == graph.width() && side->y() >= bar->geometry().bottom(),
+            "the side area under the time bar, the bar over the whole width");
+    }
+    {
       // the width does not jump when a group opens
       const int folded = panel->sizeHint().width();
       for (QToolButton *head : panel->findChildren<QToolButton *>())

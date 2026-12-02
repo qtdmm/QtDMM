@@ -29,6 +29,7 @@ class GraphStateStrip;
 class GraphStatsPanel;
 class GraphTimeBar;
 class QStackedWidget;
+class QVBoxLayout;
 class QCPAbstractItem;
 class QCPAxis;
 class QCPGraph;
@@ -639,6 +640,7 @@ private:
   GraphLook::Look m_look;
   bool        m_patterns = false;
   QCPAbstractItem *m_centreTicks = nullptr;   ///< the phosphor tubes' fine ticks
+  QVBoxLayout  *m_body = nullptr;          ///< legend, plot, scrollbar, minimap: beside the side area
   GraphTimeBar *m_timeBar = nullptr;
   QFrame     *m_timeBarLine = nullptr;     ///< the thin line between the bar and the picture
   GraphLegend *m_legend = nullptr;         ///< its own row above the plot
