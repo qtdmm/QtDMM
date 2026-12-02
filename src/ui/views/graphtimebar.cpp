@@ -11,16 +11,37 @@
 
 GraphTimeBar::GraphTimeBar(QWidget *parent) : QWidget(parent)
 {
+  // the window's colours, not the graph's: a frame of controls around the picture
+  setAutoFillBackground(true);
+  setBackgroundRole(QPalette::Window);
   auto *bar = new QHBoxLayout(this);
-  bar->setContentsMargins(6, 2, 6, 0);
+  bar->setContentsMargins(6, 2, 6, 2);
   bar->setSpacing(2);
+  // signs and words of the context GraphWidget (graphwords.h)
+  auto button = [&](const char *name, ushort sign, const char *tip, bool checkable)
+  {
+    auto *b = new QToolButton(this);
+    b->setObjectName(name);
+    b->setText(QString(QChar(sign)));
+    b->setCheckable(checkable);
+    b->setAutoRaise(true);
+    b->setFocusPolicy(Qt::NoFocus);
+    b->setToolTip(QCoreApplication::translate("GraphWidget", tip));
+    bar->addWidget(b);
+    return b;
+  };
+  // left: the side area's pages and a note
+  m_stats = button("ui_graphStatsButton", 0x03a3, "Statistics: the values at the cursors, from A to B and over the time shown", true);
+  connect(m_stats, &QToolButton::clicked, this, &GraphTimeBar::statsToggled);
+  m_display = button("ui_graphDisplayButton", 0x2699, "Display: overview, band, axes, reference line, outliers", true);
+  connect(m_display, &QToolButton::clicked, this, &GraphTimeBar::displayToggled);
+  m_note = button("ui_graphNoteButton", 0x270e, "Note now... (N)", false);   // the pencil
+  connect(m_note, &QToolButton::clicked, this, &GraphTimeBar::noteClicked);
+  bar->addStretch(1);
+  // right: what it shows, the time buttons, hold
   m_state = new QLabel(this);
   bar->addWidget(m_state);
-  bar->addSpacing(12);
-  m_legend = new GraphLegend(this);
-  m_legend->hide();
-  bar->addWidget(m_legend);
-  bar->addStretch(1);
+  bar->addSpacing(8);
   const QList<QPair<QString, int>> steps = { { tr("All"), 0 }, { tr("1 min"), 60 }, { tr("5 min"), 300 },
                                              { tr("30 min"), 1800 } };
   for (const auto &step : steps)
@@ -42,40 +63,6 @@ GraphTimeBar::GraphTimeBar(QWidget *parent) : QWidget(parent)
     m_buttons.append(b);
   }
   bar->addSpacing(6);
-  // signs and words of the context GraphWidget (graphwords.h)
-  auto toggle = [&](const char *name, ushort sign, const char *tip)
-  {
-    auto *b = new QToolButton(this);
-    b->setObjectName(name);
-    b->setText(QString(QChar(sign)));
-    b->setCheckable(true);
-    b->setAutoRaise(true);
-    b->setFocusPolicy(Qt::NoFocus);
-    b->setToolTip(QCoreApplication::translate("GraphWidget", tip));
-    bar->addWidget(b);
-    return b;
-  };
-  m_note = new QToolButton(this);
-  m_note->setObjectName("ui_graphNoteButton");
-  m_note->setText(QString(QChar(0x270e)));   // the pencil
-  m_note->setAutoRaise(true);
-  m_note->setFocusPolicy(Qt::NoFocus);
-  // a word of the context GraphWidget
-  m_note->setToolTip(QCoreApplication::translate("GraphWidget", "Note now... (N)"));
-  connect(m_note, &QToolButton::clicked, this, &GraphTimeBar::noteClicked);
-  bar->addWidget(m_note);
-  m_stats = new QToolButton(this);
-  m_stats->setText(QString(QChar(0x03a3)));
-  m_stats->setCheckable(true);
-  m_stats->setAutoRaise(true);
-  m_stats->setFocusPolicy(Qt::NoFocus);
-  m_stats->setToolTip(tr("Statistics: the values at the cursors, from A to B and over the time shown"));
-  connect(m_stats, &QToolButton::clicked, this, &GraphTimeBar::statsToggled);
-  bar->addWidget(m_stats);
-  // the display settings, the second tab of the side area
-  m_display = toggle("ui_graphDisplayButton", 0x2699, "Display: overview, band, axes, reference line, outliers");
-  connect(m_display, &QToolButton::clicked, this, &GraphTimeBar::displayToggled);
-  // hold at the right end, as in the corner of every other graph
   m_hold = new QToolButton(this);
   m_hold->setObjectName("ui_graphHoldButton");
   m_hold->setCheckable(true);
@@ -122,62 +109,21 @@ void GraphTimeBar::setWindow(int seconds, bool all)
 
 void GraphTimeBar::setStateText(const QString &text)
 {
-  if (text == m_state->text())
-    return;
   m_state->setText(text);
-  fitLegend();
-}
-
-void GraphTimeBar::setLegend(const QList<GraphLegend::Entry> &entries, const QColor &ink)
-{
-  m_entries = entries;
-  m_ink = ink;
-  fitLegend();
-}
-
-void GraphTimeBar::fitLegend()
-{
-  m_legend->setVisible(!m_entries.isEmpty());
-  if (m_entries.isEmpty())
-    return;
-  // what the state and the buttons leave
-  m_legend->setEntries(m_entries, m_ink, qMax(1, width() - fixedWidth()));
-  m_legend->setFixedSize(m_legend->sizeHint());
 }
 
 int GraphTimeBar::fixedWidth() const
 {
-  int w = m_state->sizeHint().width() + 12 + 12 + 2 * 6;
+  int w = m_state->sizeHint().width() + 8 + 6 + 2 * 6;
   for (const QToolButton *b : std::as_const(m_buttons))
     w += b->sizeHint().width() + 2;
   return w + m_note->sizeHint().width() + m_display->sizeHint().width()
          + m_stats->sizeHint().width() + m_hold->sizeHint().width() + 14;
 }
 
-QString GraphTimeBar::legendText() const
-{
-  return m_entries.isEmpty() ? QString() : m_legend->text();
-}
-
-void GraphTimeBar::resizeEvent(QResizeEvent *event)
-{
-  QWidget::resizeEvent(event);
-  fitLegend();
-}
-
 QString GraphTimeBar::stateText() const
 {
   return m_state->text();
-}
-
-void GraphTimeBar::setTextColor(const QColor &text)
-{
-  const QColor frame(text.red(), text.green(), text.blue(), 110);
-  setStyleSheet(QString("QLabel { color: %1; }"
-                        "QToolButton { color: %1; border: 1px solid transparent; border-radius: 2px; padding: 0 4px; }"
-                        "QToolButton:hover { border-color: %2; }"
-                        "QToolButton:checked { border-color: %1; }")
-                .arg(text.name(), frame.name(QColor::HexArgb)));
 }
 
 QToolButton *GraphTimeBar::button(int seconds) const

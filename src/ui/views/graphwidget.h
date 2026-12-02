@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "ui/views/graphlegend.h"
 #include "ui/views/qcpplotbase.h"
 
 #include <QDateTime>
@@ -28,12 +29,12 @@ class GraphStateStrip;
 class GraphStatsPanel;
 class GraphTimeBar;
 class QStackedWidget;
-class QTabBar;
 class QCPAbstractItem;
 class QCPAxis;
 class QCPGraph;
 class QCPItemStraightLine;
 class QCPPainter;
+class QFrame;
 class QMouseEvent;
 class QPrinter;
 class QRubberBand;
@@ -516,6 +517,8 @@ private:
   void        storeChanged();
   void        drawCurves(double from, double to);
   void        updateLegend();
+  /// The legend in the width the plot has now.
+  void        fitLegend();
   /// A store is gone: its curves go, without asking the sources.
   void        storeGone(QObject *store);
   // graphwidget_theme.cpp
@@ -629,16 +632,18 @@ private:
   bool        m_patterns = false;
   QCPAbstractItem *m_centreTicks = nullptr;   ///< the phosphor tubes' fine ticks
   GraphTimeBar *m_timeBar = nullptr;
+  QFrame     *m_timeBarLine = nullptr;     ///< the thin line between the bar and the picture
+  GraphLegend *m_legend = nullptr;         ///< its own row above the plot
+  QList<GraphLegend::Entry> m_legendEntries;
   QScrollBar *m_scrollBar = nullptr;
   QRubberBand *m_zoomBand = nullptr;
   GraphStatsPanel *m_statsPanel = nullptr;
   QTimer      m_statsTimer;
-  QWidget    *m_side = nullptr;           ///< tabs and pages, next to the plot
-  QTabBar    *m_sideTabs = nullptr;
+  QWidget    *m_side = nullptr;           ///< the side area next to the plot
+  QFrame     *m_sideLine[2] = {};         ///< the line towards the plot: left of it, right of it
   QStackedWidget *m_sideStack = nullptr;
   QWidget    *m_displayPage = nullptr;
   QScrollArea *m_displayScroll = nullptr;
-  QString     m_sideStyle;                ///< the display page's switches in the theme's colours
   int         m_sidePage = 0;
   static constexpr int kSideStats = 1, kSideDisplay = 2;   ///< GraphModel::SidePage
   qint64      m_cursorT[2] = { -1, -1 };   ///< ms since the start of the recording, -1: none

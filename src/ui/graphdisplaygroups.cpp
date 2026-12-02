@@ -7,6 +7,10 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDoubleSpinBox>
+#include <QDoubleValidator>
+#include <QLineEdit>
+#include <QLocale>
+#include <cmath>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -77,6 +81,26 @@ QDoubleSpinBox *number(QWidget *parent, double value, const QString &unit)
   return s;
 }
 
+/// Digits after the point for numbers of an axis spanning @p span: as many
+/// as its ticks need, and one more.
+int decimalsFor(double span)
+{
+  if (!(span > 0) || !std::isfinite(span))
+    return 2;
+  return qBound(0, 2 - int(std::floor(std::log10(span))), 9);
+}
+
+/// A number field that may be empty (an automatic range shows none).
+QLineEdit *numberField(QWidget *parent)
+{
+  auto *e = new QLineEdit(parent);
+  auto *valid = new QDoubleValidator(e);
+  valid->setNotation(QDoubleValidator::StandardNotation);
+  e->setValidator(valid);
+  e->setMinimumWidth(e->fontMetrics().horizontalAdvance(QStringLiteral("-000.0000")));
+  return e;
+}
+
 QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString(const ValueRef &)> &valueName)
 {
   QPointer<GraphWidget> v(graph);
@@ -85,51 +109,83 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
     if (!v)
       return;
     QWidget *host = form->parentWidget();
-    
-    // each value's axis
-    const QString places[] = { Text::tr("Left"), Text::tr("Right"), Text::tr("Third") };
-    for (const ValueRef &value : model->values())
-    {
-      const QString name = valueName(value);
-      if (name.isEmpty())
-        continue;
-      auto *box = new QComboBox(host);
-      box->addItem(Text::tr("Automatic"), GraphModel::kAxisAuto);
-      for (int axis = 0; axis < GraphWidget::kMaxAxes; ++axis)
-        box->addItem(axis < 3 ? places[axis] : Text::tr("Axis %1").arg(axis + 1), axis);
-      box->setCurrentIndex(qMax(0, box->findData(model->valueAxis(value))));
-      QObject::connect(box, &QComboBox::activated, model, [model, value, box] { model->setValueAxis(value, box->currentData().toInt()); });
-      auto *label = new QLabel(name, host);
-      label->setWordWrap(true);
-      form->addRow(label, box);
-    }
-    // each unit's range: automatic, or fixed between two numbers
+    // one row per unit: automatic, or fixed between a minimum and a maximum
     const QMap<QString, GraphModel::Range> ranges = model->fixedRanges();
-    for (const QString &unit : v.data()->axisUnits())
+    const QStringList units = v->axisUnits();
+    for (const QString &unit : units)
     {
       const bool fixed = ranges.contains(unit);
       double lo = ranges.value(unit).first, hi = ranges.value(unit).second;
       if (!fixed)
-        v.data()->axisRange(unit, lo, hi);
-      auto *check = new QCheckBox(Text::tr("Fixed [%1]").arg(GraphWidget::unitText(unit)), host);
-      check->setChecked(fixed);
-      auto *low = number(host, lo, unit);
-      auto *high = number(host, hi, unit);
-      low->setEnabled(fixed);
-      high->setEnabled(fixed);
-      auto apply = [model, unit, check, low, high]
+        v->axisRange(unit, lo, hi);
+      const int decimals = decimalsFor(hi - lo);
+      auto *mode = new QComboBox(host);
+      mode->addItem(Text::tr("Auto"));
+      mode->addItem(Text::tr("Fixed"));
+      mode->setCurrentIndex(fixed ? 1 : 0);
+      auto *low = numberField(host);
+      auto *high = numberField(host);
+      const QLocale locale;
+      // automatic: empty fields, the axis' range only as a hint
+      for (auto [field, value] : { std::pair{ low, lo }, std::pair{ high, hi } })
       {
-        if (!check->isChecked())
+        const QString text = locale.toString(value, 'f', decimals);
+        if (fixed)
+          field->setText(text);
+        else
+          field->setPlaceholderText(text);
+        field->setEnabled(fixed);
+      }
+      auto apply = [model, unit, mode, low, high]
+      {
+        if (mode->currentIndex() == 0)
+        {
           model->clearFixedRange(unit);
-        else if (high->value() > low->value())
-          model->setFixedRange(unit, low->value(), high->value());
+          return;
+        }
+        bool okLow = false, okHigh = false;
+        const QLocale locale;
+        const double a = locale.toDouble(low->text().isEmpty() ? low->placeholderText() : low->text(), &okLow);
+        const double b = locale.toDouble(high->text().isEmpty() ? high->placeholderText() : high->text(), &okHigh);
+        if (okLow && okHigh && b > a)
+          model->setFixedRange(unit, a, b);
       };
-      QObject::connect(check, &QCheckBox::toggled, model, apply);
-      QObject::connect(low, &QDoubleSpinBox::editingFinished, model, apply);
-      QObject::connect(high, &QDoubleSpinBox::editingFinished, model, apply);
-      form->addRow(check);
-      form->addRow(word("M&inimum:"), low);
-      form->addRow(word("M&aximum:"), high);
+      QObject::connect(mode, &QComboBox::activated, model, apply);
+      QObject::connect(low, &QLineEdit::editingFinished, model, apply);
+      QObject::connect(high, &QLineEdit::editingFinished, model, apply);
+      auto *row = new QHBoxLayout;
+      row->setSpacing(4);
+      row->addWidget(mode);
+      row->addWidget(low, 1);
+      row->addWidget(new QLabel(QStringLiteral("…"), host));
+      row->addWidget(high, 1);
+      form->addRow(QString("[%1]").arg(GraphWidget::unitText(unit)), row);
+    }
+    // which axis each value is on: only when there is a choice
+    const QList<ValueRef> values = model->values();
+    if (values.size() > 1 || units.size() > 1)
+    {
+      const QString places[] = { Text::tr("Left"), Text::tr("Right"), Text::tr("Third") };
+      auto *title = new QLabel(Text::tr("Values on the axes"), host);
+      QFont bold = title->font();
+      bold.setBold(true);
+      title->setFont(bold);
+      form->addRow(title);
+      for (const ValueRef &value : values)
+      {
+        const QString name = valueName(value);
+        if (name.isEmpty())
+          continue;
+        auto *box = new QComboBox(host);
+        box->addItem(Text::tr("Automatic"), GraphModel::kAxisAuto);
+        for (int axis = 0; axis < GraphWidget::kMaxAxes; ++axis)
+          box->addItem(axis < 3 ? places[axis] : Text::tr("Axis %1").arg(axis + 1), axis);
+        box->setCurrentIndex(qMax(0, box->findData(model->valueAxis(value))));
+        QObject::connect(box, &QComboBox::activated, model, [model, value, box] { model->setValueAxis(value, box->currentData().toInt()); });
+        auto *label = new QLabel(name, host);
+        label->setWordWrap(true);
+        form->addRow(label, box);
+      }
     }
     if (form->rowCount() == 0)
       form->addRow(new QLabel(Text::tr("No values yet"), host));

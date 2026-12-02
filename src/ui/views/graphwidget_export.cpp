@@ -34,8 +34,7 @@ QString word(const char *text)
 
 QSize GraphWidget::pictureSize() const
 {
-  const GraphLegend *legend = m_timeBar->legend();
-  const int above = legend->isVisibleTo(m_timeBar) ? legend->height() : 0;
+  const int above = m_legend->isVisibleTo(this) ? m_legend->height() : 0;
   return QSize(qMax(1, m_plot->width()), qMax(1, above + m_plot->height()));
 }
 
@@ -44,7 +43,6 @@ void GraphWidget::paintPicture(QCPPainter *painter, const QRectF &target)
   // the crosshair follows the mouse: it does not belong in the picture
   hideCrosshair();
   const QSize natural = pictureSize();
-  const GraphLegend *legend = m_timeBar->legend();
   const int above = natural.height() - m_plot->height();
   const double k = qMin(target.width() / natural.width(), target.height() / natural.height());
   painter->save();
@@ -53,7 +51,7 @@ void GraphWidget::paintPicture(QCPPainter *painter, const QRectF &target)
   painter->fillRect(QRect(QPoint(0, 0), natural), m_look.theme.background.style() == Qt::NoBrush ? m_plot->palette().base()
                                                                                                  : m_look.theme.background);
   if (above > 0)
-    const_cast<GraphLegend *>(legend)->render(painter, QPoint(0, 0), QRegion(), QWidget::DrawChildren);
+    m_legend->render(painter, QPoint((natural.width() - m_legend->width()) / 2, 0), QRegion(), QWidget::DrawChildren);
   painter->translate(0, above);
   // the plot as QCustomPlot draws it, vectors where the device keeps them
   m_plot->toPainter(painter, m_plot->width(), m_plot->height());

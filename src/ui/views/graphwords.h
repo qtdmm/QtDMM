@@ -23,6 +23,8 @@
   QT_TRANSLATE_NOOP("GraphWidget", "h"),
   QT_TRANSLATE_NOOP("GraphWidget", "Overview below the graph"),
   QT_TRANSLATE_NOOP("GraphWidget", "Min/max band"),
+  QT_TRANSLATE_NOOP("GraphWidget", "Statistics: the values at the cursors, from A to B and over the time shown"),
+  QT_TRANSLATE_NOOP("GraphWidget", "Note now... (N)"),
   QT_TRANSLATE_NOOP("GraphWidget", "Display: overview, band, axes, reference line, outliers"),
   QT_TRANSLATE_NOOP("GraphWidget", "%1 · %2"),
   QT_TRANSLATE_NOOP("GraphWidget", "Live"),

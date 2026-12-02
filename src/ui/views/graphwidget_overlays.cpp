@@ -9,7 +9,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedWidget>
-#include <QTabBar>
+#include <QFrame>
+#include <QHBoxLayout>
 #include <QVBoxLayout>
 
 #include "core/siprefix.h"
@@ -137,34 +138,36 @@ void GraphWidget::setupOverlays()
       item->setVisible(false);
     }
   }
-  // the side area: tabs Σ and ⚙ over the statistics or the display page
+  // the side area, in the window's colours: the statistics or the display
+  // page, switched by Σ and ⚙ in the time bar; a thin line towards the plot
   m_side = new QWidget(this);
   m_side->setObjectName("ui_graphSide");
-  auto *sideBox = new QVBoxLayout(m_side);
+  m_side->setAutoFillBackground(true);
+  auto *sideBox = new QHBoxLayout(m_side);
   sideBox->setContentsMargins(0, 0, 0, 0);
   sideBox->setSpacing(0);
-  m_sideTabs = new QTabBar(m_side);
-  m_sideTabs->setObjectName("ui_graphSideTabs");
-  m_sideTabs->setExpanding(false);
-  m_sideTabs->setDrawBase(false);
-  m_sideTabs->setFocusPolicy(Qt::NoFocus);
-  m_sideTabs->addTab(QString(QChar(0x03a3)) + ' ' + tr("Statistics"));
-  m_sideTabs->addTab(QString(QChar(0x2699)) + ' ' + tr("Display"));
+  for (QFrame *&line : m_sideLine)
+  {
+    line = new QFrame(m_side);
+    line->setFrameShape(QFrame::VLine);
+    line->setFrameShadow(QFrame::Plain);
+    line->setForegroundRole(QPalette::Mid);
+  }
   m_sideStack = new QStackedWidget(m_side);
   m_statsPanel = new GraphStatsPanel(m_sideStack);
   // the display page scrolls when the graph is lower than its groups
   m_displayScroll = new QScrollArea(m_sideStack);
   m_displayScroll->setWidgetResizable(true);
   m_displayScroll->setFrameShape(QFrame::NoFrame);
-  m_displayScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  m_displayScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
   m_displayPage = new QWidget;
   m_displayScroll->setWidget(m_displayPage);
   m_sideStack->addWidget(m_statsPanel);
   m_sideStack->addWidget(m_displayScroll);
-  sideBox->addWidget(m_sideTabs);
+  sideBox->addWidget(m_sideLine[0]);
   sideBox->addWidget(m_sideStack, 1);
+  sideBox->addWidget(m_sideLine[1]);
   m_side->hide();
-  connect(m_sideTabs, &QTabBar::tabBarClicked, this, [this](int tab) { setSidePage(tab + 1); });
   m_statsTimer.setSingleShot(true);
   m_statsTimer.setInterval(250);
   connect(&m_statsTimer, &QTimer::timeout, this, &GraphWidget::updateStats);
@@ -401,11 +404,7 @@ void GraphWidget::setSidePage(int page)
     m_timeBar->setStatsChecked(page == kSideStats);
     m_timeBar->setDisplayChecked(page == kSideDisplay);
     if (page > 0)
-    {
-      QSignalBlocker block(m_sideTabs);
-      m_sideTabs->setCurrentIndex(page - 1);
       m_sideStack->setCurrentIndex(page - 1);
-    }
     layoutStats();
     updateStats();
     Q_EMIT sidePageChanged(page);
@@ -418,7 +417,6 @@ void GraphWidget::setDisplayPage(QWidget *page)
 {
   m_displayPage = page;
   m_displayScroll->setWidget(page);   // the old one goes
-  page->setStyleSheet(m_sideStyle);
   layoutStats();
 }
 
@@ -454,13 +452,17 @@ void GraphWidget::updateStats()
 
 void GraphWidget::layoutStats()
 {
-  // as wide as the page wants, half the graph at most
+  // as wide as the page wants - nothing cut -, half the graph at most (it scrolls then)
   const int most = width() / 2;
-  const int side = m_sidePage == kSideStats     ? qMax(m_statsPanel->wantedWidth(most), m_sideTabs->sizeHint().width())
-                   : m_sidePage == kSideDisplay ? qMin(most, qMax(m_displayPage->sizeHint().width() + m_displayScroll->verticalScrollBar()->sizeHint().width(),
-                                                                m_sideTabs->sizeHint().width()))
-                                                : 0;
+  const int line = m_sideLine[0]->sizeHint().width();
+  int side = 0;
+  if (m_sidePage == kSideStats)
+    side = m_statsPanel->wantedWidth(most - line) + line;
+  else if (m_sidePage == kSideDisplay)
+    side = qMin(most, m_displayPage->sizeHint().width() + m_displayScroll->verticalScrollBar()->sizeHint().width() + line);
   const bool left = m_lookSettings.statsLeft;
+  m_sideLine[0]->setVisible(!left);   // the line towards the plot
+  m_sideLine[1]->setVisible(left);
   layout()->setContentsMargins(left ? side : 0, 0, left ? 0 : side, 0);
   m_side->setGeometry(left ? 0 : width() - side, 0, side, height());
   m_side->setVisible(m_sidePage > 0);
