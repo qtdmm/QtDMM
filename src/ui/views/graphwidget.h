@@ -642,7 +642,6 @@ private:
   QCPAbstractItem *m_centreTicks = nullptr;   ///< the phosphor tubes' fine ticks
   QVBoxLayout  *m_body = nullptr;          ///< legend, plot, scrollbar, minimap: beside the side area
   GraphTimeBar *m_timeBar = nullptr;
-  QFrame     *m_timeBarLine = nullptr;     ///< the thin line between the bar and the picture
   GraphLegend *m_legend = nullptr;         ///< its own row above the plot
   QList<GraphLegend::Entry> m_legendEntries;
   QScrollBar *m_scrollBar = nullptr;

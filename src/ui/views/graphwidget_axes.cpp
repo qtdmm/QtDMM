@@ -58,11 +58,6 @@ void GraphWidget::setupAxes()
   m_timeBar = new GraphTimeBar(this);
   m_timeBar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
   box->insertWidget(0, m_timeBar);
-  m_timeBarLine = new QFrame(this);
-  m_timeBarLine->setFrameShape(QFrame::HLine);
-  m_timeBarLine->setFrameShadow(QFrame::Plain);
-  m_timeBarLine->setForegroundRole(QPalette::Mid);
-  box->insertWidget(1, m_timeBarLine);
   // the legend: a row of its own, centred above the plot (as the small graphs have it)
   m_legend = new GraphLegend(this);
   m_legend->hide();

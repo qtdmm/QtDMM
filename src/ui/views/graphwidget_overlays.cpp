@@ -474,7 +474,7 @@ void GraphWidget::layoutStats()
   m_body->setContentsMargins(left ? side : 0, 0, left ? 0 : side, 0);
   // under the time bar, which stays over the whole width (the buttons don't move)
   const int spacing = layout()->spacing();
-  const int top = m_timeBar->sizeHint().height() + spacing + m_timeBarLine->sizeHint().height() + spacing;
+  const int top = m_timeBar->sizeHint().height() + spacing;
   m_side->setGeometry(left ? 0 : width() - side, top, side, height() - top);
   m_side->setVisible(m_sidePage > 0);
 }
