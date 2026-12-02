@@ -814,6 +814,15 @@ static void testValues()
   graph.resize(900, 400);
   QCoreApplication::processEvents();
   check(graph.legendText().contains("Hz"), "in a narrow window the legend still names the values: " + graph.legendText());
+  // the legend follows the window down: it does not hold the plot at its old width
+  graph.resize(2400, 400);
+  QCoreApplication::processEvents();
+  graph.resize(400, 400);
+  QCoreApplication::processEvents();
+  check(graph.width() == 400 && !graph.legendText().contains("Meter A"),
+        QString("shrunk after being wide: the legend takes the room there is (width %1)").arg(graph.width()));
+  graph.resize(900, 400);
+  QCoreApplication::processEvents();
   check(graph.notice().isEmpty(), "all drawn: no notice");
 
   // readings one by one give what a rebuild gives, for each curve
