@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <memory>
 
+#include <QCryptographicHash>
 #include <QActionGroup>
 #include <QDesktopServices>
 #include <QHostInfo>
@@ -5644,10 +5645,14 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
                 "The original stays as it is.")
                .arg(name, BasketWidget::projectName(from), BasketWidget::projectName(project));
     // imported before: that copy offered, no "Name (2)" unasked [E 29.11.]
-    const QString origin = QFileInfo(file).absoluteFilePath();
+    // the original's path as a hash: the copy may go on to others, the
+    // path with the user's name not along (benches of before keep the path)
+    const QString path = QFileInfo(file).absoluteFilePath();
+    const QString origin = "sha256:" + QString::fromLatin1(QCryptographicHash::hash(path.toUtf8(), QCryptographicHash::Sha256).toHex());
     QString existing;
     for (const DeviceSidebar::Workspace &b : projectBenches(project))
-      if (const std::optional<WorkspaceFile> other = WorkspaceFile::read(b.file); other && other->importedFrom == origin)
+      if (const std::optional<WorkspaceFile> other = WorkspaceFile::read(b.file);
+          other && (other->importedFrom == origin || other->importedFrom == path))
       {
         existing = b.file;
         break;
