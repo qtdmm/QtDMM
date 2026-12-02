@@ -465,8 +465,13 @@ void GraphWidget::fitLegend()
   m_legend->setVisible(!m_legendEntries.isEmpty());
   if (m_legendEntries.isEmpty())
     return;
-  m_legend->setEntries(m_legendEntries, m_look.theme.labels, qMax(1, m_plot->width() - 12));
-  m_legend->setFixedSize(m_legend->sizeHint());
+  // the room is the graph's, not the plot's: the plot is as wide as the
+  // legend once was, so it would never get narrower again
+  const QMargins side = layout()->contentsMargins();
+  m_legend->setEntries(m_legendEntries, m_look.theme.labels, qMax(1, width() - side.left() - side.right() - 12));
+  m_legend->setFixedHeight(m_legend->sizeHint().height());
+  m_legend->setMinimumWidth(0);
+  m_legend->setMaximumWidth(m_legend->sizeHint().width());
 }
 
 QList<QPointF> GraphWidget::curvePoints(int i) const
