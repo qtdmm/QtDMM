@@ -52,16 +52,12 @@ int main(int argc, char **argv)
         "the colour scale as high as the plot");
 
   // the crosshair: X, Y and the value of the cell under the mouse
-  QCPItemText *cross = nullptr;
-  for (int i = 0; i < plot->itemCount(); ++i)
-    if (auto *text = qobject_cast<QCPItemText *>(plot->item(i)); text && text->layer()->name() == "crosshair")
-      cross = text;
   const QPoint corner(plot->xAxis->coordToPixel(plot->xAxis->range().lower) + 5,
                       plot->yAxis->coordToPixel(plot->yAxis->range().lower) - 5);
   QMouseEvent move(QEvent::MouseMove, corner, plot->mapToGlobal(corner), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
   QCoreApplication::sendEvent(plot, &move);
-  const QString text = cross ? cross->text() : QString();
-  check(cross && cross->visible() && text.contains("°C"), "crosshair with the cell's value: " + text);
+  const QString text = heatmap.crosshairShown();
+  check(text.contains("°C"), "crosshair with the cell's value: " + text);
 
   heatmap.setHold(false);
   check(qFuzzyCompare(map->data()->cell(1, 0), 9.0), "released: the sample shows");

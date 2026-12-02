@@ -308,7 +308,7 @@ void GeneratorNodeEditor::updateResults()
     const SiPrefix::Split unit = SiPrefix::split(LogicNode::canonicalUnit(m_rows[i].unit->currentText()));
     QString prefix;
     const double scaled = SiPrefix::scale(*v * SiPrefix::factor(unit.prefix), unit.baseUnit, &prefix);
-    m_rows[i].result->setText(QString("= %1 %2").arg(QLocale().toString(scaled, 'g', 5),
+    m_rows[i].result->setText(QString("= %1 %2").arg(QString::number(scaled, 'g', 5),
                                                       SiPrefix::displayText(prefix + unit.baseUnit)).trimmed());
   }
 }

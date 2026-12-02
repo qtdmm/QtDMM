@@ -39,7 +39,7 @@ QValidator::State EngNumberValidator::validate(QString &input, int &pos) const
   static const QRegularExpression doubleRe(R"(^-?\d+\.?\d*$)");
   static const QRegularExpression fullRe(R"(^-?\d+\.?\d*[munpkMGT]?$)");
 
-  input = input.trimmed();
+  input = input.trimmed().replace(QLatin1Char(','), QLatin1Char('.'));   // the keypad's comma
   pos = qMin(input.length(), pos);
 
   if (fullRe.match(input).hasMatch())

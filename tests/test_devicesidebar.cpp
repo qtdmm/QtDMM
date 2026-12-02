@@ -106,8 +106,8 @@ int main(int argc, char **argv)
   check(DeviceSidebar::shownAtStart(QVariant(true), 1), "opened by the user: stays open");
   check(DeviceSettingsDlg::sampleRate({}) == "-", "sample rate: none");
   check(DeviceSettingsDlg::sampleRate({ 1000 }) == "-", "sample rate: one frame");
-  check(DeviceSettingsDlg::sampleRate({ 0, 500, 1000, 1500, 2000 }) == QLocale().toString(2.0, 'f', 1) + " Hz", "sample rate: 2 Hz");
-  check(DeviceSettingsDlg::sampleRate({ 0, 2000, 4000 }) == QLocale().toString(0.5, 'f', 2) + " Hz", "sample rate: below 1 Hz");
+  check(DeviceSettingsDlg::sampleRate({ 0, 500, 1000, 1500, 2000 }) == QString::number(2.0, 'f', 1) + " Hz", "sample rate: 2 Hz");
+  check(DeviceSettingsDlg::sampleRate({ 0, 2000, 4000 }) == QString::number(0.5, 'f', 2) + " Hz", "sample rate: below 1 Hz");
   check(DeviceSidebar::opensAfterAdd(1, 2), "the second device opens it");
   check(!DeviceSidebar::opensAfterAdd(0, 1), "the first does not");
   check(!DeviceSidebar::opensAfterAdd(2, 3), "the third does not");

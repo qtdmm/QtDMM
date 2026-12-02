@@ -1,5 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "ui/decimalpoint.h"
 #include "ui/settings/alarmprefs.h"
 
 #include <QColorDialog>
@@ -336,7 +337,9 @@ AlarmDlg::AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QS
   m_bLabel->setBuddy(m_b);
   cf->addRow(m_bLabel, m_b);
   m_seconds = new QLineEdit(QString::number(alarm.seconds), cond);
-  m_seconds->setValidator(new QDoubleValidator(0, 1e6, 1, this));
+  auto *seconds = new DecimalValidator(m_seconds);
+  seconds->setRange(0, 1e6, 1);
+  m_seconds->setValidator(seconds);
   m_secondsLabel = new QLabel(cond);
   cf->addRow(m_secondsLabel, m_seconds);
   m_hysteresis = new QLineEdit(EngNumberValidator::engText(alarm.hysteresis), cond);
@@ -569,7 +572,7 @@ Alarm AlarmDlg::alarm() const
   al.value = al.condition == Alarm::NoReadings ? ValueRef() : ValueRef(m_valueId, m_valueSource);
   al.a = EngNumberValidator::value(m_a->text().isEmpty() ? "0" : m_a->text());
   al.b = EngNumberValidator::value(m_b->text().isEmpty() ? "0" : m_b->text());
-  al.seconds = m_seconds->text().toDouble();
+  al.seconds = DecimalPoint::toDouble(m_seconds->text());
   al.hysteresis = EngNumberValidator::value(m_hysteresis->text().isEmpty() ? "0" : m_hysteresis->text());
   al.message = m_message->text().trimmed();
   al.color = m_colorValue;

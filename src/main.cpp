@@ -26,6 +26,7 @@
 #include <QtGui>
 #include <iostream>
 
+#include "ui/decimalpoint.h"
 #include "ui/mainwindow.h"
 #include "ui/mnemoniccheck.h"
 #include "ui/dialogs/formulanodedlg.h"
@@ -154,6 +155,7 @@ int main(int argc, char **argv)
 #endif
   qInstallMessageHandler(qtdmmMessageOutput);
   QApplication app(argc, argv);
+  DecimalPoint::install(&app);   // numbers with the point, the locale only for dates and text
 #ifdef Q_OS_UNIX
   quitOnSignals(app);
 #endif

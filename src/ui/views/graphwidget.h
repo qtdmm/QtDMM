@@ -236,9 +236,9 @@ public:
   /// The left axis' value at @p globalPos on a round step, for a line added
   /// there; outside the plot the middle of the axis.
   double      roundedValueAt(const QPoint &globalPos) const;
-  /// "1,234 mV": a value of the left axis as its numbers - its prefix, the
-  /// digits the axis' span needs, the locale's decimal sign.
-  QString     levelText(double value) const;
+  /// "1.234 mV": a value of the left axis (or of curve @p curve's axis) as
+  /// its numbers - its prefix, the digits the axis' span needs, always with the point.
+  QString     levelText(double value, int curve = -1) const;
   /// Digits after the point for numbers of an axis spanning @p span: as
   /// many as its ticks need, and one more.
   static int  decimalsFor(double span);

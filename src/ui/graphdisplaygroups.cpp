@@ -1,5 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "ui/decimalpoint.h"
 #include "ui/graphdisplaygroups.h"
 
 #include <QButtonGroup>
@@ -7,9 +8,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDoubleSpinBox>
-#include <QDoubleValidator>
 #include <QLineEdit>
-#include <QLocale>
 #include <cmath>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -102,9 +101,7 @@ QDoubleSpinBox *number(QWidget *parent, double value, const QString &unit, int d
 QLineEdit *numberField(QWidget *parent)
 {
   auto *e = new QLineEdit(parent);
-  auto *valid = new QDoubleValidator(e);
-  valid->setNotation(QDoubleValidator::StandardNotation);
-  e->setValidator(valid);
+  e->setValidator(new DecimalValidator(e));
   e->setMinimumWidth(e->fontMetrics().horizontalAdvance(QStringLiteral("-000.0000")));
   return e;
 }
@@ -134,12 +131,11 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
       mode->setCurrentIndex(fixed ? 1 : 0);
       auto *low = numberField(host);
       auto *high = numberField(host);
-      const QLocale locale;
       // automatic: empty fields, the axis' range only as a hint - and it
       // follows the axis
       for (auto [field, value] : { std::pair{ low, lo }, std::pair{ high, hi } })
       {
-        const QString text = locale.toString(value, 'f', decimals);
+        const QString text = QString::number(value, 'f', decimals);
         if (fixed)
           field->setText(text);
         else
@@ -153,8 +149,8 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
           if (!v || !v->axisRange(unit, a, b))
             return;
           const int d = GraphWidget::decimalsFor(b - a);
-          low->setPlaceholderText(QLocale().toString(a, 'f', d));
-          high->setPlaceholderText(QLocale().toString(b, 'f', d));
+          low->setPlaceholderText(QString::number(a, 'f', d));
+          high->setPlaceholderText(QString::number(b, 'f', d));
         });
       auto apply = [model, unit, mode, low, high]
       {
@@ -164,9 +160,8 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
           return;
         }
         bool okLow = false, okHigh = false;
-        const QLocale locale;
-        const double a = locale.toDouble(low->text().isEmpty() ? low->placeholderText() : low->text(), &okLow);
-        const double b = locale.toDouble(high->text().isEmpty() ? high->placeholderText() : high->text(), &okHigh);
+        const double a = DecimalPoint::toDouble(low->text().isEmpty() ? low->placeholderText() : low->text(), &okLow);
+        const double b = DecimalPoint::toDouble(high->text().isEmpty() ? high->placeholderText() : high->text(), &okHigh);
         if (okLow && okHigh && b > a)
           model->setFixedRange(unit, a, b);
       };

@@ -6,10 +6,13 @@
 #include "ui/views/plotaxis.h"
 
 #include <QHash>
+#include <QList>
+#include <QPen>
 #include <QTimer>
 
 class QCPAxis;
 class QCPItemStraightLine;
+class QCPAbstractItem;
 class QCPItemText;
 class QCPLayer;
 class QCustomPlot;
@@ -32,6 +35,8 @@ public:
   static void setOpenGlEnabledDefault(bool enabled);
 
   void setTheme(const PlotTheme &theme) override;
+  /// What the crosshair's box says, its lines joined; empty while none is shown.
+  QString crosshairShown() const;
 
 protected:
   /// Draws the samples; called by the drawing pace.
@@ -48,7 +53,15 @@ protected:
     double  x = 0;
     double  y = 0;
     bool    horizontal = true;
-    QString text;
+    QString text;   ///< all of it in a line (tooltip, tests)
+    /// in the box: the first line (empty: text), below it a row per curve
+    QString head;
+    struct Row
+    {
+      QPen    pen;
+      QString text;
+    };
+    QList<Row> rows;
   };
   virtual CrosshairAt crosshairAt(double x, double y);
   /// The crosshair's lines in @p pen instead of the lettering's dotted one.
@@ -71,7 +84,7 @@ protected:
   bool eventFilter(QObject *watched, QEvent *event) override;
 
   QCustomPlot *m_plot = nullptr;
-  QCPItemText *m_crossText = nullptr;
+  QCPAbstractItem *m_crossText = nullptr;   ///< the box with what the crosshair says
 
 private:
   static constexpr int kRefreshMs = 33;
