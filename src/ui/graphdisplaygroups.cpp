@@ -50,7 +50,21 @@ public:
     QObject::connect(&m_rebuild, &QTimer::timeout, this, [this] { build(); });
     build();
   }
-  void later() { m_rebuild.start(); }
+  void later()
+  {
+    if (!m_quiet)
+      m_rebuild.start();
+  }
+  /// @p change to the model from a field of this group: no new build for it,
+  /// the fields stay (the focus goes on to the next one - R22-02)
+  void quietly(const std::function<void()> &change)
+  {
+    m_quiet = true;
+    change();
+    m_quiet = false;
+  }
+  /// The group of a field on @p host (the form's widget).
+  static Group *of(QWidget *host) { return static_cast<Group *>(host); }
   /// Something that follows the axes (a placeholder), run after each picture while shown.
   void addHint(std::function<void()> hint) { m_hints.push_back(std::move(hint)); }
   void followAxes()
@@ -72,8 +86,9 @@ private:
   {
     m_hints.clear();
     delete layout();
-    for (QWidget *w : findChildren<QWidget *>(Qt::FindDirectChildrenOnly))
-      delete w;
+    // the widgets and what hangs on them besides (a QButtonGroup - R22-03)
+    for (QObject *o : findChildren<QObject *>(Qt::FindDirectChildrenOnly))
+      delete o;
     auto *form = new QFormLayout(this);
     form->setContentsMargins(14, 2, 2, 6);
     form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
@@ -83,6 +98,7 @@ private:
   std::function<void(QFormLayout *)> m_fill;
   std::vector<std::function<void()>> m_hints;
   QTimer m_rebuild;
+  bool   m_quiet = false;
 };
 
 /// A number in @p unit (base unit) with @p decimals after the point (GraphWidget::decimalsFor()).
@@ -166,8 +182,8 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
           model->setFixedRange(unit, a, b);
       };
       QObject::connect(mode, &QComboBox::activated, model, apply);
-      QObject::connect(low, &QLineEdit::editingFinished, model, apply);
-      QObject::connect(high, &QLineEdit::editingFinished, model, apply);
+      for (QLineEdit *field : { low, high })
+        QObject::connect(field, &QLineEdit::editingFinished, model, [host, apply] { Group::of(host)->quietly(apply); });
       auto *row = new QHBoxLayout;
       row->setSpacing(4);
       row->addWidget(mode);
@@ -343,7 +359,7 @@ QWidget *outliers(GraphModel *model, GraphWidget *graph)
     };
     QObject::connect(buttons, &QButtonGroup::idClicked, model, apply);
     for (QDoubleSpinBox *s : { n, x, low, high })
-      QObject::connect(s, &QDoubleSpinBox::editingFinished, model, apply);
+      QObject::connect(s, &QDoubleSpinBox::editingFinished, model, [host, apply] { Group::of(host)->quietly(apply); });
     form->addRow(shown);
     form->addRow(sigma);
     form->addRow(QString(), n);
