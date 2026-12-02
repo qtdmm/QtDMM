@@ -1,6 +1,5 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "ui/decimalpoint.h"
 #include "ui/graphdisplaygroups.h"
 
 #include <QButtonGroup>
@@ -9,7 +8,6 @@
 #include <QCoreApplication>
 #include <QDoubleSpinBox>
 #include <QLineEdit>
-#include <cmath>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -20,7 +18,10 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <cmath>
+
 #include "core/siprefix.h"
+#include "ui/decimalpoint.h"
 #include "ui/graphdisplaypanel.h"
 #include "ui/graphmodel.h"
 #include "ui/views/graphwidget.h"
