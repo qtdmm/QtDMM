@@ -222,6 +222,7 @@ void GraphWidget::refreshNow()
 void GraphWidget::resizeEvent(QResizeEvent *event)
 {
   QcpPlotBase::resizeEvent(event);
+  fitLegend();
   layoutStats();
   scheduleRefresh();   // another width: other buckets
 }
@@ -454,7 +455,18 @@ void GraphWidget::updateLegend()
       const QString full = sources.size() > 1 && !c.meter.isEmpty() && !c.label.isEmpty() ? c.meter + " · " + c.label : label;
       entries.append({ curvePen(i), { full, label, label, unit.isEmpty() ? label : unit } });
     }
-  m_timeBar->setLegend(entries, m_look.theme.labels);
+  m_legendEntries = entries;
+  fitLegend();
+}
+
+void GraphWidget::fitLegend()
+{
+  // a row of its own above the plot, centred; it breaks into lines when narrow
+  m_legend->setVisible(!m_legendEntries.isEmpty());
+  if (m_legendEntries.isEmpty())
+    return;
+  m_legend->setEntries(m_legendEntries, m_look.theme.labels, qMax(1, m_plot->width() - 12));
+  m_legend->setFixedSize(m_legend->sizeHint());
 }
 
 QList<QPointF> GraphWidget::curvePoints(int i) const
@@ -481,7 +493,7 @@ int GraphWidget::curveAxis(int i) const
 
 QString GraphWidget::legendText() const
 {
-  return m_timeBar->legendText();
+  return m_legendEntries.isEmpty() ? QString() : m_legend->text();
 }
 
 // The turns of the curve in the time shown, of at least kTurnPixels on its

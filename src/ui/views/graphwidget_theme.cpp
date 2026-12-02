@@ -5,6 +5,8 @@
 // colours of the axes.
 #include "ui/views/graphwidget.h"
 
+#include <QGuiApplication>
+
 #include "recording/recordingstore.h"
 #include "ui/views/graphstatspanel.h"
 #include "ui/views/graphminimap.h"
@@ -105,7 +107,6 @@ void GraphWidget::applyLook()
   bar.setColor(QPalette::ButtonText, theme.labels);
   m_scrollBar->setPalette(bar);
   m_scrollBar->setAutoFillBackground(true);
-  m_timeBar->setTextColor(theme.labels);
   m_minimap->setColors(background, theme.labels);
 
   // the base knows the time and the left axis: the others too
@@ -134,31 +135,16 @@ void GraphWidget::applyLook()
     m_cursorLine[i]->setPen(QPen(m_look.cursor, 1, Qt::DashLine));
     m_cursorLevel[i]->setPen(QPen(m_look.cursor, 1, Qt::DashLine));
   }
-  m_statsPanel->setColors(background, theme.labels);
-  {
-    // the tabs and the display page on the graph's background too
-    QPalette p = m_side->palette();
-    for (QPalette::ColorRole role : { QPalette::Window, QPalette::Base, QPalette::Button })
-      p.setBrush(role, background);
-    for (QPalette::ColorRole role : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText })
-      p.setColor(role, theme.labels);
-    p.setColor(QPalette::Link, theme.labels);
-    m_side->setPalette(p);
-    m_side->setAutoFillBackground(true);
-    // switches as in the time bar: a frame when on
-    const QColor text = theme.labels;
-    const QColor frame(text.red(), text.green(), text.blue(), 90);
-    m_displayScroll->viewport()->setAutoFillBackground(false);
-    m_displayScroll->setStyleSheet("QScrollArea { background: transparent; }");
-    m_sideStyle = QString("QWidget#ui_graphDisplayPanel { background: transparent; }"
-                          "QLabel, QCheckBox, QRadioButton { color: %1; }"
-                          "QToolButton { color: %1; border: 1px solid %2; border-radius: 3px; padding: 2px 6px; }"
-                                         "QToolButton:checked { border-color: %1; background: %3; }"
-                                         "QToolButton[autoRaise=\"true\"] { border-color: transparent; background: transparent; }")
-                                     .arg(text.name(), frame.name(QColor::HexArgb),
-                                          QColor(text.red(), text.green(), text.blue(), 40).name(QColor::HexArgb));
-    m_displayPage->setStyleSheet(m_sideStyle);
-  }
+  // the time bar and the side area keep the window's colours (only legend and plot are the graph's)
+  // every role set: a palette equal to the application's would only inherit the graph's
+  QPalette app = QGuiApplication::palette();
+  for (int g = 0; g < QPalette::NColorGroups; ++g)
+    for (int r = 0; r < QPalette::NColorRoles; ++r)
+      if (r != QPalette::NoRole)
+        app.setBrush(QPalette::ColorGroup(g), QPalette::ColorRole(r), app.brush(QPalette::ColorGroup(g), QPalette::ColorRole(r)));
+  m_timeBar->setPalette(app);
+  m_side->setPalette(app);
+  m_statsPanel->setColors(app.window(), app.color(QPalette::WindowText));
   layoutStats();   // its side
   styleCurves();
   updateLegend();

@@ -173,10 +173,10 @@ were; the integration curve carries on across a gap.
   bracket to widen or narrow the window. Moved back while live, the graph
   stays at that part (`Live paused` top left) while the readings go on; a
   click at the right end of the overview, a time button or *Live* follows
-  the newest reading again. **Overview** in the ⚙ tab (Display) switches it
+  the newest reading again. **Overview** in the ⚙ page (Display) switches it
   off: the scroll bar is back. Whether it shows is kept with the window
   layout and in a saved bench.
-- **Min/max band** in the ⚙ tab draws a faint band behind the
+- **Min/max band** in the ⚙ page draws a faint band behind the
   curve: at each point the lowest to the highest the curve reaches within
   four pixels to either side. It shows how much a value scatters around
   the curve, as wide on screen at 1 minute as at 1 hour. It is off at
@@ -185,7 +185,7 @@ were; the integration curve carries on across a gap.
   temperature of a hygrometer or an anemometer, the frequency of a UT61E,
   the second value of a Victron or a Fluke 45) shows it as another curve,
   recorded with the main value on the same time axis. Each value has a
-  colour of its own; a legend at the top left names the curves (in a
+  colour of its own; a legend centred above the plot names the curves (in a
   narrow graph with shorter names: first without the device's vendor, then
   without the device, at last the units alone). Zoomed far out, with more
   readings than the plot has pixel columns, a curve
@@ -201,7 +201,7 @@ were; the integration curve carries on across a gap.
   [kHz], 3.5 mV 3.5 under [mV]. The curve stays one curve when the meter
   changes range (Hz to kHz, V to mV); a value in mV shares the axis of a
   value in V. **Fixed [Hz]** in
-  the ⚙ tab's group **Axes** fixes the axis of a unit, left or right
+  the ⚙ page's group **Axes** fixes the axis of a unit, left or right
   (off: automatic): a minimum and a maximum, 49.5 to 50.5 Hz
   say, while the other axes scale themselves. The axis then shows that
   range, whatever the readings do. It is kept per unit with the window
@@ -242,7 +242,7 @@ were; the integration curve carries on across a gap.
 - Hovering shows a crosshair with the time as the axis counts it (to the
   millisecond; the clock time is in the tooltip) and the value on the left
   axis of the reading at the cursor.
-- The **reference line** is off at first. The ⚙ tab's group
+- The **reference line** is off at first. The ⚙ page's group
   **Reference line** puts it across the graph, at 0 for instance: it shows
   whenever 0 lies inside the vertical scale, with its value small at the
   right end (`0 A`), so a current that charges and discharges, or a voltage
@@ -265,7 +265,7 @@ were; the integration curve carries on across a gap.
   count once. A line on the mean, minimum or maximum gets none - a noisy
   curve crosses its mean at every other reading. **Mark the crossings** in that group
   switches the marks off; kept with the window layout.
-- **Outliers:** the ⚙ tab's group **Outliers** leaves single wrong readings out of the
+- **Outliers:** the ⚙ page's group **Outliers** leaves single wrong readings out of the
   drawing - a contact that bounced, a spike from a motor starting. The
   recording, its export and the readings table keep them; the line runs
   from the reading before to the one after.
@@ -300,8 +300,8 @@ were; the integration curve carries on across a gap.
   cursors (as above) and, under **Shown**, each value's mean, σ, minimum,
   maximum, peak-peak and number of readings over the window the graph
   shows; it follows the readings a few times a second. It is hidden at
-  first: the **Σ** button beside the time buttons opens the side area on its
-  **Statistics** tab and closes it again; which tab is open is kept with
+  first: the **Σ** button at the left of the time bar opens the side area with
+  the statistics and closes it again; which page is open is kept with
   the graph (window layout and bench). *Settings → Graph → Statistics* puts
   it left or right of the graph, for every graph. The mean and σ weigh each
   reading for as long as it held.
@@ -319,14 +319,15 @@ were; the integration curve carries on across a gap.
   (overload). Each state has a lane, a colour and its name in the bar; the
   line under the mouse names the state of the reading. Without such a state
   in the window there is no strip. **Meter states** in the
-  ⚙ tab switches it off, kept with the graph. A recording saved
+  ⚙ page switches it off, kept with the graph. A recording saved
   keeps the states (see Export), so a file loaded shows them again; files
   written before 27.1 have only OL.
-- **Buttons beside the time buttons:** ✎ sets a note now, Σ the
-  statistics, ⚙ the display settings and the pause button holds the
-  picture. Σ and ⚙ open the side area on their tab (**Statistics** or
-  **Display**); the same button again closes it, the tabs switch between
-  them. The **Display** tab works at once: the switches **Overview**,
+- **The time bar:** on the left Σ the statistics, ⚙ the display
+  settings and ✎ a note now; on the right what the graph shows (*Live*),
+  the time buttons and the pause button that holds the picture. The bar
+  and the side area keep the window's colours, legend and plot the
+  graph's. Σ and ⚙ open the side area with their page; the same button
+  again closes it, the other one switches the page. The ⚙ page works at once: the switches **Overview**,
   **Min/max band**, **Meter states** and **Patterned lines**; below them
   groups that fold open: **Axes** (each value's axis - Automatic, Left,
   Right or Third - and for each unit an automatic or a fixed range with
@@ -393,7 +394,7 @@ recording.
 ## The graph's menu
 
 The right-click menu of a graph holds, from top to bottom (the same order
-as in every other window); what it shows and how is in the ⚙ tab beside
+as in every other window); what it shows and how is in the ⚙ page beside
 the graph (see above):
 
 - **Sources...** (the values of any open device), **Load recording...**
@@ -446,7 +447,7 @@ artefacts and raise the load. QtDMM takes it at its next start.
 
 A curve colour you chose yourself stays in every variant.
 
-**Patterned lines** in a graph's ⚙ tab dashes each curve
+**Patterned lines** in a graph's ⚙ page dashes each curve
 of another device in a pattern of its own (long dashes, dash-dot-dot,
 sparse dots, long-short), so the curves are told apart without their
 colours; the meter's own values are dashed, dotted and dash-dotted anyway.

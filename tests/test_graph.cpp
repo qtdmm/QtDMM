@@ -1351,6 +1351,14 @@ static void shot()
   bench.graph.setSidePage(GraphModel::SideDisplay);
   QTest::qWait(100);
   bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_display.png");
+  // a light, cream scheme (as the pen recorder): the controls in the window's colours stay readable
+  bench.graph.setThemeColors(QColor(246, 240, 222), QColor(200, 190, 170), QColor(60, 50, 40), QColor(30, 60, 160));
+  QTest::qWait(100);
+  bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_display_light.png");
+  bench.graph.setStatsVisible(true);
+  QTest::qWait(300);
+  bench.graph.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/graph_stats_light.png");
+  bench.graph.setThemeColors(QColor(20, 24, 28), QColor(90, 100, 110), QColor(200, 205, 210), QColor(90, 200, 120));
   bench.graph.setStatsVisible(false);
   bench.graph.clearTimeCursors();
   bench.graph.resize(900, 400);

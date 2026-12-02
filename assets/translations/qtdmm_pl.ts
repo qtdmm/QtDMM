@@ -4314,13 +4314,13 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/views/graphcommon.cpp" line="16"/>
         <location filename="../../src/ui/views/graphcommon.cpp" line="49"/>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="94"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="81"/>
         <source>Hold picture</source>
         <translation>Zatrzymaj obraz</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphcommon.cpp" line="49"/>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="93"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="80"/>
         <source>Go on</source>
         <translation>Wznów</translation>
     </message>
@@ -4736,39 +4736,34 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GraphTimeBar</name>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="45"/>
         <source>All</source>
         <translation>Wszystko</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="45"/>
         <source>1 min</source>
         <translation>1 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="24"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="45"/>
         <source>5 min</source>
         <translation>5 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="25"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="46"/>
         <source>30 min</source>
         <translation>30 min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="34"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="55"/>
         <source>Show the whole recording, growing with it</source>
         <translation>Pokaż całe nagranie; okno rośnie razem z nim</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="35"/>
+        <location filename="../../src/ui/views/graphtimebar.cpp" line="56"/>
         <source>Show the last %1</source>
         <translation>Pokaż ostatnie %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="72"/>
-        <source>Statistics: the values at the cursors, from A to B and over the time shown</source>
-        <translation>Statystyka: wartości przy kursorach, od A do B i w pokazanym czasie</translation>
     </message>
 </context>
 <context>
@@ -4834,18 +4829,23 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Pasmo min/maks</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphtimebar.cpp" line="64"/>
+        <location filename="../../src/ui/views/graphwords.h" line="26"/>
+        <source>Statistics: the values at the cursors, from A to B and over the time shown</source>
+        <translation>Statystyka: wartości przy kursorach, od A do B i w pokazanym czasie</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/graphwords.h" line="27"/>
         <source>Note now... (N)</source>
         <translation>Notatka teraz… (N)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="402"/>
-        <location filename="../../src/ui/views/graphwords.h" line="27"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="413"/>
+        <location filename="../../src/ui/views/graphwords.h" line="29"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="408"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="419"/>
         <source>%n outlier(s) hidden</source>
         <translation>
             <numerusform>%n wartość odstająca ukryta</numerusform>
@@ -4854,78 +4854,78 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="398"/>
-        <location filename="../../src/ui/views/graphwords.h" line="28"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="409"/>
+        <location filename="../../src/ui/views/graphwords.h" line="30"/>
         <source>Live</source>
         <translation>Na żywo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="29"/>
+        <location filename="../../src/ui/views/graphwords.h" line="31"/>
         <source>mean</source>
         <translation>średnia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="30"/>
+        <location filename="../../src/ui/views/graphwords.h" line="32"/>
         <source>min</source>
         <translation>min</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="31"/>
+        <location filename="../../src/ui/views/graphwords.h" line="33"/>
         <source>no number</source>
         <translation>brak liczby</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="32"/>
+        <location filename="../../src/ui/views/graphwords.h" line="34"/>
         <source>paused</source>
         <translation>wstrzymano</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="33"/>
+        <location filename="../../src/ui/views/graphwords.h" line="35"/>
         <source>connection lost</source>
         <translation>utracono połączenie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="34"/>
+        <location filename="../../src/ui/views/graphwords.h" line="36"/>
         <source>max</source>
         <translation>maks</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="35"/>
+        <location filename="../../src/ui/views/graphwords.h" line="37"/>
         <source>alarm</source>
         <translation>alarm</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="36"/>
+        <location filename="../../src/ui/views/graphwords.h" line="38"/>
         <source>%1 (%2 into the recording)</source>
         <translation>%1 (%2 od początku nagrania)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="37"/>
+        <location filename="../../src/ui/views/graphwords.h" line="39"/>
         <source>At %1</source>
         <translation>O %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="38"/>
+        <location filename="../../src/ui/views/graphwords.h" line="40"/>
         <source>Mark %1 at %2</source>
         <translation>Znacznik %1 o %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="39"/>
+        <location filename="../../src/ui/views/graphwords.h" line="41"/>
         <source>Cursors</source>
         <translation>Kursory</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="40"/>
+        <location filename="../../src/ui/views/graphwords.h" line="42"/>
         <source>Click: cursor A, Shift+click: B</source>
         <translation>Klik: kursor A, Shift+klik: B</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="41"/>
+        <location filename="../../src/ui/views/graphwords.h" line="43"/>
         <source>readings</source>
         <translation>odczyty</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="42"/>
+        <location filename="../../src/ui/views/graphwords.h" line="44"/>
         <source>Shown</source>
         <translation>Pokazane</translation>
     </message>
@@ -4939,7 +4939,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="43"/>
+        <location filename="../../src/ui/views/graphwords.h" line="45"/>
         <source>peak-peak</source>
         <translation>międzyszczytowa</translation>
     </message>
@@ -4954,362 +4954,352 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>&amp;Usuń znacznik</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="26"/>
+        <location filename="../../src/ui/views/graphwords.h" line="28"/>
         <source>Display: overview, band, axes, reference line, outliers</source>
         <translation>Wyświetlanie: podgląd, pasmo, osie, linia odniesienia, wartości odstające</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="44"/>
+        <location filename="../../src/ui/views/graphwords.h" line="46"/>
         <source>Stop recording</source>
         <translation>Zatrzymaj rejestrację</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="45"/>
+        <location filename="../../src/ui/views/graphwords.h" line="47"/>
         <source>Start recording</source>
         <translation>Zacznij rejestrację</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="46"/>
+        <location filename="../../src/ui/views/graphwords.h" line="48"/>
         <source>Cursor A here</source>
         <translation>Kursor A tutaj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="47"/>
+        <location filename="../../src/ui/views/graphwords.h" line="49"/>
         <source>Cursor B here</source>
         <translation>Kursor B tutaj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="48"/>
+        <location filename="../../src/ui/views/graphwords.h" line="50"/>
         <source>Note here...</source>
         <translation>Notatka tutaj…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="49"/>
+        <location filename="../../src/ui/views/graphwords.h" line="51"/>
         <source>Configure...</source>
         <translation>Konfiguruj…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="50"/>
+        <location filename="../../src/ui/views/graphwords.h" line="52"/>
         <source>Copy image</source>
         <translation>Kopiuj obraz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="51"/>
+        <location filename="../../src/ui/views/graphwords.h" line="53"/>
         <source>Export image...</source>
         <translation>Eksportuj obraz...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="52"/>
+        <location filename="../../src/ui/views/graphwords.h" line="54"/>
         <source>&amp;Patterned lines</source>
         <translation>&amp;Linie wzorzyste</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="53"/>
+        <location filename="../../src/ui/views/graphwords.h" line="55"/>
         <source>&amp;Show all</source>
         <translation>Pokaż &amp;wszystkie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="54"/>
+        <location filename="../../src/ui/views/graphwords.h" line="56"/>
         <source>&amp;More than %1 σ from their neighbours...</source>
         <translation>Ponad %1 σ od &amp;sąsiadów...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="55"/>
+        <location filename="../../src/ui/views/graphwords.h" line="57"/>
         <source>&amp;More than n σ from their neighbours...</source>
         <translation>Ponad n σ od &amp;sąsiadów...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="56"/>
+        <location filename="../../src/ui/views/graphwords.h" line="58"/>
         <source>&amp;Spikes larger than %1 %2...</source>
         <translation>&amp;Piki większe niż %1 %2...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="57"/>
+        <location filename="../../src/ui/views/graphwords.h" line="59"/>
         <source>&amp;Spikes larger than...</source>
         <translation>&amp;Piki większe niż...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="58"/>
+        <location filename="../../src/ui/views/graphwords.h" line="60"/>
         <source>Outside %1 .. %2 %3...</source>
         <translation>Poza %1 .. %2 %3...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="59"/>
+        <location filename="../../src/ui/views/graphwords.h" line="61"/>
         <source>Outside &amp;limits...</source>
         <translation>Poza &amp;granicami...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="60"/>
+        <location filename="../../src/ui/views/graphwords.h" line="62"/>
         <source>At &amp;0</source>
         <translation>Na &amp;0</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="61"/>
+        <location filename="../../src/ui/views/graphwords.h" line="63"/>
         <source>&amp;Mean of the window</source>
         <translation>Ś&amp;rednia z okna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="62"/>
+        <location filename="../../src/ui/views/graphwords.h" line="64"/>
         <source>M&amp;inimum of the window</source>
         <translation>M&amp;inimum z okna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="63"/>
+        <location filename="../../src/ui/views/graphwords.h" line="65"/>
         <source>Ma&amp;ximum of the window</source>
         <translation>Ma&amp;ksimum z okna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="64"/>
+        <location filename="../../src/ui/views/graphwords.h" line="66"/>
         <source>Alarm threshold %1</source>
         <translation>Próg alarmu %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="65"/>
+        <location filename="../../src/ui/views/graphwords.h" line="67"/>
         <source>At %1 (dragged)</source>
         <translation>Na %1 (przeciągnięta)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="66"/>
+        <location filename="../../src/ui/views/graphwords.h" line="68"/>
         <source>&amp;Off</source>
         <translation>&amp;Wyłączona</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="67"/>
+        <location filename="../../src/ui/views/graphwords.h" line="69"/>
         <source>&amp;Add a line at %1</source>
         <translation>&amp;Dodaj linię na %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="68"/>
+        <location filename="../../src/ui/views/graphwords.h" line="70"/>
         <source>Remove the line at %1</source>
         <translation>Usuń linię na %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="69"/>
+        <location filename="../../src/ui/views/graphwords.h" line="71"/>
         <source>Min/max &amp;band</source>
         <translation>Pa&amp;smo min/maks</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="70"/>
+        <location filename="../../src/ui/views/graphwords.h" line="72"/>
         <source>no value</source>
         <translation>brak wartości</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="71"/>
+        <location filename="../../src/ui/views/graphwords.h" line="73"/>
         <source>fault</source>
         <translation>błąd</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="72"/>
+        <location filename="../../src/ui/views/graphwords.h" line="74"/>
         <source>&amp;Automatic</source>
         <translation>&amp;Automatycznie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="73"/>
+        <location filename="../../src/ui/views/graphwords.h" line="75"/>
         <source>Hide outliers</source>
         <translation>Ukryj wartości odstające</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="74"/>
+        <location filename="../../src/ui/views/graphwords.h" line="76"/>
         <source>More than n σ from their neighbours, n:</source>
         <translation>Ponad n σ od sąsiadów, n:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="75"/>
+        <location filename="../../src/ui/views/graphwords.h" line="77"/>
         <source>Spikes larger than (%1):</source>
         <translation>Piki większe niż (%1):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="76"/>
+        <location filename="../../src/ui/views/graphwords.h" line="78"/>
         <source>Hide outliers outside [%1]</source>
         <translation>Ukryj wartości odstające poza [%1]</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="77"/>
+        <location filename="../../src/ui/views/graphwords.h" line="79"/>
         <source>M&amp;inimum:</source>
         <translation>M&amp;inimum:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="78"/>
+        <location filename="../../src/ui/views/graphwords.h" line="80"/>
         <source>M&amp;aximum:</source>
         <translation>M&amp;aksimum:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="79"/>
+        <location filename="../../src/ui/views/graphwords.h" line="81"/>
         <source>CSV (*.csv)</source>
         <translation>CSV (*.csv)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="80"/>
+        <location filename="../../src/ui/views/graphwords.h" line="82"/>
         <source>Excel (*.xlsx)</source>
         <translation>Excel (*.xlsx)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="81"/>
+        <location filename="../../src/ui/views/graphwords.h" line="83"/>
         <source>OpenDocument (*.ods)</source>
         <translation>OpenDocument (*.ods)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="82"/>
+        <location filename="../../src/ui/views/graphwords.h" line="84"/>
         <source>CSV, every reading (*.csv)</source>
         <translation>CSV, każdy odczyt (*.csv)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="83"/>
+        <location filename="../../src/ui/views/graphwords.h" line="85"/>
         <source>Export data</source>
         <translation>Eksportuj dane</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="84"/>
+        <location filename="../../src/ui/views/graphwords.h" line="86"/>
         <source>Scope blue</source>
         <translation>Oscyloskop niebieski</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="85"/>
+        <location filename="../../src/ui/views/graphwords.h" line="87"/>
         <source>Phosphor green</source>
         <translation>Luminofor zielony</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="86"/>
+        <location filename="../../src/ui/views/graphwords.h" line="88"/>
         <source>Phosphor amber</source>
         <translation>Luminofor bursztynowy</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="87"/>
+        <location filename="../../src/ui/views/graphwords.h" line="89"/>
         <source>Chart recorder</source>
         <translation>Rejestrator papierowy</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="88"/>
+        <location filename="../../src/ui/views/graphwords.h" line="90"/>
         <source>Colour-blind safe</source>
         <translation>Bezpieczne dla daltonistów</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="89"/>
+        <location filename="../../src/ui/views/graphwords.h" line="91"/>
         <source>High contrast</source>
         <translation>Wysoki kontrast</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="90"/>
+        <location filename="../../src/ui/views/graphwords.h" line="92"/>
         <source>Custom</source>
         <translation>Własne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="91"/>
+        <location filename="../../src/ui/views/graphwords.h" line="93"/>
         <source>Neutral</source>
         <translation>Neutralne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="92"/>
+        <location filename="../../src/ui/views/graphwords.h" line="94"/>
         <source>QtDMM recording (*.%1)</source>
         <translation>Nagranie QtDMM (*.%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="93"/>
+        <location filename="../../src/ui/views/graphwords.h" line="95"/>
         <source>Recordings (*.%1 *.csv *.txt);;All files (*)</source>
         <translation>Nagrania (*.%1 *.csv *.txt);;Wszystkie pliki (*)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="94"/>
+        <location filename="../../src/ui/views/graphwords.h" line="96"/>
         <source>Scalable vector graphics (*.svg)</source>
         <translation>Skalowalna grafika wektorowa (*.svg)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="95"/>
+        <location filename="../../src/ui/views/graphwords.h" line="97"/>
         <source>PDF (*.pdf)</source>
         <translation>PDF (*.pdf)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="96"/>
+        <location filename="../../src/ui/views/graphwords.h" line="98"/>
         <source>PNG image (*.png)</source>
         <translation>Obraz PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="97"/>
+        <location filename="../../src/ui/views/graphwords.h" line="99"/>
         <source>JPEG image (*.jpg)</source>
         <translation>Obraz JPEG (*.jpg)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="98"/>
+        <location filename="../../src/ui/views/graphwords.h" line="100"/>
         <source>Export image</source>
         <translation>Eksport obrazu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="99"/>
+        <location filename="../../src/ui/views/graphwords.h" line="101"/>
         <source>QtDMM recording, %1</source>
         <translation>Zapis QtDMM, %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="100"/>
+        <location filename="../../src/ui/views/graphwords.h" line="102"/>
         <source>QtDMM graph</source>
         <translation>Wykres QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="101"/>
+        <location filename="../../src/ui/views/graphwords.h" line="103"/>
         <source>Could not write %1</source>
         <translation>Nie można zapisać %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="102"/>
+        <location filename="../../src/ui/views/graphwords.h" line="104"/>
         <source>right</source>
         <translation>prawa</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="103"/>
+        <location filename="../../src/ui/views/graphwords.h" line="105"/>
         <source>left</source>
         <translation>lewa</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="104"/>
+        <location filename="../../src/ui/views/graphwords.h" line="106"/>
         <source>third</source>
         <translation>trzecia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="105"/>
+        <location filename="../../src/ui/views/graphwords.h" line="107"/>
         <source>&amp;Fixed: %1 .. %2 %3...</source>
         <translation>&amp;Stały: %1 .. %2 %3…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwords.h" line="106"/>
+        <location filename="../../src/ui/views/graphwords.h" line="108"/>
         <source>&amp;Fixed range...</source>
         <translation>&amp;Stały zakres…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_overlays.cpp" line="153"/>
-        <source>Statistics</source>
-        <translation>Statystyka</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/views/graphwidget_overlays.cpp" line="154"/>
-        <source>Display</source>
-        <translation>Wyświetlanie</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/views/graphwords.h" line="107"/>
+        <location filename="../../src/ui/views/graphwords.h" line="109"/>
         <source>Fixed range [%1]</source>
         <translation>Stały zakres [%1]</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="245"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="256"/>
         <source>no unit</source>
         <translation>bez jednostki</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="292"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="303"/>
         <source>%1: no free axis</source>
         <translation>%1: brak wolnej osi</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="398"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="409"/>
         <source>Live · held</source>
         <translation>Na żywo · wstrzymane</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="400"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="411"/>
         <source>Recording · %1</source>
         <translation>Nagranie · %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="404"/>
+        <location filename="../../src/ui/views/graphwidget_axes.cpp" line="415"/>
         <source>Stopped · %1</source>
         <translation>Zatrzymane · %1</translation>
     </message>

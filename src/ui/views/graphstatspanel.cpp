@@ -17,6 +17,7 @@ GraphStatsPanel::GraphStatsPanel(QWidget *parent) : QScrollArea(parent)
   m_label->setAlignment(Qt::AlignTop | Qt::AlignLeft);
   m_label->setContentsMargins(6, 0, 6, 6);
   m_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  m_label->setWordWrap(true);   // the hint under the numbers breaks rather than being cut
   setWidget(m_label);
 }
 

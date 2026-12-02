@@ -5,16 +5,15 @@
 #include <QList>
 #include <QWidget>
 
-#include "ui/views/graphlegend.h"
 
 class QLabel;
 class QToolButton;
 
-/// The row above a graph: what it shows on the left ("Live", "Recording ·
-/// 0:01:20"), the legend of its curves next to it, and the time buttons on
-/// the right - "All" and the last 1, 5 or 30 minutes -, then the buttons
-/// for a note, the statistics (Σ), the display settings (⚙) and hold. It knows no graph: the
-/// window is set and asked for.
+/// The row above a graph, in the window's colours: on the left the side
+/// area's pages Σ (statistics) and ⚙ (display) and ✎ (a note now); on the
+/// right what it shows ("Live", "Recording · 0:01:20"), the time buttons -
+/// "All" and the last 1, 5 or 30 minutes - and hold. It knows no graph:
+/// the window is set and asked for.
 class GraphTimeBar : public QWidget
 {
   Q_OBJECT
@@ -33,14 +32,7 @@ public:
   void        setNoteEnabled(bool on);
   void        setStateText(const QString &text);
   QString     stateText() const;
-  /// The curves' names in @p ink, in the longest form that fits between state and buttons; none: no legend.
-  void        setLegend(const QList<GraphLegend::Entry> &entries, const QColor &ink);
-  QString     legendText() const;
-  /// The legend's widget, for a picture of the graph.
-  GraphLegend *legend() const { return m_legend; }
-  /// Text and buttons in @p text on the graph's background.
-  void        setTextColor(const QColor &text);
-  /// The width of the row without the legend: margins, the state and all
+  /// The width of the row: margins, the state and all
   /// the buttons (the graph's minimum width builds on it).
   int         fixedWidth() const;
   /// For tests: the button of @p seconds (0: "All"); nullptr without one.
@@ -58,17 +50,8 @@ Q_SIGNALS:
   /// The hold button (⏸ / ▶, at the right end) was clicked.
   void        holdToggled(bool on);
 
-protected:
-  void        resizeEvent(QResizeEvent *event) override;
-
 private:
-  /// The legend in the room there is now.
-  void        fitLegend();
-
   QLabel     *m_state;
-  GraphLegend *m_legend;
-  QList<GraphLegend::Entry> m_entries;
-  QColor      m_ink;
   QList<QToolButton *> m_buttons;
   QToolButton *m_display;
   QToolButton *m_note;

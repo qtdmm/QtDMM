@@ -5,6 +5,8 @@
 // the left axis, the row above and the scrollbar below.
 #include "ui/views/graphwidget.h"
 
+#include <QFrame>
+
 #include "recording/recordingstore.h"
 #include "ui/graphmodel.h"
 #include "ui/views/graphtimebar.h"
@@ -49,6 +51,15 @@ void GraphWidget::setupAxes()
   m_timeBar = new GraphTimeBar(this);
   m_timeBar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
   box->insertWidget(0, m_timeBar);
+  m_timeBarLine = new QFrame(this);
+  m_timeBarLine->setFrameShape(QFrame::HLine);
+  m_timeBarLine->setFrameShadow(QFrame::Plain);
+  m_timeBarLine->setForegroundRole(QPalette::Mid);
+  box->insertWidget(1, m_timeBarLine);
+  // the legend: a row of its own, centred above the plot (as the small graphs have it)
+  m_legend = new GraphLegend(this);
+  m_legend->hide();
+  box->insertWidget(2, m_legend, 0, Qt::AlignHCenter);
   box->setStretchFactor(m_plot, 1);
   // hold: its button in the bar
   setHoldButtonShown(false);
