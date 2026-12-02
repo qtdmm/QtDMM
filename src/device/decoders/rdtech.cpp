@@ -112,31 +112,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderRDTech::decode(const QByteArray &d
   const double i = reg(iout) / std::pow(10.0, m_currentDecimals);
   const double vin = reg(uin) / 100.0;
 
-  struct Column
-  {
-    Value id;
-    double value;
-    int decimals;
-    const char *unit;
-    QString name;
-  };
-  const Column columns[] = { { Voltage, u, m_voltageDecimals, "V", tr("Voltage") },
-                             { Current, i, m_currentDecimals, "A", tr("Current") },
-                             { Power, u * i, 2, "W", tr("Power") },
-                             { InputVoltage, vin, 2, "V", tr("Input voltage") } };
   DmmResponse result;
   result.channels.clear();   // filled below: never empty
-  for (const Column &column : columns)
-  {
-    DmmChannel c;
-    c.id = column.id;
-    c.dval = column.value;
-    c.val = SiPrefix::withoutLeadingZeros(QString::number(column.value, 'f', column.decimals));
-    c.unit = QString::fromLatin1(column.unit);
-    c.special = QStringLiteral("DC");
-    c.name = column.name;
-    result.channels.append(c);
-  }
+  addDcColumns(result, { { Voltage, u, m_voltageDecimals, "V", tr("Voltage") },
+                         { Current, i, m_currentDecimals, "A", tr("Current") },
+                         { Power, u * i, 2, "W", tr("Power") },
+                         { InputVoltage, vin, 2, "V", tr("Input voltage") } });
   const int p = reg(protect);
   result.error = p == kProtectOvp ? QStringLiteral("OVP") : p == kProtectOcp ? QStringLiteral("OCP") : QString();
   return result;
