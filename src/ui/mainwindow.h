@@ -637,6 +637,9 @@ protected:
   /// @p moveInto, when given (the name of the bench): the same question
   /// offers first to move the bench along (Leave::New); asked then also for
   /// a bench unchanged, true and @p moved when it moves.
+  /// At exit: a named bench changed is saved into its file when "Save the
+  /// bench on exit" is on. False: it stays changed (the setting is off).
+  bool        saveBenchAtExit();
   bool        leaveBench(const QString &title, const QStringList &unsaved, const QString &discard,
                          const QString &moveInto = QString(), bool *moved = nullptr, const QString &project = QString());
   /// New empty bench: outputs off, every device closed, the windows as at

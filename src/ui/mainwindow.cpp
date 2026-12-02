@@ -3040,6 +3040,11 @@ void MainWindow::closeEvent(QCloseEvent *ev)
   const QScopedValueRollback<bool> quitting(m_quitting, true);
   if (m_bySignal)
   {
+    // the bench as at Ctrl+Q with "Save the bench on exit" (R22-08)
+    if (!saveBenchAtExit())
+      AppLog::warning("app", QString("Quit by signal: the bench %1 changed, not saved%2")
+                               .arg(QFileInfo(m_workspaceFile).completeBaseName(),
+                                    autoSaveBench() ? QString(": writing it failed") : QString(" (Save the bench on exit is off)")));
     if (const QStringList unsaved = m_session->unsavedRecordings(); !unsaved.isEmpty())
       AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
   }
@@ -5290,6 +5295,21 @@ void MainWindow::updateBenchChanged()
   m_sidebar->setBenchChanged(changed);
 }
 
+bool MainWindow::saveBenchAtExit()
+{
+  updateBenchChanged();
+  // the default bench (no file) is kept by saveWindows()
+  if (m_workspaceFile.isEmpty() || !m_benchChanged)
+    return true;
+  if (!autoSaveBench())
+    return false;
+  // into its own file, also one of another project (Only open): no dialog
+  // at exit, no copy in the open project [E 29.11.]
+  writeWorkspace(m_workspaceFile, m_workspaceName.isEmpty() ? QFileInfo(m_workspaceFile).completeBaseName() : m_workspaceName,
+                 m_workspaceDescription);
+  return !m_benchChanged;
+}
+
 bool MainWindow::leaveBench(const QString &title, const QStringList &unsaved, const QString &discard,
                             const QString &moveInto, bool *moved, const QString &project)
 {
@@ -5304,17 +5324,7 @@ bool MainWindow::leaveBench(const QString &title, const QStringList &unsaved, co
   if (m_quitting)
   {
     neverSaved = false;
-    if (m_workspaceFile.isEmpty())
-      changed = false;
-    else if (changed && autoSaveBench())
-    {
-      // into its own file, also one of another project (Only open): no
-      // dialog at exit, no copy in the open project [E 29.11.]
-      writeWorkspace(m_workspaceFile,
-                     m_workspaceName.isEmpty() ? QFileInfo(m_workspaceFile).completeBaseName() : m_workspaceName,
-                     m_workspaceDescription);
-      changed = m_benchChanged;
-    }
+    changed = !saveBenchAtExit();
   }
   const bool bench = changed || neverSaved;
   const QStringList recordings = m_wid->alertsUnsavedData() ? unsaved : QStringList();

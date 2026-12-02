@@ -139,7 +139,10 @@ void quitOnSignals(QApplication &app)
     [[maybe_unused]] const ssize_t n = ::read(quitPipe[0], &byte, 1);
     for (QWidget *w : QApplication::topLevelWidgets())
       if (auto *main = qobject_cast<MainWindow *>(w))
-        return main->quitBySignal();
+      {
+        main->quitBySignal();
+        return;
+      }
     QCoreApplication::quit();
   });
   struct sigaction action = {};
