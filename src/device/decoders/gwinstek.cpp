@@ -24,30 +24,11 @@ static const bool registered = []() {
 
 namespace
 {
-struct Column
-{
-  int id;
-  double value;
-  int decimals;
-  const char *unit;
-  QString name;
-};
-
-DmmDecoder::DmmResponse response(const QList<Column> &columns)
+DmmDecoder::DmmResponse response(std::initializer_list<DmmDecoder::DcColumn> columns)
 {
   DmmDecoder::DmmResponse result;
   result.channels.clear();   // filled below: never empty
-  for (const Column &column : columns)
-  {
-    DmmDecoder::DmmChannel c;
-    c.id = column.id;
-    c.dval = column.value;
-    c.val = SiPrefix::withoutLeadingZeros(QString::number(column.value, 'f', column.decimals));
-    c.unit = QString::fromLatin1(column.unit);
-    c.special = QStringLiteral("DC");
-    c.name = column.name;
-    result.channels.append(c);
-  }
+  DmmDecoder::addDcColumns(result, columns);
   return result;
 }
 }   // namespace

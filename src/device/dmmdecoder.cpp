@@ -63,6 +63,21 @@ QString DmmDecoder::insertCommaIT(const QString &val, int pos)
   return (val.left(pos) + "." + val.mid(pos));
 }
 
+void DmmDecoder::addDcColumns(DmmResponse &result, std::initializer_list<DcColumn> columns)
+{
+  for (const DcColumn &column : columns)
+  {
+    DmmChannel c;
+    c.id = column.id;
+    c.dval = column.value;
+    c.val = SiPrefix::withoutLeadingZeros(QString::number(column.value, 'f', column.decimals));
+    c.unit = QString::fromLatin1(column.unit);
+    c.special = QStringLiteral("DC");
+    c.name = column.name;
+    result.channels.append(c);
+  }
+}
+
 void DmmDecoder::appendSum16(QByteArray &frame)
 {
   unsigned sum = 0;

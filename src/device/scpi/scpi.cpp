@@ -179,3 +179,14 @@ QByteArray format(double value)
   return QByteArray::number(value, 'g', 12);
 }
 }
+
+bool Scpi::sameCommand(QByteArrayView a, QByteArrayView b)
+{
+  auto bare = [](QByteArrayView v)
+  {
+    v = v.trimmed();
+    return v.startsWith(':') ? v.sliced(1) : v;
+  };
+  const QByteArrayView x = bare(a), y = bare(b);
+  return !x.isEmpty() && x.compare(y, Qt::CaseInsensitive) == 0;
+}

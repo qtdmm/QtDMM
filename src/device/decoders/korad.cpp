@@ -152,30 +152,11 @@ std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &da
     m_haveVoltage = m_haveCurrent = false;
     m_lastQueuedAnswer = false;
 
-    struct Column
-    {
-      Value id;
-      double value;
-      int decimals;
-      const char *unit;
-      QString name;
-    };
-    const Column columns[] = { { Voltage, m_voltage, 2, "V", tr("Voltage") },
-                               { Current, m_current, 3, "A", tr("Current") },
-                               { Power, m_voltage * m_current, 3, "W", tr("Power") } };
     DmmResponse result;
     result.channels.clear();   // filled below: never empty
-    for (const Column &column : columns)
-    {
-      DmmChannel c;
-      c.id = column.id;
-      c.dval = column.value;
-      c.val = SiPrefix::withoutLeadingZeros(QString::number(column.value, 'f', column.decimals));
-      c.unit = QString::fromLatin1(column.unit);
-      c.special = QStringLiteral("DC");
-      c.name = column.name;
-      result.channels.append(c);
-    }
+    addDcColumns(result, { { Voltage, m_voltage, 2, "V", tr("Voltage") },
+                           { Current, m_current, 3, "A", tr("Current") },
+                           { Power, m_voltage * m_current, 3, "W", tr("Power") } });
     return result;
   }
 

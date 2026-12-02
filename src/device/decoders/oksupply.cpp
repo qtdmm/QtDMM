@@ -144,32 +144,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderOkSupply::reading() const
   {
     const double u = m_values[2 * ch], i = m_values[2 * ch + 1];
     const QString suffix = channels > 1 ? QStringLiteral(" %1").arg(ch + 1) : QString();
-    struct Column
-    {
-      int id;
-      double value;
-      int decimals;
-      const char *unit;
-      QString name;
-    };
     // one channel: U, I, P; two: U1 I1 U2 I2, then P1 P2 (ids 4 5, so
     // U2 and I2 kept theirs from when four values were the limit)
     const int base = channels > 1 ? 2 * ch : 0;
-    const Column all[] = { { base + Voltage, u, 2, "V", tr("Voltage") + suffix },
+    addDcColumns(result, { { base + Voltage, u, 2, "V", tr("Voltage") + suffix },
                            { base + Current, i, m_type == FrameFormat::Manson ? 2 : 3, "A", tr("Current") + suffix },
-                           { channels > 1 ? 2 * channels + ch : int(Power), u * i, 3, "W", tr("Power") + suffix } };
-    for (int k = 0; k < 3; ++k)
-    {
-      const Column &column = all[k];
-      DmmChannel c;
-      c.id = column.id;
-      c.dval = column.value;
-      c.val = SiPrefix::withoutLeadingZeros(QString::number(column.value, 'f', column.decimals));
-      c.unit = QString::fromLatin1(column.unit);
-      c.special = QStringLiteral("DC");
-      c.name = column.name;
-      result.channels.append(c);
-    }
+                           { channels > 1 ? 2 * channels + ch : int(Power), u * i, 3, "W", tr("Power") + suffix } });
   }
   // in the order of their ids: P1 P2 after U2 I2
   std::sort(result.channels.begin(), result.channels.end(), [](const DmmChannel &a, const DmmChannel &b) { return a.id < b.id; });

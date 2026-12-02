@@ -154,6 +154,17 @@ public:
   {
     return static_cast<unsigned char>(data[(idx + FIFO_LENGTH - back) % FIFO_LENGTH]);
   }
+  /// One DC value of a supply's reading: its id, the number with @p decimals, unit, name.
+  struct DcColumn
+  {
+    int         id;
+    double      value;
+    int         decimals;
+    const char *unit;
+    QString     name;
+  };
+  /// Appends @p columns to @p result as DC values ("12.00" V, "DC").
+  static void                        addDcColumns(DmmResponse &result, std::initializer_list<DcColumn> columns);
   /// Appends the 16-bit sum of all bytes of @p frame, high byte first (the
   /// UNI-T Bluetooth frames).
   static void                        appendSum16(QByteArray &frame);

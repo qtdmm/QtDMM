@@ -9,9 +9,9 @@ sources:
 # DG811/821/831 have one channel, the others two. QtDMM asks, for each
 # channel n, LF-ended:
 #
+#   SOUR<n>:VOLT:UNIT?   -> "VPP"            VPP (from the works), VRMS, DBM               (every 8th round, first)
 #   SOUR<n>:FREQ?        -> "1.000000E+03"   frequency (Hz), a reading
 #   SOUR<n>:VOLT?        -> "5.000000E+00"   amplitude, a reading: Vpp, or as VOLT:UNIT? says
-#   SOUR<n>:VOLT:UNIT?   -> "VPP"            VPP (from the works), VRMS, DBM               (every 8th round)
 #   SOUR<n>:FUNC?        -> "SIN"            SQU, RAMP, PULS(E), USER, NOIS, DC, ...  (every 8th round)
 #   SOUR<n>:VOLT:OFFS?   -> "0.000000E+00"   offset (V)                                (every 8th round)
 #   OUTP<n>?             -> "ON" | "OFF"                                                 (every 8th round)

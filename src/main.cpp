@@ -123,10 +123,10 @@ void quitSignal(int)
 }
 
 /// SIGTERM, SIGINT and SIGHUP (kill, Ctrl+C in a terminal, logging out)
-/// end the event loop: first the main window keeps what Ctrl+Q keeps
-/// (saveForQuit(), without the questions: unsaved recordings only go to the
-/// log), then main() returns, the ports are closed and a USB-TMC instrument
-/// taken through libusb goes back to its kernel driver (~Transport).
+/// quit as Ctrl+Q does - the windows close, closeEvent() keeps the bench and
+/// the layout - but ask nothing (MainWindow::quitBySignal(): recordings not
+/// saved go to the log); the ports are closed and a USB-TMC instrument taken
+/// through libusb goes back to its kernel driver (~Transport).
 void quitOnSignals(QApplication &app)
 {
   if (::socketpair(AF_UNIX, SOCK_STREAM, 0, quitPipe) != 0)
@@ -139,7 +139,7 @@ void quitOnSignals(QApplication &app)
     [[maybe_unused]] const ssize_t n = ::read(quitPipe[0], &byte, 1);
     for (QWidget *w : QApplication::topLevelWidgets())
       if (auto *main = qobject_cast<MainWindow *>(w))
-        main->saveForQuit(true);
+        return main->quitBySignal();
     QCoreApplication::quit();
   });
   struct sigaction action = {};

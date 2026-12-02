@@ -4,6 +4,7 @@
 
 #include <cmath>
 
+#include "device/scpi/scpi.h"
 #include "device/decoders/rigol_dg.h"
 #include "device/meterconnection.h"
 
@@ -104,12 +105,11 @@ void RigolDgGenerator::sendOutput(int ch, bool on)
 
 void RigolDgGenerator::gotAnswer(const QByteArray &query, const QString &answer)
 {
-  const QByteArray q = query.toUpper();
   const QString text = answer.trimmed().remove('"');
   for (int ch = 0; ch < m_channels; ++ch)
   {
     const QByteArray source = "SOUR" + QByteArray::number(ch + 1);
-    if (q == "OUTP" + QByteArray::number(ch + 1) + '?')
+    if (Scpi::sameCommand(query, "OUTP" + QByteArray::number(ch + 1) + '?'))
     {
       if (text.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0 || text == QLatin1String("1"))
         confirmOutput(ch, true);
@@ -117,7 +117,7 @@ void RigolDgGenerator::gotAnswer(const QByteArray &query, const QString &answer)
         confirmOutput(ch, false);
       return;
     }
-    if (q == source + ":FUNC?")
+    if (Scpi::sameCommand(query, source + ":FUNC?"))
     {
       if (text.isEmpty() || !text[0].isLetter())
         return;
@@ -132,11 +132,11 @@ void RigolDgGenerator::gotAnswer(const QByteArray &query, const QString &answer)
     }
     for (int v = 0; v < kValues; ++v)
     {
-      const QByteArray command = valueCommand(ch, Value(v)).toUpper();
+      const QByteArray command = valueCommand(ch, Value(v));
       // the duty of either shape
       const bool duty = Value(v) == Value::Duty
-                        && (q == source + ":FUNC:SQU:DCYC?" || q == source + ":FUNC:PULS:DCYC?");
-      if (q == command + '?' || duty)
+                        && (Scpi::sameCommand(query, source + ":FUNC:SQU:DCYC?") || Scpi::sameCommand(query, source + ":FUNC:PULS:DCYC?"));
+      if (Scpi::sameCommand(query, command + '?') || duty)
       {
         bool ok = false;
         const double value = text.toDouble(&ok);

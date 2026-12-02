@@ -282,46 +282,41 @@ QcpPlotBase::CrosshairAt GraphWidget::crosshairAt(double x, double y)
 {
   CrosshairAt at{ x, y, false, QString() };
   const qint64 t = qRound64(x * 1000);
-  const GraphStats::Curve curve = statsCurve(leftCurve());
+  // what curve @p i read there: as its axis shows numbers (not the twelve
+  // digits of the reading), with what the meter said (HOLD, REL); OL or the
+  // gap's cause; "–" for none
+  auto valueText = [this](const RawPoint *r, int i)
+  {
+    if (!r)
+      return QStringLiteral("–");
+    if (r->gap())
+      return r->quality == Quality::Overload ? QStringLiteral("OL") : GraphStats::gapCause(*r);
+    QString text = levelText(r->value, i);
+    if (const QString state = GraphStats::stateWords(r->flags, Quality::Valid); !state.isEmpty())
+      text += "   " + state;
+    return text;
+  };
+  const int left = leftCurve();
   qint64 when = t;
-  const RawPoint *reading = curve.readingNear(t, &when);
+  const RawPoint *reading = statsCurve(left).readingNear(t, &when);
   // the time as the axis counts it; the clock time in the tooltip
-  at.text = GraphStats::timeText(reading ? when : t);
-  at.head = at.text;
+  at.head = GraphStats::timeText(reading ? when : t);
+  at.text = reading ? at.head + "   " + valueText(reading, left) : at.head;
   // in the box a row per curve: what it read there
   for (int i = 0; i < m_curves.size(); ++i)
   {
     const Curve &c = m_curves.at(i);
     if (c.axis < 0 || c.pen.style() == Qt::NoPen)
       continue;
-    qint64 at_i = t;
-    const RawPoint *r = statsCurve(i).readingNear(t, &at_i);
-    QString text = QStringLiteral("–");
-    if (r && r->gap())
-      text = r->quality == Quality::Overload ? QStringLiteral("OL") : GraphStats::gapCause(*r);
-    else if (r)
-    {
-      text = levelText(r->value, i);
-      if (const QString state = GraphStats::stateWords(r->flags, Quality::Valid); !state.isEmpty())
-        text += "   " + state;
-    }
-    at.rows.append({ c.pen, text });
+    qint64 near = t;
+    at.rows.append({ c.pen, valueText(statsCurve(i).readingNear(t, &near), i) });
   }
   m_plot->setToolTip(m_store ? m_store->startDateTime().addMSecs(reading ? when : t).time().toString("HH:mm:ss.zzz") : QString());
-  if (!reading)
-    return at;
-  if (reading->gap())
+  if (reading && !reading->gap())
   {
-    at.text += "   " + (reading->quality == Quality::Overload ? QStringLiteral("OL") : GraphStats::gapCause(*reading));
-    return at;
+    at.y = reading->value / m_axes.first().factor;
+    at.horizontal = true;
   }
-  at.y = reading->value / m_axes.first().factor;
-  at.horizontal = true;
-  // as the axis shows its numbers, not the twelve digits of the reading
-  at.text += "   " + levelText(reading->value);
-  // what the meter said about it: a frozen or stored value, a difference
-  if (const QString state = GraphStats::stateWords(reading->flags, Quality::Valid); !state.isEmpty())
-    at.text += "   " + state;
   return at;
 }
 

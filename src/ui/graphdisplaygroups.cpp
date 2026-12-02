@@ -1,6 +1,5 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "ui/decimalpoint.h"
 #include "ui/graphdisplaygroups.h"
 
 #include <QButtonGroup>
@@ -9,7 +8,6 @@
 #include <QCoreApplication>
 #include <QDoubleSpinBox>
 #include <QLineEdit>
-#include <cmath>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -20,7 +18,10 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include <cmath>
+
 #include "core/siprefix.h"
+#include "ui/decimalpoint.h"
 #include "ui/graphdisplaypanel.h"
 #include "ui/graphmodel.h"
 #include "ui/views/graphwidget.h"
@@ -130,7 +131,7 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
     if (!v)
       return;
     QWidget *host = form->parentWidget();
-    auto *self = static_cast<Group *>(host);
+    Group *self = Group::of(host);
     // one row per unit: automatic, or fixed between a minimum and a maximum
     const QMap<QString, GraphModel::Range> ranges = model->fixedRanges();
     const QStringList units = v->axisUnits();
@@ -183,7 +184,7 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
       };
       QObject::connect(mode, &QComboBox::activated, model, apply);
       for (QLineEdit *field : { low, high })
-        QObject::connect(field, &QLineEdit::editingFinished, model, [host, apply] { Group::of(host)->quietly(apply); });
+        QObject::connect(field, &QLineEdit::editingFinished, model, [self, apply] { self->quietly(apply); });
       auto *row = new QHBoxLayout;
       row->setSpacing(4);
       row->addWidget(mode);
@@ -314,6 +315,7 @@ QWidget *outliers(GraphModel *model, GraphWidget *graph)
       return;
     using namespace GraphOutliers;
     QWidget *host = form->parentWidget();
+    Group *self = Group::of(host);
     
     const Rule rule = model->outliers();
     const QStringList units = v.data()->axisUnits();
@@ -359,7 +361,7 @@ QWidget *outliers(GraphModel *model, GraphWidget *graph)
     };
     QObject::connect(buttons, &QButtonGroup::idClicked, model, apply);
     for (QDoubleSpinBox *s : { n, x, low, high })
-      QObject::connect(s, &QDoubleSpinBox::editingFinished, model, [host, apply] { Group::of(host)->quietly(apply); });
+      QObject::connect(s, &QDoubleSpinBox::editingFinished, model, [self, apply] { self->quietly(apply); });
     form->addRow(shown);
     form->addRow(sigma);
     form->addRow(QString(), n);

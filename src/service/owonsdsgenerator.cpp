@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "device/scpi/scpi.h"
 #include "device/meterconnection.h"
 
 namespace
@@ -108,9 +109,8 @@ bool OwonSdsGenerator::possible(Value v, double value) const
 
 void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
 {
-  const QByteArray q = query.toUpper();
   const QString text = answerText(answer);
-  if (q == ":CHAN?")
+  if (Scpi::sameCommand(query, ":CHAN?"))
   {
     if (text.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0)
     {
@@ -130,7 +130,7 @@ void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
     }
     return;
   }
-  if (q == ":FUNC?")
+  if (Scpi::sameCommand(query, ":FUNC?"))
   {
     // a shape is a name: a number or a measurement is an answer that came late
     if (text.isEmpty() || !text[0].isLetter() || text.contains(':'))
@@ -154,7 +154,7 @@ void OwonSdsGenerator::gotAnswer(const QByteArray &query, const QString &answer)
     return;
   }
   for (int v = 0; v < kValues; ++v)
-    if (q == QByteArray(kValueCommands[v]).toUpper() + '?')
+    if (Scpi::sameCommand(query, QByteArray(kValueCommands[v]) + '?'))
     {
       bool ok = false;
       const double value = text.toDouble(&ok);
