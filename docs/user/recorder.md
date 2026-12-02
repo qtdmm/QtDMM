@@ -200,9 +200,9 @@ were; the integration curve carries on across a gap.
   right axis takes the prefix of the range it shows: 12 kHz reads 12 under
   [kHz], 3.5 mV 3.5 under [mV]. The curve stays one curve when the meter
   changes range (Hz to kHz, V to mV); a value in mV shares the axis of a
-  value in V. **Fixed [Hz]** in
+  value in V. **[Hz] Fixed** in
   the ⚙ page's group **Axes** fixes the axis of a unit, left or right
-  (off: automatic): a minimum and a maximum, 49.5 to 50.5 Hz
+  (*Auto*: automatic): a minimum and a maximum, 49.5 to 50.5 Hz
   say, while the other axes scale themselves. The axis then shows that
   range, whatever the readings do. It is kept per unit with the window
   layout and in a saved bench. At most three units are
@@ -329,9 +329,10 @@ were; the integration curve carries on across a gap.
   graph's. Σ and ⚙ open the side area with their page; the same button
   again closes it, the other one switches the page. The ⚙ page works at once: the switches **Overview**,
   **Min/max band**, **Meter states** and **Patterned lines**; below them
-  groups that fold open: **Axes** (each value's axis - Automatic, Left,
-  Right or Third - and for each unit an automatic or a fixed range with
-  its minimum and maximum), **Reference line** (the line, up to four
+  groups that fold open: **Axes** (a row per unit: *Auto*, or *Fixed*
+  with its minimum and maximum - empty while automatic, the axis' range
+  shown faintly; below, when there is a choice, each value's axis:
+  Automatic, Left, Right or Third), **Reference line** (the line, up to four
   further lines at fixed values, and whether the crossings are marked) and
   **Outliers** (show all, more than n σ from their neighbours, spikes
   larger than a step, outside limits); at the bottom **More settings...**

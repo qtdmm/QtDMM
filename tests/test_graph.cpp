@@ -21,6 +21,7 @@
 #include <QTemporaryDir>
 #include <QCheckBox>
 #include <QRadioButton>
+#include <QComboBox>
 #include <QLabel>
 #include <QToolButton>
 #include <QTest>
@@ -1259,16 +1260,20 @@ static void testCrosshairAndCursors()
     graph.setSidePage(GraphModel::SideDisplay);
     QTest::qWait(30);
     const QStringList units = graph.axisUnits();
-    auto *fixed = panel->findChild<QCheckBox *>();
-    check(!units.isEmpty() && fixed && fixed->text().contains(GraphWidget::unitText(units.first())), "Axes: a fixed-range switch per unit");
-    if (fixed)
+    auto *mode = panel->findChild<QComboBox *>();
+    auto *field = panel->findChild<QLineEdit *>();
+    check(!units.isEmpty() && mode && mode->count() == 2 && field && field->text().isEmpty() && !field->isEnabled()
+          && !field->placeholderText().isEmpty(),
+          "Axes: a row per unit, automatic with empty fields and the axis' range as a hint");
+    if (mode)
     {
-      fixed->setChecked(true);
-      check(model.fixedRanges().contains(units.value(0)), "switched on: the unit's range is fixed in the model");
-      fixed = nullptr;
+      mode->setCurrentIndex(1);
+      Q_EMIT mode->activated(1);
+      check(model.fixedRanges().contains(units.value(0)), "Fixed: the unit's range is fixed in the model");
+      check(!field->placeholderText().contains(QString(6, '0')), "the numbers with the axis' digits: " + field->placeholderText());
     }
     QTest::qWait(10);
-    auto *crossings = panel->findChildren<QCheckBox *>().value(1);
+    auto *crossings = panel->findChild<QCheckBox *>();
     check(crossings && crossings->text() == QCoreApplication::translate("GraphDisplayGroups", "Mark the crossings"), "Reference line: crossings");
     if (crossings)
     {
