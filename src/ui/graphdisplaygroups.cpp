@@ -69,18 +69,6 @@ private:
   QTimer m_rebuild;
 };
 
-/// A number in @p unit (base unit), as the fixed-range dialog has it.
-QDoubleSpinBox *number(QWidget *parent, double value, const QString &unit)
-{
-  auto *s = new QDoubleSpinBox(parent);
-  s->setDecimals(6);
-  s->setRange(-1e12, 1e12);
-  s->setSuffix(unit.isEmpty() || unit == GraphWidget::kNoUnit ? QString() : " " + SiPrefix::displayText(unit));
-  s->setValue(value);
-  s->setKeyboardTracking(false);
-  return s;
-}
-
 /// Digits after the point for numbers of an axis spanning @p span: as many
 /// as its ticks need, and one more.
 int decimalsFor(double span)
@@ -88,6 +76,18 @@ int decimalsFor(double span)
   if (!(span > 0) || !std::isfinite(span))
     return 2;
   return qBound(0, 2 - int(std::floor(std::log10(span))), 9);
+}
+
+/// A number in @p unit (base unit) with @p decimals after the point (decimalsFor()).
+QDoubleSpinBox *number(QWidget *parent, double value, const QString &unit, int decimals)
+{
+  auto *s = new QDoubleSpinBox(parent);
+  s->setDecimals(decimals);
+  s->setRange(-1e12, 1e12);
+  s->setSuffix(unit.isEmpty() || unit == GraphWidget::kNoUnit ? QString() : " " + SiPrefix::displayText(unit));
+  s->setValue(value);
+  s->setKeyboardTracking(false);
+  return s;
 }
 
 /// A number field that may be empty (an automatic range shows none).
@@ -252,7 +252,9 @@ QWidget *reference(GraphModel *model, GraphWidget *graph)
     }
     if (added.size() < kMaxLines && graph->leftValue().id >= 0)
     {
-      auto *at = number(host, 0, unit);
+      double lo = 0, hi = 1;
+      graph->axisRange(unit, lo, hi);
+      auto *at = number(host, 0, unit, decimalsFor(hi - lo));   // the digits of the axis
       auto *add = new QPushButton(Text::tr("Add"), host);
       QObject::connect(add, &QPushButton::clicked, model, [model, added, at] { model->setReferenceLines(added + QList<double>{ at->value() }); });
       auto *row = new QHBoxLayout;
@@ -297,9 +299,10 @@ QWidget *outliers(GraphModel *model, GraphWidget *graph)
     n->setPrefix("n = ");
     n->setKeyboardTracking(false);
     n->setValue(rule.mode == Sigma ? rule.a : 3.0);
-    auto *x = number(host, rule.mode == Jump ? rule.a : (hi - lo) / 4, unit);
-    auto *low = number(host, rule.mode == Limits ? rule.a : lo, unit);
-    auto *high = number(host, rule.mode == Limits ? rule.b : hi, unit);
+    const int decimals = decimalsFor(hi - lo);   // the digits of the axis
+    auto *x = number(host, rule.mode == Jump ? rule.a : (hi - lo) / 4, unit, decimals);
+    auto *low = number(host, rule.mode == Limits ? rule.a : lo, unit, decimals);
+    auto *high = number(host, rule.mode == Limits ? rule.b : hi, unit, decimals);
     const std::pair<QRadioButton *, Mode> modes[] = { { shown, Shown }, { sigma, Sigma }, { jump, Jump }, { limits, Limits } };
     for (const auto &[b, m] : modes)
     {

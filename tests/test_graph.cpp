@@ -22,6 +22,7 @@
 #include <QCheckBox>
 #include <QRadioButton>
 #include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QLabel>
 #include <QToolButton>
 #include <QTest>
@@ -1280,6 +1281,12 @@ static void testCrosshairAndCursors()
       const bool before = model.crossingsVisible();
       crossings->click();
       check(model.crossingsVisible() != before, "crossings switched in the model");
+    }
+    {
+      const QList<QDoubleSpinBox *> numbers = panel->findChildren<QDoubleSpinBox *>();
+      const bool axisDigits = !numbers.isEmpty() && std::all_of(numbers.cbegin(), numbers.cend(), [](const QDoubleSpinBox *n)
+                                                                { return n->suffix().isEmpty() || n->decimals() < 6; });
+      check(axisDigits, "reference line and outliers: numbers with the axis' digits");
     }
     QList<QRadioButton *> radios = panel->findChildren<QRadioButton *>();
     check(radios.size() == 4, "Outliers: four ways");
