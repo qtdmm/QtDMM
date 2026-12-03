@@ -1,7 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// UsbTmcDevice against a pseudo terminal standing in for /dev/usbtmcN (the
+// InstrumentDevice on USB-TMC against a pseudo terminal standing in for /dev/usbtmcN (the
 // ioctl of the usbtmc driver fails there, so the device waits with poll()):
 // a question is written and its answer read, an answer without a line end
 // gets an LF, a command without "?" is only written, two lines are two
@@ -19,6 +19,7 @@
 
 #include "device/discovery/discovery.h"
 #include "device/transport.h"
+#include "device/instrument/instrumentdevice.h"
 #include "device/transports/usbtmc.h"
 #include "testutil.h"
 
@@ -58,12 +59,12 @@ int main(int argc, char **argv)
   QCoreApplication app(argc, argv);
 
   // the port entry and its type
-  check(UsbTmcDevice::pathForEntry("USBTMC /dev/usbtmc0") == "/dev/usbtmc0", "entry: the path after USBTMC");
-  check(UsbTmcDevice::pathForEntry("/dev/usbtmc1") == "/dev/usbtmc1", "entry: a bare path");
-  check(Transport::str2portType("usbtmc") == Transport::PortType::UsbTmc, "port type usbtmc");
+  check(UsbTmc::pathForEntry("USBTMC /dev/usbtmc0") == "/dev/usbtmc0", "entry: the path after USBTMC");
+  check(UsbTmc::pathForEntry("/dev/usbtmc1") == "/dev/usbtmc1", "entry: a bare path");
+  check(Transport::str2portType("usbtmc") == Transport::PortType::Instrument, "port type usbtmc: an instrument");
   check(udevRules().contains("KERNEL==\"usbtmc*\""), "udev rules: the USB-TMC line");
   QStringList ports;
-  UsbTmcDevice::availablePorts(ports);   // whatever this machine has; must not fail
+  UsbTmc::availablePorts(ports);   // whatever this machine has; must not fail
   for (const QString &p : ports)
     check(p.startsWith("USBTMC /dev/usbtmc"), "listed as USBTMC /dev/usbtmcN: " + p);
 
@@ -79,9 +80,9 @@ int main(int argc, char **argv)
   ::cfmakeraw(&raw);
   ::tcsetattr(slave, TCSANOW, &raw);
 
-  UsbTmcDevice device(QStringLiteral("USBTMC ") + QString::fromLocal8Bit(name));
+  InstrumentDevice device(QStringLiteral("USBTMC ") + QString::fromLocal8Bit(name));
   bool gone = false;
-  QObject::connect(&device, &UsbTmcDevice::finished, [&gone] { gone = true; });
+  QObject::connect(&device, &InstrumentDevice::finished, [&gone] { gone = true; });
   check(device.open(QIODevice::ReadWrite), "opens the pseudo terminal: " + device.errorString());
 
   // a question and its answer, which gets an LF
@@ -134,7 +135,7 @@ int main(int argc, char **argv)
   ::close(slave);
 
   // a path that is no device
-  UsbTmcDevice none(QStringLiteral("USBTMC /dev/usbtmc-none"));
+  InstrumentDevice none(QStringLiteral("USBTMC /dev/usbtmc-none"));
   check(!none.open(QIODevice::ReadWrite) && none.errorString().contains("/dev/usbtmc-none"), "no such device: its path in the error");
 
   if (failed == 0)

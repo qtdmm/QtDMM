@@ -377,11 +377,11 @@ void UsbTmcDiscoverer::start()
   QTimer::singleShot(0, this, [this]
   {
     QStringList ports;
-    UsbTmcDevice::availablePorts(ports);
+    UsbTmc::availablePorts(ports);
     for (const QString &entry : ports)
     {
-      const QString path = UsbTmcDevice::pathForEntry(entry);
-      const UsbTmcDevice::Info info = UsbTmcDevice::info(path);
+      const QString path = UsbTmc::pathForEntry(entry);
+      const UsbTmc::Info info = UsbTmc::info(path);
       // the OWON SDS200 scopes call themselves "System CPU Oscilloscope": their ids tell
       const QString known = info.vid == 0x5345 && info.pid == 0x1235 ? QStringLiteral("OWON SDS215S") : QString();
       const QString name = !known.isEmpty() ? known : QString("%1 %2").arg(info.manufacturer, info.product).trimmed();

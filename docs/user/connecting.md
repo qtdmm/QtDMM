@@ -77,7 +77,7 @@ The port box lists everything QtDMM found, prefixed with its type:
 | `Sigrok` | any meter that `sigrok-cli` supports; the SCPI bench meters in the model list set this up in their own group ([Bench meters](bench-meters.md)) | `scpi-dmm:conn=/dev/ttyUSB0` |
 | `BLE` | Bluetooth LE broadcasts: Victron SmartShunt / MPPT / Phoenix Inverter ([Bluetooth LE](bluetooth.md)); set up in its own group instead of the port box | `CB:09:E4:16:33:DB` |
 | `BLEGATT` | Bluetooth LE connection: UNI-T UT60BT ([Bluetooth LE](bluetooth.md)); set up in the same group | `18:90:67:F1:AB:9E` |
-| `USBTMC` | instruments that speak SCPI over USB without a serial port (USB-TMC), on Linux through the kernel's `usbtmc` driver, on macOS and FreeBSD through libusb ([USB-TMC instruments](#usb-tmc-instruments)) | `USBTMC /dev/usbtmc0`, `USBTMC usb:5345:1235` |
+| `USBTMC` | instruments that speak SCPI over USB without a serial port (USB-TMC), on Linux through the kernel's `usbtmc` driver, on macOS and FreeBSD through libusb ([USB-TMC instruments](#usb-tmc-instruments)) | `USBTMC /dev/usbtmc0`, `USBTMC usb:5345:1235`, `USB0::0x5345::0x1235::INSTR` |
 
 RFC2217 and sigrok entries are not detected automatically - except the
 ports of a [qtdmm-bridge](remote-bridge.md) announcing itself by mDNS, which
@@ -164,7 +164,9 @@ for that, a program using it is not disturbed.
 - **macOS and FreeBSD** have no such driver: QtDMM talks to the instrument
   through libusb itself, port entry `USBTMC usb:5345:1235` (vendor and
   product id; a serial number after a third colon when two alike are
-  plugged in). macOS needs nothing more. On FreeBSD your user needs access
+  plugged in), or its VISA name `USB0::0x5345::0x1235::INSTR` (as NI MAX,
+  Keysight IO Libraries or PyVISA show it; on Linux that finds the
+  instrument's `/dev/usbtmcN`). macOS needs nothing more. On FreeBSD your user needs access
   to the instrument's `/dev/ugen*`: the package installs
   `/usr/local/etc/devd/qtdmm.conf` (in the sources `assets/freebsd/qtdmm.conf`),
   which gives it to the group `dialer`; then `service devd restart`,

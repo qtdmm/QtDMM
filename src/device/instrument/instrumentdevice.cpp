@@ -1,0 +1,187 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "device/instrument/instrumentdevice.h"
+#include "device/transports/usbtmc.h"
+
+#include <QCoreApplication>
+#include <QLoggingCategory>
+
+Q_LOGGING_CATEGORY(lcInstrument, "qtdmm.instrument", QtWarningMsg)
+
+namespace
+{
+/// The link the address asks for; nullptr and @p error when there is none
+std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QString *error)
+{
+  switch (address.kind)
+  {
+    case InstrumentAddress::Kind::UsbPath:
+    case InstrumentAddress::Kind::UsbIds:
+      return UsbTmc::openLink(address.path, InstrumentDevice::kTimeoutMs, error);
+    case InstrumentAddress::Kind::Socket:
+    case InstrumentAddress::Kind::Vxi11:
+    case InstrumentAddress::Kind::Hislip:
+      *error = QCoreApplication::translate("InstrumentDevice", "Instruments on the network cannot be reached yet (%1).").arg(address.text());
+      return nullptr;
+    case InstrumentAddress::Kind::None:
+      break;
+  }
+  *error = QCoreApplication::translate("InstrumentDevice", "Not an instrument: %1").arg(address.text());
+  return nullptr;
+}
+}   // namespace
+
+// ---------------------------------------------------------------- worker
+
+InstrumentWorker::~InstrumentWorker() = default;
+
+void InstrumentWorker::send(const QByteArray &message)
+{
+  struct Done
+  {
+    std::atomic<int> &count;
+    ~Done() { --count; }
+  } done { pending };
+  for (const QByteArray &part : message.split('\n'))
+  {
+    const QByteArray line = part.trimmed();
+    if (line.isEmpty())
+      continue;
+    if (m_stop.load())
+      return;
+    if (!m_link->write(line))
+    {
+      Q_EMIT failed(m_link->error());
+      return;
+    }
+    // a command without "?" has no answer, and a read would wait for one
+    if (!line.contains('?'))
+      continue;
+    bool gone = false;
+    QByteArray bytes = m_link->read(&gone, m_stop);
+    if (gone)
+    {
+      Q_EMIT failed(m_link->error());
+      return;
+    }
+    if (bytes.isEmpty())
+    {
+      // no answer within the timeout: asked again later
+      m_link->noAnswer();
+      continue;
+    }
+    if (!bytes.endsWith('\n'))
+      bytes.append('\n');
+    Q_EMIT answer(bytes);
+  }
+}
+
+// ---------------------------------------------------------------- device
+
+InstrumentDevice::InstrumentDevice(const QString &entry, QObject *parent)
+  : BufferedDevice(parent), m_address(InstrumentAddress::parse(entry))
+{
+}
+
+InstrumentDevice::~InstrumentDevice()
+{
+  close();
+}
+
+bool InstrumentDevice::open(OpenMode mode)
+{
+  if (m_isOpen)
+    return true;
+  QString error;
+  std::unique_ptr<InstrumentLink> link = openLink(m_address, &error);
+  if (!link)
+  {
+    setErrorString(error);
+    return false;
+  }
+  clearBuffer();
+  m_thread = new QThread(this);
+  m_worker = new InstrumentWorker(std::move(link));
+  m_worker->moveToThread(m_thread);
+  connect(this, &InstrumentDevice::sendRequested, m_worker, &InstrumentWorker::send, Qt::QueuedConnection);
+  connect(m_worker, &InstrumentWorker::answer, this, &InstrumentDevice::onAnswer, Qt::QueuedConnection);
+  connect(m_worker, &InstrumentWorker::failed, this, &InstrumentDevice::onFailed, Qt::QueuedConnection);
+  m_thread->start();
+  m_isOpen = true;
+  return QIODevice::open(mode);
+}
+
+void InstrumentDevice::close()
+{
+  const bool wasOpen = m_isOpen;
+  m_isOpen = false;
+  stopWorker();
+  clearBuffer();
+  if (wasOpen)
+    QIODevice::close();
+}
+
+void InstrumentDevice::stopWorker()
+{
+  if (!m_thread)
+    return;
+  m_worker->stop();
+  m_thread->quit();
+  // a link's read ends within its timeout
+  if (m_thread->wait(kTimeoutMs + 2000))
+  {
+    delete m_worker;   // closes the descriptor
+    delete m_thread;
+  }
+  else
+  {
+    // should not happen; a leaked thread rather than a crash in it
+    qCWarning(lcInstrument) << "instrument: worker thread did not stop";
+    m_thread->setParent(nullptr);
+  }
+  m_worker = nullptr;
+  m_thread = nullptr;
+}
+
+qint64 InstrumentDevice::writeData(const char *data, qint64 len)
+{
+  if (!m_isOpen)
+    return -1;
+  // one waiting for its answer, one queued: a request more is dropped
+  // (FrameReader asks again) instead of piling up behind a silent instrument
+  if (m_worker->pending.load() >= 2)
+    return len;
+  ++m_worker->pending;
+  Q_EMIT sendRequested(QByteArray(data, int(len)));
+  return len;
+}
+
+qint64 InstrumentDevice::readData(char *data, qint64 maxSize)
+{
+  if (!m_isOpen)
+    return -1;
+  return BufferedDevice::readData(data, maxSize);
+}
+
+void InstrumentDevice::onAnswer(const QByteArray &bytes)
+{
+  if (!m_isOpen)
+    return;
+  if (!appendToBuffer(bytes))
+  {
+    onFailed(tr("Receive buffer limit exceeded."));
+    return;
+  }
+  Q_EMIT readyRead();
+}
+
+void InstrumentDevice::onFailed(const QString &what)
+{
+  if (!m_isOpen)
+    return;   // our own close()
+  setErrorString(tr("%1: %2").arg(m_address.text(), what));
+  qCWarning(lcInstrument) << "instrument:" << errorString();
+  close();
+  Q_EMIT finished();
+}
+

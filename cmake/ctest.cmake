@@ -170,6 +170,9 @@ if (BUILD_TESTING)
 	## several reads, without EOM, the late answer of an earlier question
 	qtdmm_add_test(usbtmc_framing test_usbtmcframing tests/test_usbtmcframing.cpp)
 
+	## Instrument port entries: VISA resource names and the short forms
+	qtdmm_add_test(instrument_address test_instrumentaddress tests/test_instrumentaddress.cpp)
+
 	## USB-TMC transport against a pseudo terminal as the instrument: a question
 	## and its answer, a command without one, an instrument that goes away
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
