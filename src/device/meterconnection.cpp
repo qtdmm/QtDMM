@@ -440,6 +440,13 @@ QString MeterConnection::connectedMessage() const
     case Transport::PortType::Sigrok:
       way = QStringLiteral("sigrok");
       break;
+    case Transport::PortType::Instrument:
+    {
+      // USB-TMC, or an instrument on the network
+      const InstrumentAddress::Kind kind = InstrumentAddress::parse(m_device).kind;
+      way = kind == InstrumentAddress::Kind::UsbPath || kind == InstrumentAddress::Kind::UsbIds ? QStringLiteral("USB") : tr("network");
+      break;
+    }
     case Transport::PortType::Serial:
       if (!m_device.contains(QLatin1String("usb"), Qt::CaseInsensitive) && !m_device.contains(QLatin1String("ACM")))
       {
