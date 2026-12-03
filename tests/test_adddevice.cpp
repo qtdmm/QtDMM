@@ -14,6 +14,7 @@
 #include <QTemporaryDir>
 
 #include "ui/dialogs/adddevicedlg.h"
+#include "device/discovery/discovery.h"
 #include "ui/devicesettings.h"
 #include "ui/devicesymbol.h"
 #include "device/devicetype.h"
@@ -465,11 +466,26 @@ int main(int argc, char **argv)
     dlg.next();
     check(dlg.keys().value("Port settings/device") == QString("TCPIP 127.0.0.1:%1").arg(scope.serverPort()),
           "network: an instrument address kept: " + dlg.keys().value("Port settings/device").toString());
+    // the answer names the model, and the name follows it; no manual settings
+    check(dlg.keys().value("DMM/model").toString().remove(" *") == "OWON SDS215S",
+          "network: *IDN? chooses the model: " + dlg.keys().value("DMM/model").toString());
+    check(dlg.name().startsWith("OWON SDS215S"), "network: the name after the model: " + dlg.name());
+    // the real answers: lower-case vendor, serial and firmware after the model
+    check(Families::modelsForIdn("owon,VDS1022,VDS1022I25070305,V5.0.1").value(0).remove(" *") == "OWON VDS1022",
+          "*IDN? of the VDS1022 names it");
+    check(Families::modelsForIdn("Rigol Technologies,DP832A,DP8B1,00.01").value(0).remove(" *") != "Rigol DP832",
+          "DP832A is not the DP832");
+    check(Families::modelsForIdn("nonsense").isEmpty(), "no *IDN? answer: no model");
+    // Next without Test asks itself, then goes on
     dlg.back();
-    dlg.setPort("TCPIP0::192.168.178.88::5025::SOCKET");
+    const QString visa = QString("TCPIP0::127.0.0.1::%1::SOCKET").arg(scope.serverPort());
+    dlg.setPort(visa);
     dlg.next();
-    check(dlg.keys().value("Port settings/device") == "TCPIP0::192.168.178.88::5025::SOCKET",
+    check(waitFor([&] { return dlg.page() == AddDeviceDlg::DevicePage; }, 4000), "network: Next asks *IDN? first");
+    check(dlg.keys().value("Port settings/device") == visa,
           "network: a VISA name kept: " + dlg.keys().value("Port settings/device").toString());
+    check(dlg.keys().value("DMM/model").toString().remove(" *") == "OWON SDS215S",
+          "network: Next's own *IDN? chooses the model: " + dlg.keys().value("DMM/model").toString());
   }
 
   // 6. a ZOTEK "Bluetooth DMM": all models share the name, the first packet

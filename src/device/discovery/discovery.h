@@ -99,6 +99,13 @@ QStringList vendorModels(const QString &vendor);
 /// (spaces, " *" and " (Bluetooth)" aside); otherwise by the first word, a
 /// Victron "SmartShunt HQ2203" is the "Victron SmartShunt".
 QStringList preferByName(QStringList models, const QString &deviceName);
+/// Whether @p format is SCPI lines, which USB-TMC and a raw socket carry.
+bool        isScpi(FrameFormat::DataFormat format);
+/// The models with such a protocol.
+QStringList scpiModels();
+/// The models an *IDN? answer names ("owon,VDS1022,..." -> "OWON VDS1022"),
+/// by its model field; empty when none fits.
+QStringList modelsForIdn(const QString &response);
 /// The vendor of a USB-TMC instrument by its USB vendor id ("Rigol" for
 /// 0x1AB1); empty for one not known.
 QString usbTmcVendor(quint16 vid);
