@@ -17,6 +17,7 @@
 #include "device/discovery/discovery.h"
 #include "ui/devicesettings.h"
 #include "ui/devicesymbol.h"
+#include "ui/netaddressedit.h"
 #include "device/devicetype.h"
 #include "core/devicelibrary.h"
 #include "testutil.h"
@@ -457,6 +458,16 @@ int main(int argc, char **argv)
     });
     dlg.setPort(QString("TCPIP 127.0.0.1:%1").arg(scope.serverPort()));
     check(test && !test->isHidden(), "network: Test for an instrument address");
+    {
+      // the port as fields on the network page, the Test button beside them
+      auto *fields = dlg.findChild<NetAddressEdit *>("ui_net");
+      auto *host = fields ? fields->findChild<QLineEdit *>("ui_netHost") : nullptr;
+      check(fields && !fields->isHidden() && host && host->text() == "127.0.0.1"
+                && fields->way() == NetAddressEdit::ScpiSocket && test && test->parent() == fields,
+            "network: the address as fields");
+      auto *port = fields ? fields->findChild<QSpinBox *>("ui_netPort") : nullptr;
+      check(port && port->value() == scope.serverPort(), "network: the port field");
+    }
     if (test)
     {
       test->click();
@@ -486,6 +497,56 @@ int main(int argc, char **argv)
           "network: a VISA name kept: " + dlg.keys().value("Port settings/device").toString());
     check(dlg.keys().value("DMM/model").toString().remove(" *") == "OWON SDS215S",
           "network: Next's own *IDN? chooses the model: " + dlg.keys().value("DMM/model").toString());
+  }
+
+  // 5b. a port on the network as single fields: connection, address, port
+  {
+    NetAddressEdit net;
+    auto *way = net.findChild<QComboBox *>("ui_netWay");
+    auto *host = net.findChild<QLineEdit *>("ui_netHost");
+    auto *port = net.findChild<QSpinBox *>("ui_netPort");
+    check(way && host && port, "net fields: there");
+    net.setEntry("TCPIP 127.0.0.1:5188");
+    check(net.way() == NetAddressEdit::ScpiSocket && host->text() == "127.0.0.1" && port->value() == 5188,
+          "net fields: TCPIP entry spread");
+    check(net.entry() == "TCPIP 127.0.0.1:5188", "net fields: the same entry back: " + net.entry());
+    net.setEntry("TCPIP0::scope.lan::hislip0,4881::INSTR");
+    check(net.way() == NetAddressEdit::Hislip && port->value() == 4881
+              && net.entry() == "TCPIP0::scope.lan::hislip0,4881::INSTR", "net fields: HiSLIP: " + net.entry());
+    net.setEntry("RFC2217 bench:4000");
+    check(net.way() == NetAddressEdit::Bridge && net.entry() == "RFC2217 bench:4000", "net fields: bridge: " + net.entry());
+    net.setEntry("TCPIP [fe80::1]:5025");
+    check(host->text() == "fe80::1" && net.entry() == "TCPIP [fe80::1]:5025", "net fields: IPv6: " + net.entry());
+    // a VISA name pasted into the address: over the fields
+    int changes = 0;
+    QObject::connect(&net, &NetAddressEdit::changed, [&changes] { ++changes; });
+    host->setText("TCPIP0::10.0.0.7::5025::SOCKET");
+    Q_EMIT host->textEdited(host->text());   // as typed or pasted
+    check(net.way() == NetAddressEdit::ScpiSocket && host->text() == "10.0.0.7" && port->value() == 5025 && changes > 0,
+          "net fields: a VISA name pasted spread: " + host->text());
+    // another connection: its standard port
+    way->setCurrentIndex(NetAddressEdit::Bridge);
+    Q_EMIT way->activated(NetAddressEdit::Bridge);
+    check(port->value() == 4000 && net.entry() == "RFC2217 10.0.0.7:4000", "net fields: bridge port 4000: " + net.entry());
+    // VXI-11 and HiSLIP not yet to choose
+    auto *items = qobject_cast<QStandardItemModel *>(way->model());
+    check(items && !items->item(NetAddressEdit::Vxi11)->isEnabled() && !items->item(NetAddressEdit::Hislip)->isEnabled(),
+          "net fields: VXI-11 and HiSLIP greyed");
+
+    // the device settings: a network entry as these fields
+    DeviceSettings settings;
+    settings.load({ { "DMM/model", "OWON VDS1022" }, { "Port settings/device", "TCPIP 127.0.0.1:5188" } });
+    auto *fields = settings.findChild<NetAddressEdit *>();
+    check(fields && !fields->isHidden(), "device settings: network fields for a TCPIP entry");
+    if (fields)
+    {
+      auto *p = fields->findChild<QSpinBox *>("ui_netPort");
+      p->setValue(5189);
+      check(settings.keys().value("Port settings/device") == "TCPIP 127.0.0.1:5189",
+            "device settings: the port edited: " + settings.keys().value("Port settings/device").toString());
+    }
+    settings.load({ { "DMM/model", "Manual" }, { "Port settings/device", "/dev/ttyUSB0" } });
+    check(fields && fields->isHidden(), "device settings: the port list for a serial port");
   }
 
   // 6. a ZOTEK "Bluetooth DMM": all models share the name, the first packet

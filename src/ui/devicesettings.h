@@ -154,6 +154,10 @@ protected:
   QString        m_path;
   DmmDecoder::DMMInfo m_dmmInfo;
   QStringListModel *m_portlist;
+  /// A port on the network as single fields, in place of the port list.
+  class NetAddressEdit *m_net = nullptr;
+  /// The fields for a network entry, the port list for any other.
+  void           updateNetFields();
   std::vector<DmmDecoder::DMMInfo> m_currentVendorModels;
 
   void setupComboBoxModel();

@@ -106,6 +106,10 @@ HARDWARE_MOD = {
         "a wire or IR LED has to be soldered to it and *REL* held to start the "
         "output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), "
         "[David Pilling](https://www.davidpilling.com/wiki/index.php/VC99)."),
+    ("Zeeweii", "DSO3D12"): (
+        "the serial output QtDMM reads comes with the ZeeTweak firmware, "
+        "which replaces the oscilloscope's own - "
+        "[ZeeTweak](https://github.com/taligentx/ZeeTweak)."),
 }
 
 

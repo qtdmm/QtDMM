@@ -98,7 +98,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
       return PowerSupply;
     case FrameFormat::OwonSDS:
     case FrameFormat::OwonVDS:
-      return HandheldScope;
+      return BenchScope;
     case FrameFormat::RigolDG:
     case FrameFormat::JDS6600:
       return FunctionGenerator;
