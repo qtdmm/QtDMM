@@ -203,11 +203,17 @@ for that, a program using it is not disturbed.
 Instruments with a LAN port (LXI) answer SCPI on port 5025; so does a
 USB-TMC instrument behind a USB-to-LAN bridge (a Raspberry Pi, for example).
 [Add device](#add-device) → *Network* lists those that announce themselves
-over mDNS (`_scpi-raw._tcp`, `_lxi._tcp`). Any other one: type its address
-as `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port 5025) or as its
-VISA name `TCPIP0::192.168.1.20::5025::SOCKET`. **Test** asks it `*IDN?` and
-shows the answer; then choose the model as for USB. Every SCPI model of the
-list works this way: the way is part of the port, not of the model.
+over mDNS (`_scpi-raw._tcp`, `_lxi._tcp`); a click fills the fields below.
+Any other one: choose the *Connection* (*SCPI over TCP (socket)*,
+*qtdmm-bridge*, *RFC 2217*), type the *Address* and the *Port* (the standard
+one comes with the connection: 5025 for SCPI). A VISA name
+(`TCPIP0::192.168.1.20::5025::SOCKET`) or `host:port` pasted into the
+address fills the fields. **Test** asks it `*IDN?` and shows the answer;
+**Next** chooses the model it names (it asks itself when not tested). Every
+SCPI model of the list works this way: the way is part of the port, not of
+the model. The device settings show the same fields. In the settings file the
+port is one entry, `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port
+5025) or the VISA name.
 
 - A connection that breaks shows as for an unplugged cable; QtDMM connects
   again by itself.

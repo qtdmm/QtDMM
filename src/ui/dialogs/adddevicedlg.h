@@ -12,6 +12,8 @@
 
 class DeviceLibrary;
 class InstrumentProbe;
+class NetAddressEdit;
+class QFormLayout;
 class DeviceSettings;
 class DeviceSummary;
 class NodeEditor;
@@ -100,6 +102,8 @@ public:
   bool        isNetInstrument() const;
   /// Asks *IDN? of the address typed (Test, or Next before it).
   void        testInstrument();
+  /// The focus into the port field, or the address of the network fields.
+  void        focusPort();
   /// Page 2: a find of the search, shown as a card (recognised meters first).
   void        addCandidate(const Candidate &candidate);
   /// Page 2: the cards in their order, by Candidate::key.
@@ -185,6 +189,8 @@ private:
   QLineEdit      *m_port = nullptr;
   QPushButton    *m_test = nullptr;   ///< *IDN? to a typed instrument address
   InstrumentProbe *m_probeIdn = nullptr;
+  NetAddressEdit  *m_net = nullptr;      ///< the port as fields, for Network
+  QFormLayout     *m_portForm = nullptr; ///< the port row, for Cable and Bluetooth
   QString          m_identity;       ///< the *IDN? answer of m_identityOf
   QString          m_identityOf;     ///< the address m_identity came from
   bool             m_nextAfterTest = false;   ///< Next waits for *IDN? (asked itself)

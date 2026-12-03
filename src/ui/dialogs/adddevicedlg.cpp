@@ -14,6 +14,7 @@
 #include "ui/devicesettings.h"
 #include "ui/devicesummary.h"
 #include "ui/devicesymbol.h"
+#include "ui/netaddressedit.h"
 #include "ui/dialogs/formulanodedlg.h"
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
@@ -224,14 +225,27 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   m_test->setToolTip(tr("Asks the instrument at this address who it is (*IDN?)"));
   m_test->hide();
   m_probeIdn = new InstrumentProbe(this);
-  auto *portLine = new QHBoxLayout;
-  portLine->addWidget(m_port, 1);
-  portLine->addWidget(m_test);
-  // a label of its own: addRow() with a layout gives the label no buddy (its & shown)
   auto *portLabel = new QLabel(tr("Po&rt:"), port);
   portLabel->setBuddy(m_port);
-  portRow->addRow(portLabel, portLine);
+  portRow->addRow(portLabel, m_port);
   portLayout->addLayout(portRow);
+  m_portForm = portRow;
+  // Network: the same port as single fields (connection, address, port);
+  // m_port keeps the entry, as a card or setPort() writes it
+  m_net = new NetAddressEdit(port);
+  m_net->setObjectName("ui_net");
+  m_net->addTrailing(m_test);
+  m_net->hide();
+  portLayout->addWidget(m_net);
+  connect(m_net, &NetAddressEdit::changed, this, [this]
+  {
+    // a serial port on the network as the cards and takePort() have it: host:port
+    QString entry = m_net->entry();
+    if (entry.startsWith(QLatin1String("RFC2217 ")))
+      entry = entry.mid(8);
+    const QSignalBlocker block(m_net);
+    m_port->setText(entry);
+  });
   connect(m_test, &QPushButton::clicked, this, &AddDeviceDlg::testInstrument);
   connect(m_probeIdn, &InstrumentProbe::answered, this, [this](const QString &identity)
   {
@@ -256,8 +270,11 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
     if (std::exchange(m_nextAfterTest, false))
       next();
   });
-  connect(m_port, &QLineEdit::textChanged, this, [this]
+  connect(m_port, &QLineEdit::textChanged, this, [this](const QString &text)
   {
+    // a card chosen, setPort(): into the fields (not their own edit)
+    if (m_connection == Network && !m_net->signalsBlocked())
+      m_net->setEntry(text.contains(' ') || InstrumentAddress::isInstrument(text) || text.isEmpty() ? text : "RFC2217 " + text);
     m_test->setVisible(isNetInstrument());
     // the card of the port typed or chosen, none for another one
     const int row = chosenCandidate();
@@ -634,7 +651,7 @@ void AddDeviceDlg::startSearch()
         // one line, not a big empty list; then the address is typed
         auto *none = new QListWidgetItem(tr("Nothing found"), m_cards);
         none->setFlags(Qt::NoItemFlags);
-        m_port->setFocus();
+        focusPort();
       }
       updateHint();
     });
@@ -981,6 +998,14 @@ bool AddDeviceDlg::isNetInstrument() const
          && InstrumentAddress::parse(m_port->text()).kind == InstrumentAddress::Kind::Socket;
 }
 
+void AddDeviceDlg::focusPort()
+{
+  if (m_connection == Network)
+    m_net->focusAddress();
+  else
+    m_port->setFocus();
+}
+
 void AddDeviceDlg::testInstrument()
 {
   m_test->setEnabled(false);
@@ -1121,7 +1146,11 @@ void AddDeviceDlg::showPage(Page page)
   if (page == DevicePage)
     m_name->setFocus();
   if (page == PortPage)
-    m_port->setFocus();
+  {
+    m_portForm->setRowVisible(0, m_connection != Network);
+    m_net->setVisible(m_connection == Network);
+    focusPort();
+  }
   m_kindSearch->setVisible(page == KindPage);
   // typing filters at once; the arrows move in the list (eventFilter())
   if (page == KindPage)

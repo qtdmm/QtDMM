@@ -40,6 +40,7 @@
 #include "device/transports/blegatt.h"
 #endif
 #include "core/sampletypes.h"
+#include "ui/netaddressedit.h"
 #include "core/siprefix.h"
 #include "decoders.h"
 
@@ -97,6 +98,22 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
     connect(e, &QLineEdit::textChanged, this, &DeviceSettings::changed);
   for (QComboBox *c : findChildren<QComboBox *>())
     connect(c, &QComboBox::currentTextChanged, this, &DeviceSettings::changed);
+  // after those: its fields change the port entry, which says changed()
+  m_net = new NetAddressEdit(ButtonGroup11);
+  m_net->hide();
+  formLayout_6->insertRow(0, m_net);
+  connect(m_net, &NetAddressEdit::changed, this, [this]
+  {
+    // the port list is not editable: the entry joins it
+    const QString entry = m_net->entry();
+    QStringList list = m_portlist->stringList();
+    if (!entry.isEmpty() && !list.contains(entry))
+    {
+      list.append(entry);
+      m_portlist->setStringList(list);
+    }
+    port->setCurrentText(entry);
+  });
 
   m_path = QDir::currentPath();
 }
@@ -414,6 +431,17 @@ void DeviceSettings::load(const QVariantMap &keys)
   if (m_dmmInfo.baudChoosable() && cfgInt("Port settings/baud") > 0)
     baudRate->setCurrentText(cfgString("Port settings/baud"));
   showPortParameters(ui_vendor->currentIndex() == 0 || m_dmmInfo.baudChoosable());
+  updateNetFields();
+}
+
+void DeviceSettings::updateNetFields()
+{
+  const bool net = NetAddressEdit::isNetEntry(port->currentText());
+  if (net)
+    m_net->setEntry(port->currentText());
+  m_net->setVisible(net);
+  TextLabel2->setVisible(!net);
+  port->setVisible(!net);
 }
 
 void DeviceSettings::setValueNames(const QStringList &names)
