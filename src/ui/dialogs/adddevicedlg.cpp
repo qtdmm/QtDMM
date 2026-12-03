@@ -9,6 +9,7 @@
 #include "core/devicelibrary.h"
 #include "device/devicetype.h"
 #include "device/discovery/discovery.h"
+#include "device/scpi/scpi.h"
 #include "device/protocols.h"
 #include "ui/devicesettings.h"
 #include "ui/devicesummary.h"
@@ -195,6 +196,9 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   m_hint = new QLabel(port);
   m_hint->setObjectName("ui_portHint");
   m_hint->setWordWrap(true);
+  // a long answer wraps, it does not widen the dialog
+  m_hint->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  m_hint->setMinimumWidth(1);
   m_fix = new QPushButton(tr("How to &fix..."), port);
   m_fix->hide();
   auto *hintRow = new QHBoxLayout;
@@ -223,28 +227,38 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   auto *portLine = new QHBoxLayout;
   portLine->addWidget(m_port, 1);
   portLine->addWidget(m_test);
-  portRow->addRow(tr("Po&rt:"), portLine);
+  // a label of its own: addRow() with a layout gives the label no buddy (its & shown)
+  auto *portLabel = new QLabel(tr("Po&rt:"), port);
+  portLabel->setBuddy(m_port);
+  portRow->addRow(portLabel, portLine);
   portLayout->addLayout(portRow);
-  connect(m_test, &QPushButton::clicked, this, [this]
-  {
-    m_test->setEnabled(false);
-    m_hint->setText(tr("Asking %1 ...").arg(m_port->text().trimmed()));
-    m_probeIdn->ask(m_port->text());
-  });
+  connect(m_test, &QPushButton::clicked, this, &AddDeviceDlg::testInstrument);
   connect(m_probeIdn, &InstrumentProbe::answered, this, [this](const QString &identity)
   {
     m_test->setEnabled(true);
-    m_hint->setText(tr("It answers: %1").arg(identity));
+    m_identity = identity;
+    m_identityOf = m_port->text().trimmed();
+    // with spaces, so a long answer wraps
+    const Scpi::Identity idn = Scpi::identity(identity);
+    const QString shown = idn.isValid() ? QString("%1 %2 (%3)").arg(idn.vendor, idn.model,
+                                                                       QStringList({ idn.serial, idn.firmware }).join(", "))
+                                        : identity;
+    m_hint->setText(QString::fromUtf8("\u2713 ") + shown);
+    if (std::exchange(m_nextAfterTest, false))
+      next();
   });
   connect(m_probeIdn, &InstrumentProbe::failed, this, [this](const QString &why)
   {
     m_test->setEnabled(true);
+    m_identity.clear();
+    m_identityOf = m_port->text().trimmed();   // asked: Next goes on without a model
     m_hint->setText(tr("No answer: %1").arg(why));
+    if (std::exchange(m_nextAfterTest, false))
+      next();
   });
   connect(m_port, &QLineEdit::textChanged, this, [this]
   {
-    m_test->setVisible(m_connection == Network
-                       && InstrumentAddress::parse(m_port->text()).kind == InstrumentAddress::Kind::Socket);
+    m_test->setVisible(isNetInstrument());
     // the card of the port typed or chosen, none for another one
     const int row = chosenCandidate();
     m_cards->setCurrentRow(row);
@@ -615,6 +629,13 @@ void AddDeviceDlg::startSearch()
         m_searchError = d->error();
       m_running.removeAll(d);
       d->deleteLater();
+      if (m_running.isEmpty() && m_found.isEmpty())
+      {
+        // one line, not a big empty list; then the address is typed
+        auto *none = new QListWidgetItem(tr("Nothing found"), m_cards);
+        none->setFlags(Qt::NoItemFlags);
+        m_port->setFocus();
+      }
       updateHint();
     });
     m_running << d;
@@ -646,6 +667,8 @@ void AddDeviceDlg::addCandidate(const Candidate &c)
   for (const Candidate &f : m_found)
     if (f.key == c.key && f.kind == c.kind)
       return;
+  if (m_found.isEmpty())
+    m_cards->clear();   // the line "Nothing found"
   // recognised meters first, then the ports nothing is known of, each in
   // the order they came
   const bool recognised = !c.models.isEmpty();
@@ -806,8 +829,7 @@ void AddDeviceDlg::updateHint()
                     ? tr("Nothing found. Is the meter's Bluetooth on and no other program connected to it? "
                          "Or type its address.")
                     : m_connection == Network
-                    ? tr("Nothing found. Is qtdmm-bridge running with --mdns in this network? Or type host:port of "
-                         "the bridge, or TCPIP host:port (or the VISA name) of an instrument.")
+                    ? tr("Nothing found. Type the address.")
                     : tr("Nothing found. Is the meter switched on and its cable plugged in? Or type the port."));
   else
     m_hint->setText(m_port->text().trimmed().isEmpty() ? tr("Choose where the meter is, or type the port.") : QString());
@@ -835,6 +857,22 @@ void AddDeviceDlg::takePort()
                                          : port.startsWith(QLatin1String("/dev/usbtmc")) || port.startsWith(QLatin1String("usb:"))
                                            ? "USBTMC " + port
                                                                                             : "SERIAL " + port);
+
+  // an instrument on the network: the SCPI models only, no manual settings
+  // (serial parameters mean nothing there); the model its *IDN? names first
+  const bool instrument = isNetInstrument();
+  if (instrument)
+  {
+    m_settings->setModelFilter([](const DmmDecoder::DMMInfo &info) { return Families::isScpi(info.protocol); }, false);
+    const QStringList named = m_identityOf == port ? Families::modelsForIdn(m_identity) : QStringList();
+    if (!named.isEmpty())
+      model = named.first();
+    else if (model.isEmpty() && !m_settings->models().isEmpty())
+      model = m_settings->models().first();
+  }
+  else
+    m_settings->setModelFilter([connection = m_connection](const DmmDecoder::DMMInfo &info) { return offers(connection, info); },
+                               m_connection == Cable || m_connection == Network);
 
   m_known = m_library ? m_library->findByPlace(found) : QString();
   const std::optional<MyDevice> entry = m_library ? m_library->find(m_known) : std::nullopt;
@@ -937,12 +975,26 @@ AddDeviceDlg::Page AddDeviceDlg::page() const
   return static_cast<Page>(m_pages->currentIndex());
 }
 
+bool AddDeviceDlg::isNetInstrument() const
+{
+  return m_connection == Network
+         && InstrumentAddress::parse(m_port->text()).kind == InstrumentAddress::Kind::Socket;
+}
+
+void AddDeviceDlg::testInstrument()
+{
+  m_test->setEnabled(false);
+  updateButtons();
+  m_hint->setText(tr("Asking %1 ...").arg(m_port->text().trimmed()));
+  m_probeIdn->ask(m_port->text());
+}
+
 bool AddDeviceDlg::canGoNext() const
 {
   if (page() == PortPage)
   {
     const int row = chosenCandidate();
-    return !m_port->text().trimmed().isEmpty() && (row < 0 || m_found[row].problem.isEmpty());
+    return !m_nextAfterTest && !m_port->text().trimmed().isEmpty() && (row < 0 || m_found[row].problem.isEmpty());
   }
   if (page() == NodePage)
     return m_editor && m_editor->valid();
@@ -1026,6 +1078,13 @@ void AddDeviceDlg::next()
     return;
   if (page() == PortPage)
   {
+    // an instrument typed and not asked yet: *IDN? first, it names the model
+    if (isNetInstrument() && chosenCandidate() < 0 && m_identityOf != m_port->text().trimmed())
+    {
+      m_nextAfterTest = true;
+      testInstrument();
+      return;
+    }
     takePort();
     showPage(DevicePage);
   }

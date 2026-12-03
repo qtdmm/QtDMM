@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/instrument/instrumentaddress.h"
 #include "device/discovery/discovery.h"
+#include "device/scpi/scpi.h"
 
 #include <QSet>
 #include <QCoreApplication>
@@ -374,17 +375,46 @@ void UsbDiscoverer::start()
 
 // ---------------------------------------------------------------- USB-TMC
 
-namespace
+bool Families::isScpi(FrameFormat::DataFormat format)
 {
-/// The models whose protocol is SCPI lines, which USB-TMC and a raw socket carry.
-QStringList scpiModels()
-{
-  return Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
-         + Families::models(FrameFormat::OwonSPE, true) + Families::models(FrameFormat::OpenOSC, true)
-         + Families::models(FrameFormat::RigolDG, true) + Families::models(FrameFormat::ScpiPsu, true)
-         + Families::models(FrameFormat::OwonVDS, true);
+  switch (format)
+  {
+    case FrameFormat::OwonSDS:
+    case FrameFormat::OwonSPM:
+    case FrameFormat::OwonSPE:
+    case FrameFormat::OpenOSC:
+    case FrameFormat::RigolDG:
+    case FrameFormat::ScpiPsu:
+    case FrameFormat::OwonVDS:
+      return true;
+    default:
+      return false;
+  }
 }
-}   // namespace
+
+QStringList Families::scpiModels()
+{
+  QStringList all;
+  for (int f = 0; f < FrameFormat::EndOfList; ++f)
+    if (isScpi(FrameFormat::DataFormat(f)))
+      all += models(FrameFormat::DataFormat(f), true);
+  return all;
+}
+
+QStringList Families::modelsForIdn(const QString &response)
+{
+  const Scpi::Identity idn = Scpi::identity(response);
+  if (!idn.isValid())
+    return {};
+  // the models its model field names, as for a USB product
+  const QStringList ordered = preferForUsbTmc(Families::scpiModels(), QString(), idn.model);
+  const QStringList words = idn.model.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
+  QStringList named;
+  for (const QString &m : ordered)
+    if (words.contains(QString(m).remove(QLatin1String(" *")).trimmed().section(' ', -1).toUpper()))
+      named << m;
+  return named;
+}
 
 void UsbTmcDiscoverer::start()
 {
@@ -410,7 +440,7 @@ void UsbTmcDiscoverer::start()
       // maker's first by the USB vendor id, the one the product names
       // before them ("Rigol" 0x1AB1, product "DP832"). No *IDN?: opening
       // the instrument here would disturb a program that uses it.
-      c.models = Families::preferForUsbTmc(Families::preferByName(scpiModels(), name), Families::usbTmcVendor(info.vid), info.product);
+      c.models = Families::preferForUsbTmc(Families::preferByName(Families::scpiModels(), name), Families::usbTmcVendor(info.vid), info.product);
       c.keys.insert("Port settings/device", entry);
       const AccessProblem a = usbTmcAccessProblem(path);
       c.problem = a.problem;
@@ -533,7 +563,7 @@ void InstrumentNetDiscoverer::start()
       c.title = name.isEmpty() ? QCoreApplication::translate("Discovery", "SCPI instrument") : name;
       c.detail = QString("SCPI · %1").arg(c.key);
       c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI on the network. Choose its model.");
-      c.models = Families::preferByName(scpiModels(), name);
+      c.models = Families::preferByName(Families::scpiModels(), name);
       c.keys.insert("Port settings/device", "TCPIP " + c.key);
       Q_EMIT found(c);
     });

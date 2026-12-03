@@ -96,6 +96,10 @@ public:
   Page        page() const;
   /// Whether "Next" may be pressed now.
   bool        canGoNext() const;
+  /// The port typed is an instrument on the network (TCPIP/VISA): *IDN? names its model.
+  bool        isNetInstrument() const;
+  /// Asks *IDN? of the address typed (Test, or Next before it).
+  void        testInstrument();
   /// Page 2: a find of the search, shown as a card (recognised meters first).
   void        addCandidate(const Candidate &candidate);
   /// Page 2: the cards in their order, by Candidate::key.
@@ -181,6 +185,9 @@ private:
   QLineEdit      *m_port = nullptr;
   QPushButton    *m_test = nullptr;   ///< *IDN? to a typed instrument address
   InstrumentProbe *m_probeIdn = nullptr;
+  QString          m_identity;       ///< the *IDN? answer of m_identityOf
+  QString          m_identityOf;     ///< the address m_identity came from
+  bool             m_nextAfterTest = false;   ///< Next waits for *IDN? (asked itself)
   QList<Candidate> m_found;   ///< in the order of the cards
   QMap<QString, QString> m_inUse;
   QList<Discoverer *> m_running;
