@@ -25,8 +25,8 @@ Q_LOGGING_CATEGORY(lcUsbTmc, "qtdmm.usbtmc", QtWarningMsg)
 
 namespace
 {
-constexpr int kTimeoutMs = 1000;   ///< for an answer
 #ifdef Q_OS_LINUX
+constexpr int kTimeoutMs = 1000;   ///< for an answer of a stream (a pseudo terminal)
 constexpr int kSliceMs = 100;      ///< a wait for an answer looks at stop() this often (not on usbtmc)
 constexpr int kChunk = 65536;      ///< read at once; a longer answer takes more reads
 #endif
