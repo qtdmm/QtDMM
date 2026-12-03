@@ -7,6 +7,7 @@
 #include "device/decoders/oksupply.h"
 #include "device/decoders/rdtech.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/owon_vds.h"
 #include "device/decoders/rigol_dg.h"
 #include "device/decoders/scpi_psu.h"
 
@@ -370,6 +371,40 @@ int main(int argc, char **argv)
         bad("VOLT:UNIT? VRMS: an RMS value; DBM: dBm");
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
+    }
+    // OWON VDS through OWON's software: the question names value and channel, answers end LF CR
+    {
+      auto base = DmmDecoder::getInstance(FrameFormat::OwonVDS);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "OwonVDS:" << what;
+        ++problems;
+      };
+      QByteArrayList asked;
+      for (int i = 0; i < 4; ++i)
+        asked << base->pollRequest().trimmed();
+      if (asked != QByteArrayList{ ":MEASure1:PKPK?", ":MEASure2:PKPK?", ":CHANnel1:HARDfreq?", ":CHANnel2:HARDfreq?" })
+        bad("the plan, both channels");
+      for (int i = 0; i < 8; ++i)   // the rest of the round
+        base->pollRequest();
+      auto answer = [&](const QByteArray &query, const QByteArray &line)
+      {
+        for (int i = 0; i < 20 && base->pollRequest().trimmed() != query; ++i)
+          ;
+        return base->decode(line, 0);
+      };
+      const auto f = answer(":CHANnel2:HARDfreq?", "\r1000.00 Hz\n");
+      if (!f || f->main().id != DecoderOwonVDS::kValuesPerChannel + DecoderOwonVDS::Frequency
+          || f->main().unit != "kHz" || f->main().val != "1" || f->main().dval != 1000.0)
+        bad("CH2's counter in kHz");
+      const auto r = answer(":MEASure1:CYCRms?", "\r0.7178161324461857\n");
+      if (!r || r->main().id != DecoderOwonVDS::Rms || r->main().unit != "mV" || r->main().val != "717.8")
+        bad("CH1's RMS in mV, 4 digits");
+      const auto none = answer(":MEASure2:PKPK?", "\r?\n");
+      if (!none || none->main().id != DecoderOwonVDS::kValuesPerChannel || !none->main().noValue)
+        bad("\"?\" is no value");
+      if (answer(":MEASure1:MAX?", "\rCAN NOT ANALYSE THE ORDER\n"))
+        bad("an unknown command gives no value");
     }
     // SCPI supplies (libsigrok scpi-pps): each family its way to choose the
     // channel; U, I, P per channel

@@ -1,0 +1,47 @@
+protocol: OwonVDS
+decoder: src/device/decoders/owon_vds.cpp
+devices: [OWON VDS1022]
+frames_per_reading: 1
+sources:
+  - "VDS Series SCPI Protocol V1.3 (ablage/owon/), :MEASure and :CHANnel subsystems"
+  - "Tried with an OWON VDS1022I, firmware V5.0.1, and OWON's PC software (SCPI server on port 5188), 03.12.2026"
+
+# The VDS1022 is a USB PC oscilloscope; QtDMM does not talk to it directly but
+# to the SCPI server of OWON's PC software, a raw socket (TCPIP
+# 127.0.0.1:5188). QtDMM reads six values of each channel, one question at a
+# time, and sets nothing:
+#
+#   :MEASure1:PKPK?        -> "2.12"                (CH1 peak to peak, the main value)
+#   :CHANnel1:HARDfreq?    -> "5999.97 Hz"          (the hardware counter)
+#   :MEASure1:CYCRms?      -> "0.7178161324461857"  (RMS of whole periods)
+#   :MEASure1:MAX?         -> "1.08"
+#   :MEASure1:MIN?         -> "-1.04"
+#   :MEASure1:AVERage?     -> "0.01503"
+#   the same with 2 for CH2
+#
+# The values are in V without a unit. Without the channel (:MEASure:PKPK?)
+# the server measures the channel selected in the software; :MEASure:SOURce
+# CH2 answers SUCCESS and changes nothing. ":MEASure:CH1:PKPK?" (the SDS
+# form) is refused. Every answer ends with LF CR. "?" means nothing can be
+# measured: a clipped signal, or FREQuency?/PERiod? on the calibrator's square
+# wave, which the counter (HARDfreq) gives as "1000.00 Hz". An unknown command
+# gets "CAN NOT ANALYSE THE ORDER" (RMS, MEAN, RISetime, FALLtime), a wrong
+# argument "FIALED" (sic). Seen as well: FREQuency, PERiod ("1.668E-4"), VAMP,
+# VTOP, VBASe, OVERshoot, NWIDth; :CHANnel<n>:SCALe?/COUPling?/PROBe?/OFFSet?/
+# DISPlay?, :TIMebase:SCALe? ("50us").
+#
+# An answer does not name its item or channel: the decoder takes them from
+# the question; a vector without one is read as CH1's peak to peak.
+vectors:
+  - source_line: "2.12"   # CH1, SDS generator sine
+    bytes: 32 2E 31 32 0A
+    reading: {value: "2.12", unit: "V"}
+    expect: {id: 0}
+  - source_line: "4.72"   # calibrator 5 V 1 kHz at 1 V/div (CH2's value, read as CH1 without the question)
+    bytes: 34 2E 37 32 0A
+    reading: {value: "4.72", unit: "V"}
+    expect: {id: 0}
+  - source_line: "?"   # clipped: nothing measured
+    bytes: 3F 0A
+    reading: {value: "----", unit: "V", shown: none}
+    expect: {id: 0}

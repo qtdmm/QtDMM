@@ -381,7 +381,8 @@ QStringList scpiModels()
 {
   return Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
          + Families::models(FrameFormat::OwonSPE, true) + Families::models(FrameFormat::OpenOSC, true)
-         + Families::models(FrameFormat::RigolDG, true) + Families::models(FrameFormat::ScpiPsu, true);
+         + Families::models(FrameFormat::RigolDG, true) + Families::models(FrameFormat::ScpiPsu, true)
+         + Families::models(FrameFormat::OwonVDS, true);
 }
 }   // namespace
 

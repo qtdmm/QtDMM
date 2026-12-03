@@ -118,6 +118,7 @@ public:
     RDTechRD,
     JDS6600,
     ScpiPsu,
+    OwonVDS,
     EndOfList              // new stuff always before!
   };
 
