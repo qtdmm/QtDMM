@@ -97,6 +97,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::ScpiPsu:
       return PowerSupply;
     case FrameFormat::OwonSDS:
+    case FrameFormat::OwonVDS:
       return HandheldScope;
     case FrameFormat::RigolDG:
     case FrameFormat::JDS6600:

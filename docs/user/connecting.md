@@ -213,6 +213,10 @@ list works this way: the way is part of the port, not of the model.
   again by itself.
 - Raw SCPI has no device clear: an answer that comes after QtDMM stopped
   waiting is dropped before the next question.
+- **OWON VDS1022** (a USB PC oscilloscope): QtDMM reads it through the SCPI
+  server of OWON's PC software, `TCPIP 127.0.0.1:5188` with the software
+  running. The server measures the channel selected in the software only:
+  click its channel box there to read CH1 or CH2.
 - VXI-11 (`TCPIP0::host::inst0::INSTR`) and HiSLIP
   (`TCPIP0::host::hislip0::INSTR`) are understood as addresses but not yet
   usable; they will follow.

@@ -7,6 +7,7 @@
 #include "device/decoders/oksupply.h"
 #include "device/decoders/rdtech.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/owon_vds.h"
 #include "device/decoders/rigol_dg.h"
 #include "device/decoders/scpi_psu.h"
 
@@ -370,6 +371,39 @@ int main(int argc, char **argv)
         bad("VOLT:UNIT? VRMS: an RMS value; DBM: dBm");
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
+    }
+    // OWON VDS through OWON's software: the question names the value, answers end LF CR
+    {
+      auto base = DmmDecoder::getInstance(FrameFormat::OwonVDS);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "OwonVDS:" << what;
+        ++problems;
+      };
+      QByteArrayList asked;
+      for (int i = 0; i < 7; ++i)
+        asked << base->pollRequest().trimmed();
+      if (asked != QByteArrayList{ ":MEASure:PKPK?", ":MEASure:FREQuency?", ":MEASure:CYCRms?", ":MEASure:PERiod?",
+                                   ":MEASure:MAX?", ":MEASure:MIN?", ":MEASure:AVERage?" })
+        bad("the plan");
+      base->pollRequest();   // PKPK
+      base->decode("2.12\n", 0);
+      base->pollRequest();   // FREQuency, after the CR of the last answer
+      const auto f = base->decode("\r2145.922746781116\n", 0);
+      if (!f || f->main().id != DecoderOwonVDS::Frequency || f->main().unit != "kHz" || f->main().val != "2.146"
+          || qAbs(f->main().dval - 2145.922746781116) > 1e-9)
+        bad("FREQuency? gives the frequency in kHz");
+      base->pollRequest();   // CYCRms
+      const auto none = base->decode("\r?\n", 0);
+      if (!none || none->main().id != DecoderOwonVDS::Rms || !none->main().noValue)
+        bad("\"?\" is no value");
+      base->pollRequest();   // PERiod
+      const auto p = base->decode("\r4.66E-4\n", 0);
+      if (!p || p->main().id != DecoderOwonVDS::Period || p->main().unit != QString("%1s").arg(QChar(0x00B5)))
+        bad("PERiod? gives the period in µs");
+      base->pollRequest();   // MAX
+      if (base->decode("\rCAN NOT ANALYSE THE ORDER\n", 0))
+        bad("an unknown command gives no value");
     }
     // SCPI supplies (libsigrok scpi-pps): each family its way to choose the
     // channel; U, I, P per channel
