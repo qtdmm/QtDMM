@@ -109,7 +109,9 @@
         "unit": "mV",
         "range": "MANU",
         "hold": false,
-        "port": "voltage.dc"
+        "port": "voltage.dc",
+        "max": true,
+        "min": false
       }
     },
     {
@@ -120,7 +122,9 @@
         "unit": "mV",
         "range": "MANU",
         "hold": false,
-        "port": "voltage.dc"
+        "port": "voltage.dc",
+        "min": true,
+        "max": false
       }
     },
     {
@@ -208,7 +212,8 @@
         "unit": "dF",
         "range": "MANU",
         "hold": false,
-        "port": "temperature"
+        "port": "temperature",
+        "relative": true
       }
     },
     {
@@ -231,6 +236,64 @@
         "range": "AUTO",
         "hold": false,
         "port": "current.ac"
+      }
+    },
+    {
+      "comment": "[UT61BCD.log] '0.L MOhm OL BG A'",
+      "hex": "2B 3F 30 3A 3F 20 32 21 00 10 20 29 0D 0A",
+      "expected": {
+        "unit": "MOhm",
+        "range": "AUTO",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH",
+        "lowBat": false,
+        "val": "  0.L"
+      }
+    },
+    {
+      "comment": "[UT61BCD.log] '0.L MOhm OL BG A, mit LowBat'",
+      "hex": "2B 3F 30 3A 3F 20 32 21 04 10 20 29 0D 0A",
+      "expected": {
+        "unit": "MOhm",
+        "range": "AUTO",
+        "hold": false,
+        "port": "resistance",
+        "lowBat": true
+      }
+    },
+    {
+      "comment": "[UT61BCD.log] '0.L MOhm OL BG M'",
+      "hex": "2B 3F 30 3A 3F 20 32 01 00 10 20 29 0D 0A",
+      "expected": {
+        "unit": "MOhm",
+        "range": "MANU",
+        "hold": false,
+        "port": "resistance"
+      }
+    },
+    {
+      "comment": "[UT61BCD.log] '.0L V Diode'",
+      "hex": "2B 3F 30 3A 3F 20 31 00 00 04 80 00 0D 0A",
+      "expected": {
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.diode",
+        "special": "DI",
+        "val": "  .0L"
+      }
+    },
+    {
+      "comment": "[UT61BCD.log] '0L. Ohm OL Pieps BG'",
+      "hex": "2B 3F 30 3A 3F 20 34 01 00 08 20 29 0D 0A",
+      "expected": {
+        "unit": "Ohm",
+        "range": "MANU",
+        "hold": false,
+        "port": "continuity",
+        "special": "BUZ",
+        "val": "  0L."
       }
     }
   ]
