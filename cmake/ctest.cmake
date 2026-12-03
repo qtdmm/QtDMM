@@ -173,6 +173,9 @@ if (BUILD_TESTING)
 	## Instrument port entries: VISA resource names and the short forms
 	qtdmm_add_test(instrument_address test_instrumentaddress tests/test_instrumentaddress.cpp)
 
+	## An instrument over a raw SCPI socket against one on localhost
+	qtdmm_add_test(instrument_net test_instrumentnet tests/test_instrumentnet.cpp)
+
 	## USB-TMC transport against a pseudo terminal as the instrument: a question
 	## and its answer, a command without one, an instrument that goes away
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

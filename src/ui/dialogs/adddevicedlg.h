@@ -11,6 +11,7 @@
 #include "device/dmmdecoder.h"
 
 class DeviceLibrary;
+class InstrumentProbe;
 class DeviceSettings;
 class DeviceSummary;
 class NodeEditor;
@@ -178,6 +179,8 @@ private:
   QPushButton    *m_fix = nullptr;
   QPushButton    *m_searchAgain = nullptr;
   QLineEdit      *m_port = nullptr;
+  QPushButton    *m_test = nullptr;   ///< *IDN? to a typed instrument address
+  InstrumentProbe *m_probeIdn = nullptr;
   QList<Candidate> m_found;   ///< in the order of the cards
   QMap<QString, QString> m_inUse;
   QList<Discoverer *> m_running;
