@@ -372,7 +372,7 @@ int main(int argc, char **argv)
       if (DecoderRigolDG::channelsOf("DG811 *") != 1 || DecoderRigolDG::channelsOf("DG992 *") != 2)
         bad("channels by model");
     }
-    // OWON VDS through OWON's software: the question names the value, answers end LF CR
+    // OWON VDS through OWON's software: the question names value and channel, answers end LF CR
     {
       auto base = DmmDecoder::getInstance(FrameFormat::OwonVDS);
       auto bad = [&](const char *what)
@@ -381,28 +381,29 @@ int main(int argc, char **argv)
         ++problems;
       };
       QByteArrayList asked;
-      for (int i = 0; i < 7; ++i)
+      for (int i = 0; i < 4; ++i)
         asked << base->pollRequest().trimmed();
-      if (asked != QByteArrayList{ ":MEASure:PKPK?", ":MEASure:FREQuency?", ":MEASure:CYCRms?", ":MEASure:PERiod?",
-                                   ":MEASure:MAX?", ":MEASure:MIN?", ":MEASure:AVERage?" })
-        bad("the plan");
-      base->pollRequest();   // PKPK
-      base->decode("2.12\n", 0);
-      base->pollRequest();   // FREQuency, after the CR of the last answer
-      const auto f = base->decode("\r2145.922746781116\n", 0);
-      if (!f || f->main().id != DecoderOwonVDS::Frequency || f->main().unit != "kHz" || f->main().val != "2.146"
-          || qAbs(f->main().dval - 2145.922746781116) > 1e-9)
-        bad("FREQuency? gives the frequency in kHz");
-      base->pollRequest();   // CYCRms
-      const auto none = base->decode("\r?\n", 0);
-      if (!none || none->main().id != DecoderOwonVDS::Rms || !none->main().noValue)
+      if (asked != QByteArrayList{ ":MEASure1:PKPK?", ":MEASure2:PKPK?", ":CHANnel1:HARDfreq?", ":CHANnel2:HARDfreq?" })
+        bad("the plan, both channels");
+      for (int i = 0; i < 8; ++i)   // the rest of the round
+        base->pollRequest();
+      auto answer = [&](const QByteArray &query, const QByteArray &line)
+      {
+        for (int i = 0; i < 20 && base->pollRequest().trimmed() != query; ++i)
+          ;
+        return base->decode(line, 0);
+      };
+      const auto f = answer(":CHANnel2:HARDfreq?", "\r1000.00 Hz\n");
+      if (!f || f->main().id != DecoderOwonVDS::kValuesPerChannel + DecoderOwonVDS::Frequency
+          || f->main().unit != "kHz" || f->main().val != "1" || f->main().dval != 1000.0)
+        bad("CH2's counter in kHz");
+      const auto r = answer(":MEASure1:CYCRms?", "\r0.7178161324461857\n");
+      if (!r || r->main().id != DecoderOwonVDS::Rms || r->main().unit != "mV" || r->main().val != "717.8")
+        bad("CH1's RMS in mV, 4 digits");
+      const auto none = answer(":MEASure2:PKPK?", "\r?\n");
+      if (!none || none->main().id != DecoderOwonVDS::kValuesPerChannel || !none->main().noValue)
         bad("\"?\" is no value");
-      base->pollRequest();   // PERiod
-      const auto p = base->decode("\r4.66E-4\n", 0);
-      if (!p || p->main().id != DecoderOwonVDS::Period || p->main().unit != QString("%1s").arg(QChar(0x00B5)))
-        bad("PERiod? gives the period in µs");
-      base->pollRequest();   // MAX
-      if (base->decode("\rCAN NOT ANALYSE THE ORDER\n", 0))
+      if (answer(":MEASure1:MAX?", "\rCAN NOT ANALYSE THE ORDER\n"))
         bad("an unknown command gives no value");
     }
     // SCPI supplies (libsigrok scpi-pps): each family its way to choose the

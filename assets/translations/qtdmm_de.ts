@@ -2502,39 +2502,34 @@
 <context>
     <name>DecoderOwonVDS</name>
     <message>
-        <location filename="../../src/device/decoders/owon_vds.cpp" line="28"/>
-        <source>Peak-to-peak</source>
-        <translation>Spitze-Spitze</translation>
-    </message>
-    <message>
         <location filename="../../src/device/decoders/owon_vds.cpp" line="29"/>
-        <source>Frequency</source>
-        <translation>Frequenz</translation>
+        <source>CH%1 Peak-to-peak</source>
+        <translation>CH%1 Spitze-Spitze</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_vds.cpp" line="30"/>
-        <source>RMS</source>
-        <translation>Effektivwert</translation>
+        <source>CH%1 Frequency</source>
+        <translation>CH%1 Frequenz</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_vds.cpp" line="31"/>
-        <source>Period</source>
-        <translation>Periode</translation>
+        <source>CH%1 RMS</source>
+        <translation>CH%1 Effektivwert</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_vds.cpp" line="32"/>
-        <source>Maximum</source>
-        <translation>Maximum</translation>
+        <source>CH%1 Maximum</source>
+        <translation>CH%1 Maximum</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_vds.cpp" line="33"/>
-        <source>Minimum</source>
-        <translation>Minimum</translation>
+        <source>CH%1 Minimum</source>
+        <translation>CH%1 Minimum</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_vds.cpp" line="34"/>
-        <source>Average</source>
-        <translation>Mittelwert</translation>
+        <source>CH%1 Average</source>
+        <translation>CH%1 Mittelwert</translation>
     </message>
 </context>
 <context>
@@ -9023,8 +9018,8 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="76"/>
-        <source>variable bytes ASCII, SCPI polled over LAN from OWON&apos;s PC software, automatic measurements of the selected channel (OWON VDS1022 PC oscilloscope)</source>
-        <translation>variable Bytes ASCII, SCPI über LAN von der PC-Software von OWON abgefragt, automatische Messungen des gewählten Kanals (OWON-VDS1022-PC-Oszilloskop)</translation>
+        <source>variable bytes ASCII, SCPI polled over LAN from OWON&apos;s PC software, automatic measurements of both channels (OWON VDS1022 PC oscilloscope)</source>
+        <translation>variable Bytes ASCII, SCPI über LAN von der PC-Software von OWON abgefragt, automatische Messungen beider Kanäle (OWON-VDS1022-PC-Oszilloskop)</translation>
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="77"/>

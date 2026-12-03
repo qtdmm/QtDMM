@@ -7,21 +7,20 @@
 /// The automatic measurements of an OWON VDS1022 PC oscilloscope, read from
 /// the SCPI server of OWON's PC software (a raw socket, port 5188 by
 /// default; the scope itself has USB only). Read only: QtDMM asks
-/// `:MEASure:<item>?`, one item at a time, and sets nothing.
+/// `:MEASure<n>:<item>?` and `:CHANnel<n>:HARDfreq?`, one at a time, for
+/// both channels, and sets nothing.
 ///
-/// Tried with VDS1022I firmware V5.0.1 and the OWON software (03.12.2026,
-/// docs/protocols/spec/owon_vds.yaml):
-/// - the values are those of the channel selected in the software (its
-///   channel box clicked); `:MEASure:SOURce CH2` answers SUCCESS and changes
-///   nothing, a channel in the question is refused. So the values are the
-///   "selected channel", without CH1/CH2.
-/// - an answer is the bare number in V, Hz or s ("2.12", "4.66E-4") and
-///   ends in LF CR; "?" when nothing can be measured (a clipped signal, not
-///   a whole period), "CAN NOT ANALYSE THE ORDER" or "FIALED" for a command
-///   the server does not know.
+/// From the VDS Series SCPI Protocol V1.3 (ablage/owon/), tried with a
+/// VDS1022I, firmware V5.0.1 (03.12.2026, docs/protocols/spec/owon_vds.yaml):
+/// - `:MEASure<n>:` names the channel; `:MEASure:` without it measures the
+///   channel selected in the software, and `:MEASure:SOURce` changes nothing.
+/// - an answer is the bare number in V or s ("2.12", "4.66E-4"), the counter
+///   "5999.97 Hz", and ends in LF CR; "?" when nothing can be measured (a
+///   clipped signal, FREQuency? on a square wave), "CAN NOT ANALYSE THE
+///   ORDER" or "FIALED" for a command the server does not know.
 ///
-/// The values (ids): peak-to-peak, frequency, RMS of whole periods
-/// (CYCRms; RMS is unknown), period, maximum, minimum, average.
+/// The values (ids, CH2 from 6): peak-to-peak, frequency (the hardware
+/// counter), RMS of whole periods (CYCRms), maximum, minimum, average.
 class DecoderOwonVDS : public DecoderScpi
 {
   Q_OBJECT
@@ -31,9 +30,11 @@ public:
   /// The software answers within a few ms.
   int pollInterval() const override { return 200; }
 
-  /// Peak-to-peak first: the main value, there without a periodic signal too.
-  enum Value { PeakToPeak = 0, Frequency, Rms, Period, Maximum, Minimum, Average };
+  /// CH1's peak-to-peak first: the main value, there without a periodic signal too.
+  enum Value { PeakToPeak = 0, Frequency, Rms, Maximum, Minimum, Average };
+  static constexpr int kValuesPerChannel = 6;
 
 protected:
+  int planChannels() const override { return 2; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 };

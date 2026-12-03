@@ -14,31 +14,31 @@ static const bool registered = []() {
 
 namespace
 {
-// One value: its question, its name, its base unit and its mark
+// One value of a channel: its question, its name, its base unit and its mark
 struct Item
 {
-  DecoderOwonVDS::Value id;
   const char *query;
   const char *name;
   const char *unit;
   const char *special;
 };
 
+// per channel, `{ch}` 1 or 2; the frequency from the hardware counter, which
+// counts a square wave too where FREQuency? answers "?"
 const Item kItems[] = {
-  { DecoderOwonVDS::PeakToPeak, ":MEASure:PKPK?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "Peak-to-peak"), "V", "Vpp" },
-  { DecoderOwonVDS::Frequency, ":MEASure:FREQuency?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "Frequency"), "Hz", "" },
-  { DecoderOwonVDS::Rms, ":MEASure:CYCRms?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "RMS"), "V", "AC" },
-  { DecoderOwonVDS::Period, ":MEASure:PERiod?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "Period"), "s", "" },
-  { DecoderOwonVDS::Maximum, ":MEASure:MAX?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "Maximum"), "V", "" },
-  { DecoderOwonVDS::Minimum, ":MEASure:MIN?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "Minimum"), "V", "" },
-  { DecoderOwonVDS::Average, ":MEASure:AVERage?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "Average"), "V", "" },
+  { ":MEASure{ch}:PKPK?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "CH%1 Peak-to-peak"), "V", "Vpp" },
+  { ":CHANnel{ch}:HARDfreq?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "CH%1 Frequency"), "Hz", "" },
+  { ":MEASure{ch}:CYCRms?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "CH%1 RMS"), "V", "AC" },
+  { ":MEASure{ch}:MAX?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "CH%1 Maximum"), "V", "" },
+  { ":MEASure{ch}:MIN?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "CH%1 Minimum"), "V", "" },
+  { ":MEASure{ch}:AVERage?", QT_TRANSLATE_NOOP("DecoderOwonVDS", "CH%1 Average"), "V", "" },
 };
 
 QList<DecoderScpi::Step> itemPlan()
 {
   QList<DecoderScpi::Step> steps;
   for (const Item &item : kItems)
-    steps.append({ QByteArray(item.query) });
+    steps.append({ QByteArray(item.query), {}, 0, 1, true });
   return steps;
 }
 }   // namespace
@@ -52,8 +52,9 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonVDS::parseAnswer(const Asked &
 {
   Q_UNUSED(id);
   // the answer names nothing: the question tells which value it is; without
-  // one (a test vector) it is taken as the peak-to-peak
+  // one (a test vector) it is taken as CH1's peak-to-peak
   const int step = asked.isValid() ? asked.step : 0;
+  const int channel = asked.isValid() ? asked.channel : 1;
   if (step >= int(std::size(kItems)))
     return std::nullopt;
   const Item &item = kItems[step];
@@ -65,8 +66,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonVDS::parseAnswer(const Asked &
 
   m_result = {};
   DmmChannel &main = m_result.main();
-  main.id = item.id;
-  main.name = tr(item.name);
+  main.id = (channel - 1) * kValuesPerChannel + step;
+  main.name = tr(item.name).arg(channel);
   main.special = QString::fromLatin1(item.special);
   const QString base = QString::fromLatin1(item.unit);
   if (!number.isValue())
@@ -78,7 +79,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwonVDS::parseAnswer(const Asked &
     return m_result;
   }
   QString prefix;
-  // the server sends all digits of a double ("0.7178161324461857"); 4 as the scope shows
+  // "5999.97 Hz" from the counter; the server sends all digits of a double ("0.7178161324461857"); 4 as the scope shows
   main.val = SiPrefix::format(QString::number(number.value, 'g', 4).toDouble(), base, &prefix);
   main.unit = prefix + base;
   main.dval = number.value;
