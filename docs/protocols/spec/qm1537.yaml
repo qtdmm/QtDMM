@@ -43,9 +43,11 @@ vectors:
   - source_line: "DC  000.3 mV MAN MAX"
     bytes: 2B 30 30 30 33 20 34 10 20 40 80 00 0D 0A
     reading: {value: "000.3", unit: "mV", coupling: DC, range_mode: manual, flags: [MAX]}
+    expect: {max: true, min: false}
   - source_line: "DC -034.6 mV MAN MIN"
     bytes: 2D 30 33 34 36 20 34 10 10 40 80 00 0D 0A
     reading: {value: "-034.6", unit: "mV", coupling: DC, range_mode: manual, flags: [MIN]}
+    expect: {min: true, max: false}
   - source_line: "0.015 kOhm MAN BG"
     bytes: 2B 30 30 31 35 20 31 01 00 20 20 00 0D 0A
     reading: {value: "0.015", unit: "kOhm", range_mode: manual, flags: [BG]}
@@ -72,6 +74,7 @@ vectors:
   - source_line: "0001 °F MAN REL"
     bytes: 2B 30 30 30 31 20 30 04 00 00 01 29 0D 0A
     reading: {value: "0001", unit: "°F", range_mode: manual}
+    expect: {relative: true}
     remark: "nicht bei UT61D"
     note: "unrecognised tokens: REL"
   - source_line: "DC  000.0 µA AUTO BG"
@@ -81,22 +84,36 @@ vectors:
     bytes: 2B 30 30 30 31 20 34 29 00 80 40 00 0D 0A
     reading: {value: "000.1", unit: "µA", coupling: AC, range_mode: auto, flags: [BG]}
 
+  # Overload: the digits are "?0:?" (3F 30 3A 3F); the range mode is
+  # labelled A/M in the log (#743)
+  - source_line: "0.L MOhm OL BG A"
+    bytes: 2B 3F 30 3A 3F 20 32 21 00 10 20 29 0D 0A
+    reading: {value: "0.L", unit: "MOhm", range_mode: auto, flags: [BG]}
+    expect: {special: "OH", lowBat: false, val: "  0.L"}
+  - source_line: "0.L MOhm OL BG A, mit LowBat"
+    bytes: 2B 3F 30 3A 3F 20 32 21 04 10 20 29 0D 0A
+    reading: {value: "0.L", unit: "MOhm", range_mode: auto, flags: [BG]}
+    expect: {lowBat: true}
+  - source_line: "0.L MOhm OL BG M"
+    bytes: 2B 3F 30 3A 3F 20 32 01 00 10 20 29 0D 0A
+    reading: {value: "0.L", unit: "MOhm", range_mode: manual, flags: [BG]}
+  - source_line: ".0L V Diode"
+    bytes: 2B 3F 30 3A 3F 20 31 00 00 04 80 00 0D 0A
+    reading: {value: ".0L", unit: "V", range_mode: manual, flags: [Diode]}
+    expect: {special: "DI", val: "  .0L"}
+  - source_line: "0L. Ohm OL Pieps BG"
+    bytes: 2B 3F 30 3A 3F 20 34 01 00 08 20 29 0D 0A
+    reading: {value: "0L.", unit: "Ohm", range_mode: manual, flags: [Pieps, BG]}
+    expect: {special: "BUZ", val: "  0L."}
+
 skipped:
   - source_line: "0001 °F MAN HOLD"
     bytes: 2B 30 30 30 30 20 30 02 00 00 01 29 0D 0A
     reason: >-
       the frame's digits are 0000 while the label reads 0001; the preceding
       '0001 °F MAN REL' line has digits 0001. Label slip in the log.
-  - source_line: "0.L MOhm OL BG A"
-    reason: "no range mode (AUTO/MANU/...) after the unit"
   - source_line: ""
     reason: "no unit token found"
-  - source_line: "0.L MOhm OL BG M"
-    reason: "no range mode (AUTO/MANU/...) after the unit"
-  - source_line: ".0L V Diode"
-    reason: "no range mode (AUTO/MANU/...) after the unit"
-  - source_line: "0L. Ohm OL Pieps BG"
-    reason: "no range mode (AUTO/MANU/...) after the unit"
   - source_line: "[12]"
     reason: "1 bytes, expected 14"
   - source_line: "[13]"
