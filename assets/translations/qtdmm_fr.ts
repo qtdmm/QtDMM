@@ -113,181 +113,181 @@
         <translation>Comment ré&amp;parer...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="214"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="213"/>
         <source>How to fix</source>
         <translation>Comment réparer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="223"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="222"/>
         <source>&amp;Test</source>
         <translation>&amp;Tester</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="225"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="224"/>
         <source>Asks the instrument at this address who it is (*IDN?)</source>
         <translation>Demande à l&apos;instrument à cette adresse qui il est (*IDN?)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="228"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="227"/>
         <source>Po&amp;rt:</source>
         <translation>P&amp;ort :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1012"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1021"/>
         <source>Asking %1 ...</source>
         <translation>Interrogation de %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="268"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="271"/>
         <source>No answer: %1</source>
         <translation>Pas de réponse : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="304"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="307"/>
         <source>The name in My devices</source>
         <translation>Le nom dans Mes appareils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="305"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="308"/>
         <source>Na&amp;me:</source>
         <translation>No&amp;m :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="378"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="382"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="387"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="381"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="385"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="390"/>
         <source>Simulate</source>
         <translation>Simuler</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="378"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="381"/>
         <source>Test signals</source>
         <translation>Signaux de test</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="382"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="554"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="385"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="557"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="383"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="386"/>
         <source>&lt;p&gt;A power supply with one to four channels, operated on its front: a knob for the voltage and OUT for each channel. Each channel&apos;s voltage is a value as a meter&apos;s.&lt;/p&gt;&lt;p&gt;Ideal at first; rise and fall time, overshoot, ripple, noise and drift make it a worse one.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a dual supply to try a setup before the real one is there.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Une alimentation de un à quatre canaux, commandée sur sa face avant : un bouton pour la tension et OUT par canal. La tension de chaque canal est une valeur comme celle d’un multimètre.&lt;/p&gt;&lt;p&gt;Idéale au départ ; temps de montée et de descente, dépassement, ondulation, bruit et dérive la rendent moins bonne.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Exemple :&lt;/b&gt; une alimentation double pour essayer un montage avant que la vraie soit là.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="387"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="560"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="390"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="563"/>
         <source>Function generator</source>
         <translation>Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="388"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="391"/>
         <source>&lt;p&gt;A function generator operated on its front: sine, square, ramp or pulse, knobs for frequency, amplitude and offset, OUT. It gives what a meter at its output reads - RMS, peak to peak, frequency, mean - and up to 0.5 Hz the voltage itself as a curve.&lt;/p&gt;&lt;p&gt;Ideal at first; frequency and amplitude errors, a cutoff and noise make it a worse one.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; the generator of the OWON SDS215S before it is there.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Un générateur de fonctions piloté depuis sa façade : sinus, carré, rampe ou impulsion, boutons de fréquence, amplitude et offset, OUT. Il donne ce qu&apos;un multimètre lit à sa sortie – valeur efficace, crête à crête, fréquence, moyenne – et jusqu&apos;à 0,5 Hz la tension elle-même en courbe.&lt;/p&gt;&lt;p&gt;Idéal au départ ; erreurs de fréquence et d&apos;amplitude, une coupure et du bruit le rendent moins bon.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Exemple :&lt;/b&gt; le générateur de l&apos;OWON SDS215S avant qu&apos;il n&apos;arrive.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="548"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="551"/>
         <source>Simulated</source>
         <translation>Simulé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="572"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="575"/>
         <source>Calculated</source>
         <translation>Calculé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="597"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="600"/>
         <source>Device UUID, e.g. 5A1C3E2B-8F4D-4C6A-9B7E-1D2F3A4B5C6D</source>
         <translation>UUID de l&apos;appareil, p. ex. 5A1C3E2B-8F4D-4C6A-9B7E-1D2F3A4B5C6D</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="602"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="605"/>
         <source>host:port of a bridge, or TCPIP host:port of an instrument</source>
         <translation>hôte:port d&apos;un pont, ou TCPIP hôte:port d&apos;un instrument</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="627"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="630"/>
         <source>Bluetooth cannot be used: %1</source>
         <translation>Bluetooth n&apos;est pas utilisable : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="759"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="768"/>
         <source>Listening to the meter: its first reading tells which model it is ...</source>
         <translation>Écoute du multimètre : sa première mesure indique de quel modèle il s&apos;agit ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="767"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="776"/>
         <source>No reading came, so the model is not known: choose it on the next page.</source>
         <translation>Aucune mesure reçue, le modèle n&apos;est pas connu : choisissez-le à la page suivante.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="778"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="787"/>
         <source>Its first reading says: %1.</source>
         <translation>Sa première mesure indique : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="778"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="787"/>
         <source> or </source>
         <translation> ou </translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="842"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="851"/>
         <source>The search failed (%1). Or type the address.</source>
         <translation>La recherche a échoué (%1). Ou saisissez l&apos;adresse.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="984"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="993"/>
         <source>Nothing found for &quot;%1&quot;.</source>
         <translation>Rien trouvé pour « %1 ».</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1130"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1139"/>
         <source>What is to be calculated?</source>
         <translation>Que faut-il calculer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1130"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1139"/>
         <source>What is to be simulated?</source>
         <translation>Que faut-il simuler ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1134"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1143"/>
         <source>Connect it now?</source>
         <translation>Le connecter maintenant ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1136"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1145"/>
         <source>Which values to simulate?</source>
         <translation>Quelles valeurs simuler ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1137"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1146"/>
         <source>Which power supply?</source>
         <translation>Quelle alimentation ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1138"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1147"/>
         <source>Which function generator?</source>
         <translation>Quel générateur de fonctions ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1139"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1148"/>
         <source>Which value to integrate?</source>
         <translation>Quelle valeur intégrer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1140"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1149"/>
         <source>What to calculate?</source>
         <translation>Que calculer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1176"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1185"/>
         <source>Simulated meter</source>
         <translation>Appareil simulé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="451"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="454"/>
         <source>&lt; &amp;Back</source>
         <translation>&lt; &amp;Précédent</translation>
     </message>
@@ -322,138 +322,133 @@
         <translation>Valeurs calculées à partir de celles de vos appareils : une formule, une intégrale …</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="339"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="342"/>
         <source>&amp;Connect</source>
         <translation>&amp;Connecter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="339"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="342"/>
         <source>into My devices and connect at once</source>
         <translation>dans Mes appareils et connecter tout de suite</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="340"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="343"/>
         <source>Keeps it in My devices and reads it at once: with a front panel, recorded, in formulas and over SCPI</source>
         <translation>Le garde dans Mes appareils et le lit tout de suite : avec façade, enregistré, dans les formules et via SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="344"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="347"/>
         <source>&amp;Save only</source>
         <translation>&amp;Enregistrer seulement</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="344"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="347"/>
         <source>into My devices, without connecting</source>
         <translation>dans Mes appareils, sans connecter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="345"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="348"/>
         <source>Keeps it in My devices; Connect in its context menu reads it later</source>
         <translation>Le garde dans Mes appareils ; Connecter dans son menu contextuel le lit plus tard</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="379"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="382"/>
         <source>&lt;p&gt;Up to 16 values on a clock, each a shape between a minimum and a maximum - sine, triangle, square, sawtooth, random, a discharge - plus noise, or a formula over time.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a sine between 0 and 10 V every 20 s to try the graph and the alarms.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Jusqu’à 16 valeurs à une cadence, chacune une forme entre un minimum et un maximum - sinus, triangle, carré, dent de scie, aléatoire, une décharge - plus du bruit, ou une formule dans le temps.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Exemple :&lt;/b&gt; un sinus entre 0 et 10 V toutes les 20 s pour essayer le graphique et les alarmes.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="393"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="399"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="396"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="402"/>
         <source>Calculate</source>
         <translation>Calculer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="393"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="396"/>
         <source>Formula</source>
         <translation>Formule</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="394"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="397"/>
         <source>&lt;p&gt;Computes up to 16 values from the readings of your devices with formulas of your own: a power from a voltage and a current, a resistance, a dew point.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Inputs:&lt;/b&gt; one or more devices, each with all its values (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; ...).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; in W - a supply&apos;s voltage times a load&apos;s current is the power the load takes.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Calcule jusqu&apos;à 16 valeurs à partir des mesures de vos appareils avec vos propres formules : une puissance à partir d&apos;une tension et d&apos;un courant, une résistance, un point de rosée.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Entrées :&lt;/b&gt; un ou plusieurs appareils, chacun avec toutes ses valeurs (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; …).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Exemple :&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; en W – la tension d&apos;une alimentation fois le courant d&apos;une charge donne la puissance absorbée par la charge.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="399"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="402"/>
         <source>Integral</source>
         <translation>Intégrale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="400"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="403"/>
         <source>&lt;p&gt;Sums one value up over time, from a start you choose: when a recording starts, when the value rises above a threshold, or by hand.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Input:&lt;/b&gt; one value of one device.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a load&apos;s power in W gives the energy it took in Wh, a battery&apos;s current in A the charge in Ah.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Additionne une valeur au fil du temps, à partir d&apos;un début que vous choisissez : au début d&apos;un enregistrement, quand la valeur dépasse un seuil, ou à la main.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Entrée :&lt;/b&gt; une valeur d&apos;un appareil.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Exemple :&lt;/b&gt; la puissance d&apos;une charge en W donne l&apos;énergie absorbée en Wh, le courant d&apos;une batterie en A la charge en Ah.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="452"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="455"/>
         <source>&amp;Next &gt;</source>
         <translation>&amp;Suivant &gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="599"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="602"/>
         <source>Bluetooth address, e.g. AA:BB:CC:DD:EE:FF</source>
         <translation>Adresse Bluetooth, p. ex. AA:BB:CC:DD:EE:FF</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="603"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="606"/>
         <source>e.g. /dev/ttyUSB0 or COM3</source>
         <translation>p. ex. /dev/ttyUSB0 ou COM3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="651"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="655"/>
         <source>Nothing found</source>
         <translation>Rien trouvé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="706"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="715"/>
         <source>Already in My devices: %1</source>
         <translation>Déjà dans Mes appareils : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="835"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="844"/>
         <source>This is &quot;%1&quot; of My devices: the next page changes it, no second entry.</source>
         <translation>C&apos;est « %1 » de Mes appareils : la page suivante le modifie, sans seconde entrée.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="840"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="849"/>
         <source>Searching ...</source>
         <translation>Recherche ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="845"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="854"/>
         <source>Nothing found. Is the meter&apos;s Bluetooth on and no other program connected to it? Or type its address.</source>
         <translation>Rien trouvé. Le Bluetooth du multimètre est-il activé et aucun autre programme n&apos;y est-il connecté ? Ou saisissez son adresse.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="848"/>
-        <source>Nothing found. Type the address.</source>
-        <translation>Rien trouvé. Saisissez l&apos;adresse.</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="849"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="858"/>
         <source>Nothing found. Is the meter switched on and its cable plugged in? Or type the port.</source>
         <translation>Rien trouvé. Le multimètre est-il allumé et son câble branché ? Ou saisissez le port.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="851"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="860"/>
         <source>Choose where the meter is, or type the port.</source>
         <translation>Choisissez où se trouve le multimètre, ou saisissez le port.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1127"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1136"/>
         <source>How is the meter connected?</source>
         <translation>Comment le multimètre est-il connecté ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1132"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1141"/>
         <source>Where is it connected?</source>
         <translation>Où est-il connecté ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1133"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1142"/>
         <source>Which meter is it?</source>
         <translation>Quel multimètre est-ce ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1175"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1184"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
@@ -3151,81 +3146,81 @@
 <context>
     <name>DeviceSummary</name>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="46"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="48"/>
         <source>Bluetooth LE, %1</source>
         <translation>Bluetooth LE, %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="48"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="50"/>
         <source>sigrok-cli, %1</source>
         <translation>sigrok-cli, %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="53"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="55"/>
         <source>USB-HID %1</source>
         <translation>USB-HID %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="70"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="73"/>
         <source>QtDMM Formula</source>
         <translation>QtDMM Formule</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="71"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="74"/>
         <source>QtDMM Function generator</source>
         <translation>QtDMM Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="72"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="75"/>
         <source>QtDMM Generator</source>
         <translation>QtDMM Générateur</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="73"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="76"/>
         <source>QtDMM Integral</source>
         <translation>QtDMM Intégrale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="74"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="77"/>
         <source>QtDMM Power supply</source>
         <translation>QtDMM Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="81"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="84"/>
         <source>computed in QtDMM</source>
         <translation>calculé dans QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="98"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="101"/>
         <source>Manual settings</source>
         <translation>Réglages manuels</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="78"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="102"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="81"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="105"/>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="79"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="103"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="82"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="106"/>
         <source>Model</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="80"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="104"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="83"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="107"/>
         <source>Type</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="105"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="108"/>
         <source>Protocol</source>
         <translation>Protocole</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="81"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="106"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="84"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="109"/>
         <source>Connection</source>
         <translation>Connexion</translation>
     </message>

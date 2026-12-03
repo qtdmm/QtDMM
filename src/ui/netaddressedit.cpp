@@ -74,6 +74,7 @@ NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
   form->addRow(hostLabel, m_addressRow);
 
   setWay(ScpiSocket);
+  m_port->setValue(kDefaultPort[ScpiSocket]);
   connect(m_way, &QComboBox::activated, this, &NetAddressEdit::wayChosen);
   connect(m_host, &QLineEdit::textEdited, this, &NetAddressEdit::addressEdited);
   connect(m_port, &QSpinBox::valueChanged, this, [this] { if (!signalsBlocked()) Q_EMIT changed(); });

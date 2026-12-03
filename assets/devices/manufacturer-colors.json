@@ -947,7 +947,7 @@
         "bench_dmm",
         "clamp_meter",
         "power_supply",
-        "handheld_scope"
+        "bench_scope"
       ]
     },
     "manson": {

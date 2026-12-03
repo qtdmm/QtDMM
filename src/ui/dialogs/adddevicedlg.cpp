@@ -205,7 +205,6 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   auto *hintRow = new QHBoxLayout;
   hintRow->addWidget(m_hint, 1);
   hintRow->addWidget(m_fix);
-  portLayout->addLayout(hintRow);
   connect(m_fix, &QPushButton::clicked, this, [this]
   {
     const int row = chosenCandidate();
@@ -237,6 +236,9 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   m_net->addTrailing(m_test);
   m_net->hide();
   portLayout->addWidget(m_net);
+  // the hint (the *IDN? answer) below the port, near Test; then the free space
+  portLayout->addLayout(hintRow);
+  portLayout->addStretch(0);
   connect(m_net, &NetAddressEdit::changed, this, [this]
   {
     // a serial port on the network as the cards and takePort() have it: host:port
@@ -636,6 +638,7 @@ void AddDeviceDlg::startSearch()
   m_probed.clear();
   m_found.clear();
   m_cards->clear();
+  m_cards->setMaximumHeight(QWIDGETSIZE_MAX);
   for (Discoverer *d : m_makeDiscoverers ? m_makeDiscoverers(m_connection) : QList<Discoverer *>())
   {
     d->setParent(this);
@@ -651,6 +654,8 @@ void AddDeviceDlg::startSearch()
         // one line, not a big empty list; then the address is typed
         auto *none = new QListWidgetItem(tr("Nothing found"), m_cards);
         none->setFlags(Qt::NoItemFlags);
+        // a few lines, the fields move up
+        m_cards->setMaximumHeight(m_cards->sizeHintForRow(0) * 3 + 2 * m_cards->frameWidth());
         focusPort();
       }
       updateHint();
@@ -685,7 +690,10 @@ void AddDeviceDlg::addCandidate(const Candidate &c)
     if (f.key == c.key && f.kind == c.kind)
       return;
   if (m_found.isEmpty())
+  {
     m_cards->clear();   // the line "Nothing found"
+    m_cards->setMaximumHeight(QWIDGETSIZE_MAX);
+  }
   // recognised meters first, then the ports nothing is known of, each in
   // the order they came
   const bool recognised = !c.models.isEmpty();
@@ -846,7 +854,7 @@ void AddDeviceDlg::updateHint()
                     ? tr("Nothing found. Is the meter's Bluetooth on and no other program connected to it? "
                          "Or type its address.")
                     : m_connection == Network
-                    ? tr("Nothing found. Type the address.")
+                    ? QString()   // the list says it, the address follows
                     : tr("Nothing found. Is the meter switched on and its cable plugged in? Or type the port."));
   else
     m_hint->setText(m_port->text().trimmed().isEmpty() ? tr("Choose where the meter is, or type the port.") : QString());

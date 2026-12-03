@@ -3,6 +3,8 @@
 #include <QHash>
 #include "ui/devicesummary.h"
 
+#include "device/instrument/instrumentaddress.h"
+
 #include <QHBoxLayout>
 #include <QLabel>
 
@@ -53,7 +55,8 @@ QString DeviceSummary::connection(const DeviceSettings *settings)
   QString text = hid ? tr("USB-HID %1").arg(device.section(' ', -1))
                  : kind == QLatin1String("SERIAL") ? device.section(' ', 1) : device;
   // USB-TMC has no serial parameters either ("USBTMC usb:5345:1235")
-  if (settings->speed() > 0 && !hid && kind != QLatin1String("USBTMC"))
+  // nor an instrument on the network ("TCPIP host:5025", a VISA name)
+  if (settings->speed() > 0 && !hid && kind != QLatin1String("USBTMC") && !InstrumentAddress::isInstrument(device))
   {
     const char parity = settings->parity() == QSerialPort::EvenParity ? 'E'
                         : settings->parity() == QSerialPort::OddParity ? 'O' : 'N';
