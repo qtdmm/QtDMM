@@ -1,7 +1,9 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "device/instrument/instrumentaddress.h"
 #include "device/discovery/discovery.h"
 
+#include <QSet>
 #include <QCoreApplication>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -372,6 +374,17 @@ void UsbDiscoverer::start()
 
 // ---------------------------------------------------------------- USB-TMC
 
+namespace
+{
+/// The models whose protocol is SCPI lines, which USB-TMC and a raw socket carry.
+QStringList scpiModels()
+{
+  return Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
+         + Families::models(FrameFormat::OwonSPE, true) + Families::models(FrameFormat::OpenOSC, true)
+         + Families::models(FrameFormat::RigolDG, true) + Families::models(FrameFormat::ScpiPsu, true);
+}
+}   // namespace
+
 void UsbTmcDiscoverer::start()
 {
   QTimer::singleShot(0, this, [this]
@@ -396,14 +409,7 @@ void UsbTmcDiscoverer::start()
       // maker's first by the USB vendor id, the one the product names
       // before them ("Rigol" 0x1AB1, product "DP832"). No *IDN?: opening
       // the instrument here would disturb a program that uses it.
-      c.models = Families::preferForUsbTmc(
-        Families::preferByName(Families::models(FrameFormat::OwonSDS, true) + Families::models(FrameFormat::OwonSPM, true)
-                                 + Families::models(FrameFormat::OwonSPE, true)
-                                 + Families::models(FrameFormat::OpenOSC, true)
-                                 + Families::models(FrameFormat::RigolDG, true)
-                                 + Families::models(FrameFormat::ScpiPsu, true),
-                               name),
-        Families::usbTmcVendor(info.vid), info.product);
+      c.models = Families::preferForUsbTmc(Families::preferByName(scpiModels(), name), Families::usbTmcVendor(info.vid), info.product);
       c.keys.insert("Port settings/device", entry);
       const AccessProblem a = usbTmcAccessProblem(path);
       c.problem = a.problem;
@@ -496,6 +502,54 @@ void BridgeDiscoverer::start()
   });
   connect(m_browser, &MdnsBrowser::finished, this, &Discoverer::finished);
   m_browser->browse("_qtdmm-bridge._tcp.local", 3000);
+}
+
+void InstrumentNetDiscoverer::start()
+{
+  // the SCPI port from SRV; LXI announces its web page, SCPI is on 5025 there
+  const std::pair<const char *, bool> services[] = { { "_scpi-raw._tcp.local", true }, { "_lxi._tcp.local", false } };
+  QSet<QString> seen;
+  for (const auto &[service, ownPort] : services)
+  {
+    auto *browser = new MdnsBrowser(this);
+    m_browsers << browser;
+    ++m_running;
+    connect(browser, &MdnsBrowser::found, this, [this, ownPort, seen](const MdnsBrowser::Service &s) mutable
+    {
+      // QtDMM's own SCPI server announces itself too: not an instrument to add
+      if (s.instance.startsWith(QLatin1String("QtDMM ")))
+        return;
+      const QString where = s.address.isNull() ? s.host : s.address.toString();
+      const quint16 port = ownPort ? s.port : InstrumentAddress::kScpiPort;
+      Candidate c;
+      c.kind = Candidate::Network;
+      c.key = QString("%1:%2").arg(where).arg(port);
+      if (seen.contains(c.key))
+        return;
+      seen.insert(c.key);
+      QString name = s.instance;
+      name.remove(QRegularExpression(QStringLiteral("\\.?_(scpi-raw|lxi)\\._tcp.*$")));
+      c.title = name.isEmpty() ? QCoreApplication::translate("Discovery", "SCPI instrument") : name;
+      c.detail = QString("SCPI · %1").arg(c.key);
+      c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI on the network. Choose its model.");
+      c.models = Families::preferByName(scpiModels(), name);
+      c.keys.insert("Port settings/device", "TCPIP " + c.key);
+      Q_EMIT found(c);
+    });
+    connect(browser, &MdnsBrowser::finished, this, [this]
+    {
+      if (--m_running == 0)
+        Q_EMIT finished();
+    });
+    browser->browse(QString::fromLatin1(service), 3000);
+  }
+}
+
+void InstrumentNetDiscoverer::stop()
+{
+  for (MdnsBrowser *b : std::as_const(m_browsers))
+    if (b->isActive())
+      b->stop();
 }
 
 void BridgeDiscoverer::stop()

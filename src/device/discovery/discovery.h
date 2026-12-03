@@ -166,6 +166,23 @@ private:
   MdnsBrowser *m_browser = nullptr;
 };
 
+/// SCPI instruments in the network that announce themselves over mDNS:
+/// "_scpi-raw._tcp" (their SCPI port) and "_lxi._tcp" (LXI, SCPI on 5025).
+/// Entered as "TCPIP host:port"; no *IDN? asked (it could disturb a
+/// program that uses the instrument).
+class InstrumentNetDiscoverer : public Discoverer
+{
+  Q_OBJECT
+public:
+  using Discoverer::Discoverer;
+  void        start() override;
+  void        stop() override;
+
+private:
+  QList<MdnsBrowser *> m_browsers;
+  int         m_running = 0;
+};
+
 /// Listens to a meter for its first frame and reports the models the frame
 /// names (DmmDecoder::modelsFromFrame()), or those its device information
 /// names (DmmDecoder::modelsFromInfo()): which of the meters that share a

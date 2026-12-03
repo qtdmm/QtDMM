@@ -1,5 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "device/instrument/instrumentprobe.h"
+#include "device/instrument/instrumentaddress.h"
 #include "ui/dialogs/adddevicedlg.h"
 
 #include <QtWidgets>
@@ -124,8 +126,9 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
       tr("A meter on a USB cable, a USB-serial adapter or a serial port") },
     { Bluetooth, "preferences-system-bluetooth", tr("Bl&uetooth") + '\n' + tr("UT60BT, Victron"),
       tr("A meter or a Victron device over Bluetooth LE") },
-    { Network,   "network-server",               tr("Net&work") + '\n' + tr("qtdmm-bridge"),
-      tr("A meter at another computer, through qtdmm-bridge or another RFC 2217 server") },
+    { Network,   "network-server",               tr("Net&work") + '\n' + tr("Bridge, SCPI over LAN"),
+      tr("A meter at another computer, through qtdmm-bridge or another RFC 2217 server, or an instrument that speaks "
+         "SCPI on the network") },
     { Sigrok,    "qtdmm-sigrok",                 tr("sig&rok") + '\n' + tr("Bench meters"),
       tr("A bench meter read through sigrok-cli") },
     { SimKinds,  "qtdmm-simulated",              tr("&Simulated") + '\n' + tr("Test signals, PSU ..."),
@@ -190,6 +193,7 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   });
   connect(m_cards, &QListWidget::itemDoubleClicked, this, [this] { next(); });
   m_hint = new QLabel(port);
+  m_hint->setObjectName("ui_portHint");
   m_hint->setWordWrap(true);
   m_fix = new QPushButton(tr("How to &fix..."), port);
   m_fix->hide();
@@ -210,10 +214,37 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   auto *portRow = new QFormLayout;
   m_port = new QLineEdit(port);
   m_port->setObjectName("ui_port");
-  portRow->addRow(tr("Po&rt:"), m_port);
+  // an instrument's address typed: its *IDN? answer, before a model is chosen
+  m_test = new QPushButton(tr("&Test"), port);
+  m_test->setObjectName("ui_test");
+  m_test->setToolTip(tr("Asks the instrument at this address who it is (*IDN?)"));
+  m_test->hide();
+  m_probeIdn = new InstrumentProbe(this);
+  auto *portLine = new QHBoxLayout;
+  portLine->addWidget(m_port, 1);
+  portLine->addWidget(m_test);
+  portRow->addRow(tr("Po&rt:"), portLine);
   portLayout->addLayout(portRow);
+  connect(m_test, &QPushButton::clicked, this, [this]
+  {
+    m_test->setEnabled(false);
+    m_hint->setText(tr("Asking %1 ...").arg(m_port->text().trimmed()));
+    m_probeIdn->ask(m_port->text());
+  });
+  connect(m_probeIdn, &InstrumentProbe::answered, this, [this](const QString &identity)
+  {
+    m_test->setEnabled(true);
+    m_hint->setText(tr("It answers: %1").arg(identity));
+  });
+  connect(m_probeIdn, &InstrumentProbe::failed, this, [this](const QString &why)
+  {
+    m_test->setEnabled(true);
+    m_hint->setText(tr("No answer: %1").arg(why));
+  });
   connect(m_port, &QLineEdit::textChanged, this, [this]
   {
+    m_test->setVisible(m_connection == Network
+                       && InstrumentAddress::parse(m_port->text()).kind == InstrumentAddress::Kind::Socket);
     // the card of the port typed or chosen, none for another one
     const int row = chosenCandidate();
     m_cards->setCurrentRow(row);
@@ -229,7 +260,7 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
     if (connection == Bluetooth)
       return { new BleDiscoverer };
     if (connection == Network)
-      return { new BridgeDiscoverer };
+      return { new BridgeDiscoverer, new InstrumentNetDiscoverer };
     return {};
   };
 
@@ -538,7 +569,7 @@ void AddDeviceDlg::chooseConnection(Connection connection)
     const QString bluetooth = tr("Bluetooth address, e.g. AA:BB:CC:DD:EE:FF");
 #endif
     m_port->setPlaceholderText(connection == Bluetooth ? bluetooth
-                               : connection == Network ? tr("host:port, e.g. 192.168.1.20:4711")
+                               : connection == Network ? tr("host:port of a bridge, or TCPIP host:port of an instrument")
                                                        : tr("e.g. /dev/ttyUSB0 or COM3"));
     showPage(PortPage);
     startSearch();
@@ -775,8 +806,8 @@ void AddDeviceDlg::updateHint()
                     ? tr("Nothing found. Is the meter's Bluetooth on and no other program connected to it? "
                          "Or type its address.")
                     : m_connection == Network
-                    ? tr("No bridge found. Is qtdmm-bridge running with --mdns in this network? "
-                         "Or type host:port of the bridge or another RFC 2217 server.")
+                    ? tr("Nothing found. Is qtdmm-bridge running with --mdns in this network? Or type host:port of "
+                         "the bridge, or TCPIP host:port (or the VISA name) of an instrument.")
                     : tr("Nothing found. Is the meter switched on and its cable plugged in? Or type the port."));
   else
     m_hint->setText(m_port->text().trimmed().isEmpty() ? tr("Choose where the meter is, or type the port.") : QString());
@@ -799,7 +830,7 @@ void AddDeviceDlg::takePort()
   else if (m_connection == Bluetooth)
     found.insert("Port settings/ble-address", port);
   else
-    found.insert("Port settings/device", port.contains(' ')                             ? port
+    found.insert("Port settings/device", port.contains(' ') || InstrumentAddress::isInstrument(port) ? port
                                          : m_connection == Network                          ? "RFC2217 " + port
                                          : port.startsWith(QLatin1String("/dev/usbtmc")) || port.startsWith(QLatin1String("usb:"))
                                            ? "USBTMC " + port

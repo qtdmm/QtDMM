@@ -77,6 +77,7 @@ The port box lists everything QtDMM found, prefixed with its type:
 | `Sigrok` | any meter that `sigrok-cli` supports; the SCPI bench meters in the model list set this up in their own group ([Bench meters](bench-meters.md)) | `scpi-dmm:conn=/dev/ttyUSB0` |
 | `BLE` | Bluetooth LE broadcasts: Victron SmartShunt / MPPT / Phoenix Inverter ([Bluetooth LE](bluetooth.md)); set up in its own group instead of the port box | `CB:09:E4:16:33:DB` |
 | `BLEGATT` | Bluetooth LE connection: UNI-T UT60BT ([Bluetooth LE](bluetooth.md)); set up in the same group | `18:90:67:F1:AB:9E` |
+| `TCPIP` | instruments that speak SCPI on the network, raw on port 5025 (LXI instruments, a USB-TMC-to-LAN bridge) ([Instruments on the network](#instruments-on-the-network)) | `TCPIP 192.168.1.20:5025`, `TCPIP0::192.168.1.20::5025::SOCKET` |
 | `USBTMC` | instruments that speak SCPI over USB without a serial port (USB-TMC), on Linux through the kernel's `usbtmc` driver, on macOS and FreeBSD through libusb ([USB-TMC instruments](#usb-tmc-instruments)) | `USBTMC /dev/usbtmc0`, `USBTMC usb:5345:1235`, `USB0::0x5345::0x1235::INSTR` |
 
 RFC2217 and sigrok entries are not detected automatically - except the
@@ -196,6 +197,25 @@ for that, a program using it is not disturbed.
   program quit while asking, or the answer came after QtDMM stopped
   waiting). QtDMM clears it when it opens the instrument and after a
   question without an answer, so the next question gets its own answer.
+
+### Instruments on the network
+
+Instruments with a LAN port (LXI) answer SCPI on port 5025; so does a
+USB-TMC instrument behind a USB-to-LAN bridge (a Raspberry Pi, for example).
+[Add device](#add-device) → *Network* lists those that announce themselves
+over mDNS (`_scpi-raw._tcp`, `_lxi._tcp`). Any other one: type its address
+as `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port 5025) or as its
+VISA name `TCPIP0::192.168.1.20::5025::SOCKET`. **Test** asks it `*IDN?` and
+shows the answer; then choose the model as for USB. Every SCPI model of the
+list works this way: the way is part of the port, not of the model.
+
+- A connection that breaks shows as for an unplugged cable; QtDMM connects
+  again by itself.
+- Raw SCPI has no device clear: an answer that comes after QtDMM stopped
+  waiting is dropped before the next question.
+- VXI-11 (`TCPIP0::host::inst0::INSTR`) and HiSLIP
+  (`TCPIP0::host::hislip0::INSTR`) are understood as addresses but not yet
+  usable; they will follow.
 
 ### OWON SPM series (power supply with multimeter)
 

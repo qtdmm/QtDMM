@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/instrument/instrumentdevice.h"
+#include "device/instrument/tcprawlink.h"
 #include "device/transports/usbtmc.h"
 
 #include <QCoreApplication>
@@ -19,9 +20,10 @@ std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QStri
     case InstrumentAddress::Kind::UsbIds:
       return UsbTmc::openLink(address.path, InstrumentDevice::kTimeoutMs, error);
     case InstrumentAddress::Kind::Socket:
+      return std::make_unique<TcpRawLink>(address.host, address.port, InstrumentDevice::kTimeoutMs);
     case InstrumentAddress::Kind::Vxi11:
     case InstrumentAddress::Kind::Hislip:
-      *error = QCoreApplication::translate("InstrumentDevice", "Instruments on the network cannot be reached yet (%1).").arg(address.text());
+      *error = QCoreApplication::translate("InstrumentDevice", "VXI-11 and HiSLIP cannot be used yet (%1).").arg(address.text());
       return nullptr;
     case InstrumentAddress::Kind::None:
       break;

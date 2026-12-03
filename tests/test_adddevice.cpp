@@ -6,6 +6,10 @@
 // the model until it is typed in, Next only when the meter is complete, and
 // the two buttons that finish it.
 
+#include <QLabel>
+#include <QPushButton>
+#include <QTcpSocket>
+#include <QTcpServer>
 #include <QtWidgets>
 #include <QTemporaryDir>
 
@@ -439,6 +443,33 @@ int main(int argc, char **argv)
     dlg.next();
     check(dlg.keys().value("Port settings/device") == "RFC2217 bench:4000",
           "network typed: " + dlg.keys().value("Port settings/device").toString());
+    // an instrument's address: kept as typed, a Test button asks *IDN?
+    dlg.back();
+    auto *test = dlg.findChild<QPushButton *>("ui_test");
+    check(test && test->isHidden(), "network: no Test for a bridge port");
+    QTcpServer scope;
+    scope.listen(QHostAddress::LocalHost, 0);
+    QObject::connect(&scope, &QTcpServer::newConnection, [&scope]
+    {
+      QTcpSocket *c = scope.nextPendingConnection();
+      QObject::connect(c, &QTcpSocket::readyRead, c, [c] { if (c->readAll().contains("*IDN?")) c->write("OWON,SDS215S,1,V2.2.0->\n"); });
+    });
+    dlg.setPort(QString("TCPIP 127.0.0.1:%1").arg(scope.serverPort()));
+    check(test && !test->isHidden(), "network: Test for an instrument address");
+    if (test)
+    {
+      test->click();
+      auto *hint = dlg.findChild<QLabel *>("ui_portHint");
+      check(waitFor([&] { return hint && hint->text().contains("SDS215S"); }, 4000), "Test: the instrument's answer shown: " + (hint ? hint->text() : QString()));
+    }
+    dlg.next();
+    check(dlg.keys().value("Port settings/device") == QString("TCPIP 127.0.0.1:%1").arg(scope.serverPort()),
+          "network: an instrument address kept: " + dlg.keys().value("Port settings/device").toString());
+    dlg.back();
+    dlg.setPort("TCPIP0::192.168.178.88::5025::SOCKET");
+    dlg.next();
+    check(dlg.keys().value("Port settings/device") == "TCPIP0::192.168.178.88::5025::SOCKET",
+          "network: a VISA name kept: " + dlg.keys().value("Port settings/device").toString());
   }
 
   // 6. a ZOTEK "Bluetooth DMM": all models share the name, the first packet
