@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "device/decoders/qm1537.h"
+#include "core/sampletypes.h"
 
 // FS9922-DMM4
 
@@ -63,6 +64,13 @@ std::optional<DmmDecoder::DmmResponse> DecoderQM1537::decode(const QByteArray &d
   m_result.range     = bit(data,7,5) ? "AUTO" : "MANU";
   m_result.showBar= bit(data,7,0);
   m_result.main().special = (data[7] & 0x08) ? "AC" : "DC";
+  if (data[7] & 0x04)
+    m_result.main().states |= SampleFlag::Relative;
+  if (data[8] & 0x20)
+    m_result.main().states |= SampleFlag::Max;
+  if (data[8] & 0x10)
+    m_result.main().states |= SampleFlag::Min;
+  m_result.lowBat = data[8] & 0x04;
 
   if (data[0] == '-')
   {
@@ -78,21 +86,22 @@ std::optional<DmmDecoder::DmmResponse> DecoderQM1537::decode(const QByteArray &d
   else
     return dataError();
 
-  for(int i=1;i<4;i++)
-  {
-    if(data[i]<'0' || data[i]>'9')
-      return dataError();
-  }
-
-  if ((data[1] == ';') &&
+  if ((data[1] == '?') &&
       (data[2] == '0') &&
       (data[3] == ':') &&
-      (data[4] == ';'))
+      (data[4] == '?'))
   {
      m_result.main().val += "  0L";
   }
   else
+  {
+    for(int i=1;i<=4;i++)
+    {
+      if(data[i]<'0' || data[i]>'9')
+        return dataError();
+    }
     m_result.main().val += makeValue(data,1,4);
+  }
 
   bool doUnits = true;
 
@@ -133,7 +142,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderQM1537::decode(const QByteArray &d
   {
     /* Resistance, including continuity test */
     m_result.main().unit = "Ohm";
-    m_result.main().special = "OH";
+    m_result.main().special = (data[9] & 0x08) ? "BUZ" : "OH";
   }
   else if (data[10] & 0x08)
   {
