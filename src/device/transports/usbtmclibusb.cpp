@@ -163,7 +163,7 @@ QString errorText(int code)
 
 // ---------------------------------------------------------------- open, close
 
-std::unique_ptr<UsbTmcLink> UsbTmcLibusbLink::open(const QString &path, int timeoutMs, QString *error)
+std::unique_ptr<InstrumentLink> UsbTmcLibusbLink::open(const QString &path, int timeoutMs, QString *error)
 {
   const Wanted w = wanted(path);
   if (!w.valid)

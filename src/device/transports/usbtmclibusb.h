@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include "device/transports/usbtmc.h"
+#include "device/instrument/instrumentlink.h"
 #include "device/transports/usbtmcframing.h"
 
 #include <QString>
@@ -32,13 +32,13 @@ struct libusb_device_handle;
 ///   the next question (the kernel driver needs a clear for that).
 /// - Reads are a multiple of the endpoint's packet size (the SDS215S has
 ///   64-byte packets at high speed, against the USB 2.0 rules).
-class UsbTmcLibusbLink final : public UsbTmcLink
+class UsbTmcLibusbLink final : public InstrumentLink
 {
 public:
   ~UsbTmcLibusbLink() override;
 
   /// The instrument of @p path, open and cleared; nullptr and @p error when not.
-  static std::unique_ptr<UsbTmcLink> open(const QString &path, int timeoutMs, QString *error);
+  static std::unique_ptr<InstrumentLink> open(const QString &path, int timeoutMs, QString *error);
   /// The USB-TMC instruments plugged in: "usb:5345:1235" (":serial" when
   /// two have the same ids).
   static QStringList instruments();

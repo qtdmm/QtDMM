@@ -25,8 +25,8 @@ Q_LOGGING_CATEGORY(lcUsbTmc, "qtdmm.usbtmc", QtWarningMsg)
 
 namespace
 {
-constexpr int kTimeoutMs = 1000;   ///< for an answer
 #ifdef Q_OS_LINUX
+constexpr int kTimeoutMs = 1000;   ///< for an answer of a stream (a pseudo terminal)
 constexpr int kSliceMs = 100;      ///< a wait for an answer looks at stop() this often (not on usbtmc)
 constexpr int kChunk = 65536;      ///< read at once; a longer answer takes more reads
 #endif
@@ -40,7 +40,7 @@ namespace
 /// /dev/usbtmcN of the kernel driver usbtmc: every write() one message,
 /// one read() the whole answer or ETIMEDOUT; or a stream such as a pseudo
 /// terminal (the tests), read with poll() until the line ends.
-class FileLink final : public UsbTmcLink
+class FileLink final : public InstrumentLink
 {
 public:
   FileLink(int fd, bool usbtmc) : m_fd(fd), m_usbtmc(usbtmc) {}
@@ -139,69 +139,15 @@ private:
 }   // namespace
 #endif
 
-// ---------------------------------------------------------------- worker
+// ---------------------------------------------------------------- the link
 
-UsbTmcWorker::~UsbTmcWorker() = default;
-
-void UsbTmcWorker::send(const QByteArray &message)
-{
-  struct Done
-  {
-    std::atomic<int> &count;
-    ~Done() { --count; }
-  } done { pending };
-  for (const QByteArray &part : message.split('\n'))
-  {
-    const QByteArray line = part.trimmed();
-    if (line.isEmpty())
-      continue;
-    if (m_stop.load())
-      return;
-    if (!m_link->write(line))
-    {
-      Q_EMIT failed(m_link->error());
-      return;
-    }
-    // a command without "?" has no answer, and a read would wait for one
-    if (!line.contains('?'))
-      continue;
-    bool gone = false;
-    QByteArray bytes = m_link->read(&gone, m_stop);
-    if (gone)
-    {
-      Q_EMIT failed(m_link->error());
-      return;
-    }
-    if (bytes.isEmpty())
-    {
-      // no answer within the timeout: asked again later
-      m_link->noAnswer();
-      continue;
-    }
-    if (!bytes.endsWith('\n'))
-      bytes.append('\n');
-    Q_EMIT answer(bytes);
-  }
-}
-
-// ---------------------------------------------------------------- device
-
-UsbTmcDevice::UsbTmcDevice(QString device, QObject *parent) : BufferedDevice(parent), m_path(pathForEntry(device))
-{
-}
-
-UsbTmcDevice::~UsbTmcDevice()
-{
-  close();
-}
-
-QString UsbTmcDevice::pathForEntry(const QString &entry)
+QString UsbTmc::pathForEntry(const QString &entry)
 {
   const QString e = entry.trimmed();
   return e.section(' ', 0, 0).compare(QLatin1String("usbtmc"), Qt::CaseInsensitive) == 0 ? e.section(' ', 1).trimmed() : e;
 }
 
-bool UsbTmcDevice::supported()
+bool UsbTmc::supported()
 {
 #if defined(Q_OS_LINUX) || defined(QTDMM_WITH_LIBUSB)
   return true;
@@ -210,44 +156,58 @@ bool UsbTmcDevice::supported()
 #endif
 }
 
-bool UsbTmcDevice::open(OpenMode mode)
+std::unique_ptr<InstrumentLink> UsbTmc::openLink(const QString &path, int timeoutMs, QString *error)
 {
-  if (m_isOpen)
-    return true;
-  std::unique_ptr<UsbTmcLink> link;
+  std::unique_ptr<InstrumentLink> link;
 #ifdef QTDMM_WITH_LIBUSB
   // libusb where no kernel driver does the framing; on Linux on request
-  bool viaLibusb = m_path.startsWith(QLatin1String("usb:"));
+  bool viaLibusb = path.startsWith(QLatin1String("usb:"));
 #ifdef Q_OS_LINUX
   viaLibusb = viaLibusb || qEnvironmentVariableIntValue("QTDMM_USBTMC_LIBUSB") != 0;
 #else
   viaLibusb = true;
 #endif
   if (viaLibusb)
-  {
-    QString error;
-    link = UsbTmcLibusbLink::open(m_path, kTimeoutMs, &error);
-    if (!link)
-    {
-      setErrorString(error);
-      return false;
-    }
-  }
+    return UsbTmcLibusbLink::open(path, timeoutMs, error);
 #endif
 #ifdef Q_OS_LINUX
   if (!link)
   {
-    const int fd = ::open(QFile::encodeName(m_path).constData(), O_RDWR | O_NOCTTY | O_CLOEXEC);
+    // the kernel driver's node; for "usb:vid:pid[:serial]" the one of those ids
+    QString file = path;
+    if (path.startsWith(QLatin1String("usb:")))
+    {
+      file.clear();
+      QStringList nodes;
+      availablePorts(nodes);
+      const QStringList want = path.split(':');
+      for (const QString &node : nodes)
+      {
+        const Info i = info(node);
+        if (QString::number(i.vid, 16).rightJustified(4, '0') == want.value(1).toLower()
+            && QString::number(i.pid, 16).rightJustified(4, '0') == want.value(2).toLower())
+        {
+          file = pathForEntry(node);
+          break;
+        }
+      }
+      if (file.isEmpty())
+      {
+        *error = tr("No USB-TMC instrument %1 is plugged in.").arg(path);
+        return nullptr;
+      }
+    }
+    const int fd = ::open(QFile::encodeName(file).constData(), O_RDWR | O_NOCTTY | O_CLOEXEC);
     if (fd < 0)
     {
       const int err = errno;
-      setErrorString(err == EACCES ? tr("No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.").arg(m_path)
-                                   : tr("Cannot open %1: %2").arg(m_path, QString::fromLocal8Bit(std::strerror(err))));
-      return false;
+      *error = err == EACCES ? tr("No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.").arg(file)
+                             : tr("Cannot open %1: %2").arg(file, QString::fromLocal8Bit(std::strerror(err)));
+      return nullptr;
     }
     // the usbtmc driver waits 5 s for an answer by default; a pseudo
     // terminal (the tests) does not know the request
-    unsigned int timeout = kTimeoutMs;
+    unsigned int timeout = unsigned(timeoutMs);
     const bool usbtmc = ::ioctl(fd, USBTMC_IOCTL_SET_TIMEOUT, &timeout) == 0;
     // an answer the instrument still holds (the last program quit while it
     // was asking: an OWON SDS215S then gives it to our first read and every
@@ -258,100 +218,13 @@ bool UsbTmcDevice::open(OpenMode mode)
   }
 #endif
   if (!link)
-  {
-    setErrorString(tr("USB-TMC instruments cannot be read on this system yet (%1).").arg(m_path));
-    return false;
-  }
-
-  clearBuffer();
-  m_thread = new QThread(this);
-  m_worker = new UsbTmcWorker(std::move(link));
-  m_worker->moveToThread(m_thread);
-  connect(this, &UsbTmcDevice::sendRequested, m_worker, &UsbTmcWorker::send, Qt::QueuedConnection);
-  connect(m_worker, &UsbTmcWorker::answer, this, &UsbTmcDevice::onAnswer, Qt::QueuedConnection);
-  connect(m_worker, &UsbTmcWorker::failed, this, &UsbTmcDevice::onFailed, Qt::QueuedConnection);
-  m_thread->start();
-  m_isOpen = true;
-  return QIODevice::open(mode);
-}
-
-void UsbTmcDevice::close()
-{
-  const bool wasOpen = m_isOpen;
-  m_isOpen = false;
-  stopWorker();
-  clearBuffer();
-  if (wasOpen)
-    QIODevice::close();
-}
-
-void UsbTmcDevice::stopWorker()
-{
-  if (!m_thread)
-    return;
-  m_worker->stop();
-  m_thread->quit();
-  // a read of the usbtmc driver ends within its timeout
-  if (m_thread->wait(kTimeoutMs + 2000))
-  {
-    delete m_worker;   // closes the descriptor
-    delete m_thread;
-  }
-  else
-  {
-    // should not happen; a leaked thread rather than a crash in it
-    qCWarning(lcUsbTmc) << "USBTMC: worker thread did not stop";
-    m_thread->setParent(nullptr);
-  }
-  m_worker = nullptr;
-  m_thread = nullptr;
-}
-
-qint64 UsbTmcDevice::writeData(const char *data, qint64 len)
-{
-  if (!m_isOpen)
-    return -1;
-  // one waiting for its answer, one queued: a request more is dropped
-  // (FrameReader asks again) instead of piling up behind a silent instrument
-  if (m_worker->pending.load() >= 2)
-    return len;
-  ++m_worker->pending;
-  Q_EMIT sendRequested(QByteArray(data, int(len)));
-  return len;
-}
-
-qint64 UsbTmcDevice::readData(char *data, qint64 maxSize)
-{
-  if (!m_isOpen)
-    return -1;
-  return BufferedDevice::readData(data, maxSize);
-}
-
-void UsbTmcDevice::onAnswer(const QByteArray &bytes)
-{
-  if (!m_isOpen)
-    return;
-  if (!appendToBuffer(bytes))
-  {
-    onFailed(tr("Receive buffer limit exceeded."));
-    return;
-  }
-  Q_EMIT readyRead();
-}
-
-void UsbTmcDevice::onFailed(const QString &what)
-{
-  if (!m_isOpen)
-    return;   // our own close()
-  setErrorString(tr("%1: %2").arg(m_path, what));
-  qCWarning(lcUsbTmc) << "USBTMC:" << errorString();
-  close();
-  Q_EMIT finished();
+    *error = tr("USB-TMC instruments cannot be read on this system yet (%1).").arg(path);
+  return link;
 }
 
 // ---------------------------------------------------------------- ports
 
-void UsbTmcDevice::availablePorts(QStringList &portlist)
+void UsbTmc::availablePorts(QStringList &portlist)
 {
 #ifdef Q_OS_LINUX
 #ifdef QTDMM_WITH_LIBUSB
@@ -375,7 +248,7 @@ void UsbTmcDevice::availablePorts(QStringList &portlist)
 #endif
 }
 
-UsbTmcDevice::Info UsbTmcDevice::info(const QString &path)
+UsbTmc::Info UsbTmc::info(const QString &path)
 {
   Info i;
 #ifdef QTDMM_WITH_LIBUSB
