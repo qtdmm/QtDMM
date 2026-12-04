@@ -40,6 +40,7 @@ Q_SIGNALS:
 private:
   std::unique_ptr<InstrumentLink> m_link;
   std::atomic<bool> m_stop{false};
+  bool              m_busy = false;   ///< in send(): no second one inside it
 };
 
 /// A message-based instrument that speaks SCPI: oscilloscopes, bench meters,

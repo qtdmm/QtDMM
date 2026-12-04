@@ -49,6 +49,8 @@ bool TcpRawLink::connected(const std::atomic<bool> &stop)
   QTimer::singleShot(kConnectMs, &loop, &QEventLoop::quit);
   if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->state() != QAbstractSocket::UnconnectedState)
     loop.exec();
+  if (!m_socket)
+    return false;   // the loop ran something that dropped the socket
   if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->error() == QAbstractSocket::UnknownSocketError)
     m_socket->abort();   // given up: kConnectMs over or stopped
   if (m_socket->state() == QAbstractSocket::ConnectedState)

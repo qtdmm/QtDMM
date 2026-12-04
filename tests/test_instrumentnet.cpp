@@ -202,6 +202,23 @@ int main(int argc, char **argv)
     for (int fd : fds)
       ::close(fd);
   }
+  // a second question while the first still connects: dropped, no crash (R23-08)
+  {
+    QList<int> fds;
+    const quint16 port = fullListener(fds);
+    InstrumentDevice twice(QString("TCPIP 127.0.0.1:%1").arg(port));
+    bool twiceGone = false;
+    QObject::connect(&twice, &InstrumentDevice::finished, [&twiceGone] { twiceGone = true; });
+    twice.open(QIODevice::ReadWrite);
+    twice.write("*IDN?\n");
+    waitFor([] { return false; }, 200);
+    twice.write("MEAS?\n");
+    waitFor([] { return false; }, 500);
+    check(!twiceGone && twice.isOpen(), "two questions while connecting: still open");
+    twice.close();
+    for (int fd : fds)
+      ::close(fd);
+  }
 #endif
 
   if (failed == 0)
