@@ -253,24 +253,22 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   {
     m_test->setEnabled(true);
     m_identity = identity;
-    m_identityOf = m_port->text().trimmed();
+    m_identityOf = m_asked;
     // with spaces, so a long answer wraps
     const Scpi::Identity idn = Scpi::identity(identity);
     const QString shown = idn.isValid() ? QString("%1 %2 (%3)").arg(idn.vendor, idn.model,
                                                                        QStringList({ idn.serial, idn.firmware }).join(", "))
                                         : identity;
     m_hint->setText(QString::fromUtf8("\u2713 ") + shown);
-    if (std::exchange(m_nextAfterTest, false))
-      next();
+    nextAfterTest();
   });
   connect(m_probeIdn, &InstrumentProbe::failed, this, [this](const QString &why)
   {
     m_test->setEnabled(true);
     m_identity.clear();
-    m_identityOf = m_port->text().trimmed();   // asked: Next goes on without a model
+    m_identityOf = m_asked;   // asked: Next goes on without a model
     m_hint->setText(tr("No answer: %1").arg(why));
-    if (std::exchange(m_nextAfterTest, false))
-      next();
+    nextAfterTest();
   });
   connect(m_port, &QLineEdit::textChanged, this, [this](const QString &text)
   {
@@ -1014,8 +1012,16 @@ void AddDeviceDlg::focusPort()
     m_port->setFocus();
 }
 
+void AddDeviceDlg::nextAfterTest()
+{
+  // Next waited for this answer: on only if still there, at the same address
+  if (std::exchange(m_nextAfterTest, false) && page() == PortPage && m_port->text().trimmed() == m_asked)
+    next();
+}
+
 void AddDeviceDlg::testInstrument()
 {
+  m_asked = m_port->text().trimmed();
   m_test->setEnabled(false);
   updateButtons();
   m_hint->setText(tr("Asking %1 ...").arg(m_port->text().trimmed()));
@@ -1089,6 +1095,7 @@ void AddDeviceDlg::keyPressEvent(QKeyEvent *event)
 
 void AddDeviceDlg::back()
 {
+  m_nextAfterTest = false;   // a pending *IDN? answer must not go on
   if (page() == TargetPage)
     showPage(isNode(m_connection) ? NodePage : DevicePage);
   else if (page() == NodePage)
