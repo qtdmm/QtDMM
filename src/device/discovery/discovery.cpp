@@ -539,13 +539,13 @@ void InstrumentNetDiscoverer::start()
 {
   // the SCPI port from SRV; LXI announces its web page, SCPI is on 5025 there
   const std::pair<const char *, bool> services[] = { { "_scpi-raw._tcp.local", true }, { "_lxi._tcp.local", false } };
-  QSet<QString> seen;
+  m_seen.clear();
   for (const auto &[service, ownPort] : services)
   {
     auto *browser = new MdnsBrowser(this);
     m_browsers << browser;
     ++m_running;
-    connect(browser, &MdnsBrowser::found, this, [this, ownPort, seen](const MdnsBrowser::Service &s) mutable
+    connect(browser, &MdnsBrowser::found, this, [this, ownPort](const MdnsBrowser::Service &s)
     {
       // QtDMM's own SCPI server announces itself too: not an instrument to add
       if (s.instance.startsWith(QLatin1String("QtDMM ")))
@@ -555,9 +555,9 @@ void InstrumentNetDiscoverer::start()
       Candidate c;
       c.kind = Candidate::Network;
       c.key = QString("%1:%2").arg(where).arg(port);
-      if (seen.contains(c.key))
+      if (m_seen.contains(c.key))
         return;
-      seen.insert(c.key);
+      m_seen.insert(c.key);
       QString name = s.instance;
       name.remove(QRegularExpression(QStringLiteral("\\.?_(scpi-raw|lxi)\\._tcp.*$")));
       c.title = name.isEmpty() ? QCoreApplication::translate("Discovery", "SCPI instrument") : name;

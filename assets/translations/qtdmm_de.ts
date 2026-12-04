@@ -133,161 +133,161 @@
         <translation>&amp;Anschluss:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1021"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1027"/>
         <source>Asking %1 ...</source>
         <translation>Frage %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="271"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="270"/>
         <source>No answer: %1</source>
         <translation>Keine Antwort: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="307"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="305"/>
         <source>The name in My devices</source>
         <translation>Der Name in „Meine Geräte“</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="308"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="306"/>
         <source>Na&amp;me:</source>
         <translation>Na&amp;me:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="381"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="385"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="390"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="379"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="383"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="388"/>
         <source>Simulate</source>
         <translation>Simulieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="381"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="379"/>
         <source>Test signals</source>
         <translation>Testsignale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="385"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="557"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="383"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="555"/>
         <source>Power supply</source>
         <translation>Netzteil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="386"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="384"/>
         <source>&lt;p&gt;A power supply with one to four channels, operated on its front: a knob for the voltage and OUT for each channel. Each channel&apos;s voltage is a value as a meter&apos;s.&lt;/p&gt;&lt;p&gt;Ideal at first; rise and fall time, overshoot, ripple, noise and drift make it a worse one.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a dual supply to try a setup before the real one is there.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Ein Netzteil mit einem bis vier Kanälen, bedient an seiner Frontplatte: je Kanal ein Drehknopf für die Spannung und OUT. Die Spannung jedes Kanals ist ein Wert wie der eines Messgeräts.&lt;/p&gt;&lt;p&gt;Zunächst ideal; Anstiegs- und Abfallzeit, Überschwingen, Welligkeit, Rauschen und Drift machen es schlechter.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Beispiel:&lt;/b&gt; ein Doppelnetzteil, um einen Aufbau auszuprobieren, bevor das echte da ist.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="390"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="563"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="388"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="561"/>
         <source>Function generator</source>
         <translation>Funktionsgenerator</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="391"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="389"/>
         <source>&lt;p&gt;A function generator operated on its front: sine, square, ramp or pulse, knobs for frequency, amplitude and offset, OUT. It gives what a meter at its output reads - RMS, peak to peak, frequency, mean - and up to 0.5 Hz the voltage itself as a curve.&lt;/p&gt;&lt;p&gt;Ideal at first; frequency and amplitude errors, a cutoff and noise make it a worse one.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; the generator of the OWON SDS215S before it is there.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Ein Funktionsgenerator, bedient an seiner Frontplatte: Sinus, Rechteck, Rampe oder Puls, Knöpfe für Frequenz, Amplitude und Offset, OUT. Er liefert, was ein Messgerät an seinem Ausgang abliest – Effektivwert, Spitze-Spitze, Frequenz, Mittelwert – und bis 0,5 Hz die Spannung selbst als Kurve.&lt;/p&gt;&lt;p&gt;Zuerst ideal; Frequenz- und Amplitudenfehler, eine Grenzfrequenz und Rauschen machen ihn schlechter.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Beispiel:&lt;/b&gt; der Generator des OWON SDS215S, bevor er da ist.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="551"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="549"/>
         <source>Simulated</source>
         <translation>Simuliert</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="575"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="573"/>
         <source>Calculated</source>
         <translation>Berechnet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="600"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="598"/>
         <source>Device UUID, e.g. 5A1C3E2B-8F4D-4C6A-9B7E-1D2F3A4B5C6D</source>
         <translation>Geräte-UUID, z. B. 5A1C3E2B-8F4D-4C6A-9B7E-1D2F3A4B5C6D</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="605"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="603"/>
         <source>host:port of a bridge, or TCPIP host:port of an instrument</source>
         <translation>host:port einer Bridge oder TCPIP host:port eines Geräts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="630"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="628"/>
         <source>Bluetooth cannot be used: %1</source>
         <translation>Bluetooth ist nicht nutzbar: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="768"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="766"/>
         <source>Listening to the meter: its first reading tells which model it is ...</source>
         <translation>Das Messgerät wird abgehört: seine erste Messung sagt, welches Modell es ist ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="776"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="774"/>
         <source>No reading came, so the model is not known: choose it on the next page.</source>
         <translation>Keine Messung gekommen, das Modell ist nicht bekannt: auf der nächsten Seite auswählen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="787"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="785"/>
         <source>Its first reading says: %1.</source>
         <translation>Seine erste Messung sagt: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="787"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="785"/>
         <source> or </source>
         <translation> oder </translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="851"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="849"/>
         <source>The search failed (%1). Or type the address.</source>
         <translation>Die Suche ist fehlgeschlagen (%1). Oder die Adresse eingeben.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="993"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="991"/>
         <source>Nothing found for &quot;%1&quot;.</source>
         <translation>Nichts gefunden für &quot;%1&quot;.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1139"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1146"/>
         <source>What is to be calculated?</source>
         <translation>Was soll berechnet werden?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1139"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1146"/>
         <source>What is to be simulated?</source>
         <translation>Was soll simuliert werden?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1143"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1150"/>
         <source>Connect it now?</source>
         <translation>Gleich verbinden?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1145"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1152"/>
         <source>Which values to simulate?</source>
         <translation>Welche Werte simulieren?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1146"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1153"/>
         <source>Which power supply?</source>
         <translation>Welches Netzteil?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1147"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1154"/>
         <source>Which function generator?</source>
         <translation>Welcher Funktionsgenerator?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1148"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1155"/>
         <source>Which value to integrate?</source>
         <translation>Welchen Wert integrieren?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1149"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1156"/>
         <source>What to calculate?</source>
         <translation>Was berechnen?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1185"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1192"/>
         <source>Simulated meter</source>
         <translation>Simuliertes Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="454"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="452"/>
         <source>&lt; &amp;Back</source>
         <translation>&lt; &amp;Zurück</translation>
     </message>
@@ -322,133 +322,133 @@
         <translation>Aus den Werten deiner Geräte berechnet: eine Formel, ein Integral …</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="342"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="340"/>
         <source>&amp;Connect</source>
         <translation>&amp;Verbinden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="342"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="340"/>
         <source>into My devices and connect at once</source>
         <translation>in Meine Geräte und gleich verbinden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="343"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="341"/>
         <source>Keeps it in My devices and reads it at once: with a front panel, recorded, in formulas and over SCPI</source>
         <translation>Behält es in Meine Geräte und liest es sofort: mit Frontplatte, aufgenommen, in Formeln und über SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="347"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="345"/>
         <source>&amp;Save only</source>
         <translation>&amp;Nur speichern</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="347"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="345"/>
         <source>into My devices, without connecting</source>
         <translation>in Meine Geräte, ohne zu verbinden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="348"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="346"/>
         <source>Keeps it in My devices; Connect in its context menu reads it later</source>
         <translation>Behält es in Meine Geräte; Verbinden im Kontextmenü liest es später</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="382"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="380"/>
         <source>&lt;p&gt;Up to 16 values on a clock, each a shape between a minimum and a maximum - sine, triangle, square, sawtooth, random, a discharge - plus noise, or a formula over time.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a sine between 0 and 10 V every 20 s to try the graph and the alarms.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Bis zu 16 Werte im Takt, jeder eine Form zwischen einem Minimum und einem Maximum - Sinus, Dreieck, Rechteck, Sägezahn, Zufall, eine Entladung - plus Rauschen, oder eine Formel über die Zeit.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Beispiel:&lt;/b&gt; ein Sinus zwischen 0 und 10 V alle 20 s, um Graph und Alarme auszuprobieren.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="396"/>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="402"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="394"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="400"/>
         <source>Calculate</source>
         <translation>Rechnen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="396"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="394"/>
         <source>Formula</source>
         <translation>Formel</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="397"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="395"/>
         <source>&lt;p&gt;Computes up to 16 values from the readings of your devices with formulas of your own: a power from a voltage and a current, a resistance, a dew point.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Inputs:&lt;/b&gt; one or more devices, each with all its values (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; ...).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; in W - a supply&apos;s voltage times a load&apos;s current is the power the load takes.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Berechnet bis zu 16 Werte aus den Messwerten deiner Geräte mit eigenen Formeln: eine Leistung aus Spannung und Strom, einen Widerstand, einen Taupunkt.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Eingänge:&lt;/b&gt; ein oder mehrere Geräte, jedes mit all seinen Werten (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; …).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Beispiel:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; in W – die Spannung eines Netzteils mal der Strom einer Last ist die Leistung, die die Last aufnimmt.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="402"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="400"/>
         <source>Integral</source>
         <translation>Integral</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="403"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="401"/>
         <source>&lt;p&gt;Sums one value up over time, from a start you choose: when a recording starts, when the value rises above a threshold, or by hand.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Input:&lt;/b&gt; one value of one device.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; a load&apos;s power in W gives the energy it took in Wh, a battery&apos;s current in A the charge in Ah.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Summiert einen Wert über die Zeit auf, ab einem Start deiner Wahl: wenn eine Aufnahme beginnt, wenn der Wert über eine Schwelle steigt, oder von Hand.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Eingang:&lt;/b&gt; ein Wert eines Geräts.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Beispiel:&lt;/b&gt; die Leistung einer Last in W ergibt die aufgenommene Energie in Wh, der Strom einer Batterie in A die Ladung in Ah.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="455"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="453"/>
         <source>&amp;Next &gt;</source>
         <translation>&amp;Weiter &gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="602"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="600"/>
         <source>Bluetooth address, e.g. AA:BB:CC:DD:EE:FF</source>
         <translation>Bluetooth-Adresse, z. B. AA:BB:CC:DD:EE:FF</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="606"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="604"/>
         <source>e.g. /dev/ttyUSB0 or COM3</source>
         <translation>z. B. /dev/ttyUSB0 oder COM3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="655"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="653"/>
         <source>Nothing found</source>
         <translation>Nichts gefunden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="715"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="713"/>
         <source>Already in My devices: %1</source>
         <translation>Schon in „Meine Geräte“: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="844"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="842"/>
         <source>This is &quot;%1&quot; of My devices: the next page changes it, no second entry.</source>
         <translation>Das ist „%1“ aus „Meine Geräte“: Die nächste Seite ändert diesen Eintrag, es entsteht kein zweiter.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="849"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="847"/>
         <source>Searching ...</source>
         <translation>Suche ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="854"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="852"/>
         <source>Nothing found. Is the meter&apos;s Bluetooth on and no other program connected to it? Or type its address.</source>
         <translation>Nichts gefunden. Ist Bluetooth am Messgerät an und kein anderes Programm damit verbunden? Oder die Adresse eintippen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="858"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="856"/>
         <source>Nothing found. Is the meter switched on and its cable plugged in? Or type the port.</source>
         <translation>Nichts gefunden. Ist das Messgerät eingeschaltet und das Kabel eingesteckt? Oder den Anschluss eintippen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="860"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="858"/>
         <source>Choose where the meter is, or type the port.</source>
         <translation>Wählen Sie, wo das Messgerät angeschlossen ist, oder tippen Sie den Anschluss ein.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1136"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1143"/>
         <source>How is the meter connected?</source>
         <translation>Wie ist das Messgerät angeschlossen?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1141"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1148"/>
         <source>Where is it connected?</source>
         <translation>Wo ist es angeschlossen?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1142"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1149"/>
         <source>Which meter is it?</source>
         <translation>Welches Messgerät ist es?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1184"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1191"/>
         <source>Meter</source>
         <translation>Messgerät</translation>
     </message>
@@ -2629,7 +2629,7 @@
 <context>
     <name>DeviceSettings</name>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="452"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="457"/>
         <source>Value %1:</source>
         <translation>Wert %1:</translation>
     </message>
@@ -2654,138 +2654,138 @@
         <translation>Die Einheit von Wert %1. Automatisch: die Einheit, die sein Name nennt („V:“, „mA:“), sonst keine. Eine hier gewählte Einheit nimmt die Zahl so, wie sie gesendet wird.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="229"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="234"/>
         <source>Manual settings</source>
         <translation>Manuelle Einstellung</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="230"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="235"/>
         <source>All vendors</source>
         <translation>Alle Hersteller</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="452"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="457"/>
         <source>Value %1 (%2):</source>
         <translation>Wert %1 (%2):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="857"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="862"/>
         <source>none</source>
         <translation>keiner</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="922"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="927"/>
         <source>%1 was not found or does not run. Install sigrok-cli, or set its path in the settings, page General.</source>
         <translation>%1 wurde nicht gefunden oder läuft nicht. sigrok-cli installieren oder den Pfad in den Einstellungen, Seite Allgemein, angeben.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="925"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="930"/>
         <source>%1 has no driver &quot;%2&quot;; see sigrok-cli --list-supported.</source>
         <translation>%1 hat keinen Treiber „%2&quot;; siehe sigrok-cli --list-supported.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="927"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="932"/>
         <source>%1 found.</source>
         <translation>%1 gefunden.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="937"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="942"/>
         <source>Running %1 --driver %2 --scan ...</source>
         <translation>%1 --driver %2 --scan läuft …</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="959"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="964"/>
         <source>No meter answered within 30 s (a serial port without a SCPI meter keeps sigrok-cli waiting).</source>
         <translation>Kein Messgerät hat innerhalb von 30 s geantwortet (an einer seriellen Schnittstelle ohne SCPI-Gerät wartet sigrok-cli endlos).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="961"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="966"/>
         <source>Found: %1</source>
         <translation>Gefunden: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="963"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="968"/>
         <source>No meter answered.</source>
         <translation>Kein Messgerät hat geantwortet.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="973"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="978"/>
         <source>This QtDMM was built without Bluetooth support, so it cannot connect to this meter.</source>
         <translation>Dieses QtDMM wurde ohne Bluetooth-Unterstützung gebaut und kann sich daher nicht mit diesem Messgerät verbinden.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="979"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="984"/>
         <source>Search for the device (a few seconds)</source>
         <translation>Nach dem Gerät suchen (einige Sekunden)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="989"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="994"/>
         <source>Pick the device or type its Bluetooth address.</source>
         <translation>Gerät auswählen oder seine Bluetooth-Adresse eingeben.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="992"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="997"/>
         <source>Switch the meter&apos;s Bluetooth on (it shows the Bluetooth symbol) before scanning or connecting.</source>
         <translation>Schalte das Bluetooth des Messgeräts ein (das Bluetooth-Symbol erscheint), bevor du suchst oder verbindest.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="998"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1003"/>
         <source>The board or sensor sends BTHome v2 without encryption; no key is needed. Its values come in the order it sends them.</source>
         <translation>Die Platine oder der Sensor sendet BTHome v2 ohne Verschlüsselung; ein Schlüssel ist nicht nötig. Die Werte kommen in der Reihenfolge, in der er sie sendet.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1003"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1008"/>
         <source>The key is the 32-digit &quot;Encryption key&quot; VictronConnect shows under Product info, Instant readout via Bluetooth.</source>
         <translation>Der Schlüssel ist der 32-stellige „Verschlüsselungsschlüssel&quot;, den VictronConnect unter Produktinfo, Sofortanzeige über Bluetooth zeigt.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1016"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1021"/>
         <source>Scanning for %1 (%2 s)...</source>
         <translation>Suche nach %1 (%2 s)...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1017"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1022"/>
         <source>Scanning for BTHome devices (%1 s)...</source>
         <translation>Suche nach BTHome-Geräten (%1 s)...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1018"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1023"/>
         <source>Scanning for Victron devices (%1 s)...</source>
         <translation>Suche Victron-Geräte (%1 s)…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1031"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1036"/>
         <source>The search failed: %1</source>
         <translation>Die Suche ist fehlgeschlagen: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1036"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1041"/>
         <source>No meter found. Is its Bluetooth switched on, and no other program connected to it?</source>
         <translation>Kein Messgerät gefunden. Ist sein Bluetooth eingeschaltet und kein anderes Programm damit verbunden?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1037"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1042"/>
         <source>No BTHome device found. Does the board send (BTHome v2, UUID 0xFCD2)?</source>
         <translation>Kein BTHome-Gerät gefunden. Sendet die Platine (BTHome v2, UUID 0xFCD2)?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1038"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1043"/>
         <source>No Victron device found. Is Bluetooth on, and Instant readout enabled on the device?</source>
         <translation>Kein Victron-Gerät gefunden. Ist Bluetooth an und die Sofortanzeige am Gerät aktiviert?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1052"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1057"/>
         <source>Load DMM description</source>
         <translation>DMM Beschreibung laden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1052"/>
-        <location filename="../../src/ui/devicesettings.cpp" line="1078"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1057"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1083"/>
         <source>DMM description (*.cfg)</source>
         <translation>DMM Beschreibung (*.cfg)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1078"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1083"/>
         <source>Save DMM description</source>
         <translation>DMM Beschreibung speichern</translation>
     </message>
@@ -5918,9 +5918,45 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/tcprawlink.cpp" line="44"/>
+        <location filename="../../src/device/instrument/tcprawlink.cpp" line="48"/>
         <source>No connection to %1:%2: %3</source>
         <translation>Keine Verbindung zu %1:%2: %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="174"/>
+        <source>%1 is not there (the usbtmc driver lets go of it while libusb has it): choose the instrument as USBTMC usb:vendor:product.</source>
+        <translation>%1 ist nicht da (der usbtmc-Treiber gibt es frei, solange libusb es hat): Gerät als USBTMC usb:Hersteller:Produkt wählen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="175"/>
+        <source>%1 is no USB-TMC instrument.</source>
+        <translation>%1 ist kein USB-TMC-Gerät.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="183"/>
+        <source>libusb: %1</source>
+        <translation>libusb: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="190"/>
+        <source>%1 is not plugged in.</source>
+        <translation>%1 ist nicht eingesteckt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="198"/>
+        <source>No access to %1: the user needs the right to the USB device.</source>
+        <translation>Kein Zugriff auf %1: der Benutzer braucht das Recht auf das USB-Gerät.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="199"/>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="207"/>
+        <source>Cannot open %1: %2</source>
+        <translation>%1 lässt sich nicht öffnen: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="206"/>
+        <source>%1 is in use by another program.</source>
+        <translation>%1 wird von einem anderen Programm benutzt.</translation>
     </message>
 </context>
 <context>
@@ -12018,56 +12054,24 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
 <context>
     <name>UsbTmcDevice</name>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="196"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="207"/>
         <source>No USB-TMC instrument %1 is plugged in.</source>
         <translation>Kein USB-TMC-Instrument %1 angesteckt.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="204"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="215"/>
         <source>No access to %1: it needs the udev rule of QtDMM for USB-TMC instruments.</source>
         <translation>Kein Zugriff auf %1: dafür braucht es die udev-Regel von QtDMM für USB-TMC-Geräte.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="205"/>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="199"/>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="207"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="216"/>
         <source>Cannot open %1: %2</source>
         <translation>%1 lässt sich nicht öffnen: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/usbtmc.cpp" line="221"/>
+        <location filename="../../src/device/transports/usbtmc.cpp" line="232"/>
         <source>USB-TMC instruments cannot be read on this system yet (%1).</source>
         <translation>USB-TMC-Geräte können auf diesem System noch nicht gelesen werden (%1).</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="174"/>
-        <source>%1 is not there (the usbtmc driver lets go of it while libusb has it): choose the instrument as USBTMC usb:vendor:product.</source>
-        <translation>%1 ist nicht da (der usbtmc-Treiber gibt es frei, solange libusb es hat): Gerät als USBTMC usb:Hersteller:Produkt wählen.</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="175"/>
-        <source>%1 is no USB-TMC instrument.</source>
-        <translation>%1 ist kein USB-TMC-Gerät.</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="183"/>
-        <source>libusb: %1</source>
-        <translation>libusb: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="190"/>
-        <source>%1 is not plugged in.</source>
-        <translation>%1 ist nicht eingesteckt.</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="198"/>
-        <source>No access to %1: the user needs the right to the USB device.</source>
-        <translation>Kein Zugriff auf %1: der Benutzer braucht das Recht auf das USB-Gerät.</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/transports/usbtmclibusb.cpp" line="206"/>
-        <source>%1 is in use by another program.</source>
-        <translation>%1 wird von einem anderen Programm benutzt.</translation>
     </message>
 </context>
 <context>
