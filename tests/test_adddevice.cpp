@@ -12,6 +12,7 @@
 #include <QTcpServer>
 #include <QtWidgets>
 #include <QTemporaryDir>
+#include <QTest>
 
 #include "ui/dialogs/adddevicedlg.h"
 #include "device/discovery/discovery.h"
@@ -528,6 +529,19 @@ int main(int argc, char **argv)
     way->setCurrentIndex(NetAddressEdit::Bridge);
     Q_EMIT way->activated(NetAddressEdit::Bridge);
     check(port->value() == 4000 && net.entry() == "RFC2217 10.0.0.7:4000", "net fields: bridge port 4000: " + net.entry());
+    // typed key by key: a ':' stays until the address is left (R23-01)
+    way->setCurrentIndex(NetAddressEdit::ScpiSocket);
+    Q_EMIT way->activated(NetAddressEdit::ScpiSocket);
+    host->clear();
+    QTest::keyClicks(host, "192.168.1.5:5026");
+    check(host->text() == "192.168.1.5:5026" && net.entry() == "TCPIP 192.168.1.5:5026",
+          "net fields: host:port typed: " + host->text() + " -> " + net.entry());
+    Q_EMIT host->editingFinished();
+    check(host->text() == "192.168.1.5" && port->value() == 5026, "net fields: typed host:port spread when left: " + host->text());
+    host->clear();
+    QTest::keyClicks(host, "fe80::1");
+    Q_EMIT host->editingFinished();
+    check(host->text() == "fe80::1" && net.entry() == "TCPIP [fe80::1]:5026", "net fields: IPv6 typed: " + net.entry());
     // VXI-11 and HiSLIP not yet to choose
     auto *items = qobject_cast<QStandardItemModel *>(way->model());
     check(items && !items->item(NetAddressEdit::Vxi11)->isEnabled() && !items->item(NetAddressEdit::Hislip)->isEnabled(),
@@ -544,6 +558,14 @@ int main(int argc, char **argv)
       p->setValue(5189);
       check(settings.keys().value("Port settings/device") == "TCPIP 127.0.0.1:5189",
             "device settings: the port edited: " + settings.keys().value("Port settings/device").toString());
+      // typing does not fill the port list: one item of its own (R23-04)
+      auto *combo = settings.findChild<QComboBox *>("port");
+      const int before = combo ? combo->count() : -1;
+      auto *h = fields->findChild<QLineEdit *>("ui_netHost");
+      h->clear();
+      QTest::keyClicks(h, "10.0.0.77");
+      check(combo && combo->count() <= before + 1 && settings.keys().value("Port settings/device") == "TCPIP 10.0.0.77:5189",
+            QString("device settings: one list item while typing: %1 -> %2").arg(before).arg(combo ? combo->count() : -1));
     }
     settings.load({ { "DMM/model", "Manual" }, { "Port settings/device", "/dev/ttyUSB0" } });
     check(fields && fields->isHidden(), "device settings: the port list for a serial port");

@@ -171,8 +171,8 @@ std::unique_ptr<InstrumentLink> UsbTmcLibusbLink::open(const QString &path, int 
     // /dev/usbtmcN is gone while the usbtmc driver is detached (an earlier
     // run that ended without letting go): the ids still find it
     *error = path.startsWith(QLatin1String("/dev/"))
-               ? QCoreApplication::translate("UsbTmcDevice", "%1 is not there (the usbtmc driver lets go of it while libusb has it): choose the instrument as USBTMC usb:vendor:product.").arg(path)
-               : QCoreApplication::translate("UsbTmcDevice", "%1 is no USB-TMC instrument.").arg(path);
+               ? QCoreApplication::translate("InstrumentDevice", "%1 is not there (the usbtmc driver lets go of it while libusb has it): choose the instrument as USBTMC usb:vendor:product.").arg(path)
+               : QCoreApplication::translate("InstrumentDevice", "%1 is no USB-TMC instrument.").arg(path);
     return nullptr;
   }
   std::unique_ptr<UsbTmcLibusbLink> link(new UsbTmcLibusbLink());
@@ -180,14 +180,14 @@ std::unique_ptr<InstrumentLink> UsbTmcLibusbLink::open(const QString &path, int 
   if (const int rc = libusb_init(&link->m_ctx); rc != 0)
   {
     link->m_ctx = nullptr;
-    *error = QCoreApplication::translate("UsbTmcDevice", "libusb: %1").arg(errorText(rc));
+    *error = QCoreApplication::translate("InstrumentDevice", "libusb: %1").arg(errorText(rc));
     return nullptr;
   }
   Interface iface;
   libusb_device *dev = find(link->m_ctx, w, &iface);
   if (!dev)
   {
-    *error = QCoreApplication::translate("UsbTmcDevice", "%1 is not plugged in.").arg(path);
+    *error = QCoreApplication::translate("InstrumentDevice", "%1 is not plugged in.").arg(path);
     return nullptr;
   }
   const int rc = libusb_open(dev, &link->m_handle);
@@ -195,16 +195,16 @@ std::unique_ptr<InstrumentLink> UsbTmcLibusbLink::open(const QString &path, int 
   if (rc != 0)
   {
     link->m_handle = nullptr;
-    *error = rc == LIBUSB_ERROR_ACCESS ? QCoreApplication::translate("UsbTmcDevice", "No access to %1: the user needs the right to the USB device.").arg(path)
-                                       : QCoreApplication::translate("UsbTmcDevice", "Cannot open %1: %2").arg(path, errorText(rc));
+    *error = rc == LIBUSB_ERROR_ACCESS ? QCoreApplication::translate("InstrumentDevice", "No access to %1: the user needs the right to the USB device.").arg(path)
+                                       : QCoreApplication::translate("InstrumentDevice", "Cannot open %1: %2").arg(path, errorText(rc));
     return nullptr;
   }
   // a kernel driver (Linux: usbtmc) lets go while we have it, and gets it back
   libusb_set_auto_detach_kernel_driver(link->m_handle, 1);
   if (const int claim = libusb_claim_interface(link->m_handle, iface.number); claim != 0)
   {
-    *error = claim == LIBUSB_ERROR_BUSY ? QCoreApplication::translate("UsbTmcDevice", "%1 is in use by another program.").arg(path)
-                                        : QCoreApplication::translate("UsbTmcDevice", "Cannot open %1: %2").arg(path, errorText(claim));
+    *error = claim == LIBUSB_ERROR_BUSY ? QCoreApplication::translate("InstrumentDevice", "%1 is in use by another program.").arg(path)
+                                        : QCoreApplication::translate("InstrumentDevice", "Cannot open %1: %2").arg(path, errorText(claim));
     return nullptr;
   }
   link->m_interface = iface.number;
@@ -277,7 +277,7 @@ bool UsbTmcLibusbLink::send(const QByteArray &bytes, bool *gone)
   return false;
 }
 
-bool UsbTmcLibusbLink::write(const QByteArray &line)
+bool UsbTmcLibusbLink::write(const QByteArray &line, const std::atomic<bool> &)
 {
   bool gone = false;
   // a command the instrument did not take (a halt, a timeout) is no reason

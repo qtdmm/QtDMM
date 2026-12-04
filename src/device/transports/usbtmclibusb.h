@@ -50,7 +50,7 @@ public:
   };
   static Strings strings(const QString &path);
 
-  bool       write(const QByteArray &line) override;
+  bool       write(const QByteArray &line, const std::atomic<bool> &stop) override;
   QByteArray read(bool *gone, const std::atomic<bool> &stop) override;
   void       noAnswer() override;
   QString    error() const override { return m_error; }

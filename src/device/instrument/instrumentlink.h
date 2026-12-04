@@ -15,8 +15,9 @@ class InstrumentLink
 {
 public:
   virtual ~InstrumentLink() = default;
-  /// One message (a line without its LF); false when the instrument is gone.
-  virtual bool write(const QByteArray &line) = 0;
+  /// One message (a line without its LF); false when the instrument is
+  /// gone. @p stop ends a wait (for the connection) early.
+  virtual bool write(const QByteArray &line, const std::atomic<bool> &stop) = 0;
   /// The answer of the question just written; empty when none came within
   /// the timeout. @p gone: the instrument is gone (unplugged, the
   /// connection closed), @p stop ends a wait early.

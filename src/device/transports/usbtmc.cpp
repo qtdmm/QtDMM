@@ -46,7 +46,7 @@ public:
   FileLink(int fd, bool usbtmc) : m_fd(fd), m_usbtmc(usbtmc) {}
   ~FileLink() override { ::close(m_fd); }
 
-  bool write(const QByteArray &line) override
+  bool write(const QByteArray &line, const std::atomic<bool> &) override
   {
     const QByteArray out = line + '\n';
     qsizetype done = 0;
@@ -156,6 +156,30 @@ bool UsbTmc::supported()
 #endif
 }
 
+#ifdef Q_OS_LINUX
+namespace
+{
+/// The kernel driver's node of "usb:vid:pid[:serial]": the first with those
+/// ids and, if given, that serial number; empty when none is plugged in.
+QString nodeForIds(const QString &path)
+{
+  QStringList nodes;
+  UsbTmc::availablePorts(nodes);
+  const QStringList want = path.split(':');
+  const QString serial = want.value(3);
+  for (const QString &node : nodes)
+  {
+    const UsbTmc::Info i = UsbTmc::info(node);
+    if (QString::number(i.vid, 16).rightJustified(4, '0') == want.value(1).toLower()
+        && QString::number(i.pid, 16).rightJustified(4, '0') == want.value(2).toLower()
+        && (serial.isEmpty() || i.serial == serial))
+      return UsbTmc::pathForEntry(node);
+  }
+  return QString();
+}
+}   // namespace
+#endif
+
 std::unique_ptr<InstrumentLink> UsbTmc::openLink(const QString &path, int timeoutMs, QString *error)
 {
   std::unique_ptr<InstrumentLink> link;
@@ -177,20 +201,7 @@ std::unique_ptr<InstrumentLink> UsbTmc::openLink(const QString &path, int timeou
     QString file = path;
     if (path.startsWith(QLatin1String("usb:")))
     {
-      file.clear();
-      QStringList nodes;
-      availablePorts(nodes);
-      const QStringList want = path.split(':');
-      for (const QString &node : nodes)
-      {
-        const Info i = info(node);
-        if (QString::number(i.vid, 16).rightJustified(4, '0') == want.value(1).toLower()
-            && QString::number(i.pid, 16).rightJustified(4, '0') == want.value(2).toLower())
-        {
-          file = pathForEntry(node);
-          break;
-        }
-      }
+      file = nodeForIds(path);
       if (file.isEmpty())
       {
         *error = tr("No USB-TMC instrument %1 is plugged in.").arg(path);
@@ -277,6 +288,7 @@ UsbTmc::Info UsbTmc::info(const QString &path)
   };
   i.manufacturer = read("manufacturer");
   i.product = read("product");
+  i.serial = read("serial");
   i.vid = quint16(read("idVendor").toUInt(nullptr, 16));
   i.pid = quint16(read("idProduct").toUInt(nullptr, 16));
 #else

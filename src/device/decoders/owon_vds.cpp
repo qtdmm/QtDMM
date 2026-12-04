@@ -8,7 +8,7 @@
 // OWON VDS PC oscilloscopes through the SCPI server of OWON's software
 // (TCPIP 127.0.0.1:5188; the baud rate unused)
 static const bool registered = []() {
-  DmmDecoder::addConfig({"OWON", "VDS1022", "", 115200, FrameFormat::OwonVDS, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 4});
+  DmmDecoder::addConfig({"OWON", "VDS1022", "", 115200, FrameFormat::OwonVDS, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 2 * DecoderOwonVDS::kValuesPerChannel});
   return true;
 }();
 

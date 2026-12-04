@@ -156,6 +156,7 @@ protected:
   QStringListModel *m_portlist;
   /// A port on the network as single fields, in place of the port list.
   class NetAddressEdit *m_net = nullptr;
+  QString m_netItem;   ///< the port list's item added by m_net, replaced on each edit
   /// The fields for a network entry, the port list for any other.
   void           updateNetFields();
   std::vector<DmmDecoder::DMMInfo> m_currentVendorModels;

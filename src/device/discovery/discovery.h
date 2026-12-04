@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QObject>
+#include <QSet>
 #include <QStringList>
 #include <QTimer>
 #include <QVariantMap>
@@ -188,6 +189,7 @@ public:
 private:
   QList<MdnsBrowser *> m_browsers;
   int         m_running = 0;
+  QSet<QString> m_seen;   ///< host:port found already, by either service
 };
 
 /// Listens to a meter for its first frame and reports the models the frame

@@ -3,7 +3,9 @@
 #include "device/instrument/tcprawlink.h"
 
 #include <QCoreApplication>
+#include <QEventLoop>
 #include <QTcpSocket>
+#include <QTimer>
 
 namespace
 {
@@ -18,7 +20,7 @@ TcpRawLink::TcpRawLink(QString host, quint16 port, int timeoutMs)
 
 TcpRawLink::~TcpRawLink() = default;
 
-bool TcpRawLink::connected()
+bool TcpRawLink::connected(const std::atomic<bool> &stop)
 {
   if (m_socket && m_socket->state() == QAbstractSocket::ConnectedState)
     return true;
@@ -35,7 +37,21 @@ bool TcpRawLink::connected()
   m_socket = std::make_unique<QTcpSocket>();
   m_socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
   m_socket->connectToHost(m_host, m_port);
-  if (m_socket->waitForConnected(kConnectMs))
+  // waitForConnected() gives the attempt up when its time is over, so not
+  // in slices: a loop of its own ends on connected, an error, kConnectMs,
+  // or stop (looked at every kSliceMs; close() must not wait for seconds)
+  QEventLoop loop;
+  QObject::connect(m_socket.get(), &QTcpSocket::connected, &loop, &QEventLoop::quit);
+  QObject::connect(m_socket.get(), &QTcpSocket::errorOccurred, &loop, &QEventLoop::quit);
+  QTimer tick;
+  QObject::connect(&tick, &QTimer::timeout, &loop, [&loop, &stop] { if (stop.load()) loop.quit(); });
+  tick.start(kSliceMs);
+  QTimer::singleShot(kConnectMs, &loop, &QEventLoop::quit);
+  if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->state() != QAbstractSocket::UnconnectedState)
+    loop.exec();
+  if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->error() == QAbstractSocket::UnknownSocketError)
+    m_socket->abort();   // given up: kConnectMs over or stopped
+  if (m_socket->state() == QAbstractSocket::ConnectedState)
   {
     m_pending.clear();
     m_wasConnected = true;
@@ -47,9 +63,9 @@ bool TcpRawLink::connected()
   return false;
 }
 
-bool TcpRawLink::write(const QByteArray &line)
+bool TcpRawLink::write(const QByteArray &line, const std::atomic<bool> &stop)
 {
-  if (!connected())
+  if (!connected(stop))
     return false;
   // what came unasked - the late answer of a question given up - goes: it
   // must not answer this one (a question only is read after)

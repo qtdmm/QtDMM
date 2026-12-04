@@ -102,6 +102,7 @@ public:
   bool        isNetInstrument() const;
   /// Asks *IDN? of the address typed (Test, or Next before it).
   void        testInstrument();
+  void        nextAfterTest();
   /// The focus into the port field, or the address of the network fields.
   void        focusPort();
   /// Page 2: a find of the search, shown as a card (recognised meters first).
@@ -193,6 +194,7 @@ private:
   QFormLayout     *m_portForm = nullptr; ///< the port row, for Cable and Bluetooth
   QString          m_identity;       ///< the *IDN? answer of m_identityOf
   QString          m_identityOf;     ///< the address m_identity came from
+  QString          m_asked;          ///< the address *IDN? was asked last
   bool             m_nextAfterTest = false;   ///< Next waits for *IDN? (asked itself)
   QList<Candidate> m_found;   ///< in the order of the cards
   QMap<QString, QString> m_inUse;
