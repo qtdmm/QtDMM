@@ -1,11 +1,13 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/instrument/instrumentdevice.h"
+
 #include "device/instrument/tcprawlink.h"
 #include "device/transports/usbtmc.h"
 
 #include <QCoreApplication>
 #include <QLoggingCategory>
+#include <QScopedValueRollback>
 
 Q_LOGGING_CATEGORY(lcInstrument, "qtdmm.instrument", QtWarningMsg)
 
@@ -44,6 +46,12 @@ void InstrumentWorker::send(const QByteArray &message)
     std::atomic<int> &count;
     ~Done() { --count; }
   } done { pending };
+  // a link that waits in an event loop of its own (TcpRawLink connecting)
+  // runs the next queued message inside this one: that one is dropped, the
+  // FrameReader asks again
+  if (m_busy)
+    return;
+  const QScopedValueRollback busy(m_busy, true);
   for (const QByteArray &part : message.split('\n'))
   {
     const QByteArray line = part.trimmed();
