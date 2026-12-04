@@ -41,6 +41,7 @@ public:
   struct Info
   {
     QString manufacturer, product;
+    QString serial;   ///< from sysfs (Linux kernel driver) only
     quint16 vid = 0, pid = 0;
   };
   static Info info(const QString &path);

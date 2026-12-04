@@ -18,7 +18,7 @@ TcpRawLink::TcpRawLink(QString host, quint16 port, int timeoutMs)
 
 TcpRawLink::~TcpRawLink() = default;
 
-bool TcpRawLink::connected()
+bool TcpRawLink::connected(const std::atomic<bool> &stop)
 {
   if (m_socket && m_socket->state() == QAbstractSocket::ConnectedState)
     return true;
@@ -35,7 +35,11 @@ bool TcpRawLink::connected()
   m_socket = std::make_unique<QTcpSocket>();
   m_socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
   m_socket->connectToHost(m_host, m_port);
-  if (m_socket->waitForConnected(kConnectMs))
+  // in slices: close() must not wait for the whole kConnectMs
+  for (int waited = 0; waited < kConnectMs && !stop.load() && m_socket->state() != QAbstractSocket::ConnectedState; waited += kSliceMs)
+    if (m_socket->waitForConnected(kSliceMs) || m_socket->state() == QAbstractSocket::UnconnectedState)
+      break;   // there, or refused
+  if (m_socket->state() == QAbstractSocket::ConnectedState)
   {
     m_pending.clear();
     m_wasConnected = true;
@@ -47,9 +51,9 @@ bool TcpRawLink::connected()
   return false;
 }
 
-bool TcpRawLink::write(const QByteArray &line)
+bool TcpRawLink::write(const QByteArray &line, const std::atomic<bool> &stop)
 {
-  if (!connected())
+  if (!connected(stop))
     return false;
   // what came unasked - the late answer of a question given up - goes: it
   // must not answer this one (a question only is read after)

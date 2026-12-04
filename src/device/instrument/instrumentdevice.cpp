@@ -51,7 +51,7 @@ void InstrumentWorker::send(const QByteArray &message)
       continue;
     if (m_stop.load())
       return;
-    if (!m_link->write(line))
+    if (!m_link->write(line, m_stop))
     {
       Q_EMIT failed(m_link->error());
       return;

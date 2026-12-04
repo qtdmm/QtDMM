@@ -25,7 +25,7 @@ public:
   TcpRawLink(QString host, quint16 port, int timeoutMs);
   ~TcpRawLink() override;
 
-  bool       write(const QByteArray &line) override;
+  bool       write(const QByteArray &line, const std::atomic<bool> &stop) override;
   QByteArray read(bool *gone, const std::atomic<bool> &stop) override;
   void       noAnswer() override;
   QString    error() const override { return m_error; }
@@ -33,7 +33,7 @@ public:
   static constexpr int kConnectMs = 3000;
 
 private:
-  bool connected();
+  bool connected(const std::atomic<bool> &stop);
 
   QString m_host;
   quint16 m_port;
