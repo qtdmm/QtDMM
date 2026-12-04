@@ -3,7 +3,9 @@
 #include "device/instrument/tcprawlink.h"
 
 #include <QCoreApplication>
+#include <QEventLoop>
 #include <QTcpSocket>
+#include <QTimer>
 
 namespace
 {
@@ -35,10 +37,20 @@ bool TcpRawLink::connected(const std::atomic<bool> &stop)
   m_socket = std::make_unique<QTcpSocket>();
   m_socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
   m_socket->connectToHost(m_host, m_port);
-  // in slices: close() must not wait for the whole kConnectMs
-  for (int waited = 0; waited < kConnectMs && !stop.load() && m_socket->state() != QAbstractSocket::ConnectedState; waited += kSliceMs)
-    if (m_socket->waitForConnected(kSliceMs) || m_socket->state() == QAbstractSocket::UnconnectedState)
-      break;   // there, or refused
+  // waitForConnected() gives the attempt up when its time is over, so not
+  // in slices: a loop of its own ends on connected, an error, kConnectMs,
+  // or stop (looked at every kSliceMs; close() must not wait for seconds)
+  QEventLoop loop;
+  QObject::connect(m_socket.get(), &QTcpSocket::connected, &loop, &QEventLoop::quit);
+  QObject::connect(m_socket.get(), &QTcpSocket::errorOccurred, &loop, &QEventLoop::quit);
+  QTimer tick;
+  QObject::connect(&tick, &QTimer::timeout, &loop, [&loop, &stop] { if (stop.load()) loop.quit(); });
+  tick.start(kSliceMs);
+  QTimer::singleShot(kConnectMs, &loop, &QEventLoop::quit);
+  if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->state() != QAbstractSocket::UnconnectedState)
+    loop.exec();
+  if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->error() == QAbstractSocket::UnknownSocketError)
+    m_socket->abort();   // given up: kConnectMs over or stopped
   if (m_socket->state() == QAbstractSocket::ConnectedState)
   {
     m_pending.clear();

@@ -7,9 +7,20 @@
 #include <QCoreApplication>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QElapsedTimer>
+#include <QThread>
 #include <QTimer>
+#include <atomic>
+#ifdef Q_OS_UNIX
+#include <arpa/inet.h>
+#include <fcntl.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
 
 #include "device/instrument/instrumentdevice.h"
+#include "device/instrument/tcprawlink.h"
 #include "device/transport.h"
 #include "testutil.h"
 
@@ -64,6 +75,32 @@ QByteArray answerOf(InstrumentDevice &device, const char *question, int ms = 200
 }
 }   // namespace
 
+#ifdef Q_OS_UNIX
+/// A listener on 127.0.0.1 whose accept queue is full (backlog 0 plus open
+/// clients): a further SYN is dropped, the kernel sends it again after ~1 s.
+quint16 fullListener(QList<int> &fds)
+{
+  const int l = ::socket(AF_INET, SOCK_STREAM, 0);
+  sockaddr_in a{};
+  a.sin_family = AF_INET;
+  a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  ::bind(l, reinterpret_cast<sockaddr *>(&a), sizeof a);
+  ::listen(l, 0);
+  socklen_t len = sizeof a;
+  ::getsockname(l, reinterpret_cast<sockaddr *>(&a), &len);
+  fds << l;
+  for (int i = 0; i < 4; ++i)
+  {
+    const int c = ::socket(AF_INET, SOCK_STREAM, 0);
+    ::fcntl(c, F_SETFL, O_NONBLOCK);
+    ::connect(c, reinterpret_cast<sockaddr *>(&a), sizeof a);
+    fds << c;
+  }
+  waitFor([] { return false; }, 200);
+  return ntohs(a.sin_port);
+}
+#endif
+
 int main(int argc, char **argv)
 {
   QCoreApplication app(argc, argv);
@@ -115,6 +152,57 @@ int main(int argc, char **argv)
   nobody.write("*IDN?\n");
   check(waitFor([&] { return nobodyGone; }, 5000) && nobody.errorString().contains(QString::number(closedPort)),
         "nobody there: finished(), the address in the reason: " + nobody.errorString());
+
+#ifdef Q_OS_UNIX
+  // a slow handshake (the SYN sent again after ~1 s) still connects (R23-07)
+  {
+    QList<int> fds;
+    const quint16 port = fullListener(fds);
+    QList<int> accepted;
+    QTimer drain;
+    QObject::connect(&drain, &QTimer::timeout, [&fds, &accepted]
+    {
+      for (int i = 1; i < fds.size(); ++i)
+        if (fds[i] >= 0)
+        {
+          ::close(fds[i]);
+          fds[i] = -1;
+        }
+      ::fcntl(fds[0], F_SETFL, O_NONBLOCK);
+      for (int c; (c = ::accept(fds[0], nullptr, nullptr)) >= 0;)
+        accepted << c;
+    });
+    QTimer::singleShot(300, &drain, [&drain] { drain.start(50); });
+    std::atomic<bool> stop{false};
+    TcpRawLink link("127.0.0.1", port, 1000);
+    bool ok = false;
+    QThread *thread = QThread::create([&] { ok = link.write("*IDN?", stop); });
+    thread->start();
+    waitFor([thread] { return thread->isFinished(); }, 5000);
+    thread->wait();
+    delete thread;
+    check(ok, "a connection that needs ~1 s is made: " + link.error());
+    drain.stop();
+    for (int fd : fds + accepted)
+      if (fd >= 0)
+        ::close(fd);
+  }
+  // close() while connecting does not wait for the connection (R23-02)
+  {
+    QList<int> fds;
+    const quint16 port = fullListener(fds);
+    InstrumentDevice slow(QString("TCPIP 127.0.0.1:%1").arg(port));
+    slow.open(QIODevice::ReadWrite);
+    slow.write("*IDN?\n");
+    waitFor([] { return false; }, 300);
+    QElapsedTimer t;
+    t.start();
+    slow.close();
+    check(t.elapsed() < 500, QString("close() while connecting: %1 ms").arg(t.elapsed()));
+    for (int fd : fds)
+      ::close(fd);
+  }
+#endif
 
   if (failed == 0)
     qInfo() << "All instrument network tests passed.";
