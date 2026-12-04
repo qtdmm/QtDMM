@@ -77,6 +77,8 @@ NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
   m_port->setValue(kDefaultPort[ScpiSocket]);
   connect(m_way, &QComboBox::activated, this, &NetAddressEdit::wayChosen);
   connect(m_host, &QLineEdit::textEdited, this, &NetAddressEdit::addressEdited);
+  // typed: spread when the address is left (a ':' typed is no whole entry yet)
+  connect(m_host, &QLineEdit::editingFinished, this, [this] { spreadWhole(m_host->text(), true); });
   connect(m_port, &QSpinBox::valueChanged, this, [this] { if (!signalsBlocked()) Q_EMIT changed(); });
   connect(m_device, &QLineEdit::textEdited, this, &NetAddressEdit::changed);
 }
@@ -119,57 +121,78 @@ void NetAddressEdit::wayChosen()
   Q_EMIT changed();
 }
 
+bool NetAddressEdit::isWhole(const QString &text)
+{
+  // a whole entry ("TCPIP0::…", "RFC2217 h:p", "host:port"); an IPv6 address alone is none
+  const QString t = text.trimmed();
+  if (!QHostAddress(t).isNull())
+    return false;
+  return t.contains(QLatin1String("::")) ? InstrumentAddress::parse(t).kind != InstrumentAddress::Kind::None
+                                         : t.contains(' ') || t.contains(':');
+}
+
+void NetAddressEdit::spreadWhole(const QString &text, bool notify)
+{
+  if (!isWhole(text))
+    return;
+  setEntry(text.trimmed());
+  if (notify)
+    Q_EMIT changed();
+}
+
 void NetAddressEdit::addressEdited(const QString &text)
 {
-  // a whole entry pasted: spread over the fields; an IPv6 address alone stays
-  const QString t = text.trimmed();
-  const bool whole = t.contains(QLatin1String("::")) ? InstrumentAddress::parse(t).kind != InstrumentAddress::Kind::None
-                     : t.contains(' ') || (t.contains(':') && QHostAddress(t).isNull());
-  if (whole)
-    setEntry(t);
+  // pasted (more than one character at once): over the fields now; typed
+  // key by key only when the address is left, else "host:" would lose its ':'
+  if (text.size() > m_typed.size() + 1)
+    spreadWhole(text, false);
+  m_typed = m_host->text();
   Q_EMIT changed();
 }
 
 QString NetAddressEdit::entry() const
 {
-  const QString host = m_host->text().trimmed();
-  if (host.isEmpty())
+  Fields f { way(), m_host->text().trimmed(), m_port->value(), m_device->text().trimmed() };
+  // typed, not yet spread: as it will be
+  if (isWhole(f.host))
+    f = parse(f.host, f.way, f.port);
+  return build(f);
+}
+
+QString NetAddressEdit::build(const Fields &f)
+{
+  if (f.host.isEmpty())
     return QString();
-  const QString device = m_device->text().trimmed();
-  switch (way())
+  switch (f.way)
   {
     case ScpiSocket:
-      return QStringLiteral("TCPIP %1:%2").arg(bracketed(host)).arg(m_port->value());
+      return QStringLiteral("TCPIP %1:%2").arg(bracketed(f.host)).arg(f.port);
     case Vxi11:
-      return QStringLiteral("TCPIP0::%1::%2::INSTR").arg(host, device.isEmpty() ? QStringLiteral("inst0") : device);
+      return QStringLiteral("TCPIP0::%1::%2::INSTR").arg(f.host, f.device.isEmpty() ? QStringLiteral("inst0") : f.device);
     case Hislip:
     {
-      const QString name = device.isEmpty() ? QStringLiteral("hislip0") : device;
-      return m_port->value() == InstrumentAddress::kHislipPort
-               ? QStringLiteral("TCPIP0::%1::%2::INSTR").arg(host, name)
-               : QStringLiteral("TCPIP0::%1::%2,%3::INSTR").arg(host, name).arg(m_port->value());
+      const QString name = f.device.isEmpty() ? QStringLiteral("hislip0") : f.device;
+      return f.port == InstrumentAddress::kHislipPort
+               ? QStringLiteral("TCPIP0::%1::%2::INSTR").arg(f.host, name)
+               : QStringLiteral("TCPIP0::%1::%2,%3::INSTR").arg(f.host, name).arg(f.port);
     }
     case Bridge:
     case Rfc2217:
-      return QStringLiteral("RFC2217 %1:%2").arg(bracketed(host)).arg(m_port->value());
+      return QStringLiteral("RFC2217 %1:%2").arg(bracketed(f.host)).arg(f.port);
   }
   return QString();
 }
 
-void NetAddressEdit::setEntry(const QString &entry)
+NetAddressEdit::Fields NetAddressEdit::parse(const QString &entry, Way current, int currentPort)
 {
-  const QSignalBlocker block(this);
   QString e = entry.trimmed();
   const InstrumentAddress a = InstrumentAddress::parse(e);
-  Way w = way();
-  QString host;
-  int port = 0;
-  QString device;
+  Fields f { current, QString(), 0, QString() };
   switch (a.kind)
   {
-    case InstrumentAddress::Kind::Socket: w = ScpiSocket; host = a.host; port = a.port; break;
-    case InstrumentAddress::Kind::Vxi11:  w = Vxi11;      host = a.host; device = a.name; break;
-    case InstrumentAddress::Kind::Hislip: w = Hislip;     host = a.host; port = a.port; device = a.name; break;
+    case InstrumentAddress::Kind::Socket: f = { ScpiSocket, a.host, a.port, QString() }; break;
+    case InstrumentAddress::Kind::Vxi11:  f = { Vxi11, a.host, 0, a.name }; break;
+    case InstrumentAddress::Kind::Hislip: f = { Hislip, a.host, a.port, a.name }; break;
     default:
     {
       // "RFC2217 host:port": a serial port on the network; a bare
@@ -177,26 +200,38 @@ void NetAddressEdit::setEntry(const QString &entry)
       if (e.startsWith(QLatin1String("RFC2217 "), Qt::CaseInsensitive))
       {
         e = e.mid(8).trimmed();
-        if (w != Rfc2217)
-          w = Bridge;
+        if (f.way != Rfc2217)
+          f.way = Bridge;
       }
       const qsizetype colon = e.lastIndexOf(':');
       const bool bracket = e.startsWith('[');
       if (colon > 0 && (!bracket || e.at(colon - 1) == ']') && (bracket || e.indexOf(':') == colon))
       {
-        host = e.left(colon);
-        port = e.mid(colon + 1).toInt();
+        f.host = e.left(colon);
+        f.port = e.mid(colon + 1).toInt();
       }
       else
-        host = e;
-      if (host.startsWith('[') && host.endsWith(']'))
-        host = host.mid(1, host.size() - 2);
+        f.host = e;
+      if (f.host.startsWith('[') && f.host.endsWith(']'))
+        f.host = f.host.mid(1, f.host.size() - 2);
     }
   }
-  setWay(w);
-  m_host->setText(host);
-  m_port->setValue(port > 0 ? port : (kDefaultPort[w] ? kDefaultPort[w] : m_port->value()));
-  m_device->setText(device.isEmpty() ? QString::fromLatin1(kDefaultDevice[w]) : device);
+  if (f.port <= 0)
+    f.port = kDefaultPort[f.way] ? kDefaultPort[f.way] : currentPort;
+  if (f.device.isEmpty())
+    f.device = QString::fromLatin1(kDefaultDevice[f.way]);
+  return f;
+}
+
+void NetAddressEdit::setEntry(const QString &entry)
+{
+  const QSignalBlocker block(this);
+  const Fields f = parse(entry, way(), m_port->value());
+  setWay(f.way);
+  m_host->setText(f.host);
+  m_typed = f.host;
+  m_port->setValue(f.port);
+  m_device->setText(f.device);
 }
 
 bool NetAddressEdit::isNetEntry(const QString &entry)

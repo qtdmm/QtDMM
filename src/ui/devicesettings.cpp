@@ -104,14 +104,19 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
   formLayout_6->insertRow(0, m_net);
   connect(m_net, &NetAddressEdit::changed, this, [this]
   {
-    // the port list is not editable: the entry joins it
+    // the port list is not editable: the entry joins it, as one item of
+    // its own that each edit replaces
     const QString entry = m_net->entry();
     QStringList list = m_portlist->stringList();
+    if (!m_netItem.isEmpty() && m_netItem != entry)
+      list.removeOne(m_netItem);
+    m_netItem.clear();
     if (!entry.isEmpty() && !list.contains(entry))
     {
       list.append(entry);
-      m_portlist->setStringList(list);
+      m_netItem = entry;
     }
+    m_portlist->setStringList(list);
     port->setCurrentText(entry);
   });
 
