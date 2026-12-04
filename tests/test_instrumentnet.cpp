@@ -11,7 +11,7 @@
 #include <QThread>
 #include <QTimer>
 #include <atomic>
-#ifdef Q_OS_UNIX
+#ifdef Q_OS_LINUX
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>
@@ -75,7 +75,8 @@ QByteArray answerOf(InstrumentDevice &device, const char *question, int ms = 200
 }
 }   // namespace
 
-#ifdef Q_OS_UNIX
+#ifdef Q_OS_LINUX
+/// Linux only: the FreeBSD kernel handles a full queue differently (no retry within 3 s).
 /// A listener on 127.0.0.1 whose accept queue is full (backlog 0 plus open
 /// clients): a further SYN is dropped, the kernel sends it again after ~1 s.
 quint16 fullListener(QList<int> &fds)
@@ -153,7 +154,7 @@ int main(int argc, char **argv)
   check(waitFor([&] { return nobodyGone; }, 5000) && nobody.errorString().contains(QString::number(closedPort)),
         "nobody there: finished(), the address in the reason: " + nobody.errorString());
 
-#ifdef Q_OS_UNIX
+#ifdef Q_OS_LINUX
   // a slow handshake (the SYN sent again after ~1 s) still connects (R23-07)
   {
     QList<int> fds;
