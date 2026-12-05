@@ -992,6 +992,39 @@ int main(int argc, char **argv)
         ++problems;
       }
     }
+    // REL does nothing in °C, °F and LoZ V on a UT161D, HOLD and MIN/MAX do
+    // (dmm-tools 94f2512, issue #7); DC V keeps REL
+    {
+      auto d = DmmDecoder::getInstance(ut61plus);
+      auto keysIn = [&](int fn)
+      {
+        QByteArray f = QByteArray::fromHex("abcd10");
+        f.append(char(fn)).append("0").append("   19.9").append(2, char(0)).append(3, char(0));
+        unsigned sum = 0;
+        for (char ch : std::as_const(f))
+          sum += static_cast<unsigned char>(ch);
+        f.append(char(sum >> 8)).append(char(sum & 0xFF));
+        const auto r = d->decode(f, 0);
+        if (!r)
+          return QString("no reading");
+        ReadingAdapter adapter;
+        const PortSample ps = adapter.adapt(*r, 0).first();
+        Reading reading;   // what keyWorks() looks at
+        reading.port = ps.port;
+        reading.baseUnit = ps.decoderBaseUnit;
+        reading.flags = ps.sample.flags;
+        QString keys;
+        for (const char *key : { "rel", "hold", "minmax" })
+          keys += d->keyWorks(key, "UT161D (UT-D09 USB)", reading) ? key[0] : '-';
+        return keys;
+      };
+      for (const auto &[fn, want] : { std::pair{ 2, "rhm" }, { 10, "-hm" }, { 11, "-hm" }, { 21, "-hm" } })
+        if (keysIn(fn) != QLatin1String(want))
+        {
+          qWarning() << "UT161D keys in function" << fn << "give" << keysIn(fn) << "expected" << want;
+          ++problems;
+        }
+    }
     expect(FrameFormat::Metex14, "hold", "");   // no remote control
 
     // the ZOTEK meters: AB CD 03 <key> 00 00 00 00 <sum>, scrambled with the
