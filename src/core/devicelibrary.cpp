@@ -38,6 +38,9 @@ const QStringList kBleKeys { "Port settings/ble-address", "Port settings/ble-key
                              "Port settings/ble-second" };
 const QStringList kSigrokKeys { "Port settings/sigrok-conn", "Port settings/sigrok-options" };
 const QStringList kCalcKeys { "DMM/calc-unit", "DMM/calc-expression" };
+// a device reached through a vendor program (DmmDecoder::companion()): only
+// such a device has them, whatever its port
+const QStringList kCompanionKeys { "Port settings/companion-command", "Port settings/companion-autostart" };
 const QStringList kSerialKeys { "Port settings/baud", "Port settings/bits", "Port settings/parity",
                                 "Port settings/stop-bits", "DMM/rts", "DMM/dtr", "DMM/external-setup",
                                 "DMM/unit-1", "DMM/unit-2", "DMM/unit-3", "DMM/unit-4" };   // the units: microcontroller only
@@ -74,7 +77,7 @@ QVariantMap DeviceLibrary::entryKeys(const QVariantMap &keys)
 {
   if (keys.contains(kNodeKey))
     return { { "DMM/model", keys.value("DMM/model") }, { kNodeKey, keys.value(kNodeKey) } };
-  QStringList wanted = kBaseKeys;
+  QStringList wanted = kBaseKeys + kCompanionKeys;
   const QString device = keys.value("Port settings/device").toString();
   const QString model = keys.value("DMM/model").toString();
   const QString byModel = g_modelTransport ? g_modelTransport(model) : QString();
@@ -112,7 +115,7 @@ QVariantMap DeviceLibrary::entryKeys(const QVariantMap &keys)
 bool DeviceLibrary::isEntryKey(const QString &key)
 {
   return kBaseKeys.contains(key) || kBleKeys.contains(key) || kSigrokKeys.contains(key) || kCalcKeys.contains(key)
-         || kSerialKeys.contains(key) || key.startsWith(kVirtualPrefix) || key == kNodeKey;
+         || kSerialKeys.contains(key) || kCompanionKeys.contains(key) || key.startsWith(kVirtualPrefix) || key == kNodeKey;
 }
 
 QString DeviceLibrary::place(const QVariantMap &keys)
