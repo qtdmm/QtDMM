@@ -668,7 +668,7 @@ class UsbtmcConfigTest(unittest.TestCase):
 
 
 class SetupWizardTest(unittest.TestCase):
-    def run_wizard(self, answers, found):
+    def run_wizard(self, answers, found, busy=()):
         answers = iter(answers)
         asked = []
 
@@ -676,8 +676,19 @@ class SetupWizardTest(unittest.TestCase):
             asked.append(question)
             return next(answers)
 
-        text = qb.setup_wizard(ask=ask, say=lambda _: None, detect=lambda: list(found))
+        said = []
+        text = qb.setup_wizard(ask=ask, say=said.append, detect=lambda: list(found),
+                               port_free=lambda port: port not in busy)
+        self.said = said
         return text, asked
+
+    def test_busy_port(self):
+        # 5025 is taken (an old bridge): 5026 is proposed; typing 5025 anyway is refused
+        found = [qb.PortConfig(5025, "usbtmc:/dev/usbtmc0", "scope")]
+        text, asked = self.run_wizard(["", "", "", "5025", "", "", "n"], found, busy={5025})
+        self.assertIn("  TCP port [5026] ", asked)
+        self.assertTrue(any("in use by another program" in line for line in self.said))
+        self.assertIn("tcp = 5026", text)
 
     def test_choose_and_rename(self):
         found = [qb.PortConfig(4000, "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0", "USB Serial"),
@@ -717,3 +728,18 @@ class SetupWizardTest(unittest.TestCase):
         hints = qb.connect_hints([qb.PortConfig(4000, "/dev/ttyUSB0", "UT61E"), qb.PortConfig(5025, "usbtmc:", "SDS")], "pi")
         self.assertIn("UT61E: port type RFC2217, address pi:4000", hints)
         self.assertIn("SDS: port type TCPIP, address pi:5025", hints)
+
+
+class BusyPortTest(unittest.IsolatedAsyncioTestCase):
+    async def test_port_in_use_exits_cleanly(self):
+        blocker = await asyncio.start_server(lambda r, w: None, "127.0.0.1", 0)
+        port = blocker.sockets[0].getsockname()[1]
+        try:
+            self.assertFalse(qb.tcp_port_free(port) and sys.platform.startswith("linux"))
+            ports = [qb.PortConfig(0, "fake", "first"), qb.PortConfig(port, "fake", "second")]
+            with self.assertLogs("qtdmm-bridge", "ERROR") as logs, self.assertRaises(SystemExit):
+                await qb.serve(ports, "127.0.0.1", False)
+            self.assertTrue(any(f"TCP port {port}" in line for line in logs.output))
+        finally:
+            blocker.close()
+            await blocker.wait_closed()
