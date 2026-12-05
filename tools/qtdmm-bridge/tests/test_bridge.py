@@ -661,6 +661,7 @@ class UsbtmcConfigTest(unittest.TestCase):
             os.unlink(name)
         self.assertEqual((loaded[0].device, loaded[0].timeout), ("usbtmc:/dev/usbtmc0", 5000))
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "USB-TMC is served through the Linux usbtmc driver")
     def test_missing_node_is_no_instrument(self):
         inst = qb.UsbtmcInstrument("/nonexistent/usbtmc9", 100)
         self.assertIsNone(inst.transact(b"*IDN?"))
