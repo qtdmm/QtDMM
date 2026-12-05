@@ -9,8 +9,13 @@ the meter's line settings (baud rate, data bits, parity, stop bits, DTR/RTS)
 itself, so the bridge needs to know nothing about the meter - it is a dumb
 pipe that understands the telnet COM-PORT-OPTION commands.
 
+A USB-TMC instrument (oscilloscope, power supply, ... through the Linux usbtmc
+driver) is served differently: its port speaks raw SCPI, one line per command,
+the way QtDMM's "SCPI over LAN" and the lxi tools expect (usually port 5025).
+
     qtdmm_bridge.py --port 4000=/dev/ttyUSB0 --port 4001=/dev/serial/by-id/usb-...
     qtdmm_bridge.py --port 4002=hid:1a86:e008          # a meter on a USB-HID cable (Linux)
+    qtdmm_bridge.py --port 5025=usbtmc:                # a USB-TMC instrument as raw SCPI socket (Linux)
     qtdmm_bridge.py -c /etc/qtdmm-bridge.toml
     qtdmm_bridge.py --list
 
@@ -30,15 +35,18 @@ from __future__ import annotations
 import argparse
 import asyncio
 import dataclasses
+import errno
+import glob
 import logging
 import os
 import signal
 import socket
+import struct
 import sys
 import threading
 from typing import Callable, Optional
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 log = logging.getLogger("qtdmm-bridge")
 
@@ -754,6 +762,186 @@ class PortSession:
 
 
 # ---------------------------------------------------------------------------
+# USB-TMC instruments (Linux usbtmc kernel driver), served as raw SCPI sockets
+
+
+# linux/usb/tmc.h: _IO('[', 2) and _IOW('[', 9, __u32)
+USBTMC_IOCTL_CLEAR = (91 << 8) | 2
+USBTMC_IOCTL_SET_TIMEOUT = (1 << 30) | (4 << 16) | (91 << 8) | 9
+# errno values meaning the instrument is gone (unplugged, driver unbound)
+USBTMC_GONE = {errno.ENODEV, errno.EIO, errno.ENOENT, errno.ENXIO, errno.EPIPE, errno.ESHUTDOWN, errno.EBADF}
+# answer to a query while no instrument is there (SCPI error -241)
+USBTMC_NO_DEVICE = b'-241,"Hardware missing: no USBTMC device connected"\n'
+USBTMC_READ_CHUNK = 1 << 20   # one USB-TMC message arrives in one read
+USBTMC_MAX_LINE = 1 << 20     # a longer line without LF: the client is broken
+
+
+def usbtmc_devices() -> list[str]:
+    return sorted(glob.glob("/dev/usbtmc*"))
+
+
+class UsbtmcInstrument:
+    """One /dev/usbtmcN. transact() blocks (it runs in an executor thread):
+    a query waits for its answer, a command does not."""
+
+    def __init__(self, path: str, timeout_ms: int):
+        self.path = path              # fixed node, or "" for the first /dev/usbtmc*
+        self.timeout_ms = timeout_ms
+        self.fd: Optional[int] = None
+        self.lock = threading.Lock()
+
+    def _open(self) -> bool:
+        import fcntl
+
+        for dev in [self.path] if self.path else usbtmc_devices():
+            try:
+                fd = os.open(dev, os.O_RDWR | os.O_CLOEXEC)
+            except OSError as exc:
+                log.warning("usbtmc: cannot open %s: %s", dev, exc)
+                continue
+            try:
+                fcntl.ioctl(fd, USBTMC_IOCTL_SET_TIMEOUT, struct.pack("I", self.timeout_ms))
+            except OSError:
+                pass   # old kernel: its default (5 s)
+            log.info("usbtmc: %s open", dev)
+            self.fd = fd
+            return True
+        return False
+
+    def close(self) -> None:
+        if self.fd is not None:
+            try:
+                os.close(self.fd)
+            except OSError:
+                pass
+            self.fd = None
+
+    def _gone(self, what: str, exc: OSError) -> None:
+        log.warning("usbtmc: device gone while %s: %s", what, exc)
+        self.close()
+
+    def _clear(self) -> None:
+        import fcntl
+
+        try:
+            fcntl.ioctl(self.fd, USBTMC_IOCTL_CLEAR)
+        except OSError as exc:
+            if exc.errno in USBTMC_GONE:
+                self._gone("clearing", exc)
+
+    def transact(self, line: bytes) -> Optional[bytes]:
+        """Writes one line. Returns the answer of a query (b"" = none), None = no instrument."""
+        with self.lock:
+            if self.fd is None and not self._open():
+                return None
+            try:
+                os.write(self.fd, line + b"\n")
+            except OSError as exc:
+                if exc.errno in USBTMC_GONE:
+                    self._gone("writing", exc)
+                    return None
+                log.warning("usbtmc: writing %r: %s", line[:40], exc)
+                self._clear()
+                return b""
+            if b"?" not in line:
+                return b""
+            answer = bytearray()
+            try:
+                while True:
+                    chunk = os.read(self.fd, USBTMC_READ_CHUNK)
+                    answer += chunk
+                    if len(chunk) < USBTMC_READ_CHUNK:   # a full buffer: the message goes on
+                        break
+            except OSError as exc:
+                if exc.errno in USBTMC_GONE:
+                    self._gone("reading", exc)
+                    return None
+                # ETIMEDOUT: no answer; a late one must not become the next one
+                log.info("usbtmc: no answer to %r: %s", line[:40], exc)
+                self._clear()
+                return b""
+            if answer and not answer.endswith(b"\n"):
+                answer += b"\n"
+            return bytes(answer)
+
+
+class UsbtmcServer:
+    """One TCP listener speaking raw SCPI (as QtDMM's 'SCPI over LAN' and
+    lxi tools expect), one USB-TMC instrument, at most one client."""
+
+    def __init__(self, cfg: "PortConfig", bind: str, instrument: Optional[UsbtmcInstrument] = None):
+        self.cfg = cfg
+        self._bind = bind
+        self.instrument = instrument or UsbtmcInstrument(usbtmc_path(cfg.device), cfg.timeout or 3000)
+        self._server: Optional[asyncio.AbstractServer] = None
+        self._client_writer: Optional[asyncio.StreamWriter] = None
+
+    async def start(self) -> None:
+        self._server = await asyncio.start_server(self._client, self._bind, self.cfg.tcp_port)
+        log.info("%s: listening on %s:%d for %s (raw SCPI)", self.cfg.name, self._bind, self.cfg.tcp_port,
+                 self.cfg.device)
+
+    async def stop(self) -> None:
+        if self._client_writer is not None:
+            self._client_writer.close()
+        if self._server:
+            self._server.close()
+            await self._server.wait_closed()
+        self.instrument.close()
+
+    @property
+    def port(self) -> int:
+        assert self._server is not None
+        return self._server.sockets[0].getsockname()[1]
+
+    async def _client(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        peer = writer.get_extra_info("peername")
+        old, self._client_writer = self._client_writer, writer
+        if old is not None:
+            log.info("%s: new client %s replaces the old one", self.cfg.name, peer)
+            old.close()
+        log.info("%s: client %s connected", self.cfg.name, peer)
+        sock = writer.get_extra_info("socket")
+        if sock is not None:
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+        loop = asyncio.get_running_loop()
+        buf = b""
+        try:
+            while self._client_writer is writer:
+                data = await reader.read(65536)
+                if not data:
+                    break
+                buf += data
+                if len(buf) > USBTMC_MAX_LINE and b"\n" not in buf:
+                    log.warning("%s: line too long, client dropped", self.cfg.name)
+                    break
+                while b"\n" in buf and self._client_writer is writer:
+                    raw, buf = buf.split(b"\n", 1)
+                    line = raw.strip()
+                    if not line:
+                        continue
+                    answer = await loop.run_in_executor(None, self.instrument.transact, line)
+                    if answer is None and b"?" in line:
+                        answer = USBTMC_NO_DEVICE
+                    if answer:
+                        writer.write(answer)
+                        await writer.drain()
+        except (ConnectionError, OSError):
+            pass
+        finally:
+            log.info("%s: client %s disconnected", self.cfg.name, peer)
+            if self._client_writer is writer:
+                self._client_writer = None
+            writer.close()
+
+
+def usbtmc_path(device: str) -> str:
+    """'usbtmc:' -> '' (first instrument found), 'usbtmc:/dev/usbtmc1' -> '/dev/usbtmc1'"""
+    return device[len("usbtmc:"):]
+
+
+# ---------------------------------------------------------------------------
 # server
 
 
@@ -769,6 +957,11 @@ class PortConfig:
     stopbits: Optional[float] = None
     dtr: Optional[bool] = None
     rts: Optional[bool] = None
+    timeout: Optional[int] = None   # usbtmc: answer timeout in ms
+
+    @property
+    def is_usbtmc(self) -> bool:
+        return self.device.startswith("usbtmc:")
 
     def __post_init__(self):
         if not self.name:
@@ -953,6 +1146,12 @@ def load_config(path: str) -> tuple[list[PortConfig], dict]:
     # optional, normally QtDMM sets these:
     # baudrate = 19200
     # dtr = false
+
+    [[port]]
+    name = "SDS215S"
+    tcp = 5025
+    device = "usbtmc:"          # first /dev/usbtmc*, or usbtmc:/dev/usbtmc0
+    timeout = 3000              # optional, ms
     """
     import tomllib
 
@@ -971,6 +1170,7 @@ def load_config(path: str) -> tuple[list[PortConfig], dict]:
                 stopbits=entry.get("stopbits"),
                 dtr=entry.get("dtr"),
                 rts=entry.get("rts"),
+                timeout=entry.get("timeout"),
             ))
         except KeyError as exc:
             raise SystemExit(f"{path}: [[port]] entry {i + 1} lacks {exc}") from exc
@@ -1010,6 +1210,9 @@ def list_devices() -> str:
         lines.append(f"  {path:<20} hid:{vid:04x}:{pid:04x}  {desc}")
     if not cables:
         lines.append("  (none)")
+
+    lines.append("USB-TMC instruments (device usbtmc:/dev/usbtmcN, raw SCPI):")
+    lines += [f"  {dev}" for dev in usbtmc_devices()] or ["  (none)"]
     return "\n".join(lines)
 
 
@@ -1038,6 +1241,9 @@ def detected_ports(first_tcp: int = 4000) -> list[PortConfig]:
         if (vid, pid) in HID_CABLES:
             ports.append(PortConfig(tcp, f"hid:{vid:04x}:{pid:04x}", HID_CABLES[(vid, pid)][1]))
             tcp += 1
+    # SCPI instruments go to the usual raw SCPI port 5025 and up
+    for i, dev in enumerate(usbtmc_devices()):
+        ports.append(PortConfig(5025 + i, f"usbtmc:{dev}", f"USB-TMC {os.path.basename(dev)}"))
     return ports
 
 
@@ -1045,7 +1251,10 @@ def print_config(ports: list[PortConfig], bind: str, mdns: bool = False) -> str:
     out = ["# qtdmm-bridge configuration - see tools/qtdmm-bridge/README.md",
            "[bridge]", f'bind = "{bind}"', f"mdns = {'true' if mdns else 'false'}", ""]
     for p in ports:
-        out += ["[[port]]", f'name = "{p.name}"', f"tcp = {p.tcp_port}", f'device = "{p.device}"', ""]
+        out += ["[[port]]", f'name = "{p.name}"', f"tcp = {p.tcp_port}", f'device = "{p.device}"']
+        if p.timeout is not None:
+            out.append(f"timeout = {p.timeout}")
+        out.append("")
     return "\n".join(out)
 
 
@@ -1059,6 +1268,7 @@ class Announcer:
     zeroconf package is missing."""
 
     SERVICE = "_qtdmm-bridge._tcp.local."
+    SCPI_SERVICE = "_scpi-raw._tcp.local."   # USB-TMC ports: what lxi tools and QtDMM look for
 
     def __init__(self):
         self._zc = None
@@ -1080,12 +1290,13 @@ class Announcer:
         self._zc = AsyncZeroconf()
         for p in ports:
             name = f"{host} {p.name}".replace(".", "_")[:60]
-            info = ServiceInfo(self.SERVICE, f"{name}.{self.SERVICE}", addresses=addresses, port=p.tcp_port,
+            service = self.SCPI_SERVICE if p.is_usbtmc else self.SERVICE
+            info = ServiceInfo(service, f"{name}.{service}", addresses=addresses, port=p.tcp_port,
                                properties={"device": p.device, "name": p.name, "version": __version__},
                                server=f"{host}.local.")
             await self._zc.async_register_service(info)
             self._infos.append(info)
-        log.info("mDNS: announcing %d service(s) as %s", len(ports), self.SERVICE)
+        log.info("mDNS: announcing %d service(s)", len(ports))
         return True
 
     async def stop(self) -> None:
@@ -1123,7 +1334,8 @@ def _local_addresses() -> list[str]:
 
 
 async def serve(ports: list[PortConfig], bind: str, strict: bool, mdns: bool = False) -> None:
-    servers = [PortServer(cfg, make_backend_factory(cfg.device), bind, strict) for cfg in ports]
+    servers = [UsbtmcServer(cfg, bind) if cfg.is_usbtmc else PortServer(cfg, make_backend_factory(cfg.device), bind, strict)
+               for cfg in ports]
     for s in servers:
         await s.start()
     announcer = Announcer()
@@ -1176,9 +1388,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     bind = "0.0.0.0"
     mdns = False
     if args.config:
-        ports, glob = load_config(args.config)
-        bind = str(glob.get("bind", bind))
-        mdns = bool(glob.get("mdns", False))
+        ports, general = load_config(args.config)
+        bind = str(general.get("bind", bind))
+        mdns = bool(general.get("mdns", False))
     ports += args.port
     if args.bind:
         bind = args.bind
@@ -1198,6 +1410,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         if p.tcp_port in seen:
             parser.error(f"TCP port {p.tcp_port} is used twice")
         seen.add(p.tcp_port)
+        if p.is_usbtmc and not sys.platform.startswith("linux"):
+            parser.error(f"{p.device}: USB-TMC instruments are served through the Linux usbtmc driver only")
 
     try:
         asyncio.run(serve(ports, bind, args.strict, mdns))

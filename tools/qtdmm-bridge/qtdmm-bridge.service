@@ -9,12 +9,12 @@
 #   journalctl -u qtdmm-bridge -f
 #
 # The service runs as the user "qtdmm-bridge" in the groups that own the
-# devices (dialout for serial ports, plugdev for the HID cables - see the
-# udev rule in the README). Create it with:
+# devices (dialout for serial ports, plugdev for the HID cables and USB-TMC
+# instruments - see the udev rules in the README). Create it with:
 #   sudo useradd --system --no-create-home --groups dialout,plugdev qtdmm-bridge
 
 [Unit]
-Description=qtdmm-bridge - multimeters for QtDMM over the network (RFC 2217)
+Description=qtdmm-bridge - meters and instruments for QtDMM over the network
 Documentation=https://qtdmm.de
 After=network-online.target
 Wants=network-online.target
@@ -35,6 +35,8 @@ DevicePolicy=closed
 DeviceAllow=char-ttyUSB rw
 DeviceAllow=char-ttyACM rw
 DeviceAllow=char-hidraw rw
+# USB-TMC instruments (/dev/usbtmcN)
+DeviceAllow=char-usb rw
 DeviceAllow=/dev/ttyAMA0 rw
 DeviceAllow=/dev/ttyS0 rw
 
