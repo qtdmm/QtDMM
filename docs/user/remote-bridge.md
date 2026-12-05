@@ -12,6 +12,16 @@ sources, and needs Python 3.11 and the `pyserial` package — nothing else.
 
 ## Setting up the bridge
 
+The quickest way on Debian, Raspberry Pi OS or Ubuntu is the guided installer.
+It installs everything, asks which of the connected meters and instruments to
+serve, sets up the systemd service and tells you what to enter in QtDMM:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/qtdmm/QtDMM/master/tools/qtdmm-bridge/install.sh | bash
+```
+
+Run it again to update the bridge or to add devices. By hand it goes like this:
+
 On the box with the meters:
 
 ```

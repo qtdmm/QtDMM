@@ -790,7 +790,9 @@ void MainWindow::createViews()
             *done = connect(ctl, &MeterController::reading, view, [this, ctl, view, plotted, done, count]
             {
               const bool known = unitsKnown(ctl);
-              if (!known && ++*count < kAutofillReadings)
+              if (!known)
+                ++*count;
+              if (!known && *count < kAutofillReadings)
                 return;
               disconnect(*done);
               if (view->model()->values() == plotted)
