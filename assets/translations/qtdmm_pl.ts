@@ -8115,134 +8115,144 @@ Skonfiguruj jego wzór od nowa.</translation>
 <context>
     <name>MeterConnection</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="287"/>
+        <location filename="../../src/device/meterconnection.cpp" line="290"/>
         <source>Error creating port %1.</source>
         <translation>Błąd tworzenia portu %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="310"/>
+        <location filename="../../src/device/meterconnection.cpp" line="313"/>
         <source>Missing Permission</source>
         <translation>Brak uprawnień</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="313"/>
+        <location filename="../../src/device/meterconnection.cpp" line="316"/>
         <source>No such device %1.</source>
         <translation>Brak urządzenia %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="316"/>
+        <location filename="../../src/device/meterconnection.cpp" line="319"/>
         <source>Error opening %1.
 DMM connected and switched on?</source>
         <translation>Błąd otwierania %1.
 Czy multimetr jest podłączony i włączony?</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="328"/>
+        <location filename="../../src/device/meterconnection.cpp" line="331"/>
         <source>Error configuring serial port %1.</source>
         <translation>Błąd konfiguracji portu szeregowego %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="375"/>
+        <location filename="../../src/device/meterconnection.cpp" line="378"/>
         <source>Connecting ...</source>
         <translation>Łączenie…</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="399"/>
+        <location filename="../../src/device/meterconnection.cpp" line="398"/>
+        <source>Waiting for %1 to start ...</source>
+        <translation>Oczekiwanie na uruchomienie %1 ...</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/meterconnection.cpp" line="414"/>
         <source>not connected</source>
         <translation>niepołączony</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="400"/>
+        <location filename="../../src/device/meterconnection.cpp" line="415"/>
         <source>connecting ...</source>
         <translation>łączenie…</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="402"/>
+        <location filename="../../src/device/meterconnection.cpp" line="417"/>
         <source>no data</source>
         <translation>brak danych</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="403"/>
+        <location filename="../../src/device/meterconnection.cpp" line="418"/>
         <source>no connection</source>
         <translation>brak połączenia</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="434"/>
+        <location filename="../../src/device/meterconnection.cpp" line="418"/>
+        <source>starting program ...</source>
+        <translation>uruchamianie programu ...</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/meterconnection.cpp" line="449"/>
         <source>Lost connection to %1.</source>
         <translation>Utracono połączenie z %1.</translation>
     </message>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="240"/>
-        <location filename="../../src/device/meterconnection.cpp" line="438"/>
-        <location filename="../../src/device/meterconnection.cpp" line="530"/>
+        <location filename="../../src/device/meterconnection.cpp" line="453"/>
+        <location filename="../../src/device/meterconnection.cpp" line="545"/>
         <source>Retrying every %1 s.</source>
         <translation>Ponowna próba co %1 s.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="461"/>
+        <location filename="../../src/device/meterconnection.cpp" line="476"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="464"/>
-        <location filename="../../src/device/meterconnection.cpp" line="473"/>
+        <location filename="../../src/device/meterconnection.cpp" line="479"/>
+        <location filename="../../src/device/meterconnection.cpp" line="488"/>
         <source>network</source>
         <translation>sieć</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="479"/>
+        <location filename="../../src/device/meterconnection.cpp" line="494"/>
         <source>serial port</source>
         <translation>port szeregowy</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="487"/>
+        <location filename="../../src/device/meterconnection.cpp" line="502"/>
         <source>connected (%1)</source>
         <translation>połączono (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="497"/>
+        <location filename="../../src/device/meterconnection.cpp" line="512"/>
         <source>Access denied for %1.</source>
         <translation>Odmowa dostępu do %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="509"/>
+        <location filename="../../src/device/meterconnection.cpp" line="524"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="286"/>
+        <location filename="../../src/device/meterconnection.cpp" line="289"/>
         <source>This QtDMM was built without Bluetooth support.</source>
         <translation>Ten QtDMM zbudowano bez obsługi Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="546"/>
+        <location filename="../../src/device/meterconnection.cpp" line="561"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Łączenie z %1 przez Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="603"/>
+        <location filename="../../src/device/meterconnection.cpp" line="618"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 wysyła dane modelu %2: wybierz ten model w jego ustawieniach</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="609"/>
+        <location filename="../../src/device/meterconnection.cpp" line="624"/>
         <source>Capture only %1</source>
         <translation>Tylko zapis ramek %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="617"/>
+        <location filename="../../src/device/meterconnection.cpp" line="632"/>
         <source>Error %1</source>
         <translation>Błąd %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="414"/>
+        <location filename="../../src/device/meterconnection.cpp" line="429"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>Kabel USB odpowiada, ale multimetr nic nie wysyła.
 Włącz wyjście szeregowe multimetru (w UNI-T: przytrzymaj przycisk RS232/USB).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="416"/>
+        <location filename="../../src/device/meterconnection.cpp" line="431"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Przekroczono czas oczekiwania na %1.

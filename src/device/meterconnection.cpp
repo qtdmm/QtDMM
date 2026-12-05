@@ -273,7 +273,10 @@ void MeterConnection::startCompanionIfAbsent()
   QString why;
   m_companionStarted.start();
   if (!startCompanion(&why))
+  {
+    m_companionStarted.invalidate();
     Q_EMIT error(why);
+  }
 }
 
 bool MeterConnection::openPort()
@@ -380,8 +383,20 @@ bool MeterConnection::openPort()
   return true;
 }
 
-void MeterConnection::setState(LinkState state, const QString &message)
+bool MeterConnection::companionStarting() const
 {
+  return m_companionStarted.isValid() && m_companionStarted.elapsed() < kCompanionRetryMs;
+}
+
+void MeterConnection::setState(LinkState state, const QString &inMessage)
+{
+  // the program open() started is still coming up: that is why nothing answers
+  QString message = inMessage;
+  if (state == LinkState::Connected)
+    m_companionStarted.invalidate();   // up: a later loss is a loss again
+  if ((state == LinkState::Error || state == LinkState::Connecting) && companionStarting())
+    message = tr("Waiting for %1 to start ...").arg(Companion::displayName(companion()))
+              + (inMessage.isEmpty() ? QString() : "\n" + inMessage);
   const bool changed = state != m_state || message != m_error;
   m_state = state;
   m_error = message;
@@ -400,7 +415,7 @@ QString MeterConnection::shortState() const
     case LinkState::Connecting: return tr("connecting ...");
     case LinkState::Connected:  return QString();
     case LinkState::Timeout:    return tr("no data");
-    case LinkState::Error:      return tr("no connection");
+    case LinkState::Error:      return companionStarting() ? tr("starting program ...") : tr("no connection");
   }
   return QString();
 }
