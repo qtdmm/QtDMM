@@ -30,20 +30,20 @@ main() {
     local rules=/etc/udev/rules.d/60-qtdmm-bridge.rules
     local user=qtdmm-bridge
 
-    if [ -t 1 ]; then
+    if [[ -t 1 ]]; then
         bold=$'\e[1m'; red=$'\e[31m'; green=$'\e[32m'; off=$'\e[0m'
     else
         bold=""; red=""; green=""; off=""
     fi
 
     # piped into bash, stdin is the script: questions go to the terminal
-    if [ -r /dev/tty ] && (: </dev/tty) 2>/dev/null; then
+    if [[ -r /dev/tty ]] && (: </dev/tty) 2>/dev/null; then
         tty=/dev/tty
     else
         tty=""
     fi
 
-    if [ "$(id -u)" -eq 0 ]; then
+    if [[ "$(id -u)" -eq 0 ]]; then
         SUDO=""
     elif command -v sudo >/dev/null; then
         SUDO="sudo"
@@ -51,10 +51,10 @@ main() {
         die "run as root or install sudo"
     fi
 
-    [ "$(uname -s)" = Linux ] || die "this installer is for Linux (systemd); see the README for other systems"
+    [[ "$(uname -s)" = Linux ]] || die "this installer is for Linux (systemd); see the README for other systems"
     command -v systemctl >/dev/null || die "systemd not found"
 
-    if [ "${1:-}" = "--uninstall" ]; then
+    if [[ "${1:-}" = "--uninstall" ]]; then
         uninstall
         return
     fi
@@ -75,7 +75,7 @@ main() {
     if ! python3 -c 'import zeroconf' 2>/dev/null; then
         confirm "Install python3-zeroconf, so QtDMM finds the bridge by itself (mDNS)?" && pkgs+=(python3-zeroconf)
     fi
-    if [ "${#pkgs[@]}" -gt 0 ]; then
+    if [[ "${#pkgs[@]}" -gt 0 ]]; then
         apt_install "${pkgs[@]}"
     else
         ok "$(python3 -V), pyserial present"
@@ -85,7 +85,7 @@ main() {
     step "2/6 Program"
     tmp="$(mktemp -d)"
     trap 'rm -rf "$tmp"' EXIT
-    if [ -n "$here" ]; then
+    if [[ -n "$here" ]]; then
         say "Using the files next to this script ($here)."
         cp "$here/qtdmm_bridge.py" "$here/qtdmm-bridge.service" "$tmp/"
     else
@@ -118,14 +118,14 @@ main() {
     # 5. devices
     step "5/6 Devices"
     local configure=1
-    if [ -f "$conf" ]; then
+    if [[ -f "$conf" ]]; then
         say "Current configuration $conf:"
         "$bin" --config "$conf" --hints || true
         confirm "Keep it?" && configure=0
     fi
-    if [ "$configure" = 1 ]; then
-        [ -n "$tty" ] || die "the device setup needs a terminal; run the installer in one"
-        "$bin" --setup "$tmp/conf.toml" <"$tty" || die "device setup cancelled"
+    if [[ "$configure" = 1 ]]; then
+        [[ -n "$tty" ]] || die "the device setup needs a terminal; run the installer in one"
+        "$bin" --setup <"$tty" >"$tmp/conf.toml" || die "device setup cancelled"
         if ! grep -q '^\[\[port\]\]' "$tmp/conf.toml"; then
             say "${red}No device chosen.${off} The service starts with nothing to serve; run the installer again later."
         fi
@@ -162,7 +162,7 @@ main() {
     "$bin" --config "$conf" --hints
     local ip
     ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
-    [ -n "$ip" ] && say "  (if the name $(hostname) is not resolved, use the address $ip)"
+    [[ -n "$ip" ]] && say "  (if the name $(hostname) is not resolved, use the address $ip)"
     say ""
     say "Log:       journalctl -u qtdmm-bridge -f"
     say "Devices:   qtdmm-bridge --list"
@@ -188,7 +188,7 @@ die() { printf '%serror:%s %s\n' "$red" "$off" "$*" >&2; exit 1; }
 # yes/no from the terminal; without one the default (yes) is taken
 confirm() {
     local answer=""
-    if [ -n "$tty" ]; then
+    if [[ -n "$tty" ]]; then
         printf '%s [Y/n] ' "$1" >"$tty"
         read -r answer <"$tty" || answer="n"
     fi
@@ -213,7 +213,7 @@ apt_install() {
 
 # run from a checkout (bash install.sh): use the files next to it; piped (curl | bash): download
 here=""
-if [ -f "$0" ] && [ "$(basename "$0")" = install.sh ] && [ -f "$(dirname "$0")/qtdmm_bridge.py" ]; then
+if [[ -f "$0" ]] && [[ "$(basename "$0")" = install.sh ]] && [[ -f "$(dirname "$0")/qtdmm_bridge.py" ]]; then
     here="$(cd "$(dirname "$0")" && pwd)"
 fi
 tmp=""

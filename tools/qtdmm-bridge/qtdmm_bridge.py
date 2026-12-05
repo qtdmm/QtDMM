@@ -1445,8 +1445,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--list", action="store_true", help="list serial ports and known meter cables, then exit")
     parser.add_argument("--mdns", action="store_true",
                         help="announce the ports via mDNS/DNS-SD (_qtdmm-bridge._tcp; needs the zeroconf package)")
-    parser.add_argument("--setup", metavar="FILE",
-                        help="ask which detected devices to serve and write the configuration to FILE")
+    parser.add_argument("--setup", action="store_true",
+                        help="ask which detected devices to serve and print the configuration "
+                             "(questions go to stderr: qtdmm-bridge --setup > qtdmm-bridge.toml)")
     parser.add_argument("--udev-rules", action="store_true",
                         help="print udev rules for the HID cables and USB-TMC instruments and exit")
     parser.add_argument("--hints", action="store_true",
@@ -1468,13 +1469,21 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(udev_rules(), end="")
         return 0
     if args.setup:
+        # stdout carries the configuration only; the dialogue runs on stderr
+        def ask(question: str) -> str:
+            sys.stderr.write(question)
+            sys.stderr.flush()
+            line = sys.stdin.readline()
+            if not line:
+                raise EOFError
+            return line.rstrip("\n")
+
         try:
-            text = setup_wizard()
+            text = setup_wizard(ask=ask, say=lambda text: print(text, file=sys.stderr))
         except (EOFError, KeyboardInterrupt):
             print("\nsetup cancelled", file=sys.stderr)
             return 1
-        with open(args.setup, "w", encoding="utf-8") as f:
-            f.write(text)
+        print(text, end="")
         return 0
 
     ports: list[PortConfig] = []

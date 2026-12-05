@@ -110,7 +110,7 @@ device = "/dev/ttyUSB1"
 
 ```bash
 ./qtdmm_bridge.py --print-config > qtdmm-bridge.toml   # one entry per detected device, then edit
-./qtdmm_bridge.py --setup qtdmm-bridge.toml            # or: asks device by device
+./qtdmm_bridge.py --setup > qtdmm-bridge.toml          # or: asks device by device
 ./qtdmm_bridge.py -c /etc/qtdmm-bridge.toml
 ```
 
