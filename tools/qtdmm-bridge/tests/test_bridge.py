@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 The QtDMM developers
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for qtdmm_bridge: the telnet/RFC 2217 state machine and the server
-with a fake backend (no serial port, no pyserial needed).
+"""Tests for qtdmm_bridge: the telnet/RFC 2217 state machine, the server
+with a fake backend (no serial port, no pyserial needed) and the USB-TMC raw
+SCPI server with a fake instrument.
 
     python3 -m unittest discover -s tools/qtdmm-bridge/tests
 """
@@ -571,3 +572,95 @@ class HidBackendTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FakeInstrument(qb.UsbtmcInstrument):
+    """Answers *IDN? and MEAS?, stays silent on commands; present=False plays an unplugged instrument."""
+
+    def __init__(self):
+        super().__init__("", 1000)
+        self.present = True
+        self.lines = []
+
+    def transact(self, line):
+        if not self.present:
+            return None
+        self.lines.append(line)
+        if line == b"*IDN?":
+            return b"FAKE,SCOPE,1,0.1\n"
+        if line == b"MEAS?":
+            return b"1.25\n"
+        if b"?" in line:
+            return b""   # timeout: no answer
+        return b""
+
+
+class UsbtmcServerTest(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.inst = FakeInstrument()
+        self.server = qb.UsbtmcServer(qb.PortConfig(0, "usbtmc:", "scope"), "127.0.0.1", self.inst)
+        await self.server.start()
+
+    async def asyncTearDown(self):
+        await asyncio.wait_for(self.server.stop(), 3)
+
+    async def connect(self):
+        return await asyncio.open_connection("127.0.0.1", self.server.port)
+
+    async def test_query_and_command(self):
+        reader, writer = await self.connect()
+        # a command, then two queries split across packets and joined in one
+        writer.write(b"CHAN1:SCAL 1\n*ID")
+        await writer.drain()
+        await asyncio.sleep(0.05)
+        writer.write(b"N?\r\nMEAS?\n")
+        await writer.drain()
+        self.assertEqual(await asyncio.wait_for(reader.readline(), 1), b"FAKE,SCOPE,1,0.1\n")
+        self.assertEqual(await asyncio.wait_for(reader.readline(), 1), b"1.25\n")
+        self.assertEqual(self.inst.lines, [b"CHAN1:SCAL 1", b"*IDN?", b"MEAS?"])
+        writer.close()
+
+    async def test_no_instrument(self):
+        self.inst.present = False
+        reader, writer = await self.connect()
+        writer.write(b"RUN\n*IDN?\n")
+        await writer.drain()
+        self.assertEqual(await asyncio.wait_for(reader.readline(), 1), qb.USBTMC_NO_DEVICE)
+        writer.close()
+
+    async def test_new_client_replaces_old(self):
+        r1, w1 = await self.connect()
+        w1.write(b"*IDN?\n")
+        await w1.drain()
+        await asyncio.wait_for(r1.readline(), 1)
+        r2, w2 = await self.connect()
+        self.assertEqual(await asyncio.wait_for(r1.read(), 1), b"")   # old one is closed
+        w2.write(b"MEAS?\n")
+        await w2.drain()
+        self.assertEqual(await asyncio.wait_for(r2.readline(), 1), b"1.25\n")
+        w2.close()
+
+
+class UsbtmcConfigTest(unittest.TestCase):
+    def test_port_and_toml(self):
+        import tempfile
+
+        p = qb.parse_port_arg("5025=usbtmc:")
+        self.assertTrue(p.is_usbtmc)
+        self.assertEqual(qb.usbtmc_path(p.device), "")
+        self.assertEqual(qb.usbtmc_path("usbtmc:/dev/usbtmc1"), "/dev/usbtmc1")
+        self.assertFalse(qb.parse_port_arg("4000=/dev/ttyUSB0").is_usbtmc)
+        text = qb.print_config([qb.PortConfig(5025, "usbtmc:/dev/usbtmc0", "SDS", timeout=5000)], "0.0.0.0")
+        self.assertIn("timeout = 5000", text)
+        with tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False) as f:
+            f.write(text)
+            name = f.name
+        try:
+            loaded, _ = qb.load_config(name)
+        finally:
+            os.unlink(name)
+        self.assertEqual((loaded[0].device, loaded[0].timeout), ("usbtmc:/dev/usbtmc0", 5000))
+
+    def test_missing_node_is_no_instrument(self):
+        inst = qb.UsbtmcInstrument("/nonexistent/usbtmc9", 100)
+        self.assertIsNone(inst.transact(b"*IDN?"))

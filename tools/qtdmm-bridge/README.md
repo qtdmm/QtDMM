@@ -108,8 +108,8 @@ sudo systemctl daemon-reload && sudo systemctl enable --now qtdmm-bridge
 journalctl -u qtdmm-bridge -f
 ```
 
-The unit runs unprivileged with access to the serial and hidraw device nodes
-only; for a UART on other pins add a `DeviceAllow=` line.
+The unit runs unprivileged with access to the serial and hidraw and usbtmc device
+nodes only; for a UART on other pins add a `DeviceAllow=` line.
 
 ### Finding the bridge (mDNS)
 
@@ -118,6 +118,40 @@ as a `_qtdmm-bridge._tcp` service - address, port, device and name in the TXT
 record. This needs the `zeroconf` package (`pip install zeroconf` or
 `apt install python3-zeroconf`); without it the bridge logs a warning and
 carries on. `avahi-browse -rt _qtdmm-bridge._tcp` shows what is announced.
+
+## USB-TMC instruments (raw SCPI)
+
+Oscilloscopes, power supplies and other instruments on USB-TMC (Linux
+`usbtmc` driver, `/dev/usbtmcN`) are served on the same bridge, but their port
+speaks raw SCPI, one line per command - what QtDMM's *SCPI over LAN* and the
+lxi tools expect. Device `usbtmc:` takes the first instrument found,
+`usbtmc:/dev/usbtmc1` a fixed one:
+
+```toml
+[[port]]
+name = "SDS215S"
+tcp = 5025
+device = "usbtmc:"
+timeout = 3000      # optional: how long a query waits for its answer, ms
+```
+
+- A line with `?` waits for the answer and passes it on; a command gets none.
+- No answer in time: the bridge clears the instrument (USB-TMC clear), so a
+  late answer never ends up as the answer to the next query.
+- Instrument unplugged: it is looked for again with the next line; until then
+  a query gets `-241,"Hardware missing: ..."`.
+- With mDNS on the port is announced as `_scpi-raw._tcp`, so QtDMM and
+  `lxi discover` find it.
+
+The device nodes belong to root; a udev rule gives them to `plugdev`:
+
+```
+# /etc/udev/rules.d/71-usbtmc.rules
+KERNEL=="usbtmc[0-9]*", GROUP="plugdev", MODE="0660"
+```
+
+In QtDMM: choose the instrument's model and enter `raspberry:5025` as its
+network address.
 
 ## Behaviour
 
@@ -153,7 +187,7 @@ sudo usermod -aG dialout $USER     # log out and in again
 ## Not yet
 
 - HID cables on Windows/macOS (hidraw is Linux); serial ports work everywhere.
-- QtDMM does not browse mDNS itself yet; the address is typed in.
+- USB-TMC instruments on Windows/macOS (the bridge uses the Linux driver).
 
 ## Tests
 
