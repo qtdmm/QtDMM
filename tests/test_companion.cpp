@@ -46,7 +46,9 @@ int main(int argc, char **argv)
   split("  spaced   out  ", { "spaced", "out" });
   split("", {});
 
-  // --- from the desktop entry, or as typed ---
+  // --- from the desktop entry (freedesktop: Linux, the BSDs), or as typed ---
+  const CompanionInfo info{ "test-companion", "fallback name" };
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
   QDir(data.path()).mkpath("applications");
   {
     QFile entry(data.path() + "/applications/test-companion.desktop");
@@ -54,13 +56,13 @@ int main(int argc, char **argv)
     entry.write("[Desktop Entry]\nName=Test Scope\nExec=\"/opt/test scope/run\" %f\n"
                 "[Desktop Action other]\nExec=wrong\nName=Wrong\n");
   }
-  const CompanionInfo info{ "test-companion", "fallback name" };
   check(Companion::command(info, {}) == QStringList({ "/opt/test scope/run" }), "command from the desktop entry");
   check(Companion::displayName(info) == "Test Scope", "name from the desktop entry: " + Companion::displayName(info));
-  check(Companion::command(info, R"(mine --x "y z")") == QStringList({ "mine", "--x", "y z" }), "a typed command wins");
   const CompanionInfo missing{ "not-installed", "OWON VDS software" };
   check(Companion::command(missing, {}).isEmpty(), "no desktop entry, no command");
   check(Companion::displayName(missing) == "OWON VDS software", "no desktop entry: the decoder's name");
+#endif
+  check(Companion::command(info, R"(mine --x "y z")") == QStringList({ "mine", "--x", "y z" }), "a typed command wins");
   check(!CompanionInfo().isValid() && info.isValid(), "isValid");
 
   // --- this computer or another ---
@@ -77,6 +79,8 @@ int main(int argc, char **argv)
   check(!Companion::listening("127.0.0.1", closed), "a closed port does not");
 
   // --- MeterConnection: started on open() when the port is closed, once ---
+  // (the program here is a shell command: not on Windows)
+#ifndef Q_OS_WIN
   QTemporaryDir work;
   const QString marker = work.path() + "/started";
   const QString touch = QString("sh -c \"echo x >> '%1'\"").arg(marker);
@@ -142,5 +146,6 @@ int main(int argc, char **argv)
     other.close();
   }
 
+#endif
   return failed == 0 ? 0 : 1;
 }
