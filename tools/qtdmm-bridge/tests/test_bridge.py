@@ -664,3 +664,55 @@ class UsbtmcConfigTest(unittest.TestCase):
     def test_missing_node_is_no_instrument(self):
         inst = qb.UsbtmcInstrument("/nonexistent/usbtmc9", 100)
         self.assertIsNone(inst.transact(b"*IDN?"))
+
+
+class SetupWizardTest(unittest.TestCase):
+    def run_wizard(self, answers, found):
+        answers = iter(answers)
+        asked = []
+
+        def ask(question):
+            asked.append(question)
+            return next(answers)
+
+        text = qb.setup_wizard(ask=ask, say=lambda _: None, detect=lambda: list(found))
+        return text, asked
+
+    def test_choose_and_rename(self):
+        found = [qb.PortConfig(4000, "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0", "USB Serial"),
+                 qb.PortConfig(4001, "hid:1a86:e008", "WCH CH9325"),
+                 qb.PortConfig(5025, "usbtmc:/dev/usbtmc0", "USB-TMC usbtmc0")]
+        # Enter to search; SPM: yes, name, port default; HID: no; SDS: yes, default name, port 5026;
+        # network: yes; mDNS (only asked with zeroconf installed): yes
+        answers = ["", "", "SPM6103", "", "n", "y", "", "5026", "", "y"]
+        text, _ = self.run_wizard(answers, found)
+        import tomllib
+
+        data = tomllib.loads(text)
+        self.assertEqual(data["bridge"]["bind"], "0.0.0.0")
+        self.assertEqual([(p["name"], p["tcp"], p["device"]) for p in data["port"]],
+                         [("SPM6103", 4000, found[0].device), ("USB-TMC usbtmc0", 5026, "usbtmc:/dev/usbtmc0")])
+
+    def test_port_clash_and_bad_input(self):
+        found = [qb.PortConfig(4000, "/dev/ttyUSB0", "a"), qb.PortConfig(4000, "/dev/ttyUSB1", "b")]
+        # second device proposes 4001 (4000 taken); "4000" again and "x" are refused; local only
+        answers = ["", "", "", "", "", "", "4000", "x", "4002", "n", "n"]
+        text, asked = self.run_wizard(answers, found)
+        self.assertIn("  TCP port [4001] ", asked)
+        self.assertIn("tcp = 4002", text)
+        self.assertIn('bind = "127.0.0.1"', text)
+
+    def test_nothing_found(self):
+        text, _ = self.run_wizard(["", "n", "n", "n"], [])
+        self.assertNotIn("[[port]]", text)
+
+    def test_udev_rules_and_hints(self):
+        rules = qb.udev_rules()
+        for vid, pid in qb.HID_CABLES:
+            self.assertIn(f'ATTRS{{idVendor}}=="{vid:04x}", ATTRS{{idProduct}}=="{pid:04x}"', rules)
+        self.assertIn('KERNEL=="usbtmc[0-9]*"', rules)
+        # udev has no end-of-line comments
+        self.assertFalse([line for line in rules.splitlines() if not line.startswith("#") and "#" in line])
+        hints = qb.connect_hints([qb.PortConfig(4000, "/dev/ttyUSB0", "UT61E"), qb.PortConfig(5025, "usbtmc:", "SDS")], "pi")
+        self.assertIn("UT61E: port type RFC2217, address pi:4000", hints)
+        self.assertIn("SDS: port type TCPIP, address pi:5025", hints)

@@ -9,6 +9,23 @@ stop bits, DTR and RTS. The bridge therefore knows nothing about meters or
 protocols; it is a dumb pipe, and every meter QtDMM supports works through
 it unchanged.
 
+## Quick install (Debian, Raspberry Pi OS, Ubuntu)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/qtdmm/QtDMM/master/tools/qtdmm-bridge/install.sh | bash
+```
+
+The installer asks before each step. It installs pyserial (and zeroconf for
+mDNS) with apt, the bridge as `/usr/local/bin/qtdmm-bridge`, a system user,
+the udev rules for HID cables and USB-TMC instruments, then searches for the
+connected devices, asks which to serve and under which name and TCP port,
+writes `/etc/qtdmm-bridge.toml` and starts the systemd service. At the end it
+prints what to enter in QtDMM. Run it again to update or to add devices;
+`... | bash -s -- --uninstall` removes it again (configuration stays). Read
+[install.sh](install.sh) first if you prefer - it is short.
+
+## Manual installation
+
 Requirements: Python 3.11 or newer, [pyserial](https://pypi.org/project/pyserial/).
 A single file, no other dependencies:
 
@@ -47,7 +64,8 @@ to seven bytes per report), CP2110 (full UART), CH9329 (fixed 9600 8N1), BU-86X 
 Address a cable by `hid:VID:PID` (the first one attached) or by its node
 `hid:/dev/hidraw2`; `--list` prints both. Linux only.
 
-The user needs read/write access to the hidraw node. A udev rule does it:
+The user needs read/write access to the hidraw node. A udev rule does it
+(`qtdmm-bridge --udev-rules` prints the rules for all known cables):
 
 ```
 # /etc/udev/rules.d/60-qtdmm-bridge.rules
@@ -92,6 +110,7 @@ device = "/dev/ttyUSB1"
 
 ```bash
 ./qtdmm_bridge.py --print-config > qtdmm-bridge.toml   # one entry per detected device, then edit
+./qtdmm_bridge.py --setup qtdmm-bridge.toml            # or: asks device by device
 ./qtdmm_bridge.py -c /etc/qtdmm-bridge.toml
 ```
 
