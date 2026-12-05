@@ -30,6 +30,10 @@ struct MeterSetup
   /// Victron fields).
   int     valueCount = 1;
   bool    knownModel = false;   ///< a model of the table, not manual settings
+  /// The companion program (DmmDecoder::companion()): the command typed in
+  /// the settings (empty: the desktop entry's) and whether connecting starts it.
+  QString companionCommand;
+  bool    companionAutostart = false;
 
   /// Reads @p keys; @p sigrokExe is the sigrok-cli path ("Port settings/sigrok_exe",
   /// which is not one of the meter's keys).

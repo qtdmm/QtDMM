@@ -48,6 +48,13 @@ DecoderOwonVDS::DecoderOwonVDS(FrameFormat::DataFormat df) : DecoderScpi(df, ite
   m_name = "OwonVDS";
 }
 
+CompanionInfo DecoderOwonVDS::companion() const
+{
+  // its SCPI server runs as soon as the program does (no switch for it in
+  // ~/.owon-vds-tiny/preferences.ini, only ScpiPort)
+  return { QStringLiteral("owon-vds-tiny"), tr("OWON VDS software") };
+}
+
 std::optional<DmmDecoder::DmmResponse> DecoderOwonVDS::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);

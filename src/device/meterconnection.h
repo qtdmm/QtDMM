@@ -104,6 +104,20 @@ public:
   int     timeout() const { return m_timeoutMs; }
   /// Seconds between reopen attempts after the port was lost; 0 disables.
   void    setReconnectInterval(int seconds) { m_reconnectSeconds = seconds; }
+  /// The companion program of a device that has one (DmmDecoder::companion()):
+  /// @p command as typed in the settings (empty: its desktop entry's); with
+  /// @p autostart open() starts it when its address on this computer does
+  /// not answer, at most every kCompanionRetryMs.
+  void    setCompanion(const QString &command, bool autostart)
+  {
+    m_companionCommand = command;
+    m_companionAutostart = autostart;
+  }
+  /// The decoder's companion program, invalid when the device has none.
+  CompanionInfo companion() const { return m_decoder ? m_decoder->companion() : CompanionInfo(); }
+  /// Starts the companion program now; false with @p error when it could not.
+  bool    startCompanion(QString *error = nullptr);
+  static constexpr int kCompanionRetryMs = 30000;
   bool    isOpen() const;
   /// The protocol of the current decoder, Invalid before setFormat().
   FrameFormat::DataFormat format() const { return m_decoder ? m_decoder->getType() : FrameFormat::Invalid; }
@@ -171,6 +185,10 @@ protected:
   int                   m_reconnectSeconds = 5;
   int                   m_secondsInError = 0;
   QString               m_openError;            ///< the last failed openPort()'s m_error, said once
+  QString               m_companionCommand;
+  bool                  m_companionAutostart = false;
+  QElapsedTimer         m_companionStarted;     ///< since open() last started the companion program
+  void                  startCompanionIfAbsent();
   QElapsedTimer         m_lastFrame;            ///< since the last complete frame (or open)
   /// The models whose data the meter sends when its frames name others than
   /// the one it was set up as (DmmDecoder::tellsModel()), checked with the

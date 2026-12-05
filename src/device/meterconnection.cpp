@@ -37,6 +37,7 @@
 #include "device/transports/rfc2217serial.h"
 #include "device/transports/sigrok.h"
 #include "device/instrument/instrumentdevice.h"
+#include "device/instrument/instrumentaddress.h"
 #include <QSerialPort>
 #include "decoders.h"
 #include "device/scpi/decoderscpi.h"
@@ -252,8 +253,33 @@ void MeterConnection::openFailed()
   Q_EMIT error(m_error);
 }
 
+bool MeterConnection::startCompanion(QString *error)
+{
+  return Companion::start(Companion::command(companion(), m_companionCommand), error);
+}
+
+void MeterConnection::startCompanionIfAbsent()
+{
+  if (!m_companionAutostart || m_portType != Transport::PortType::Instrument || !companion().isValid())
+    return;
+  // only a program on this computer, and only when nothing answers there yet
+  const InstrumentAddress address = InstrumentAddress::parse(m_device);
+  if (address.kind != InstrumentAddress::Kind::Socket || !Companion::isLocalHost(address.host))
+    return;
+  if (m_companionStarted.isValid() && m_companionStarted.elapsed() < kCompanionRetryMs)
+    return;   // started a moment ago: it takes its time to come up
+  if (Companion::listening(address.host, address.port))
+    return;
+  QString why;
+  m_companionStarted.start();
+  if (!startCompanion(&why))
+    Q_EMIT error(why);
+}
+
 bool MeterConnection::openPort()
 {
+  startCompanionIfAbsent();
+
   if (!m_portHandler->create(m_dmmInfo, m_portType, m_device))
   {
     const bool bluetooth = m_portType == Transport::PortType::Ble || m_portType == Transport::PortType::BleGatt;
