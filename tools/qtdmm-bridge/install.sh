@@ -124,6 +124,10 @@ main() {
         confirm "Keep it?" && configure=0
     fi
     if [[ "$configure" = 1 ]]; then
+        # a running bridge holds its ports: free them, so the setup can offer them again
+        if systemctl is-active --quiet qtdmm-bridge; then
+            run systemctl stop qtdmm-bridge
+        fi
         [[ -n "$tty" ]] || die "the device setup needs a terminal; run the installer in one"
         "$bin" --setup <"$tty" >"$tmp/conf.toml" || die "device setup cancelled"
         if ! grep -q '^\[\[port\]\]' "$tmp/conf.toml"; then
@@ -148,7 +152,16 @@ main() {
             ok "qtdmm-bridge is running"
         else
             say "${red}The service did not start.${off} Last log lines:"
-            journalctl -u qtdmm-bridge -n 15 --no-pager 2>/dev/null || $SUDO journalctl -u qtdmm-bridge -n 15 --no-pager
+            $SUDO journalctl -u qtdmm-bridge -n 15 --no-pager -o cat
+            local port busy=0
+            for port in $(sed -n 's/^tcp *= *\([0-9]*\).*/\1/p' "$conf"); do
+                if $SUDO ss -Hltnp "sport = :$port" | grep -q .; then
+                    [[ "$busy" = 1 ]] || say "${red}Ports already in use by other programs:${off}"
+                    busy=1
+                    $SUDO ss -Hltnp "sport = :$port" | sed 's/^/  /'
+                fi
+            done
+            [[ "$busy" = 0 ]] || say "Stop those programs (or run the installer again and choose other ports), then: sudo systemctl restart qtdmm-bridge"
             exit 1
         fi
     else

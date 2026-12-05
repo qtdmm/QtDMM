@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qtdmm-bridge"
-version = "0.4.0"
+version = "0.4.1"
 description = "Serve multimeters to QtDMM over the network (RFC 2217)"
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }

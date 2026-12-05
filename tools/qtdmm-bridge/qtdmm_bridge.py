@@ -46,7 +46,7 @@ import sys
 import threading
 from typing import Callable, Optional
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 log = logging.getLogger("qtdmm-bridge")
 
@@ -1271,8 +1271,20 @@ def udev_rules(group: str = "plugdev") -> str:
     return "\n".join(out) + "\n"
 
 
+def tcp_port_free(port: int) -> bool:
+    """True when nothing listens on the TCP port yet (checked by binding it on all addresses)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("0.0.0.0", port))
+        except OSError:
+            return False
+    return True
+
+
 def setup_wizard(ask: Callable[[str], str] = input, say: Callable[[str], None] = print,
-                 detect: Callable[[], list[PortConfig]] = detected_ports) -> str:
+                 detect: Callable[[], list[PortConfig]] = detected_ports,
+                 port_free: Callable[[int], bool] = tcp_port_free) -> str:
     """Asks which of the detected devices to serve and returns the TOML configuration."""
 
     def yes(question: str, default: bool = True) -> bool:
@@ -1302,14 +1314,17 @@ def setup_wizard(ask: Callable[[str], str] = input, say: Callable[[str], None] =
             continue
         name = value("  Name", cand.name or os.path.basename(cand.device))
         tcp = cand.tcp_port
-        while tcp in used:
+        while tcp in used or not port_free(tcp):
             tcp += 1
         while True:
             text = value("  TCP port", str(tcp))
-            if text.isdigit() and 0 < int(text) < 65536 and int(text) not in used:
+            if not (text.isdigit() and 0 < int(text) < 65536) or int(text) in used:
+                say("  Please give a free TCP port (1-65535).")
+            elif not port_free(int(text)):
+                say(f"  Port {text} is in use by another program on this machine (sudo ss -ltnp shows which).")
+            else:
                 tcp = int(text)
                 break
-            say("  Please give a free TCP port (1-65535).")
         used.add(tcp)
         ports.append(PortConfig(tcp, cand.device, name, timeout=cand.timeout))
 
@@ -1411,8 +1426,17 @@ def _local_addresses() -> list[str]:
 async def serve(ports: list[PortConfig], bind: str, strict: bool, mdns: bool = False) -> None:
     servers = [UsbtmcServer(cfg, bind) if cfg.is_usbtmc else PortServer(cfg, make_backend_factory(cfg.device), bind, strict)
                for cfg in ports]
-    for s in servers:
-        await s.start()
+    for i, s in enumerate(servers):
+        try:
+            await s.start()
+        except OSError as exc:
+            log.error("%s: cannot listen on TCP port %d: %s", s.cfg.name, s.cfg.tcp_port, exc.strerror or exc)
+            if exc.errno == errno.EADDRINUSE:
+                log.error("another program listens there (sudo ss -ltnp | grep :%d); stop it or choose another port",
+                          s.cfg.tcp_port)
+            for started in servers[:i]:
+                await started.stop()
+            raise SystemExit(1) from None
     announcer = Announcer()
     if mdns:
         await announcer.start(ports)
