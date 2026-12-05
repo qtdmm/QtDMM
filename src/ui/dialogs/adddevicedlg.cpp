@@ -291,7 +291,11 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
     if (connection == Bluetooth)
       return { new BleDiscoverer };
     if (connection == Network)
-      return { new BridgeDiscoverer, new InstrumentNetDiscoverer };
+    {
+      auto *bridge = new BridgeDiscoverer;
+      auto *instruments = new InstrumentNetDiscoverer;
+      return { bridge, instruments };
+    }
     return {};
   };
 

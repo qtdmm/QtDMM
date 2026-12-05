@@ -90,8 +90,8 @@ main() {
         cp "$here/qtdmm_bridge.py" "$here/qtdmm-bridge.service" "$tmp/"
     else
         command -v curl >/dev/null || apt_install curl
-        curl -fsSL "$base/qtdmm_bridge.py" -o "$tmp/qtdmm_bridge.py" || die "download of qtdmm_bridge.py failed"
-        curl -fsSL "$base/qtdmm-bridge.service" -o "$tmp/qtdmm-bridge.service" || die "download of the unit failed"
+        curl -fsSL --proto '=https' "$base/qtdmm_bridge.py" -o "$tmp/qtdmm_bridge.py" || die "download of qtdmm_bridge.py failed"
+        curl -fsSL --proto '=https' "$base/qtdmm-bridge.service" -o "$tmp/qtdmm-bridge.service" || die "download of the unit failed"
     fi
     python3 "$tmp/qtdmm_bridge.py" --version >/dev/null || die "the downloaded bridge does not run"
     run install -m 755 "$tmp/qtdmm_bridge.py" "$bin"
