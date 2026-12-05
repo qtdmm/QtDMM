@@ -335,7 +335,7 @@ meter working, please report it on the
 | Uni-Trend | UT117C ¹ | Handheld multimeter | - | `UniTUT117C` | Bluetooth LE | - | 6000 |
 | Uni-Trend | UT161B (UT-D09 USB) ¹ | Handheld multimeter | - | `UniTUT61Plus` | 9600 8N1 | - | 6000 |
 | Uni-Trend | UT161B ¹ | Handheld multimeter | - | `UniTUT61Plus` | Bluetooth LE | - | 6000 |
-| Uni-Trend | UT161D (UT-D09 USB) ¹ | Handheld multimeter | - | `UniTUT61Plus` | 9600 8N1 | - | 6000 |
+| Uni-Trend | UT161D (UT-D09 USB) | Handheld multimeter | - | `UniTUT61Plus` | 9600 8N1 | - | 6000 |
 | Uni-Trend | UT161D ¹ | Handheld multimeter | - | `UniTUT61Plus` | Bluetooth LE | - | 6000 |
 | Uni-Trend | UT161E (UT-D09 USB) | Handheld multimeter | - | `UniTUT61Plus` | 9600 8N1 | - | 22000 |
 | Uni-Trend | UT161E ¹ | Handheld multimeter | - | `UniTUT61Plus` | Bluetooth LE | - | 22000 |

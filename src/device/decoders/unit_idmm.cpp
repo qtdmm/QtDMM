@@ -18,7 +18,8 @@ static const bool registered = []() {
   // and over the UT-D09 USB cable as the UT61+ (dmm-tools); the UT161E's
   // frames there are real (dmm-tools issue #7), now vectors of the spec
   DmmDecoder::addConfig({"Uni-Trend", "UT161E (UT-D09 USB)", "", 9600, FrameFormat::UniTUT61Plus, 8, 1, 1, 0, 22000, 0, 0, 0});
-  DmmDecoder::addConfig({"Uni-Trend", "UT161D (UT-D09 USB) *", "", 9600, FrameFormat::UniTUT61Plus, 8, 1, 1, 0, 6000, 0, 0, 0});
+  // tried through the CH9329 cable with dmm-tools, every mode (dmm-tools c348b31, #7)
+  DmmDecoder::addConfig({"Uni-Trend", "UT161D (UT-D09 USB)", "", 9600, FrameFormat::UniTUT61Plus, 8, 1, 1, 0, 6000, 0, 0, 0});
   DmmDecoder::addConfig({"Uni-Trend", "UT161B (UT-D09 USB) *", "", 9600, FrameFormat::UniTUT61Plus, 8, 1, 1, 0, 6000, 0, 0, 0});
   // UT61B+/D+/E+ (per ut61xpy): the USB cable UT-D09 is a USB-HID UART (both
   // revisions, CP2110 and CH9329) at 9600 8N1; the UT-D07B Bluetooth adapter
@@ -123,8 +124,8 @@ const Function kFunctions61Plus[] = {
   // 22 and 23 as UNI-T's UT61E+ software V2.02 has them, Hz on the 6,000
   // count ladder and duty, not the clamp's AC A and DC A of the protocol
   // deck, which spans the family's clamps (dmm-tools a0f661c, ut61eplus spec
-  // §2.5). No UT61+ dial position is known to send them; the UT61D+ manual's
-  // LoZ Hz and duty (short press of Hz%/USB) may (dmm-tools #7). UNVERIFIED
+  // §2.5). No UT61+ dial position is known to send them: LoZ Hz and duty of
+  // a UT161D come as the family's 4 and 5 (dmm-tools c348b31, #7). UNVERIFIED
   /* 22 */ { "Hz",     "HZ",  "Hz",  { "", "", "k", "k", "k", "M" } },
   /* 23 */ { "%",      "DU",  "%",   { "" } },
   /* 24 */ { "LPF",    "AC",    "V",   { "" } },
@@ -136,6 +137,7 @@ const Function kFunctions61Plus[] = {
   /* 30 */ { "INRUSH", "",    "V",   { "" } },
 };
 constexpr int kFunctionCount61Plus = int(sizeof(kFunctions61Plus) / sizeof(kFunctions61Plus[0]));
+constexpr int kLozV61Plus = 21;   // LoZ V in kFunctions61Plus
 
 // The UT202BT clamp: no dial, colour keys pick the function. Its functions
 // and ranges as UNI-T's app has them (asset funOl1_UT202BT.json) with the
@@ -251,13 +253,17 @@ bool DecoderUniTiDMM::keyWorks(const QString &key, const QString &model, const R
     return true;
   const Quantity q = reading.port.quantity;
   const bool ncv = q == Quantity::Unknown && reading.baseUnit.isEmpty();
-  const bool noRel = ncv || reading.continuity() || reading.diode() || q == Quantity::Frequency || q == Quantity::DutyCycle;
+  // REL and MIN/MAX do nothing on these
+  const bool noRelMinMax = ncv || reading.continuity() || reading.diode() || q == Quantity::Frequency
+                           || q == Quantity::DutyCycle;
   if (key == QLatin1String("hold"))
     return !ncv;
+  // a UT161D left REL off in °C, °F and LoZ V, where it took HOLD and
+  // MIN/MAX (dmm-tools 94f2512, issue #7)
   if (key == QLatin1String("rel"))
-    return !noRel;
+    return !noRelMinMax && !reading.temperature() && !m_loz;
   if (key == QLatin1String("minmax"))
-    return !noRel && q != Quantity::Capacitance;
+    return !noRelMinMax && q != Quantity::Capacitance;
   return true;
 }
 
@@ -338,6 +344,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderUniTiDMM::decode(const QByteArray 
     return displayed(f, prefix);
   }
   m_result.hold = m_hold = flagsA & 0x02;
+  m_loz = plus && fn == kLozV61Plus;
   m_result.lowBat = flagsB & 0x02;   // B bit 1: low battery (UNI-T's app)
   // the meter's other keys: A bit3 MAX, bit2 MIN, bit0 REL; C bit2/bit1 peak
   // max/min
