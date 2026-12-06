@@ -91,6 +91,9 @@ if (BUILD_TESTING)
 	## companion programs (OWON VDS software): desktop entry, local address, started on open() once
 	qtdmm_add_test(companion test_companion tests/test_companion.cpp)
 
+	## a second start with the same settings: the running instance comes to the front (InstanceChannel)
+	qtdmm_add_test(instance_channel test_instancechannel tests/test_instancechannel.cpp)
+
 	## the meters of one process (DeviceSession): opened from My devices without a window, SCPI QTDMM:DEVice
 	qtdmm_add_test(device_session test_devicesession tests/test_devicesession.cpp)
 

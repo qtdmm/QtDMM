@@ -21,8 +21,10 @@
 // Copyright (c) 2001 Matthias Toussaint
 // SPDX-License-Identifier: GPL-3.0-or-later
 //======================================================================
+#include <QInputDialog>
 #include <QLockFile>
 #include <QMessageBox>
+#include <QProcess>
 #include <QtGui>
 #include <iostream>
 
@@ -38,6 +40,7 @@
 #include "core/applog.h"
 #include "core/settings.h"
 #include "ui/views/qcpgraphcommon.h"
+#include "service/instancechannel.h"
 #include "service/metercontroller.h"
 
 #ifdef Q_OS_WIN
@@ -155,12 +158,104 @@ void quitOnSignals(QApplication &app)
 }   // namespace
 #endif
 
+namespace
+{
+/// Brings the main window of this instance to the front, asked by a second
+/// start (InstanceChannel). On Wayland only with the xdg-activation @p token
+/// of the asking process: Qt's activation takes it from XDG_ACTIVATION_TOKEN;
+/// without one the compositor may only mark the window as wanting attention.
+void raiseWindow(QWidget *window, const QString &token)
+{
+  if (!token.isEmpty())
+    qputenv("XDG_ACTIVATION_TOKEN", token.toUtf8());
+  if (window->isMinimized())
+    window->showNormal();
+  window->show();
+  window->raise();
+  window->activateWindow();
+  QApplication::alert(window);
+}
+
+/// The arguments of this start for another bench (settings @p id, empty: the default one).
+QStringList argumentsFor(const QString &id)
+{
+  QStringList args;
+  const QStringList given = QCoreApplication::arguments().mid(1);
+  for (qsizetype i = 0; i < given.size(); ++i)
+  {
+    if (given.at(i) == "--config-id" || given.at(i) == "-config-id")
+      ++i;
+    else if (!given.at(i).startsWith("--config-id=") && !given.at(i).startsWith("-config-id="))
+      args << given.at(i);
+  }
+  if (!id.isEmpty())
+    args << "--config-id" << id;
+  return args;
+}
+
+/// The settings of this start are in use by process @p pid: bring that one
+/// to the front, or start another bench, or nothing. Returns the exit code.
+int askSecondStart(const QCommandLineParser &parser, const QString &configFile, qint64 pid, const QString &token)
+{
+  const QString id = parser.value("config-id");
+  const QString defaultName = QObject::tr("Default");
+  QMessageBox box(QMessageBox::Question, APP_NAME,
+                  QObject::tr("QtDMM is running already with the bench \"%1\" (process %2).")
+                    .arg(id.isEmpty() ? defaultName : id)
+                    .arg(pid));
+  QPushButton *use = box.addButton(QObject::tr("&Use the running one"), QMessageBox::AcceptRole);
+  QPushButton *other = box.addButton(QObject::tr("&Other bench..."), QMessageBox::ActionRole);
+  box.addButton(QMessageBox::Cancel);
+  box.setDefaultButton(use);
+  box.exec();
+
+  if (box.clickedButton() == use)
+  {
+    if (InstanceChannel::requestRaise(configFile, token))
+      return 0;
+    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("The running QtDMM (process %1) does not answer.").arg(pid));
+    return 1;
+  }
+  if (box.clickedButton() != other)
+    return 1;
+
+  // the benches are the settings files in the config folder; a new name makes a new one
+  Settings settings(id, parser.value("config-dir"));
+  QStringList names;
+  for (const QString &instance : settings.getConfigInstances())
+    names << (instance == "default" ? defaultName : instance);
+  names.removeAll(id.isEmpty() ? defaultName : id);
+  const QRegularExpression valid("^[A-Za-z0-9_-]+$");
+  QString chosen;
+  for (;;)
+  {
+    bool ok = false;
+    chosen = QInputDialog::getItem(nullptr, APP_NAME, QObject::tr("Bench to open, or the name of a new one:"), names, 0, true, &ok)
+               .trimmed();
+    if (!ok || chosen.isEmpty())
+      return 1;
+    if (chosen == defaultName || valid.match(chosen).hasMatch())
+      break;
+    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("A bench name has letters, digits, - and _ only."));
+  }
+  const QString newId = chosen == defaultName ? QString() : chosen;
+  if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), argumentsFor(newId)))
+  {
+    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("QtDMM could not be started again."));
+    return 1;
+  }
+  return 0;
+}
+}   // namespace
+
 int main(int argc, char **argv)
 {
 #ifdef Q_OS_WIN
   attachParentConsole();
 #endif
   qInstallMessageHandler(qtdmmMessageOutput);
+  // a launcher's activation token, for the running instance when this start only brings it to the front
+  const QString activationToken = qEnvironmentVariable("XDG_ACTIVATION_TOKEN");
   QApplication app(argc, argv);
   DecimalPoint::install(&app);   // numbers with the point, the locale only for dates and text
 #ifdef Q_OS_UNIX
@@ -240,10 +335,13 @@ int main(int argc, char **argv)
     QString host, name;
     lock.getLockInfo(&pid, &host, &name);
     const QString text = QObject::tr("QtDMM is running already with these settings (process %1).").arg(pid);
-    std::cerr << qPrintable(text) << std::endl;
-    if (!parser.isSet(checkMnemonics))
-      QMessageBox::critical(nullptr, APP_NAME, text);
-    return 1;
+    const QString platform = QGuiApplication::platformName();
+    if (parser.isSet(checkMnemonics) || platform == "offscreen" || platform == "minimal")
+    {
+      std::cerr << qPrintable(text) << std::endl;
+      return 1;
+    }
+    return askSecondStart(parser, configFile, pid, activationToken);
   }
 
   Settings graphSettings(parser.value("config-id"), parser.value("config-dir"));
@@ -252,6 +350,11 @@ int main(int argc, char **argv)
   MainWindow mainWin(parser);
   mainWin.show();
   mainWin.move(100, 100);
+
+  // a second start with these settings brings this window to the front
+  InstanceChannel channel;
+  if (!channel.listen(configFile, [&mainWin](const QString &token) { raiseWindow(&mainWin, token); }))
+    AppLog::info("app", "no instance channel: a second start cannot bring this window to the front");
 
   if (parser.isSet(checkMnemonics))
   {
