@@ -1,0 +1,148 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "ui/dialogs/profilesdlg.h"
+
+#include <QDialogButtonBox>
+#include <QHBoxLayout>
+#include <QInputDialog>
+#include <QLabel>
+#include <QListWidget>
+#include <QLocale>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+#include "service/profiles.h"
+
+namespace
+{
+constexpr int kIdRole = Qt::UserRole;
+constexpr int kRunsRole = Qt::UserRole + 1;
+}   // namespace
+
+ProfilesDlg::ProfilesDlg(const QString &configDir, const QString &current, bool currentRuns, QWidget *parent)
+  : QDialog(parent), m_configDir(configDir), m_current(current), m_currentRuns(currentRuns)
+{
+  setWindowTitle(tr("QtDMM: Profiles"));
+  auto *layout = new QVBoxLayout(this);
+  auto *intro = new QLabel(tr("Each profile is a QtDMM with settings, windows and benches of its own; "
+                              "My devices are shared by all."),
+                           this);
+  intro->setWordWrap(true);
+  layout->addWidget(intro);
+  m_list = new QListWidget(this);
+  m_list->setObjectName("list_Profiles");
+  layout->addWidget(m_list);
+
+  auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+  m_new = buttons->addButton(tr("&New..."), QDialogButtonBox::ActionRole);
+  m_delete = buttons->addButton(tr("&Delete"), QDialogButtonBox::ActionRole);
+  m_open = buttons->addButton(tr("&Open"), QDialogButtonBox::AcceptRole);
+  m_open->setDefault(true);
+  layout->addWidget(buttons);
+
+  connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+  connect(m_new, &QPushButton::clicked, this, &ProfilesDlg::newProfile);
+  connect(m_delete, &QPushButton::clicked, this, &ProfilesDlg::deleteProfile);
+  connect(m_open, &QPushButton::clicked, this, &ProfilesDlg::openProfile);
+  connect(m_list, &QListWidget::itemDoubleClicked, this, &ProfilesDlg::openProfile);
+  connect(m_list, &QListWidget::currentRowChanged, this, &ProfilesDlg::updateButtons);
+
+  fill(current);
+  resize(460, 320);
+}
+
+void ProfilesDlg::fill(const QString &select)
+{
+  m_list->clear();
+  for (const Profiles::Profile &p : Profiles::list(m_configDir))
+  {
+    const bool here = p.id == m_current && m_currentRuns;
+    QString state = here ? tr("this QtDMM") : p.running ? tr("running") : QString();
+    if (p.changed.isValid())
+    {
+      const QString when = QLocale().toString(p.changed, QLocale::ShortFormat);
+      state = state.isEmpty() ? tr("last used %1").arg(when) : QString("%1 · %2").arg(state, tr("last used %1").arg(when));
+    }
+    auto *item = new QListWidgetItem(QString("%1\n%2").arg(p.id.isEmpty() ? tr("Default") : p.id, state), m_list);
+    item->setData(kIdRole, p.id);
+    item->setData(kRunsRole, p.running || here);
+    QFont font = item->font();
+    font.setItalic(p.id.isEmpty());
+    font.setBold(p.running || here);
+    item->setFont(font);
+    if (p.id == select)
+      m_list->setCurrentItem(item);
+  }
+  if (!m_list->currentItem() && m_list->count() > 0)
+    m_list->setCurrentRow(0);
+  updateButtons();
+}
+
+QString ProfilesDlg::selectedId() const
+{
+  const QListWidgetItem *item = m_list->currentItem();
+  return item ? item->data(kIdRole).toString() : QString();
+}
+
+bool ProfilesDlg::selectedRuns() const
+{
+  const QListWidgetItem *item = m_list->currentItem();
+  return item && item->data(kRunsRole).toBool();
+}
+
+void ProfilesDlg::updateButtons()
+{
+  const bool any = m_list->currentItem() != nullptr;
+  const bool here = any && m_currentRuns && selectedId() == m_current;
+  m_delete->setEnabled(any && !selectedId().isEmpty() && !selectedRuns());
+  m_open->setEnabled(any && !here);
+}
+
+void ProfilesDlg::newProfile()
+{
+  QString name;
+  for (;;)
+  {
+    bool ok = false;
+    name = QInputDialog::getText(this, tr("QtDMM: New profile"),
+                                 tr("Name of the new profile (letters, digits, - and _):\n"
+                                    "It starts with the settings of the default profile, without its bench."),
+                                 QLineEdit::Normal, name, &ok)
+             .trimmed();
+    if (!ok || name.isEmpty())
+      return;
+    QString error;
+    if (Profiles::create(name, m_configDir, &error))
+      break;
+    QMessageBox::warning(this, tr("QtDMM: New profile"), error);
+  }
+  fill(name);
+}
+
+void ProfilesDlg::deleteProfile()
+{
+  const QString id = selectedId();
+  if (QMessageBox::question(this, tr("QtDMM: Delete profile"),
+                            tr("Move the settings of the profile \"%1\" to the trash?").arg(id))
+      != QMessageBox::Yes)
+    return;
+  QString error;
+  if (!Profiles::remove(id, m_configDir, &error))
+    QMessageBox::warning(this, tr("QtDMM: Delete profile"), error);
+  fill();
+}
+
+void ProfilesDlg::openProfile()
+{
+  if (!m_open->isEnabled())
+    return;
+  QString error;
+  if (!Profiles::open(selectedId(), m_configDir, &error))
+  {
+    QMessageBox::warning(this, tr("QtDMM: Profiles"), error);
+    fill(selectedId());
+    return;
+  }
+  accept();
+}

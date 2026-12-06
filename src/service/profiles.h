@@ -1,0 +1,51 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <QDateTime>
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+/// Profiles: QtDMMs with settings of their own, one settings file each in
+/// the config folder (QtDMM_<id>.conf, the default one QtDMM.conf), started
+/// with --config-id <id>. My devices (devices.conf) are shared by all; each
+/// profile has its own windows and its own saved benches in use. A profile
+/// runs at most once (the settings lock, main.cpp).
+namespace Profiles
+{
+struct Profile
+{
+  QString   id;        ///< empty: the default profile
+  QString   file;      ///< its settings file
+  bool      running = false;
+  QDateTime changed;   ///< when its settings were last written
+};
+
+/// The profiles in @p configDir (empty: the usual folder), the default one first.
+QList<Profile> list(const QString &configDir = {});
+
+/// The settings file of profile @p id.
+QString settingsFile(const QString &id, const QString &configDir = {});
+
+/// True when a QtDMM holds the settings file @p file.
+bool isRunning(const QString &file);
+
+/// True for a name a profile can have: letters, digits, - and _.
+bool validId(const QString &id);
+
+/// A new profile @p id: the default profile's settings without its bench (open
+/// devices, windows, layout), so no first-start questions; the SCPI server off,
+/// as the port is the default profile's. False with @p error when it exists or
+/// could not be written.
+bool create(const QString &id, const QString &configDir = {}, QString *error = nullptr);
+
+/// Moves the settings of profile @p id to the trash; not the default one, not a running one.
+bool remove(const QString &id, const QString &configDir = {}, QString *error = nullptr);
+
+/// The arguments of this QtDMM for profile @p id: the same as its own, with another --config-id.
+QStringList arguments(const QString &id);
+
+/// Brings profile @p id to the front when it runs, else starts it.
+bool open(const QString &id, const QString &configDir = {}, QString *error = nullptr);
+}   // namespace Profiles

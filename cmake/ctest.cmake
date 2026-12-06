@@ -94,6 +94,9 @@ if (BUILD_TESTING)
 	## a second start with the same settings: the running instance comes to the front (InstanceChannel)
 	qtdmm_add_test(instance_channel test_instancechannel tests/test_instancechannel.cpp)
 
+	## profiles: QtDMMs with settings of their own, a new one from the default settings without the bench
+	qtdmm_add_test(profiles test_profiles tests/test_profiles.cpp)
+
 	## the meters of one process (DeviceSession): opened from My devices without a window, SCPI QTDMM:DEVice
 	qtdmm_add_test(device_session test_devicesession tests/test_devicesession.cpp)
 
