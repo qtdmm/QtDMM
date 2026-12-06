@@ -24,6 +24,7 @@
 #include <QLockFile>
 #include <QMessageBox>
 #include <QtGui>
+#include <cstdlib>
 #include <iostream>
 
 #include "ui/decimalpoint.h"
@@ -145,7 +146,10 @@ void quitOnSignals(QApplication &app)
         main->quitBySignal();
         return;
       }
-    QCoreApplication::quit();
+    // no main window yet: the question of a second start and what it opens
+    // wait before app.exec(), where quit() does nothing; nothing is open or
+    // held to save, so end at once
+    std::_Exit(1);
   });
   struct sigaction action = {};
   action.sa_handler = quitSignal;
