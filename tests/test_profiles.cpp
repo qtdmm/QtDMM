@@ -49,8 +49,44 @@ int main(int argc, char **argv)
             && !lab.contains("MainWindow/show-graph"),
           "the bench left out");
     check(lab.contains("Windows/auto-save"), "window preferences kept");
-    check(!lab.value("Scpi/enabled").toBool(), "SCPI off: the port is the default profile's");
+    check(lab.value("Scpi/enabled").toBool(), "SCPI stays on");
+    check(lab.value("Scpi/port").toInt() == 5026 && lab.value("Scpi/hislip-port").toInt() == 4881
+            && lab.value("WebView/port").toInt() == 8089 && !lab.value("Scpi/vxi11", true).toBool(),
+          QString("ports of its own: SCPI %1, HiSLIP %2, web %3")
+            .arg(lab.value("Scpi/port").toInt())
+            .arg(lab.value("Scpi/hislip-port").toInt())
+            .arg(lab.value("WebView/port").toInt()));
   }
+
+  // a copy, and a copy renamed
+  {
+    QFile f(Profiles::previewFile(Profiles::settingsFile("lab", cfg)));
+    check(f.open(QIODevice::WriteOnly) && f.write("jpeg") == 4, "lab has a picture");
+  }
+  check(Profiles::duplicate("lab", "lab2", cfg, &error), "duplicated: " + error);
+  {
+    QSettings lab2(Profiles::settingsFile("lab2", cfg), QSettings::IniFormat);
+    check(lab2.value("Update/check").toBool(), "the copy has lab's settings");
+    check(lab2.value("Scpi/port").toInt() == 5027 && lab2.value("Scpi/hislip-port").toInt() == 4882
+            && lab2.value("WebView/port").toInt() == 8090,
+          QString("the copy's ports: %1").arg(lab2.value("Scpi/port").toInt()));
+  }
+  check(QFile::exists(Profiles::previewFile(Profiles::settingsFile("lab2", cfg))), "the picture copied");
+  check(!Profiles::duplicate("lab", "lab2", cfg, &error), "a copy onto an existing one is refused");
+  check(Profiles::duplicate({}, "def2", cfg, &error), "the default profile copied: " + error);
+  check(QSettings(Profiles::settingsFile("def2", cfg), QSettings::IniFormat).contains("Windows/open-devices"),
+        "a copy keeps the bench");
+
+  check(Profiles::rename("lab2", "lab3", cfg, &error), "renamed: " + error);
+  check(!QFile::exists(Profiles::settingsFile("lab2", cfg)) && QFile::exists(Profiles::settingsFile("lab3", cfg))
+          && QFile::exists(Profiles::previewFile(Profiles::settingsFile("lab3", cfg))),
+        "settings and picture under the new name");
+  check(!Profiles::rename({}, "x", cfg, &error), "the default profile keeps its name");
+  check(!Profiles::rename("lab3", "lab", cfg, &error), "not onto an existing one");
+  QFile::remove(Profiles::settingsFile("lab3", cfg));
+  QFile::remove(Profiles::previewFile(Profiles::settingsFile("lab3", cfg)));
+  QFile::remove(Profiles::settingsFile("def2", cfg));
+  QFile::remove(Profiles::previewFile(Profiles::settingsFile("lab", cfg)));
 
   const QList<Profiles::Profile> all = Profiles::list(cfg);
   check(all.size() == 2 && all.at(0).id.isEmpty() && all.at(1).id == "lab", QString("listed: %1").arg(all.size()));
@@ -61,6 +97,7 @@ int main(int argc, char **argv)
     check(lock.tryLock(0), "lab locked as a running QtDMM does");
     check(Profiles::isRunning(Profiles::settingsFile("lab", cfg)), "lab runs");
     check(!Profiles::remove("lab", cfg, &error), "a running profile is not deleted: " + error);
+    check(!Profiles::rename("lab", "lab9", cfg, &error), "a running profile is not renamed: " + error);
   }
   check(!Profiles::remove({}, cfg, &error), "the default profile is not deleted");
 

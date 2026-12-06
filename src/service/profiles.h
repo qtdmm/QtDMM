@@ -39,10 +39,22 @@ bool isRunning(const QString &file);
 bool validId(const QString &id);
 
 /// A new profile @p id: the default profile's settings without its bench (open
-/// devices, windows, layout), so no first-start questions; the SCPI server off,
-/// as the port is the default profile's. False with @p error when it exists or
-/// could not be written.
+/// devices, windows, layout), so no first-start questions; its servers get
+/// ports no other profile has (assignPorts()). False with @p error when it
+/// exists or could not be written.
 bool create(const QString &id, const QString &configDir = {}, QString *error = nullptr);
+
+/// A copy of profile @p from as @p to, bench and picture included; ports as create().
+bool duplicate(const QString &from, const QString &to, const QString &configDir = {}, QString *error = nullptr);
+
+/// Renames profile @p from to @p to, picture included; not the default one, not a running one.
+bool rename(const QString &from, const QString &to, const QString &configDir = {}, QString *error = nullptr);
+
+/// Gives the servers of the profile with settings @p file (SCPI, HiSLIP, web
+/// view) the first ports from their defaults on that no other profile in
+/// @p configDir has, so two profiles can run at once. VXI-11 is off: its
+/// port 111 is one for the computer.
+void assignPorts(const QString &file, const QString &configDir = {});
 
 /// Moves the settings of profile @p id and its picture to the trash; not the default one, not a running one.
 bool remove(const QString &id, const QString &configDir = {}, QString *error = nullptr);

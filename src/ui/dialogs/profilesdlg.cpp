@@ -78,6 +78,8 @@ ProfilesDlg::ProfilesDlg(const QString &configDir, const QString &current, bool 
 
   auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
   m_new = buttons->addButton(tr("&New..."), QDialogButtonBox::ActionRole);
+  m_duplicate = buttons->addButton(tr("D&uplicate..."), QDialogButtonBox::ActionRole);
+  m_rename = buttons->addButton(tr("&Rename..."), QDialogButtonBox::ActionRole);
   m_delete = buttons->addButton(tr("&Delete"), QDialogButtonBox::ActionRole);
   m_open = buttons->addButton(tr("&Open"), QDialogButtonBox::AcceptRole);
   m_open->setDefault(true);
@@ -86,6 +88,8 @@ ProfilesDlg::ProfilesDlg(const QString &configDir, const QString &current, bool 
   connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
   connect(m_new, &QPushButton::clicked, this, &ProfilesDlg::newProfile);
   connect(m_delete, &QPushButton::clicked, this, &ProfilesDlg::deleteProfile);
+  connect(m_duplicate, &QPushButton::clicked, this, &ProfilesDlg::duplicateProfile);
+  connect(m_rename, &QPushButton::clicked, this, &ProfilesDlg::renameProfile);
   connect(m_open, &QPushButton::clicked, this, &ProfilesDlg::openProfile);
   connect(m_list, &QListWidget::itemDoubleClicked, this, &ProfilesDlg::openProfile);
   connect(m_list, &QListWidget::currentRowChanged, this, &ProfilesDlg::updateButtons);
@@ -139,26 +143,70 @@ void ProfilesDlg::updateButtons()
   const bool any = m_list->currentItem() != nullptr;
   const bool here = any && m_currentRuns && selectedId() == m_current;
   m_delete->setEnabled(any && !selectedId().isEmpty() && !selectedRuns());
+  m_rename->setEnabled(m_delete->isEnabled());
+  m_duplicate->setEnabled(any);
   m_open->setEnabled(any && !here);
+}
+
+QString ProfilesDlg::askName(const QString &title, const QString &label, const QString &suggestion)
+{
+  bool ok = false;
+  const QString name = QInputDialog::getText(this, title, label, QLineEdit::Normal, suggestion, &ok).trimmed();
+  return ok ? name : QString();
 }
 
 void ProfilesDlg::newProfile()
 {
+  const QString title = tr("QtDMM: New profile");
   QString name;
   for (;;)
   {
-    bool ok = false;
-    name = QInputDialog::getText(this, tr("QtDMM: New profile"),
-                                 tr("Name of the new profile (letters, digits, - and _):\n"
-                                    "It starts with the settings of the default profile, without its bench."),
-                                 QLineEdit::Normal, name, &ok)
-             .trimmed();
-    if (!ok || name.isEmpty())
+    name = askName(title,
+                   tr("Name of the new profile (letters, digits, - and _):\n"
+                      "It starts with the settings of the default profile, without its bench."),
+                   name);
+    if (name.isEmpty())
       return;
     QString error;
     if (Profiles::create(name, m_configDir, &error))
       break;
-    QMessageBox::warning(this, tr("QtDMM: New profile"), error);
+    QMessageBox::warning(this, title, error);
+  }
+  fill(name);
+}
+
+void ProfilesDlg::duplicateProfile()
+{
+  const QString from = selectedId();
+  const QString title = tr("QtDMM: Duplicate profile");
+  QString name = (from.isEmpty() ? QStringLiteral("default") : from) + "-2";
+  for (;;)
+  {
+    name = askName(title, tr("Name of the copy (letters, digits, - and _):"), name);
+    if (name.isEmpty())
+      return;
+    QString error;
+    if (Profiles::duplicate(from, name, m_configDir, &error))
+      break;
+    QMessageBox::warning(this, title, error);
+  }
+  fill(name);
+}
+
+void ProfilesDlg::renameProfile()
+{
+  const QString from = selectedId();
+  const QString title = tr("QtDMM: Rename profile");
+  QString name = from;
+  for (;;)
+  {
+    name = askName(title, tr("New name of the profile \"%1\" (letters, digits, - and _):").arg(from), name);
+    if (name.isEmpty() || name == from)
+      return;
+    QString error;
+    if (Profiles::rename(from, name, m_configDir, &error))
+      break;
+    QMessageBox::warning(this, title, error);
   }
   fill(name);
 }
