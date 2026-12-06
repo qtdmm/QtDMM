@@ -3,6 +3,7 @@
 #include "service/profiles.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QLockFile>
@@ -37,6 +38,12 @@ namespace Profiles
 QString settingsFile(const QString &id, const QString &configDir)
 {
   return Settings(id, configDir).fileName();
+}
+
+QString previewFile(const QString &settingsFile)
+{
+  const QFileInfo info(settingsFile);
+  return info.dir().filePath(info.completeBaseName() + ".jpg");
 }
 
 bool isRunning(const QString &file)
@@ -111,6 +118,8 @@ bool remove(const QString &id, const QString &configDir, QString *error)
     text = tr("The profile \"%1\" is in use: close its QtDMM first.").arg(id);
   else if (!QFile::moveToTrash(file))
     text = tr("Could not move %1 to the trash.").arg(file);
+  else if (QFile::exists(previewFile(file)))
+    QFile::moveToTrash(previewFile(file));   // without its settings a picture alone is no profile
   if (error)
     *error = text;
   return text.isEmpty();

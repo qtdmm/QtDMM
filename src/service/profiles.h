@@ -28,6 +28,10 @@ QList<Profile> list(const QString &configDir = {});
 /// The settings file of profile @p id.
 QString settingsFile(const QString &id, const QString &configDir = {});
 
+/// The picture of the windows of the profile with settings @p settingsFile, saved when its
+/// QtDMM ends: QtDMM_lab.jpg next to QtDMM_lab.conf.
+QString previewFile(const QString &settingsFile);
+
 /// True when a QtDMM holds the settings file @p file.
 bool isRunning(const QString &file);
 
@@ -40,7 +44,7 @@ bool validId(const QString &id);
 /// could not be written.
 bool create(const QString &id, const QString &configDir = {}, QString *error = nullptr);
 
-/// Moves the settings of profile @p id to the trash; not the default one, not a running one.
+/// Moves the settings of profile @p id and its picture to the trash; not the default one, not a running one.
 bool remove(const QString &id, const QString &configDir = {}, QString *error = nullptr);
 
 /// The arguments of this QtDMM for profile @p id: the same as its own, with another --config-id.

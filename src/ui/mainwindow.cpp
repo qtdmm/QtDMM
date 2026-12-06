@@ -64,6 +64,7 @@
 #include "logic/formulanode.h"
 #include "logic/generatornode.h"
 #include "logic/integralnode.h"
+#include "service/profiles.h"
 #include "service/noderunner.h"
 #include "ui/dialogs/integralnodedlg.h"
 #include "logic/legacynodes.h"
@@ -3035,6 +3036,13 @@ void MainWindow::saveForQuit()
   // dock layout (meter position, floating state, size) and toolbar layout
   saveWindows();
   m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
+  // the profile's picture in the Profiles dialog: the windows as they were left, as Save bench takes them
+  if (isVisible())
+  {
+    const QPixmap shot = m_mdi->grab().scaledToWidth(480, Qt::SmoothTransformation);
+    if (!shot.save(Profiles::previewFile(m_wid->settings()->fileName()), "JPG", 80))
+      AppLog::info("app", "the profile's picture could not be written");
+  }
 }
 
 void MainWindow::quitBySignal()

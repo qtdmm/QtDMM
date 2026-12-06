@@ -163,19 +163,6 @@ public:
   }
 };
 
-// the picture of the model an entry of My devices has; "unknown" for
-// manual settings
-QPixmap symbolOf(const MyDevice &d, qreal dpr)
-{
-  const QSize box(kSymbolSize, kSymbolSize);
-  // a calculated or simulated value (logic node, also one of before): QtDMM's own
-  if (d.isNode() || LegacyNodes::isLegacy(d.keys))
-    return DeviceSymbol::pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, box, dpr, DeviceSymbol::Design::Flat);
-  for (const DmmDecoder::DMMInfo &info : DmmDecoder::getDeviceConfigurations())
-    if (DmmDecoder::sameModel(d.model(), info.name))
-      return DeviceSymbol::pixmap(info.vendor, DeviceType::of(info), box, dpr, DeviceSymbol::Design::Flat);
-  return DeviceSymbol::unknown(box, dpr, DeviceSymbol::Design::Flat);
-}
 }
 
 DeviceSidebar::DeviceSidebar(DeviceLibrary *library, QWidget *parent)
@@ -746,7 +733,7 @@ void DeviceSidebar::fill()
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | Qt::ItemIsEditable);
     item->setFirstColumnSpanned(true);
     item->setData(0, kWhere, d.where().isEmpty() ? d.model() : QString("%1 · %2").arg(d.model(), d.where()));
-    item->setData(0, kSymbol, symbolOf(d, devicePixelRatioF()));
+    item->setData(0, kSymbol, DeviceSymbol::ofDevice(d, QSize(kSymbolSize, kSymbolSize), devicePixelRatioF()));
     if (d.id == selected)
       setCurrentItem(item);
   }
