@@ -3,6 +3,9 @@
 #include "ui/dialogs/profilesdlg.h"
 
 #include <QDialogButtonBox>
+#include <QFileInfo>
+#include <QPainter>
+#include <QSettings>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -12,12 +15,49 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include "core/devicelibrary.h"
 #include "service/profiles.h"
+#include "ui/devicesymbol.h"
 
 namespace
 {
 constexpr int kIdRole = Qt::UserRole;
 constexpr int kRunsRole = Qt::UserRole + 1;
+const QSize kPreview(160, 100);
+
+/// The profile's picture from when its QtDMM last ended; without one the
+/// symbols of the devices it had open.
+QPixmap previewOf(const Profiles::Profile &p, qreal dpr)
+{
+  // all of one size, so the names stand in line
+  QPixmap out(kPreview * dpr);
+  out.setDevicePixelRatio(dpr);
+  out.fill(Qt::transparent);
+  const QPixmap shot(Profiles::previewFile(p.file));
+  if (!shot.isNull())
+  {
+    QPixmap fitted = shot.scaled(kPreview * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    fitted.setDevicePixelRatio(dpr);
+    const QSizeF size = fitted.deviceIndependentSize();
+    QPainter(&out).drawPixmap(QPointF((kPreview.width() - size.width()) / 2, (kPreview.height() - size.height()) / 2), fitted);
+    return out;
+  }
+  const QStringList ids = QSettings(p.file, QSettings::IniFormat)
+                            .value("Windows/open-devices")
+                            .toString()
+                            .split(' ', Qt::SkipEmptyParts);
+  if (ids.isEmpty())
+    return out;
+  const DeviceLibrary library(QFileInfo(p.file).absolutePath());
+  const int shown = int(std::min<qsizetype>(ids.size(), 4));
+  const int side = std::min(kPreview.height(), kPreview.width() / shown);
+  QPainter painter(&out);
+  int x = (kPreview.width() - shown * side) / 2;
+  for (int i = 0; i < shown; ++i, x += side)
+    if (const std::optional<MyDevice> d = library.find(ids.at(i)))
+      painter.drawPixmap(x, (kPreview.height() - side) / 2, DeviceSymbol::ofDevice(*d, QSize(side, side), dpr));
+  return out;
+}
 }   // namespace
 
 ProfilesDlg::ProfilesDlg(const QString &configDir, const QString &current, bool currentRuns, QWidget *parent)
@@ -32,6 +72,8 @@ ProfilesDlg::ProfilesDlg(const QString &configDir, const QString &current, bool 
   layout->addWidget(intro);
   m_list = new QListWidget(this);
   m_list->setObjectName("list_Profiles");
+  m_list->setIconSize(kPreview);
+  m_list->setSpacing(2);
   layout->addWidget(m_list);
 
   auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
@@ -49,7 +91,7 @@ ProfilesDlg::ProfilesDlg(const QString &configDir, const QString &current, bool 
   connect(m_list, &QListWidget::currentRowChanged, this, &ProfilesDlg::updateButtons);
 
   fill(current);
-  resize(460, 320);
+  resize(560, 480);
 }
 
 void ProfilesDlg::fill(const QString &select)
@@ -65,6 +107,7 @@ void ProfilesDlg::fill(const QString &select)
       state = state.isEmpty() ? tr("last used %1").arg(when) : QString("%1 · %2").arg(state, tr("last used %1").arg(when));
     }
     auto *item = new QListWidgetItem(QString("%1\n%2").arg(p.id.isEmpty() ? tr("Default") : p.id, state), m_list);
+    item->setIcon(previewOf(p, devicePixelRatioF()));
     item->setData(kIdRole, p.id);
     item->setData(kRunsRole, p.running || here);
     QFont font = item->font();

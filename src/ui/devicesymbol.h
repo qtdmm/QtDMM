@@ -7,6 +7,8 @@
 
 #include "device/devicetype.h"
 
+struct MyDevice;
+
 /// The picture of a kind of instrument in its manufacturer's colours, drawn
 /// into a box with its aspect ratio kept. The pictures are made when CMake
 /// runs (cmake/device_symbols.cmake, from the templates in assets/devices and
@@ -32,6 +34,9 @@ QPixmap pixmap(const QString &vendor, DeviceType::Type type, QSize box, qreal de
                Design design = Design::Auto);
 /// The same for no known type (manual settings): the fallback "unknown".
 QPixmap unknown(QSize box, qreal devicePixelRatio = 1.0, Design design = Design::Auto);
+/// The picture of the model an entry of My devices has: QtDMM's own for a
+/// calculated or simulated value, "unknown" for manual settings.
+QPixmap ofDevice(const MyDevice &device, QSize box, qreal devicePixelRatio = 1.0, Design design = Design::Flat);
 /// The resource path pixmap() draws: the manufacturer's picture, else the
 /// neutral one, else "unknown" (for the tests).
 QString path(const QString &vendor, DeviceType::Type type, Design design = Design::Light);

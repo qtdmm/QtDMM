@@ -11,6 +11,10 @@
 #include <QPalette>
 #include <QSvgRenderer>
 
+#include "core/devicelibrary.h"
+#include "device/dmmdecoder.h"
+#include "logic/legacynodes.h"
+
 namespace DeviceSymbol
 {
 namespace
@@ -110,5 +114,15 @@ QPixmap pixmap(const QString &vendor, DeviceType::Type type, QSize box, qreal de
 QPixmap unknown(QSize box, qreal devicePixelRatio, Design design)
 {
   return render(first({ QStringLiteral("unknown") }, design), box, devicePixelRatio, design);
+}
+
+QPixmap ofDevice(const MyDevice &device, QSize box, qreal devicePixelRatio, Design design)
+{
+  if (device.isNode() || LegacyNodes::isLegacy(device.keys))
+    return pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, box, devicePixelRatio, design);
+  for (const DmmDecoder::DMMInfo &info : DmmDecoder::getDeviceConfigurations())
+    if (DmmDecoder::sameModel(device.model(), info.name))
+      return pixmap(info.vendor, DeviceType::of(info), box, devicePixelRatio, design);
+  return unknown(box, devicePixelRatio, design);
 }
 }

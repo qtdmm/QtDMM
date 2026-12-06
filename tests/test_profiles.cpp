@@ -4,6 +4,7 @@
 // one from the default settings without the bench, running ones kept.
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QFile>
 #include <QLockFile>
 #include <QSettings>
@@ -66,10 +67,19 @@ int main(int argc, char **argv)
   check(Profiles::arguments("lab").endsWith("lab"), "arguments with --config-id");
   check(!Profiles::arguments({}).contains("--config-id"), "the default: without --config-id");
 
+  const QString picture = Profiles::previewFile(Profiles::settingsFile("lab", cfg));
+  const QFileInfo settingsInfo(Profiles::settingsFile("lab", cfg));
+  check(picture == settingsInfo.dir().filePath(settingsInfo.completeBaseName() + ".jpg"), "the picture next to the settings: " + picture);
+  {
+    QFile f(picture);
+    check(f.open(QIODevice::WriteOnly) && f.write("jpeg") == 4, "a picture written");
+  }
+
   // into the trash: only where there is one (not in every CI container)
   if (Profiles::remove("lab", cfg, &error))
   {
     check(!QFile::exists(Profiles::settingsFile("lab", cfg)) && Profiles::list(cfg).size() == 1, "lab deleted");
+    check(!QFile::exists(picture), "its picture along");
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
     // freedesktop trash: XDG_DATA_HOME (macOS and Windows have their own)
     check(QDir(dir.path() + "/data/Trash/files").count() > 2, "into this test's trash");
