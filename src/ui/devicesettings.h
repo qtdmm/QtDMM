@@ -156,6 +156,12 @@ protected:
   QStringListModel *m_portlist;
   /// A port on the network as single fields, in place of the port list.
   class NetAddressEdit *m_net = nullptr;
+  // the companion program of a device that has one (DmmDecoder::companion())
+  QWidget   *m_companion = nullptr;
+  QLineEdit *ui_companionCommand = nullptr;
+  QCheckBox *ui_companionAutostart = nullptr;
+  CompanionInfo companionInfo() const;
+  void      updateCompanionFields();
   QString m_netItem;   ///< the port list's item added by m_net, replaced on each edit
   /// The fields for a network entry, the port list for any other.
   void           updateNetFields();

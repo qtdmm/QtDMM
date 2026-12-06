@@ -373,6 +373,7 @@ void MeterController::configure(const MeterSetup &setup)
   m_dmm->setDevice(setup.device);
   m_dmm->setFormat(setup.format);
   m_dmm->setFramesPerReading(setup.info.framesPerReading);
+  m_dmm->setCompanion(setup.companionCommand, setup.companionAutostart);
   setDisplayCounts(setup.info.display);
   setupPowerSupply();
 }

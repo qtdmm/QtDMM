@@ -23,6 +23,7 @@
 
 #include "core/devicelibrary.h"
 #include "device/dmmdecoder.h"
+#include "device/instrument/instrumentaddress.h"
 #include "device/metersetup.h"
 #include "logic/integralnode.h"
 #include "logic/legacynodes.h"
@@ -934,6 +935,22 @@ void DeviceSidebar::openMenu(QTreeWidgetItem *item, const QPoint &pos)
   if (m_library->find(id))
     info = menu.addAction(QIcon::fromTheme("configure"), tr("&Info and settings..."));
   QAction *link = menu.addAction(connected ? tr("&Disconnect") : tr("Co&nnect"));
+  // the vendor program it is read through, when that runs on this computer
+  QAction *companion = nullptr;
+  QStringList companionCommand;
+  if (const std::optional<MyDevice> d = m_library->find(id); d && !d->isNode())
+  {
+    const MeterSetup setup = MeterSetup::fromKeys(d->keys);
+    const auto decoder = setup.knownModel ? DmmDecoder::getInstance(setup.format) : nullptr;
+    const CompanionInfo info = decoder ? decoder->companion() : CompanionInfo();
+    const InstrumentAddress address = InstrumentAddress::parse(setup.device);
+    if (info.isValid() && address.kind == InstrumentAddress::Kind::Socket && Companion::isLocalHost(address.host))
+    {
+      companionCommand = Companion::command(info, setup.companionCommand);
+      companion = menu.addAction(tr("S&tart %1").arg(Companion::displayName(info)));
+      companion->setEnabled(!companionCommand.isEmpty());
+    }
+  }
   // its rules, kept with it
   menu.addSeparator();
   QAction *alarms = menu.addAction(tr("&Alarms..."));
@@ -956,6 +973,12 @@ void DeviceSidebar::openMenu(QTreeWidgetItem *item, const QPoint &pos)
     Q_EMIT frontPanelRequested(id);
   else if (chosen == link)
     Q_EMIT connectRequested(id, !connected);
+  else if (companion && chosen == companion)
+  {
+    QString why;
+    if (!Companion::start(companionCommand, &why))
+      QMessageBox::warning(this, tr("Program not started"), why);
+  }
   else if (chosen == alarms)
     Q_EMIT alarmsRequested(id);
   else if (chosen == limits)

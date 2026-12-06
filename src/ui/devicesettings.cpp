@@ -120,7 +120,45 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
     port->setCurrentText(entry);
   });
 
+  // the vendor program a device is reached through: shown for such a device only
+  m_companion = new QWidget(ButtonGroup11);
+  auto *companionLayout = new QHBoxLayout(m_companion);
+  companionLayout->setContentsMargins(0, 0, 0, 0);
+  ui_companionCommand = new QLineEdit(m_companion);
+  ui_companionCommand->setObjectName("ui_companionCommand");
+  ui_companionCommand->setToolTip(tr("The program the device is read through. Empty: the one installed for it."));
+  ui_companionAutostart = new QCheckBox(tr("Start w&hen connecting"), m_companion);
+  ui_companionAutostart->setObjectName("ui_companionAutostart");
+  ui_companionAutostart->setToolTip(tr("Starts the program when the device is connected and the program is not running "
+                                       "yet (only for an address of this computer)."));
+  companionLayout->addWidget(ui_companionCommand, 1);
+  companionLayout->addWidget(ui_companionAutostart);
+  formLayout_6->insertRow(1, tr("Program:"), m_companion);
+  connect(ui_companionCommand, &QLineEdit::textChanged, this, &DeviceSettings::changed);
+  connect(ui_companionAutostart, &QCheckBox::toggled, this, &DeviceSettings::changed);
+  m_companion->hide();
+  formLayout_6->setRowVisible(m_companion, false);
+
   m_path = QDir::currentPath();
+}
+
+CompanionInfo DeviceSettings::companionInfo() const
+{
+  if (ui_vendor->currentIndex() == 0 || m_dmmInfo.protocol == FrameFormat::Invalid)
+    return {};
+  const auto decoder = DmmDecoder::getInstance(m_dmmInfo.protocol);
+  return decoder ? decoder->companion() : CompanionInfo();
+}
+
+void DeviceSettings::updateCompanionFields()
+{
+  const CompanionInfo info = companionInfo();
+  formLayout_6->setRowVisible(m_companion, info.isValid());
+  if (info.isValid())
+  {
+    const QStringList installed = Companion::command(info, QString());
+    ui_companionCommand->setPlaceholderText(installed.isEmpty() ? tr("not found - enter the command") : installed.join(' '));
+  }
 }
 
 QStringList DeviceSettings::models() const
@@ -437,6 +475,9 @@ void DeviceSettings::load(const QVariantMap &keys)
     baudRate->setCurrentText(cfgString("Port settings/baud"));
   showPortParameters(ui_vendor->currentIndex() == 0 || m_dmmInfo.baudChoosable());
   updateNetFields();
+  ui_companionCommand->setText(cfgString("Port settings/companion-command"));
+  ui_companionAutostart->setChecked(cfgBool("Port settings/companion-autostart"));
+  updateCompanionFields();
 }
 
 void DeviceSettings::updateNetFields()
@@ -564,6 +605,13 @@ QVariantMap DeviceSettings::keys() const
   }
   else
     keys.insert("Port settings/device", port->currentText());
+  // only for a device with a companion program: another one's entry would
+  // read the extra keys as a change
+  if (companionInfo().isValid())
+  {
+    keys.insert("Port settings/companion-command", ui_companionCommand->text().trimmed());
+    keys.insert("Port settings/companion-autostart", ui_companionAutostart->isChecked());
+  }
   return keys;
 }
 
@@ -725,6 +773,7 @@ void DeviceSettings::on_ui_model_activated(int id)
     message2->hide();
 
   m_dmmInfo = m_currentVendorModels[id];
+  updateCompanionFields();
 
   baudRate->setCurrentText(QString::number(m_currentVendorModels[id].baud));
   selectFormat(m_currentVendorModels[id].protocol);

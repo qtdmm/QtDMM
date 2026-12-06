@@ -10,6 +10,7 @@
 #include <optional>
 
 #include "core/battery.h"
+#include "device/companion.h"
 #include "device/frameformat.h"
 
 struct Reading;
@@ -206,6 +207,11 @@ public:
   /// False when the meter @p model ignores the key @p key with @p reading on
   /// its display (a mode where the key does nothing): ControlBar greys it
   /// out. By default every key works.
+  /// The vendor program the device is reached through, which has to run
+  /// first (the OWON VDS1022: OWON's software is the SCPI server). None by
+  /// default; with one the device settings offer it and MeterConnection can
+  /// start it (setCompanion()).
+  virtual CompanionInfo companion() const { return {}; }
   virtual bool keyWorks(const QString &key, const QString &model, const Reading &reading) const
   {
     Q_UNUSED(key);

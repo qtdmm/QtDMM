@@ -27,6 +27,9 @@ class DecoderOwonVDS : public DecoderScpi
 public:
   DecoderOwonVDS(FrameFormat::DataFormat df);
 
+  /// OWON's VDS software ("owon-vds-tiny" on Linux) serves the SCPI.
+  CompanionInfo companion() const override;
+
   /// The software answers within a few ms.
   int pollInterval() const override { return 200; }
 

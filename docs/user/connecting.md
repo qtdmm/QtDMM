@@ -222,7 +222,12 @@ port is one entry, `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port
 - **OWON VDS1022** (a USB PC oscilloscope): QtDMM reads it through the SCPI
   server of OWON's PC software, `TCPIP 127.0.0.1:5188` with the software
   running. QtDMM reads both channels: peak to peak, frequency, RMS,
-  maximum, minimum and average.
+  maximum, minimum and average. QtDMM can start that software itself: the
+  device's right-click menu in the sidebar has *Start OWON VDS…*, and in its
+  settings *Program* takes another command (empty: the installed one, from
+  its desktop entry `owon-vds-tiny`) and *Start when connecting* starts it
+  whenever the device is connected and the software does not answer yet.
+  Only for an address of this computer.
 - VXI-11 (`TCPIP0::host::inst0::INSTR`) and HiSLIP
   (`TCPIP0::host::hislip0::INSTR`) are understood as addresses but not yet
   usable; they will follow.

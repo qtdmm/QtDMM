@@ -60,6 +60,17 @@ int main(int argc, char **argv)
           "an entry of before without its port line keeps its keys");
   }
 
+  // a device reached through a vendor program keeps its companion keys (the OWON VDS)
+  {
+    const QVariantMap vds = DeviceLibrary::entryKeys({ { "DMM/model", "OWON VDS1022" },
+                                                      { "Port settings/device", "TCPIP 127.0.0.1:5188" },
+                                                      { "Port settings/companion-command", "vds --x" },
+                                                      { "Port settings/companion-autostart", true } });
+    check(vds.value("Port settings/companion-command") == "vds --x" && vds.value("Port settings/companion-autostart").toBool()
+            && DeviceLibrary::isEntryKey("Port settings/companion-autostart"),
+          "companion keys stay in the entry: " + QStringList(vds.keys()).join(", "));
+  }
+
   // --- 2. the library: add, list, apply into another instance and back ---
   DeviceLibrary lib(dir.path());
   QSignalSpy changed(&lib, &DeviceLibrary::changed);
