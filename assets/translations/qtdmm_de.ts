@@ -2618,7 +2618,7 @@
 <context>
     <name>DeviceLibrary</name>
     <message>
-        <location filename="../../src/core/devicelibrary.cpp" line="355"/>
+        <location filename="../../src/core/devicelibrary.cpp" line="358"/>
         <source>Meter</source>
         <translation>Messgerät</translation>
     </message>
@@ -9448,62 +9448,102 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/main.cpp" line="180"/>
+        <location filename="../../src/main.cpp" line="201"/>
+        <source>Default</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="203"/>
+        <source>QtDMM is running already with the bench &quot;%1&quot; (process %2).</source>
+        <translation>QtDMM läuft bereits mit dem Messplatz „%1“ (Prozess %2).</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="206"/>
+        <source>&amp;Use the running one</source>
+        <translation>&amp;Laufende verwenden</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="207"/>
+        <source>&amp;Other bench...</source>
+        <translation>&amp;Anderer Messplatz...</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="216"/>
+        <source>The running QtDMM (process %1) does not answer.</source>
+        <translation>Die laufende QtDMM (Prozess %1) antwortet nicht.</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="233"/>
+        <source>Bench to open, or the name of a new one:</source>
+        <translation>Messplatz zum Öffnen oder Name eines neuen:</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="239"/>
+        <source>A bench name has letters, digits, - and _ only.</source>
+        <translation>Ein Messplatz-Name besteht nur aus Buchstaben, Ziffern, - und _.</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="244"/>
+        <source>QtDMM could not be started again.</source>
+        <translation>QtDMM konnte nicht erneut gestartet werden.</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="275"/>
         <source>protocol debugging information</source>
         <translation>Protokol debugging Informationen</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="181"/>
+        <location filename="../../src/main.cpp" line="276"/>
         <source>only the frames of &lt;id&gt; of My devices (repeatable)</source>
         <translation>nur die Frames von &lt;id&gt; aus Meine Geräte (wiederholbar)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="182"/>
+        <location filename="../../src/main.cpp" line="277"/>
         <source>sets directory where config files are located</source>
         <translation>setzt das Verzeichnis wo die Konfiguration sich befindet</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="183"/>
+        <location filename="../../src/main.cpp" line="278"/>
         <source>sets &lt;config-id&gt;</source>
         <translation>setzt die &lt;config-id&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="184"/>
+        <location filename="../../src/main.cpp" line="279"/>
         <source>connects &lt;id&gt; of My devices at the start (repeatable)</source>
         <translation>verbindet &lt;id&gt; aus Meine Geräte beim Start (wiederholbar)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="185"/>
+        <location filename="../../src/main.cpp" line="280"/>
         <source>the same as --connect (its name before 26.4)</source>
         <translation>wie --connect (sein Name vor 26.4)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="186"/>
+        <location filename="../../src/main.cpp" line="281"/>
         <source>VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)</source>
         <translation>VXI-11-Portmapper für diesen Lauf: auto, system (rpcbind) oder own (Port 111)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="187"/>
+        <location filename="../../src/main.cpp" line="282"/>
         <source>for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111</source>
         <translation>für Tests und Entwicklung: VXI-11 mit eigenem Portmapper auf diesem Port statt 111 (0: ein freier) für diesen Lauf; VISA und lxi-tools fragen Port 111</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="201"/>
+        <location filename="../../src/main.cpp" line="296"/>
         <source>--vxi11-rpc: auto, system or own, not &quot;%1&quot;</source>
         <translation>--vxi11-rpc: auto, system oder own, nicht „%1“</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="215"/>
+        <location filename="../../src/main.cpp" line="310"/>
         <source>--vxi11-portmapper-port needs the own portmapper, not --vxi11-rpc system</source>
         <translation>--vxi11-portmapper-port braucht den eigenen Portmapper, nicht --vxi11-rpc system</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="216"/>
+        <location filename="../../src/main.cpp" line="311"/>
         <source>--vxi11-portmapper-port: a port from 0 to 65535, not &quot;%1&quot;</source>
         <translation>--vxi11-portmapper-port: ein Port von 0 bis 65535, nicht „%1“</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="242"/>
+        <location filename="../../src/main.cpp" line="337"/>
         <source>QtDMM is running already with these settings (process %1).</source>
         <translation>QtDMM läuft schon mit diesen Einstellungen (Prozess %1).</translation>
     </message>
