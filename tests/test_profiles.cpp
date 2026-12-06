@@ -70,7 +70,10 @@ int main(int argc, char **argv)
   if (Profiles::remove("lab", cfg, &error))
   {
     check(!QFile::exists(Profiles::settingsFile("lab", cfg)) && Profiles::list(cfg).size() == 1, "lab deleted");
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    // freedesktop trash: XDG_DATA_HOME (macOS and Windows have their own)
     check(QDir(dir.path() + "/data/Trash/files").count() > 2, "into this test's trash");
+#endif
   }
   return failed == 0 ? 0 : 1;
 }
