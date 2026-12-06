@@ -11,6 +11,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
+#include <QStandardPaths>
 
 #include "core/settings.h"
 #include "service/instancechannel.h"
@@ -76,7 +77,11 @@ QList<Profile> list(const QString &configDir)
     if (!p.id.isEmpty() && !info.exists())
       continue;
     p.running = isRunning(p.file);
-    p.changed = info.lastModified();
+    const QSettings settings(p.file, QSettings::IniFormat);
+    if (settings.contains(kLastUsed))
+      p.lastUsed = QDateTime::fromString(settings.value(kLastUsed).toString(), Qt::ISODate);
+    else if (info.exists())
+      p.lastUsed = info.lastModified();
     out << p;
   }
   return out;
@@ -104,6 +109,7 @@ bool create(const QString &id, const QString &configDir, QString *error)
     for (const QString &key : settings.allKeys())
       if (benchKey(key))
         settings.remove(key);
+    settings.setValue(kLastUsed, QString());   // never used yet
     settings.sync();
     if (settings.status() != QSettings::NoError)
       return fail(tr("Could not write %1.").arg(file));
@@ -130,6 +136,7 @@ bool duplicate(const QString &from, const QString &to, const QString &configDir,
     QFile::setPermissions(file, QFile::permissions(file) | QFile::WriteOwner);
     if (QFileInfo::exists(previewFile(source)))
       QFile::copy(previewFile(source), previewFile(file));
+    QSettings(file, QSettings::IniFormat).setValue(kLastUsed, QString());   // the copy has not run yet
     assignPorts(file, configDir);
   }
   if (error)
@@ -191,18 +198,31 @@ void assignPorts(const QString &file, const QString &configDir)
   settings.setValue("Scpi/vxi11", false);
 }
 
-bool remove(const QString &id, const QString &configDir, QString *error)
+bool remove(const QString &id, const QString &configDir, QString *error, bool permanently)
 {
   const QString file = settingsFile(id, configDir);
+  auto gone = [permanently](const QString &path)
+  {
+    return permanently ? QFile::remove(path) : QFile::moveToTrash(path);
+  };
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+  // the freedesktop trash: Qt does not make its folders where ~/.local/share is missing
+  if (!permanently)
+  {
+    const QDir trash(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash");
+    trash.mkpath("files");
+    trash.mkpath("info");
+  }
+#endif
   QString text;
   if (id.isEmpty())
     text = tr("The default profile cannot be deleted.");
   else if (isRunning(file))
     text = tr("The profile \"%1\" is in use: close its QtDMM first.").arg(id);
-  else if (!QFile::moveToTrash(file))
-    text = tr("Could not move %1 to the trash.").arg(file);
+  else if (!gone(file))
+    text = permanently ? tr("Could not delete %1.").arg(file) : tr("Could not move %1 to the trash.").arg(file);
   else if (QFile::exists(previewFile(file)))
-    QFile::moveToTrash(previewFile(file));   // without its settings a picture alone is no profile
+    gone(previewFile(file));   // without its settings a picture alone is no profile
   if (error)
     *error = text;
   return text.isEmpty();

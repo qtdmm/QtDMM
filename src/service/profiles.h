@@ -19,8 +19,13 @@ struct Profile
   QString   id;        ///< empty: the default profile
   QString   file;      ///< its settings file
   bool      running = false;
-  QDateTime changed;   ///< when its settings were last written
+  QDateTime lastUsed;  ///< when its QtDMM last ended (kLastUsed); invalid: never used
 };
+
+/// The settings key QtDMM writes when it ends: the date of "last used". A new
+/// profile or a copy has it empty (never used); settings from before it was
+/// written have none, their file's date counts.
+inline constexpr const char *kLastUsed = "Profile/last-used";
 
 /// The profiles in @p configDir (empty: the usual folder), the default one first.
 QList<Profile> list(const QString &configDir = {});
@@ -56,8 +61,10 @@ bool rename(const QString &from, const QString &to, const QString &configDir = {
 /// port 111 is one for the computer.
 void assignPorts(const QString &file, const QString &configDir = {});
 
-/// Moves the settings of profile @p id and its picture to the trash; not the default one, not a running one.
-bool remove(const QString &id, const QString &configDir = {}, QString *error = nullptr);
+/// Moves the settings of profile @p id and its picture to the trash, or with
+/// @p permanently deletes them for good (where there is no trash); not the
+/// default one, not a running one.
+bool remove(const QString &id, const QString &configDir = {}, QString *error = nullptr, bool permanently = false);
 
 /// The arguments of this QtDMM for profile @p id: the same as its own, with another --config-id.
 QStringList arguments(const QString &id);

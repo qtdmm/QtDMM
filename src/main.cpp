@@ -179,16 +179,14 @@ void raiseWindow(QWidget *window, const QString &token)
   QApplication::alert(window);
 }
 
-/// The settings of this start are in use by process @p pid: bring that one
+/// The settings of this start are in use by another QtDMM: bring that one
 /// to the front, or open another profile, or nothing. Returns the exit code.
-int askSecondStart(const QCommandLineParser &parser, const QString &configFile, qint64 pid, const QString &token)
+int askSecondStart(const QCommandLineParser &parser, const QString &configFile, const QString &token)
 {
   const QString id = parser.value("config-id");
   const QString defaultName = QObject::tr("Default");
   QMessageBox box(QMessageBox::Question, APP_NAME,
-                  QObject::tr("QtDMM is running already with the profile \"%1\" (process %2).")
-                    .arg(id.isEmpty() ? defaultName : id)
-                    .arg(pid));
+                  QObject::tr("QtDMM is running already with the profile \"%1\".").arg(id.isEmpty() ? defaultName : id));
   QPushButton *use = box.addButton(QObject::tr("&Use the running one"), QMessageBox::AcceptRole);
   QPushButton *other = box.addButton(QObject::tr("&Other profile..."), QMessageBox::ActionRole);
   box.addButton(QMessageBox::Cancel);
@@ -199,7 +197,7 @@ int askSecondStart(const QCommandLineParser &parser, const QString &configFile, 
   {
     if (InstanceChannel::requestRaise(configFile, token))
       return 0;
-    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("The running QtDMM (process %1) does not answer.").arg(pid));
+    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("The running QtDMM does not answer."));
     return 1;
   }
   if (box.clickedButton() != other)
@@ -297,13 +295,11 @@ int main(int argc, char **argv)
     QString host, name;
     lock.getLockInfo(&pid, &host, &name);
     const QString text = QObject::tr("QtDMM is running already with these settings (process %1).").arg(pid);
+    std::cerr << qPrintable(text) << std::endl;   // the process number here, not in the question
     const QString platform = QGuiApplication::platformName();
     if (parser.isSet(checkMnemonics) || platform == "offscreen" || platform == "minimal")
-    {
-      std::cerr << qPrintable(text) << std::endl;
       return 1;
-    }
-    return askSecondStart(parser, configFile, pid, activationToken);
+    return askSecondStart(parser, configFile, activationToken);
   }
 
   Settings graphSettings(parser.value("config-id"), parser.value("config-dir"));

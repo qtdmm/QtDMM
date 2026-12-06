@@ -3036,6 +3036,8 @@ void MainWindow::saveForQuit()
   // dock layout (meter position, floating state, size) and toolbar layout
   saveWindows();
   m_wid->settings()->setInt("ReadingLog/max-rows", m_readings->maxRows());
+  // "last used" in the Profiles dialog
+  m_wid->settings()->setString(Profiles::kLastUsed, QDateTime::currentDateTime().toString(Qt::ISODate));
   // the profile's picture in the Profiles dialog: the windows as they were left, as Save bench takes them
   if (isVisible())
   {
