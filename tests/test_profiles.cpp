@@ -112,6 +112,11 @@ int main(int argc, char **argv)
     check(f.open(QIODevice::WriteOnly) && f.write("jpeg") == 4, "a picture written");
   }
 
+  // for good, where there is no trash
+  check(Profiles::create("gone", cfg, &error), "another one: " + error);
+  check(Profiles::remove("gone", cfg, &error, true), "deleted for good: " + error);
+  check(!QFile::exists(Profiles::settingsFile("gone", cfg)), "its settings are gone");
+
   // into the trash: only where there is one (not in every CI container)
   if (Profiles::remove("lab", cfg, &error))
   {

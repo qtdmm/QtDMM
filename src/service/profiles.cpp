@@ -11,6 +11,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QSettings>
+#include <QStandardPaths>
 
 #include "core/settings.h"
 #include "service/instancechannel.h"
@@ -191,18 +192,31 @@ void assignPorts(const QString &file, const QString &configDir)
   settings.setValue("Scpi/vxi11", false);
 }
 
-bool remove(const QString &id, const QString &configDir, QString *error)
+bool remove(const QString &id, const QString &configDir, QString *error, bool permanently)
 {
   const QString file = settingsFile(id, configDir);
+  auto gone = [permanently](const QString &path)
+  {
+    return permanently ? QFile::remove(path) : QFile::moveToTrash(path);
+  };
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+  // the freedesktop trash: Qt does not make its folders where ~/.local/share is missing
+  if (!permanently)
+  {
+    const QDir trash(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash");
+    trash.mkpath("files");
+    trash.mkpath("info");
+  }
+#endif
   QString text;
   if (id.isEmpty())
     text = tr("The default profile cannot be deleted.");
   else if (isRunning(file))
     text = tr("The profile \"%1\" is in use: close its QtDMM first.").arg(id);
-  else if (!QFile::moveToTrash(file))
-    text = tr("Could not move %1 to the trash.").arg(file);
+  else if (!gone(file))
+    text = permanently ? tr("Could not delete %1.").arg(file) : tr("Could not move %1 to the trash.").arg(file);
   else if (QFile::exists(previewFile(file)))
-    QFile::moveToTrash(previewFile(file));   // without its settings a picture alone is no profile
+    gone(previewFile(file));   // without its settings a picture alone is no profile
   if (error)
     *error = text;
   return text.isEmpty();

@@ -8914,64 +8914,69 @@ DMM connected and switched on?</source>
 <context>
     <name>Profiles</name>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="94"/>
-        <location filename="../../src/service/profiles.cpp" line="121"/>
-        <location filename="../../src/service/profiles.cpp" line="148"/>
+        <location filename="../../src/service/profiles.cpp" line="95"/>
+        <location filename="../../src/service/profiles.cpp" line="122"/>
+        <location filename="../../src/service/profiles.cpp" line="149"/>
         <source>A profile name has letters, digits, - and _ only.</source>
         <translation>Un nombre de perfil solo tiene letras, dígitos, - y _.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="97"/>
-        <location filename="../../src/service/profiles.cpp" line="123"/>
-        <location filename="../../src/service/profiles.cpp" line="150"/>
+        <location filename="../../src/service/profiles.cpp" line="98"/>
+        <location filename="../../src/service/profiles.cpp" line="124"/>
+        <location filename="../../src/service/profiles.cpp" line="151"/>
         <source>The profile &quot;%1&quot; exists already.</source>
         <translation>El perfil «%1» ya existe.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="100"/>
-        <location filename="../../src/service/profiles.cpp" line="109"/>
-        <location filename="../../src/service/profiles.cpp" line="127"/>
+        <location filename="../../src/service/profiles.cpp" line="101"/>
+        <location filename="../../src/service/profiles.cpp" line="110"/>
+        <location filename="../../src/service/profiles.cpp" line="128"/>
         <source>Could not write %1.</source>
         <translation>No se pudo escribir %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="125"/>
+        <location filename="../../src/service/profiles.cpp" line="126"/>
         <source>The profile &quot;%1&quot; does not exist.</source>
         <translation>El perfil «%1» no existe.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="146"/>
+        <location filename="../../src/service/profiles.cpp" line="147"/>
         <source>The default profile cannot be renamed.</source>
         <translation>El perfil predeterminado no se puede renombrar.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="154"/>
+        <location filename="../../src/service/profiles.cpp" line="155"/>
         <source>Could not rename %1.</source>
         <translation>No se pudo renombrar %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="199"/>
+        <location filename="../../src/service/profiles.cpp" line="213"/>
         <source>The default profile cannot be deleted.</source>
         <translation>El perfil predeterminado no se puede eliminar.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="152"/>
-        <location filename="../../src/service/profiles.cpp" line="201"/>
+        <location filename="../../src/service/profiles.cpp" line="153"/>
+        <location filename="../../src/service/profiles.cpp" line="215"/>
         <source>The profile &quot;%1&quot; is in use: close its QtDMM first.</source>
         <translation>El perfil «%1» está en uso: cierre antes su QtDMM.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="203"/>
+        <location filename="../../src/service/profiles.cpp" line="217"/>
         <source>Could not move %1 to the trash.</source>
         <translation>No se pudo mover %1 a la papelera.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="235"/>
+        <location filename="../../src/service/profiles.cpp" line="217"/>
+        <source>Could not delete %1.</source>
+        <translation>No se pudo eliminar %1.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/profiles.cpp" line="249"/>
         <source>The QtDMM of this profile does not answer.</source>
         <translation>El QtDMM de este perfil no responde.</translation>
     </message>
     <message>
-        <location filename="../../src/service/profiles.cpp" line="238"/>
+        <location filename="../../src/service/profiles.cpp" line="252"/>
         <source>QtDMM could not be started.</source>
         <translation>No se pudo iniciar QtDMM.</translation>
     </message>
@@ -8979,103 +8984,124 @@ DMM connected and switched on?</source>
 <context>
     <name>ProfilesDlg</name>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="66"/>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="234"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="75"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="271"/>
         <source>QtDMM: Profiles</source>
         <translation>QtDMM: Perfiles</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="68"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="77"/>
         <source>Each profile is a QtDMM with settings, windows and benches of its own; My devices are shared by all.</source>
         <translation>Cada perfil es un QtDMM con sus propios ajustes, ventanas y puestos de medida; Mis dispositivos son comunes a todos.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="80"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="89"/>
         <source>&amp;New...</source>
         <translation>&amp;Nuevo...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="81"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="90"/>
         <source>D&amp;uplicate...</source>
         <translation>&amp;Duplicar...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="82"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="91"/>
         <source>&amp;Rename...</source>
         <translation>&amp;Cambiar nombre...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="83"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="92"/>
         <source>&amp;Delete</source>
         <translation>&amp;Eliminar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="84"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="93"/>
         <source>&amp;Open</source>
         <translation>&amp;Abrir</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="107"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="119"/>
         <source>this QtDMM</source>
         <translation>este QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="107"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="121"/>
         <source>running</source>
         <translation>en marcha</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="111"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="123"/>
         <source>last used %1</source>
         <translation>último uso %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="113"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="125"/>
+        <source>not used yet</source>
+        <translation>aún sin usar</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="126"/>
         <source>Default</source>
         <translation>Predeterminado</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="160"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="177"/>
         <source>QtDMM: New profile</source>
         <translation>QtDMM: Nuevo perfil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="165"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="182"/>
         <source>Name of the new profile (letters, digits, - and _):
 It starts with the settings of the default profile, without its bench.</source>
         <translation>Nombre del nuevo perfil (letras, dígitos, - y _):
 Empieza con los ajustes del perfil predeterminado, sin su puesto de medida.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="181"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="198"/>
         <source>QtDMM: Duplicate profile</source>
         <translation>QtDMM: Duplicar perfil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="185"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="202"/>
         <source>Name of the copy (letters, digits, - and _):</source>
         <translation>Nombre de la copia (letras, dígitos, - y _):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="199"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="216"/>
         <source>QtDMM: Rename profile</source>
         <translation>QtDMM: Cambiar nombre del perfil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="203"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="220"/>
         <source>New name of the profile &quot;%1&quot; (letters, digits, - and _):</source>
         <translation>Nuevo nombre del perfil «%1» (letras, dígitos, - y _):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="217"/>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="223"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="234"/>
         <source>QtDMM: Delete profile</source>
         <translation>QtDMM: Eliminar perfil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="218"/>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="235"/>
         <source>Move the settings of the profile &quot;%1&quot; to the trash?</source>
         <translation>¿Mover los ajustes del perfil «%1» a la papelera?</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="237"/>
+        <source>Move to &amp;trash</source>
+        <translation>Mover a la &amp;papelera</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="250"/>
+        <source>%1
+Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
+        <translation>%1
+¿Eliminar el perfil «%2» definitivamente? No se puede deshacer.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="252"/>
+        <source>Delete for &amp;good</source>
+        <translation>Eliminar &amp;definitivamente</translation>
     </message>
 </context>
 <context>
@@ -9665,87 +9691,87 @@ Then log out and back in so the new group membership becomes active.</source>
 Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo tenga efecto.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="183"/>
+        <location filename="../../src/main.cpp" line="187"/>
         <source>Default</source>
         <translation>Predeterminado</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="188"/>
+        <location filename="../../src/main.cpp" line="189"/>
+        <source>QtDMM is running already with the profile &quot;%1&quot;.</source>
+        <translation>QtDMM ya se está ejecutando con el perfil «%1».</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="190"/>
         <source>&amp;Use the running one</source>
         <translation>&amp;Usar el que está en marcha</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="198"/>
-        <source>The running QtDMM (process %1) does not answer.</source>
-        <translation>El QtDMM en marcha (proceso %1) no responde.</translation>
-    </message>
-    <message>
-        <location filename="../../src/main.cpp" line="185"/>
-        <source>QtDMM is running already with the profile &quot;%1&quot; (process %2).</source>
-        <translation>QtDMM ya se está ejecutando con el perfil «%1» (proceso %2).</translation>
-    </message>
-    <message>
-        <location filename="../../src/main.cpp" line="189"/>
+        <location filename="../../src/main.cpp" line="191"/>
         <source>&amp;Other profile...</source>
         <translation>&amp;Otro perfil...</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="233"/>
+        <location filename="../../src/main.cpp" line="200"/>
+        <source>The running QtDMM does not answer.</source>
+        <translation>El QtDMM en marcha no responde.</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="235"/>
         <source>protocol debugging information</source>
         <translation>información de depuración del protocolo</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="234"/>
+        <location filename="../../src/main.cpp" line="236"/>
         <source>only the frames of &lt;id&gt; of My devices (repeatable)</source>
         <translation>solo las tramas de &lt;id&gt; de Mis dispositivos (repetible)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="235"/>
+        <location filename="../../src/main.cpp" line="237"/>
         <source>sets directory where config files are located</source>
         <translation>establece el directorio de los archivos de configuración</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="236"/>
+        <location filename="../../src/main.cpp" line="238"/>
         <source>sets &lt;config-id&gt;</source>
         <translation>establece &lt;config-id&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="237"/>
+        <location filename="../../src/main.cpp" line="239"/>
         <source>connects &lt;id&gt; of My devices at the start (repeatable)</source>
         <translation>conecta &lt;id&gt; de Mis dispositivos al iniciar (repetible)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="238"/>
+        <location filename="../../src/main.cpp" line="240"/>
         <source>the same as --connect (its name before 26.4)</source>
         <translation>igual que --connect (su nombre antes de 26.4)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="239"/>
+        <location filename="../../src/main.cpp" line="241"/>
         <source>VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)</source>
         <translation>Portmapper de VXI-11 para esta ejecución: auto, system (rpcbind) u own (puerto 111)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="240"/>
+        <location filename="../../src/main.cpp" line="242"/>
         <source>for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111</source>
         <translation>para pruebas y desarrollo: VXI-11 con un portmapper propio en este puerto en lugar del 111 (0: uno libre) para esta ejecución; VISA y lxi-tools consultan el puerto 111</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="254"/>
+        <location filename="../../src/main.cpp" line="256"/>
         <source>--vxi11-rpc: auto, system or own, not &quot;%1&quot;</source>
         <translation>--vxi11-rpc: auto, system u own, no «%1»</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="268"/>
+        <location filename="../../src/main.cpp" line="270"/>
         <source>--vxi11-portmapper-port needs the own portmapper, not --vxi11-rpc system</source>
         <translation>--vxi11-portmapper-port necesita el portmapper propio, no --vxi11-rpc system</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="269"/>
+        <location filename="../../src/main.cpp" line="271"/>
         <source>--vxi11-portmapper-port: a port from 0 to 65535, not &quot;%1&quot;</source>
         <translation>--vxi11-portmapper-port: un puerto de 0 a 65535, no «%1»</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="295"/>
+        <location filename="../../src/main.cpp" line="297"/>
         <source>QtDMM is running already with these settings (process %1).</source>
         <translation>QtDMM ya se está ejecutando con estos ajustes (proceso %1).</translation>
     </message>
