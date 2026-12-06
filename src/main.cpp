@@ -21,10 +21,8 @@
 // Copyright (c) 2001 Matthias Toussaint
 // SPDX-License-Identifier: GPL-3.0-or-later
 //======================================================================
-#include <QInputDialog>
 #include <QLockFile>
 #include <QMessageBox>
-#include <QProcess>
 #include <QtGui>
 #include <iostream>
 
@@ -37,6 +35,7 @@
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/integralnodedlg.h"
 #include "ui/dialogs/adddevicedlg.h"
+#include "ui/dialogs/profilesdlg.h"
 #include "core/applog.h"
 #include "core/settings.h"
 #include "ui/views/qcpgraphcommon.h"
@@ -176,35 +175,18 @@ void raiseWindow(QWidget *window, const QString &token)
   QApplication::alert(window);
 }
 
-/// The arguments of this start for another bench (settings @p id, empty: the default one).
-QStringList argumentsFor(const QString &id)
-{
-  QStringList args;
-  const QStringList given = QCoreApplication::arguments().mid(1);
-  for (qsizetype i = 0; i < given.size(); ++i)
-  {
-    if (given.at(i) == "--config-id" || given.at(i) == "-config-id")
-      ++i;
-    else if (!given.at(i).startsWith("--config-id=") && !given.at(i).startsWith("-config-id="))
-      args << given.at(i);
-  }
-  if (!id.isEmpty())
-    args << "--config-id" << id;
-  return args;
-}
-
 /// The settings of this start are in use by process @p pid: bring that one
-/// to the front, or start another bench, or nothing. Returns the exit code.
+/// to the front, or open another profile, or nothing. Returns the exit code.
 int askSecondStart(const QCommandLineParser &parser, const QString &configFile, qint64 pid, const QString &token)
 {
   const QString id = parser.value("config-id");
   const QString defaultName = QObject::tr("Default");
   QMessageBox box(QMessageBox::Question, APP_NAME,
-                  QObject::tr("QtDMM is running already with the bench \"%1\" (process %2).")
+                  QObject::tr("QtDMM is running already with the profile \"%1\" (process %2).")
                     .arg(id.isEmpty() ? defaultName : id)
                     .arg(pid));
   QPushButton *use = box.addButton(QObject::tr("&Use the running one"), QMessageBox::AcceptRole);
-  QPushButton *other = box.addButton(QObject::tr("&Other bench..."), QMessageBox::ActionRole);
+  QPushButton *other = box.addButton(QObject::tr("&Other profile..."), QMessageBox::ActionRole);
   box.addButton(QMessageBox::Cancel);
   box.setDefaultButton(use);
   box.exec();
@@ -219,32 +201,8 @@ int askSecondStart(const QCommandLineParser &parser, const QString &configFile, 
   if (box.clickedButton() != other)
     return 1;
 
-  // the benches are the settings files in the config folder; a new name makes a new one
-  Settings settings(id, parser.value("config-dir"));
-  QStringList names;
-  for (const QString &instance : settings.getConfigInstances())
-    names << (instance == "default" ? defaultName : instance);
-  names.removeAll(id.isEmpty() ? defaultName : id);
-  const QRegularExpression valid("^[A-Za-z0-9_-]+$");
-  QString chosen;
-  for (;;)
-  {
-    bool ok = false;
-    chosen = QInputDialog::getItem(nullptr, APP_NAME, QObject::tr("Bench to open, or the name of a new one:"), names, 0, true, &ok)
-               .trimmed();
-    if (!ok || chosen.isEmpty())
-      return 1;
-    if (chosen == defaultName || valid.match(chosen).hasMatch())
-      break;
-    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("A bench name has letters, digits, - and _ only."));
-  }
-  const QString newId = chosen == defaultName ? QString() : chosen;
-  if (!QProcess::startDetached(QCoreApplication::applicationFilePath(), argumentsFor(newId)))
-  {
-    QMessageBox::warning(nullptr, APP_NAME, QObject::tr("QtDMM could not be started again."));
-    return 1;
-  }
-  return 0;
+  ProfilesDlg profiles(parser.value("config-dir"), id, false);
+  return profiles.exec() == QDialog::Accepted ? 0 : 1;
 }
 }   // namespace
 
@@ -369,6 +327,7 @@ int main(int argc, char **argv)
     supply->load(QStringLiteral("Bench"), SimPsuNode());
     auto *signal = new SimGenNodeDlg(&mainWin);
     signal->load(QStringLiteral("Signal"), SimGenNode());
+    new ProfilesDlg(parser.value("config-dir"), parser.value("config-id"), true, &mainWin);
     auto *integral = new IntegralNodeDlg(&mainWin);
     integral->setState([] { return std::optional<Reading>(); }, [] {});
     integral->load(QStringLiteral("Energy"), IntegralNode());

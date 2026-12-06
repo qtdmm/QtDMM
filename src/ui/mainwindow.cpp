@@ -52,6 +52,7 @@
 #include "ui/views/graphwidget.h"
 #include "ui/histogramview.h"
 #include "ui/heatmapview.h"
+#include "ui/dialogs/profilesdlg.h"
 #include "ui/dialogs/helpdlg.h"
 #include "ui/dialogs/devicesettingsdlg.h"
 #include "ui/devicesettings.h"
@@ -2999,6 +3000,14 @@ void MainWindow::on_action_Menu_triggered()
     m_menu->addAction(action_About);
     m_menu->addAction(m_updateAction);
     m_menu->addSeparator();
+    // other QtDMMs with settings of their own
+    QAction *profiles = m_menu->addAction(QIcon::fromTheme("system-users"), tr("Profile&s..."));
+    profiles->setObjectName("action_Profiles");
+    connect(profiles, &QAction::triggered, this, [this]
+    {
+      ProfilesDlg dlg(m_wid->settings()->configDir(), m_configId, true, this);
+      dlg.exec();
+    });
     m_menu->addAction(action_Quit);
   }
   m_arrangeEntry->setVisible(m_toolbars->isChecked());
