@@ -42,12 +42,12 @@ QPixmap previewOf(const Profiles::Profile &p, qreal dpr)
     QPainter(&out).drawPixmap(QPointF((kPreview.width() - size.width()) / 2, (kPreview.height() - size.height()) / 2), fitted);
     return out;
   }
-  // nothing to show yet (a profile never used, or no devices): QtDMM's own symbol
+  // nothing to show yet (a profile never used, or no devices): QtDMM's logo
   auto placeholder = [&out, dpr]
   {
     const int side = kPreview.height() / 2;
-    const QPixmap logo = DeviceSymbol::pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, QSize(side, side), dpr,
-                                              DeviceSymbol::Design::Flat);
+    QPixmap logo = QPixmap(":/Symbols/qtdmm_128.png").scaled(QSize(side, side) * dpr, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    logo.setDevicePixelRatio(dpr);
     QPainter(&out).drawPixmap((kPreview.width() - side) / 2, (kPreview.height() - side) / 2, logo);
     return out;
   };
@@ -119,8 +119,8 @@ void ProfilesDlg::fill(const QString &select)
       state = tr("this QtDMM");
     else if (p.running)
       state = tr("running");
-    else if (QFileInfo::exists(p.file))
-      state = tr("last used %1").arg(QLocale().toString(p.changed, QLocale::ShortFormat));
+    else if (p.lastUsed.isValid())
+      state = tr("last used %1").arg(QLocale().toString(p.lastUsed, QLocale::ShortFormat));
     else
       state = tr("not used yet");
     auto *item = new QListWidgetItem(QString("%1\n%2").arg(p.id.isEmpty() ? tr("Default") : p.id, state), m_list);

@@ -77,7 +77,11 @@ QList<Profile> list(const QString &configDir)
     if (!p.id.isEmpty() && !info.exists())
       continue;
     p.running = isRunning(p.file);
-    p.changed = info.lastModified();
+    const QSettings settings(p.file, QSettings::IniFormat);
+    if (settings.contains(kLastUsed))
+      p.lastUsed = QDateTime::fromString(settings.value(kLastUsed).toString(), Qt::ISODate);
+    else if (info.exists())
+      p.lastUsed = info.lastModified();
     out << p;
   }
   return out;
@@ -105,6 +109,7 @@ bool create(const QString &id, const QString &configDir, QString *error)
     for (const QString &key : settings.allKeys())
       if (benchKey(key))
         settings.remove(key);
+    settings.setValue(kLastUsed, QString());   // never used yet
     settings.sync();
     if (settings.status() != QSettings::NoError)
       return fail(tr("Could not write %1.").arg(file));
@@ -131,6 +136,7 @@ bool duplicate(const QString &from, const QString &to, const QString &configDir,
     QFile::setPermissions(file, QFile::permissions(file) | QFile::WriteOwner);
     if (QFileInfo::exists(previewFile(source)))
       QFile::copy(previewFile(source), previewFile(file));
+    QSettings(file, QSettings::IniFormat).setValue(kLastUsed, QString());   // the copy has not run yet
     assignPorts(file, configDir);
   }
   if (error)

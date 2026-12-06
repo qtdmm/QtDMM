@@ -19,8 +19,13 @@ struct Profile
   QString   id;        ///< empty: the default profile
   QString   file;      ///< its settings file
   bool      running = false;
-  QDateTime changed;   ///< when its settings were last written
+  QDateTime lastUsed;  ///< when its QtDMM last ended (kLastUsed); invalid: never used
 };
+
+/// The settings key QtDMM writes when it ends: the date of "last used". A new
+/// profile or a copy has it empty (never used); settings from before it was
+/// written have none, their file's date counts.
+inline constexpr const char *kLastUsed = "Profile/last-used";
 
 /// The profiles in @p configDir (empty: the usual folder), the default one first.
 QList<Profile> list(const QString &configDir = {});

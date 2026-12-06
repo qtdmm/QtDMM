@@ -67,6 +67,7 @@ int main(int argc, char **argv)
   {
     QSettings lab2(Profiles::settingsFile("lab2", cfg), QSettings::IniFormat);
     check(lab2.value("Update/check").toBool(), "the copy has lab's settings");
+    check(lab2.contains(Profiles::kLastUsed) && lab2.value(Profiles::kLastUsed).toString().isEmpty(), "the copy: never used");
     check(lab2.value("Scpi/port").toInt() == 5027 && lab2.value("Scpi/hislip-port").toInt() == 4882
             && lab2.value("WebView/port").toInt() == 8090,
           QString("the copy's ports: %1").arg(lab2.value("Scpi/port").toInt()));
@@ -91,6 +92,8 @@ int main(int argc, char **argv)
   const QList<Profiles::Profile> all = Profiles::list(cfg);
   check(all.size() == 2 && all.at(0).id.isEmpty() && all.at(1).id == "lab", QString("listed: %1").arg(all.size()));
   check(!all.at(1).running, "lab is not running");
+  check(!all.at(1).lastUsed.isValid(), "a new profile: never used");
+  check(all.at(0).lastUsed.isValid(), "settings without the key: their file's date");
 
   {
     QLockFile lock(Profiles::settingsFile("lab", cfg) + ".running");
