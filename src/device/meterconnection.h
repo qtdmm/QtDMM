@@ -118,6 +118,8 @@ public:
   /// Starts the companion program now; false with @p error when it could not.
   bool    startCompanion(QString *error = nullptr);
   static constexpr int kCompanionRetryMs = 30000;
+  /// True while the companion program open() started may still be coming up.
+  bool    companionStarting() const;
   bool    isOpen() const;
   /// The protocol of the current decoder, Invalid before setFormat().
   FrameFormat::DataFormat format() const { return m_decoder ? m_decoder->getType() : FrameFormat::Invalid; }

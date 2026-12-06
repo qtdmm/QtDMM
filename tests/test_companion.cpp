@@ -98,8 +98,16 @@ int main(int argc, char **argv)
     check(dmm.companion().isValid(), "the VDS has a companion program");
     dmm.setCompanion(touch, true);
     dmm.setDevice(QString("TCPIP 127.0.0.1:%1").arg(closed));
+    QStringList messages;
+    QObject::connect(&dmm, &MeterConnection::linkStateChanged, [&messages](MeterConnection::LinkState, const QString &m)
+                     { messages << m; });
     dmm.open(false);
     check(waitFor([&] { return starts() == 1; }), "closed port: the program is started");
+    check(dmm.companionStarting(), "the program is coming up");
+    check(waitFor([&] { return !messages.isEmpty() && messages.last().startsWith("Waiting for OWON VDS software to start"); }),
+          "the state says it waits for the program: " + messages.join(" / "));
+    check(dmm.shortState() == "starting program ..." || dmm.linkState() != MeterConnection::LinkState::Error,
+          "short state: " + dmm.shortState());
     dmm.close();
     dmm.open(false);
     QTest::qWait(300);
