@@ -8,7 +8,8 @@ class QListWidget;
 class QPushButton;
 
 /// The profiles (Profiles): QtDMMs with settings of their own. Lists them,
-/// the default one first, makes a new one, deletes one not running, and
+/// the default one first, makes a new one or a copy, renames or deletes one
+/// not running, and
 /// opens one: brings it to the front when it runs, else starts it. Shown at
 /// a second start ("Other profile...") and from the File menu.
 class ProfilesDlg : public QDialog
@@ -25,6 +26,10 @@ private:
   void        updateButtons();
   void        newProfile();
   void        deleteProfile();
+  void        duplicateProfile();
+  void        renameProfile();
+  /// Asks for a profile name; empty when cancelled.
+  QString     askName(const QString &title, const QString &label, const QString &suggestion);
   void        openProfile();
 
   QString      m_configDir;
@@ -33,5 +38,7 @@ private:
   QListWidget *m_list = nullptr;
   QPushButton *m_new = nullptr;
   QPushButton *m_delete = nullptr;
+  QPushButton *m_duplicate = nullptr;
+  QPushButton *m_rename = nullptr;
   QPushButton *m_open = nullptr;
 };

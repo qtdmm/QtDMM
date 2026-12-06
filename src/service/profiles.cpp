@@ -9,10 +9,12 @@
 #include <QLockFile>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QSet>
 #include <QSettings>
 
 #include "core/settings.h"
 #include "service/instancechannel.h"
+#include "service/webviewserver.h"
 
 namespace
 {
@@ -97,15 +99,96 @@ bool create(const QString &id, const QString &configDir, QString *error)
   if (QFileInfo::exists(source) && !QFile::copy(source, file))
     return fail(tr("Could not write %1.").arg(file));
 
-  QSettings settings(file, QSettings::IniFormat);
-  for (const QString &key : settings.allKeys())
-    if (benchKey(key))
-      settings.remove(key);
-  settings.setValue("Scpi/enabled", false);
-  settings.sync();
-  if (settings.status() != QSettings::NoError)
-    return fail(tr("Could not write %1.").arg(file));
+  {
+    QSettings settings(file, QSettings::IniFormat);
+    for (const QString &key : settings.allKeys())
+      if (benchKey(key))
+        settings.remove(key);
+    settings.sync();
+    if (settings.status() != QSettings::NoError)
+      return fail(tr("Could not write %1.").arg(file));
+  }
+  assignPorts(file, configDir);
   return true;
+}
+
+bool duplicate(const QString &from, const QString &to, const QString &configDir, QString *error)
+{
+  QString text;
+  const QString source = settingsFile(from, configDir);
+  const QString file = settingsFile(to, configDir);
+  if (!validId(to))
+    text = tr("A profile name has letters, digits, - and _ only.");
+  else if (QFileInfo::exists(file))
+    text = tr("The profile \"%1\" exists already.").arg(to);
+  else if (!QFileInfo::exists(source) && !from.isEmpty())
+    text = tr("The profile \"%1\" does not exist.").arg(from);
+  else if (QFileInfo::exists(source) && !QFile::copy(source, file))
+    text = tr("Could not write %1.").arg(file);
+  if (text.isEmpty())
+  {
+    QFile::setPermissions(file, QFile::permissions(file) | QFile::WriteOwner);
+    if (QFileInfo::exists(previewFile(source)))
+      QFile::copy(previewFile(source), previewFile(file));
+    assignPorts(file, configDir);
+  }
+  if (error)
+    *error = text;
+  return text.isEmpty();
+}
+
+bool rename(const QString &from, const QString &to, const QString &configDir, QString *error)
+{
+  QString text;
+  const QString source = settingsFile(from, configDir);
+  const QString file = settingsFile(to, configDir);
+  if (from.isEmpty())
+    text = tr("The default profile cannot be renamed.");
+  else if (!validId(to))
+    text = tr("A profile name has letters, digits, - and _ only.");
+  else if (QFileInfo::exists(file))
+    text = tr("The profile \"%1\" exists already.").arg(to);
+  else if (isRunning(source))
+    text = tr("The profile \"%1\" is in use: close its QtDMM first.").arg(from);
+  else if (!QFile::rename(source, file))
+    text = tr("Could not rename %1.").arg(source);
+  else if (QFileInfo::exists(previewFile(source)))
+    QFile::rename(previewFile(source), previewFile(file));
+  if (error)
+    *error = text;
+  return text.isEmpty();
+}
+
+void assignPorts(const QString &file, const QString &configDir)
+{
+  struct Port
+  {
+    const char *key;
+    int         fallback;
+  };
+  static const Port kPorts[] = { { "Scpi/port", 5025 }, { "Scpi/hislip-port", 4880 }, { "WebView/port", WebViewServer::kDefaultPort } };
+
+  // every port the other profiles have, whichever server it is for
+  QSet<int> taken;
+  const QString own = QFileInfo(file).absoluteFilePath();
+  for (const Profile &p : list(configDir))
+  {
+    if (QFileInfo(p.file).absoluteFilePath() == own)
+      continue;
+    const QSettings other(p.file, QSettings::IniFormat);
+    for (const Port &port : kPorts)
+      taken << other.value(port.key, port.fallback).toInt();
+  }
+  QSettings settings(file, QSettings::IniFormat);
+  for (const Port &port : kPorts)
+  {
+    int value = settings.value(port.key, port.fallback).toInt();
+    while (taken.contains(value) && value < 65535)
+      ++value;
+    settings.setValue(port.key, value);
+    taken << value;
+  }
+  settings.setValue("Scpi/vxi11", false);
 }
 
 bool remove(const QString &id, const QString &configDir, QString *error)
