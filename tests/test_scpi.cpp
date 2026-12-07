@@ -589,7 +589,13 @@ int main(int argc, char **argv)
     check(ask(m, "INST:NSEL?") == "3", "INSTrument with a quoted name, any case");
     m.process("*CLS");
     m.process("INST:SEL NOSUCH");
-    check(ask(m, "SYST:ERR?").startsWith("-224,") && ask(m, "INST:NSEL?") == "3", "unknown name: -224, the choice stays");
+    check(ask(m, "SYST:ERR?").startsWith("-224,") && ask(m, "INST:NSEL?") == "0", "unknown name: -224, none chosen");
+    m.process("INST:NSEL 3;:INST:SEL NOSUCH;:CALC:AVER:CLE");
+    check(ask(m, "SYST:ERR?").startsWith("-224,") && ask(m, "SYST:ERR?").startsWith("-241,"),
+          "a command after a failed choice goes nowhere: -241");
+    m.process("QTDMM:OUTP:ALL:OFF");
+    check(ask(m, "SYST:ERR?").startsWith("0,"), "the emergency off works with none chosen");
+    m.process("INST:NSEL 3");
     m.process("INST:NSEL 4");
     check(ask(m, "SYST:ERR?").startsWith("-224,"), "INST:NSEL beyond: -224");
     m.process("INST:SEL");
