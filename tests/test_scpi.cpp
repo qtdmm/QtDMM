@@ -724,6 +724,55 @@ int main(int argc, char **argv)
     check(ask(g, "OUTP?") == "0" && ask(g, "SYST:ERR?").startsWith("0,"), "the emergency off reaches it, control off");
   }
 
+  // --- remote control: what a client switched on goes off when it goes ---
+  {
+    ScpiServer r;
+    ScpiDevice psu;
+    TestSupply supply;
+    psu.setPowerSupply(&supply);
+    r.addDevice(&psu);
+    r.setOutputControl(true);
+    QList<int> counts;
+    int offs = 0;
+    QObject::connect(&r, &ScpiServer::remoteClientsChanged, [&](int n) { counts << n; });
+    QObject::connect(&r, &ScpiServer::remoteOutputsOff, [&](int n) { offs += n; });
+    const ScpiEndpoint ep = r.endpoint();
+    ep.run("OUTP ON;OUTP2 ON", 11);
+    ep.run("VOLT 3", 12);   // only a setpoint: counted, nothing to switch off
+    check(r.remoteClients() == 2 && counts == QList<int>{ 1, 2 }, "two clients control outputs");
+    ep.run("OUTP2 OFF", 11);   // switched off by itself: not its any more
+    ep.gone(11);
+    check(!supply.state(0).output && offs == 1 && r.remoteClients() == 1, "client 11 went: its output CH1 is off");
+    ep.run("OUTP2 ON;:QTDMM:REM:HOLD ON", 13);
+    check(ask(r, "QTDMM:REM:HOLD?") == "0", "HOLD is per connection (process() has none)");
+    ep.gone(13);
+    check(supply.state(1).output && offs == 1, "HOLD ON: client 13's output stays on");
+    ep.gone(12);
+    check(r.remoteClients() == 0 && counts.last() == 0, "all gone");
+    r.process("QTDMM:REM:HOLD ON");
+    check(ask(r, "SYST:ERR?").startsWith("-221,"), "HOLD without a connection");
+
+    // the raw socket: a script that drops its connection
+    check(r.start(QHostAddress::LocalHost, 0) || r.start(QHostAddress::LocalHost, 5199), "listening");
+    supply.allOff();
+    QTcpSocket c;
+    c.connectToHost(QHostAddress::LocalHost, r.port());
+    check(c.waitForConnected(2000), "connected");
+    c.write("OUTP ON\n");
+    c.flush();
+    QElapsedTimer t;
+    t.start();
+    while (!supply.state(0).output && t.elapsed() < 2000)
+      QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    check(supply.state(0).output && r.remoteClients() == 1, "over TCP: on, one script");
+    c.abort();
+    t.restart();
+    while (supply.state(0).output && t.elapsed() < 2000)
+      QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    check(!supply.state(0).output && r.remoteClients() == 0, "the connection dropped: off again");
+    r.stop();
+  }
+
   if (failed)
     qWarning() << failed << "check(s) failed";
   else

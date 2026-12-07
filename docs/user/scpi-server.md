@@ -146,6 +146,7 @@ supply. Choose it with `INSTrument:SELect`, then:
 | `OUTPut[n][:STATe] ON\|OFF`, `OUTPut[n]?` | switches the output, `1` / `0` as the device reports it |
 | `*OPC?` | answers `1` once every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
 | `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar |
+| `QTDMM:REMote:HOLD ON\|OFF`, `QTDMM:REMote:HOLD?` | keeps what this connection switched on when it closes (off by default) |
 
 ```
 $ lxi scpi -a localhost -p 5025 'INST:SEL "SPM6103";:VOLT 3.3;CURR 0.1;:OUTP ON;*OPC?'
@@ -164,6 +165,14 @@ settings is refused (-222), not clamped. A channel hidden in the
 settings, one set by a logic node or a device not connected takes no
 command (-240). For a real supply the setting replaces the question the
 front asks before an output goes on.
+
+**When a script goes:** the outputs a connection switched on go off again
+when it closes or drops (raw socket, HiSLIP session, VXI-11 link) - a
+script that crashes does not leave the bench on. Send
+`QTDMM:REMote:HOLD ON` on the connection to keep them on (a long test
+that runs on after the script, `QTDMM:REMote:HOLD?` asks). While
+connections control outputs, the status bar says *Remote control: n
+script(s)*, and when one went and switched something off, how many.
 
 ## Function generators
 

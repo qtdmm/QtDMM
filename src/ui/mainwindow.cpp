@@ -124,6 +124,8 @@ static const char *kBasketKey = "Windows/basket";
 #include "ui/frontpanel.h"
 #include "ui/shortcuts.h"
 #include "service/devicesession.h"
+#include "service/scpiserver.h"
+#include "service/servicehost.h"
 #include "core/workspacefile.h"
 #include "ui/dialogs/exportdlg.h"
 #include "ui/labplot.h"
@@ -2200,6 +2202,24 @@ void MainWindow::createStatusBar()
   m_info->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_info, 10);
   m_info->setLineWidth(1);
+
+  // scripts that control outputs over SCPI: shown while there are any
+  m_remoteLabel = new QLabel(statusBar());
+  m_remoteLabel->setObjectName("remoteLabel");
+  m_remoteLabel->setToolTip(tr("SCPI clients that set or switched outputs. When one disconnects, the outputs it "
+                               "switched on go off again (unless it sent QTDMM:REMote:HOLD ON)."));
+  m_remoteLabel->hide();
+  statusBar()->addPermanentWidget(m_remoteLabel);
+  ScpiServer *scpi = m_session->host()->scpi();
+  connect(scpi, &ScpiServer::remoteClientsChanged, m_remoteLabel, [this](int n)
+  {
+    m_remoteLabel->setText(tr("Remote control: %n script(s)", nullptr, n));
+    m_remoteLabel->setVisible(n > 0);
+  });
+  connect(scpi, &ScpiServer::remoteOutputsOff, this, [this](int n)
+  {
+    statusBar()->showMessage(tr("A script disconnected: %n output(s) it switched on are off", nullptr, n), 8000);
+  });
 
   // the emergency off: red, at the right, while a device with outputs
   // (power supply, generator) is open; Ctrl+Pause from every window

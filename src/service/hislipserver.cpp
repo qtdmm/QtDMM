@@ -83,8 +83,13 @@ void HislipServer::stop()
     m_server.close();
   const QList<QTcpSocket *> sockets = m_conns.keys();
   const bool had = !m_sessions.isEmpty();
+  QList<quintptr> clients;
+  for (const Session &sess : std::as_const(m_sessions))
+    clients << quintptr(sess.sync);
   m_conns.clear();
   m_sessions.clear();
+  for (quintptr client : std::as_const(clients))
+    m_ep.gone(client);   // what they switched on goes off
   for (QTcpSocket *s : sockets)
   {
     s->disconnect(this);
@@ -144,7 +149,9 @@ void HislipServer::onDisconnected(QTcpSocket *s)
     {
       // when one channel closes the whole session is over
       QTcpSocket *other = (c.kind == Kind::Sync) ? it->async : it->sync;
+      const quintptr client = quintptr(it->sync);
       m_sessions.erase(it);
+      m_ep.gone(client);   // what it switched on goes off
       qCDebug(lcHislip) << "session" << c.session << "closed";
       if (other && other != s)
         other->disconnectFromHost();
@@ -376,7 +383,7 @@ void HislipServer::handleSync(QTcpSocket *s, Session &sess, quint8 type, quint8 
       sess.msgBuf.clear();
       // HiSLIP streams: every response goes out at once, tagged with the message id of the request
       ++m_running;
-      const QList<QByteArray> responses = m_ep.run(msg);
+      const QList<QByteArray> responses = m_ep.run(msg, quintptr(sess.sync));   // the session's id: its sync channel
       if (--m_running == 0)
       {
         for (QTcpSocket *gone : std::as_const(m_released))

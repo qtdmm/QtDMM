@@ -78,10 +78,11 @@ ScpiPrefs::ScpiPrefs(QWidget *parent) : SettingsPage(parent)
   form->addRow(QString(), m_mdns);
 
   m_outputs = new QCheckBox(tr("Remote control may switch o&utputs"), group);
-  m_outputs->setToolTip(tr("Lets SCPI clients set voltages and currents and switch outputs of power supplies "
-                           "(SOURce:VOLTage, OUTPut ON) - a script can then drive the bench. Off, these commands "
-                           "are refused; switching off and QTDMM:OUTPut:ALL:OFF always work. There is no "
-                           "authentication: allow it only where you trust everyone who can reach the port."));
+  m_outputs->setToolTip(tr("Lets SCPI clients set power supplies and function generators and switch their outputs "
+                           "(SOURce:VOLTage, FREQuency, OUTPut ON) - a script can then drive the bench. Off, these "
+                           "commands are refused; switching off and QTDMM:OUTPut:ALL:OFF always work. What a client "
+                           "switched on goes off when it disconnects. There is no authentication: allow it only "
+                           "where you trust everyone who can reach the port."));
   form->addRow(QString(), m_outputs);
 
   m_hint = new QLabel(this);

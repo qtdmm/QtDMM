@@ -22,14 +22,21 @@ struct ScpiEndpoint
   // IEEE 488.2 device clear. Optional.
   std::function<void()> deviceClear;
 
+  // Which connection the next lines come from (a transport's own id, never 0), so that what a
+  // client switched on can be switched off when it goes; clientGone() when it has. Optional.
+  std::function<void(quintptr client)> setClient;
+  std::function<void(quintptr client)> clientGone;
+
   // A single write may carry several lines; every query answers with a message of its own.
-  QList<QByteArray> run(const QByteArray &message) const
+  QList<QByteArray> run(const QByteArray &message, quintptr client = 0) const
   {
     QList<QByteArray> responses;
     if (!process)
       return responses;
     for (const QByteArray &raw : message.split('\n'))
     {
+      if (setClient)
+        setClient(client);   // per line: a line before may have waited while another client's ran
       QByteArray line = raw;
       while (line.endsWith('\r'))
         line.chop(1);
@@ -39,7 +46,15 @@ struct ScpiEndpoint
       if (!response.isEmpty())
         responses << response;
     }
+    if (setClient)
+      setClient(0);
     return responses;
+  }
+
+  void gone(quintptr client) const
+  {
+    if (clientGone)
+      clientGone(client);
   }
 
   quint8 stb() const { return statusByte ? statusByte() : quint8(0); }

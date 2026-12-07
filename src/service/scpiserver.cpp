@@ -68,6 +68,7 @@ void ScpiServer::stop()
   {
     s->disconnect(this);
     s->close();
+    clientGone(quintptr(s));
     release(s);
   }
   const bool had = !m_clients.isEmpty();
@@ -173,6 +174,7 @@ void ScpiServer::onNewConnection()
     connect(s, &QTcpSocket::disconnected, this, [this, s]()
     {
       m_clients.removeAll(s);
+      clientGone(quintptr(s));   // what it switched on goes off
       release(s);
       Q_EMIT clientsChanged(m_clients.size());
     });
@@ -196,7 +198,11 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
     while (line.endsWith('\n') || line.endsWith('\r'))
       line.chop(1);
     ++m_running;
+    // a command may wait (*OPC?) while another client's runs: each its own
+    const quintptr before = m_client;
+    m_client = quintptr(socket);
     const QByteArray response = process(line);
+    m_client = before;
     if (--m_running == 0)
     {
       for (QTcpSocket *gone : std::as_const(m_released))
@@ -352,6 +358,8 @@ ScpiEndpoint ScpiServer::endpoint()
   ScpiEndpoint ep;
   ep.process = [this](const QByteArray &line) { return process(line); };
   ep.statusByte = [this]() { return statusByte(); };
+  ep.setClient = [this](quintptr client) { setClient(client); };
+  ep.clientGone = [this](quintptr client) { clientGone(client); };
   // no deviceClear: IEEE 488.2 device clear resets I/O and the parser, but the error queue and the
   // status stay (Keysight: "left unchanged by Device Clear"). Only *CLS empties them.
   return ep;
@@ -628,6 +636,24 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   const QString sub = depth > 1 ? cmd.path[1] : QString();
   const QString leaf = depth > 2 ? cmd.path[2] : QString();
   isQuery = cmd.query;
+
+  // QTDMM:REMote:HOLD ON|OFF - the outputs this client switched on stay on
+  // when it goes (a long test that ends with the script); per connection
+  if (matches(sub, "REMote") && depth == 3 && matches(leaf, "HOLD"))
+  {
+    if (cmd.query)
+      return m_remote.value(m_client).hold ? QStringLiteral("1") : QStringLiteral("0");
+    const QString a = cmd.args.trimmed().toUpper();
+    if (a != "ON" && a != "1" && a != "OFF" && a != "0")
+      return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+    if (m_client == 0)
+      return refuse(isQuery, -221, "Settings conflict; no connection to hold for");
+    const bool before = m_remote.contains(m_client);
+    m_remote[m_client].hold = a == "ON" || a == "1";
+    if (!before)
+      Q_EMIT remoteClientsChanged(remoteClients());
+    return {};
+  }
 
   // QTDMM:OUTPut:ALL:OFF - the emergency off: every output of every
   // device, as ALL OFF in the status bar; always allowed
@@ -1417,6 +1443,7 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
   const bool sent = voltage ? supply->requestVoltage(ch, value) : supply->requestCurrent(ch, value);
   if (!sent)
     return refuse(isQuery, -240, "Hardware error; the channel takes no setpoint now (hidden, external or not connected)");
+  remember(supply, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};
 }
@@ -1446,6 +1473,7 @@ QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
   if (!supply->requestOutput(ch, on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
   dev().m_sent.insert(ch, on ? 1 : 0);
+  remember(supply, ch, on);
   return {};
 }
 
@@ -1618,6 +1646,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
       return refuse(isQuery, -224, "Illegal parameter value");
     if (!gen->requestShape(ch, *shape, arbitrary))
       return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+    remember(gen, ch, std::nullopt);
     dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
     return {};
   }
@@ -1676,6 +1705,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
     return refuse(isQuery, -222, "Data out of range");
   if (!gen->requestValue(ch, *value, v))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+  remember(gen, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};
 }
@@ -1699,5 +1729,46 @@ QString ScpiServer::generatorOutput(const Command &cmd, bool &isQuery)
   if (!gen->requestOutput(ch, on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
   dev().m_sent.insert(ch, on ? 1 : 0);
+  remember(gen, ch, on);
   return {};
+}
+
+// ---------------------------------------------------------------------------
+// remote control: who switched what on
+
+void ScpiServer::remember(QObject *device, int ch, std::optional<bool> on)
+{
+  if (m_client == 0)
+    return;   // process() without a connection (a test, the MCP bridge's own calls)
+  const bool before = m_remote.contains(m_client);
+  Remote &r = m_remote[m_client];
+  if (on.has_value())
+  {
+    const QPair<QPointer<QObject>, int> key(device, ch);
+    r.on.removeAll(key);
+    if (*on)
+      r.on << key;
+  }
+  if (!before)
+    Q_EMIT remoteClientsChanged(remoteClients());
+}
+
+void ScpiServer::clientGone(quintptr client)
+{
+  if (!m_remote.contains(client))
+    return;
+  const Remote r = m_remote.take(client);
+  int off = 0;
+  if (!r.hold)
+    for (const auto &[device, ch] : r.on)
+    {
+      // off is always allowed, as the emergency off
+      if (auto *supply = qobject_cast<PowerSupply *>(device.data()); supply && supply->state(ch).output)
+        off += supply->requestOutput(ch, false) ? 1 : 0;
+      else if (auto *gen = qobject_cast<FunctionGenerator *>(device.data()); gen && gen->state(ch).output)
+        off += gen->requestOutput(ch, false) ? 1 : 0;
+    }
+  Q_EMIT remoteClientsChanged(remoteClients());
+  if (off > 0)
+    Q_EMIT remoteOutputsOff(off);
 }

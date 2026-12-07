@@ -52,8 +52,11 @@ qint32 Vxi11Core::abortLink(qint32 lid)
 void Vxi11Core::reset()
 {
   const bool had = !m_links.isEmpty();
+  const QList<qint32> links = m_links.keys();
   m_links.clear();
   m_lockOwner = -1;
+  for (qint32 lid : links)
+    m_ep.gone(clientId(lid));   // what they switched on goes off
   if (had && m_linksChanged)
     m_linksChanged();
 }
@@ -71,7 +74,9 @@ void Vxi11Core::connectionClosed(quint64 conn)
     qCDebug(lcVxi11) << "connection closed, dropping link" << it.key();
     if (m_lockOwner == it.key())
       m_lockOwner = -1;
+    const qint32 gone = it.key();
     it = m_links.erase(it);
+    m_ep.gone(clientId(gone));   // what it switched on goes off
     removed = true;
   }
   if (removed && m_linksChanged)
@@ -195,6 +200,8 @@ RpcStatus Vxi11Core::call(quint32 proc, XdrReader &a, XdrWriter &r, quint64 conn
       if (!a.ok())
         return RpcStatus::GarbageArgs;
       const qint32 err = owns(lid, conn) && m_links.remove(lid) ? kErrNone : kErrInvalidLink;
+      if (!err)
+        m_ep.gone(clientId(lid));
       if (!err && m_lockOwner == lid)
         m_lockOwner = -1;
       if (!err && m_linksChanged)
@@ -273,7 +280,7 @@ RpcStatus Vxi11Core::deviceWrite(XdrReader &a, XdrWriter &r, quint64 conn)
   {
     const QByteArray message = l.in;
     l.in.clear();
-    const QList<QByteArray> responses = m_ep.run(message);
+    const QList<QByteArray> responses = m_ep.run(message, clientId(lid));
     // run() may have re-entered us (device cleared, link destroyed): look the link up again
     auto it = m_links.find(lid);
     if (it != m_links.end())

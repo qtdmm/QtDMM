@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHash>
 #include <QHostAddress>
 #include <QList>
 #include <QMap>
@@ -11,6 +12,7 @@
 #include <QString>
 
 #include <functional>
+#include <optional>
 
 #include "core/sampletypes.h"
 #include "service/scpidevice.h"
@@ -123,6 +125,17 @@ public:
   /// without it only the selected device's outputs go off.
   void setAllOff(std::function<void()> allOff) { m_allOff = std::move(allOff); }
 
+  /// @name Remote control: who switched what on
+  /// Commands come from @p client (a transport's id, 0: none) until the
+  /// next call; the raw socket, HiSLIP and VXI-11 tell it (ScpiEndpoint).
+  void setClient(quintptr client) { m_client = client; }
+  /// @p client went: the outputs it switched on go off again, unless it
+  /// asked to keep them (QTDMM:REMote:HOLD ON).
+  void clientGone(quintptr client);
+  /// Clients connected now that set or switched an output.
+  int  remoteClients() const { return int(m_remote.size()); }
+  /// @}
+
   /// Number of readings considered current: older ones answer as stale.
   static constexpr qint64 kStaleMs = 5000;
 
@@ -132,6 +145,10 @@ public:
 
 Q_SIGNALS:
   void clientsChanged(int count);
+  /// The number of remoteClients() changed.
+  void remoteClientsChanged(int count);
+  /// A client went and @p count outputs it had switched on went off.
+  void remoteOutputsOff(int count);
 
 private:
   struct Command
@@ -160,6 +177,9 @@ private:
   /// power supply, channel n.
   QString handleSource(const Command &cmd, bool &isQuery);
   QString handleOutput(const Command &cmd, bool &isQuery);
+  /// The current client controls outputs now (counted); @p device's
+  /// channel @p ch is on (@p on) or off by its command.
+  void remember(QObject *device, int ch, std::optional<bool> on);
   /// [SOURce[n]:]FREQuency, FUNCtion, VOLTage[:OFFSet] for a function
   /// generator, and its OUTPut.
   QString handleGenerator(const Command &cmd, bool &isQuery);
@@ -211,5 +231,12 @@ private:
   QByteArray m_screenshotFormat = "PNG";
   QStringList m_lastPath;
   bool m_outputControl = false;
+  quintptr m_client = 0;
+  struct Remote
+  {
+    bool hold = false;   ///< QTDMM:REMote:HOLD ON: its outputs stay on when it goes
+    QList<QPair<QPointer<QObject>, int>> on;   ///< the outputs it switched on (device, channel)
+  };
+  QHash<quintptr, Remote> m_remote;   ///< by client
   std::function<void()> m_allOff;   ///< for the "compound header" rule of ';'
 };
