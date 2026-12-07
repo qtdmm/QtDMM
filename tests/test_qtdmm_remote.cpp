@@ -82,6 +82,17 @@ int main(int argc, char **argv)
   QObject::connect(&keep, &QTimer::timeout, [&meter] { meter.setReading(2, reading(1.5e3, "Ohm", "resistance")); });
   check(waitFor([&] { return got.contains(2) && got[2].unit == "kOhm"; }, 8000),
         "a third value: " + got.value(2).val + " " + got.value(2).unit);
+
+  // twelve values, as an OWON VDS has them: READ? and the catalog are longer lines
+  for (int id = 3; id < 12; ++id)
+    meter.setReading(id, reading(1.0 + id, "V", "voltage.sub" + QString::number(id)));
+  QObject::connect(&keep, &QTimer::timeout, [&meter]
+                   {
+                     for (int id = 3; id < 12; ++id)
+                       meter.setReading(id, reading(1.0 + id, "V", "voltage.sub" + QString::number(id)));
+                   });
+  check(waitFor([&] { return got.contains(11) && got[11].dval == 12.0 && got[11].unit == "V"; }, 8000),
+        QString("twelve values in long lines: %1 values").arg(got.size()));
   dmm.close();
   return failed == 0 ? 0 : 1;
 }

@@ -1004,7 +1004,7 @@ int main(int argc, char **argv)
       const auto ch2 = chosen->decode("mV:1,mA:2,temp:3,V:4\r\n", 0);
       if (!ch2 || ch2->channels.size() != 4 || ch2->channels[3].unit != "V")
         bad("value 4 without a chosen unit keeps its label's");
-      const QByteArray longLine(120, '1');
+      const QByteArray longLine(FIFO_LENGTH + 20, '1');
       for (int i = 0; i < longLine.size(); ++i)
         if (lines->checkFormat(longLine.constData(), size_t(qMin(i, FIFO_LENGTH - 1))))
           bad("a line without LF ends");

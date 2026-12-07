@@ -244,6 +244,10 @@ int main(int argc, char **argv)
     check(DeviceLibrary::place({ { "DMM/model", "QtDMM Virtual meter" },
                                  { "Port settings/device", "SERIAL /dev/ttyUSB0" } }).isEmpty(),
           "place: none for a simulated meter with an old port");
+    // another QtDMM over the network is where its server is
+    check(DeviceLibrary::place({ { "DMM/model", "QtDMM Remote instance" },
+                                 { "Port settings/device", "TCPIP 127.0.0.1:5099" } }) == "tcpip 127.0.0.1:5099",
+          "place: another QtDMM at its address");
   }
 
 #ifdef Q_OS_LINUX

@@ -125,7 +125,9 @@ QString DeviceLibrary::place(const QVariantMap &keys)
   const QString rest = device.contains(' ') ? device.section(' ', 1).trimmed() : device;
   // the simulated and calculated meters are nowhere; entries from before
   // 26.2 kept the port of the meter before ("serial ..." of the UT61E)
-  if (keys.value("DMM/model").toString().startsWith(QLatin1String("QtDMM ")) && type != QLatin1String("calc"))
+  // (QtDMM's other model, another QtDMM over the network, has its address)
+  const QString model = keys.value("DMM/model").toString();
+  if (model.startsWith(QLatin1String("QtDMM ")) && model != QLatin1String("QtDMM Remote instance") && type != QLatin1String("calc"))
     return QString();
   if (type == QLatin1String("serial"))
     return "serial " + portFile(rest);
