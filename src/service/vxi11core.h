@@ -56,6 +56,9 @@ private:
   qint32 checkAccess(qint32 lid, quint64 conn) const;
 
   ScpiEndpoint m_ep;
+  /// A link as a client of the endpoint: its id, marked so that it is no
+  /// pointer of another transport.
+  static quintptr clientId(qint32 lid) { return (quintptr(1) << (sizeof(quintptr) * 8 - 1)) | quintptr(quint32(lid)); }
   quint16 m_abortPort = 0;
   QHash<qint32, Link> m_links;
   qint32 m_nextLid = 1;

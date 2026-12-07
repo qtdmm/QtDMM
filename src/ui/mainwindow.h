@@ -360,6 +360,7 @@ protected:
   class AlarmService *m_alarmService;
   QMdiArea   *m_mdi;
   MdiArranger *m_arranger;
+  QLabel      *m_remoteLabel = nullptr;     ///< "Remote control: n scripts", while SCPI clients control outputs
   QToolButton *m_lockButton = nullptr;      ///< shown while the layout is locked; a click asks to unlock
   QToolButton *m_toolbarButton = nullptr;   ///< toolbar on/off, at the end of the status line
   QToolButton *m_allOffButton = nullptr;    ///< the emergency off, while a device with outputs is open
