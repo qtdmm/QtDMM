@@ -13,6 +13,7 @@
 
 class HislipServer;
 class MdnsResponder;
+class ResultTable;
 class ScpiServer;
 class WebViewServer;
 
@@ -69,6 +70,8 @@ public:
   ~ServiceHost() override;
 
   ScpiServer *scpi() const { return m_scpi; }
+  /// The results scripts send (QTDMM:RESult).
+  ResultTable *results() const { return m_results; }
   /// The web view: its picture and status come from the window (MainWindow).
   WebViewServer *webView() const { return m_webView; }
 
@@ -114,6 +117,7 @@ private:
   /// "QtDMM <host>" or "QtDMM <instance id>", the name every announcement uses.
   QString     announcedName() const;
 
+  ResultTable        *m_results;
   ScpiServer         *m_scpi;
   MdnsResponder      *m_mdns;
   HislipServer       *m_hislip;       ///< the same interpreter over HiSLIP

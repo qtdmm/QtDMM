@@ -5,6 +5,7 @@
 #include "core/photostore.h"
 #include "core/powersupply.h"
 #include "core/projectfolder.h"
+#include "recording/resulttable.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -628,6 +629,74 @@ QString quoted(const QString &s)
 }
 }
 
+QString ScpiServer::handleResult(const Command &cmd, const QString &leaf, bool &isQuery)
+{
+  if (!m_results)
+    return refuse(isQuery, -221, "Settings conflict; no results here");
+  if (matches(leaf, "COLumns"))
+  {
+    if (cmd.query)
+    {
+      QStringList out;
+      for (const QString &c : m_results->columnSpecs())
+        out << quoted(c);
+      return out.join(',');
+    }
+    QStringList specs = quotedArgs(cmd.args);
+    if (specs.size() == 1)
+      specs = specs.first().split(',');
+    for (QString &c : specs)
+      c = c.trimmed();
+    specs.removeAll(QString());
+    if (specs.isEmpty())
+      return refuse(isQuery, -109, "Missing parameter");
+    m_results->setColumns(specs);
+    return {};
+  }
+  if (matches(leaf, "ROW"))
+  {
+    if (!commandOnly(cmd, isQuery))
+      return {};
+    if (m_results->columns().isEmpty())
+      return refuse(isQuery, -221, "Settings conflict; no columns");
+    const QStringList args = cmd.args.split(',');
+    QList<double> row;
+    for (const QString &a : args)
+    {
+      bool ok = false;
+      const double v = a.trimmed().toDouble(&ok);
+      if (!ok)
+        return refuse(isQuery, a.trimmed().isEmpty() ? -109 : -104, a.trimmed().isEmpty() ? "Missing parameter" : "Data type error");
+      row << v;
+    }
+    if (row.size() < m_results->columns().size())
+      return refuse(isQuery, -109, "Missing parameter");
+    if (!m_results->addRow(row))
+      return refuse(isQuery, -108, "Parameter not allowed");
+    return {};
+  }
+  if (matches(leaf, "CLEar"))
+  {
+    if (commandOnly(cmd, isQuery))
+      m_results->clear();
+    return {};
+  }
+  if (matches(leaf, "COUNt"))
+  {
+    if (!queryOnly(cmd, isQuery))
+      return {};
+    return QString::number(m_results->rowCount());
+  }
+  if (matches(leaf, "NAME"))
+  {
+    if (cmd.query)
+      return quoted(m_results->name());
+    m_results->setName(unquote(cmd.args.trimmed()));
+    return {};
+  }
+  return refuse(isQuery, -113, "Undefined header");
+}
+
 // The commands of QtDMM's own: what a bench meter does not have - the
 // recording, the alarms, marks, the meter's keys and the other meters
 QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
@@ -654,6 +723,12 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
       Q_EMIT remoteClientsChanged(remoteClients());
     return {};
   }
+
+  // QTDMM:RESult - the results of a script, as a table and an XY graph:
+  // :COLumns "U[V],I[A]" starts a table, :ROW 0.6,0.012 adds a row,
+  // :CLEar empties it, :NAME "<name>"; :COLumns? :COUNt? :NAME?
+  if (matches(sub, "RESult") && depth == 3)
+    return handleResult(cmd, leaf, isQuery);
 
   // QTDMM:OUTPut:ALL:OFF - the emergency off: every output of every
   // device, as ALL OFF in the status bar; always allowed
@@ -934,7 +1009,8 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
   // the meter chosen was closed: nothing goes to another one until
   // INSTrument chooses again; queries answer as without a meter
   const bool aside = matches(head, "INSTrument") || matches(head, "SYSTem") || matches(head, "STATus")
-                     || (matches(head, "QTDMM") && depth >= 2 && matches(cmd.path[1], "DEVice"));
+                     || (matches(head, "QTDMM") && depth >= 2
+                         && (matches(cmd.path[1], "DEVice") || matches(cmd.path[1], "RESult")));
   if (m_selected < 0 && !cmd.query && !aside)
     return refuse(isQuery, -241, "Hardware missing; instrument closed");
 

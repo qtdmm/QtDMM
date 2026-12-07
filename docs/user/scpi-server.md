@@ -198,6 +198,33 @@ $ lxi scpi -a localhost -p 5025 'INST:SEL "DG812";:FUNC SIN;:FREQ 10 kHz;:VOLT 1
 1
 ```
 
+## Results
+
+A script that measures a characteristic (a diode's U/I curve, a
+filter's response) sends its results back to QtDMM: they show in the
+window **Results** as a table and an XY graph while the script runs.
+The first column goes across, every other one is a curve; the right
+click switches either axis to logarithmic, exports the table (CSV,
+Excel, OpenDocument) and clears it.
+
+| Command | What it does |
+|---|---|
+| `QTDMM:RESult:COLumns "U[V],I[A]"` | starts a table with these columns; the unit in brackets is optional. `"U[V]","I[A]"` works as well. `COLumns?` answers them |
+| `QTDMM:RESult:ROW <x>,<y>,...` | adds a row, one number per column (-109 too few, -108 too many, -104 not a number) |
+| `QTDMM:RESult:CLEar` | empties the table, the columns stay |
+| `QTDMM:RESult:NAME "<name>"`, `NAME?` | the table's name: the graph's title and the file's |
+| `QTDMM:RESult:COUNt?` | the rows so far |
+
+There is one table; the window opens when a script starts it. A table
+that goes - a new `COLumns`, `CLEar`, QtDMM closing - is kept in the
+open project's folder for analysis as `<name>.csv` (a number added when
+the name is taken).
+
+```
+$ lxi scpi -a localhost -p 5025 'QTDMM:RES:COL "U[V],I[A]";:QTDMM:RES:NAME "1N4148"'
+$ lxi scpi -a localhost -p 5025 'QTDMM:RES:ROW 0.6,0.0012'
+```
+
 ## Another QtDMM as a device
 
 One QtDMM can read another one: add the device *QtDMM Remote instance*

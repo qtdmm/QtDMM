@@ -34,6 +34,7 @@ class QTcpSocket;
 /// recorder / connection. With several devices (addDevice()) INSTrument
 /// chooses the one the commands go to. process() is the whole command
 /// interpreter and is public so the test can drive it without sockets.
+class ResultTable;
 class ScpiServer : public QObject
 {
   Q_OBJECT
@@ -124,6 +125,8 @@ public:
   /// The emergency off for QTDMM:OUTPut:ALL:OFF (OutputRegistry::allOff());
   /// without it only the selected device's outputs go off.
   void setAllOff(std::function<void()> allOff) { m_allOff = std::move(allOff); }
+  /// The table for QTDMM:RESult (ServiceHost's); without it those are refused.
+  void setResultTable(ResultTable *results) { m_results = results; }
 
   /// @name Remote control: who switched what on
   /// Commands come from @p client (a transport's id, 0: none) until the
@@ -203,6 +206,7 @@ private:
   static bool matches(const QString &mnemonic, const char *longForm);
   static QString number(double v);
   QString function(const Reading &r) const;
+  QString handleResult(const Command &cmd, const QString &leaf, bool &isQuery);
   QString handleQtdmm(const Command &cmd, bool &isQuery);
   QByteArray recordingData(const Command &cmd, bool &isQuery);
   static QString unquote(const QString &arg);
@@ -238,5 +242,6 @@ private:
     QList<QPair<QPointer<QObject>, int>> on;   ///< the outputs it switched on (device, channel)
   };
   QHash<quintptr, Remote> m_remote;   ///< by client
+  ResultTable *m_results = nullptr;   ///< ServiceHost's, outlives this
   std::function<void()> m_allOff;   ///< for the "compound header" rule of ';'
 };
