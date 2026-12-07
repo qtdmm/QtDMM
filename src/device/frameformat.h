@@ -26,8 +26,10 @@
 
 #include <QtCore>
 /// Size of the byte ring buffer FrameReader collects frames in. Lives here
-/// (not in readerthread.h) because DmmDecoder needs it too.
-#define FIFO_LENGTH 100
+/// (not in readerthread.h) because DmmDecoder needs it too. A line
+/// protocol's line has to fit: another QtDMM's READ? and catalog of 16
+/// values are some 250 and 500 bytes.
+#define FIFO_LENGTH 1024
 
 /// Names the wire protocols QtDMM can decode.
 ///
