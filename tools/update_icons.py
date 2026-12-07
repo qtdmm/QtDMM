@@ -47,6 +47,8 @@ NAMES = [
     "camera-photo", "smartphone", "camera-web",
     # the web view's settings page and sidebar entry
     "internet-web-browser",
+    # the lock in the status line while the layout is locked
+    "object-locked",
 ]
 # Breeze has these under another name: its browser icon is coloured, the globe
 # fits the monochrome set

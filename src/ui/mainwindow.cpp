@@ -2232,11 +2232,7 @@ void MainWindow::createStatusBar()
   m_lockButton = new QToolButton(statusBar());
   m_lockButton->setObjectName("lockButton");
   m_lockButton->setAutoRaise(true);
-  const QIcon lockIcon = QIcon::fromTheme(QStringLiteral("object-locked"));
-  if (lockIcon.isNull())
-    m_lockButton->setText(QString::fromUtf8("\xF0\x9F\x94\x92"));   // U+1F512, without an icon theme
-  else
-    m_lockButton->setIcon(lockIcon);
+  m_lockButton->setIcon(QIcon::fromTheme(QStringLiteral("object-locked")));   // in the built-in sets, light and dark
   m_lockButton->setToolTip(tr("The layout is locked: click to unlock it"));
   m_lockButton->hide();
   statusBar()->addPermanentWidget(m_lockButton);
