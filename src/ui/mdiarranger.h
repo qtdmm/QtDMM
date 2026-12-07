@@ -4,6 +4,7 @@
 
 #include <functional>
 
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QPointer>
@@ -97,8 +98,9 @@ public:
   /// shows it for a moment before the windows snap into it.
   void setMode(Mode mode);
 
-  /// Title bars of all windows (true = hidden).
-  bool titleBarsHidden() const { return m_titleBarsHidden; }
+  /// Title bars of all windows (true = hidden); while locked the setting
+  /// they come back with.
+  bool titleBarsHidden() const { return m_locked ? m_titleBarsBeforeLock : m_titleBarsHidden; }
   void setTitleBarsHidden(bool hidden);
   /// Title bar of one window.
   void setTitleBarHidden(QMdiSubWindow *window, bool hidden);
@@ -111,6 +113,14 @@ public:
   /// The table column in the automatic modes is at least this wide (still
   /// at most half the area): the width the main window grew by for it.
   void setTableWidth(int width);
+  /// Locked: the layout stays as it is (Arrange > Lock layout). Every
+  /// window loses its title bar and frame (so in Free mode it can be neither
+  /// moved nor resized and has no system menu), dividers neither highlight
+  /// nor drag, Ctrl+drag and swapping are off. Unlocked, each window gets
+  /// its title bar back as it was. The mode stays; the windows still follow
+  /// the area's size in the arranged modes.
+  void setLocked(bool locked);
+  bool locked() const { return m_locked; }
   /// Held: arranges nothing and leaves the windows where they are (the
   /// start page over them, the project's window placed beside it by hand);
   /// let go, it arranges again.
@@ -214,6 +224,9 @@ private:
   bool m_pending = false;
   int m_tableWidth = 0;            ///< see setTableWidth()
   bool m_held = false;             ///< see setHeld()
+  bool m_locked = false;           ///< see setLocked()
+  bool m_titleBarsBeforeLock = true;              ///< m_titleBarsHidden before the lock
+  QHash<const QMdiSubWindow *, bool> m_titlesBeforeLock;   ///< each window's title bar before the lock
 
   Node m_root;
   bool m_hasTree = false;
