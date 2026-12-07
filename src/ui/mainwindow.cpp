@@ -4477,8 +4477,13 @@ void MainWindow::setLayoutLocked(bool locked)
       m_beforeLock.enabled.insert(a, a->isEnabled());
       a->setEnabled(false);
     }
+    // the window keeps its size, the views take the sidebar's room
     if (m_beforeLock.sidebar)
-      showSidebar(false);
+    {
+      m_sidebarDock->hide();
+      m_sidebarAction->setChecked(false);
+      updateOpenDevices();
+    }
     setToolbarsHidden(true);   // not by m_toolbars: no hint, and it comes back as it was
     m_toolbarButton->hide();
     m_arranger->setLocked(true);
@@ -4492,8 +4497,12 @@ void MainWindow::setLayoutLocked(bool locked)
     setToolbarsHidden(!m_beforeLock.toolbars);
     m_toolbarButton->show();
     if (m_beforeLock.sidebar)
-      showSidebar(true);
-    // the size it had: the sidebar's going and coming need not add up
+    {
+      m_sidebarDock->show();
+      m_sidebarAction->setChecked(true);
+      updateOpenDevices();
+    }
+    // the size it had, in case something moved it meanwhile
     if (!isMaximized() && !isFullScreen() && m_beforeLock.size.isValid())
     {
       m_content = m_beforeLock.content;
