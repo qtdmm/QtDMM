@@ -50,7 +50,7 @@ int main(int argc, char **argv)
     a.limitTest = R"({"enabled":true,"lower":1,"upper":2})";
     ws.devices = { b, a };
     ws.keys = { { "Windows/arrange", "left" }, { "Windows/layout", "V(0.5:display,0.5:graph)" },
-                { "Windows/title-bars-hidden", true }, { "Display/show", true }, { "MainWindow/show-graph", false },
+                { "Windows/title-bars-hidden", true }, { "Windows/layout-locked", true }, { "Display/show", true }, { "MainWindow/show-graph", false },
                 { "Windows/graph-values", "0 1 0@device:a" }, { "Windows/lcd-secondary-values", "" },
                 { "Windows/geometry-graph", "0 0 400 300" }, { "Windows/open-devices", "a" },
                 { "Windows/panel-a-value", "0" }, { "Windows/panel-a-folded", false },
@@ -65,6 +65,7 @@ int main(int argc, char **argv)
     check(ws.write(path("v2.qtdmm-workspace"), &error), "v2 written: " + error);
     QFile f(path("v2.qtdmm-workspace"));
     const QJsonObject root = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll()).object() : QJsonObject();
+    check(root.value("layout").toObject().value("locked") == true, "v2: the lock in layout");
     check(root.value("version").toInt() == 2 && root.value("layout").toObject().value("arrange") == "left"
             && root.value("views").toObject().value("graph").toObject().value("values").toArray().size() == 3
             && root.value("devices").toArray().size() == 2

@@ -3054,7 +3054,8 @@ void MainWindow::saveForQuit()
 {
   // what is saved is the layout as it is unlocked: the window's size, the
   // bars, the title bars
-  if (m_arranger->locked())
+  m_lockedAtQuit = m_arranger->locked();
+  if (m_lockedAtQuit)
     setLayoutLocked(false);
   storeDisplaySLOT();
   // the settings dialog saves "Show display" as well: without auto-save it
@@ -4467,7 +4468,7 @@ void MainWindow::setLayoutLocked(bool locked)
   actions.removeAll(nullptr);
   if (locked)
   {
-    m_beforeLock.sidebar = m_sidebarDock->isVisible();
+    m_beforeLock.sidebar = !m_sidebarDock->isHidden();   // also before the window shows (a locked start)
     m_beforeLock.toolbars = !m_toolbars->isChecked();
     m_beforeLock.size = size();
     m_beforeLock.content = m_content;
@@ -4485,6 +4486,7 @@ void MainWindow::setLayoutLocked(bool locked)
       updateOpenDevices();
     }
     setToolbarsHidden(true);   // not by m_toolbars: no hint, and it comes back as it was
+    m_emptyStart->setEnabled(false);   // its buttons add windows
     m_toolbarButton->hide();
     m_arranger->setLocked(true);
   }
@@ -4495,6 +4497,7 @@ void MainWindow::setLayoutLocked(bool locked)
       it.key()->setEnabled(it.value());
     m_beforeLock.enabled.clear();
     setToolbarsHidden(!m_beforeLock.toolbars);
+    m_emptyStart->setEnabled(true);
     m_toolbarButton->show();
     if (m_beforeLock.sidebar)
     {
@@ -4510,6 +4513,32 @@ void MainWindow::setLayoutLocked(bool locked)
     }
   }
   m_lockLayout->setChecked(locked);
+}
+
+void MainWindow::showLockHint()
+{
+  // at the start the window comes later: the 3 s count once it is there
+  if (!isVisible())
+  {
+    QTimer::singleShot(200, this, &MainWindow::showLockHint);
+    return;
+  }
+  const QString key = m_lockLayout->shortcut().toString(QKeySequence::NativeText);
+  // over the main window, above the area's start page and windows
+  auto *hint = new QLabel(tr("Layout locked - %1 unlocks it").arg(key), this);
+  hint->setObjectName("ui_lockHint");
+  hint->setAttribute(Qt::WA_TransparentForMouseEvents);
+  hint->setAlignment(Qt::AlignCenter);
+  hint->setMargin(16);
+  QFont big = hint->font();
+  big.setPointSizeF(big.pointSizeF() * 1.4);
+  hint->setFont(big);
+  hint->setStyleSheet(QStringLiteral("background: rgba(0, 0, 0, 170); color: white; border-radius: 8px;"));
+  hint->adjustSize();
+  hint->move(rect().center() - QPoint(hint->width() / 2, hint->height() / 2));
+  hint->show();
+  hint->raise();
+  QTimer::singleShot(3000, hint, &QObject::deleteLater);
 }
 
 void MainWindow::updateToolbarButton()
@@ -4773,6 +4802,15 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
   m_restoring = false;
   syncArrangeActions();
   m_arranger->arrange();
+  // locked last, once the windows and bars of the start are in place
+  const bool locked = get("Windows/layout-locked", false).toBool();
+  QTimer::singleShot(0, this, [this, locked]
+  {
+    const bool was = m_arranger->locked();
+    setLayoutLocked(locked);
+    if (locked && !was)
+      showLockHint();
+  });
 }
 
 void MainWindow::applyGraphState(GraphView *view, const WorkspaceGet &get,
@@ -4834,6 +4872,7 @@ void MainWindow::storeWorkspace(const WorkspaceSet &set)
   set("Windows/layout", m_arranger->layoutText());
   set("Windows/title-bars-hidden", m_arranger->titleBarsHidden());
   set("Windows/toolbar-hidden", m_toolbars->isChecked());
+  set("Windows/layout-locked", m_arranger->locked() || m_lockedAtQuit);
   set("Windows/design", Designs::name(Designs::current()));
   if (m_arranger->mode() == MdiArranger::Free)
     for (QMdiSubWindow *w : meterWindows() + poincareWindows() + xyWindows() + histogramWindows() + heatmapWindows() + graphWindows() + QList<QMdiSubWindow *>{ m_readingsWin }
