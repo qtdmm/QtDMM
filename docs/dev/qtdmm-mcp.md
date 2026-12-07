@@ -41,7 +41,7 @@ Claude Code, a `.mcp.json` in the working directory (not committed):
 
 Options: `--host` (default `localhost`), `--port` (default 5099),
 `--timeout` in seconds (default 3), `--allow-control` for the control
-tools.
+tools, `--allow-outputs` for the tools that set supplies and generators.
 
 A test instance needs no display: with `QT_QPA_PLATFORM=offscreen` QtDMM
 runs without a window on screen, and `screenshot` still returns the
@@ -57,6 +57,7 @@ QT_QPA_PLATFORM=offscreen qtdmm --config-dir /tmp/qtdmm-test --config-id mcp
 | Tool | SCPI | Answer |
 |---|---|---|
 | `identify` | `*IDN?` | `QtDMM,<meter>,0,<version>` |
+| `devices` | `INSTrument:CATalog?` | the names of the open devices, for `supply` and `generator` |
 | `reading` | `READ? (@n)`, `UNIT? (@n)`, `CONFigure? (@n)` | value in base units, unit, function of `channel` (1 the main value, the default); `overload` (`-overload` for -OL) or `no reading` instead of the value; a channel the meter has not is an error with the server's `-222` |
 | `channels` | `QTDMM:CHANnel:CATalog?` | the meter's values as channels: number, what it measures (`voltage.dc`, `temperature` ...), unit; empty before the first reading; with a device of several functions also `part`, the function's name |
 | `parts` | `QTDMM:FUNCtion:CATalog?` | the functions of a device with several in one case (OWON SPM: power supply, multimeter): key, name, channels; empty for one |
@@ -90,6 +91,27 @@ may show up too).
 | `set_limit_test` | `CALCulate:LIMit:LOWer`, `:UPPer`, `:STATe` | sets `lower` and/or `upper` (base units; makes it a test of lower and upper limit) and/or switches the test `enabled`; what is not given stays |
 | `clear_limit_count` | `CALCulate:LIMit:CLEar` | resets the PASS/FAIL count |
 | `press_key` | `QTDMM:KEY` | presses one of the keys `keys` lists (UNI-T Bluetooth meters) |
+
+`all_off` (`QTDMM:OUTPut:ALL:OFF`, every output of every device off) is
+there with `--allow-control` or `--allow-outputs`.
+
+### Outputs
+
+Only with `--allow-outputs`, and QtDMM's own setting *Remote control may
+switch outputs* must be on (else the tool says so, SCPI error -203). The
+device is a name `devices` lists; only the values given are sent, then the
+tool waits for the device's confirmation (`*OPC?`) and returns what the
+device reads back.
+
+| Tool | SCPI | Effect |
+|---|---|---|
+| `supply` | `SOURce<n>:VOLTage`, `:CURRent`, `OUTPut<n>` | `voltage`, `current` limit, `output` of `channel` (1) |
+| `generator` | `SOURce<n>:FUNCtion`, `:FREQuency`, `:VOLTage`, `:VOLTage:OFFSet`, `OUTPut<n>` | `function` (SIN, SQU, RAMP, PULS or the device's own name), `frequency` in Hz, `amplitude` in Vpp, `offset`, `output` |
+
+Each tool call is a connection of its own, and QtDMM switches off what a
+connection switched on when it closes. The tools send
+`QTDMM:REMote:HOLD ON` first, so an output stays on after the call - until
+`output` false or `all_off`.
 
 When QtDMM is not running, its SCPI server is off or an answer takes longer
 than the timeout, a tool returns a short error message saying so.

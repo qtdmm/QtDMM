@@ -34,6 +34,8 @@ parser.add_argument("--port", type=int, default=5099, help="its SCPI port (defau
 parser.add_argument("--timeout", type=float, default=3.0, help="seconds to wait for an answer (default: 3)")
 parser.add_argument("--allow-control", action="store_true",
                     help="also offer the tools that change what QtDMM does (connect, record, mark, keys, ...)")
+parser.add_argument("--allow-outputs", action="store_true",
+                    help="also offer the tools that set and switch supplies and generators")
 args = parser.parse_args()
 
 mcp = FastMCP("qtdmm")
@@ -348,6 +350,99 @@ def command(cmd):
     if not e.startswith("0,"):
         raise ToolError(f"QtDMM answered {cmd} with {e}")
     return "ok"
+
+
+@mcp.tool()
+def devices() -> list[str]:
+    """The names of the devices open in QtDMM (INSTrument:CATalog?), for supply and generator."""
+    with Scpi() as s:
+        return [n for n in split_list(s.query("INSTrument:CATalog?")) if n]
+
+
+def quoted(text):
+    if "\n" in text or "\r" in text:
+        raise ToolError("no line breaks in a name")
+    return '"' + text.replace('"', '""') + '"'
+
+
+def set_outputs(device, channel, settings, readback):
+    """Sends the settings to the device's channel and waits for its confirmation (*OPC?), then
+    reads back. QTDMM:REMote:HOLD ON goes first: each tool call is a connection of its own, and
+    QtDMM switches off what a connection switched on when it closes (#768)."""
+    select = "INSTrument:SELect " + quoted(device)
+    with Scpi() as s:
+        if settings:
+            s.query("QTDMM:REMote:HOLD ON;:" + select + ";:" + ";:".join(settings) + ";*OPC?")
+            e = s.query("SYSTem:ERRor?")
+            if not e.startswith("0,"):
+                # the rest of the queue: older errors would show up at the next call
+                for _ in range(50):
+                    if s.query("SYSTem:ERRor?").startswith("0,"):
+                        break
+                raise ToolError(f"QtDMM refused it: {e}. Setting outputs needs Settings -> SCPI server -> "
+                                "Remote control may switch outputs." if e.startswith("-203,") else
+                                f"QtDMM refused it: {e}")
+        answers = s.query(select + ";:" + ";:".join(q for _, q in readback)).split(";")
+        e = s.query("SYSTem:ERRor?")
+        if not e.startswith("0,") or len(answers) != len(readback):
+            raise ToolError(f"{device} channel {channel}: {e}")
+    out = {"device": device, "channel": channel}
+    for (key, _), a in zip(readback, answers):
+        a = a.strip()
+        out[key] = (a == "1") if key == "output" else a.strip('"') if key == "function" else value(a)
+    return out
+
+
+if args.allow_outputs:
+    @mcp.tool()
+    def supply(device: str, channel: int = 1, voltage: float | None = None, current: float | None = None,
+               output: bool | None = None) -> dict:
+        """Sets a power supply open in QtDMM (a name from devices): only what is given, then waits until
+        the device confirmed it and returns what it reads back. Needs "Remote control may switch outputs"
+        in QtDMM's SCPI settings. An output switched on stays on after the call; switch it off with
+        output=false or all_off."""
+        ch = int(channel)
+        settings = []
+        if voltage is not None:
+            settings.append(f"SOURce{ch}:VOLTage {float(voltage):.9g}")
+        if current is not None:
+            settings.append(f"SOURce{ch}:CURRent {float(current):.9g}")
+        if output is not None:
+            settings.append(f"OUTPut{ch} {'ON' if output else 'OFF'}")
+        return set_outputs(device, ch, settings, [("voltage", f"SOURce{ch}:VOLTage?"),
+                                                  ("current", f"SOURce{ch}:CURRent?"), ("output", f"OUTPut{ch}?")])
+
+    @mcp.tool()
+    def generator(device: str, channel: int = 1, function: str | None = None, frequency: float | None = None,
+                  amplitude: float | None = None, offset: float | None = None, output: bool | None = None) -> dict:
+        """Sets a function generator open in QtDMM: function SIN, SQU, RAMP, PULS or a name of the device's
+        own shapes, frequency in Hz, amplitude in Vpp, offset in V; only what is given. Waits for the
+        device's confirmation and returns what it reads back. Needs "Remote control may switch outputs"."""
+        ch = int(channel)
+        settings = []
+        if function is not None:
+            known = function.upper() in ("SIN", "SINUSOID", "SQU", "SQUARE", "RAMP", "PULS", "PULSE")
+            settings.append(f"SOURce{ch}:FUNCtion " + (function if known else quoted(function)))
+        if frequency is not None:
+            settings.append(f"SOURce{ch}:FREQuency {float(frequency):.9g}")
+        if amplitude is not None:
+            settings.append(f"SOURce{ch}:VOLTage {float(amplitude):.9g}")
+        if offset is not None:
+            settings.append(f"SOURce{ch}:VOLTage:OFFSet {float(offset):.9g}")
+        if output is not None:
+            settings.append(f"OUTPut{ch} {'ON' if output else 'OFF'}")
+        return set_outputs(device, ch, settings, [("function", f"SOURce{ch}:FUNCtion?"),
+                                                  ("frequency", f"SOURce{ch}:FREQuency?"),
+                                                  ("amplitude", f"SOURce{ch}:VOLTage?"),
+                                                  ("offset", f"SOURce{ch}:VOLTage:OFFSet?"), ("output", f"OUTPut{ch}?")])
+
+
+if args.allow_outputs or args.allow_control:
+    @mcp.tool()
+    def all_off() -> str:
+        """The emergency off: every output of every device open in QtDMM goes off (QTDMM:OUTPut:ALL:OFF).
+        Always allowed."""
+        return command("QTDMM:OUTPut:ALL:OFF")
 
 
 if args.allow_control:
