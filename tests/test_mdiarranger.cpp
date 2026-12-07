@@ -736,6 +736,88 @@ static void testNewGraph()
           .arg(g.x()).arg(g.y()).arg(g.width()).arg(g.height()).arg(n.x()).arg(n.y()).arg(n.width()).arg(n.height()));
 }
 
+// Locked: no title bars, no Ctrl+drag, no swapping, no divider; unlocked,
+// each window's title bar as it was, the mode the same
+static void testLocked()
+{
+  QMdiArea area;
+  area.resize(1000, 700);
+  MdiArranger arranger(&area);
+  arranger.setPreviewTime(0);
+  QList<QMdiSubWindow *> wins;
+  QList<ClickCounter *> labels;
+  for (const char *name : { "a", "b", "g" })
+  {
+    auto *label = new ClickCounter(name);
+    QMdiSubWindow *w = area.addSubWindow(label);
+    w->setObjectName(name);
+    wins << w;
+    labels << label;
+  }
+  arranger.addWindow(wins[0], R::Instrument);
+  arranger.addWindow(wins[1], R::Instrument);
+  arranger.addWindow(wins[2], R::Graph);
+  area.show();
+  arranger.setTitleBarsHidden(false);
+  arranger.setTitleBarHidden(wins[1], true);   // one by hand
+  QTest::qWait(50);
+
+  arranger.setLocked(true);
+  QTest::qWait(50);
+  check(arranger.locked(), "locked");
+  check(MdiArranger::titleBarHidden(wins[0]) && MdiArranger::titleBarHidden(wins[2]), "locked: no title bars");
+  check(!arranger.titleBarsHidden(), "locked: the setting is still the one before");
+  const QRect ra = wins[0]->geometry(), rb = wins[1]->geometry(), rg = wins[2]->geometry();
+
+  // Ctrl+drag a onto b: nothing moves, the widget gets its press as a click
+  QWidget *la = labels[0];
+  sendAt(la, QEvent::MouseButtonPress, globalCenter(la), Qt::LeftButton, Qt::ControlModifier);
+  sendAt(la, QEvent::MouseMove, globalCenter(wins[1]), Qt::LeftButton, Qt::ControlModifier);
+  sendAt(la, QEvent::MouseButtonRelease, globalCenter(wins[1]), Qt::NoButton, Qt::ControlModifier);
+  QTest::qWait(50);
+  check(wins[0]->geometry() == ra && wins[1]->geometry() == rb, "locked: Ctrl+drag swaps nothing");
+  check(labels[0]->presses == 1, "locked: the press reaches the widget");
+
+  // the divider between the strip and the graph does not move
+  QWidget *vp = area.viewport();
+  const QPoint gap = vp->mapToGlobal(QPoint(500, (wins[0]->geometry().bottom() + wins[2]->geometry().top()) / 2));
+  sendAt(vp, QEvent::MouseMove, gap, Qt::NoButton);
+  check(QApplication::overrideCursor() == nullptr, "locked: no split cursor over a divider");
+  sendAt(vp, QEvent::MouseButtonPress, gap, Qt::LeftButton);
+  sendAt(vp, QEvent::MouseMove, gap + QPoint(0, 60), Qt::LeftButton);
+  sendAt(vp, QEvent::MouseButtonRelease, gap + QPoint(0, 60), Qt::NoButton);
+  QTest::qWait(50);
+  check(wins[2]->geometry() == rg, "locked: a divider does not drag");
+  check(arranger.layoutText().isEmpty(), "locked: the layout stays the rule's");
+
+  // Free while locked: frameless, so no title bar to move it by
+  arranger.setMode(MdiArranger::Free);
+  QTest::qWait(50);
+  check(MdiArranger::titleBarHidden(wins[0]), "locked in Free: still no title bar");
+
+  arranger.setLocked(false);
+  QTest::qWait(50);
+  check(!arranger.locked() && arranger.mode() == MdiArranger::Free, "unlocked: the mode stays");
+  check(!MdiArranger::titleBarHidden(wins[0]) && !MdiArranger::titleBarHidden(wins[1]), "unlocked: Free's title bars");
+
+  // locked and unlocked in one mode: each window's title bar as it was
+  arranger.setTitleBarHidden(wins[1], true);
+  arranger.setLocked(true);
+  QTest::qWait(50);
+  arranger.setLocked(false);
+  QTest::qWait(50);
+  check(!MdiArranger::titleBarHidden(wins[0]) && MdiArranger::titleBarHidden(wins[1]) && !MdiArranger::titleBarHidden(wins[2]),
+        "unlocked: each title bar as before");
+
+  // F10 while locked changes what comes back, not what shows
+  arranger.setLocked(true);
+  arranger.setTitleBarsHidden(true);
+  check(MdiArranger::titleBarHidden(wins[0]) && arranger.titleBarsHidden(), "locked: title bars set for later");
+  arranger.setLocked(false);
+  QTest::qWait(50);
+  check(MdiArranger::titleBarHidden(wins[0]) && MdiArranger::titleBarHidden(wins[2]), "unlocked: the title bars set while locked");
+}
+
 int main(int argc, char **argv)
 {
   qputenv("QT_QPA_PLATFORM", "offscreen");
@@ -750,6 +832,7 @@ int main(int argc, char **argv)
   testMinimum();
   testArranged();
   testNewGraph();
+  testLocked();
   if (failed)
     qWarning() << failed << "check(s) failed";
   else

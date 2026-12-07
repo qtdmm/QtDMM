@@ -423,8 +423,52 @@ void MdiArranger::setMode(Mode mode)
   Q_EMIT changed();
 }
 
+void MdiArranger::setLocked(bool locked)
+{
+  if (locked == m_locked)
+    return;
+  if (locked)
+  {
+    // a drag going on ends here
+    m_divDragging = false;
+    showDividerHint(nullptr);
+    m_pressed = nullptr;
+    m_drag = nullptr;
+    m_titleDrag = nullptr;
+    if (m_band)
+      m_band->hide();
+    m_titleBarsBeforeLock = m_titleBarsHidden;
+    m_titlesBeforeLock.clear();
+    for (const QMdiSubWindow *w : std::as_const(m_order))
+      m_titlesBeforeLock.insert(w, titleBarHidden(w));
+    m_locked = true;
+    // frameless: no title bar to drag, no border to resize, no system menu
+    m_titleBarsHidden = true;
+    for (QMdiSubWindow *w : std::as_const(m_order))
+      setTitleBarHidden(w, true);
+  }
+  else
+  {
+    m_locked = false;
+    m_titleBarsHidden = m_titleBarsBeforeLock;
+    // a window shown while locked gets what all had
+    for (QMdiSubWindow *w : std::as_const(m_order))
+      setTitleBarHidden(w, m_titlesBeforeLock.value(w, m_titleBarsBeforeLock));
+    m_titlesBeforeLock.clear();
+  }
+  arrange();
+  Q_EMIT changed();
+}
+
 void MdiArranger::setTitleBarsHidden(bool hidden)
 {
+  if (m_locked)
+  {
+    // a workspace loaded while locked: its title bars come when unlocked
+    m_titleBarsBeforeLock = hidden;
+    m_titlesBeforeLock.clear();
+    return;
+  }
   m_titleBarsHidden = hidden;
   for (QMdiSubWindow *w : m_order)
     setTitleBarHidden(w, hidden);
@@ -1192,6 +1236,13 @@ void MdiArranger::showDividerHint(const Divider *divider)
 // pixels into the windows, too.
 bool MdiArranger::dividerEvent(QObject *watched, QEvent *event)
 {
+  // locked: no hint, no cursor, no drag
+  if (m_locked)
+  {
+    if (m_divCursor)
+      showDividerHint(nullptr);
+    return false;
+  }
   auto *me = static_cast<QMouseEvent *>(event);
   const bool ours = watched == m_area->viewport() || subWindowOf(watched);
   if (m_divDragging)
@@ -1301,8 +1352,8 @@ bool MdiArranger::eventFilter(QObject *watched, QEvent *event)
       if (dividerEvent(watched, event))
         return true;
       auto *me = static_cast<QMouseEvent *>(event);
-      if (me->button() != Qt::LeftButton)
-        break;
+      if (me->button() != Qt::LeftButton || m_locked)
+        break;   // locked: no Ctrl+drag, no swapping
       // the title bar (or the frame) of a window in an arranged mode
       if (!(me->modifiers() & Qt::ControlModifier))
       {

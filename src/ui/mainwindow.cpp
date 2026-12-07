@@ -1281,9 +1281,14 @@ void MainWindow::showGraphWindow(QMdiSubWindow *win)
 
 QAction *MainWindow::hideAction(QMdiSubWindow *win)
 {
-  // a view added goes when closed (eventFilter()), the first of a kind hides
+  // a view added goes when closed (eventFilter()), the first of a kind hides;
+  // not while the layout is locked
   QAction *hide = new QAction(m_added.contains(win) ? tr("&Close window") : tr("&Hide view"), win);
-  connect(hide, &QAction::triggered, win, &QWidget::close);
+  connect(hide, &QAction::triggered, win, [this, win]
+  {
+    if (!m_arranger->locked())
+      win->close();
+  });
   return hide;
 }
 
@@ -2067,6 +2072,18 @@ QList<QAction *> MainWindow::createArrangeMenu()
                                "another one to swap them."
                                "</p></body></html>"));
   connect(m_titleBars, &QAction::triggered, m_arranger, &MdiArranger::setTitleBarsHidden);
+  // a switch over every mode: the layout as it is, as a front panel
+  m_lockLayout = new QAction(tr("Loc&k layout"), this);
+  m_lockLayout->setObjectName("action_LockLayout");
+  m_lockLayout->setCheckable(true);
+  m_lockLayout->setShortcut(QKeySequence("Ctrl+L"));
+  m_lockLayout->setWhatsThis(tr("<html><head/><body><p><span style=\" font-weight:600;\">Lock layout</span></p>"
+                                "<p>The windows as a front panel: sidebar, toolbar and title bars go, the windows "
+                                "can be neither moved, resized nor closed. The meter keys, the graph and the display's "
+                                "menu still work. Ctrl+L or the display's menu unlocks it. With F11 it fills the screen."
+                                "</p></body></html>"));
+  connect(m_lockLayout, &QAction::toggled, this, &MainWindow::setLayoutLocked);
+  addAction(m_lockLayout);   // Ctrl+L also with the toolbar hidden
   connect(m_arranger, &MdiArranger::changed, this, &MainWindow::syncArrangeActions);
 
   m_arrangeMenu = new QMenu(tr("&Arrange"), this);
@@ -2076,6 +2093,7 @@ QList<QAction *> MainWindow::createArrangeMenu()
   m_arrangeMenu->addAction(m_arrangeFree);
   m_arrangeMenu->addSeparator();
   m_arrangeMenu->addAction(m_titleBars);
+  m_arrangeMenu->addAction(m_lockLayout);
   m_arrangeMenu->addSeparator();
   // the bench's file: in the sidebar's menu of the node Bench and in the
   // Project menu; Arrange keeps the arranging
@@ -2848,6 +2866,12 @@ void MainWindow::setFullScreen(bool on)
 
 void MainWindow::setToolbarsHidden(bool hide)
 {
+  // locked: they come back so when unlocked
+  if (m_arranger && m_arranger->locked())
+  {
+    m_beforeLock.toolbars = !hide;
+    return;
+  }
   for (QToolBar *bar : { toolBarDMM, toolBarMenu })
     bar->setVisible(!hide);
 }
@@ -3028,6 +3052,10 @@ void MainWindow::on_action_Menu_triggered()
 
 void MainWindow::saveForQuit()
 {
+  // what is saved is the layout as it is unlocked: the window's size, the
+  // bars, the title bars
+  if (m_arranger->locked())
+    setLayoutLocked(false);
   storeDisplaySLOT();
   // the settings dialog saves "Show display" as well: without auto-save it
   // keeps the start layout's
@@ -3481,8 +3509,15 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
       addPlotPictureMenu(&menu, heatmap->plot(), QStringLiteral("heatmap.png"));
   }
 
-  // the window last
+  // the window last; locked, the way out instead
   menu.addSeparator();
+  if (m_arranger->locked())
+  {
+    QAction *unlock = menu.addAction(tr("&Unlock layout"));
+    if (menu.exec(globalPos) == unlock)
+      m_lockLayout->setChecked(false);
+    return;
+  }
   QAction *hide = menu.addAction(added ? tr("&Close window") : tr("&Hide view"));
   if (menu.exec(globalPos) != hide || !window)
     return;
@@ -4418,6 +4453,54 @@ void MainWindow::syncArrangeActions()
   m_arrangeFixed->setChecked(m_arranger->mode() == MdiArranger::Fixed);
   m_arrangeFree->setChecked(m_arranger->mode() == MdiArranger::Free);
   m_titleBars->setChecked(m_arranger->titleBarsHidden());
+}
+
+void MainWindow::setLayoutLocked(bool locked)
+{
+  if (locked == m_arranger->locked())
+    return;
+  // what shows, hides, adds or closes windows, and the ways to the bars
+  QList<QAction *> actions { m_titleBars, m_toolbars, m_sidebarAction, action_Menu, m_arrangeTop, m_arrangeLeft,
+                             m_arrangeFixed, m_arrangeFree, m_displayAction, m_meterAction, m_readingsAction,
+                             m_poincareAction, m_histogramAction, m_heatmapAction, m_basketAction, m_projectAction,
+                             action_Graph };
+  actions.removeAll(nullptr);
+  if (locked)
+  {
+    m_beforeLock.sidebar = m_sidebarDock->isVisible();
+    m_beforeLock.toolbars = !m_toolbars->isChecked();
+    m_beforeLock.size = size();
+    m_beforeLock.content = m_content;
+    m_beforeLock.enabled.clear();
+    for (QAction *a : std::as_const(actions))
+    {
+      m_beforeLock.enabled.insert(a, a->isEnabled());
+      a->setEnabled(false);
+    }
+    if (m_beforeLock.sidebar)
+      showSidebar(false);
+    setToolbarsHidden(true);   // not by m_toolbars: no hint, and it comes back as it was
+    m_toolbarButton->hide();
+    m_arranger->setLocked(true);
+  }
+  else
+  {
+    m_arranger->setLocked(false);
+    for (auto it = m_beforeLock.enabled.cbegin(); it != m_beforeLock.enabled.cend(); ++it)
+      it.key()->setEnabled(it.value());
+    m_beforeLock.enabled.clear();
+    setToolbarsHidden(!m_beforeLock.toolbars);
+    m_toolbarButton->show();
+    if (m_beforeLock.sidebar)
+      showSidebar(true);
+    // the size it had: the sidebar's going and coming need not add up
+    if (!isMaximized() && !isFullScreen() && m_beforeLock.size.isValid())
+    {
+      m_content = m_beforeLock.content;
+      resizeOnScreen(m_beforeLock.size);
+    }
+  }
+  m_lockLayout->setChecked(locked);
 }
 
 void MainWindow::updateToolbarButton()

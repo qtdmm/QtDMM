@@ -137,6 +137,10 @@ protected Q_SLOTS:
   void      toolbarHiddenHint();   ///< after hiding the toolbar by hand: how it comes back (until switched off)
   /// Arrange actions and the title-bar action follow the arranger.
   void      syncArrangeActions();
+  /// Ctrl+L, Arrange > Lock layout: sidebar, toolbars and title bars go,
+  /// the windows stay as they are (MdiArranger::setLocked()); unlocked,
+  /// everything comes back as it was.
+  void      setLayoutLocked(bool locked);
   /// The arrow of the toolbar button at the end of the status line.
   void      updateToolbarButton();
 
@@ -452,6 +456,16 @@ protected:
   QAction    *m_arrangeFixed;
   QAction    *m_arrangeFree;
   QAction    *m_titleBars;
+  QAction    *m_lockLayout = nullptr;
+  /// What the lock hid or switched off, to give back as it was
+  struct BeforeLock
+  {
+    bool sidebar = false;
+    bool toolbars = true;    ///< the toolbars were shown
+    QSize size;              ///< the main window's (shrunk by the sidebar going)
+    QSize content;           ///< m_content
+    QHash<QAction *, bool> enabled;
+  } m_beforeLock;
   bool        m_bySignal = false;   ///< quitBySignal(): closeEvent() asks nothing
   bool        m_quitting = false;   ///< in closeEvent(): leaveBench() asks as at exit
   bool        m_startDisplay = true;   ///< Display/show of the start layout (auto-save off)
