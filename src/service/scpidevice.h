@@ -5,12 +5,14 @@
 #include <QList>
 #include <QMap>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QStringList>
 
 #include <functional>
 
 #include "core/limittest.h"
+#include "core/powersupply.h"
 #include "core/sampletypes.h"
 
 /// One meter as the SCPI server shows it: its readings, whether it is
@@ -149,6 +151,10 @@ public:
   void setRecording(bool on) { m_recording = on; }
   bool connected() const { return m_connected; }
   bool recording() const { return m_recording; }
+  /// The power supply of the device, for SOURce:VOLTage/CURRent and
+  /// OUTPut; none for a meter without outputs.
+  void setPowerSupply(PowerSupply *supply) { m_supply = supply; }
+  PowerSupply *powerSupply() const { return m_supply; }
 
 Q_SIGNALS:
   /// INITiate / ABORt: the client wants the recorder started or stopped.
@@ -177,4 +183,8 @@ private:
   bool m_connected = false;
   bool m_recording = false;
   Sources m_sources;
+  QPointer<PowerSupply> m_supply;
+  /// Channels (0-based) a client sent something to since the last *OPC?,
+  /// with the output it asked for (-1: none, only a setpoint).
+  QMap<int, int> m_sent;
 };

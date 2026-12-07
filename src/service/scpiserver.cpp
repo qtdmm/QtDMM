@@ -3,15 +3,18 @@
 #include "service/scpiserver.h"
 
 #include "core/photostore.h"
+#include "core/powersupply.h"
 #include "core/projectfolder.h"
 
 #include <QDateTime>
 #include <QDir>
+#include <QEventLoop>
 #include <QFile>
 #include <QLoggingCategory>
 #include <QRegularExpression>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTimer>
 
 #include <algorithm>
 #include <cmath>
@@ -625,6 +628,19 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   const QString leaf = depth > 2 ? cmd.path[2] : QString();
   isQuery = cmd.query;
 
+  // QTDMM:OUTPut:ALL:OFF - the emergency off: every output of every
+  // device, as ALL OFF in the status bar; always allowed
+  if (matches(sub, "OUTPut") && depth == 4 && matches(leaf, "ALL") && matches(cmd.path[3], "OFF"))
+  {
+    if (!commandOnly(cmd, isQuery))
+      return {};
+    if (m_allOff)
+      m_allOff();
+    else if (PowerSupply *supply = dev().m_supply)
+      supply->allOff();
+    return {};
+  }
+
   // QTDMM:RECord? - IDLE|LIVE|REC|VIEW,<seconds>,<readings>,"<unit>"
   if (matches(sub, "RECord") && depth == 2)
   {
@@ -986,6 +1002,13 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
     return out.join(',');
   }
 
+  // setpoints and outputs of a power supply, as on Rigol / Keysight
+  // supplies: SOURce is optional ("VOLT 5")
+  if (matches(head, "SOURce") || ((matches(head, "VOLTage") || matches(head, "CURRent")) && depth <= 4))
+    return handleSource(cmd, isQuery);
+  if (matches(head, "OUTPut"))
+    return handleOutput(cmd, isQuery);
+
   if (matches(head, "QTDMM"))
     return handleQtdmm(cmd, isQuery);
   if (matches(head, "STATus") && depth >= 2)
@@ -1013,7 +1036,12 @@ QString ScpiServer::handleCommon(const Command &cmd, bool &isQuery)
     return {};
   }
   if (head == "*OPC")
-    return cmd.query ? QString("1") : QString();
+  {
+    if (!cmd.query)
+      return {};
+    waitForOutputs();
+    return QStringLiteral("1");
+  }
   if (head == "*WAI")
   {
     commandOnly(cmd, isQuery);
@@ -1287,4 +1315,174 @@ QString ScpiServer::handleInstrument(const Command &cmd, bool &isQuery)
     return refuse(isQuery, -224, "Illegal parameter value");
   m_selected = index;
   return {};
+}
+
+// ---------------------------------------------------------------------------
+// power supplies: SOURce, OUTPut
+
+int ScpiServer::supplyChannel(const Command &cmd, bool &isQuery, PowerSupply *&supply)
+{
+  supply = dev().m_supply;
+  if (!supply)
+  {
+    refuse(isQuery, -241, "Hardware missing; no power supply");
+    return -1;
+  }
+  // SOURce2:VOLTage, OUTPut2, VOLTage2: the largest suffix names the channel
+  int n = 1;
+  for (int sfx : cmd.suffix)
+    n = qMax(n, sfx);
+  if (n > supply->channelCount())
+  {
+    refuse(isQuery, -114, "Header suffix out of range");
+    return -1;
+  }
+  return n - 1;
+}
+
+QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
+{
+  // [SOURce[n]:]VOLTage|CURRent[:LEVel][:IMMediate][:AMPLitude]
+  QStringList rest = cmd.path;
+  if (matches(rest.first(), "SOURce"))
+    rest.removeFirst();
+  if (rest.isEmpty())
+    return refuse(isQuery, -113, "Undefined header");
+  const bool voltage = matches(rest.first(), "VOLTage");
+  if (!voltage && !matches(rest.first(), "CURRent"))
+    return refuse(isQuery, -113, "Undefined header");
+  static const char *const optional[] = { "LEVel", "IMMediate", "AMPLitude" };
+  int next = 0;
+  for (int i = 1; i < rest.size(); ++i)
+  {
+    while (next < 3 && !matches(rest[i], optional[next]))
+      ++next;
+    if (next == 3)
+      return refuse(isQuery, -113, "Undefined header");
+    ++next;
+  }
+  PowerSupply *supply = nullptr;
+  const int ch = supplyChannel(cmd, isQuery, supply);
+  if (ch < 0)
+    return {};
+  const PowerSupply::ChannelState st = supply->state(ch);
+  if (cmd.query)
+  {
+    // what the device read back, else what was sent last
+    const double set = voltage ? st.setpoint : st.currentSetpoint;
+    const double sent = voltage ? st.requested : st.currentRequested;
+    return number(std::isnan(set) ? sent : set);
+  }
+  if (!m_outputControl)
+    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+  const PowerSupply::ChannelInfo info = supply->channel(ch);
+  if (!(info.caps & (voltage ? PowerSupply::SetVoltage : PowerSupply::SetCurrent)))
+    return refuse(isQuery, -241, "Hardware missing; the channel cannot set it");
+  const QString arg = cmd.args.trimmed().toUpper();
+  if (arg.isEmpty())
+    return refuse(isQuery, -109, "Missing parameter");
+  // MINimum / MAXimum, else a number; the device's limits and those of the
+  // channel's settings hold, beyond them it is refused (not clamped)
+  const double lo = voltage ? supply->minVoltage(ch) : 0.0;
+  const double hi = voltage ? supply->maxVoltage(ch) : info.iMax;
+  double value = 0;
+  if (matches(arg, "MINimum"))
+    value = lo;
+  else if (matches(arg, "MAXimum"))
+    value = hi;
+  else
+  {
+    bool ok = false;
+    QString num = arg;
+    if (num.endsWith(voltage ? 'V' : 'A'))
+      num.chop(1);
+    value = num.trimmed().toDouble(&ok);
+    if (!ok || !std::isfinite(value))
+      return refuse(isQuery, -224, "Illegal parameter value");
+  }
+  if (value < lo - 1e-9 || value > hi + 1e-9)
+    return refuse(isQuery, -222, "Data out of range");
+  const bool sent = voltage ? supply->requestVoltage(ch, value) : supply->requestCurrent(ch, value);
+  if (!sent)
+    return refuse(isQuery, -240, "Hardware error; the channel takes no setpoint now (hidden, external or not connected)");
+  dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
+  return {};
+}
+
+QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
+{
+  // OUTPut[n][:STATe] ON|OFF|1|0
+  if (cmd.path.size() > 2 || (cmd.path.size() == 2 && !matches(cmd.path[1], "STATe")))
+    return refuse(isQuery, -113, "Undefined header");
+  PowerSupply *supply = nullptr;
+  const int ch = supplyChannel(cmd, isQuery, supply);
+  if (ch < 0)
+    return {};
+  if (cmd.query)
+    return supply->state(ch).output ? QStringLiteral("1") : QStringLiteral("0");
+  const QString a = cmd.args.trimmed().toUpper();
+  bool on = false;
+  if (a == "ON" || a == "1")
+    on = true;
+  else if (a != "OFF" && a != "0")
+    return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+  // off is always safe; on only when the settings allow it
+  if (on && !m_outputControl)
+    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+  if (!supply->requestOutput(ch, on))
+    return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+  dev().m_sent.insert(ch, on ? 1 : 0);
+  return {};
+}
+
+void ScpiServer::waitForOutputs()
+{
+  ScpiDevice &d = dev();
+  const QPointer<PowerSupply> supply = d.m_supply;   // it may close while we wait
+  if (!supply || d.m_sent.isEmpty())
+  {
+    d.m_sent.clear();
+    return;
+  }
+  const QMap<int, int> sent = d.m_sent;
+  d.m_sent.clear();   // d is not touched after the wait: the device may go meanwhile
+  auto done = [&]
+  {
+    for (auto it = sent.cbegin(); it != sent.cend(); ++it)
+    {
+      const PowerSupply::ChannelState st = supply->state(it.key());
+      if (st.setState == PowerSupply::SetState::Pending || st.currentSetState == PowerSupply::SetState::Pending)
+        return false;
+      if (it.value() >= 0 && st.output != (it.value() == 1) && st.connected)
+        return false;
+    }
+    return true;
+  };
+  if (!done())
+  {
+    // a pending request fails by itself after confirmTimeout(); the output
+    // has no such state, so wait as long, and a little more
+    QEventLoop loop;
+    QTimer timeout;
+    timeout.setSingleShot(true);
+    connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
+    connect(supply, &PowerSupply::stateChanged, &loop, [&] { if (done()) loop.quit(); });
+    connect(supply, &QObject::destroyed, &loop, &QEventLoop::quit);
+    timeout.start(supply->confirmTimeout() + 500);
+    loop.exec();
+    if (!supply)
+    {
+      pushError(-241, "Hardware missing; the power supply was closed");
+      return;
+    }
+  }
+  for (auto it = sent.cbegin(); it != sent.cend(); ++it)
+  {
+    const PowerSupply::ChannelState st = supply->state(it.key());
+    const QString name = supply->channel(it.key()).name;
+    if (st.setState == PowerSupply::SetState::Failed || st.currentSetState == PowerSupply::SetState::Failed)
+      pushError(-240, QString("Hardware error; %1: %2").arg(name, st.error));
+    else if (it.value() >= 0 && st.output != (it.value() == 1))
+      pushError(-240, QString("Hardware error; %1: the output did not switch").arg(name));
+  }
 }

@@ -77,6 +77,13 @@ ScpiPrefs::ScpiPrefs(QWidget *parent) : SettingsPage(parent)
   m_mdns->setToolTip(tr("With VXI-11 on, also as _vxi-11._tcp."));
   form->addRow(QString(), m_mdns);
 
+  m_outputs = new QCheckBox(tr("Remote control may switch o&utputs"), group);
+  m_outputs->setToolTip(tr("Lets SCPI clients set voltages and currents and switch outputs of power supplies "
+                           "(SOURce:VOLTage, OUTPut ON) - a script can then drive the bench. Off, these commands "
+                           "are refused; switching off and QTDMM:OUTPut:ALL:OFF always work. There is no "
+                           "authentication: allow it only where you trust everyone who can reach the port."));
+  form->addRow(QString(), m_outputs);
+
   m_hint = new QLabel(this);
   m_hint->setWordWrap(true);
   m_hint->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -103,6 +110,7 @@ ScpiPrefs::ScpiPrefs(QWidget *parent) : SettingsPage(parent)
     m_vxi11->setEnabled(on);
     m_vxi11Rpc->setEnabled(on && m_vxi11->isChecked());
     m_mdns->setEnabled(on && m_bind->currentIndex() == 1);
+    m_outputs->setEnabled(on);
   });
   connect(m_bind, &QComboBox::currentIndexChanged, this, [this](int idx)
   {
@@ -119,6 +127,7 @@ bool ScpiPrefs::hislip() const { return m_hislip->isChecked(); }
 int ScpiPrefs::hislipPort() const { return m_hislipPort->value(); }
 bool ScpiPrefs::vxi11() const { return m_vxi11->isChecked(); }
 QString ScpiPrefs::vxi11Rpc() const { return m_vxi11Rpc->currentData().toString(); }
+bool ScpiPrefs::outputs() const { return m_outputs->isChecked(); }
 
 void ScpiPrefs::setStatus(const QString &text)
 {
@@ -156,6 +165,7 @@ void ScpiPrefs::defaultsSLOT()
   m_hislipPort->setValue(m_cfg->getInt("Scpi/hislip-port", 4880));
   m_vxi11->setChecked(m_cfg->getBool("Scpi/vxi11", false));
   m_vxi11Rpc->setCurrentIndex(qMax(0, m_vxi11Rpc->findData(m_cfg->getString("Scpi/vxi11-rpc", "auto"))));
+  m_outputs->setChecked(m_cfg->getBool("Scpi/outputs", false));
   m_enabled->toggled(m_enabled->isChecked());
   updateHint();
 }
@@ -170,6 +180,7 @@ void ScpiPrefs::factoryDefaultsSLOT()
   m_hislipPort->setValue(4880);
   m_vxi11->setChecked(false);
   m_vxi11Rpc->setCurrentIndex(0);
+  m_outputs->setChecked(false);
   updateHint();
 }
 
@@ -183,4 +194,5 @@ void ScpiPrefs::applySLOT()
   m_cfg->setInt("Scpi/hislip-port", m_hislipPort->value());
   m_cfg->setBool("Scpi/vxi11", m_vxi11->isChecked());
   m_cfg->setString("Scpi/vxi11-rpc", vxi11Rpc());
+  m_cfg->setBool("Scpi/outputs", m_outputs->isChecked());
 }

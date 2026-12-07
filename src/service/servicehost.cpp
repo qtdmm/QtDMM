@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/servicehost.h"
 
+#include "core/outputregistry.h"
+
 #include <QDebug>
 #include <QHostInfo>
 
@@ -34,6 +36,7 @@ ServiceHost::ServiceHost(QObject *parent)
   connect(m_vxi11, &Vxi11Server::linksChanged, this, [this](int) { updateStatus(); });
   connect(m_webView, &WebViewServer::viewersChanged, this, [this](int) { updateStatus(); });
   m_scpi->setWebViewUrlSource([this] { return webViewUrl(); });
+  m_scpi->setAllOff([] { OutputRegistry::instance().allOff(); });   // QTDMM:OUTPut:ALL:OFF
 }
 
 ServiceHost::~ServiceHost() = default;
@@ -47,6 +50,7 @@ void ServiceHost::apply(const ScpiConfig &config, const QString &instanceId, con
 {
   m_instanceId = instanceId;
   m_model = model;
+  m_scpi->setOutputControl(config.outputs);
   const QHostAddress address = config.allInterfaces ? QHostAddress::Any : QHostAddress::LocalHost;
   // keep a running server when nothing about it changed: clients stay
   const bool same = m_scpi->isListening() && m_scpi->address() == address

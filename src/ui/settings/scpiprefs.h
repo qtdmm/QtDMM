@@ -13,7 +13,7 @@ class QSpinBox;
 /// TCP in SCPI (port 5025, lxi-tools style), with optional mDNS
 /// announcement, HiSLIP and VXI-11 for VISA next to it. Keys Scpi/enabled,
 /// Scpi/port, Scpi/all-interfaces, Scpi/mdns, Scpi/hislip, Scpi/hislip-port,
-/// Scpi/vxi11, Scpi/vxi11-rpc (auto, system, own).
+/// Scpi/vxi11, Scpi/vxi11-rpc (auto, system, own), Scpi/outputs.
 class ScpiPrefs : public SettingsPage
 {
   Q_OBJECT
@@ -28,6 +28,7 @@ public:
   int hislipPort() const;
   bool vxi11() const;
   QString vxi11Rpc() const;   ///< "auto", "system", "own"
+  bool outputs() const;       ///< Scpi/outputs: remote control may switch outputs
 
   /// Live status from the running server, shown below the settings.
   void setStatus(const QString &text);
@@ -40,7 +41,7 @@ public Q_SLOTS:
 private:
   void updateHint();
 
-  QCheckBox *m_enabled, *m_mdns, *m_hislip, *m_vxi11;
+  QCheckBox *m_enabled, *m_mdns, *m_hislip, *m_vxi11, *m_outputs;
   QSpinBox *m_port, *m_hislipPort;
   QComboBox *m_bind, *m_vxi11Rpc;
   QLabel *m_hint, *m_status;

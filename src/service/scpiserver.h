@@ -114,6 +114,15 @@ public:
   /// IEEE 488.2 status byte: bit 2 (4) while the error queue holds errors.
   quint8 statusByte() const { return m_errors.isEmpty() ? 0 : 4; }
 
+  /// Whether SOURce and OUTPut may change outputs (the setting "Remote
+  /// control may switch outputs", off by default). Off, they are refused
+  /// with -203; switching off and QTDMM:OUTPut:ALL:OFF always work.
+  void setOutputControl(bool allowed) { m_outputControl = allowed; }
+  bool outputControl() const { return m_outputControl; }
+  /// The emergency off for QTDMM:OUTPut:ALL:OFF (OutputRegistry::allOff());
+  /// without it only the selected device's outputs go off.
+  void setAllOff(std::function<void()> allOff) { m_allOff = std::move(allOff); }
+
   /// Number of readings considered current: older ones answer as stale.
   static constexpr qint64 kStaleMs = 5000;
 
@@ -147,6 +156,16 @@ private:
   QString handleLimit(const Command &cmd, bool &isQuery);
   QString handleSystem(const Command &cmd, bool &isQuery);
   QString handleInstrument(const Command &cmd, bool &isQuery);
+  /// SOURce[n]:VOLTage / :CURRent and OUTPut[n]: the selected device's
+  /// power supply, channel n.
+  QString handleSource(const Command &cmd, bool &isQuery);
+  QString handleOutput(const Command &cmd, bool &isQuery);
+  /// The supply channel of @p cmd (its last numeric suffix, 1-based), or
+  /// -1 with the error queued.
+  int supplyChannel(const Command &cmd, bool &isQuery, PowerSupply *&supply);
+  /// *OPC?: waits until the channels sent to are read back (or failed, or
+  /// the supply's timeout passed); failures go to the error queue.
+  void waitForOutputs();
   /// The meter the commands go to: the chosen one, or an empty stand-in.
   ScpiDevice &dev() const;
   /// A refused command: @p code queued, nothing to answer (isQuery false).
@@ -183,5 +202,7 @@ private:
   ScreenshotSource m_screenshot;
   std::function<QString()> m_webViewUrl;
   QByteArray m_screenshotFormat = "PNG";
-  QStringList m_lastPath;   ///< for the "compound header" rule of ';'
+  QStringList m_lastPath;
+  bool m_outputControl = false;
+  std::function<void()> m_allOff;   ///< for the "compound header" rule of ';'
 };
