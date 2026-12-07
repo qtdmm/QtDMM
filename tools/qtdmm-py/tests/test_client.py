@@ -1,0 +1,293 @@
+# Copyright (c) 2026 The QtDMM developers
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""The package and its examples against a small stand-in for QtDMM's SCPI
+server: it keeps setpoints, outputs and the results table and logs every
+command. The real server is tested in tests/test_scpi.cpp."""
+
+import os
+import re
+import socket
+import subprocess
+import sys
+import threading
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+
+import qtdmm  # noqa: E402
+
+
+def split(line):
+    """Commands of a program message, split at ';' outside quotes."""
+    out, part, quote = [], "", False
+    for c in line:
+        if c == '"':
+            quote = not quote
+        if c == ";" and not quote:
+            out.append(part)
+            part = ""
+        else:
+            part += c
+    out.append(part)
+    return [p.strip() for p in out]
+
+
+class FakeQtdmm:
+    """Enough of QtDMM's SCPI server for the client: INST:SEL, SOUR/OUTP,
+    READ?, QTDMM:RESult, MARK, INIT/ABOR, SYST:ERR?."""
+
+    def __init__(self, devices=("PSU", "DMM", "GEN")):
+        self.devices = list(devices)
+        self.selected = None
+        self.state = {}       # (device, key) -> value
+        self.columns, self.rows, self.name = [], [], ""
+        self.log, self.errors, self.marks = [], [], []
+        self.recording = False
+        self.srv = socket.socket()
+        self.srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        self.srv.bind(("127.0.0.1", 0))
+        self.srv.listen(4)
+        self.port = self.srv.getsockname()[1]
+        threading.Thread(target=self._serve, daemon=True).start()
+
+    def close(self):
+        self.srv.close()
+
+    def _serve(self):
+        while True:
+            try:
+                conn, _ = self.srv.accept()
+            except OSError:
+                return
+            threading.Thread(target=self._client, args=(conn,), daemon=True).start()
+
+    def _client(self, conn):
+        buf = b""
+        with conn:
+            while True:
+                data = conn.recv(4096)
+                if not data:
+                    return
+                buf += data
+                while b"\n" in buf:
+                    line, buf = buf.split(b"\n", 1)
+                    answers = [a for a in (self.run(c) for c in split(line.decode())) if a is not None]
+                    if answers:
+                        conn.sendall((";".join(answers) + "\n").encode())
+
+    def error(self, code, text):
+        self.errors.append(f'{code},"{text}"')
+
+    def read(self):
+        """The supply's own reading is a diode's current at its voltage."""
+        u = self.state.get((self.selected, "VOLT1"), 0.0)
+        return 1e-9 * (2.718281828 ** (u / 0.045) - 1) if self.selected == "PSU" else 0.5
+
+    def run(self, cmd):
+        cmd = cmd.lstrip(":")
+        self.log.append(cmd)
+        head, _, args = cmd.partition(" ")
+        h = head.upper()
+        unq = args.strip().strip('"')
+        if h == "SYSTEM:ERROR?":
+            return self.errors.pop(0) if self.errors else '0,"No error"'
+        if h in ("*CLS",):
+            self.errors.clear()
+            return None
+        if h == "*OPC?":
+            return "1"
+        if h == "*IDN?":
+            return "QtDMM,Fake,0,1"
+        if h == "INSTRUMENT:SELECT":
+            if unq.upper() not in self.devices:
+                return self.error(-224, "Illegal parameter value")
+            self.selected = unq.upper()
+            return None
+        if h == "INSTRUMENT:CATALOG?":
+            return ",".join(f'"{d}"' for d in self.devices)
+        m = re.fullmatch(r"SOURCE(\d):(VOLTAGE|CURRENT|FREQUENCY|FUNCTION|VOLTAGE:OFFSET)(\?)?", h)
+        if m:
+            key = m.group(2)[:4] + m.group(1) + ("OFFS" if "OFFSET" in m.group(2) else "")
+            if m.group(3):
+                v = self.state.get((self.selected, key), 0)
+                return f'"{v}"' if isinstance(v, str) else f"{float(v):+E}"
+            if key.startswith("VOLT") and float(args) > 30 and self.selected == "PSU":
+                return self.error(-222, "Data out of range; above the limit")
+            self.state[(self.selected, key)] = unq if key.startswith("FUNC") else float(args)
+            return None
+        m = re.fullmatch(r"OUTPUT(\d)(\?)?", h)
+        if m:
+            if m.group(2):
+                return "1" if self.state.get((self.selected, "OUTP" + m.group(1))) else "0"
+            self.state[(self.selected, "OUTP" + m.group(1))] = args.strip().upper() == "ON"
+            return None
+        if h == "READ?":
+            return f"{self.read():+E}"
+        if h == "UNIT?":
+            return '"A"'
+        if h == "QTDMM:RESULT:COLUMNS":
+            self.columns, self.rows = [c.strip().strip('"') for c in split_args(args)], []
+            return None
+        if h == "QTDMM:RESULT:NAME":
+            self.name = unq
+            return None
+        if h == "QTDMM:RESULT:ROW":
+            row = [float(x) for x in args.split(",")]
+            if len(row) != len(self.columns):
+                return self.error(-109, "Missing parameter")
+            self.rows.append(row)
+            return None
+        if h == "QTDMM:RESULT:COUNT?":
+            return str(len(self.rows))
+        if h == "QTDMM:RESULT:CLEAR":
+            self.rows = []
+            return None
+        if h == "QTDMM:MARK":
+            self.marks.append(split_args(args)[0].strip('"'))
+            return None
+        if h == "QTDMM:OUTPUT:ALL:OFF":
+            for k in list(self.state):
+                if k[1].startswith("OUTP"):
+                    self.state[k] = False
+            return None
+        if h in ("INITIATE", "ABORT", "QTDMM:RECORD:SAVE", "QTDMM:REMOTE:HOLD"):
+            self.recording = h == "INITIATE" or (self.recording and h != "ABORT")
+            return None
+        return self.error(-113, "Undefined header")
+
+
+def split_args(args):
+    out, part, quote = [], "", False
+    for c in args:
+        if c == '"':
+            quote = not quote
+        if c == "," and not quote:
+            out.append(part)
+            part = ""
+        else:
+            part += c
+    out.append(part)
+    return out
+
+
+class ClientTest(unittest.TestCase):
+    def setUp(self):
+        self.fake = FakeQtdmm()
+
+    def tearDown(self):
+        self.fake.close()
+
+    def test_sweep(self):
+        self.assertEqual(qtdmm.sweep(0, 1, 3), [0, 0.5, 1])
+        log = qtdmm.sweep(10, 1000, 3, log=True)
+        self.assertAlmostEqual(log[1], 100)
+        self.assertEqual(qtdmm.sweep(5, 9, 1), [5.0])
+        with self.assertRaises(ValueError):
+            qtdmm.sweep(0, 10, 3, log=True)
+
+    def test_supply_and_results(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            self.assertEqual(qd.devices(), ["PSU", "DMM", "GEN"])
+            psu = qd.device("PSU")
+            psu.voltage = 0.6
+            psu.current = 0.05
+            psu.output = True
+            self.assertAlmostEqual(psu.voltage, 0.6)
+            self.assertTrue(psu.output)
+            self.assertIn("INSTrument:SELect \"PSU\"", self.fake.log)
+            self.assertIn("SOURce1:VOLTage 0.6", self.fake.log)
+            table = qd.results(["U[V]", "I[A]"], name="D1")
+            table.add(0.6, psu.read())
+            self.assertEqual(len(table), 1)
+            self.assertEqual(self.fake.columns, ["U[V]", "I[A]"])
+            self.assertEqual(self.fake.name, "D1")
+            with self.assertRaises(ValueError):
+                table.add(1)
+            with self.assertRaises(qtdmm.ScpiError) as e:
+                psu.voltage = 50
+            self.assertEqual(e.exception.code, -222)
+            self.assertIn("limit", e.exception.message)
+            # the connection works on after an error
+            self.assertAlmostEqual(psu.voltage, 0.6)
+        # closing switched off what the script switched on
+        self.assertFalse(self.fake.state[("PSU", "OUTP1")])
+
+    def test_hold_keeps_outputs(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            qd.device("PSU").channel(2).output = True
+            qd.hold()
+        self.assertTrue(self.fake.state[("PSU", "OUTP2")])
+
+    def test_unknown_device(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            with self.assertRaises(qtdmm.ScpiError) as e:
+                qd.device("NOPE")
+            self.assertEqual(e.exception.code, -224)
+
+    def test_generator(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            gen = qd.device("GEN")
+            gen.function = "SIN"
+            gen.frequency = 1e3
+            gen.amplitude = 2
+            gen.offset = 0.5
+            self.assertEqual(gen.function, "SIN")
+            self.assertEqual(gen.frequency, 1000)
+            self.assertEqual(gen.amplitude, 2)
+            self.assertEqual(gen.offset, 0.5)
+            gen.function = "Sinc"
+            self.assertIn('SOURce1:FUNCtion "Sinc"', self.fake.log)
+
+    def test_read_and_stable(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            dmm = qd.device("DMM")
+            self.assertEqual(dmm.read(avg=2, interval=0), 0.5)
+            self.assertEqual(dmm.unit, "A")
+            self.assertEqual(dmm.wait_stable(0.01, seconds=0.2, interval=0.05), 0.5)
+
+    def test_recording_and_mark(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            with qd.recording(save="run.csv"):
+                self.assertTrue(self.fake.recording)
+                qd.mark("here", "a note")
+            self.assertFalse(self.fake.recording)
+            self.assertIn('QTDMM:RECord:SAVE "run.csv"', self.fake.log)
+            self.assertEqual(self.fake.marks, ["here"])
+
+    def test_port_from_environment(self):
+        os.environ["QTDMM_PORT"] = str(self.fake.port)
+        try:
+            with qtdmm.connect() as qd:
+                self.assertTrue(qd.identify().startswith("QtDMM"))
+        finally:
+            del os.environ["QTDMM_PORT"]
+
+    def run_example(self, *args):
+        env = dict(os.environ, PYTHONPATH=str(ROOT))
+        r = subprocess.run([sys.executable, *args, "--port", str(self.fake.port)], cwd=ROOT / "examples",
+                           env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_examples(self):
+        self.run_example("diode_curve.py", "--psu", "PSU", "--points", "5")
+        self.assertEqual(self.fake.columns, ["U[V]", "I[A]"])
+        self.assertEqual(len(self.fake.rows), 5)
+        self.assertFalse(self.fake.state[("PSU", "OUTP1")])
+        self.run_example("bode.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
+        self.assertEqual(self.fake.columns, ["f[Hz]", "Vout[V]", "Gain[dB]"])
+        self.assertEqual(len(self.fake.rows), 3)
+        self.run_example("ac_bandwidth.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
+        self.assertEqual(len(self.fake.rows), 3)
+        # the fake meter's 0.5 V is below the cutoff: one row, the load off again
+        self.run_example("battery_discharge.py", "--load", "PSU", "--meter", "DMM", "--cutoff", "1", "--save", "d.csv")
+        self.assertEqual(len(self.fake.rows), 1)
+        self.assertIn("Cutoff", self.fake.marks)
+        self.assertFalse(self.fake.state[("PSU", "OUTP1")])
+
+
+if __name__ == "__main__":
+    unittest.main()

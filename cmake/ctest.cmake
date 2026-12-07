@@ -329,6 +329,10 @@ if (BUILD_TESTING)
 		if (Python3_VERSION VERSION_GREATER_EQUAL 3.11)
 			add_test(NAME qtdmm_bridge COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tools/qtdmm-bridge")
 		endif()
+		## the Python package for scripts (tools/qtdmm-py) and its examples, against a stand-in server
+		if (Python3_VERSION VERSION_GREATER_EQUAL 3.9)
+			add_test(NAME python_client COMMAND ${Python3_EXECUTABLE} -m unittest discover -s tests WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
+		endif()
 	endif()
 
 	## the version scheme YY.N[.P][-rcK]: tags and dev builds -> version strings

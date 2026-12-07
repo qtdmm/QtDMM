@@ -1,0 +1,83 @@
+# Python scripts
+
+A script drives the measurement, QtDMM does the rest: it talks to the
+devices, records, shows the results and keeps them in the project. The
+script talks to QtDMM only, through its [SCPI server](scpi-server.md), with
+the small package `qtdmm` - pure Python, nothing else to install.
+
+## Installing
+
+```
+pip install "git+https://github.com/qtdmm/QtDMM#subdirectory=tools/qtdmm-py"
+```
+
+or, from a checkout of QtDMM, `pip install tools/qtdmm-py`. The package
+is not on PyPI.
+
+In QtDMM switch on **Settings → SCPI server**. A script that sets
+supplies or generators also needs **Remote control may switch outputs**
+there; without it those commands are refused (`ScpiError` -203).
+
+## A first script
+
+```python
+import qtdmm
+
+with qtdmm.connect() as qd:                 # localhost, port from QTDMM_PORT or 5025
+    psu = qd.device("SPM6103")              # the names as in QtDMM (qd.devices())
+    dmm = qd.device("UT61E")
+    table = qd.results(["U[V]", "I[A]"], name="1N4148")
+    psu.current = 0.05
+    psu.output = True
+    for u in qtdmm.sweep(0, 0.8, 41):
+        psu.voltage = u                     # waits until the supply confirmed it
+        table.add(u, dmm.read(avg=3))
+```
+
+The rows appear in QtDMM's window **Results** while the script runs.
+
+## What the package offers
+
+| Call | What it does |
+|---|---|
+| `qtdmm.connect(host="localhost", port=None)` | the connection; use it with `with` |
+| `qd.devices()` | the names of the open devices |
+| `qd.device(name)`, `.channel(n)` | a device, one of its channels (a supply's second output, a meter's second value) |
+| `dev.read(avg=1, interval=0.2)` | the newest reading, or the mean of several; NaN while there is none |
+| `dev.wait_stable(tol, seconds=1, timeout=30)` | waits until the reading stays within `tol` for `seconds`, returns its mean |
+| `dev.unit` | the unit of the reading |
+| `dev.voltage`, `dev.current`, `dev.output` | a supply: read back from the device, set and wait for the confirmation |
+| `dev.function`, `dev.frequency`, `dev.amplitude`, `dev.offset`, `dev.output` | a generator, the same way |
+| `qd.results(columns, name="")`, `.add(...)`, `.clear()`, `len()` | the table in the window Results |
+| `qd.mark(title, text="")` | a note at the newest reading in the graph |
+| `with qd.recording(save=None):` | records while the block runs, saves the recording when `save` names a file |
+| `qd.all_off()` | the emergency off: every output of every device |
+| `qd.hold()` | the outputs this script switched on stay on when it ends |
+| `qtdmm.sweep(start, stop, n, log=False)` | n values from start to stop, log: evenly in decades |
+
+A refused command raises `qtdmm.ScpiError` with the SCPI error `code`
+(-222 beyond a device's limit, -224 an unknown device name, ...).
+
+When the script ends - also by an error or Ctrl+C - the outputs it
+switched on go off, unless `qd.hold()` was called. QtDMM does the same
+when the connection drops.
+
+`qd.recording()` starts QtDMM's recorder. If QtDMM is set to ask for a
+recording length first, the dialog waits in QtDMM; switch that question
+off for scripts.
+
+## Examples
+
+In `tools/qtdmm-py/examples`, each with `--help`:
+
+- `diode_curve.py` - U/I curve of a diode or LED with a supply and a meter
+- `bode.py` - magnitude response of a filter with a generator and a scope
+  channel, gain in dB over a log frequency sweep
+- `ac_bandwidth.py` - how far up in frequency a multimeter's AC range reads
+  right
+- `battery_discharge.py` - a load on until the battery is below a voltage,
+  recorded, with marks
+
+They also run against QtDMM's [simulated power supply and function
+generator](calculated-values.md#simulated-power-supply) (*Add device*, the
+tile **Simulated**), to try a script before the real bench is set up.

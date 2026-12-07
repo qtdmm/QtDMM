@@ -339,6 +339,11 @@ QtDMM serves 16 links at a time; a message may be 1 MB at most. A lock
 connection goes away. There is no interrupt channel (no service
 requests).
 
+## Python
+
+The package `qtdmm` wraps these commands for scripts: devices, setpoints,
+readings, results, recording. See [Python scripts](python.md).
+
 ## Notes
 
 - Values are in base units: a meter showing `12.34 mV` answers

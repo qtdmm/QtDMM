@@ -53,6 +53,8 @@ controlled from their front panels too.
 - [SCPI server](scpi-server.md) — the meter as a network instrument: `*IDN?`,
   `READ?` over raw TCP, VXI-11 or HiSLIP for lxi-tools, Python or LabVIEW,
   announced by mDNS.
+- [Python scripts](python.md) — measurements run from Python through QtDMM:
+  sweep a supply or generator, read meters, results as a table and XY graph.
 - [Web view](web-view.md) — the windows of QtDMM in a browser, to look at:
   a second screen, a colleague, a kiosk.
 - [Command line](command-line.md) — options, several meters at once, debug output.
