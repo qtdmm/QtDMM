@@ -17,6 +17,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <optional>
 #include <cmath>
 
 Q_LOGGING_CATEGORY(lcScpi, "qtdmm.scpi", QtWarningMsg)
@@ -638,6 +639,8 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
       m_allOff();
     else if (PowerSupply *supply = dev().m_supply)
       supply->allOff();
+    else if (FunctionGenerator *generator = dev().m_generator)
+      generator->allOff();
     return {};
   }
 
@@ -1004,7 +1007,8 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
 
   // setpoints and outputs of a power supply, as on Rigol / Keysight
   // supplies: SOURce is optional ("VOLT 5")
-  if (matches(head, "SOURce") || ((matches(head, "VOLTage") || matches(head, "CURRent")) && depth <= 4))
+  if (matches(head, "SOURce") || ((matches(head, "VOLTage") || matches(head, "CURRent")) && depth <= 4)
+      || (matches(head, "FREQuency") && depth <= 2) || (matches(head, "FUNCtion") && depth <= 2))
     return handleSource(cmd, isQuery);
   if (matches(head, "OUTPut"))
     return handleOutput(cmd, isQuery);
@@ -1328,11 +1332,16 @@ int ScpiServer::supplyChannel(const Command &cmd, bool &isQuery, PowerSupply *&s
     refuse(isQuery, -241, "Hardware missing; no power supply");
     return -1;
   }
+  return channelOf(cmd, isQuery, supply->channelCount());
+}
+
+int ScpiServer::channelOf(const Command &cmd, bool &isQuery, int count)
+{
   // SOURce2:VOLTage, OUTPut2, VOLTage2: the largest suffix names the channel
   int n = 1;
   for (int sfx : cmd.suffix)
     n = qMax(n, sfx);
-  if (n > supply->channelCount())
+  if (n > count)
   {
     refuse(isQuery, -114, "Header suffix out of range");
     return -1;
@@ -1342,6 +1351,9 @@ int ScpiServer::supplyChannel(const Command &cmd, bool &isQuery, PowerSupply *&s
 
 QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
 {
+  // a generator (and no supply): its own commands
+  if (!dev().m_supply && dev().m_generator)
+    return handleGenerator(cmd, isQuery);
   // [SOURce[n]:]VOLTage|CURRent[:LEVel][:IMMediate][:AMPLitude]
   QStringList rest = cmd.path;
   if (matches(rest.first(), "SOURce"))
@@ -1414,6 +1426,8 @@ QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
   // OUTPut[n][:STATe] ON|OFF|1|0
   if (cmd.path.size() > 2 || (cmd.path.size() == 2 && !matches(cmd.path[1], "STATe")))
     return refuse(isQuery, -113, "Undefined header");
+  if (!dev().m_supply && dev().m_generator)
+    return generatorOutput(cmd, isQuery);
   PowerSupply *supply = nullptr;
   const int ch = supplyChannel(cmd, isQuery, supply);
   if (ch < 0)
@@ -1438,22 +1452,51 @@ QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
 void ScpiServer::waitForOutputs()
 {
   ScpiDevice &d = dev();
-  const QPointer<PowerSupply> supply = d.m_supply;   // it may close while we wait
-  if (!supply || d.m_sent.isEmpty())
-  {
-    d.m_sent.clear();
-    return;
-  }
+  // what is waited for, of a supply or a generator; either may close while
+  // we wait, d is not touched afterwards (the device may go meanwhile)
+  const QPointer<PowerSupply> supply = d.m_supply;
+  const QPointer<FunctionGenerator> generator = supply ? nullptr : d.m_generator.data();
   const QMap<int, int> sent = d.m_sent;
-  d.m_sent.clear();   // d is not touched after the wait: the device may go meanwhile
+  d.m_sent.clear();
+  QObject *device = supply ? static_cast<QObject *>(supply.data()) : generator.data();
+  if (!device || sent.isEmpty())
+    return;
+  struct Channel
+  {
+    bool pending = false, failed = false, output = false, connected = true;
+    QString error, name;
+  };
+  auto channel = [&](int ch)
+  {
+    Channel c;
+    if (supply)
+    {
+      const PowerSupply::ChannelState st = supply->state(ch);
+      c.pending = st.setState == PowerSupply::SetState::Pending || st.currentSetState == PowerSupply::SetState::Pending;
+      c.failed = st.setState == PowerSupply::SetState::Failed || st.currentSetState == PowerSupply::SetState::Failed;
+      c.output = st.output;
+      c.connected = st.connected;
+      c.error = st.error;
+      c.name = supply->channel(ch).name;
+    }
+    else if (generator)
+    {
+      const FunctionGenerator::ChannelState st = generator->state(ch);
+      c.pending = st.setState == FunctionGenerator::SetState::Pending;
+      c.failed = st.setState == FunctionGenerator::SetState::Failed;
+      c.output = st.output;
+      c.connected = st.connected;
+      c.error = st.error;
+      c.name = generator->channel(ch).name;
+    }
+    return c;
+  };
   auto done = [&]
   {
     for (auto it = sent.cbegin(); it != sent.cend(); ++it)
     {
-      const PowerSupply::ChannelState st = supply->state(it.key());
-      if (st.setState == PowerSupply::SetState::Pending || st.currentSetState == PowerSupply::SetState::Pending)
-        return false;
-      if (it.value() >= 0 && st.output != (it.value() == 1) && st.connected)
+      const Channel c = channel(it.key());
+      if (c.pending || (it.value() >= 0 && c.output != (it.value() == 1) && c.connected))
         return false;
     }
     return true;
@@ -1466,23 +1509,195 @@ void ScpiServer::waitForOutputs()
     QTimer timeout;
     timeout.setSingleShot(true);
     connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
-    connect(supply, &PowerSupply::stateChanged, &loop, [&] { if (done()) loop.quit(); });
-    connect(supply, &QObject::destroyed, &loop, &QEventLoop::quit);
-    timeout.start(supply->confirmTimeout() + 500);
+    if (supply)
+      connect(supply, &PowerSupply::stateChanged, &loop, [&] { if (done()) loop.quit(); });
+    else
+      connect(generator, &FunctionGenerator::stateChanged, &loop, [&] { if (done()) loop.quit(); });
+    connect(device, &QObject::destroyed, &loop, &QEventLoop::quit);
+    timeout.start((supply ? supply->confirmTimeout() : generator->confirmTimeout()) + 500);
     loop.exec();
-    if (!supply)
+    if (!supply && !generator)
     {
-      pushError(-241, "Hardware missing; the power supply was closed");
+      pushError(-241, "Hardware missing; the device was closed");
       return;
     }
   }
   for (auto it = sent.cbegin(); it != sent.cend(); ++it)
   {
-    const PowerSupply::ChannelState st = supply->state(it.key());
-    const QString name = supply->channel(it.key()).name;
-    if (st.setState == PowerSupply::SetState::Failed || st.currentSetState == PowerSupply::SetState::Failed)
-      pushError(-240, QString("Hardware error; %1: %2").arg(name, st.error));
-    else if (it.value() >= 0 && st.output != (it.value() == 1))
-      pushError(-240, QString("Hardware error; %1: the output did not switch").arg(name));
+    const Channel c = channel(it.key());
+    if (c.failed)
+      pushError(-240, QString("Hardware error; %1: %2").arg(c.name, c.error));
+    else if (it.value() >= 0 && c.output != (it.value() == 1))
+      pushError(-240, QString("Hardware error; %1: the output did not switch").arg(c.name));
   }
+}
+
+// ---------------------------------------------------------------------------
+// function generators: FREQuency, FUNCtion, VOLTage[:OFFSet], OUTPut
+
+namespace
+{
+/// "1.5", "1.5 kHz", "2MHZ", "0.5 VPP" -> the number in base units; NaN
+/// when it is none. @p units: the unit words allowed, upper case.
+double numberWithUnit(QString arg, const QStringList &units)
+{
+  arg = arg.trimmed().toUpper();
+  double scale = 1;
+  for (const QString &u : units)
+    if (arg.endsWith(u))
+    {
+      arg.chop(u.size());
+      if (u == "HZ" || u == "V" || u == "VPP")
+      {
+        // a prefix before Hz: k, M (SCPI spells mHz MAHZ, rarely used)
+        if (arg.endsWith("K"))
+          scale = 1e3, arg.chop(1);
+        else if (arg.endsWith("M"))
+          scale = u == "HZ" ? 1e6 : 1e-3, arg.chop(1);
+      }
+      break;
+    }
+  bool ok = false;
+  const double v = arg.trimmed().toDouble(&ok);
+  return ok && std::isfinite(v) ? v * scale : qQNaN();
+}
+} // namespace
+
+QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
+{
+  using Gen = FunctionGenerator;
+  FunctionGenerator *gen = dev().m_generator;
+  QStringList rest = cmd.path;
+  if (matches(rest.first(), "SOURce"))
+    rest.removeFirst();
+  if (rest.isEmpty())
+    return refuse(isQuery, -113, "Undefined header");
+  const int ch = channelOf(cmd, isQuery, gen->channelCount());
+  if (ch < 0)
+    return {};
+  const Gen::ChannelState st = gen->state(ch);
+  const QString node = rest.first();
+
+  // FUNCtion[:SHAPe] SINusoid|SQUare|RAMP|PULSe|<a shape of the device>
+  if (matches(node, "FUNCtion") && (rest.size() == 1 || (rest.size() == 2 && matches(rest[1], "SHAPe"))))
+  {
+    static const struct { const char *scpi; Gen::Shape shape; } shapes[] = {
+      { "SINusoid", Gen::Shape::Sine }, { "SQUare", Gen::Shape::Square },
+      { "RAMP", Gen::Shape::Ramp }, { "PULSe", Gen::Shape::Pulse } };
+    if (cmd.query)
+    {
+      if (st.shape == Gen::Shape::Arbitrary)
+        return quoted(st.arbitrary);
+      for (const auto &s : shapes)
+        if (s.shape == st.shape)
+        {
+          QString shortForm = QString::fromLatin1(s.scpi);   // the upper case letters: SIN, SQU, RAMP, PULS
+          shortForm.remove(QRegularExpression(QStringLiteral("[a-z]")));
+          return shortForm;
+        }
+      return {};
+    }
+    if (!m_outputControl)
+      return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+    const QString arg = unquote(cmd.args.trimmed());
+    if (arg.isEmpty())
+      return refuse(isQuery, -109, "Missing parameter");
+    std::optional<Gen::Shape> shape;
+    QString arbitrary;
+    for (const auto &s : shapes)
+      if (matches(arg.toUpper(), s.scpi) || (s.shape == Gen::Shape::Sine && arg.toUpper() == "SINE"))
+        shape = s.shape;
+    if (!shape)
+      for (const QString &name : gen->channel(ch).arbitrary)
+        if (name.compare(arg, Qt::CaseInsensitive) == 0)
+        {
+          shape = Gen::Shape::Arbitrary;
+          arbitrary = name;
+        }
+    if (!shape || (*shape != Gen::Shape::Arbitrary && !gen->channel(ch).shapes.contains(*shape)))
+      return refuse(isQuery, -224, "Illegal parameter value");
+    if (!gen->requestShape(ch, *shape, arbitrary))
+      return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+    dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
+    return {};
+  }
+
+  // FREQuency[:CW|:FIXed], VOLTage[:LEVel][:IMMediate][:AMPLitude] (Vpp),
+  // VOLTage[:LEVel][:IMMediate]:OFFSet
+  std::optional<Gen::Value> value;
+  if (matches(node, "FREQuency") && (rest.size() == 1 || (rest.size() == 2 && (matches(rest[1], "CW") || matches(rest[1], "FIXed")))))
+    value = Gen::Value::Frequency;
+  else if (matches(node, "VOLTage"))
+  {
+    static const char *const optional[] = { "LEVel", "IMMediate", "AMPLitude" };
+    value = Gen::Value::Amplitude;
+    int next = 0;
+    for (int i = 1; i < rest.size() && value; ++i)
+    {
+      if (i == rest.size() - 1 && matches(rest[i], "OFFSet") && value == Gen::Value::Amplitude)
+      {
+        value = Gen::Value::Offset;
+        continue;
+      }
+      while (next < 3 && !matches(rest[i], optional[next]))
+        ++next;
+      if (next == 3)
+        value.reset();
+      ++next;
+    }
+  }
+  if (!value)
+    return refuse(isQuery, -113, "Undefined header");
+  if (cmd.query)
+  {
+    const double v = st.get(*value);
+    return number(std::isnan(v) ? st.requested[size_t(*value)] : v);
+  }
+  if (!m_outputControl)
+    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+  const QString arg = cmd.args.trimmed().toUpper();
+  if (arg.isEmpty())
+    return refuse(isQuery, -109, "Missing parameter");
+  // the limits of the device, of the shape and of the channel's settings
+  // (amplitude and offset leave room for each other): beyond them refused
+  const double lo = gen->minimum(ch, *value), hi = gen->maximum(ch, *value);
+  double v = 0;
+  if (matches(arg, "MINimum"))
+    v = lo;
+  else if (matches(arg, "MAXimum"))
+    v = hi;
+  else
+  {
+    v = numberWithUnit(arg, *value == Gen::Value::Frequency ? QStringList{ "HZ" } : QStringList{ "VPP", "V" });
+    if (std::isnan(v))
+      return refuse(isQuery, -224, "Illegal parameter value");
+  }
+  if (v < lo - 1e-9 * qMax(1.0, std::abs(lo)) || v > hi + 1e-9 * qMax(1.0, std::abs(hi)))
+    return refuse(isQuery, -222, "Data out of range");
+  if (!gen->requestValue(ch, *value, v))
+    return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+  dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
+  return {};
+}
+
+QString ScpiServer::generatorOutput(const Command &cmd, bool &isQuery)
+{
+  FunctionGenerator *gen = dev().m_generator;
+  const int ch = channelOf(cmd, isQuery, gen->channelCount());
+  if (ch < 0)
+    return {};
+  if (cmd.query)
+    return gen->state(ch).output ? QStringLiteral("1") : QStringLiteral("0");
+  const QString a = cmd.args.trimmed().toUpper();
+  bool on = false;
+  if (a == "ON" || a == "1")
+    on = true;
+  else if (a != "OFF" && a != "0")
+    return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+  if (on && !m_outputControl)
+    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+  if (!gen->requestOutput(ch, on))
+    return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+  dev().m_sent.insert(ch, on ? 1 : 0);
+  return {};
 }

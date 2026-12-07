@@ -160,6 +160,13 @@ private:
   /// power supply, channel n.
   QString handleSource(const Command &cmd, bool &isQuery);
   QString handleOutput(const Command &cmd, bool &isQuery);
+  /// [SOURce[n]:]FREQuency, FUNCtion, VOLTage[:OFFSet] for a function
+  /// generator, and its OUTPut.
+  QString handleGenerator(const Command &cmd, bool &isQuery);
+  QString generatorOutput(const Command &cmd, bool &isQuery);
+  /// The channel of @p cmd (its largest numeric suffix) within @p count,
+  /// 0-based, or -1 with -114 queued.
+  int channelOf(const Command &cmd, bool &isQuery, int count);
   /// The supply channel of @p cmd (its last numeric suffix, 1-based), or
   /// -1 with the error queued.
   int supplyChannel(const Command &cmd, bool &isQuery, PowerSupply *&supply);

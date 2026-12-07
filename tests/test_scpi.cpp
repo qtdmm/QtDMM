@@ -13,6 +13,7 @@
 #include "service/mdnsbrowser.h"
 #include "service/mdnsresponder.h"
 #include "service/scpiserver.h"
+#include "core/functiongenerator.h"
 #include "core/powersupply.h"
 #include "core/projectfolder.h"
 #include "testutil.h"
@@ -64,6 +65,39 @@ private:
       f();
     else
       QTimer::singleShot(delayMs, this, f);
+  }
+};
+/// One channel with the default limits (sine to 25 MHz, square to 5 MHz,
+/// 3 Vpp, offset ±3 V) and one shape of its own; answers at once.
+class TestGenerator : public FunctionGenerator
+{
+public:
+  TestGenerator() { channelsChanged(); }
+  int channelCount() const override { return 1; }
+  ChannelInfo channel(int) const override
+  {
+    ChannelInfo info;
+    info.name = "CH1";
+    info.arbitrary = { "Cardiac" };
+    return info;
+  }
+  QList<QString> sent;
+
+protected:
+  void sendShape(int ch, Shape shape, const QString &arbitrary) override
+  {
+    sent << "F=" + (shape == Shape::Arbitrary ? arbitrary : shapeName(shape));
+    confirmShape(ch, shape, arbitrary);
+  }
+  void sendValue(int ch, Value v, double value) override
+  {
+    sent << QString("V%1=%2").arg(int(v)).arg(value);
+    confirmValue(ch, v, value);
+  }
+  void sendOutput(int ch, bool on) override
+  {
+    sent << QString("O=%1").arg(on);
+    confirmOutput(ch, on);
   }
 };
 } // namespace
@@ -653,6 +687,41 @@ int main(int argc, char **argv)
     p.process("QTDMM:OUTP:ALL:OFF");
     check(allOff == 1 && ask(p, "OUTP?") == "0" && ask(p, "OUTP2?") == "0" && ask(p, "SYST:ERR?").startsWith("0,"),
           "QTDMM:OUTPut:ALL:OFF");
+  }
+
+  // --- SOURce / OUTPut: a function generator ---
+  {
+    ScpiServer g;
+    ScpiDevice dev;
+    TestGenerator gen;
+    dev.setFunctionGenerator(&gen);
+    g.addDevice(&dev);
+    g.process("FREQ 1000");
+    check(ask(g, "SYST:ERR?").startsWith("-203,") && gen.sent.isEmpty(), "off in the settings: refused");
+    g.setOutputControl(true);
+    g.process("FUNC SQU;:FREQ 1 kHz;:VOLT 2;:VOLT:OFFS -0.5;:OUTP ON");
+    check(gen.sent == QList<QString>{ "F=square", "V0=1000", "V1=2", "V2=-0.5", "O=1" }, "FUNC FREQ VOLT OFFS OUTP " + gen.sent.join(' '));
+    check(ask(g, "FUNC?") == "SQU" && ask(g, "FREQ?") == "+1.000000E+03" && ask(g, "VOLT?") == "+2.000000E+00"
+            && ask(g, "SOUR:VOLT:LEV:IMM:OFFS?") == "-5.000000E-01" && ask(g, "OUTP?") == "1" && ask(g, "*OPC?") == "1",
+          "the queries answer what was read back");
+    check(ask(g, "SYST:ERR?").startsWith("0,"), "no error so far " + ask(g, "SYST:ERR?"));
+    gen.sent.clear();
+    g.process("SOUR1:FUNC:SHAP SINusoid;:SOUR:FREQ:CW 2.5MHZ;:FUNC cardiac");
+    check(gen.sent == QList<QString>{ "F=sine", "V0=2.5e+06", "F=Cardiac" } && ask(g, "FUNC?") == "\"Cardiac\"",
+          "long forms, MHz, a shape of the device " + gen.sent.join(' '));
+    g.process("FUNC SINE;:FREQ 30E6");
+    check(ask(g, "SYST:ERR?").startsWith("-222,"), "a sine goes to 25 MHz only");
+    g.process("FUNC TRIangle");
+    check(ask(g, "SYST:ERR?").startsWith("-224,"), "a shape it has not");
+    g.process("VOLT 2.9;VOLT:OFFS 2");
+    check(ask(g, "SYST:ERR?").startsWith("-222,"), "the offset leaves room for the amplitude");
+    g.process("CURR 1");
+    check(ask(g, "SYST:ERR?").startsWith("-113,"), "a generator has no current");
+    g.process("SOUR2:FREQ 1");
+    check(ask(g, "SYST:ERR?").startsWith("-114,"), "one channel only");
+    g.setOutputControl(false);
+    g.process("QTDMM:OUTP:ALL:OFF");
+    check(ask(g, "OUTP?") == "0" && ask(g, "SYST:ERR?").startsWith("0,"), "the emergency off reaches it, control off");
   }
 
   if (failed)

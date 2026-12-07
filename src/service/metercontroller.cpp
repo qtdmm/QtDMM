@@ -452,6 +452,7 @@ void MeterController::setupPowerSupply()
     m_generator = new RigolDgGenerator(m_dmm, m_dmm->dmmInfo().model, this);
     OutputRegistry::instance().add(m_generator);
   }
+  m_scpiDevice->setFunctionGenerator(m_generator);   // SOURce, OUTPut
 }
 
 bool MeterController::connectMeter(bool on, bool waitForDevice)
@@ -1113,6 +1114,11 @@ void MeterController::installScpiSources()
 void MeterController::setScpiPowerSupply(PowerSupply *supply)
 {
   m_scpiDevice->setPowerSupply(supply);
+}
+
+void MeterController::setScpiFunctionGenerator(FunctionGenerator *generator)
+{
+  m_scpiDevice->setFunctionGenerator(generator);
 }
 
 void MeterController::applyScpi(const ScpiConfig &config)
