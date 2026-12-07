@@ -5,6 +5,7 @@
 #include <QPointer>
 #include <QWidget>
 
+class QMenu;
 class QTableView;
 class ResultPlot;
 class ResultTable;
@@ -23,9 +24,14 @@ public:
   QTableView *table() const { return m_view; }
   /// Asks for a file and writes the table (CSV, xlsx, ods).
   void        exportTable();
+  /// The window's own entries for its menu: log axes, export, clear.
+  void        addMenuActions(QMenu *menu);
+
+Q_SIGNALS:
+  /// A right click in the table or the graph: the window's menu (MainWindow).
+  void        menuRequested(const QPoint &globalPos);
 
 private:
-  void        showMenu(const QPoint &globalPos);
 
   QPointer<ResultTable> m_table;
   ResultsModel *m_model;

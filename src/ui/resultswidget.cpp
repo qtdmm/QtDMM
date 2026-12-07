@@ -89,28 +89,27 @@ ResultsWidget::ResultsWidget(ResultTable *table, QWidget *parent)
   for (QWidget *w : { static_cast<QWidget *>(m_view), static_cast<QWidget *>(m_plot) })
   {
     w->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(w, &QWidget::customContextMenuRequested, this, [this, w](const QPoint &pos) { showMenu(w->mapToGlobal(pos)); });
+    connect(w, &QWidget::customContextMenuRequested, this,
+            [this, w](const QPoint &pos) { Q_EMIT menuRequested(w->mapToGlobal(pos)); });
   }
 }
 
-void ResultsWidget::showMenu(const QPoint &globalPos)
+void ResultsWidget::addMenuActions(QMenu *menu)
 {
-  QMenu menu(this);
-  QAction *logX = menu.addAction(tr("Logarithmic &X axis"));
+  QAction *logX = menu->addAction(tr("Logarithmic &X axis"));
   logX->setCheckable(true);
   logX->setChecked(m_plot->logX());
   connect(logX, &QAction::toggled, m_plot, &ResultPlot::setLogX);
-  QAction *logY = menu.addAction(tr("Logarithmic &Y axis"));
+  QAction *logY = menu->addAction(tr("Logarithmic &Y axis"));
   logY->setCheckable(true);
   logY->setChecked(m_plot->logY());
   connect(logY, &QAction::toggled, m_plot, &ResultPlot::setLogY);
-  menu.addSeparator();
+  menu->addSeparator();
   const bool empty = !m_table || m_table->isEmpty();
-  QAction *exportAction = menu.addAction(QIcon::fromTheme("document-save-as"), tr("&Export..."), this, &ResultsWidget::exportTable);
+  QAction *exportAction = menu->addAction(QIcon::fromTheme("document-save-as"), tr("&Export..."), this, &ResultsWidget::exportTable);
   exportAction->setEnabled(!empty);
-  QAction *clear = menu.addAction(QIcon::fromTheme("edit-clear"), tr("&Clear"), this, [this] { m_table->clear(); });
+  QAction *clear = menu->addAction(QIcon::fromTheme("edit-clear"), tr("Clear &table"), this, [this] { m_table->clear(); });
   clear->setEnabled(!empty);
-  menu.exec(globalPos);
 }
 
 void ResultsWidget::exportTable()
