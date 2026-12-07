@@ -72,6 +72,9 @@ public:
   MeterConnection        *dmm() const { return m_dmm; }
   /// A real device's power-supply front, when its protocol provides one.
   PowerSupply            *powerSupply() const { return m_powerSupply; }
+  /// A simulated supply (a logic node's) for SOURce and OUTPut of the SCPI
+  /// server; the device's own one is set by itself.
+  void                    setScpiPowerSupply(PowerSupply *supply);
   /// The device's function generator (OWON SDS215S), if it has one.
   FunctionGenerator      *functionGenerator() const { return m_generator; }
   /// The device's functions, the main one first; empty: one, as before

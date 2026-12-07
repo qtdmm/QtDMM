@@ -13,8 +13,60 @@
 #include "service/mdnsbrowser.h"
 #include "service/mdnsresponder.h"
 #include "service/scpiserver.h"
+#include "core/powersupply.h"
 #include "core/projectfolder.h"
 #include "testutil.h"
+
+namespace
+{
+/// Two channels; answers at once, later (delayMs) or never.
+class TestSupply : public PowerSupply
+{
+public:
+  TestSupply() { channelsChanged(); }
+  int channelCount() const override { return 2; }
+  ChannelInfo channel(int ch) const override
+  {
+    ChannelInfo info;
+    info.name = QString("CH%1").arg(ch + 1);
+    info.uMax = 30;
+    info.iMax = 3;
+    info.caps = SetVoltage | SetCurrent | MeasureCurrent;
+    return info;
+  }
+  int delayMs = 0;    ///< 0: at once
+  bool never = false;
+  QList<QString> sent;
+
+protected:
+  void sendVoltage(int ch, double u) override
+  {
+    sent << QString("U%1=%2").arg(ch + 1).arg(u);
+    answer([=, this] { confirmVoltage(ch, u); });
+  }
+  void sendCurrent(int ch, double i) override
+  {
+    sent << QString("I%1=%2").arg(ch + 1).arg(i);
+    answer([=, this] { confirmCurrent(ch, i); });
+  }
+  void sendOutput(int ch, bool on) override
+  {
+    sent << QString("O%1=%2").arg(ch + 1).arg(on);
+    answer([=, this] { confirmOutput(ch, on); });
+  }
+
+private:
+  void answer(const std::function<void()> &f)
+  {
+    if (never)
+      return;
+    if (delayMs == 0)
+      f();
+    else
+      QTimer::singleShot(delayMs, this, f);
+  }
+};
+} // namespace
 
 static QString ask(ScpiServer &s, const char *msg)
 {
@@ -529,6 +581,78 @@ int main(int argc, char **argv)
     }
     check(ask(m, "INST:CAT?") == "\"UT61E_BENCH\",\"SMARTSHUNT_2\"" && ask(m, "INST?") == "SMARTSHUNT_2",
           "a destroyed meter leaves the catalog, the choice stays: " + ask(m, "INST:CAT?"));
+  }
+
+  // --- SOURce / OUTPut: a power supply's setpoints and outputs ---
+  {
+    ScpiServer p;
+    ScpiDevice meter, psu;
+    meter.setName("meter");
+    psu.setName("psu");
+    TestSupply supply;
+    supply.setConfirmTimeout(300);
+    psu.setPowerSupply(&supply);
+    p.addDevice(&meter);
+    p.addDevice(&psu);
+    check(p.process("VOLT 5").isEmpty() && ask(p, "SYST:ERR?").startsWith("-241,"), "a meter has no supply");
+    p.process("INST:SEL PSU");
+    check(p.process("SOUR:VOLT 5").isEmpty() && ask(p, "SYST:ERR?").startsWith("-203,") && supply.sent.isEmpty(),
+          "off in the settings: a setpoint is refused");
+    p.process("OUTP ON");
+    check(ask(p, "SYST:ERR?").startsWith("-203,") && supply.sent.isEmpty(), "... and so is OUTP ON");
+    p.process("OUTP OFF");
+    check(ask(p, "SYST:ERR?").startsWith("0,") && supply.sent == QList<QString>{ "O1=0" }, "OUTP OFF always works");
+    supply.sent.clear();
+
+    p.setOutputControl(true);
+    p.process("SOUR:VOLT 5.5;CURR 0.25;:OUTP ON");
+    check(supply.sent == QList<QString>{ "U1=5.5", "I1=0.25", "O1=1" }, "SOUR:VOLT;CURR;:OUTP ON " + supply.sent.join(' '));
+    check(ask(p, "SOUR:VOLT?") == "+5.500000E+00" && ask(p, "CURR?") == "+2.500000E-01" && ask(p, "OUTP?") == "1",
+          "the queries answer what was read back");
+    check(ask(p, "*OPC?") == "1" && ask(p, "SYST:ERR?").startsWith("0,"), "*OPC? confirmed");
+    supply.sent.clear();
+    p.process("SOURce2:VOLTage:LEVel:IMMediate:AMPLitude 12;:OUTPut2:STATe 1");
+    check(supply.sent == QList<QString>{ "U2=12", "O2=1" }, "channel 2 by suffix, long forms " + supply.sent.join(' '));
+    p.process("SOUR3:VOLT 1");
+    check(ask(p, "SYST:ERR?").startsWith("-114,"), "channel 3 does not exist");
+    p.process("VOLT 31");
+    check(ask(p, "SYST:ERR?").startsWith("-222,"), "beyond the device's limit: refused, not clamped");
+    PowerSupply::ChannelSettings limited = supply.settings(0);
+    limited.uMax = 10;
+    supply.setSettings(0, limited);
+    p.process("VOLT 12");
+    check(ask(p, "SYST:ERR?").startsWith("-222,"), "the channel's own limit holds too");
+    supply.sent.clear();
+    p.process("VOLT MAX;CURR MIN");
+    check(supply.sent == QList<QString>{ "U1=10", "I1=0" }, "MAX / MIN " + supply.sent.join(' '));
+    p.process("VOLT abc");
+    check(ask(p, "SYST:ERR?").startsWith("-224,"), "not a number");
+    p.process("SOUR:VOLT:FOO 1");
+    check(ask(p, "SYST:ERR?").startsWith("-113,"), "an unknown node");
+
+    // *OPC? waits for the read-back
+    supply.delayMs = 100;
+    p.process("VOLT 3;OUTP OFF");
+    QElapsedTimer t;
+    t.start();
+    check(ask(p, "*OPC?") == "1" && t.elapsed() >= 80 && ask(p, "VOLT?") == "+3.000000E+00" && ask(p, "OUTP?") == "0",
+          QString("*OPC? waited %1 ms for the answer").arg(t.elapsed()));
+    supply.never = true;
+    p.process("VOLT 4");
+    t.restart();
+    check(ask(p, "*OPC?") == "1" && t.elapsed() >= 250 && ask(p, "SYST:ERR?").startsWith("-240,"),
+          QString("no answer: *OPC? gives up after the timeout (%1 ms), -240 queued").arg(t.elapsed()));
+    supply.never = false;
+    supply.delayMs = 0;
+
+    // QTDMM:OUTPut:ALL:OFF: the emergency off, even with control off
+    p.process("OUTP ON;OUTP2 ON");
+    p.setOutputControl(false);
+    int allOff = 0;
+    p.setAllOff([&] { ++allOff; supply.allOff(); });
+    p.process("QTDMM:OUTP:ALL:OFF");
+    check(allOff == 1 && ask(p, "OUTP?") == "0" && ask(p, "OUTP2?") == "0" && ask(p, "SYST:ERR?").startsWith("0,"),
+          "QTDMM:OUTPut:ALL:OFF");
   }
 
   if (failed)

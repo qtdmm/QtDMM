@@ -439,6 +439,7 @@ void MeterController::setupPowerSupply()
     m_powerSupply = new ScpiPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
     OutputRegistry::instance().add(m_powerSupply);
   }
+  m_scpiDevice->setPowerSupply(m_powerSupply);   // SOURce, OUTPut
   delete m_generator;
   m_generator = nullptr;
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSDS)
@@ -1107,6 +1108,11 @@ void MeterController::installScpiSources()
   s.limitCount = [this] { return m_limitCount; };
   s.clearLimitCount = [this] { resetLimitCount(); };
   m_scpiDevice->setSources(std::move(s));
+}
+
+void MeterController::setScpiPowerSupply(PowerSupply *supply)
+{
+  m_scpiDevice->setPowerSupply(supply);
 }
 
 void MeterController::applyScpi(const ScpiConfig &config)

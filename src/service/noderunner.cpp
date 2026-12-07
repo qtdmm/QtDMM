@@ -73,6 +73,7 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
   {
     // open now: the emergency off reaches it
     OutputRegistry::instance().add(supply);
+    m_ctl->setScpiPowerSupply(supply);   // SOURce, OUTPut
     m_store.setSingleShot(true);
     m_store.setInterval(500);
     connect(&m_store, &QTimer::timeout, this, &NodeRunner::store);

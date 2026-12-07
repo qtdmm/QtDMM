@@ -11,8 +11,10 @@ over **HiSLIP**, the LAN protocol of VISA (NI-VISA, LabVIEW, Keysight IO
 Libraries, PyVISA), or over **VXI-11**, its older one (lxi-tools, older
 VISA).
 
-The server only reports. It never sends anything to the meter; the meter
-keeps deciding what it measures.
+The server mostly reports: it never changes what a meter measures. Power
+supplies are the exception: with *Remote control may switch outputs* on,
+a script sets their voltages and switches their outputs (see
+[Power supplies](#power-supplies)).
 
 ## Switching it on
 
@@ -129,6 +131,35 @@ The commands that change something - `INPut`, `INITiate`, `ABORt`,
 `QTDMM:KEY`, `QTDMM:NODE:RESet`, `QTDMM:DEVice:OPEN`/`CLOSe`, `QTDMM:RECord:SAVE` - work for every client that reaches the port. With *This
 computer only* that is a program on this computer; open the port to the
 network only where everyone on it may do so.
+
+## Power supplies
+
+A power supply QtDMM operates - a real one (OWON SPM/SPE, Korad, SCPI
+bench supplies) or a simulated one - takes the commands of a bench
+supply. Choose it with `INSTrument:SELect`, then:
+
+| Command | What it does |
+|---|---|
+| `[SOURce[n]:]VOLTage[:LEVel][:IMMediate][:AMPLitude] <V>\|MIN\|MAX` | sets the voltage of channel n (1 without n): `VOLT 5`, `SOUR2:VOLT 12` |
+| `[SOURce[n]:]CURRent[...] <A>\|MIN\|MAX` | sets the current limit |
+| `VOLTage?`, `CURRent?` | the setpoint as the device read it back (the one sent while it has not) |
+| `OUTPut[n][:STATe] ON\|OFF`, `OUTPut[n]?` | switches the output, `1` / `0` as the device reports it |
+| `*OPC?` | answers `1` once every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
+| `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar |
+
+```
+$ lxi scpi -a localhost -p 5025 'INST:SEL "SPM6103";VOLT 3.3;CURR 0.1;OUTP ON;*OPC?'
+1
+```
+
+Setting and switching on need **Settings → SCPI server → Remote control
+may switch outputs**, off by default; without it they are refused with
+error -203. `OUTPut OFF` and `QTDMM:OUTPut:ALL:OFF` always work. A value
+beyond the device's limit or the limit set for the channel in its
+settings is refused (-222), not clamped. A channel hidden in the
+settings, one set by a logic node or a device not connected takes no
+command (-240). For a real supply the setting replaces the question the
+front asks before an output goes on.
 
 ## Another QtDMM as a device
 
