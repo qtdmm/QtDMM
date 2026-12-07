@@ -12,6 +12,7 @@
 #include <functional>
 
 #include "core/limittest.h"
+#include "core/functiongenerator.h"
 #include "core/powersupply.h"
 #include "core/sampletypes.h"
 
@@ -155,6 +156,10 @@ public:
   /// OUTPut; none for a meter without outputs.
   void setPowerSupply(PowerSupply *supply) { m_supply = supply; }
   PowerSupply *powerSupply() const { return m_supply; }
+  /// The function generator of the device, for SOURce:FREQuency/FUNCtion/
+  /// VOLTage and OUTPut; none for one without.
+  void setFunctionGenerator(FunctionGenerator *generator) { m_generator = generator; }
+  FunctionGenerator *functionGenerator() const { return m_generator; }
 
 Q_SIGNALS:
   /// INITiate / ABORt: the client wants the recorder started or stopped.
@@ -184,6 +189,7 @@ private:
   bool m_recording = false;
   Sources m_sources;
   QPointer<PowerSupply> m_supply;
+  QPointer<FunctionGenerator> m_generator;
   /// Channels (0-based) a client sent something to since the last *OPC?,
   /// with the output it asked for (-1: none, only a setpoint).
   QMap<int, int> m_sent;

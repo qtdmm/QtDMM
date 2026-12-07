@@ -75,6 +75,8 @@ public:
   /// A simulated supply (a logic node's) for SOURce and OUTPut of the SCPI
   /// server; the device's own one is set by itself.
   void                    setScpiPowerSupply(PowerSupply *supply);
+  /// The same for a simulated function generator.
+  void                    setScpiFunctionGenerator(FunctionGenerator *generator);
   /// The device's function generator (OWON SDS215S), if it has one.
   FunctionGenerator      *functionGenerator() const { return m_generator; }
   /// The device's functions, the main one first; empty: one, as before

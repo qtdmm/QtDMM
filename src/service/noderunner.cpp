@@ -84,6 +84,7 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
   if (FunctionGenerator *generator = m_node->functionGenerator())
   {
     OutputRegistry::instance().add(generator);
+    m_ctl->setScpiFunctionGenerator(generator);   // SOURce, OUTPut
     m_store.setSingleShot(true);
     m_store.setInterval(500);
     connect(&m_store, &QTimer::timeout, this, &NodeRunner::store, Qt::UniqueConnection);

@@ -148,9 +148,13 @@ supply. Choose it with `INSTrument:SELect`, then:
 | `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar |
 
 ```
-$ lxi scpi -a localhost -p 5025 'INST:SEL "SPM6103";VOLT 3.3;CURR 0.1;OUTP ON;*OPC?'
+$ lxi scpi -a localhost -p 5025 'INST:SEL "SPM6103";:VOLT 3.3;CURR 0.1;:OUTP ON;*OPC?'
 1
 ```
+
+Within one line a command after `;` continues at the level of the one
+before it (`INST:SEL ...;VOLT 3` would be `INST:VOLT`); a leading `:`
+starts at the top again.
 
 Setting and switching on need **Settings → SCPI server → Remote control
 may switch outputs**, off by default; without it they are refused with
@@ -160,6 +164,30 @@ settings is refused (-222), not clamped. A channel hidden in the
 settings, one set by a logic node or a device not connected takes no
 command (-240). For a real supply the setting replaces the question the
 front asks before an output goes on.
+
+## Function generators
+
+A function generator QtDMM operates - the Rigol DG, the generator of
+the OWON SDS215S, or the simulated one - takes the commands of a bench
+generator, under the same setting as a power supply:
+
+| Command | What it does |
+|---|---|
+| `[SOURce[n]:]FUNCtion[:SHAPe] SINusoid\|SQUare\|RAMP\|PULSe\|"<name>"` | the shape; `<name>` one of the device's other shapes. `FUNCtion?` answers `SIN`, `SQU`, `RAMP`, `PULS` or the name in quotes |
+| `[SOURce[n]:]FREQuency[:CW\|:FIXed] <Hz>\|MIN\|MAX` | the frequency: `FREQ 1000`, `FREQ 1 kHz`, `FREQ 2.5MHZ` |
+| `[SOURce[n]:]VOLTage[:LEVel][:IMMediate][:AMPLitude] <Vpp>\|MIN\|MAX` | the amplitude, peak to peak |
+| `[SOURce[n]:]VOLTage[:LEVel][:IMMediate]:OFFSet <V>\|MIN\|MAX` | the offset |
+| `OUTPut[n][:STATe] ON\|OFF`, `OUTPut[n]?` | the output |
+
+The queries answer what the device read back; `*OPC?` waits for it as
+for a supply. The limits are those of the shape (a square goes less high
+than a sine) and of the channel's settings; the offset leaves room for
+the amplitude. Beyond them a value is refused (-222).
+
+```
+$ lxi scpi -a localhost -p 5025 'INST:SEL "DG812";:FUNC SIN;:FREQ 10 kHz;:VOLT 1;:OUTP ON;*OPC?'
+1
+```
 
 ## Another QtDMM as a device
 
