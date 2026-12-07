@@ -2228,6 +2228,16 @@ void MainWindow::createStatusBar()
   connect(m_toolbars, &QAction::toggled, this, &MainWindow::updateToolbarButton);
   updateToolbarButton();
 
+  // a locked layout: a lock at the very right, a click asks to unlock
+  m_lockButton = new QToolButton(statusBar());
+  m_lockButton->setObjectName("lockButton");
+  m_lockButton->setAutoRaise(true);
+  m_lockButton->setIcon(QIcon::fromTheme(QStringLiteral("object-locked")));   // in the built-in sets, light and dark
+  m_lockButton->setToolTip(tr("The layout is locked: click to unlock it"));
+  m_lockButton->hide();
+  statusBar()->addPermanentWidget(m_lockButton);
+  connect(m_lockButton, &QToolButton::clicked, this, &MainWindow::askUnlockLayout);
+
   // the SCPI server and HiSLIP are in the sidebar (Services), not here
   connect(m_wid, &InstanceWidget::servicesChanged, this, &MainWindow::updateServices);
 
@@ -4488,6 +4498,7 @@ void MainWindow::setLayoutLocked(bool locked)
     setToolbarsHidden(true);   // not by m_toolbars: no hint, and it comes back as it was
     m_emptyStart->setEnabled(false);   // its buttons add windows
     m_toolbarButton->hide();
+    m_lockButton->show();
     m_arranger->setLocked(true);
   }
   else
@@ -4499,6 +4510,7 @@ void MainWindow::setLayoutLocked(bool locked)
     setToolbarsHidden(!m_beforeLock.toolbars);
     m_emptyStart->setEnabled(true);
     m_toolbarButton->show();
+    m_lockButton->hide();
     if (m_beforeLock.sidebar)
     {
       m_sidebarDock->show();
@@ -4513,6 +4525,13 @@ void MainWindow::setLayoutLocked(bool locked)
     }
   }
   m_lockLayout->setChecked(locked);
+}
+
+void MainWindow::askUnlockLayout()
+{
+  if (QMessageBox::question(this, tr("QtDMM: Layout locked"), tr("Unlock the layout?"))
+      == QMessageBox::Yes)
+    setLayoutLocked(false);
 }
 
 void MainWindow::showLockHint()

@@ -144,6 +144,7 @@ protected Q_SLOTS:
   /// "Layout locked - Ctrl+L unlocks it" over the windows for 3 s: a
   /// layout that comes locked (start, a bench loaded) says how to get out.
   void      showLockHint();
+  void      askUnlockLayout();
   /// The arrow of the toolbar button at the end of the status line.
   void      updateToolbarButton();
 
@@ -359,6 +360,7 @@ protected:
   class AlarmService *m_alarmService;
   QMdiArea   *m_mdi;
   MdiArranger *m_arranger;
+  QToolButton *m_lockButton = nullptr;      ///< shown while the layout is locked; a click asks to unlock
   QToolButton *m_toolbarButton = nullptr;   ///< toolbar on/off, at the end of the status line
   QToolButton *m_allOffButton = nullptr;    ///< the emergency off, while a device with outputs is open
   QMdiSubWindow *m_meterWin;
