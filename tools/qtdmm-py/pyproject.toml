@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qtdmm"
+version = "1.0"
+description = "Drive measurements from Python through QtDMM's SCPI server"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.9"
+
+[project.urls]
+Homepage = "https://github.com/qtdmm/QtDMM"
+Documentation = "https://github.com/qtdmm/QtDMM/blob/master/docs/user/python.md"
+
+[tool.setuptools]
+packages = ["qtdmm"]
