@@ -8,6 +8,7 @@
 #include "device/decoders/rdtech.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/owon_vds.h"
+#include "device/decoders/qtdmm_remote.h"
 #include "device/decoders/rigol_dg.h"
 #include "device/decoders/scpi_psu.h"
 
@@ -405,6 +406,58 @@ int main(int argc, char **argv)
         bad("\"?\" is no value");
       if (answer(":MEASure1:MAX?", "\rCAN NOT ANALYSE THE ORDER\n"))
         bad("an unknown command gives no value");
+    }
+    // another QtDMM: the catalog gives count, units and modes, READ? all values at once
+    {
+      auto base = DmmDecoder::getInstance(FrameFormat::QtDMMRemote);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "QtDMMRemote:" << what;
+        ++problems;
+      };
+      auto answer = [&](const QByteArray &query, const QByteArray &line)
+      {
+        for (int i = 0; i < 100 && base->pollRequest().trimmed() != query; ++i)
+          ;
+        return base->decode(line, 0);
+      };
+      if (base->pollRequest().trimmed() != "READ? (@1)")
+        bad("one value before the catalog");
+      if (answer("QTDMM:CHANnel:CATalog?", "1,\"voltage.ac\",\"V\",2,\"frequency\",\"Hz\",3,\"temperature\",\"F\"\n"))
+        bad("the catalog is no reading");
+      const auto r = answer("READ? (@1:3)", "+1.234560E-01,+5.000000E+01,9.91E+37\n");
+      if (!r || r->channels.size() != 3)
+        bad("three values in one answer");
+      else
+      {
+        const auto &v = r->channels[0];
+        const auto &f = r->channels[1];
+        const auto &t = r->channels[2];
+        if (v.unit != "mV" || v.val != "123.456" || v.special != "AC" || std::abs(v.dval - 0.123456) > 1e-12)
+          bad("voltage.ac in mV");
+        if (f.id != 1 || f.unit != "Hz" || f.dval != 50.0)
+          bad("the frequency as value 2");
+        if (t.id != 2 || !t.noValue || t.unit != "dF" || t.special != "TE")
+          bad("9.91E+37: no value; temperature in F is dF");
+      }
+      const auto ol = answer("READ? (@1:3)", "+9.900000E+37,-9.900000E+37,+2.000000E+01\n");
+      if (!ol || ol->channels.size() != 3 || ol->channels[0].val != "OL" || ol->channels[1].val != "-OL")
+        bad("±9.9E+37 is an overload");
+      if (answer("READ? (@1:3)", "-113,\"Undefined header\"\n"))
+        bad("an error message is no reading");
+      if (answer("*IDN?", "ACME,X1,0,1\n"))
+        bad("*IDN? is no reading");
+      const auto foreign = answer("READ? (@1:3)", "+1.000000E+00,+1.000000E+00,+1.000000E+00\n");
+      if (!foreign || foreign->error.isEmpty())
+        bad("not a QtDMM: an error");
+      answer("*IDN?", "QtDMM,UT61E,0,27.1\n");
+      const auto again = answer("READ? (@1:3)", "+1.000000E+00,+1.000000E+00,+1.000000E+00\n");
+      if (!again || !again->error.isEmpty())
+        bad("a QtDMM again: no error");
+      if (DecoderQtDMMRemote::unitAndMode("voltage.diode", "V") != std::pair<QString, QString>("V", "DI")
+          || DecoderQtDMMRemote::unitAndMode("resistance", "Ohm") != std::pair<QString, QString>("Ohm", "")
+          || DecoderQtDMMRemote::unitAndMode("capacitance", "F") != std::pair<QString, QString>("F", ""))
+        bad("unit and mode of a catalog entry");
     }
     // SCPI supplies (libsigrok scpi-pps): each family its way to choose the
     // channel; U, I, P per channel

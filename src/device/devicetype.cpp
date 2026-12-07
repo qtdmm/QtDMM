@@ -102,6 +102,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::RigolDG:
     case FrameFormat::JDS6600:
       return FunctionGenerator;
+    case FrameFormat::QtDMMRemote:
+      return Virtual;
     case FrameFormat::Invalid:
     case FrameFormat::EndOfList:
       return Generic;

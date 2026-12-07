@@ -1,0 +1,32 @@
+protocol: QtDMMRemote
+decoder: src/device/decoders/qtdmm_remote.cpp
+devices: [QtDMM Remote instance]
+frames_per_reading: 1
+sources:
+  - "QtDMM SCPI server, src/service/scpiserver.cpp"
+
+# Another QtDMM - a second profile on this computer or a QtDMM on another -
+# read through its SCPI server, a raw socket (TCPIP host:5025 by default).
+# QtDMM asks, one question at a time, and sets nothing:
+#
+#   READ? (@1:3)              -> "+1.234560E-01,+5.000000E+01,9.91E+37"  every round
+#   QTDMM:CHANnel:CATalog?    -> 1,"voltage.ac","V",2,"frequency","Hz",3,"",""   every 8th round
+#   *IDN?                     -> "QtDMM,UT61E,0,27.1"   every 40th round
+#
+# The catalog says how many values the other meter has, what each measures
+# (the port key, "voltage.ac") and its base unit in ASCII ("Ohm", "C", "F"
+# for both farad and degrees Fahrenheit: the port tells). READ? gives all
+# values in one line, SI base units, 9.91E+37 for no reading (none yet, or
+# older than the server's stale limit) and +/-9.9E+37 for an overload.
+#
+# A READ? answer does not name its units: without the catalog (these vectors)
+# the values come without one.
+vectors:
+  - source_line: "+1.234560E+00"   # one value, no catalog yet
+    bytes: 2B 31 2E 32 33 34 35 36 30 45 2B 30 30 0A
+    reading: {value: "1.23456", unit: ""}
+    expect: {id: 0}
+  - source_line: "9.91E+37"   # no reading at the other QtDMM
+    bytes: 39 2E 39 31 45 2B 33 37 0A
+    reading: {value: "----", unit: "", shown: none}
+    expect: {id: 0}

@@ -91,9 +91,10 @@ int main(int argc, char **argv)
         "sections: the title above the group");
 
   // 4. simulated and calculated values are logic nodes with dialogs of their
-  // own (GeneratorNodeDlg, FormulaNodeDlg): no models of QtDMM here
-  check(!w.findChild<QComboBox *>("ui_vendor") || w.findChild<QComboBox *>("ui_vendor")->findText("QtDMM") < 0,
-        "no vendor QtDMM among the meters");
+  // own (GeneratorNodeDlg, FormulaNodeDlg): QtDMM's only model is another QtDMM
+  for (const DmmDecoder::DMMInfo &info : DmmDecoder::getDeviceConfigurations())
+    if (info.vendor == "QtDMM")
+      check(info.protocol == FrameFormat::QtDMMRemote, "QtDMM's models: another QtDMM only, not " + info.name);
 
   // 6. Victron: the Bluetooth group instead of the port, the key only here
   w.load({{"DMM/model", "Victron SmartShunt"}, {"Port settings/device", "ble AA:BB:CC:DD:EE:FF"},

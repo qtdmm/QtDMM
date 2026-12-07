@@ -43,6 +43,21 @@ bool MdnsResponder::prepare(const QString &service, const QString &instance, qui
   return true;
 }
 
+namespace
+{
+// the instances the responders of this process announce now (GUI thread only)
+QStringList &announced()
+{
+  static QStringList list;
+  return list;
+}
+}   // namespace
+
+bool MdnsResponder::announcedHere(const QString &instance)
+{
+  return announced().contains(instance, Qt::CaseInsensitive);
+}
+
 bool MdnsResponder::start(const QString &service, const QString &instance, quint16 port, const QMap<QString, QString> &txt)
 {
   prepare(service, instance, port, txt);   // names first, then the sockets
@@ -72,11 +87,15 @@ bool MdnsResponder::start(const QString &service, const QString &instance, quint
     s->writeDatagram(a, kMdnsGroup, kMdnsPort);
     qCDebug(lcMdns) << "announcing" << instanceName() << "on" << iface.humanReadableName() << entry.ip().toString();
   }
+  if (!m_sockets.isEmpty())
+    announced() << m_instance;
   return !m_sockets.isEmpty();
 }
 
 void MdnsResponder::stop()
 {
+  if (!m_sockets.isEmpty())
+    announced().removeOne(m_instance);
   for (const Endpoint &e : m_sockets)
   {
     e.socket->writeDatagram(announcement(e.address, 0), kMdnsGroup, kMdnsPort);   // goodbye
