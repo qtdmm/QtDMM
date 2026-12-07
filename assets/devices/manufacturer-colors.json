@@ -979,6 +979,21 @@
       "types": [
         "power_supply"
       ]
+    },
+    "qtdmm": {
+      "name": "QtDMM",
+      "match": [
+        "QtDMM"
+      ],
+      "url": "",
+      "example_device": "Remote instance",
+      "colors": {
+        "primary": "#2F6DB5",
+        "secondary": "#2B2E33"
+      },
+      "types": [
+        "virtual"
+      ]
     }
   },
   "notes": [

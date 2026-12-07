@@ -224,6 +224,8 @@ if (BUILD_TESTING)
 
 	## SCPI server: command interpreter, TCP round trip, mDNS announcement
 	qtdmm_add_test(scpi_server test_scpi tests/test_scpi.cpp)
+	## another QtDMM as a device: MeterConnection reads a ScpiServer on localhost
+	qtdmm_add_test(remote_instance test_qtdmm_remote tests/test_qtdmm_remote.cpp)
 
 	## HiSLIP (VISA over LAN) in front of the SCPI interpreter, over TCP on localhost
 	qtdmm_add_test(scpi_hislip test_hislip tests/test_hislip.cpp)

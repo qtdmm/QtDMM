@@ -130,6 +130,20 @@ The commands that change something - `INPut`, `INITiate`, `ABORt`,
 computer only* that is a program on this computer; open the port to the
 network only where everyone on it may do so.
 
+## Another QtDMM as a device
+
+One QtDMM can read another one: add the device *QtDMM Remote instance*
+with the address `TCPIP host:port` of the other QtDMM's SCPI server
+(another profile on this computer, or a QtDMM next to the meter on a
+Raspberry Pi). The search for devices finds the QtDMMs in the network that
+announce themselves (*Announce by mDNS*) and leaves out its own.
+
+It reads all values of the other QtDMM's meter, with their units and what
+they measure, and changes nothing there. Every value comes once in a round
+(`READ? (@1:n)`), the list of values now and then
+(`QTDMM:CHANnel:CATalog?`): a value the other meter gets later comes
+along by itself.
+
 ## VISA (HiSLIP)
 
 VISA libraries address a LAN instrument by a resource string. With

@@ -17,7 +17,9 @@
 #include "device/transports/hidreader.h"   // hidapi
 #include "device/transports/serial.h"
 #include "device/transports/usbtmc.h"
+#include "device/companion.h"
 #include "service/mdnsbrowser.h"
+#include "service/mdnsresponder.h"
 
 #ifdef QTDMM_WITH_BLE
 #include <QBluetoothDeviceDiscoveryAgent>
@@ -386,6 +388,7 @@ bool Families::isScpi(FrameFormat::DataFormat format)
     case FrameFormat::RigolDG:
     case FrameFormat::ScpiPsu:
     case FrameFormat::OwonVDS:
+    case FrameFormat::QtDMMRemote:
       return true;
     default:
       return false;
@@ -406,6 +409,9 @@ QStringList Families::modelsForIdn(const QString &response)
   const Scpi::Identity idn = Scpi::identity(response);
   if (!idn.isValid())
     return {};
+  // another QtDMM names the model of its meter: it is read as a QtDMM
+  if (idn.vendor.compare(QLatin1String("QtDMM"), Qt::CaseInsensitive) == 0)
+    return models(FrameFormat::QtDMMRemote, true);
   // the models its model field names, as for a USB product
   const QStringList ordered = preferForUsbTmc(Families::scpiModels(), QString(), idn.model);
   const QStringList words = idn.model.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
@@ -547,19 +553,32 @@ void InstrumentNetDiscoverer::start()
     ++m_running;
     connect(browser, &MdnsBrowser::found, this, [this, ownPort](const MdnsBrowser::Service &s)
     {
-      // QtDMM's own SCPI server announces itself too: not an instrument to add
-      if (s.instance.startsWith(QLatin1String("QtDMM ")))
-        return;
       const QString where = s.address.isNull() ? s.host : s.address.toString();
       const quint16 port = ownPort ? s.port : InstrumentAddress::kScpiPort;
+      QString name = s.instance;
+      name.remove(QRegularExpression(QStringLiteral("\\.?_(scpi-raw|lxi)\\._tcp.*$")));
+      // this QtDMM's own SCPI server announces itself too: not a device to add
+      const bool qtdmm = name.startsWith(QLatin1String("QtDMM "));
+      if (qtdmm && MdnsResponder::announcedHere(name) && Companion::isLocalHost(where))
+        return;
       Candidate c;
       c.kind = Candidate::Network;
       c.key = QString("%1:%2").arg(where).arg(port);
       if (m_seen.contains(c.key))
         return;
       m_seen.insert(c.key);
-      QString name = s.instance;
-      name.remove(QRegularExpression(QStringLiteral("\\.?_(scpi-raw|lxi)\\._tcp.*$")));
+      if (qtdmm)
+      {
+        // another QtDMM (another profile, another computer): its meter's values
+        const QString model = s.txt.value("model");
+        c.title = name;
+        c.detail = model.isEmpty() ? QString("QtDMM · %1").arg(c.key) : QString("%1 · %2").arg(model, c.key);
+        c.hint = QCoreApplication::translate("Discovery", "Another QtDMM: reads the values of its meter.");
+        c.models = Families::models(FrameFormat::QtDMMRemote, true);
+        c.keys.insert("Port settings/device", "TCPIP " + c.key);
+        Q_EMIT found(c);
+        return;
+      }
       c.title = name.isEmpty() ? QCoreApplication::translate("Discovery", "SCPI instrument") : name;
       c.detail = QString("SCPI · %1").arg(c.key);
       c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI on the network. Choose its model.");

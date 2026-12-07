@@ -37,6 +37,9 @@ public:
   bool prepare(const QString &service, const QString &instance, quint16 port, const QMap<QString, QString> &txt);
   void stop();
   bool isActive() const { return !m_sockets.isEmpty(); }
+  /// Whether a responder of this process announces @p instance ("QtDMM
+  /// dory", without the service) now: a browser finds its own process too.
+  static bool announcedHere(const QString &instance);
 
   /// Full instance name as announced ("QtDMM dory._scpi-raw._tcp.local").
   QString instanceName() const { return m_instance + '.' + m_service; }

@@ -177,7 +177,8 @@ private:
 /// SCPI instruments in the network that announce themselves over mDNS:
 /// "_scpi-raw._tcp" (their SCPI port) and "_lxi._tcp" (LXI, SCPI on 5025).
 /// Entered as "TCPIP host:port"; no *IDN? asked (it could disturb a
-/// program that uses the instrument).
+/// program that uses the instrument). Another QtDMM's SCPI server is
+/// offered as "QtDMM Remote instance"; this process's own is left out.
 class InstrumentNetDiscoverer : public Discoverer
 {
   Q_OBJECT

@@ -119,6 +119,7 @@ public:
     JDS6600,
     ScpiPsu,
     OwonVDS,
+    QtDMMRemote,
     EndOfList              // new stuff always before!
   };
 
