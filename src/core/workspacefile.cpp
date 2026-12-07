@@ -77,6 +77,7 @@ const Place kPlaces[] = {
   { "Windows/layout", "layout", "tree", Kind::Text },
   { "Windows/title-bars-hidden", "layout", "titleBarsHidden", Kind::Flag },
   { "Windows/toolbar-hidden", "layout", "toolbarHidden", Kind::Flag },
+  { "Windows/layout-locked", "layout", "locked", Kind::Flag },
   { "Windows/design", "layout", "design", Kind::Text },
   { "Display/show", "views/display", "shown", Kind::Flag },
   { "Windows/lcd-value", "views/display", "value", Kind::Text },

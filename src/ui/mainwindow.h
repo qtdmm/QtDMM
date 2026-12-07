@@ -141,6 +141,9 @@ protected Q_SLOTS:
   /// the windows stay as they are (MdiArranger::setLocked()); unlocked,
   /// everything comes back as it was.
   void      setLayoutLocked(bool locked);
+  /// "Layout locked - Ctrl+L unlocks it" over the windows for 3 s: a
+  /// layout that comes locked (start, a bench loaded) says how to get out.
+  void      showLockHint();
   /// The arrow of the toolbar button at the end of the status line.
   void      updateToolbarButton();
 
@@ -457,6 +460,7 @@ protected:
   QAction    *m_arrangeFree;
   QAction    *m_titleBars;
   QAction    *m_lockLayout = nullptr;
+  bool        m_lockedAtQuit = false;   ///< saveForQuit() unlocked it: saved as locked
   /// What the lock hid or switched off, to give back as it was
   struct BeforeLock
   {
