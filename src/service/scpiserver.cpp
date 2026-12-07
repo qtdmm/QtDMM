@@ -1010,7 +1010,9 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
   // INSTrument chooses again; queries answer as without a meter
   const bool aside = matches(head, "INSTrument") || matches(head, "SYSTem") || matches(head, "STATus")
                      || (matches(head, "QTDMM") && depth >= 2
-                         && (matches(cmd.path[1], "DEVice") || matches(cmd.path[1], "RESult")));
+                         && (matches(cmd.path[1], "DEVice") || matches(cmd.path[1], "RESult")
+                             // the emergency off and HOLD always, also with no device chosen
+                             || matches(cmd.path[1], "OUTPut") || matches(cmd.path[1], "REMote")));
   if (m_selected < 0 && !cmd.query && !aside)
     return refuse(isQuery, -241, "Hardware missing; instrument closed");
 
@@ -1404,9 +1406,14 @@ QString ScpiServer::handleInstrument(const Command &cmd, bool &isQuery)
       return numeric ? QStringLiteral("0") : QStringLiteral("\"\"");
     return numeric ? QString::number(m_selected + 1) : names.value(m_selected);
   }
+  // a choice that fails chooses none: the commands after it on the line
+  // must not go to the device chosen before (VOLT after a mistyped name)
   const QString arg = unquote(cmd.args.trimmed());
   if (arg.isEmpty())
+  {
+    m_selected = -1;
     return refuse(isQuery, -109, "Missing parameter");
+  }
   int index = -1;
   if (numeric)
   {
@@ -1418,7 +1425,10 @@ QString ScpiServer::handleInstrument(const Command &cmd, bool &isQuery)
   else
     index = int(names.indexOf(arg.toUpper()));
   if (index < 0 || index >= names.size())
+  {
+    m_selected = -1;
     return refuse(isQuery, -224, "Illegal parameter value");
+  }
   m_selected = index;
   return {};
 }
