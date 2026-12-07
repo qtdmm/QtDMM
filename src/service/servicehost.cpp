@@ -9,6 +9,7 @@
 
 #include "service/hislipserver.h"
 #include "service/mdnsresponder.h"
+#include "recording/resulttable.h"
 #include "service/scpiserver.h"
 #include "service/webviewserver.h"
 
@@ -22,6 +23,7 @@ std::optional<quint16> s_vxi11PortmapperPort;
 
 ServiceHost::ServiceHost(QObject *parent)
   : QObject(parent)
+  , m_results(new ResultTable(this))
   , m_scpi(new ScpiServer(this))
   , m_mdns(new MdnsResponder(this))
   , m_hislip(new HislipServer(m_scpi->endpoint(), this))
@@ -36,10 +38,16 @@ ServiceHost::ServiceHost(QObject *parent)
   connect(m_vxi11, &Vxi11Server::linksChanged, this, [this](int) { updateStatus(); });
   connect(m_webView, &WebViewServer::viewersChanged, this, [this](int) { updateStatus(); });
   m_scpi->setWebViewUrlSource([this] { return webViewUrl(); });
+  m_scpi->setResultTable(m_results);
+  // a table that goes is kept in the open project first
+  connect(m_results, &ResultTable::aboutToReset, m_results, &ResultTable::saveToProject);
   m_scpi->setAllOff([] { OutputRegistry::instance().allOff(); });   // QTDMM:OUTPut:ALL:OFF
 }
 
-ServiceHost::~ServiceHost() = default;
+ServiceHost::~ServiceHost()
+{
+  m_results->saveToProject();
+}
 
 void ServiceHost::setScreenshotSource(std::function<QByteArray(const QByteArray &)> source)
 {

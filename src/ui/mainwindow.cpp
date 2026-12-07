@@ -43,6 +43,8 @@
 #include "ui/frameclock.h"
 #include "ui/meterview.h"
 #include "ui/poincareview.h"
+#include "ui/resultswidget.h"
+#include "ui/views/resultplot.h"
 #include "ui/xyview.h"
 #include "ui/graphmodel.h"
 #include "ui/graphdisplaygroups.h"
@@ -125,6 +127,7 @@ static const char *kBasketKey = "Windows/basket";
 #include "ui/shortcuts.h"
 #include "service/devicesession.h"
 #include "service/scpiserver.h"
+#include "recording/resulttable.h"
 #include "service/servicehost.h"
 #include "core/workspacefile.h"
 #include "ui/dialogs/exportdlg.h"
@@ -484,6 +487,11 @@ void MainWindow::createViews()
   applyPlotColors(m_xyPlot);
   m_xyPlot->setContextMenuPolicy(Qt::CustomContextMenu);
   m_xyWin = addView(m_xyPlot, m_xyPlot->windowTitle(), MdiArranger::Table, "xy");
+
+  // what a script sends back (QTDMM:RESult): the table and its XY graph
+  m_results = new ResultsWidget(m_session->host()->results(), this);
+  applyPlotColors(m_results->plot());
+  m_resultsWin = addView(m_results, m_results->windowTitle(), MdiArranger::Table, "results");
   connect(m_xyPlot, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos)
   {
     windowMenu(m_xyWin, m_xyPlot->mapToGlobal(pos));
@@ -684,6 +692,18 @@ void MainWindow::createViews()
   m_xyAction = windowAction(m_xyWin, tr("&XY diagram"), "", "qtdmm-xy",
     tr("Plot one measured value against another in an XY diagram."));
   m_xyAction->setObjectName("action_WindowXY");
+  m_resultsAction = windowAction(m_resultsWin, tr("Results"), "", "qtdmm-xy",
+    tr("<html><head/><body><p><span style=\" font-weight:600;\">Results</span></p>"
+       "<p>The results a script sends with QTDMM:RESult: a table and its XY graph. "
+       "Opens by itself when a script starts a table.</p></body></html>"));
+  m_resultsAction->setObjectName("action_WindowResults");
+  // a script starts a table: the window comes
+  connect(m_session->host()->results(), &ResultTable::reset, this, [this]
+  {
+    if (!m_session->host()->results()->columns().isEmpty() && !m_restoring)
+      m_resultsAction->setChecked(true);
+    updateEmptyStart();
+  });
   m_basketAction = windowAction(m_basketWin, tr("Pro&ject"), "Ctrl+6", "document-open",
     tr("<html><head/><body><p><span style=\" font-weight:600;\">Project</span></p>"
        "<p>The files of a project: its benches, recordings, pictures, PDFs, LabPlot projects. "
@@ -2335,7 +2355,9 @@ void MainWindow::updateEmptyStart()
 {
   const QList<QMdiSubWindow *> graphWins = graphWindows();
   const bool showsFile = std::any_of(graphWins.cbegin(), graphWins.cend(), [this](QMdiSubWindow *w) { return graphViewOf(w)->showsFile(); });
-  const bool empty = m_session->controllers().isEmpty() && m_pendingOpen.isEmpty() && !showsFile;
+  // a script's results are something to see too, without a device
+  const bool empty = m_session->controllers().isEmpty() && m_pendingOpen.isEmpty() && !showsFile
+                     && m_session->host()->results()->columns().isEmpty();
   const bool noDevices = m_wid->devices()->list().isEmpty();
   m_emptyConnect->setVisible(!noDevices);
   // nothing to see behind the start page; checked stays what comes back
@@ -2863,7 +2885,7 @@ void MainWindow::createShortcuts(const QList<QAction *> &workspace)
   for (QAction *a : { m_sidebarAction, m_displayAction, m_meterAction, m_newMeterAction, action_Graph,
                       m_readingsAction, m_poincareAction, m_newPoincareAction, m_histogramAction, m_newHistogramAction,
                       m_heatmapAction, m_newHeatmapAction,
-                      m_xyAction, m_newXYAction, m_newGraphAction, m_basketAction, m_titleBars, m_toolbars,
+                      m_xyAction, m_newXYAction, m_resultsAction, m_newGraphAction, m_basketAction, m_titleBars, m_toolbars,
                       m_fullScreen })
     m_shortcuts->add(a, windows);
   for (QAction *a : workspace)
@@ -3040,6 +3062,7 @@ void MainWindow::on_action_Menu_triggered()
     m_menu->addAction(m_heatmapAction);
     m_menu->addAction(action_Graph);
     m_menu->addAction(m_readingsAction);
+    m_menu->addAction(m_resultsAction);
     m_menu->addAction(m_basketAction);
     // Arrange has its button next to the menu's; here only while the toolbar is hidden
     m_arrangeEntry = new QAction(m_arrangeMenu->title(), m_menu);
@@ -4795,6 +4818,7 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
   m_readingsAction->setChecked(get("Windows/readings", false).toBool());
   m_poincareAction->setChecked(get("Windows/poincare", false).toBool());
   m_xyAction->setChecked(get("Windows/xy", false).toBool());
+  m_resultsAction->setChecked(get("Windows/results", false).toBool());
   m_histogramAction->setChecked(get("Windows/histogram", false).toBool());
   m_heatmapAction->setChecked(get("Windows/heatmap", false).toBool());
   m_basketAction->setChecked(get(kBasketKey, false).toBool());
@@ -4975,6 +4999,7 @@ void MainWindow::storeWorkspace(const WorkspaceSet &set)
   set("Windows/readings", m_readingsAction->isChecked());
   set("Windows/poincare", m_poincareAction->isChecked());
   set("Windows/xy", m_xyAction->isChecked());
+  set("Windows/results", m_resultsAction->isChecked());
   set("Windows/histogram", m_histogramAction->isChecked());
   set("Windows/heatmap", m_heatmapAction->isChecked());
   set(kBasketKey, m_basketAction->isChecked());
@@ -6419,6 +6444,8 @@ void MainWindow::setDesign(int design)
   for (QMdiSubWindow *win : heatmapWindows())
     if (HeatmapView *view = heatmapViewOf(win))
       applyPlotColors(view->plot());
+  applyPlotColors(m_results->plot());
+  applyFrame(m_results, false);
   for (QAction *a : m_designMenu->actions())
     a->setChecked(a->data().toInt() == design);
   // at once, so the settings dialog shows the design of the menu (and its

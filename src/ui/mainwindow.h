@@ -59,6 +59,7 @@ class AnalogMeter;
 class MeterView;
 class PoincareView;
 class ReadingsWidget;
+class ResultsWidget;
 class PoincarePlot;
 class XYPlot;
 class XYView;
@@ -244,6 +245,9 @@ protected:
   QAction    *m_newMeterAction = nullptr;
   QAction    *m_newPoincareAction = nullptr;
   QAction    *m_xyAction = nullptr;
+  QAction    *m_resultsAction = nullptr;
+  ResultsWidget *m_results = nullptr;
+  QMdiSubWindow *m_resultsWin = nullptr;
   QAction    *m_newXYAction = nullptr;
   XYPlot     *m_xyPlot = nullptr;
   QMdiSubWindow *m_xyWin = nullptr;

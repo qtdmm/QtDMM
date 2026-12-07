@@ -16,6 +16,7 @@
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
 #include "core/projectfolder.h"
+#include "recording/resulttable.h"
 #include "testutil.h"
 
 namespace
@@ -771,6 +772,52 @@ int main(int argc, char **argv)
       QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
     check(!supply.state(0).output && r.remoteClients() == 0, "the connection dropped: off again");
     r.stop();
+  }
+
+  // QTDMM:RESult: the table a script sends back
+  {
+    ScpiServer r;
+    check(ask(r, "QTDMM:RES:COUN?").isEmpty() && ask(r, "SYST:ERR?").startsWith("-221,"), "results: refused without a table");
+    ResultTable table;
+    r.setResultTable(&table);
+    int resets = 0, rows = 0, kept = 0;
+    QObject::connect(&table, &ResultTable::reset, [&] { ++resets; });
+    QObject::connect(&table, &ResultTable::rowAdded, [&] { ++rows; });
+    QObject::connect(&table, &ResultTable::aboutToReset, [&] { kept += table.rowCount(); });
+    check(r.process("QTDMM:RES:ROW 1,2").isEmpty() && ask(r, "SYST:ERR?").startsWith("-221,"), "results: no row without columns");
+    r.process("QTDMM:RES:COL \"U[V],I [ mA ]\";:QTDMM:RES:NAME \"Diode 1\"");
+    check(table.columns() == QStringList{ "U", "I" } && table.units() == QStringList{ "V", "mA" } && resets == 1,
+          "results: columns with units " + table.columns().join('|') + ' ' + table.units().join('|'));
+    check(ask(r, "QTDMM:RES:COL?") == "\"U[V]\",\"I[mA]\"" && ask(r, "QTDMM:RES:NAME?") == "\"Diode 1\"",
+          "results: COL? NAME? " + ask(r, "QTDMM:RES:COL?"));
+    r.process("QTDMM:RES:ROW 0.6,1.2e-3");
+    r.process("QTDMM:RESult:ROW 0.65, 12");
+    check(ask(r, "QTDMM:RES:COUN?") == "2" && rows == 2 && table.row(1) == QList<double>{ 0.65, 12 }, "results: two rows");
+    r.process("QTDMM:RES:ROW 1");
+    check(ask(r, "SYST:ERR?").startsWith("-109,"), "results: a row too short");
+    r.process("QTDMM:RES:ROW 1,2,3");
+    check(ask(r, "SYST:ERR?").startsWith("-108,"), "results: a row too long");
+    r.process("QTDMM:RES:ROW 1,x");
+    check(ask(r, "SYST:ERR?").startsWith("-104,") && table.rowCount() == 2, "results: not a number");
+    check(table.toCsv() == "U [V],I [mA]\n0.6,0.0012\n0.65,12\n", "results: CSV " + QString::fromUtf8(table.toCsv()));
+    r.process("QTDMM:RES:CLE");
+    check(table.rowCount() == 0 && table.columns().size() == 2 && kept == 2, "results: CLEar keeps the columns");
+    r.process("QTDMM:RES:COL \"a\",\"b\",\"c\"");
+    check(table.columns() == QStringList{ "a", "b", "c" } && table.units() == QStringList{ "", "", "" },
+          "results: columns as separate strings");
+    // a table that goes is kept in the open project
+    QTemporaryDir project;
+    ProjectFolder::set(project.path());
+    QObject::connect(&table, &ResultTable::aboutToReset, &table, &ResultTable::saveToProject);   // as ServiceHost
+    r.process("QTDMM:RES:NAME \"run/1\";:QTDMM:RES:ROW 1,2,3");
+    r.process("QTDMM:RES:ROW 4,5,6;:QTDMM:RES:CLE;:QTDMM:RES:ROW 7,8,9;:QTDMM:RES:CLE");
+    const QDir analysis(ProjectFolder::dirFor(project.path(), ProjectFolder::Analysis));
+    QFile first(analysis.filePath("run_1.csv"));
+    check(first.open(QIODevice::ReadOnly) && first.readAll() == "a,b,c\n1,2,3\n4,5,6\n"
+            && QFileInfo::exists(analysis.filePath("run_1 2.csv")),
+          "results: kept in the project " + analysis.entryList(QDir::Files).join('|'));
+    check(table.saveToProject().isEmpty(), "results: an empty table is not kept");
+    ProjectFolder::set(QString());
   }
 
   if (failed)
