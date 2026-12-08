@@ -1,0 +1,148 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// The script editor: indenting, commenting, the Python highlighter's strings
+// over lines, saving, reading a file changed outside, a traceback's line as a
+// link (with python3: a real script that fails). Argument: tools/qtdmm-py.
+
+#include <QtWidgets>
+
+#include "core/settings.h"
+#include "service/scriptrunner.h"
+#include "testutil.h"
+#include "ui/codeedit.h"
+#include "ui/pythonhighlighter.h"
+#include "ui/scripteditor.h"
+
+namespace
+{
+void key(QWidget *w, int k, Qt::KeyboardModifiers m = Qt::NoModifier, const QString &text = {})
+{
+  QKeyEvent press(QEvent::KeyPress, k, m, text);
+  QCoreApplication::sendEvent(w, &press);
+}
+
+void type(QWidget *w, const QString &text)
+{
+  for (const QChar c : text)
+    key(w, 0, Qt::NoModifier, QString(c));
+}
+}
+
+int main(int argc, char **argv)
+{
+  QApplication app(argc, argv);
+  const QString package = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QString();
+  QTemporaryDir tmp;
+  const QDir dir(tmp.path());
+
+  // CodeEdit: indent after ':', Tab to the next step, Backspace a step back, comments
+  {
+    CodeEdit e;
+    type(&e, "for x in y:");
+    key(&e, Qt::Key_Return);
+    type(&e, "a = 1");
+    key(&e, Qt::Key_Return);
+    check(e.toPlainText() == "for x in y:\n    a = 1\n    ", "indent: after ':' one step, then kept: " + e.toPlainText());
+    key(&e, Qt::Key_Backspace);
+    check(e.toPlainText().endsWith("a = 1\n"), "indent: Backspace in the indent goes a whole step");
+    type(&e, "b");
+    key(&e, Qt::Key_Tab);
+    check(e.toPlainText().endsWith("\nb   "), "Tab: to the next step of four: " + e.toPlainText());
+    e.setPlainText("x = 1\n    y = 2\n");
+    e.selectAll();
+    e.toggleComment();
+    check(e.toPlainText() == "# x = 1\n#     y = 2\n", "comment: in at the smallest indent: " + e.toPlainText());
+    e.selectAll();
+    e.toggleComment();
+    check(e.toPlainText() == "x = 1\n    y = 2\n", "comment: out again: " + e.toPlainText());
+    e.selectAll();
+    e.indentLines(false);
+    check(e.toPlainText() == "    x = 1\n        y = 2\n", "indent lines: one step");
+    e.selectAll();
+    e.indentLines(true);
+    check(e.toPlainText() == "x = 1\n    y = 2\n", "unindent lines: one step back");
+  }
+
+  // the highlighter: a """ string goes on over the next line
+  {
+    QTextDocument doc;
+    doc.setPlainText("a = \"\"\"one\ntwo # not a comment\nthree\"\"\" # a comment\nb = 1");
+    PythonHighlighter h(&doc);
+    h.rehighlight();
+    check(doc.findBlockByNumber(0).userState() == 1 && doc.findBlockByNumber(1).userState() == 1
+            && doc.findBlockByNumber(2).userState() == 0 && doc.findBlockByNumber(3).userState() == 0,
+          "highlighter: the triple string open over two lines, closed in the third");
+  }
+
+  // the editor: open, save, read again when changed outside, tracebacks
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("editor", cfgDir.path());
+    QString ranPath;
+    ScriptEditor editor(&cfg, [&](const QString &p, bool) -> ScriptRunner * { ranPath = p; return nullptr; },
+                        [] { return QStringList{ "SIMPSU" }; }, nullptr);
+    const QString file = dir.filePath("t.py");
+    {
+      QFile f(file);
+      check(f.open(QIODevice::WriteOnly) && f.write("print(1)\n") > 0, "wrote t.py");
+    }
+    check(editor.open(file) && editor.fileCount() == 1 && editor.currentPath() == QFileInfo(file).absoluteFilePath(), "open");
+    check(editor.open(file) && editor.fileCount() == 1, "open again: the same tab");
+    editor.currentEdit()->moveCursor(QTextCursor::End);
+    editor.currentEdit()->insertPlainText("print(2)\n");
+    QStringList saved;
+    QObject::connect(&editor, &ScriptEditor::saved, [&](const QString &p) { saved << p; });
+    editor.run();   // saves first
+    QFile f(file);
+    check(f.open(QIODevice::ReadOnly) && f.readAll() == "print(1)\nprint(2)\n" && saved.size() == 1,
+          "run: saved first, saved() said so");
+    f.close();
+    check(ranPath == QFileInfo(file).absoluteFilePath(), "run: the runner got the file");
+    QCoreApplication::processEvents();
+    {
+      QFile g(file);
+      check(g.open(QIODevice::WriteOnly) && g.write("print('outside')\n") > 0, "changed outside");
+    }
+    check(waitFor([&] { return editor.currentEdit()->toPlainText() == "print('outside')\n"; }, 5000),
+          "a file changed outside is read again: " + editor.currentEdit()->toPlainText());
+    check(ScriptEditor::tracebackLine(QString("  File \"%1\", line 7, in <module>").arg(file), file) == 7,
+          "traceback: its line in this file");
+    check(ScriptEditor::tracebackLine("  File \"/elsewhere/x.py\", line 7, in f", file) == 0, "traceback: another file");
+    check(ScriptEditor::tracebackLine("nothing", file) == 0, "traceback: not one");
+    editor.currentEdit()->document()->setModified(false);
+    editor.close();
+  }
+
+  // with python3: a script that fails, its traceback a link to the line
+  if (!package.isEmpty() && !ScriptRunner::defaultInterpreter().isEmpty())
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("editor2", cfgDir.path());
+    ScriptRunner runner;
+    runner.setPackageDir(package);
+    ScriptEditor editor(&cfg, [&](const QString &p, bool) -> ScriptRunner * { return runner.start(p) ? &runner : nullptr; },
+                        [] { return QStringList(); }, nullptr);
+    const QString file = dir.filePath("fails.py");
+    {
+      QFile g(file);
+      check(g.open(QIODevice::WriteOnly) && g.write("x = 1\ny = 1 / 0\n") > 0, "wrote fails.py");
+    }
+    editor.open(file);
+    bool done = false;
+    QObject::connect(&runner, &ScriptRunner::finished, [&] { done = true; });
+    editor.run();
+    check(waitFor([&] { return done; }, 10000), "failing script ended");
+    QCoreApplication::processEvents();
+    const QString html = editor.currentOutput()->toHtml();
+    check(html.contains("href=\"line:2\"") && editor.currentOutput()->toPlainText().contains("ZeroDivisionError"),
+          "traceback: the line as a link line:2");
+    editor.close();
+  }
+
+  if (failed)
+    qWarning() << failed << "check(s) failed";
+  else
+    qInfo() << "all checks passed";
+  return failed ? 1 : 0;
+}

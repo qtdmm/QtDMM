@@ -8,6 +8,8 @@
 #include <functional>
 
 class ScriptConsole;
+class ScriptEditor;
+class ScriptRunner;
 class ScriptService;
 class Settings;
 
@@ -24,9 +26,16 @@ public:
   ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent);
 
   /// Runs @p entry: asks first for a project's script not trusted yet and
-  /// whether it may switch outputs (once per script); false when it did not start.
-  bool        run(const ScriptLibrary::Entry &entry, bool askArguments = false);
+  /// whether it may switch outputs (once per script); null when it did not
+  /// start. Its output goes to the console unless @p toConsole is false
+  /// (the editor shows it itself).
+  ScriptRunner *run(const ScriptLibrary::Entry &entry, bool askArguments = false, bool toConsole = true);
+  /// The entry of @p path: project, own or example by its folder (own for another).
+  ScriptLibrary::Entry entryFor(const QString &path) const;
+  /// Opens @p path in the script editor.
+  void        edit(const QString &path);
   ScriptConsole *console() const { return m_console; }
+  ScriptEditor *editor() const { return m_editor; }
   /// The setting Scripts/interpreter to the service (at the start, after a change).
   void        applyInterpreter();
 
@@ -41,4 +50,5 @@ private:
   std::function<QString()> m_project;
   ScriptLibrary m_library;
   ScriptConsole *m_console;
+  ScriptEditor *m_editor;
 };
