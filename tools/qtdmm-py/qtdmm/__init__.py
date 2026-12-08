@@ -383,6 +383,21 @@ class Device:
             time.sleep(interval)
         raise TimeoutError(f"{self.name}: not stable within {tol} after {timeout} s")
 
+    def channels(self) -> list[tuple[int, str, str]]:
+        """The device's values as (channel, what it measures, unit), e.g.
+        (2, "current.dc", "A"); empty before its first reading."""
+        answer = self._ask("QTDMM:CHANnel:CATalog?")
+        return [(int(n), port, unit) for n, port, unit in
+                re.findall(r'(\d+),"((?:[^"]|"")*)","((?:[^"]|"")*)"', answer)]
+
+    def channel_for(self, unit: str, start: int = 1) -> "Device | None":
+        """The first channel from @p start whose unit is @p unit ("A", "V"):
+        the current of a supply that measures it, say; None when it has none."""
+        for n, _, u in self.channels():
+            if n >= start and u == unit:
+                return self.channel(n)
+        return None
+
     # -- supply and generator -----------------------------------------------
     @property
     def voltage(self) -> float:

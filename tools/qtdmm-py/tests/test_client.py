@@ -133,6 +133,9 @@ class FakeQtdmm:
         if h == "QTDMM:REMOTE:TOKEN":
             self.token = unq
             return None
+        if h == "QTDMM:CHANNEL:CATALOG?":
+            return ('1,"voltage.dc","V",2,"current.dc","A"' if self.selected == "PSU"
+                    else '1,"voltage.dc","V"' if self.selected == "DMM" else "")
         if h == "UNIT?":
             return '"A"'
         if h == "QTDMM:RESULT:COLUMNS":
@@ -264,6 +267,14 @@ class ClientTest(unittest.TestCase):
             self.assertIn('QTDMM:RECord:SAVE "run.csv"', self.fake.log)
             self.assertEqual(self.fake.marks, ["here"])
 
+    def test_channel_for(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            psu = qd.device("PSU")
+            self.assertEqual(psu.channels(), [(1, "voltage.dc", "V"), (2, "current.dc", "A")])
+            self.assertEqual(psu.channel_for("A")._channel, 2)
+            self.assertIsNone(qd.device("DMM").channel_for("A"))
+            self.assertIsNone(qd.device("GEN").channel_for("V"))
+
     def test_stale_reading_is_nan(self):
         with qtdmm.connect(port=self.fake.port) as qd:
             self.assertTrue(math.isnan(qd.device("OLD").read(avg=2, interval=0)))
@@ -346,10 +357,13 @@ class ClientTest(unittest.TestCase):
         return r.stdout
 
     def test_examples(self):
-        self.run_example("diode_curve.py", "--psu", "PSU", "--points", "5")
+        self.run_example("diode_curve.py", "--psu", "PSU", "--points", "5", "--settle", "0")
+        self.assertIn("READ? (@2)", self.fake.log)   # the supply's current, not its voltage
         self.assertEqual(self.fake.columns, ["U[V]", "I[A]"])
         self.assertEqual(len(self.fake.rows), 5)
         self.assertFalse(self.fake.state[("PSU", "OUTP1")])
+        self.run_example("diode_curve.py", "--psu", "PSU", "--vmeter", "DMM", "--points", "5", "--settle", "0")
+        self.assertEqual(self.fake.columns, ["U_D[V]", "I[A]"])   # over the diode's voltage
         self.run_example("bode.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
         self.assertEqual(self.fake.columns, ["f[Hz]", "Vout[V]", "Gain[dB]"])
         self.assertEqual(len(self.fake.rows), 3)
