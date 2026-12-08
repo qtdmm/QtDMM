@@ -1,0 +1,249 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "ui/scriptsmenu.h"
+
+#include "core/projectfolder.h"
+#include "core/settings.h"
+#include "service/scriptrunner.h"
+#include "service/scriptservice.h"
+#include "ui/scriptconsole.h"
+
+#include <QCheckBox>
+#include <QDesktopServices>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QInputDialog>
+#include <QMessageBox>
+#include <QProcess>
+#include <QPushButton>
+#include <QRegularExpression>
+#include <QUrl>
+
+namespace
+{
+const QString kInterpreterKey = QStringLiteral("Scripts/interpreter");
+
+void openInEditor(const QString &path)
+{
+  QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+}
+
+ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent)
+  : QMenu(parent)
+  , m_service(service)
+  , m_settings(settings)
+  , m_project(std::move(project))
+  , m_library(settings)
+  , m_console(new ScriptConsole(parent))
+{
+  setTitle(tr("Scripts"));
+  setToolTipsVisible(true);
+  connect(this, &QMenu::aboutToShow, this, &ScriptsMenu::rebuild);
+  applyInterpreter();
+}
+
+void ScriptsMenu::applyInterpreter()
+{
+  m_service->setInterpreter(QProcess::splitCommand(m_settings->getString(kInterpreterKey)));
+}
+
+void ScriptsMenu::rebuild()
+{
+  clear();
+  // the running ones first: Stop at hand
+  for (ScriptRunner *r : m_service->running())
+  {
+    const QString name = QFileInfo(r->script()).completeBaseName();
+    QAction *a = addAction(QIcon::fromTheme("process-stop"), tr("Stop %1").arg(QString(name).replace('&', "&&")));
+    connect(a, &QAction::triggered, r, &ScriptRunner::stop);
+  }
+  if (!m_service->running().isEmpty())
+    addSeparator();
+
+  const QString project = m_project();
+  const QList<ScriptLibrary::Entry> all = ScriptLibrary::list(project, m_settings->configDir());
+  QList<ScriptLibrary::Entry> mine, examples, ofProject;
+  for (const ScriptLibrary::Entry &e : all)
+    (e.origin == ScriptLibrary::Project ? ofProject : e.origin == ScriptLibrary::Own ? mine : examples) << e;
+  if (!project.isEmpty())
+    addEntries(tr("Project"), ofProject);
+  addEntries(tr("My scripts"), mine);
+  addEntries(tr("Examples"), examples);
+  if (all.isEmpty())
+    addAction(tr("No scripts yet"))->setEnabled(false);
+
+  addSeparator();
+  QMenu *create = addMenu(QIcon::fromTheme("document-new"), tr("&New script"));
+  QAction *inProject = create->addAction(tr("In the &project..."));
+  inProject->setEnabled(!project.isEmpty());
+  connect(inProject, &QAction::triggered, this, [this] { newScript(true); });
+  connect(create->addAction(tr("&My script...")), &QAction::triggered, this, [this] { newScript(false); });
+  QMenu *folders = addMenu(QIcon::fromTheme("document-open"), tr("Open &folder"));
+  const auto addFolder = [folders](const QString &text, const QString &dir)
+  {
+    QAction *a = folders->addAction(text);
+    a->setEnabled(!dir.isEmpty());
+    QObject::connect(a, &QAction::triggered, folders, [dir]
+    {
+      QDir().mkpath(dir);
+      QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+    });
+  };
+  if (!project.isEmpty())
+    addFolder(tr("The &project's scripts"), ScriptLibrary::projectDir(project));
+  addFolder(tr("&My scripts"), ScriptLibrary::ownDir(m_settings->configDir()));
+  addFolder(tr("&Examples"), ScriptLibrary::examplesDir());
+  connect(addAction(tr("Python &interpreter...")), &QAction::triggered, this, &ScriptsMenu::chooseInterpreter);
+  connect(addAction(tr("Script &output")), &QAction::triggered, this, [this]
+  {
+    m_console->show();
+    m_console->raise();
+    m_console->activateWindow();
+  });
+}
+
+void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::Entry> &entries)
+{
+  if (entries.isEmpty())
+    return;
+  addSection(title);
+  for (const ScriptLibrary::Entry &e : entries)
+  {
+    QMenu *m = addMenu(QIcon::fromTheme("system-run"), QString(e.name).replace('&', "&&"));
+    const QStringList args = m_library.arguments(e.path);
+    QAction *runIt = m->addAction(tr("&Run"));
+    runIt->setToolTip(args.isEmpty() ? e.path : e.path + "\n" + args.join(' '));
+    connect(runIt, &QAction::triggered, this, [this, e] { run(e); });
+    connect(m->addAction(tr("Run with &arguments...")), &QAction::triggered, this, [this, e] { run(e, true); });
+    QAction *outputs = m->addAction(tr("May switch &outputs"));
+    outputs->setCheckable(true);
+    outputs->setChecked(m_library.mayUseOutputs(e.path));
+    outputs->setToolTip(tr("Whether this script may set power supplies and function generators and switch their outputs"));
+    connect(outputs, &QAction::toggled, this, [this, e](bool on) { m_library.setMayUseOutputs(e.path, on); });
+    m->addSeparator();
+    if (e.origin == ScriptLibrary::Example)
+      connect(m->addAction(tr("&Copy to my scripts")), &QAction::triggered, this, [this, e]
+      {
+        const QString dir = ScriptLibrary::ownDir(m_settings->configDir());
+        QDir().mkpath(dir);
+        QString target = QDir(dir).filePath(QFileInfo(e.path).fileName());
+        for (int n = 2; QFileInfo::exists(target); ++n)
+          target = QDir(dir).filePath(QString("%1 %2.py").arg(e.name).arg(n));
+        if (QFile::copy(e.path, target))
+        {
+          QFile(target).setPermissions(QFile(target).permissions() | QFileDevice::WriteOwner);
+          openInEditor(target);
+        }
+      });
+    else
+      connect(m->addAction(tr("Open in &editor")), &QAction::triggered, this, [e] { openInEditor(e.path); });
+  }
+}
+
+bool ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments)
+{
+  QWidget *window = parentWidget();
+  QStringList args = m_library.arguments(entry.path);
+  if (askArguments)
+  {
+    bool ok = false;
+    const QString line = QInputDialog::getText(window, tr("Run %1").arg(entry.name),
+                                               tr("Arguments, as on a command line:"), QLineEdit::Normal,
+                                               QStringList(args).replaceInStrings(QRegularExpression("^(.*\\s.*)$"), "\"\\1\"").join(' '), &ok);
+    if (!ok)
+      return false;
+    args = QProcess::splitCommand(line);
+    m_library.setArguments(entry.path, args);
+  }
+  // asked once: a project's script not trusted yet, whether it may switch outputs
+  const bool trusted = m_library.isTrusted(entry);
+  if (!trusted || !m_library.outputsDecided(entry.path))
+  {
+    QMessageBox box(window);
+    box.setIcon(trusted ? QMessageBox::Question : QMessageBox::Warning);
+    box.setWindowTitle(tr("Run %1").arg(entry.name));
+    box.setText(trusted ? tr("Run the script %1?").arg(entry.name)
+                        : tr("The script %1 came with the project. It runs as a program with your rights: "
+                             "run it only if you know where it comes from.").arg(entry.name));
+    box.setInformativeText(QDir::toNativeSeparators(entry.path));
+    auto *outputs = new QCheckBox(tr("It may set power supplies and function generators and switch their outputs"), &box);
+    outputs->setChecked(m_library.mayUseOutputs(entry.path));
+    box.setCheckBox(outputs);
+    QPushButton *go = box.addButton(tr("&Run"), QMessageBox::AcceptRole);
+    box.addButton(QMessageBox::Cancel);
+    box.setDefaultButton(trusted ? go : qobject_cast<QPushButton *>(box.button(QMessageBox::Cancel)));
+    box.exec();
+    if (box.clickedButton() != go)
+      return false;
+    if (!trusted)
+      m_library.trust(entry.path);
+    m_library.setMayUseOutputs(entry.path, outputs->isChecked());
+  }
+  QString error;
+  ScriptRunner *runner = m_service->run(entry.path, args, m_library.mayUseOutputs(entry.path), &error);
+  if (!runner)
+  {
+    QMessageBox::warning(window, tr("Run %1").arg(entry.name), error);
+    return false;
+  }
+  m_console->addRun(runner, entry.name);
+  return true;
+}
+
+void ScriptsMenu::newScript(bool inProject)
+{
+  QWidget *window = parentWidget();
+  bool ok = false;
+  QString name = QInputDialog::getText(window, tr("New script"), tr("Name:"), QLineEdit::Normal, QString(), &ok).trimmed();
+  if (!ok || name.isEmpty())
+    return;
+  name.replace(QRegularExpression(R"([/\\:*?"<>|])"), "_");
+  if (name.endsWith(".py", Qt::CaseInsensitive))
+    name.chop(3);
+  const QString project = m_project();
+  const QString dir = inProject && !project.isEmpty() ? ProjectFolder::dirFor(project, ProjectFolder::Scripts)
+                                                      : ScriptLibrary::ownDir(m_settings->configDir());
+  QDir().mkpath(dir);
+  const QString path = QDir(dir).filePath(name + ".py");
+  if (QFileInfo::exists(path))
+  {
+    QMessageBox::warning(window, tr("New script"), tr("%1 exists already.").arg(QDir::toNativeSeparators(path)));
+    return;
+  }
+  QString devices;
+  for (const QString &d : m_service->deviceNames())
+    devices += QString("#   qd.device(\"%1\")\n").arg(d);
+  const QString text = QString("# %1\n"
+                               "# Run from QtDMM: Scripts > %1 > Run. See docs/user/python.md.\n"
+                               "import qtdmm\n\n"
+                               "# the devices open now:\n%2\n"
+                               "with qtdmm.connect() as qd:\n"
+                               "    print(qd.identify())\n").arg(name, devices.isEmpty() ? QStringLiteral("#   (none)\n") : devices);
+  QFile f(path);
+  if (!f.open(QIODevice::WriteOnly) || f.write(text.toUtf8()) < 0)
+  {
+    QMessageBox::warning(window, tr("New script"), tr("Could not write %1.").arg(QDir::toNativeSeparators(path)));
+    return;
+  }
+  f.close();
+  m_library.trust(path);   // written here: no question about where it comes from
+  openInEditor(path);
+}
+
+void ScriptsMenu::chooseInterpreter()
+{
+  const QStringList found = ScriptRunner::defaultInterpreter();
+  bool ok = false;
+  const QString line = QInputDialog::getText(
+    parentWidget(), tr("Python interpreter"),
+    tr("The Python that runs the scripts, e.g. the python of a venv with numpy or PyVISA.\n"
+       "Empty: the one found, %1.").arg(found.isEmpty() ? tr("none") : QDir::toNativeSeparators(found.join(' '))),
+    QLineEdit::Normal, m_settings->getString(kInterpreterKey), &ok);
+  if (!ok)
+    return;
+  m_settings->setString(kInterpreterKey, line.trimmed());
+  m_settings->save();
+  applyInterpreter();
+}

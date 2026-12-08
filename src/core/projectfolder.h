@@ -9,7 +9,7 @@
 /// not put somewhere else by habit.
 ///
 /// Files go into a folder of their kind in it (benches, recordings, images,
-/// analysis, documents) while that is on (setByType(), default): made with
+/// analysis, documents, scripts) while that is on (setByType(), default): made with
 /// the first file of the kind, named in English on disk; project.qtdmm keeps
 /// the name in each language for the project view ("folders").
 namespace ProjectFolder
@@ -22,7 +22,8 @@ enum Kind
   Images,       ///< pictures of the graph, the Poincaré plot
   Analysis,     ///< LabPlot projects and their CSV
   Documents,    ///< PDF, log, anything else
-  Photos        ///< photos of the setup (PhotoStore), not by suffix
+  Photos,       ///< photos of the setup (PhotoStore), not by suffix
+  Scripts       ///< Python scripts QtDMM runs (.py)
 };
 
 /// The project's own file in its folder: name, description, folders, the

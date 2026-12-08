@@ -44,6 +44,7 @@
 #include "ui/meterview.h"
 #include "ui/poincareview.h"
 #include "ui/resultswidget.h"
+#include "ui/scriptsmenu.h"
 #include "ui/views/resultplot.h"
 #include "ui/xyview.h"
 #include "ui/graphmodel.h"
@@ -1885,6 +1886,18 @@ void MainWindow::fillViewToolbar()
   toolBarDMM->addAction(m_heatmapAction);
   toolBarDMM->addAction(action_Graph);
   toolBarDMM->addAction(m_readingsAction);
+  // Python scripts that drive the bench: run, stop, new; their output in a window of its own
+  m_scriptsMenu = new ScriptsMenu(m_session->host()->scripts(), m_wid->settings(),
+                                  [this] { return m_basket->folder(); }, this);
+  m_scriptsAction = m_scriptsMenu->menuAction();
+  m_scriptsAction->setIcon(QIcon::fromTheme("system-run"));
+  m_scriptsAction->setText(tr("Scripts"));
+  m_scriptsAction->setObjectName("action_Scripts");
+  m_scriptsAction->setToolTip(tr("Python scripts that drive the bench: run, stop, write a new one"));
+  toolBarDMM->addSeparator();
+  toolBarDMM->addAction(m_scriptsAction);
+  if (auto *button = qobject_cast<QToolButton *>(toolBarDMM->widgetForAction(m_scriptsAction)))
+    button->setPopupMode(QToolButton::InstantPopup);
   connect(m_displayAction, &QAction::toggled, this, &MainWindow::storeDisplaySLOT);
 
   // a click shows or hides the views of the kind, the arrow lists them; the
@@ -4863,7 +4876,7 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
     applyTableSources();
   }
   // an unchecked action did not toggle: hide its window explicitly
-  for (QAction *a : { m_meterAction, action_Graph, m_readingsAction, m_poincareAction, m_xyAction, m_histogramAction, m_heatmapAction, m_basketAction })
+  for (QAction *a : { m_meterAction, action_Graph, m_readingsAction, m_poincareAction, m_xyAction, m_histogramAction, m_heatmapAction, m_resultsAction, m_basketAction })
     qobject_cast<QWidget *>(a->property("window").value<QObject *>())->setVisible(a->isChecked());
   if (!m_displayAction->isChecked())
     for (QMdiSubWindow *win : panelWindows())

@@ -31,6 +31,8 @@ public:
   ScriptRunner *run(const QString &script, const QStringList &arguments, bool outputs, QString *error = nullptr);
   /// The scripts running now.
   QList<ScriptRunner *> running() const { return m_runners; }
+  /// The names scripts reach the open devices by (INSTrument:CATalog?).
+  QStringList deviceNames() const;
   /// Asks every script to end (ScriptRunner::stop()).
   void        stopAll();
 

@@ -67,6 +67,30 @@ when the connection drops.
 recording length first, the dialog waits in QtDMM; switch that question
 off for scripts.
 
+## Scripts in QtDMM
+
+The toolbar button **Scripts** runs scripts from inside QtDMM; no
+`pip install` needed, QtDMM brings the package along. It lists:
+
+- the scripts of the open project (its folder `scripts`),
+- your own (`scripts` in QtDMM's configuration folder),
+- the examples (read only; *Copy to my scripts* makes one your own).
+
+Each has *Run*, *Run with arguments...* (kept for the next run) and *May
+switch outputs*. *New script* writes a small start with the names of the
+open devices and opens it in your editor.
+
+A script runs as a program of its own with Python 3 (*Python
+interpreter...* chooses another one, such as a venv with numpy). It reaches
+QtDMM on a connection of its own, also with the SCPI server switched off.
+What it prints shows in the window **Script output**, which has *Stop*:
+the script gets Ctrl+C, so `finally` blocks run, and its outputs go off.
+
+The first run of a script asks whether it may set supplies and generators
+and switch their outputs. A script that came with a project somebody else
+made is a program with your rights: QtDMM asks before it runs it the first
+time, and again when it has changed.
+
 ## Examples
 
 In `tools/qtdmm-py/examples`, each with `--help`:

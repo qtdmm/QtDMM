@@ -73,3 +73,8 @@ void ScriptService::stopAll()
   for (ScriptRunner *r : std::as_const(m_runners))
     r->stop();
 }
+
+QStringList ScriptService::deviceNames() const
+{
+  return m_scpi->instrumentNames();
+}

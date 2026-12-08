@@ -8,7 +8,10 @@
 
 #include <QtCore>
 
+#include "core/projectfolder.h"
+#include "core/settings.h"
 #include "service/scpiserver.h"
+#include "service/scriptlibrary.h"
 #include "service/scriptrunner.h"
 #include "service/scriptservice.h"
 #include "testutil.h"
@@ -190,6 +193,43 @@ int main(int argc, char **argv)
     check(none.run(script, {}, false) == nullptr || waitFor([&] { return none.running().isEmpty(); }),
           "service: one that does not start goes again");
     check(waitFor([&] { return scpi.localPort() == 0; }), "service: ... and the listener with it");
+  }
+
+  // ScriptLibrary: the project's, one's own; trust by contents, outputs and arguments by path
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("scripts", cfgDir.path());
+    ScriptLibrary lib(&cfg);
+    const QString project = dir.filePath("proj");
+    const QString projectScripts = ProjectFolder::dirFor(project, ProjectFolder::Scripts);
+    check(projectScripts == ScriptLibrary::projectDir(project) && projectScripts.endsWith("/scripts"),
+          "library: the project's folder scripts/ " + projectScripts);
+    check(ProjectFolder::kindOf("a.py") == ProjectFolder::Scripts, "library: .py is a script");
+    const QString own = ScriptLibrary::ownDir(cfg.configDir());
+    QDir().mkpath(own);
+    const QString a = write(QDir(projectScripts), "b_sweep.py", "print(1)\n");
+    write(QDir(projectScripts), "A_first.py", "print(2)\n");
+    write(QDir(projectScripts), "notes.txt", "x");
+    const QString mine = write(QDir(own), "mine.py", "print(3)\n");
+    const QList<ScriptLibrary::Entry> all = ScriptLibrary::list(project, cfg.configDir());
+    QStringList names;
+    for (const ScriptLibrary::Entry &e : all)
+      if (e.origin != ScriptLibrary::Example)
+        names << QString::number(e.origin) + e.name;
+    check(names == QStringList({ "0A_first", "0b_sweep", "1mine" }), "library: project then own, by name: " + names.join(','));
+    const ScriptLibrary::Entry pa{ a, "b_sweep", ScriptLibrary::Project };
+    check(!lib.isTrusted(pa) && lib.isTrusted({ mine, "mine", ScriptLibrary::Own }),
+          "library: a project's script not trusted, one's own is");
+    lib.trust(a);
+    check(lib.isTrusted(pa), "library: trusted");
+    write(QDir(projectScripts), "b_sweep.py", "print('changed')\n");
+    check(!lib.isTrusted(pa), "library: changed contents ask again");
+    check(!lib.outputsDecided(a) && !lib.mayUseOutputs(a), "library: outputs not decided, not allowed");
+    lib.setMayUseOutputs(a, true);
+    lib.setArguments(a, { "--psu", "SPM 6103" });
+    ScriptLibrary again(&cfg);
+    check(again.outputsDecided(a) && again.mayUseOutputs(a) && again.arguments(a) == QStringList({ "--psu", "SPM 6103" }),
+          "library: kept in the settings");
   }
 
   if (failed)

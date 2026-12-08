@@ -41,6 +41,7 @@ const KindNames kNames[] = {
   { ProjectFolder::Analysis, "analysis", "Auswertung", "Analyse", "Análisis", "Analiza" },
   { ProjectFolder::Documents, "documents", "Dokumente", "Documents", "Documentos", "Dokumenty" },
   { ProjectFolder::Photos, "photos", "Fotos", "Photos", "Fotos", "Zdjęcia" },
+  { ProjectFolder::Scripts, "scripts", "Skripte", "Scripts", "Scripts", "Skrypty" },
 };
 
 // project.qtdmm, empty when there is none; none when it is no JSON object
@@ -172,6 +173,8 @@ ProjectFolder::Kind ProjectFolder::kindOf(const QString &file)
     return Images;
   if (suffix == "lml")
     return Analysis;
+  if (suffix == "py")
+    return Scripts;
   return Documents;
 }
 
