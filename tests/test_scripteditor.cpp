@@ -31,6 +31,9 @@ void type(QWidget *w, const QString &text)
 
 int main(int argc, char **argv)
 {
+  // no display in CI: offscreen, as the other widget tests
+  if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+    qputenv("QT_QPA_PLATFORM", "offscreen");
   QApplication app(argc, argv);
   const QString package = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QString();
   QTemporaryDir tmp;
