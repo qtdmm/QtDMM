@@ -543,7 +543,8 @@ void MeterController::timerEvent(QTimerEvent *)
   // (kern_spezifikation §4.3): the recorder gets a gap, not the old value
   const qint64 t = m_clock.elapsed();
   m_recorder->setStaleAfter(int(m_stale.maxAgeMs()));
-  const bool stale = m_stale.stale(t);
+  // a held value stays: a meter in HOLD may send nothing (OWON CM2100B)
+  const bool stale = m_stale.stale(t) && !m_lastMain.hold;
   if (stale != m_staleShown)
   {
     m_staleShown = stale;
