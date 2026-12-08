@@ -1,0 +1,143 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "service/scriptlibrary.h"
+
+#include "core/projectfolder.h"
+#include "core/settings.h"
+#include "service/scriptrunner.h"
+
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+namespace
+{
+const QString kStateKey = QStringLiteral("Scripts/state");
+const QString kTrustedKey = QStringLiteral("trusted");   // in the state: hashes
+
+QList<ScriptLibrary::Entry> scriptsIn(const QString &dir, ScriptLibrary::Origin origin)
+{
+  QList<ScriptLibrary::Entry> out;
+  if (dir.isEmpty())
+    return out;
+  const QFileInfoList files = QDir(dir).entryInfoList({ "*.py" }, QDir::Files | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+  for (const QFileInfo &fi : files)
+    out << ScriptLibrary::Entry{ fi.absoluteFilePath(), fi.completeBaseName(), origin };
+  return out;
+}
+}
+
+ScriptLibrary::ScriptLibrary(Settings *settings) : m_settings(settings) {}
+
+QString ScriptLibrary::projectDir(const QString &project)
+{
+  if (project.isEmpty())
+    return {};
+  return ProjectFolder::byType() ? QDir(project).filePath(ProjectFolder::folderName(ProjectFolder::Scripts)) : project;
+}
+
+QString ScriptLibrary::ownDir(const QString &configDir)
+{
+  return configDir.isEmpty() ? QString() : QDir(configDir).filePath("scripts");
+}
+
+QString ScriptLibrary::examplesDir()
+{
+  const QString package = ScriptRunner::packageDir();
+  return package.isEmpty() ? QString() : QDir(package).filePath("examples");
+}
+
+QList<ScriptLibrary::Entry> ScriptLibrary::list(const QString &project, const QString &configDir)
+{
+  return scriptsIn(projectDir(project), Project) + scriptsIn(ownDir(configDir), Own)
+         + scriptsIn(examplesDir(), Example);
+}
+
+QString ScriptLibrary::hashOf(const QString &path)
+{
+  QFile f(path);
+  if (!f.open(QIODevice::ReadOnly))
+    return {};
+  QCryptographicHash hash(QCryptographicHash::Sha256);
+  if (!hash.addData(&f))
+    return {};
+  return QString::fromLatin1(hash.result().toHex());
+}
+
+QVariantMap ScriptLibrary::state() const
+{
+  return QJsonDocument::fromJson(m_settings->getString(kStateKey).toUtf8()).object().toVariantMap();
+}
+
+void ScriptLibrary::setState(const QVariantMap &state)
+{
+  m_settings->setString(kStateKey, QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(state)).toJson(QJsonDocument::Compact)));
+  m_settings->save();   // set only stages it; a decision holds at once
+}
+
+QVariantMap ScriptLibrary::entryOf(const QString &path) const
+{
+  return state().value("scripts").toMap().value(QFileInfo(path).absoluteFilePath()).toMap();
+}
+
+void ScriptLibrary::setEntry(const QString &path, const QVariantMap &entry)
+{
+  QVariantMap s = state();
+  QVariantMap scripts = s.value("scripts").toMap();
+  scripts.insert(QFileInfo(path).absoluteFilePath(), entry);
+  s.insert("scripts", scripts);
+  setState(s);
+}
+
+bool ScriptLibrary::isTrusted(const Entry &entry) const
+{
+  if (entry.origin != Project)
+    return true;
+  const QString hash = hashOf(entry.path);
+  return !hash.isEmpty() && state().value(kTrustedKey).toStringList().contains(hash);
+}
+
+void ScriptLibrary::trust(const QString &path)
+{
+  const QString hash = hashOf(path);
+  if (hash.isEmpty())
+    return;
+  QVariantMap s = state();
+  QStringList trusted = s.value(kTrustedKey).toStringList();
+  if (!trusted.contains(hash))
+    trusted << hash;
+  s.insert(kTrustedKey, trusted);
+  setState(s);
+}
+
+bool ScriptLibrary::outputsDecided(const QString &path) const
+{
+  return entryOf(path).contains("outputs");
+}
+
+bool ScriptLibrary::mayUseOutputs(const QString &path) const
+{
+  return entryOf(path).value("outputs").toBool();
+}
+
+void ScriptLibrary::setMayUseOutputs(const QString &path, bool allowed)
+{
+  QVariantMap e = entryOf(path);
+  e.insert("outputs", allowed);
+  setEntry(path, e);
+}
+
+QStringList ScriptLibrary::arguments(const QString &path) const
+{
+  return entryOf(path).value("arguments").toStringList();
+}
+
+void ScriptLibrary::setArguments(const QString &path, const QStringList &arguments)
+{
+  QVariantMap e = entryOf(path);
+  e.insert("arguments", arguments);
+  setEntry(path, e);
+}

@@ -1,0 +1,44 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include "service/scriptlibrary.h"
+
+#include <QMenu>
+#include <functional>
+
+class ScriptConsole;
+class ScriptService;
+class Settings;
+
+/// The menu of the toolbar button Scripts: the scripts of the project, one's
+/// own and the examples, each to run (with its arguments), to let switch
+/// outputs or not, to open in an editor; the running ones to stop; a new
+/// script, the folders and the Python interpreter. Built anew each time it
+/// opens: the folders may have changed.
+class ScriptsMenu : public QMenu
+{
+  Q_OBJECT
+public:
+  /// @p project: the open project's folder now (empty for none).
+  ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent);
+
+  /// Runs @p entry: asks first for a project's script not trusted yet and
+  /// whether it may switch outputs (once per script); false when it did not start.
+  bool        run(const ScriptLibrary::Entry &entry, bool askArguments = false);
+  ScriptConsole *console() const { return m_console; }
+  /// The setting Scripts/interpreter to the service (at the start, after a change).
+  void        applyInterpreter();
+
+private:
+  void        rebuild();
+  void        addEntries(const QString &title, const QList<ScriptLibrary::Entry> &entries);
+  void        newScript(bool inProject);
+  void        chooseInterpreter();
+
+  ScriptService *m_service;
+  Settings   *m_settings;
+  std::function<QString()> m_project;
+  ScriptLibrary m_library;
+  ScriptConsole *m_console;
+};

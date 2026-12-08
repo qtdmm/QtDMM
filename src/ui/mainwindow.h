@@ -60,6 +60,7 @@ class MeterView;
 class PoincareView;
 class ReadingsWidget;
 class ResultsWidget;
+class ScriptsMenu;
 class PoincarePlot;
 class XYPlot;
 class XYView;
@@ -246,6 +247,8 @@ protected:
   QAction    *m_newPoincareAction = nullptr;
   QAction    *m_xyAction = nullptr;
   QAction    *m_resultsAction = nullptr;
+  QAction    *m_scriptsAction = nullptr;
+  ScriptsMenu *m_scriptsMenu = nullptr;
   ResultsWidget *m_results = nullptr;
   QMdiSubWindow *m_resultsWin = nullptr;
   QAction    *m_newXYAction = nullptr;
