@@ -73,16 +73,19 @@ int main(int argc, char **argv)
       "import os, sys, qtdmm\n"
       "print(qtdmm.__file__)\n"
       "print(os.environ['QTDMM_HOST'], os.environ['QTDMM_PORT'], os.environ['QTDMM_RUNNER'], os.environ['QTDMM_TOKEN'])\n"
-      "print(os.getcwd() == os.environ['QTDMM_PROJECT'])\n"
+      "print(os.path.samefile(os.getcwd(), os.environ['QTDMM_PROJECT']))\n"
       "print('args', sys.argv[1:])\n"
       "print('Grüße', file=sys.stderr)\n"
       "sys.exit(3)\n");
     Run run(r);
     check(r.start(script, { "--points", "5" }), "env: started " + r.error());
     check(waitFor([&] { return run.done; }, 10000), "env: finished");
-    const QStringList lines = run.out.split('\n');
+    // Windows writes \r\n and native separators
+    const QStringList lines = QString(run.out).remove('\r').split('\n');
+    const QString packageFile = QDir::fromNativeSeparators(lines.value(0));
     check(run.started && run.code == 3 && !run.crashed, QString("env: exit code 3, got %1").arg(run.code));
-    check(lines.value(0).startsWith(QDir(package).canonicalPath()) || lines.value(0).startsWith(package),
+    check(packageFile.startsWith(QDir(package).canonicalPath(), Qt::CaseInsensitive)
+            || packageFile.startsWith(QDir::fromNativeSeparators(package), Qt::CaseInsensitive),
           "env: the package from PYTHONPATH: " + lines.value(0));
     check(lines.value(1) == "127.0.0.1 5099 1 abc", "env: host, port, marker, extra: " + lines.value(1));
     check(lines.value(2) == "True", "env: runs in its own folder (here the project)");
