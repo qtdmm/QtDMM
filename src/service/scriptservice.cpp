@@ -32,6 +32,13 @@ ScriptService::~ScriptService()
 
 ScriptRunner *ScriptService::run(const QString &script, const QStringList &arguments, bool outputs, QString *error)
 {
+  // one run per script: a second would fight the first over the devices
+  if (runnerOf(script))
+  {
+    if (error)
+      *error = tr("The script is running already.");
+    return nullptr;
+  }
   if (!m_scpi->startLocal())
   {
     if (error)

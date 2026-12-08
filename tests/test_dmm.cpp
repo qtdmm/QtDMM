@@ -3,7 +3,7 @@
 //
 // MeterConnection's connection state machine against a fake RFC 2217 server: Connecting
 // until the first frame, Connected while frames arrive, Timeout when they
-// stop, Error when the server goes away, reconnect when it is back, and a
+// stop (not while the meter holds), Error when the server goes away, reconnect when it is back, and a
 // refused connection reported with its reason. Finally a polled,
 // variable-length protocol (Fluke QM) through the reader, and sigrok-cli
 // started and stopped without blocking.
@@ -16,9 +16,9 @@
 #include "testutil.h"
 
 // Sigrok-style frame: 30 bytes, LF terminated, "<special> <value> <unit> <range>"
-static QByteArray frame(const QString &value)
+static QByteArray frame(const QString &value, bool hold = false)
 {
-  QByteArray line = QString("DC %1 V AUTO").arg(value).toLatin1();
+  QByteArray line = QString("DC %1 V AUTO%2").arg(value, hold ? " HOLD" : "").toLatin1();
   line.prepend(QByteArray(29 - line.size(), ' '));
   return line + "\n";
 }
@@ -91,6 +91,29 @@ int main(int argc, char **argv)
     peer->flush();
   }
   check(waitFor([&] { return dmm.linkState() == MeterConnection::LinkState::Connected; }, 2000), "back to Connected");
+
+  // --- 2b. a meter in HOLD may go silent (OWON CM2100B): no Timeout then ---
+  if (peer)
+  {
+    peer->write(frame("2.500", true));
+    peer->flush();
+  }
+  waitFor([] { return false; }, 3 * dmm.timeout());
+  check(dmm.linkState() == MeterConnection::LinkState::Connected,
+        QString("held and silent: still Connected (is %1)").arg(name(dmm.linkState())));
+  if (peer)
+  {
+    peer->write(frame("2.600"));   // HOLD off: silence counts again
+    peer->flush();
+  }
+  check(waitFor([&] { return dmm.linkState() == MeterConnection::LinkState::Timeout; }, 3000),
+        QString("HOLD off, silent: Timeout (is %1)").arg(name(dmm.linkState())));
+  if (peer)
+  {
+    peer->write(frame("2.700"));
+    peer->flush();
+  }
+  check(waitFor([&] { return dmm.linkState() == MeterConnection::LinkState::Connected; }, 2000), "Connected again");
 
   // --- 3. server drops the connection -> Error; server still there -> reconnect ---
   QTcpSocket *old = peer;

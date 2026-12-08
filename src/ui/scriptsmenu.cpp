@@ -55,6 +55,7 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   // the service knows the same scripts and decisions (QTDMM:SCRipt);
   // a script started from outside shows its output here as well
   m_service->setContext(settings, m_project);
+  connect(m_service, &ScriptService::runningChanged, this, &ScriptsMenu::updateButtonStates);
   connect(m_service, &ScriptService::remoteStarted, this,
           [this](ScriptRunner *runner, const QString &name) { m_console->addRun(runner, name); });
   applyInterpreter();
@@ -181,6 +182,11 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
 ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments, bool toConsole)
 {
   QWidget *window = parentWidget();
+  if (m_service->runnerOf(entry.path))
+  {
+    QMessageBox::information(window, tr("Run %1").arg(entry.name), tr("The script is running already."));
+    return nullptr;
+  }
   // asked once, first: a project's script not trusted yet, whether it may
   // switch outputs - before the form, which starts the script to ask it
   const bool trusted = m_library.isTrusted(entry);
@@ -338,13 +344,34 @@ void ScriptsMenu::updateButtons()
       a->setShortcutContext(Qt::ApplicationShortcut);
     }
     a->setProperty(kToolbarProperty, bar);
+    a->setProperty(kNameProperty, e.name);
+    a->setProperty(kRunTipProperty, a->toolTip());
     a->setData(e.path);
-    connect(a, &QAction::triggered, this, [this, e] { run(e); });
+    // while it runs the button stops it
+    connect(a, &QAction::triggered, this, [this, e]
+    {
+      if (ScriptRunner *r = m_service->runnerOf(e.path))
+        r->stop();
+      else
+        run(e);
+    });
     if (window)
       window->addAction(a);   // its key also without the button
     m_buttons << a;
   }
+  updateButtonStates();
   Q_EMIT buttonsChanged();
+}
+
+void ScriptsMenu::updateButtonStates()
+{
+  for (QAction *a : std::as_const(m_buttons))
+  {
+    const bool running = m_service->runnerOf(a->data().toString()) != nullptr;
+    a->setIcon(QIcon::fromTheme(running ? "process-stop" : "system-run"));
+    a->setToolTip(running ? tr("Stops the script %1").arg(a->property(kNameProperty).toString())
+                          : a->property(kRunTipProperty).toString());
+  }
 }
 
 void ScriptsMenu::chooseShortcut(const ScriptLibrary::Entry &entry)

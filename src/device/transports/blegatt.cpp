@@ -157,8 +157,9 @@ std::optional<BleGattDevice::Profile> BleGattDevice::profile(FrameFormat::DataFo
       return Profile{ kFfb0Service, kFfb0Notify, { kFfb0Write }, { "FS9721" }, QByteArray(), false, true, kAicareCompany };
     case FrameFormat::OwonBLE:
     case FrameFormat::OwonBLE15:
-      // "BDM" unless the user renamed the meter; the model is in 0xFFF2
-      return Profile{ kFff0Service, kFff4, { kFff3 }, { "BDM" }, QByteArray(), true, false, 0, kFff2 };
+      // "BDM" unless the user renamed the meter, a CM2100B also "CM2100B"
+      // (dmm-tools fe8fb3a1), OWON's app also "LILLIPUT"; the model is in 0xFFF2
+      return Profile{ kFff0Service, kFff4, { kFff3 }, { "BDM", "CM2100", "LILLIPUT" }, QByteArray(), true, false, 0, kFff2 };
     case FrameFormat::Eevblog121GW:
       return Profile{ k121gwService, k121gwChar, { k121gwChar }, { "121GW" } };
     case FrameFormat::BrymenBM78xBT:

@@ -374,6 +374,7 @@ bool MeterConnection::openPort()
   m_openError.clear();
   m_readerThread->setHandle(port);
   m_lastFrame.start();
+  m_held = false;
   m_secondsInError = 0;
   setState(LinkState::Connecting, tr("Connecting ..."));
   timerEvent(0);
@@ -562,8 +563,10 @@ void MeterConnection::timerEvent(QTimerEvent *)
     return;
   }
 #endif
+  // a meter in HOLD may send nothing until HOLD goes off (OWON CM2100B,
+  // dmm-tools fe8fb3a1): the held value stands, the link is fine
   if ((m_state == LinkState::Connecting || m_state == LinkState::Connected || m_state == LinkState::Timeout)
-      && m_lastFrame.elapsed() > m_timeoutMs)
+      && m_lastFrame.elapsed() > m_timeoutMs && !m_held)
     setState(LinkState::Timeout, timeoutMessage());
 }
 
@@ -610,6 +613,7 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
     return;
   if (r)
   {
+    m_held = r->hold;
     Q_EMIT response(*r);
     for (const DmmDecoder::DmmChannel &c : r->channels)
       Q_EMIT value(c.dval, c.val, c.unit, c.special, r->range, r->hold, r->showBar, c.id);

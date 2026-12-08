@@ -125,10 +125,12 @@ OWON's Bluetooth meters with the six-byte reading: the **B33T+**,
 **B35T+**, **B41T+**, **OW16B**, **OW18B**, **OW18E** and the **CM2100B**
 clamp. Switch Bluetooth on at the meter by holding its Bluetooth key
 (△/ᛒ on the B models, Hz/Duty△/ᛒ on the OW16B and OW18, ZERO/ᛒ for about
-two seconds on the CM2100B) until the Bluetooth symbol shows.
+two seconds on the CM2100B) until the Bluetooth symbol shows. The CM2100B
+sends nothing while HOLD shows: QtDMM keeps the held value, neither greyed
+out nor reported as a lost connection, and goes on when HOLD is off.
 
-They advertise as *BDM* (or the name given to them in OWON's app). **Add
-device** finds them by that name; choose the meter found and QtDMM asks it
+They advertise as *BDM*, a CM2100B also as *CM2100B* (or the name given
+to them in OWON's app). **Add device** finds them by that name; choose the meter found and QtDMM asks it
 which model it is (the meter tells it on connecting), and page 3 has that
 model chosen. The OW18B and OW16B give the same answer: choose yours.
 

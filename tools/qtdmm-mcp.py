@@ -145,7 +145,7 @@ def value(text):
 
 @mcp.tool()
 def identify() -> str:
-    """*IDN? of the QtDMM instance: QtDMM,<meter>,0,<version>."""
+    """*IDN? of the QtDMM instance: QtDMM,QtDMM,0,<version>."""
     with Scpi() as s:
         return s.query("*IDN?")
 

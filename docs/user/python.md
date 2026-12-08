@@ -17,7 +17,9 @@ QtDMM runs finds it without installing.
 
 In QtDMM switch on **Settings → SCPI server**. A script that sets
 supplies or generators also needs **Remote control may switch outputs**
-there; without it those commands are refused (`ScpiError` -203).
+there; without it those commands are refused (`ScpiError` -203). A script
+started from QtDMM's Scripts menu does not use that setting: there only the
+tick "It may set power supplies…" of that script counts.
 
 ## A first script
 
