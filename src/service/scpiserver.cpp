@@ -6,12 +6,15 @@
 #include "core/powersupply.h"
 #include "core/projectfolder.h"
 #include "recording/resulttable.h"
+#include "service/scriptrunner.h"
+#include "service/scriptservice.h"
 
 #include <QDateTime>
 #include <QDir>
 #include <QEventLoop>
 #include <QFile>
 #include <QLoggingCategory>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -757,6 +760,91 @@ QString ScpiServer::handleResult(const Command &cmd, const QString &leaf, bool &
   return refuse(isQuery, -113, "Undefined header");
 }
 
+QString ScpiServer::handleScript(const Command &cmd, const QString &leaf, bool &isQuery)
+{
+  if (!m_scripts)
+    return refuse(isQuery, -221, "Settings conflict; no scripts here");
+  const QStringList args = quotedArgs(cmd.args);
+  if (matches(leaf, "CATalog"))
+  {
+    if (!queryOnly(cmd, isQuery))
+      return {};
+    static const char *const origins[] = { "project", "own", "example" };
+    QStringList out;
+    for (const ScriptLibrary::Entry &e : m_scripts->catalog())
+      out << quoted(e.name) << quoted(QString::fromLatin1(origins[e.origin]));
+    return out.isEmpty() ? QStringLiteral("\"\"") : out.join(',');
+  }
+  // the others name a script
+  const ScriptLibrary::Entry entry = args.isEmpty() ? ScriptLibrary::Entry{} : m_scripts->find(args.first());
+  const bool named = !args.isEmpty() && !args.first().trimmed().isEmpty();
+  if (named && entry.path.isEmpty())
+    return refuse(isQuery, -224, "Illegal parameter value; no such script");
+  if (matches(leaf, "RUN"))
+  {
+    if (!commandOnly(cmd, isQuery))
+      return {};
+    if (!named)
+      return refuse(isQuery, -109, "Missing parameter");
+    if (!m_scriptControl)
+      return refuse(isQuery, -203, "Command protected; starting scripts is off in the settings");
+    // a script QtDMM started does not start others: its approval is its own
+    if (m_tokenOf.contains(m_client))
+      return refuse(isQuery, -203, "Command protected; a script may not start scripts");
+    std::optional<QStringList> arguments;
+    if (args.size() > 1)
+      arguments = QProcess::splitCommand(args.at(1));
+    QString why;
+    switch (m_scripts->runApproved(entry, arguments, &why))
+    {
+    case ScriptService::Start::Started:
+      return {};
+    case ScriptService::Start::NotApproved:
+      return refuse(isQuery, -221, "Settings conflict; run it once from the Scripts menu first");
+    case ScriptService::Start::Running:
+      return refuse(isQuery, -221, "Settings conflict; it is running");
+    case ScriptService::Start::Unknown:
+      return refuse(isQuery, -224, "Illegal parameter value; no such script");
+    case ScriptService::Start::Failed:
+      return refuse(isQuery, -240, "Hardware error; " + why);
+    }
+    return {};
+  }
+  if (matches(leaf, "STOP"))
+  {
+    if (!commandOnly(cmd, isQuery))
+      return {};
+    if (!named)
+      m_scripts->stopAll();
+    else if (ScriptRunner *r = m_scripts->runnerOf(entry.path))
+      r->stop();
+    return {};
+  }
+  if (matches(leaf, "STATe"))
+  {
+    if (!queryOnly(cmd, isQuery))
+      return {};
+    if (!named)
+      return refuse(isQuery, -109, "Missing parameter");
+    if (m_scripts->runnerOf(entry.path))
+      return QStringLiteral("RUN");
+    const std::optional<int> code = m_scripts->lastExit(entry.path);
+    return code ? QString("IDLE,%1").arg(*code) : QStringLiteral("IDLE");
+  }
+  if (matches(leaf, "OUTPut"))
+  {
+    if (!queryOnly(cmd, isQuery))
+      return {};
+    if (!named)
+      return refuse(isQuery, -109, "Missing parameter");
+    // one line in the answer: the line breaks as \n
+    QString out = m_scripts->lastOutput(entry.path);
+    out.replace("\r", "").replace("\n", "\\n");
+    return quoted(out);
+  }
+  return refuse(isQuery, -113, "Undefined header");
+}
+
 // The commands of QtDMM's own: what a bench meter does not have - the
 // recording, the alarms, marks, the meter's keys and the other meters
 QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
@@ -789,6 +877,12 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   // :CLEar empties it, :NAME "<name>"; :COLumns? :COUNt? :NAME?
   if (matches(sub, "RESult") && depth == 3)
     return handleResult(cmd, leaf, isQuery);
+
+  // QTDMM:SCRipt - the scripts of the Scripts menu: :CATalog?, :RUN
+  // "<name>"[,"<arguments>"], :STOP ["<name>"], :STATe? "<name>",
+  // :OUTPut? "<name>"
+  if (matches(sub, "SCRipt") && depth == 3)
+    return handleScript(cmd, leaf, isQuery);
 
   // QTDMM:REMote:TOKen "<token>" - a script QtDMM started says who it is
   // (QTDMM_TOKEN): its outputs follow the token, not the settings
@@ -1087,7 +1181,7 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
   // INSTrument chooses again; queries answer as without a meter
   const bool aside = matches(head, "INSTrument") || matches(head, "SYSTem") || matches(head, "STATus")
                      || (matches(head, "QTDMM") && depth >= 2
-                         && (matches(cmd.path[1], "DEVice") || matches(cmd.path[1], "RESult")
+                         && (matches(cmd.path[1], "DEVice") || matches(cmd.path[1], "RESult") || matches(cmd.path[1], "SCRipt")
                              // the emergency off and HOLD always, also with no device chosen
                              || matches(cmd.path[1], "OUTPut") || matches(cmd.path[1], "REMote")));
   if (m_selected < 0 && !cmd.query && !aside)

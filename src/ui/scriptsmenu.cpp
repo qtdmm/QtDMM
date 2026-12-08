@@ -52,6 +52,11 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   setTitle(tr("Scripts"));
   setToolTipsVisible(true);
   connect(this, &QMenu::aboutToShow, this, &ScriptsMenu::rebuild);
+  // the service knows the same scripts and decisions (QTDMM:SCRipt);
+  // a script started from outside shows its output here as well
+  m_service->setContext(settings, m_project);
+  connect(m_service, &ScriptService::remoteStarted, this,
+          [this](ScriptRunner *runner, const QString &name) { m_console->addRun(runner, name); });
   applyInterpreter();
 }
 

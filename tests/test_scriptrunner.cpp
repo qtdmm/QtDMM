@@ -10,6 +10,7 @@
 
 #include "core/projectfolder.h"
 #include "core/settings.h"
+#include "service/scpiendpoint.h"
 #include "service/scpiserver.h"
 #include "service/scriptargs.h"
 #include "service/scriptlibrary.h"
@@ -278,6 +279,63 @@ int main(int argc, char **argv)
       QString("import argparse, qtdmm\nwith qtdmm.connect() as qd:\n    open(r'%1', 'w').write('x')\n"
               "argparse.ArgumentParser().parse_args()\n").arg(marker).toUtf8());
     check(service.describe(early).isEmpty() && !QFileInfo::exists(marker), "describe: connect() in the describe run does nothing");
+  }
+
+  // QTDMM:SCRipt over SCPI: only approved scripts, only with the setting, not from a script
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("remote", cfgDir.path());
+    ScpiServer scpi;
+    ScriptService service(&scpi);
+    service.setPackageDir(package);
+    const QString project = dir.filePath("rproj");
+    service.setContext(&cfg, [project] { return project; });
+    scpi.setScriptService(&service);
+    const QString own = ScriptLibrary::ownDir(cfg.configDir());
+    QDir().mkpath(own);
+    const QString hello = write(QDir(own), "hello.py", "import sys\nprint('hi', *sys.argv[1:])\nsys.exit(3)\n");
+    const QString slow = write(QDir(own), "slow.py", "import time, qtdmm\nprint('slow')\ntime.sleep(30)\n");
+    const QString theirs = write(QDir(ProjectFolder::dirFor(project, ProjectFolder::Scripts)), "theirs.py", "print('x')\n");
+    QStringList started;
+    QObject::connect(&service, &ScriptService::remoteStarted, [&](ScriptRunner *, const QString &n) { started << n; });
+    const ScpiEndpoint ep = scpi.endpoint();
+    const auto ask = [&](const QByteArray &line, quintptr client = 31) -> QString
+    { return QString::fromUtf8(ep.run(line, client).join()).trimmed(); };
+    const auto err = [&]() -> QString { return ask("SYST:ERR?"); };
+
+    check(ask("QTDMM:SCR:CAT?").startsWith("\"theirs\",\"project\",\"hello\",\"own\",\"slow\",\"own\""),
+          "scripts: the catalog " + ask("QTDMM:SCR:CAT?"));
+    ask("QTDMM:SCR:RUN \"hello\"");
+    check(err().startsWith("-203,"), "scripts: refused without the setting");
+    scpi.setScriptControl(true);
+    ask("QTDMM:SCR:RUN \"nope\"");
+    check(err().startsWith("-224,"), "scripts: an unknown one");
+    ask("QTDMM:SCR:RUN \"hello\"");
+    check(err().startsWith("-221,"), "scripts: never run here (outputs not decided): refused");
+    ScriptLibrary lib(&cfg);
+    lib.setMayUseOutputs(hello, false);
+    lib.setMayUseOutputs(theirs, false);
+    ask("QTDMM:SCR:RUN \"theirs\"");
+    check(err().startsWith("-221,"), "scripts: a project's not trusted: refused");
+    ask("QTDMM:SCR:RUN \"own/hello\",\"a \"\"b c\"\"\"");   // quotes in a SCPI string: doubled
+    check(err().startsWith("0,") && started == QStringList{ "hello" }, "scripts: an approved one starts " + err());
+    check(waitFor([&] { return ask("QTDMM:SCR:STAT? \"hello\"") == "IDLE,3"; }, 10000),
+          "scripts: STATe? its exit code " + ask("QTDMM:SCR:STAT? \"hello\""));
+    check(ask("QTDMM:SCR:OUTP? \"hello\"") == "\"hi a b c\\n\"", "scripts: OUTPut? " + ask("QTDMM:SCR:OUTP? \"hello\""));
+    check(ask("QTDMM:SCR:STAT? \"slow\"") == "IDLE", "scripts: never run: IDLE");
+    lib.setMayUseOutputs(slow, false);
+    ask("QTDMM:SCR:RUN \"slow\"");
+    check(waitFor([&] { return ask("QTDMM:SCR:OUTP? \"slow\"").contains("slow"); }, 10000)
+            && ask("QTDMM:SCR:STAT? \"slow\"") == "RUN", "scripts: running");
+    ask("QTDMM:SCR:RUN \"slow\"");
+    check(err().startsWith("-221,"), "scripts: not twice at once");
+    // a script's own connection (its token) may not start scripts
+    const QString token = scpi.addToken(false);
+    ask("QTDMM:REM:TOK \"" + token.toUtf8() + "\"", 32);
+    ask("QTDMM:SCR:RUN \"hello\"", 32);
+    check(err().startsWith("-203,"), "scripts: not from a script");
+    ask("QTDMM:SCR:STOP \"slow\"");
+    check(waitFor([&] { return ask("QTDMM:SCR:STAT? \"slow\"").startsWith("IDLE"); }, 5000), "scripts: STOP");
   }
 
   if (failed)

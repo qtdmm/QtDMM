@@ -41,6 +41,7 @@ ServiceHost::ServiceHost(QObject *parent)
   connect(m_webView, &WebViewServer::viewersChanged, this, [this](int) { updateStatus(); });
   m_scpi->setWebViewUrlSource([this] { return webViewUrl(); });
   m_scpi->setResultTable(m_results);
+  m_scpi->setScriptService(m_scripts);
   // a table that goes is kept in the open project first
   connect(m_results, &ResultTable::aboutToReset, m_results, &ResultTable::saveToProject);
   m_scpi->setAllOff([] { OutputRegistry::instance().allOff(); });   // QTDMM:OUTPut:ALL:OFF
@@ -48,6 +49,7 @@ ServiceHost::ServiceHost(QObject *parent)
 
 ServiceHost::~ServiceHost()
 {
+  m_scpi->setScriptService(nullptr);
   delete m_scripts;   // before the SCPI server its scripts talk to
   m_scripts = nullptr;
   m_results->saveToProject();
@@ -63,6 +65,7 @@ void ServiceHost::apply(const ScpiConfig &config, const QString &instanceId, con
   m_instanceId = instanceId;
   m_model = model;
   m_scpi->setOutputControl(config.outputs);
+  m_scpi->setScriptControl(config.scripts);
   const QHostAddress address = config.allInterfaces ? QHostAddress::Any : QHostAddress::LocalHost;
   // keep a running server when nothing about it changed: clients stay
   const bool same = m_scpi->isListening() && m_scpi->address() == address

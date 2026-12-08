@@ -5882,13 +5882,13 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>&lt;font size=+2&gt;&lt;b&gt;Données non enregistrées&lt;/b&gt;&lt;/font&gt;&lt;p&gt;Des mesures non enregistrées sont encore en mémoire. %1&lt;p&gt;Voulez-vous d&apos;abord les exporter ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="477"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="478"/>
         <source>Export failed: the device was closed meanwhile</source>
         <translation>Échec de l&apos;export : l&apos;appareil a été fermé entre-temps</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="429"/>
-        <location filename="../../src/ui/instancewidget.cpp" line="484"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="430"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="485"/>
         <source>Export failed: %1</source>
         <translation>Échec de l&apos;export : %1</translation>
     </message>
@@ -5898,70 +5898,70 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="424"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="425"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5232"/>
         <source>nothing recorded</source>
         <translation>rien d&apos;enregistré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="511"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="512"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5207"/>
         <source>Clear deletes it.</source>
         <translation>Vider les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="511"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="512"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5208"/>
         <source>Clear without saving</source>
         <translation>Vider sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="535"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="536"/>
         <source>Live clears it.</source>
         <translation>Le direct les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="535"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="536"/>
         <source>Live without saving</source>
         <translation>Direct sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="556"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="557"/>
         <source>A new recording clears it.</source>
         <translation>Un nouvel enregistrement les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="556"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="557"/>
         <source>Record without saving</source>
         <translation>Enregistrer sans sauvegarder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="564"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="565"/>
         <source>It starts now. A recording at %1 starts by itself from Live.</source>
         <translation>Il démarre maintenant. Un enregistrement à %1 démarre de lui-même depuis le Direct.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="566"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="567"/>
         <source>It starts now. A recording at the threshold starts by itself from Live.</source>
         <translation>Il démarre maintenant. Un enregistrement au seuil démarre de lui-même depuis le Direct.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="621"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="622"/>
         <source>Automatic start at %1</source>
         <translation>Démarrage automatique à %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="623"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="624"/>
         <source>Raising threshold %1</source>
         <translation>Seuil montant %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="625"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="626"/>
         <source>Falling threshold %1</source>
         <translation>Seuil descendant %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="667"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="668"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
@@ -10916,12 +10916,22 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
         <translation>La commande à distance peut comm&amp;uter les sorties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="151"/>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="87"/>
+        <source>Remote control may start &amp;scripts</source>
+        <translation>La commande à distance peut lancer des &amp;scripts</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="88"/>
+        <source>Lets SCPI clients start and stop the Python scripts of the Scripts menu (QTDMM:SCRipt:RUN): only those already run once here, with the outputs allowed there. Starting a script runs a program on this computer: allow it only where you trust everyone who can reach the port.</source>
+        <translation>Permet aux clients SCPI de lancer et d’arrêter les scripts Python du menu Scripts (QTDMM:SCRipt:RUN) : seulement ceux déjà lancés une fois ici, avec les sorties autorisées là. Lancer un script exécute un programme sur cet ordinateur : ne l’autorisez que si vous faites confiance à tous ceux qui peuvent atteindre le port.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="159"/>
         <source>VISA address: &lt;code&gt;%1&lt;/code&gt;</source>
         <translation>Adresse VISA : &lt;code&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="154"/>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="162"/>
         <source>VXI-11: &lt;code&gt;%1&lt;/code&gt;, or &lt;code&gt;lxi scpi -a %2 &quot;*IDN?&quot;&lt;/code&gt;</source>
         <translation>VXI-11 : &lt;code&gt;%1&lt;/code&gt;, ou &lt;code&gt;lxi scpi -a %2 &quot;*IDN?&quot;&lt;/code&gt;</translation>
     </message>
@@ -10956,7 +10966,7 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
         <translation>Permet aux clients SCPI de régler alimentations et générateurs de fonctions et de commuter leurs sorties (SOURce:VOLTage, FREQuency, OUTPut ON) : un script peut alors piloter le banc. Désactivé, ces commandes sont refusées ; couper et QTDMM:OUTPut:ALL:OFF fonctionnent toujours. Ce qu&apos;un client a allumé s&apos;éteint quand il se déconnecte. Il n&apos;y a pas d&apos;authentification : ne l&apos;autorisez que si vous faites confiance à tous ceux qui peuvent atteindre le port.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="146"/>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="154"/>
         <source>Try it: &lt;code&gt;lxi scpi -a %1 -p %2 &quot;*IDN?&quot;&lt;/code&gt; or &lt;code&gt;printf &apos;READ?\n&apos; | nc %1 %2&lt;/code&gt;</source>
         <translation>À essayer : &lt;code&gt;lxi scpi -a %1 -p %2 &quot;*IDN?&quot;&lt;/code&gt; ou &lt;code&gt;printf &apos;READ?\n&apos; | nc %1 %2&lt;/code&gt;</translation>
     </message>
@@ -10969,17 +10979,17 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
         <translation>Lancer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="113"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="115"/>
         <source>Next time run with these values without asking</source>
         <translation>La prochaine fois, lancer avec ces valeurs sans demander</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="115"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="117"/>
         <source>The form comes back with Ask before running in the script&apos;s menu</source>
         <translation>Le formulaire revient avec « Demander avant » dans le menu du script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="118"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="120"/>
         <source>&amp;Run</source>
         <translation>&amp;Lancer</translation>
     </message>
@@ -11186,7 +11196,7 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
 <context>
     <name>ScriptService</name>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="37"/>
+        <location filename="../../src/service/scriptservice.cpp" line="38"/>
         <source>QtDMM could not open the connection for scripts.</source>
         <translation>QtDMM n’a pas pu ouvrir la connexion pour les scripts.</translation>
     </message>
@@ -11199,219 +11209,219 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
         <translation>Scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="70"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="75"/>
         <source>Stop %1</source>
         <translation>Arrêter %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="82"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="87"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="83"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="88"/>
         <source>My scripts</source>
         <translation>Mes scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="84"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="89"/>
         <source>Examples</source>
         <translation>Exemples</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="86"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="91"/>
         <source>No scripts yet</source>
         <translation>Pas encore de scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="89"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="94"/>
         <source>&amp;New script</source>
         <translation>&amp;Nouveau script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="90"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="95"/>
         <source>In the &amp;project...</source>
         <translation>Dans le &amp;projet...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="93"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="98"/>
         <source>&amp;My script...</source>
         <translation>&amp;Mon script...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="94"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="99"/>
         <source>Open &amp;folder</source>
         <translation>Ouvrir le &amp;dossier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="106"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="111"/>
         <source>The &amp;project&apos;s scripts</source>
         <translation>Scripts du &amp;projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="107"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="112"/>
         <source>&amp;My scripts</source>
         <translation>&amp;Mes scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="108"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="113"/>
         <source>&amp;Examples</source>
         <translation>&amp;Exemples</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="109"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="114"/>
         <source>Python &amp;interpreter...</source>
         <translation>&amp;Interpréteur Python...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="110"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="115"/>
         <source>Script &amp;output</source>
         <translation>&amp;Sortie des scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="127"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="194"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="132"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="199"/>
         <source>&amp;Run</source>
         <translation>&amp;Lancer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="130"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="135"/>
         <source>Run with &amp;arguments...</source>
         <translation>Lancer avec des &amp;arguments...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="131"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="136"/>
         <source>May switch &amp;outputs</source>
         <translation>Peut commuter les s&amp;orties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="134"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="139"/>
         <source>Whether this script may set power supplies and function generators and switch their outputs</source>
         <translation>Si ce script peut régler les alimentations et générateurs de fonctions et commuter leurs sorties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="136"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="141"/>
         <source>On the &amp;toolbar</source>
         <translation>Dans la &amp;barre d’outils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="144"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="149"/>
         <source>Ask &amp;before running</source>
         <translation>Demander a&amp;vant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="147"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="152"/>
         <source>Shows the form of the script&apos;s arguments before it runs; off: the last values</source>
         <translation>Affiche le formulaire des arguments du script avant de le lancer ; désactivé : les dernières valeurs</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="150"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="155"/>
         <source>&amp;Key...</source>
         <translation>&amp;Raccourci...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="151"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="156"/>
         <source>&amp;Key: %1</source>
         <translation>&amp;Raccourci : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="155"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="160"/>
         <source>&amp;Copy to my scripts</source>
         <translation>&amp;Copier dans mes scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="170"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="175"/>
         <source>&amp;Edit</source>
         <translation>&amp;Modifier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="171"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="176"/>
         <source>Open in e&amp;xternal editor</source>
         <translation>Ouvrir dans l’éditeur e&amp;xterne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="186"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="210"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="239"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="191"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="215"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="244"/>
         <source>Run %1</source>
         <translation>Lancer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="211"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="216"/>
         <source>Arguments, as on a command line:</source>
         <translation>Arguments, comme sur la ligne de commande :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="187"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="192"/>
         <source>Run the script %1?</source>
         <translation>Lancer le script %1 ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="188"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="193"/>
         <source>The script %1 came with the project. It runs as a program with your rights: run it only if you know where it comes from.</source>
         <translation>Le script %1 est venu avec le projet. Il s’exécute comme un programme avec vos droits : ne le lancez que si vous savez d’où il vient.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="191"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="196"/>
         <source>It may set power supplies and function generators and switch their outputs</source>
         <translation>Il peut régler les alimentations et générateurs de fonctions et commuter leurs sorties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="251"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="264"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="279"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="256"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="269"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="284"/>
         <source>New script</source>
         <translation>Nouveau script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="251"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="256"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="264"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="269"/>
         <source>%1 exists already.</source>
         <translation>%1 existe déjà.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="279"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="284"/>
         <source>Could not write %1.</source>
         <translation>Impossible d’écrire %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="292"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="297"/>
         <source>Python interpreter</source>
         <translation>Interpréteur Python</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="293"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="298"/>
         <source>The Python that runs the scripts, e.g. the python of a venv with numpy or PyVISA.
 Empty: the one found, %1.</source>
         <translation>Le Python qui exécute les scripts, p. ex. le python d’un venv avec numpy ou PyVISA.
 Vide : celui trouvé, %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="294"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="299"/>
         <source>none</source>
         <translation>aucun</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="328"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="333"/>
         <source>Runs the script %1</source>
         <translation>Lance le script %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="349"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="354"/>
         <source>Key for %1</source>
         <translation>Raccourci pour %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="357"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="362"/>
         <source>Press the key that runs the script; empty for none.</source>
         <translation>Appuyez sur la touche qui lance le script ; vide pour aucune.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="374"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="379"/>
         <source>%1 has this key already.</source>
         <translation>%1 a déjà cette touche.</translation>
     </message>
@@ -11419,88 +11429,88 @@ Vide : celui trouvé, %1.</translation>
 <context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="83"/>
+        <location filename="../../src/service/servicehost.cpp" line="86"/>
         <source>SCPI server: %1</source>
         <translation>Serveur SCPI : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="96"/>
-        <location filename="../../src/service/servicehost.cpp" line="120"/>
+        <location filename="../../src/service/servicehost.cpp" line="99"/>
+        <location filename="../../src/service/servicehost.cpp" line="123"/>
         <source>the SCPI server is not running</source>
         <translation>le serveur SCPI n&apos;est pas actif</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="105"/>
+        <location filename="../../src/service/servicehost.cpp" line="108"/>
         <source>HiSLIP server: %1</source>
         <translation>Serveur HiSLIP : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="129"/>
+        <location filename="../../src/service/servicehost.cpp" line="132"/>
         <source>VXI-11 server: %1</source>
         <translation>Serveur VXI-11 : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="159"/>
+        <location filename="../../src/service/servicehost.cpp" line="162"/>
         <source>The server is not running.</source>
         <translation>Le serveur n&apos;est pas actif.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="160"/>
+        <location filename="../../src/service/servicehost.cpp" line="163"/>
         <source>The server could not start: %1.</source>
         <translation>Le serveur n&apos;a pas pu démarrer : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="165"/>
+        <location filename="../../src/service/servicehost.cpp" line="168"/>
         <source>1 client</source>
         <translation>1 client</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="165"/>
+        <location filename="../../src/service/servicehost.cpp" line="168"/>
         <source>%1 clients</source>
         <translation>%1 clients</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="166"/>
+        <location filename="../../src/service/servicehost.cpp" line="169"/>
         <source>Listening on %1, port %2, %3 connected.</source>
         <translation>À l&apos;écoute sur %1, port %2, %3 connecté(s).</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="168"/>
+        <location filename="../../src/service/servicehost.cpp" line="171"/>
         <source>HiSLIP on port %1: %2.</source>
         <translation>HiSLIP sur le port %1 : %2.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="170"/>
+        <location filename="../../src/service/servicehost.cpp" line="173"/>
         <source>HiSLIP could not start: %1.</source>
         <translation>HiSLIP n&apos;a pas pu démarrer : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="173"/>
+        <location filename="../../src/service/servicehost.cpp" line="176"/>
         <source>VXI-11 through the system rpcbind: %1.</source>
         <translation>VXI-11 via le rpcbind du système : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="174"/>
+        <location filename="../../src/service/servicehost.cpp" line="177"/>
         <source>VXI-11 with an own portmapper on port %2: %1.</source>
         <translation>VXI-11 avec un portmapper propre sur le port %2 : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="177"/>
+        <location filename="../../src/service/servicehost.cpp" line="180"/>
         <source>VXI-11 is off: %1.</source>
         <translation>VXI-11 est désactivé : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="179"/>
+        <location filename="../../src/service/servicehost.cpp" line="182"/>
         <source>Announced as &quot;%1&quot;.</source>
         <translation>Annoncé sous « %1 ».</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="207"/>
+        <location filename="../../src/service/servicehost.cpp" line="210"/>
         <source>The web view could not start: %1</source>
         <translation>La vue web n’a pas pu démarrer : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="288"/>
+        <location filename="../../src/service/servicehost.cpp" line="291"/>
         <source>Web view</source>
         <translation>Vue web</translation>
     </message>

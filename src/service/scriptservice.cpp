@@ -3,6 +3,7 @@
 #include "service/scriptservice.h"
 
 #include "core/projectfolder.h"
+#include "core/settings.h"
 #include "service/scpiserver.h"
 #include "service/scriptlibrary.h"
 #include "service/scriptrunner.h"
@@ -47,6 +48,20 @@ ScriptRunner *ScriptService::run(const QString &script, const QStringList &argum
   QProcessEnvironment extra;
   extra.insert("QTDMM_TOKEN", token);
   runner->setExtraEnvironment(extra);
+  // what it prints and how it ends, for QTDMM:SCRipt:STATe? and :OUTPut?
+  const QString path = QFileInfo(script).absoluteFilePath();
+  m_last[path] = Last{};
+  connect(runner, &ScriptRunner::output, this, [this, path](const QString &text, bool)
+  {
+    QString &out = m_last[path].output;
+    out += text;
+    if (out.size() > kOutputKeep)
+      out = out.right(kOutputKeep);
+  });
+  connect(runner, &ScriptRunner::finished, this, [this, path](int code, bool crashed)
+  {
+    m_last[path].exit = crashed ? -1 : code;
+  });
   // finished: also for one that could not start
   connect(runner, &ScriptRunner::finished, this, [this, runner, token] { ended(runner, token); });
   m_runners << runner;
@@ -135,4 +150,76 @@ ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
   const ScriptArgs args = ScriptArgs::fromOutput(p.readAllStandardOutput());
   m_described.insert(hash, args);
   return args;
+}
+
+void ScriptService::setContext(Settings *settings, std::function<QString()> project)
+{
+  m_settings = settings;
+  m_project = std::move(project);
+}
+
+QList<ScriptLibrary::Entry> ScriptService::catalog() const
+{
+  if (!m_settings)
+    return {};
+  return ScriptLibrary::list(m_project ? m_project() : QString(), m_settings->configDir());
+}
+
+ScriptLibrary::Entry ScriptService::find(const QString &name) const
+{
+  QString wanted = name.trimmed();
+  if (wanted.endsWith(".py", Qt::CaseInsensitive))
+    wanted.chop(3);
+  std::optional<ScriptLibrary::Origin> origin;
+  static const std::pair<const char *, ScriptLibrary::Origin> prefixes[] = {
+    { "project/", ScriptLibrary::Project }, { "own/", ScriptLibrary::Own }, { "example/", ScriptLibrary::Example } };
+  for (const auto &[prefix, o] : prefixes)
+    if (wanted.startsWith(QLatin1String(prefix), Qt::CaseInsensitive))
+    {
+      origin = o;
+      wanted = wanted.mid(int(qstrlen(prefix)));
+    }
+  // the list is project, own, examples: the first that fits
+  for (const ScriptLibrary::Entry &e : catalog())
+    if ((!origin || e.origin == *origin) && e.name.compare(wanted, Qt::CaseInsensitive) == 0)
+      return e;
+  return {};
+}
+
+ScriptService::Start ScriptService::runApproved(const ScriptLibrary::Entry &entry,
+                                                const std::optional<QStringList> &arguments, QString *error)
+{
+  if (entry.path.isEmpty() || !m_settings)
+    return Start::Unknown;
+  const ScriptLibrary library(m_settings);
+  // only what was approved on the screen: nobody may be there to ask
+  if (!library.isTrusted(entry) || !library.outputsDecided(entry.path))
+    return Start::NotApproved;
+  if (runnerOf(entry.path))
+    return Start::Running;
+  ScriptRunner *runner = run(entry.path, arguments ? *arguments : library.arguments(entry.path),
+                             library.mayUseOutputs(entry.path), error);
+  if (!runner)
+    return Start::Failed;
+  Q_EMIT remoteStarted(runner, entry.name);
+  return Start::Started;
+}
+
+ScriptRunner *ScriptService::runnerOf(const QString &path) const
+{
+  const QString abs = QFileInfo(path).absoluteFilePath();
+  for (ScriptRunner *r : m_runners)
+    if (r->script() == abs && r->isRunning())
+      return r;
+  return nullptr;
+}
+
+std::optional<int> ScriptService::lastExit(const QString &path) const
+{
+  return m_last.value(QFileInfo(path).absoluteFilePath()).exit;
+}
+
+QString ScriptService::lastOutput(const QString &path) const
+{
+  return m_last.value(QFileInfo(path).absoluteFilePath()).output;
 }

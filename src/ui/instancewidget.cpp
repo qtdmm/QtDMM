@@ -396,6 +396,7 @@ void InstanceWidget::applyScpi()
   scpi.vxi11 = m_configDlg->scpiPage()->vxi11();
   scpi.vxi11Rpc = Vxi11Server::modeFromName(m_configDlg->scpiPage()->vxi11Rpc());
   scpi.outputs = m_configDlg->scpiPage()->outputs();
+  scpi.scripts = m_configDlg->scpiPage()->scripts();
   // mDNS names the model of the first meter
   const QList<MeterController *> all = m_session->controllers();
   m_session->host()->apply(scpi, m_instanceId.isEmpty() ? QString("default") : m_instanceId,

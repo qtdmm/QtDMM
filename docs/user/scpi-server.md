@@ -340,6 +340,33 @@ QtDMM serves 16 links at a time; a message may be 1 MB at most. A lock
 connection goes away. There is no interrupt channel (no service
 requests).
 
+## Scripts
+
+The Python scripts of QtDMM's Scripts menu can be started over SCPI as well:
+a test system that only speaks SCPI runs a prepared measurement.
+
+| Command | What it does |
+|---|---|
+| `QTDMM:SCRipt:CATalog?` | the scripts: `"<name>","project\|own\|example",...` |
+| `QTDMM:SCRipt:RUN "<name>"[,"<arguments>"]` | starts it; without arguments with the last ones (those of its form). `"project/<name>"`, `"own/<name>"`, `"example/<name>"` when a name is there twice. Quotes in the arguments are doubled: `"--name ""run 1"""` |
+| `QTDMM:SCRipt:STOP ["<name>"]` | stops it, or every script, as the Stop button (Ctrl+C for the script) |
+| `QTDMM:SCRipt:STATe? "<name>"` | `RUN`, `IDLE,<exit code>` after a run (-1 stopped or crashed), `IDLE` before one |
+| `QTDMM:SCRipt:OUTPut? "<name>"` | the last 4 KB it printed, line breaks as `\n` |
+
+Starting needs **Settings → SCPI server → Remote control may start
+scripts**, off by default (else -203). And only a script that was run once
+from the Scripts menu here: there it was approved - a project's script
+trusted as it is now, the question about outputs answered - and that
+approval holds. Others are refused (-221), as is a second start while it
+runs. A script QtDMM runs may not start scripts itself (-203). What a
+script started so prints shows in the window Script output as well.
+
+```
+$ lxi scpi -a localhost -p 5025 'QTDMM:SCR:RUN "diode_curve"'
+$ lxi scpi -a localhost -p 5025 'QTDMM:SCR:STAT? "diode_curve"'
+RUN
+```
+
 ## Python
 
 The package `qtdmm` wraps these commands for scripts: devices, setpoints,
