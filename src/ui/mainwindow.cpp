@@ -492,6 +492,7 @@ void MainWindow::createViews()
   m_results = new ResultsWidget(m_session->host()->results(), this);
   applyPlotColors(m_results->plot());
   m_resultsWin = addView(m_results, m_results->windowTitle(), MdiArranger::Table, "results");
+  connect(m_results, &ResultsWidget::menuRequested, this, [this](const QPoint &pos) { windowMenu(m_resultsWin, pos); });
   connect(m_xyPlot, &QWidget::customContextMenuRequested, this, [this](const QPoint &pos)
   {
     windowMenu(m_xyWin, m_xyPlot->mapToGlobal(pos));
@@ -3460,6 +3461,7 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
   XYView *xy = xyViewOf(win);
   FrontPanel *panel = panelOf(win);
   GraphView *graphView = graphViewOf(win);
+  ResultsWidget *results = win == m_resultsWin ? m_results : nullptr;
   // a front panel goes with its device, also while the menu is open
   QPointer<QMdiSubWindow> window(win);
   QPointer<FrontPanel> open(panel);
@@ -3546,6 +3548,8 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
       addRulesMenu(&menu, panel->controller());
     if (plot)
       plot->plot()->addMenuActions(&menu);
+    if (results)
+      results->addMenuActions(&menu);
 
     // the picture
     menu.addSeparator();
@@ -3561,6 +3565,8 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
       addPlotPictureMenu(&menu, histogram->plot(), QStringLiteral("histogram.png"));
     if (heatmap)
       addPlotPictureMenu(&menu, heatmap->plot(), QStringLiteral("heatmap.png"));
+    if (results)
+      addPlotPictureMenu(&menu, results->plot(), QStringLiteral("results.png"));
   }
 
   // the window last; locked, the way out instead
