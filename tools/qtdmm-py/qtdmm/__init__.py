@@ -31,7 +31,7 @@ import threading
 import time
 from contextlib import contextmanager
 
-__all__ = ["connect", "sweep", "Client", "Device", "Results", "ScpiError"]
+__all__ = ["connect", "sweep", "add_device", "Client", "Device", "Results", "ScpiError"]
 __version__ = "1.0"
 
 DEFAULT_PORT = 5025
@@ -65,6 +65,63 @@ def _watch_stop():
             signal.raise_signal(signal.SIGINT)
 
     threading.Thread(target=wait, name="qtdmm-stop", daemon=True).start()
+
+
+DEVICE = "DEVICE"
+# the names QtDMM also takes for a device without metavar="DEVICE"
+_DEVICE_NAMES = {"psu", "supply", "meter", "dmm", "gen", "generator", "load", "scope"}
+
+
+def add_device(parser, *flags, **kwargs):
+    """parser.add_argument for a device name: QtDMM's form for the script
+    offers the open devices to choose from (metavar DEVICE)."""
+    kwargs.setdefault("metavar", DEVICE)
+    return parser.add_argument(*flags, **kwargs)
+
+
+def _describe(parser):
+    """The parser's arguments as JSON for QtDMM's form (QTDMM_DESCRIBE=1),
+    then the script ends before it does anything."""
+    import argparse
+    import json
+
+    out = []
+    for a in parser._actions:
+        if isinstance(a, (argparse._HelpAction, argparse._VersionAction)):
+            continue
+        if a.dest in ("host", "port"):   # QtDMM sets them (QTDMM_HOST, QTDMM_PORT)
+            continue
+        switch = isinstance(a, (argparse._StoreTrueAction, argparse._StoreFalseAction))
+        kind = "switch" if switch else "choice" if a.choices else \
+            "int" if a.type is int else "float" if a.type is float else "text"
+        device = not switch and (a.metavar == DEVICE or a.dest.lower() in _DEVICE_NAMES)
+        default = a.default
+        if switch:
+            # checked means: the flag is given
+            default = False
+        out.append({
+            "dest": a.dest,
+            "flag": a.option_strings[-1] if a.option_strings else "",
+            "kind": "device" if device else kind,
+            "default": "" if default is None or default is argparse.SUPPRESS else str(default),
+            "help": (a.help or "") if a.help is not argparse.SUPPRESS else "",
+            "choices": [str(c) for c in a.choices] if a.choices else [],
+            "required": bool(a.required or not a.option_strings),
+        })
+    sys.stdout.write("QTDMM-ARGS:" + json.dumps({"description": parser.description or "", "arguments": out}) + "\n")
+    sys.stdout.flush()
+    sys.exit(0)
+
+
+if os.environ.get("QTDMM_DESCRIBE") == "1":
+    import argparse as _argparse
+
+    def _parse(self, *args, **kwargs):
+        _describe(self)
+
+    _argparse.ArgumentParser.parse_args = _parse
+    _argparse.ArgumentParser.parse_known_args = _parse
+    _argparse.ArgumentParser.parse_intermixed_args = _parse
 
 
 if os.environ.get("QTDMM_RUNNER") == "1" and sys.stdin is not None:
@@ -113,6 +170,9 @@ class Client:
     """One connection to QtDMM's SCPI server (connect())."""
 
     def __init__(self, host: str | None = None, port: int | None = None, timeout: float = 10.0):
+        if os.environ.get("QTDMM_DESCRIBE") == "1":
+            # QtDMM only asks what the script takes: never act on the bench
+            sys.exit(0)
         if host is None:
             host = os.environ.get("QTDMM_HOST", "localhost")
         if port is None:

@@ -6,6 +6,7 @@
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "service/scriptservice.h"
+#include "ui/scriptargsdialog.h"
 #include "ui/scriptconsole.h"
 #include "ui/scripteditor.h"
 
@@ -140,6 +141,11 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
       m_library.setOnToolbar(e.path, on);
       updateButtons();
     });
+    QAction *ask = m->addAction(tr("Ask &before running"));
+    ask->setCheckable(true);
+    ask->setChecked(!m_library.skipForm(e.path));
+    ask->setToolTip(tr("Shows the form of the script's arguments before it runs; off: the last values"));
+    connect(ask, &QAction::toggled, this, [this, e](bool on) { m_library.setSkipForm(e.path, !on); });
     const QString key = m_library.shortcut(e.path);
     QAction *keyAction = m->addAction(key.isEmpty() ? tr("&Key...")
                                                     : tr("&Key: %1").arg(QKeySequence(key).toString(QKeySequence::NativeText)));
@@ -170,19 +176,8 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
 ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments, bool toConsole)
 {
   QWidget *window = parentWidget();
-  QStringList args = m_library.arguments(entry.path);
-  if (askArguments)
-  {
-    bool ok = false;
-    const QString line = QInputDialog::getText(window, tr("Run %1").arg(entry.name),
-                                               tr("Arguments, as on a command line:"), QLineEdit::Normal,
-                                               QStringList(args).replaceInStrings(QRegularExpression("^(.*\\s.*)$"), "\"\\1\"").join(' '), &ok);
-    if (!ok)
-      return nullptr;
-    args = QProcess::splitCommand(line);
-    m_library.setArguments(entry.path, args);
-  }
-  // asked once: a project's script not trusted yet, whether it may switch outputs
+  // asked once, first: a project's script not trusted yet, whether it may
+  // switch outputs - before the form, which starts the script to ask it
   const bool trusted = m_library.isTrusted(entry);
   if (!trusted || !m_library.outputsDecided(entry.path))
   {
@@ -206,6 +201,37 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArgume
       m_library.trust(entry.path);
     m_library.setMayUseOutputs(entry.path, outputs->isChecked());
   }
+
+  QStringList args = m_library.arguments(entry.path);
+  if (askArguments)
+  {
+    // the command line as text, for whatever the form does not cover
+    bool ok = false;
+    const QString line = QInputDialog::getText(window, tr("Run %1").arg(entry.name),
+                                               tr("Arguments, as on a command line:"), QLineEdit::Normal,
+                                               QStringList(args).replaceInStrings(QRegularExpression("^(.*\\s.*)$"), "\"\\1\"").join(' '), &ok);
+    if (!ok)
+      return nullptr;
+    args = QProcess::splitCommand(line);
+    m_library.setArguments(entry.path, args);
+  }
+  else if (const ScriptArgs form = m_service->describe(entry.path); !form.isEmpty())
+  {
+    // the form from its argparse: shown unless told not to and complete
+    QMap<QString, QString> values = m_library.formValues(entry.path);
+    if (!m_library.skipForm(entry.path) || !form.missing(values).isEmpty())
+    {
+      ScriptArgsDialog dlg(entry.name, form, values, m_service->deviceNames(), m_library.skipForm(entry.path), window);
+      if (dlg.exec() != QDialog::Accepted)
+        return nullptr;
+      values = dlg.values();
+      m_library.setFormValues(entry.path, values);
+      m_library.setSkipForm(entry.path, dlg.skipForm());
+    }
+    args = form.arguments(values);
+    m_library.setArguments(entry.path, args);
+  }
+
   QString error;
   ScriptRunner *runner = m_service->run(entry.path, args, m_library.mayUseOutputs(entry.path), &error);
   if (!runner)

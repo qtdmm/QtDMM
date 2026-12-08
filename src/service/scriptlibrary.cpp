@@ -165,3 +165,34 @@ void ScriptLibrary::setShortcut(const QString &path, const QString &key)
   e.insert("key", key);
   setEntry(path, e);
 }
+
+QMap<QString, QString> ScriptLibrary::formValues(const QString &path) const
+{
+  QMap<QString, QString> out;
+  const QVariantMap m = entryOf(path).value("form").toMap();
+  for (auto it = m.cbegin(); it != m.cend(); ++it)
+    out.insert(it.key(), it.value().toString());
+  return out;
+}
+
+void ScriptLibrary::setFormValues(const QString &path, const QMap<QString, QString> &values)
+{
+  QVariantMap m;
+  for (auto it = values.cbegin(); it != values.cend(); ++it)
+    m.insert(it.key(), it.value());
+  QVariantMap e = entryOf(path);
+  e.insert("form", m);
+  setEntry(path, e);
+}
+
+bool ScriptLibrary::skipForm(const QString &path) const
+{
+  return entryOf(path).value("skipForm").toBool();
+}
+
+void ScriptLibrary::setSkipForm(const QString &path, bool skip)
+{
+  QVariantMap e = entryOf(path);
+  e.insert("skipForm", skip);
+  setEntry(path, e);
+}
