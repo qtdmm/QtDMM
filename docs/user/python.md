@@ -47,6 +47,7 @@ The rows appear in QtDMM's window **Results** while the script runs.
 | `dev.read(avg=1, interval=0.2)` | the newest reading, or the mean of several; NaN while there is none |
 | `dev.wait_stable(tol, seconds=1, timeout=30)` | waits until the reading stays within `tol` for `seconds`, returns its mean |
 | `dev.unit` | the unit of the reading |
+| `dev.channels()`, `dev.channel_for("A")` | the device's values as (channel, quantity, unit); the first channel in a unit, e.g. a supply's own current - None when it has none |
 | `dev.voltage`, `dev.current`, `dev.output` | a supply: read back from the device, set and wait for the confirmation |
 | `dev.function`, `dev.frequency`, `dev.amplitude`, `dev.offset`, `dev.output` | a generator, the same way |
 | `qd.results(columns, name="")`, `.add(...)`, `.clear()`, `len()` | the table in the window Results |
@@ -55,6 +56,7 @@ The rows appear in QtDMM's window **Results** while the script runs.
 | `qd.all_off()` | the emergency off: every output of every device |
 | `qd.hold()` | the outputs this script switched on stay on when it ends |
 | `qtdmm.sweep(start, stop, n, log=False)` | n values from start to stop, log: evenly in decades |
+| `qtdmm.add_device(parser, "--psu", ...)` | an argparse argument for a device name: QtDMM's form offers the open devices |
 
 A refused command raises `qtdmm.ScpiError` with the SCPI error `code`
 (-222 beyond a device's limit, -224 an unknown device name, ...).
@@ -82,6 +84,28 @@ switch outputs*, *On the toolbar* (a button of its own on the toolbar
 is refused) and *Edit*. In the project view a script opens in the script
 editor with a double click, and *Run script* runs it. *New script* writes a small start with the
 names of the open devices and opens it in the script editor.
+
+**A form instead of a command line.** A script that reads its arguments
+with `argparse` (and imports `qtdmm`) gets a form when it runs from QtDMM:
+a field per argument, with its help - a number field, a list for
+`choices`, a box for a switch, and for a device the devices open in QtDMM.
+An argument is a device when it is added with `qtdmm.add_device(parser,
+"--psu", help="the supply")` (that is `metavar="DEVICE"`) or is called
+`--psu`, `--meter`, `--gen`, `--load`, `--dmm`, `--scope`. The last values
+are filled in; *Next time run with these values without asking* skips the
+form, *Ask before running* in the script's menu brings it back. *Run with
+arguments...* still takes a command line as text. To build the form QtDMM
+starts the script briefly with `QTDMM_DESCRIBE=1`: the package answers at
+`parse_args()` and ends it, and `connect()` does nothing then.
+
+```python
+import argparse, qtdmm
+
+p = argparse.ArgumentParser(description="U/I curve of a diode")
+qtdmm.add_device(p, "--psu", required=True, help="the supply")
+p.add_argument("--stop", type=float, default=0.8, help="last voltage in V")
+a = p.parse_args()
+```
 
 The **script editor** is a window of its own, a tab per file: Python
 highlighted, line numbers, Tab as four spaces, the indent kept (one more

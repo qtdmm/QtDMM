@@ -11,6 +11,7 @@
 #include "core/projectfolder.h"
 #include "core/settings.h"
 #include "service/scpiserver.h"
+#include "service/scriptargs.h"
 #include "service/scriptlibrary.h"
 #include "service/scriptrunner.h"
 #include "service/scriptservice.h"
@@ -233,6 +234,50 @@ int main(int argc, char **argv)
     check(again.outputsDecided(a) && again.mayUseOutputs(a) && again.arguments(a) == QStringList({ "--psu", "SPM 6103" })
             && again.onToolbar(a) && again.shortcut(a) == "Ctrl+Alt+1" && !again.onToolbar(mine),
           "library: kept in the settings (outputs, arguments, toolbar, key)");
+  }
+
+  // ScriptArgs: what the package says of a parser, the command line from the form
+  {
+    const ScriptArgs a = ScriptArgs::fromOutput(
+      "noise\nQTDMM-ARGS:{\"description\":\"D\",\"arguments\":["
+      "{\"dest\":\"psu\",\"flag\":\"--psu\",\"kind\":\"device\",\"default\":\"\",\"help\":\"h\",\"choices\":[],\"required\":true},"
+      "{\"dest\":\"stop\",\"flag\":\"--stop\",\"kind\":\"float\",\"default\":\"0.8\",\"help\":\"\",\"choices\":[],\"required\":false},"
+      "{\"dest\":\"log\",\"flag\":\"--log\",\"kind\":\"switch\",\"default\":\"False\",\"help\":\"\",\"choices\":[],\"required\":false},"
+      "{\"dest\":\"name\",\"flag\":\"\",\"kind\":\"text\",\"default\":\"\",\"help\":\"\",\"choices\":[],\"required\":true}]}\n");
+    check(a.description == "D" && a.params.size() == 4 && a.params[0].kind == ScriptArgs::Device
+            && a.params[1].kind == ScriptArgs::Float && a.params[2].kind == ScriptArgs::Switch && a.params[2].defaultValue == "0",
+          "args: parsed from the output");
+    check(a.missing({}) == QStringList({ "psu", "name" }), "args: required ones missing");
+    const QStringList line = a.arguments({ { "psu", "SPM 6103" }, { "stop", "1,5" }, { "log", "1" }, { "name", "run 1" } });
+    check(line == QStringList({ "--psu", "SPM 6103", "--stop", "1.5", "--log", "run 1" }),
+          "args: the command line, a decimal comma as point: " + line.join('|'));
+    check(a.arguments({ { "psu", "X" }, { "stop", "" }, { "log", "0" }, { "name", "n" } }) == QStringList({ "--psu", "X", "n" }),
+          "args: empty and unticked left out");
+    check(ScriptArgs::fromOutput("no marker").isEmpty(), "args: none without the line");
+  }
+
+  // ScriptService::describe: an example's form; scripts it must not start
+  {
+    ScpiServer scpi;
+    ScriptService service(&scpi);
+    service.setPackageDir(package);
+    const ScriptArgs d = service.describe(QDir(package).filePath("examples/diode_curve.py"));
+    QStringList kinds;
+    for (const ScriptArgs::Param &p : d.params)
+      kinds << p.dest + ":" + QString::number(p.kind);
+    check(kinds.contains("psu:" + QString::number(ScriptArgs::Device)) && kinds.contains("meter:" + QString::number(ScriptArgs::Device))
+            && kinds.contains("stop:" + QString::number(ScriptArgs::Float)) && !kinds.contains("host:0"),
+          "describe: the example's arguments: " + kinds.join(','));
+    // argparse without the package would run through: not started
+    const QString marker = dir.filePath("ran.txt");
+    const QString plain = write(dir, "plain.py",
+      QString("import argparse\nopen(r'%1', 'w').write('x')\nargparse.ArgumentParser().parse_args()\n").arg(marker).toUtf8());
+    check(service.describe(plain).isEmpty() && !QFileInfo::exists(marker), "describe: argparse without qtdmm is not started");
+    // with the package: connect() before parse_args ends it, nothing done
+    const QString early = write(dir, "early.py",
+      QString("import argparse, qtdmm\nwith qtdmm.connect() as qd:\n    open(r'%1', 'w').write('x')\n"
+              "argparse.ArgumentParser().parse_args()\n").arg(marker).toUtf8());
+    check(service.describe(early).isEmpty() && !QFileInfo::exists(marker), "describe: connect() in the describe run does nothing");
   }
 
   if (failed)

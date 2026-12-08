@@ -14,6 +14,7 @@
 #include "ui/pythonhighlighter.h"
 #include "ui/scripteditor.h"
 #include "ui/scriptsmenu.h"
+#include "ui/scriptargsdialog.h"
 #include "service/scpiserver.h"
 #include "service/scriptlibrary.h"
 #include "service/scriptservice.h"
@@ -158,6 +159,40 @@ int main(int argc, char **argv)
     lib.setShortcut(b, QString());
     menu.updateButtons();
     check(menu.buttons().isEmpty() && window.actions().isEmpty(), "buttons: gone again");
+  }
+
+  // the form: a field per argument, Run waits for the required ones
+  {
+    ScriptArgs a;
+    a.description = "Sweeps.\n\nMore.";
+    a.params << ScriptArgs::Param{ "psu", "--psu", ScriptArgs::Device, "", "the supply", {}, true }
+             << ScriptArgs::Param{ "stop", "--stop", ScriptArgs::Float, "0.8", "V", {}, false }
+             << ScriptArgs::Param{ "shape", "--shape", ScriptArgs::Choice, "SIN", "", { "SIN", "SQU" }, false }
+             << ScriptArgs::Param{ "log", "--log", ScriptArgs::Switch, "0", "", {}, false };
+    ScriptArgsDialog dlg("sweep", a, { { "stop", "1.2" } }, { "SIMPSU", "UT61E" }, false);
+    auto *psu = qobject_cast<QComboBox *>(dlg.field("psu"));
+    auto *stop = qobject_cast<QLineEdit *>(dlg.field("stop"));
+    auto *shape = qobject_cast<QComboBox *>(dlg.field("shape"));
+    auto *log = qobject_cast<QCheckBox *>(dlg.field("log"));
+    auto *run = dlg.findChild<QDialogButtonBox *>()->buttons().value(0);
+    for (QAbstractButton *b : dlg.findChild<QDialogButtonBox *>()->buttons())
+      if (dlg.findChild<QDialogButtonBox *>()->buttonRole(b) == QDialogButtonBox::AcceptRole)
+        run = b;
+    check(psu && psu->isEditable() && psu->count() == 2 && psu->currentText() == "SIMPSU" && stop && stop->text() == "1.2" && shape && !shape->isEditable() && log,
+          "form: a list of devices (the first chosen), the last value, a list of choices, a box");
+    psu->setCurrentText(QString());
+    check(!run->isEnabled(), "form: Run waits for the device");
+    psu->setCurrentText("SIMPSU");
+    check(run->isEnabled(), "form: Run with the device chosen");
+    stop->setText("1.2.3");
+    check(!run->isEnabled(), "form: not a number, Run waits");
+    stop->setText("2,5");
+    log->setChecked(true);
+    const QMap<QString, QString> v = dlg.values();
+    check(run->isEnabled() && v.value("psu") == "SIMPSU" && v.value("stop") == "2,5" && v.value("shape") == "SIN" && v.value("log") == "1",
+          "form: the values");
+    check(a.arguments(v) == QStringList({ "--psu", "SIMPSU", "--stop", "2.5", "--shape", "SIN", "--log" }),
+          "form: the command line " + a.arguments(v).join(' '));
   }
 
   // with python3: a script that fails, its traceback a link to the line

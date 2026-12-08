@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "service/scriptargs.h"
+
+#include <QHash>
 #include <QList>
 #include <QObject>
 #include <QStringList>
@@ -31,6 +34,11 @@ public:
   ScriptRunner *run(const QString &script, const QStringList &arguments, bool outputs, QString *error = nullptr);
   /// The scripts running now.
   QList<ScriptRunner *> running() const { return m_runners; }
+  /// What @p script asks on its command line, for the form before it runs:
+  /// the script started with QTDMM_DESCRIBE=1 (the package answers and ends
+  /// it before it does anything), at most @p timeoutMs. Kept by the file's
+  /// contents; empty for a script without arguments or that does not say.
+  ScriptArgs  describe(const QString &script, int timeoutMs = 5000);
   /// The names scripts reach the open devices by (INSTrument:CATalog?).
   QStringList deviceNames() const;
   /// Asks every script to end (ScriptRunner::stop()).
@@ -46,4 +54,5 @@ private:
   QList<ScriptRunner *> m_runners;
   QStringList m_interpreter;
   QString     m_packageDir;
+  QHash<QString, ScriptArgs> m_described;   ///< by the script's SHA-256
 };

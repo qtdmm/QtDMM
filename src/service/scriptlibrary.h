@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QList>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 
@@ -53,6 +54,12 @@ public:
   /// Its key ("Ctrl+Alt+1", portable text), empty for none.
   QString     shortcut(const QString &path) const;
   void        setShortcut(const QString &path, const QString &key);
+  /// The form's last values (dest -> text) and whether it runs with them
+  /// without showing the form.
+  QMap<QString, QString> formValues(const QString &path) const;
+  void        setFormValues(const QString &path, const QMap<QString, QString> &values);
+  bool        skipForm(const QString &path) const;
+  void        setSkipForm(const QString &path, bool skip);
   QStringList arguments(const QString &path) const;
   void        setArguments(const QString &path, const QStringList &arguments);
 
