@@ -8,7 +8,7 @@ across the diode (--vmeter) the curve is over the diode's voltage, else over
 the supply's. It grows in QtDMM's window Results; use its log Y axis for the
 exponential part.
 
-    python3 diode_curve.py --psu SPM6103 --vmeter UT61E --stop 5 --points 51
+    python3 diode_curve.py --psu SPM6103 --vmeter UT61E --resistor 150 --stop 5 --points 51
 """
 import argparse
 import sys
@@ -25,6 +25,9 @@ qtdmm.add_device(p, "--meter", help="a meter in series reading the current (defa
 p.add_argument("--meter-channel", type=int, help="its channel (default: the first in A)")
 qtdmm.add_device(p, "--vmeter", help="a meter across the diode: the curve over its voltage (default: the supply's)")
 p.add_argument("--vmeter-channel", type=int, help="its channel (default: the first in V)")
+p.add_argument("--resistor", type=float, default=0,
+               help="the series resistor in ohm: with --vmeter the current is (U supply - U diode) / R, "
+                    "finer than a supply's own current reading; 0: read the current")
 p.add_argument("--start", type=float, default=0.0)
 p.add_argument("--stop", type=float, default=0.8, help="last supply voltage in V")
 p.add_argument("--points", type=int, default=41)
@@ -50,6 +53,10 @@ with qtdmm.connect(a.host, a.port) as qd:
     psu = qd.device(a.psu).channel(a.psu_channel)
     current = reading(qd, a.meter or a.psu, a.meter_channel, "A")
     voltage = reading(qd, a.vmeter, a.vmeter_channel, "V") if a.vmeter else None
+    if a.resistor > 0 and not voltage:
+        sys.exit("--resistor needs --vmeter: the diode's voltage")
+    # the supply's measured voltage, for the current through the resistor
+    supply = reading(qd, a.psu, None, "V") if a.resistor > 0 else None
     table = qd.results(["U_D[V]" if voltage else "U[V]", "I[A]"], name=a.name)
     psu.voltage = a.start
     try:
@@ -63,8 +70,11 @@ with qtdmm.connect(a.host, a.port) as qd:
         for u in qtdmm.sweep(a.start, a.stop, a.points):
             psu.voltage = u
             time.sleep(a.settle)
-            i = current.wait_stable(a.tol, 1.0) if a.tol > 0 else current.read(avg=3)
             x = voltage.read(avg=3) if voltage else u
+            if supply:
+                i = max(0.0, (supply.read(avg=3) - x) / a.resistor)
+            else:
+                i = current.wait_stable(a.tol, 1.0) if a.tol > 0 else current.read(avg=3)
             table.add(x, i)
             print(f"{u:8.4f} V  {x:8.4f} V  {i:.6g} A")
     finally:

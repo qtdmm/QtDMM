@@ -364,6 +364,9 @@ class ClientTest(unittest.TestCase):
         self.assertFalse(self.fake.state[("PSU", "OUTP1")])
         self.run_example("diode_curve.py", "--psu", "PSU", "--vmeter", "DMM", "--points", "5", "--settle", "0")
         self.assertEqual(self.fake.columns, ["U_D[V]", "I[A]"])   # over the diode's voltage
+        self.run_example("diode_curve.py", "--psu", "PSU", "--vmeter", "DMM", "--resistor", "150", "--points", "3",
+                         "--settle", "0")
+        self.assertEqual(len(self.fake.rows), 3)
         self.run_example("bode.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
         self.assertEqual(self.fake.columns, ["f[Hz]", "Vout[V]", "Gain[dB]"])
         self.assertEqual(len(self.fake.rows), 3)
