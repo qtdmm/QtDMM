@@ -123,6 +123,11 @@ class Client:
         self._on: set[tuple[str, int]] = set()   # outputs this script switched on
         self._hold = False
         self.write("*CLS")
+        # run by QtDMM: the token says which script this is (and whether it
+        # may switch outputs)
+        token = os.environ.get("QTDMM_TOKEN")
+        if token:
+            self.write(f"QTDMM:REMote:TOKen {_quote(token)}")
 
     # -- the wire ---------------------------------------------------------
     def _line(self) -> str:
@@ -283,7 +288,13 @@ class Device:
         for i in range(max(1, avg)):
             if i:
                 time.sleep(interval)
-            values.append(_number(self._ask(f"READ? (@{self._channel})")))
+            try:
+                values.append(_number(self._ask(f"READ? (@{self._channel})")))
+            except ScpiError as e:
+                # -230: no fresh reading (none yet, or stale): NaN, as documented
+                if e.code != -230:
+                    raise
+                values.append(math.nan)
         good = [v for v in values if not math.isnan(v)]
         return sum(good) / len(good) if good else math.nan
 

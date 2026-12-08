@@ -122,6 +122,20 @@ public:
   /// with -203; switching off and QTDMM:OUTPut:ALL:OFF always work.
   void setOutputControl(bool allowed) { m_outputControl = allowed; }
   bool outputControl() const { return m_outputControl; }
+
+  /// @name The scripts' own way in
+  /// A second listener on 127.0.0.1, on a free port, for the scripts QtDMM
+  /// runs (ScriptService): independent of the server above, which may be off.
+  /// Its connections stay when the server above stops.
+  bool    startLocal();
+  void    stopLocal();
+  quint16 localPort() const;
+  /// A token for one script (QTDMM_TOKEN): a connection that sends
+  /// QTDMM:REMote:TOKen "<token>" may switch outputs when @p outputs, also
+  /// with setOutputControl() off. Valid until removeToken().
+  QString addToken(bool outputs);
+  void    removeToken(const QString &token);
+  /// @}
   /// The emergency off for QTDMM:OUTPut:ALL:OFF (OutputRegistry::allOff());
   /// without it only the selected device's outputs go off.
   void setAllOff(std::function<void()> allOff) { m_allOff = std::move(allOff); }
@@ -162,7 +176,7 @@ private:
     QString args;
   };
 
-  void onNewConnection();
+  void onNewConnection(QTcpServer *server);
   void onReadyRead(QTcpSocket *socket);
   /// deleteLater(), or after the command when one is running (see m_running)
   void release(QTcpSocket *socket);
@@ -218,6 +232,12 @@ private:
   QList<int> channels(const Command &cmd, int suffix);
 
   QTcpServer *m_server;
+  QTcpServer *m_local;                   ///< 127.0.0.1 for the scripts QtDMM runs
+  QList<QTcpSocket *> m_localClients;
+  QHash<QString, bool> m_tokens;         ///< token -> may switch outputs
+  QHash<quintptr, QString> m_tokenOf;    ///< the token a connection sent
+  /// SOURce/OUTPut may switch: the settings, or this client's token
+  bool outputsAllowed() const;
   QList<QTcpSocket *> m_clients;
   /// A command may spin an event loop (a dialog); a client that goes
   /// meanwhile waits in m_released, deleting its socket there would pull it

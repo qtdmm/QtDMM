@@ -11,6 +11,7 @@
 #include "service/mdnsresponder.h"
 #include "recording/resulttable.h"
 #include "service/scpiserver.h"
+#include "service/scriptservice.h"
 #include "service/webviewserver.h"
 
 namespace
@@ -25,6 +26,7 @@ ServiceHost::ServiceHost(QObject *parent)
   : QObject(parent)
   , m_results(new ResultTable(this))
   , m_scpi(new ScpiServer(this))
+  , m_scripts(new ScriptService(m_scpi, this))
   , m_mdns(new MdnsResponder(this))
   , m_hislip(new HislipServer(m_scpi->endpoint(), this))
   , m_mdnsHislip(new MdnsResponder(this))
@@ -46,6 +48,8 @@ ServiceHost::ServiceHost(QObject *parent)
 
 ServiceHost::~ServiceHost()
 {
+  delete m_scripts;   // before the SCPI server its scripts talk to
+  m_scripts = nullptr;
   m_results->saveToProject();
 }
 

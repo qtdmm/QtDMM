@@ -10955,90 +10955,98 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
     </message>
 </context>
 <context>
+    <name>ScriptService</name>
+    <message>
+        <location filename="../../src/service/scriptservice.cpp" line="32"/>
+        <source>QtDMM could not open the connection for scripts.</source>
+        <translation>QtDMM n’a pas pu ouvrir la connexion pour les scripts.</translation>
+    </message>
+</context>
+<context>
     <name>ServiceHost</name>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="79"/>
+        <location filename="../../src/service/servicehost.cpp" line="83"/>
         <source>SCPI server: %1</source>
         <translation>Serveur SCPI : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="92"/>
-        <location filename="../../src/service/servicehost.cpp" line="116"/>
+        <location filename="../../src/service/servicehost.cpp" line="96"/>
+        <location filename="../../src/service/servicehost.cpp" line="120"/>
         <source>the SCPI server is not running</source>
         <translation>le serveur SCPI n&apos;est pas actif</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="101"/>
+        <location filename="../../src/service/servicehost.cpp" line="105"/>
         <source>HiSLIP server: %1</source>
         <translation>Serveur HiSLIP : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="125"/>
+        <location filename="../../src/service/servicehost.cpp" line="129"/>
         <source>VXI-11 server: %1</source>
         <translation>Serveur VXI-11 : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="155"/>
+        <location filename="../../src/service/servicehost.cpp" line="159"/>
         <source>The server is not running.</source>
         <translation>Le serveur n&apos;est pas actif.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="156"/>
+        <location filename="../../src/service/servicehost.cpp" line="160"/>
         <source>The server could not start: %1.</source>
         <translation>Le serveur n&apos;a pas pu démarrer : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="161"/>
+        <location filename="../../src/service/servicehost.cpp" line="165"/>
         <source>1 client</source>
         <translation>1 client</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="161"/>
+        <location filename="../../src/service/servicehost.cpp" line="165"/>
         <source>%1 clients</source>
         <translation>%1 clients</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="162"/>
+        <location filename="../../src/service/servicehost.cpp" line="166"/>
         <source>Listening on %1, port %2, %3 connected.</source>
         <translation>À l&apos;écoute sur %1, port %2, %3 connecté(s).</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="164"/>
+        <location filename="../../src/service/servicehost.cpp" line="168"/>
         <source>HiSLIP on port %1: %2.</source>
         <translation>HiSLIP sur le port %1 : %2.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="166"/>
+        <location filename="../../src/service/servicehost.cpp" line="170"/>
         <source>HiSLIP could not start: %1.</source>
         <translation>HiSLIP n&apos;a pas pu démarrer : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="169"/>
+        <location filename="../../src/service/servicehost.cpp" line="173"/>
         <source>VXI-11 through the system rpcbind: %1.</source>
         <translation>VXI-11 via le rpcbind du système : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="170"/>
+        <location filename="../../src/service/servicehost.cpp" line="174"/>
         <source>VXI-11 with an own portmapper on port %2: %1.</source>
         <translation>VXI-11 avec un portmapper propre sur le port %2 : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="173"/>
+        <location filename="../../src/service/servicehost.cpp" line="177"/>
         <source>VXI-11 is off: %1.</source>
         <translation>VXI-11 est désactivé : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="175"/>
+        <location filename="../../src/service/servicehost.cpp" line="179"/>
         <source>Announced as &quot;%1&quot;.</source>
         <translation>Annoncé sous « %1 ».</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="203"/>
+        <location filename="../../src/service/servicehost.cpp" line="207"/>
         <source>The web view could not start: %1</source>
         <translation>La vue web n’a pas pu démarrer : %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/servicehost.cpp" line="284"/>
+        <location filename="../../src/service/servicehost.cpp" line="288"/>
         <source>Web view</source>
         <translation>Vue web</translation>
     </message>

@@ -14,6 +14,7 @@
 class HislipServer;
 class MdnsResponder;
 class ResultTable;
+class ScriptService;
 class ScpiServer;
 class WebViewServer;
 
@@ -72,6 +73,8 @@ public:
   ScpiServer *scpi() const { return m_scpi; }
   /// The results scripts send (QTDMM:RESult).
   ResultTable *results() const { return m_results; }
+  /// The scripts QtDMM runs (they reach it through the SCPI server's local listener).
+  ScriptService *scripts() const { return m_scripts; }
   /// The web view: its picture and status come from the window (MainWindow).
   WebViewServer *webView() const { return m_webView; }
 
@@ -119,6 +122,7 @@ private:
 
   ResultTable        *m_results;
   ScpiServer         *m_scpi;
+  ScriptService      *m_scripts;
   MdnsResponder      *m_mdns;
   HislipServer       *m_hislip;       ///< the same interpreter over HiSLIP
   MdnsResponder      *m_mdnsHislip;
