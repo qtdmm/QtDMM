@@ -84,6 +84,12 @@ ScpiPrefs::ScpiPrefs(QWidget *parent) : SettingsPage(parent)
                            "switched on goes off when it disconnects. There is no authentication: allow it only "
                            "where you trust everyone who can reach the port."));
   form->addRow(QString(), m_outputs);
+  m_scripts = new QCheckBox(tr("Remote control may start &scripts"), group);
+  m_scripts->setToolTip(tr("Lets SCPI clients start and stop the Python scripts of the Scripts menu "
+                           "(QTDMM:SCRipt:RUN): only those already run once here, with the outputs allowed there. "
+                           "Starting a script runs a program on this computer: allow it only where you trust "
+                           "everyone who can reach the port."));
+  form->addRow(QString(), m_scripts);
 
   m_hint = new QLabel(this);
   m_hint->setWordWrap(true);
@@ -112,6 +118,7 @@ ScpiPrefs::ScpiPrefs(QWidget *parent) : SettingsPage(parent)
     m_vxi11Rpc->setEnabled(on && m_vxi11->isChecked());
     m_mdns->setEnabled(on && m_bind->currentIndex() == 1);
     m_outputs->setEnabled(on);
+    m_scripts->setEnabled(on);
   });
   connect(m_bind, &QComboBox::currentIndexChanged, this, [this](int idx)
   {
@@ -129,6 +136,7 @@ int ScpiPrefs::hislipPort() const { return m_hislipPort->value(); }
 bool ScpiPrefs::vxi11() const { return m_vxi11->isChecked(); }
 QString ScpiPrefs::vxi11Rpc() const { return m_vxi11Rpc->currentData().toString(); }
 bool ScpiPrefs::outputs() const { return m_outputs->isChecked(); }
+bool ScpiPrefs::scripts() const { return m_scripts->isChecked(); }
 
 void ScpiPrefs::setStatus(const QString &text)
 {
@@ -167,6 +175,7 @@ void ScpiPrefs::defaultsSLOT()
   m_vxi11->setChecked(m_cfg->getBool("Scpi/vxi11", false));
   m_vxi11Rpc->setCurrentIndex(qMax(0, m_vxi11Rpc->findData(m_cfg->getString("Scpi/vxi11-rpc", "auto"))));
   m_outputs->setChecked(m_cfg->getBool("Scpi/outputs", false));
+  m_scripts->setChecked(m_cfg->getBool("Scpi/scripts", false));
   m_enabled->toggled(m_enabled->isChecked());
   updateHint();
 }
@@ -182,6 +191,7 @@ void ScpiPrefs::factoryDefaultsSLOT()
   m_vxi11->setChecked(false);
   m_vxi11Rpc->setCurrentIndex(0);
   m_outputs->setChecked(false);
+  m_scripts->setChecked(false);
   updateHint();
 }
 
@@ -196,4 +206,5 @@ void ScpiPrefs::applySLOT()
   m_cfg->setBool("Scpi/vxi11", m_vxi11->isChecked());
   m_cfg->setString("Scpi/vxi11-rpc", vxi11Rpc());
   m_cfg->setBool("Scpi/outputs", m_outputs->isChecked());
+  m_cfg->setBool("Scpi/scripts", m_scripts->isChecked());
 }

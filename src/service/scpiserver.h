@@ -35,6 +35,7 @@ class QTcpSocket;
 /// chooses the one the commands go to. process() is the whole command
 /// interpreter and is public so the test can drive it without sockets.
 class ResultTable;
+class ScriptService;
 class ScpiServer : public QObject
 {
   Q_OBJECT
@@ -139,6 +140,11 @@ public:
   /// The emergency off for QTDMM:OUTPut:ALL:OFF (OutputRegistry::allOff());
   /// without it only the selected device's outputs go off.
   void setAllOff(std::function<void()> allOff) { m_allOff = std::move(allOff); }
+  /// Whether QTDMM:SCRipt:RUN may start scripts (Scpi/scripts, off by
+  /// default); STOP, STATe?, OUTPut? and CATalog? always work.
+  void setScriptControl(bool allowed) { m_scriptControl = allowed; }
+  /// The scripts for QTDMM:SCRipt (ServiceHost's); null: refused.
+  void setScriptService(ScriptService *scripts) { m_scripts = scripts; }
   /// The table for QTDMM:RESult (ServiceHost's); without it those are refused.
   void setResultTable(ResultTable *results) { m_results = results; }
 
@@ -221,6 +227,7 @@ private:
   static QString number(double v);
   QString function(const Reading &r) const;
   QString handleResult(const Command &cmd, const QString &leaf, bool &isQuery);
+  QString handleScript(const Command &cmd, const QString &leaf, bool &isQuery);
   QString handleQtdmm(const Command &cmd, bool &isQuery);
   QByteArray recordingData(const Command &cmd, bool &isQuery);
   static QString unquote(const QString &arg);
@@ -262,6 +269,8 @@ private:
     QList<QPair<QPointer<QObject>, int>> on;   ///< the outputs it switched on (device, channel)
   };
   QHash<quintptr, Remote> m_remote;   ///< by client
-  ResultTable *m_results = nullptr;   ///< ServiceHost's, outlives this
+  ResultTable *m_results = nullptr;
+  ScriptService *m_scripts = nullptr;   ///< ServiceHost's
+  bool m_scriptControl = false;   ///< ServiceHost's, outlives this
   std::function<void()> m_allOff;   ///< for the "compound header" rule of ';'
 };

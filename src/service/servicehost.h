@@ -30,6 +30,7 @@ struct ScpiConfig
   bool    vxi11 = false;           ///< also VXI-11 (portmapper on 111): older VISA, lxi discover
   Vxi11Server::RpcbindMode vxi11Rpc = Vxi11Server::RpcbindMode::Auto;   ///< system rpcbind or own portmapper
   bool    outputs = false;         ///< SOURce/OUTPut may change outputs (Scpi/outputs)
+  bool    scripts = false;         ///< QTDMM:SCRipt:RUN may start scripts (Scpi/scripts)
 };
 
 /// What the web view should do (from its settings page).
