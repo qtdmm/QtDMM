@@ -161,7 +161,8 @@ void ScpiPrefs::updateHint()
   if (m_vxi11->isChecked())
     text += "<br>" + tr("VXI-11: <code>%1</code>, or <code>lxi scpi -a %2 \"*IDN?\"</code>")
                        .arg(QString("TCPIP::%1::INSTR").arg(host), host);
-  m_hint->setText(text);
+  // a command breaks at no space of its own
+  m_hint->setText(text.replace("<code>", "<code style=\"white-space:pre\">"));
 }
 
 void ScpiPrefs::defaultsSLOT()

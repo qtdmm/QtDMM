@@ -46,7 +46,7 @@ with qtdmm.connect(a.host, a.port) as qd:
             reference = reference or v
             error = (v / reference - 1) * 100 if reference else float("nan")
             table.add(f, v, error)
-            print(f"{f:10.1f} Hz  {v:.5g} V  {error:+6.2f} %")
+            print(f"{f:10.1f} Hz  {v:9.5f} V  {error:+6.2f} %")
             if limit is None and abs(error) > a.drop:
                 limit = f
     finally:

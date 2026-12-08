@@ -867,7 +867,7 @@ void BasketWidget::contextMenu(const QPoint &pos)
         Q_EMIT openRequested(path);
     });
     if (QFileInfo(path).suffix().compare("py", Qt::CaseInsensitive) == 0)
-      connect(menu.addAction(QIcon::fromTheme("system-run"), tr("R&un script")), &QAction::triggered, this,
+      connect(menu.addAction(QIcon::fromTheme("media-playback-start"), tr("R&un script")), &QAction::triggered, this,
               [this, path] { Q_EMIT runRequested(path); });
     connect(menu.addAction(tr("Open &with the system")), &QAction::triggered, this,
             [this, path] { openWithSystem(path); });

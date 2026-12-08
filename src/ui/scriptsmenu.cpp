@@ -128,7 +128,9 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
   addSection(title);
   for (const ScriptLibrary::Entry &e : entries)
   {
-    QMenu *m = addMenu(QIcon::fromTheme("system-run"), QString(e.name).replace('&', "&&"));
+    // an example by its title, one's own by the file name it was given
+    const QString title = e.origin == ScriptLibrary::Example ? ScriptLibrary::titleOf(e.path) : QString();
+    QMenu *m = addMenu(QIcon::fromTheme("text-x-python"), QString(title.isEmpty() ? e.name : title).replace('&', "&&"));
     const QStringList args = m_library.arguments(e.path);
     QAction *runIt = m->addAction(tr("&Run"));
     runIt->setToolTip(args.isEmpty() ? e.path : e.path + "\n" + args.join(' '));
@@ -288,7 +290,8 @@ void ScriptsMenu::newScript(bool inProject)
   for (const QString &d : m_service->deviceNames())
     devices += QString("#   qd.device(\"%1\")\n").arg(d);
   const QString text = QString("# %1\n"
-                               "# Run from QtDMM: Scripts > %1 > Run. See docs/user/python.md.\n"
+                               "# Runs from QtDMM's Scripts button, or with F5 in the script editor.\n"
+                               "# The package: docs/user/python.md\n"
                                "import qtdmm\n\n"
                                "# the devices open now:\n%2\n"
                                "with qtdmm.connect() as qd:\n"
@@ -344,7 +347,7 @@ void ScriptsMenu::updateButtons()
     const QString key = m_library.shortcut(e.path);
     if (!bar && key.isEmpty())
       continue;
-    auto *a = new QAction(QIcon::fromTheme("system-run"), QString(e.name).replace('&', "&&"), this);
+    auto *a = new QAction(QIcon::fromTheme("text-x-python"), QString(e.name).replace('&', "&&"), this);
     a->setToolTip(tr("Runs the script %1").arg(e.name) + (key.isEmpty() ? QString()
                                                           : QString(" (%1)").arg(QKeySequence(key).toString(QKeySequence::NativeText))));
     if (!key.isEmpty())
@@ -377,7 +380,7 @@ void ScriptsMenu::updateButtonStates()
   for (QAction *a : std::as_const(m_buttons))
   {
     const bool running = m_service->runnerOf(a->data().toString()) != nullptr;
-    a->setIcon(QIcon::fromTheme(running ? "process-stop" : "system-run"));
+    a->setIcon(QIcon::fromTheme(running ? "process-stop" : "text-x-python"));
     a->setToolTip(running ? tr("Stops the script %1").arg(a->property(kNameProperty).toString())
                           : a->property(kRunTipProperty).toString());
   }

@@ -149,6 +149,25 @@ if os.environ.get("QTDMM_RUNNER") == "1" and sys.stdin is not None:
     _watch_stop()
 
 
+if os.environ.get("QTDMM_RUNNER") == "1":
+    # run from QtDMM: a refused command in one line, not a traceback
+    # through the package
+    _excepthook = sys.excepthook
+
+    def _short_scpi_error(kind, value, tb):
+        if issubclass(kind, ScpiError):
+            while tb is not None and tb.tb_next is not None \
+                    and tb.tb_next.tb_frame.f_globals.get("__name__") != __name__:
+                tb = tb.tb_next
+            # as a traceback line: the script editor links it
+            where = f'File "{tb.tb_frame.f_code.co_filename}", line {tb.tb_lineno}: ' if tb is not None else ""
+            sys.stderr.write(f"{where}QtDMM refused a command: ScpiError {value}\n")
+        else:
+            _excepthook(kind, value, tb)
+
+    sys.excepthook = _short_scpi_error
+
+
 class ScpiError(RuntimeError):
     """QtDMM refused a command: `code` is the SCPI error number (-203 outputs
     not allowed, -222 out of range, -241 no such device, ...)."""

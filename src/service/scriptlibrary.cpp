@@ -9,6 +9,7 @@
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
+#include <QRegularExpression>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -65,6 +66,25 @@ QString ScriptLibrary::hashOf(const QString &path)
   if (!hash.addData(&f))
     return {};
   return QString::fromLatin1(hash.result().toHex());
+}
+
+QString ScriptLibrary::titleOf(const QString &path)
+{
+  QFile f(path);
+  if (!f.open(QIODevice::ReadOnly))
+    return {};
+  // the docstring comes after the comments at the top
+  static const QRegularExpression doc(R"(^(?:\s*#[^\n]*\n|\s*\n)*\s*(?:"""|\'\'\')\s*([^\n]*))");
+  const QRegularExpressionMatch m = doc.match(QString::fromUtf8(f.read(4096)));
+  if (!m.hasMatch())
+    return {};
+  QString line = m.captured(1);
+  for (const QString &end : { QStringLiteral(":"), QStringLiteral(". "), QStringLiteral("\"\"\""), QStringLiteral("\'\'\'") })
+    if (const qsizetype at = line.indexOf(end); at > 0)
+      line.truncate(at);
+  if (line.endsWith('.'))
+    line.chop(1);
+  return line.trimmed();
 }
 
 QVariantMap ScriptLibrary::state() const

@@ -120,8 +120,10 @@ The **script editor** is a window of its own, a tab per file: Python
 highlighted, line numbers, Tab as four spaces, the indent kept (one more
 after a `:`), Ctrl+/ comments lines in and out, Ctrl+F finds, Ctrl+H
 replaces. F5 saves and runs the script; its output shows below the text,
-and the lines of a traceback are links to the line. *Device name...*
-inserts `qd.device("...")` for an open device. *External editor* opens the
+and the lines of a traceback are links to the line; a command QtDMM
+refused shows as one such line, not a traceback through the package. The
+arrow at *Run* has *Run with arguments...* (Shift+F5); *Device* lists the
+open devices and inserts `qd.device("...")`. *External editor* opens the
 file in your own editor; what you save there is read in again.
 
 A script runs as a program of its own with Python 3 (*Python

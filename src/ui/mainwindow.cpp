@@ -44,6 +44,7 @@
 #include "ui/meterview.h"
 #include "ui/poincareview.h"
 #include "ui/resultswidget.h"
+#include "ui/scripteditor.h"
 #include "ui/scriptsmenu.h"
 #include "ui/views/resultplot.h"
 #include "ui/xyview.h"
@@ -1898,7 +1899,7 @@ void MainWindow::fillViewToolbar()
   m_scriptsMenu = new ScriptsMenu(m_session->host()->scripts(), m_wid->settings(),
                                   [this] { return m_basket->folder(); }, this);
   m_scriptsAction = m_scriptsMenu->menuAction();
-  m_scriptsAction->setIcon(QIcon::fromTheme("system-run"));
+  m_scriptsAction->setIcon(QIcon::fromTheme("text-x-python"));
   m_scriptsAction->setText(tr("Scripts"));
   m_scriptsAction->setObjectName("action_Scripts");
   m_scriptsAction->setToolTip(tr("Python scripts that drive the bench: run, stop, write a new one"));
@@ -1906,18 +1907,8 @@ void MainWindow::fillViewToolbar()
   toolBarDMM->addAction(m_scriptsAction);
   if (auto *button = qobject_cast<QToolButton *>(toolBarDMM->widgetForAction(m_scriptsAction)))
     button->setPopupMode(QToolButton::InstantPopup);
-  // the scripts put on the toolbar: a bar of their own, shown while there are any
-  m_scriptBar = addToolBar(tr("Script buttons"));
-  m_scriptBar->setObjectName("toolBarScripts");
-  m_scriptBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-  connect(m_scriptsMenu, &ScriptsMenu::buttonsChanged, this, [this]
-  {
-    m_scriptBar->clear();
-    for (QAction *a : m_scriptsMenu->buttons())
-      if (a->property(ScriptsMenu::kToolbarProperty).toBool())
-        m_scriptBar->addAction(a);
-    m_scriptBar->setVisible(!m_scriptBar->actions().isEmpty());
-  });
+  // the scripts put on the toolbar: right after the Scripts button
+  connect(m_scriptsMenu, &ScriptsMenu::buttonsChanged, this, &MainWindow::placeScriptButtons);
   // the project's scripts come and go with the project
   connect(m_basket, &BasketWidget::folderChanged, m_scriptsMenu, &ScriptsMenu::updateButtons);
   m_scriptsMenu->updateButtons();
@@ -2747,6 +2738,29 @@ void MainWindow::setUseTextLabel(bool on)
     Style = Qt::ToolButtonIconOnly;
   toolBarDMM->setToolButtonStyle(Style);
   toolBarMenu->setToolButtonStyle(Style);
+  // the script editor's toolbar looks the same
+  if (m_scriptsMenu)
+  {
+    m_scriptsMenu->editor()->setToolButtonStyle(Style);
+    placeScriptButtons();
+  }
+}
+
+void MainWindow::placeScriptButtons()
+{
+  for (QAction *a : std::exchange(m_scriptButtons, {}))
+    toolBarDMM->removeAction(a);
+  for (QAction *a : m_scriptsMenu->buttons())
+    if (a->property(ScriptsMenu::kToolbarProperty).toBool())
+      m_scriptButtons << a;
+  const QList<QAction *> bar = toolBarDMM->actions();
+  QAction *before = bar.value(bar.indexOf(m_scriptsAction) + 1);   // none: at the end
+  toolBarDMM->insertActions(before, m_scriptButtons);
+  // their icons are all alike: the name always shows
+  for (QAction *a : std::as_const(m_scriptButtons))
+    if (auto *button = qobject_cast<QToolButton *>(toolBarDMM->widgetForAction(a)))
+      button->setToolButtonStyle(toolBarDMM->toolButtonStyle() == Qt::ToolButtonIconOnly ? Qt::ToolButtonTextBesideIcon
+                                                                                         : toolBarDMM->toolButtonStyle());
 }
 
 void MainWindow::createActions()

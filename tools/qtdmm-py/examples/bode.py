@@ -44,6 +44,6 @@ with qtdmm.connect(a.host, a.port) as qd:
             v = meter.read(avg=3)
             gain = 20 * math.log10(v / vin_rms) if v > 0 else float("nan")
             table.add(f, v, gain)
-            print(f"{f:10.1f} Hz  {v:.5g} V  {gain:7.2f} dB")
+            print(f"{f:10.1f} Hz  {v:9.5f} V  {gain:7.2f} dB")
     finally:
         gen.output = False
