@@ -14,6 +14,8 @@
 #include <QMessageBox>
 #include <QRegularExpression>
 #include <QSplitter>
+#include <QStyle>
+#include <QResizeEvent>
 #include <QStandardPaths>
 #include <QTableView>
 
@@ -70,6 +72,7 @@ ResultsWidget::ResultsWidget(ResultTable *table, QWidget *parent)
   , m_model(new ResultsModel(table, this))
   , m_view(new QTableView(this))
   , m_plot(new ResultPlot(this))
+  , m_split(new QSplitter(Qt::Horizontal, this))
 {
   setWindowTitle(tr("Results"));
   m_view->setModel(m_model);
@@ -78,20 +81,61 @@ ResultsWidget::ResultsWidget(ResultTable *table, QWidget *parent)
   // the newest row in sight while a script adds them
   connect(m_model, &QAbstractItemModel::rowsInserted, m_view, &QTableView::scrollToBottom);
   m_plot->setTable(table);
-  auto *split = new QSplitter(Qt::Horizontal, this);
-  split->addWidget(m_view);
-  split->addWidget(m_plot);
-  split->setStretchFactor(0, 1);
-  split->setStretchFactor(1, 2);
+  m_split->addWidget(m_view);
+  m_split->addWidget(m_plot);
+  m_split->setStretchFactor(0, 1);
+  m_split->setStretchFactor(1, 2);
+  m_split->setChildrenCollapsible(false);
+  // new columns: maybe another width for the table
+  connect(m_model, &QAbstractItemModel::modelReset, this, &ResultsWidget::updateOrientation);
   auto *layout = new QHBoxLayout(this);
   layout->setContentsMargins(0, 0, 0, 0);
-  layout->addWidget(split);
+  layout->addWidget(m_split);
   for (QWidget *w : { static_cast<QWidget *>(m_view), static_cast<QWidget *>(m_plot) })
   {
     w->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(w, &QWidget::customContextMenuRequested, this,
             [this, w](const QPoint &pos) { Q_EMIT menuRequested(w->mapToGlobal(pos)); });
   }
+}
+
+Qt::Orientation ResultsWidget::orientation() const
+{
+  return m_split->orientation();
+}
+
+int ResultsWidget::tableWidth() const
+{
+  // a number as long as six digits, sign and exponent get, per column
+  const int column = fontMetrics().horizontalAdvance(QStringLiteral("-0.00123456")) + 12;
+  const int columns = qMax(1, m_model->columnCount());
+  return m_view->verticalHeader()->sizeHint().width() + columns * column + m_view->frameWidth() * 2
+         + m_view->style()->pixelMetric(QStyle::PM_ScrollBarExtent);
+}
+
+void ResultsWidget::resizeEvent(QResizeEvent *event)
+{
+  QWidget::resizeEvent(event);
+  updateOrientation();
+}
+
+void ResultsWidget::updateOrientation()
+{
+  // side by side only with room for the whole table and a graph beside it
+  static constexpr int kPlotMin = 280;
+  const int needed = tableWidth();
+  const Qt::Orientation want = width() >= needed + kPlotMin ? Qt::Horizontal : Qt::Vertical;
+  // no minimum width: the window must stay free to get narrow
+  if (want == m_split->orientation() && !m_split->sizes().contains(0))
+  {
+    if (want == Qt::Horizontal && m_split->sizes().value(0) < needed)
+      m_split->setSizes({ needed, width() - needed });
+    return;
+  }
+  m_split->setOrientation(want);
+  // the graph gets the bigger part either way
+  const int total = want == Qt::Horizontal ? width() : height();
+  m_split->setSizes(want == Qt::Horizontal ? QList<int>{ needed, total - needed } : QList<int>{ total / 3, total - total / 3 });
 }
 
 void ResultsWidget::addMenuActions(QMenu *menu)

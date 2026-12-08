@@ -293,6 +293,17 @@ int main(int argc, char **argv)
     check(plot->logX() && !plot->logY(), "results: the table's log X in the plot");
     plot->setLogY(true);
     check(table.logY(), "results: the menu's log Y in the table");
+    // narrow: the table above the graph, whole; wide: side by side
+    table.setColumns({ "f[Hz]", "Vout[V]", "Gain[dB]" });
+    results.resize(440, 500);
+    results.show();
+    QCoreApplication::processEvents();
+    check(results.orientation() == Qt::Vertical && view->width() > 300,
+          QString("results: narrow, one above the other, table %1 px of %2, vertical %3").arg(view->width()).arg(results.width()).arg(results.orientation() == Qt::Vertical));
+    results.resize(1200, 500);
+    QCoreApplication::processEvents();
+    check(results.orientation() == Qt::Horizontal && view->width() > 250,
+          QString("results: wide, side by side, table %1 px").arg(view->width()));
   }
 
   // with python3: a script that fails, its traceback a link to the line
