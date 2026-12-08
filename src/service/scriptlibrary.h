@@ -47,6 +47,12 @@ public:
   bool        outputsDecided(const QString &path) const;
   bool        mayUseOutputs(const QString &path) const;
   void        setMayUseOutputs(const QString &path, bool allowed);
+  /// A button on the toolbar Scripts.
+  bool        onToolbar(const QString &path) const;
+  void        setOnToolbar(const QString &path, bool on);
+  /// Its key ("Ctrl+Alt+1", portable text), empty for none.
+  QString     shortcut(const QString &path) const;
+  void        setShortcut(const QString &path, const QString &key);
   QStringList arguments(const QString &path) const;
   void        setArguments(const QString &path, const QStringList &arguments);
 

@@ -13,6 +13,10 @@
 #include "ui/codeedit.h"
 #include "ui/pythonhighlighter.h"
 #include "ui/scripteditor.h"
+#include "ui/scriptsmenu.h"
+#include "service/scpiserver.h"
+#include "service/scriptlibrary.h"
+#include "service/scriptservice.h"
 
 namespace
 {
@@ -115,6 +119,45 @@ int main(int argc, char **argv)
     check(ScriptEditor::tracebackLine("nothing", file) == 0, "traceback: not one");
     editor.currentEdit()->document()->setModified(false);
     editor.close();
+  }
+
+  // the Scripts menu's buttons: on the toolbar, a key, gone again
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("buttons", cfgDir.path());
+    ScpiServer scpi;
+    ScriptService service(&scpi);
+    QWidget window;
+    ScriptsMenu menu(&service, &cfg, [] { return QString(); }, &window);
+    const QString own = ScriptLibrary::ownDir(cfg.configDir());
+    QDir().mkpath(own);
+    const QString a = QDir(own).filePath("a.py"), b = QDir(own).filePath("b.py");
+    for (const QString &p : { a, b })
+    {
+      QFile f(p);
+      check(f.open(QIODevice::WriteOnly) && f.write("print(1)\n") > 0, "wrote " + p);
+    }
+    int changed = 0;
+    QObject::connect(&menu, &ScriptsMenu::buttonsChanged, [&] { ++changed; });
+    ScriptLibrary lib(&cfg);
+    lib.setOnToolbar(a, true);
+    lib.setShortcut(b, "Ctrl+Alt+7");
+    menu.updateButtons();
+    QStringList bar, keys;
+    for (const QAction *x : menu.buttons())
+    {
+      if (x->property(ScriptsMenu::kToolbarProperty).toBool())
+        bar << x->text();
+      if (!x->shortcut().isEmpty())
+        keys << x->text() + "=" + x->shortcut().toString(QKeySequence::PortableText);
+    }
+    check(changed == 1 && bar == QStringList{ "a" } && keys == QStringList{ "b=Ctrl+Alt+7" },
+          "buttons: a on the toolbar, b by its key: " + bar.join(',') + " / " + keys.join(','));
+    check(window.actions().size() == 2, "buttons: their keys work in the window");
+    lib.setOnToolbar(a, false);
+    lib.setShortcut(b, QString());
+    menu.updateButtons();
+    check(menu.buttons().isEmpty() && window.actions().isEmpty(), "buttons: gone again");
   }
 
   // with python3: a script that fails, its traceback a link to the line

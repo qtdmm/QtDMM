@@ -866,6 +866,9 @@ void BasketWidget::contextMenu(const QPoint &pos)
       else
         Q_EMIT openRequested(path);
     });
+    if (QFileInfo(path).suffix().compare("py", Qt::CaseInsensitive) == 0)
+      connect(menu.addAction(QIcon::fromTheme("system-run"), tr("R&un script")), &QAction::triggered, this,
+              [this, path] { Q_EMIT runRequested(path); });
     connect(menu.addAction(tr("Open &with the system")), &QAction::triggered, this,
             [this, path] { openWithSystem(path); });
     connect(menu.addAction(tr("&Rename")), &QAction::triggered, this, [this, index] { m_view->edit(index); });
