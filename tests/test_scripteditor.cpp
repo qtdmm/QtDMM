@@ -16,6 +16,9 @@
 #include "ui/scriptsmenu.h"
 #include "ui/scriptargsdialog.h"
 #include "service/scpiserver.h"
+#include "recording/resulttable.h"
+#include "ui/resultswidget.h"
+#include "ui/views/resultplot.h"
 #include "service/scriptlibrary.h"
 #include "service/scriptservice.h"
 
@@ -237,6 +240,28 @@ int main(int argc, char **argv)
     check(whole, "form: a long help shows whole");
     ScriptArgsDialog none("x", b, {}, {}, false);
     check(none.values().value("psu").isEmpty(), "form: no supply, none chosen");
+  }
+
+  // the results window: dB beside V on an axis of its own, short numbers,
+  // the table's log axes
+  {
+    ResultTable table;
+    ResultsWidget results(&table);
+    table.setColumns({ "f[Hz]", "Vout[V]", "Gain[dB]" });
+    table.addRow({ 177.82794, 0.70710678, -3.0103 });
+    ResultPlot *plot = results.plot();
+    check(plot->curveCount() == 2 && plot->rightCurveCount() == 1, "results: dB on the right axis");
+    table.setColumns({ "U[V]", "U2[V]" });
+    check(plot->rightCurveCount() == 0, "results: one unit, one axis");
+    auto *view = results.findChild<QTableView *>();
+    table.addRow({ 177.82794, -0.043213055 });
+    check(view && view->model()->index(0, 0).data().toString() == "177.828"
+            && view->model()->index(0, 1).data().toString() == "-0.0432131",
+          "results: six digits " + view->model()->index(0, 0).data().toString());
+    table.setLogX(true);
+    check(plot->logX() && !plot->logY(), "results: the table's log X in the plot");
+    plot->setLogY(true);
+    check(table.logY(), "results: the menu's log Y in the table");
   }
 
   // with python3: a script that fails, its traceback a link to the line

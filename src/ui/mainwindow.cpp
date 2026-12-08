@@ -1521,7 +1521,8 @@ QList<QMdiSubWindow *> MainWindow::xyWindows() const
 
 bool MainWindow::isColumn(const QMdiSubWindow *win) const
 {
-  return win == m_readingsWin || poincareViewOf(win) || xyViewOf(win) || histogramViewOf(win) || heatmapViewOf(win);
+  return win == m_readingsWin || win == m_resultsWin || poincareViewOf(win) || xyViewOf(win) || histogramViewOf(win)
+         || heatmapViewOf(win);
 }
 
 bool MainWindow::isInstrument(const QMdiSubWindow *win) const

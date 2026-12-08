@@ -204,17 +204,20 @@ $ lxi scpi -a localhost -p 5025 'INST:SEL "DG812";:FUNC SIN;:FREQ 10 kHz;:VOLT 1
 A script that measures a characteristic (a diode's U/I curve, a
 filter's response) sends its results back to QtDMM: they show in the
 window **Results** as a table and an XY graph while the script runs.
-The first column goes across, every other one is a curve; the right
-click switches either axis to logarithmic, exports the table (CSV,
+The first column goes across, every other one is a curve: those in the
+unit of the first curve on the left axis, the others (dB beside V) on the
+right one. The script or the right click switches either axis to
+logarithmic; the right click also exports the table (CSV,
 Excel, OpenDocument) and clears it.
 
 | Command | What it does |
 |---|---|
-| `QTDMM:RESult:COLumns "U[V],I[A]"` | starts a table with these columns; the unit in brackets is optional. `"U[V]","I[A]"` works as well. `COLumns?` answers them |
+| `QTDMM:RESult:COLumns "U[V],I[A]"` | starts a table with these columns; the unit in brackets is optional. `"U[V]","I[A]"` works as well. `COLumns?` answers them. The name and logarithmic axes of the last table go |
 | `QTDMM:RESult:ROW <x>,<y>,...` | adds a row, one number per column (-109 too few, -108 too many, -104 not a number) |
 | `QTDMM:RESult:CLEar` | empties the table, the columns stay |
 | `QTDMM:RESult:NAME "<name>"`, `NAME?` | the table's name: the graph's title and the file's |
 | `QTDMM:RESult:COUNt?` | the rows so far |
+| `QTDMM:RESult:AXIS:X:LOG ON\|OFF`, `AXIS:Y:LOG`, `?` | the graph's X or Y axes logarithmic (after `COLumns`) |
 
 There is one table; the window opens when a script starts it. A table
 that goes - a new `COLumns`, `CLEar`, QtDMM closing - is kept in the

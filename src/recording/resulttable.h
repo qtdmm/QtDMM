@@ -15,13 +15,20 @@ class ResultTable : public QObject
 public:
   explicit ResultTable(QObject *parent = nullptr);
 
-  /// Starts a new table: "U[V]" is the column U in V. Rows go.
+  /// Starts a new table: "U[V]" is the column U in V. Rows, name and
+  /// logarithmic axes go.
   void        setColumns(const QStringList &specs);
   void        setName(const QString &name);
   /// A row; false when its size does not match the columns.
   bool        addRow(const QList<double> &row);
   /// The rows go, the columns stay.
   void        clear();
+
+  /// The graph's axes, as the script asks (QTDMM:RESult:AXIS:X:LOG).
+  void        setLogX(bool on);
+  void        setLogY(bool on);
+  bool        logX() const { return m_logX; }
+  bool        logY() const { return m_logY; }
 
   QString     name() const { return m_name; }
   QStringList columns() const { return m_columns; }
@@ -45,11 +52,14 @@ Q_SIGNALS:
   void        reset();
   void        nameChanged(const QString &name);
   void        rowAdded(int index);
+  void        axesChanged();
   /// Before the columns or the rows go: the moment to keep them.
   void        aboutToReset();
 
 private:
   QString     m_name;
+  bool        m_logX = false;
+  bool        m_logY = false;
   QStringList m_columns;
   QStringList m_units;
   QList<QList<double>> m_rows;
