@@ -24,6 +24,8 @@ class ScriptsMenu : public QMenu
 public:
   /// The property of a button action that is on the toolbar (not key only).
   static constexpr char kToolbarProperty[] = "scriptOnToolbar";
+  static constexpr char kNameProperty[] = "scriptName";
+  static constexpr char kRunTipProperty[] = "scriptRunTip";
 
   /// @p project: the open project's folder now (empty for none).
   ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent);
@@ -42,6 +44,8 @@ public:
   QList<QAction *> buttons() const { return m_buttons; }
   /// Builds buttons() anew from the settings and the folders (the project changed).
   void        updateButtons();
+  /// Run or stop icon on each script button, as its script runs.
+  void        updateButtonStates();
   ScriptConsole *console() const { return m_console; }
   ScriptEditor *editor() const { return m_editor; }
   /// The setting Scripts/interpreter to the service (at the start, after a change).

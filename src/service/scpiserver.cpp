@@ -146,10 +146,11 @@ void ScpiServer::removeToken(const QString &token)
 
 bool ScpiServer::outputsAllowed() const
 {
-  if (m_outputControl)
-    return true;
-  const auto it = m_tokenOf.constFind(m_client);
-  return it != m_tokenOf.cend() && m_tokens.value(*it, false);
+  // a script QtDMM started: only its own permission counts, the setting
+  // is for the other clients
+  if (const auto it = m_tokenOf.constFind(m_client); it != m_tokenOf.cend())
+    return m_tokens.value(*it, false);
+  return m_outputControl;
 }
 
 void ScpiServer::addDevice(ScpiDevice *device)
@@ -1306,8 +1307,7 @@ QString ScpiServer::handleCommon(const Command &cmd, bool &isQuery)
   if (cmd.path.size() != 1)
     return refuse(isQuery, -113, "Undefined header");
   if (head == "*IDN")
-    return queryOnly(cmd, isQuery) ? QString("QtDMM,%1,0,%2").arg(dev().m_model.isEmpty() ? QString("no meter") : dev().m_model,
-                                                                  QString::fromLatin1(APP_VERSION)) : QString();
+    return queryOnly(cmd, isQuery) ? QString("QtDMM,QtDMM,0,%1").arg(QString::fromLatin1(APP_VERSION)) : QString();
   if (head == "*RST" || head == "*CLS")
   {
     if (commandOnly(cmd, isQuery))
@@ -1661,6 +1661,16 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
   if (ch < 0)
     return {};
   const PowerSupply::ChannelState st = supply->state(ch);
+  if (cmd.query && !cmd.args.trimmed().isEmpty())
+  {
+    // VOLT? MIN|MAX: the limits a setpoint may have
+    const QString arg = cmd.args.trimmed();
+    if (matches(arg, "MINimum"))
+      return number(voltage ? supply->minVoltage(ch) : 0.0);
+    if (matches(arg, "MAXimum"))
+      return number(voltage ? supply->maxVoltage(ch) : supply->channel(ch).iMax);
+    return refuse(isQuery, -224, "Illegal parameter value");
+  }
   if (cmd.query)
   {
     // what the device read back, else what was sent last
@@ -1934,6 +1944,16 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
   }
   if (!value)
     return refuse(isQuery, -113, "Undefined header");
+  if (cmd.query && !cmd.args.trimmed().isEmpty())
+  {
+    // FREQ? MIN|MAX and the like: the limits a value may have
+    const QString arg = cmd.args.trimmed();
+    if (matches(arg, "MINimum"))
+      return number(gen->minimum(ch, *value));
+    if (matches(arg, "MAXimum"))
+      return number(gen->maximum(ch, *value));
+    return refuse(isQuery, -224, "Illegal parameter value");
+  }
   if (cmd.query)
   {
     const double v = st.get(*value);

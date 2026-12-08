@@ -129,7 +129,7 @@ int main(int argc, char **argv)
   sDev.setModel("UNI-T UT61E");
 
   // --- 1. common commands ---
-  check(ask(s, "*IDN?") == QString("QtDMM,UNI-T UT61E,0,%1").arg(APP_VERSION), "*IDN? " + ask(s, "*IDN?"));
+  check(ask(s, "*IDN?") == QString("QtDMM,QtDMM,0,%1").arg(APP_VERSION), "*IDN? " + ask(s, "*IDN?"));
   check(ask(s, "*idn?") == ask(s, "*IDN?"), "case does not matter");
   check(ask(s, "*OPC?") == "1" && ask(s, "*TST?") == "0", "*OPC? *TST?");
   check(s.process("*CLS").isEmpty(), "a command without query answers nothing");
@@ -242,7 +242,7 @@ int main(int argc, char **argv)
   }
 
   // --- 3. several commands in one message, the prefix rule ---
-  check(ask(s, "*IDN?;READ?;UNIT?") == QString("QtDMM,UNI-T UT61E,0,%1;-2.500000E-03;\"V\"").arg(APP_VERSION),
+  check(ask(s, "*IDN?;READ?;UNIT?") == QString("QtDMM,QtDMM,0,%1;-2.500000E-03;\"V\"").arg(APP_VERSION),
         "three queries, one line " + ask(s, "*IDN?;READ?;UNIT?"));
   check(ask(s, "SYST:ERR?;VERS?") == "0,\"No error\";1999.0", "second unit continues at SYST: " + ask(s, "SYST:ERR?;VERS?"));
   check(ask(s, ":SYST:ERR?;:READ?") == "0,\"No error\";-2.500000E-03", "absolute headers");
@@ -496,7 +496,7 @@ int main(int argc, char **argv)
       QTest::qWait(20);
       got += c.readAll();
     }
-    check(got == QString("QtDMM,UNI-T UT61E,0,%1\n-2.500000E-03\n").arg(APP_VERSION).toUtf8(),
+    check(got == QString("QtDMM,QtDMM,0,%1\n-2.500000E-03\n").arg(APP_VERSION).toUtf8(),
           "answers over the socket: " + QString::fromUtf8(got));
     c.write("*CLS");   // no terminator: nothing happens
     c.waitForBytesWritten(500);
@@ -559,7 +559,7 @@ int main(int argc, char **argv)
   {
     ScpiServer m;
     check(ask(m, "INST:CAT?") == "\"\"" && ask(m, "INST:NSEL?") == "0", "INST: no meter");
-    check(ask(m, "*IDN?").startsWith("QtDMM,no meter,"), "*IDN? without a meter");
+    check(ask(m, "*IDN?").startsWith("QtDMM,QtDMM,"), "*IDN? without a meter: fixed");
     ScpiDevice a, b, c;
     a.setName("UT61E bench");
     b.setName("SmartShunt");
@@ -581,8 +581,8 @@ int main(int argc, char **argv)
           "the first meter at first");
     m.process("INST:SEL SmartShunt");
     check(ask(m, "INST:SEL?") == "SMARTSHUNT" && ask(m, "READ?") == "+1.280000E+01" && ask(m, "READ2?") == "-2.500000E+00"
-            && ask(m, "*IDN?").startsWith("QtDMM,Victron SmartShunt,"),
-          "INST:SEL: READ?, READ2? and *IDN? of the SmartShunt");
+            && ask(m, "*IDN?").startsWith("QtDMM,QtDMM,"),
+          "INST:SEL: READ? and READ2? of the SmartShunt, *IDN? stays QtDMM");
     m.process("INST:NSEL 1");
     check(ask(m, "INST?") == "UT61E_BENCH" && ask(m, "READ2?") == "9.91E+37", "INST:NSEL 1: back, its own second value");
     m.process("INSTrument \"smartshunt_2\"");
@@ -666,6 +666,9 @@ int main(int argc, char **argv)
     supply.sent.clear();
     p.process("VOLT MAX;CURR MIN");
     check(supply.sent == QList<QString>{ "U1=10", "I1=0" }, "MAX / MIN " + supply.sent.join(' '));
+    check(ask(p, "VOLT? MAX") == "+1.000000E+01" && ask(p, "VOLT? MIN") == "+0.000000E+00",
+          "VOLT? MAX / MIN: the limits, not the setpoint " + ask(p, "VOLT? MAX"));
+    check(ask(p, "VOLT? foo").isEmpty() && ask(p, "SYST:ERR?").startsWith("-224,"), "VOLT? foo refused");
     p.process("VOLT abc");
     check(ask(p, "SYST:ERR?").startsWith("-224,"), "not a number");
     p.process("SOUR:VOLT:FOO 1");
@@ -724,6 +727,7 @@ int main(int argc, char **argv)
     check(ask(g, "SYST:ERR?").startsWith("-222,"), "the offset leaves room for the amplitude");
     g.process("CURR 1");
     check(ask(g, "SYST:ERR?").startsWith("-113,"), "a generator has no current");
+    check(ask(g, "FREQ? MAX") == "+2.500000E+07", "FREQ? MAX: the limit of the shape " + ask(g, "FREQ? MAX"));
     g.process("SOUR2:FREQ 1");
     check(ask(g, "SYST:ERR?").startsWith("-114,"), "one channel only");
     g.setOutputControl(false);
@@ -802,6 +806,14 @@ int main(int argc, char **argv)
     r.removeToken(allowed);
     ep.run("OUTP2 ON", 21);
     check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: removed, no more");
+    // on in the settings: for other clients only, a token's own answer holds
+    r.setOutputControl(true);
+    ep.run("OUTP2 ON", 23);
+    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"),
+          "token: one without outputs may not, even with the setting on");
+    ep.run("OUTP2 ON", 24);
+    check(supply.state(1).output, "token: a client without one follows the setting");
+    r.setOutputControl(false);
     ep.gone(21);
     supply.allOff();
 

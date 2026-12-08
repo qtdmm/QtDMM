@@ -130,6 +130,7 @@ static const char *kBasketKey = "Windows/basket";
 #include "service/scpiserver.h"
 #include "recording/resulttable.h"
 #include "service/servicehost.h"
+#include "service/scriptservice.h"
 #include "core/workspacefile.h"
 #include "ui/dialogs/exportdlg.h"
 #include "ui/labplot.h"
@@ -3185,6 +3186,15 @@ void MainWindow::closeEvent(QCloseEvent *ev)
                                     autoSaveBench() ? QString(": writing it failed") : QString(" (Save the bench on exit is off)")));
     if (const QStringList unsaved = m_session->unsavedRecordings(); !unsaved.isEmpty())
       AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
+  }
+  else if (const int n = int(m_session->host()->scripts()->running().size()); n > 0
+           && QMessageBox::question(this, tr("QtDMM: Quit"),
+                                    tr("%n script(s) still running. Quitting stops them.", nullptr, n),
+                                    QMessageBox::Ok | QMessageBox::Cancel, QMessageBox::Cancel)
+                != QMessageBox::Ok)
+  {
+    ev->ignore();
+    return;
   }
   else if (!leaveBench(tr("QtDMM: Quit"), m_session->unsavedRecordings(), tr("Quit without saving")))
   {

@@ -157,7 +157,7 @@ int main(int argc, char **argv)
     check(s.open(port), "session opened");
     check(waitFor([&] { return sessions == 1 && server.sessionCount() == 1; }), "one session counted");
     const QStringList idn = s.query("*IDN?\n");
-    check(idn == QStringList{ QString("QtDMM,UNI-T UT61E,0,%1").arg(APP_VERSION) }, "*IDN? " + idn.join('|'));
+    check(idn == QStringList{ QString("QtDMM,QtDMM,0,%1").arg(APP_VERSION) }, "*IDN? " + idn.join('|'));
 
     const quint32 id = s.msgId;
     s.msgId += 2;
@@ -167,7 +167,7 @@ int main(int argc, char **argv)
     const Msg r = s.sync.receive();
     check(r.type == DataEnd && r.param == id && r.payload.startsWith("QtDMM,"), "*IDN? in three pieces");
 
-    check(s.query("*IDN?;SYST:ERR?\n") == QStringList{ QString("QtDMM,UNI-T UT61E,0,%1;0,\"No error\"").arg(APP_VERSION) },
+    check(s.query("*IDN?;SYST:ERR?\n") == QStringList{ QString("QtDMM,QtDMM,0,%1;0,\"No error\"").arg(APP_VERSION) },
           "two queries, one line: one answer");
     check(s.query("SYST:ERR?\nSYST:ERR?\n", 2).size() == 2, "two lines: two answers");
 
