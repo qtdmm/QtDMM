@@ -76,9 +76,17 @@ The toolbar button **Scripts** runs scripts from inside QtDMM; no
 - your own (`scripts` in QtDMM's configuration folder),
 - the examples (read only; *Copy to my scripts* makes one your own).
 
-Each has *Run*, *Run with arguments...* (kept for the next run) and *May
-switch outputs*. *New script* writes a small start with the names of the
-open devices and opens it in your editor.
+Each has *Run*, *Run with arguments...* (kept for the next run), *May
+switch outputs* and *Edit*. *New script* writes a small start with the
+names of the open devices and opens it in the script editor.
+
+The **script editor** is a window of its own, a tab per file: Python
+highlighted, line numbers, Tab as four spaces, the indent kept (one more
+after a `:`), Ctrl+/ comments lines in and out, Ctrl+F finds, Ctrl+H
+replaces. F5 saves and runs the script; its output shows below the text,
+and the lines of a traceback are links to the line. *Device name...*
+inserts `qd.device("...")` for an open device. *External editor* opens the
+file in your own editor; what you save there is read in again.
 
 A script runs as a program of its own with Python 3 (*Python
 interpreter...* chooses another one, such as a venv with numpy). It reaches

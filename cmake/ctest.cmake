@@ -225,6 +225,8 @@ if (BUILD_TESTING)
 	## scripts as processes of their own: environment, output, stop
 	qtdmm_add_test(script_runner test_scriptrunner tests/test_scriptrunner.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
 	set_tests_properties(script_runner PROPERTIES SKIP_RETURN_CODE 77)   # no python3
+	## the script editor: indenting, comments, highlighter, saving, reading again, tracebacks
+	qtdmm_add_test(script_editor test_scripteditor tests/test_scripteditor.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
 
 	## SCPI server: command interpreter, TCP round trip, mDNS announcement
 	qtdmm_add_test(scpi_server test_scpi tests/test_scpi.cpp)

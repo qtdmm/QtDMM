@@ -7,6 +7,7 @@
 #include "service/scriptrunner.h"
 #include "service/scriptservice.h"
 #include "ui/scriptconsole.h"
+#include "ui/scripteditor.h"
 
 #include <QCheckBox>
 #include <QDesktopServices>
@@ -37,7 +38,12 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   , m_project(std::move(project))
   , m_library(settings)
   , m_console(new ScriptConsole(parent))
+  , m_editor(new ScriptEditor(
+      settings, [this](const QString &path, bool ask) { return run(entryFor(path), ask, false); },
+      [this] { return m_service->deviceNames(); }, parent))
 {
+  // written in the editor: by the user, so no question where it comes from
+  connect(m_editor, &ScriptEditor::saved, this, [this](const QString &path) { m_library.trust(path); });
   setTitle(tr("Scripts"));
   setToolTipsVisible(true);
   connect(this, &QMenu::aboutToShow, this, &ScriptsMenu::rebuild);
@@ -134,15 +140,18 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
         if (QFile::copy(e.path, target))
         {
           QFile(target).setPermissions(QFile(target).permissions() | QFileDevice::WriteOwner);
-          openInEditor(target);
+          edit(target);
         }
       });
     else
-      connect(m->addAction(tr("Open in &editor")), &QAction::triggered, this, [e] { openInEditor(e.path); });
+    {
+      connect(m->addAction(QIcon::fromTheme("document-edit"), tr("&Edit")), &QAction::triggered, this, [this, e] { edit(e.path); });
+      connect(m->addAction(tr("Open in e&xternal editor")), &QAction::triggered, this, [e] { openInEditor(e.path); });
+    }
   }
 }
 
-bool ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments)
+ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments, bool toConsole)
 {
   QWidget *window = parentWidget();
   QStringList args = m_library.arguments(entry.path);
@@ -153,7 +162,7 @@ bool ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments)
                                                tr("Arguments, as on a command line:"), QLineEdit::Normal,
                                                QStringList(args).replaceInStrings(QRegularExpression("^(.*\\s.*)$"), "\"\\1\"").join(' '), &ok);
     if (!ok)
-      return false;
+      return nullptr;
     args = QProcess::splitCommand(line);
     m_library.setArguments(entry.path, args);
   }
@@ -176,7 +185,7 @@ bool ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments)
     box.setDefaultButton(trusted ? go : qobject_cast<QPushButton *>(box.button(QMessageBox::Cancel)));
     box.exec();
     if (box.clickedButton() != go)
-      return false;
+      return nullptr;
     if (!trusted)
       m_library.trust(entry.path);
     m_library.setMayUseOutputs(entry.path, outputs->isChecked());
@@ -186,10 +195,11 @@ bool ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments)
   if (!runner)
   {
     QMessageBox::warning(window, tr("Run %1").arg(entry.name), error);
-    return false;
+    return nullptr;
   }
-  m_console->addRun(runner, entry.name);
-  return true;
+  if (toConsole)
+    m_console->addRun(runner, entry.name);
+  return runner;
 }
 
 void ScriptsMenu::newScript(bool inProject)
@@ -229,7 +239,7 @@ void ScriptsMenu::newScript(bool inProject)
   }
   f.close();
   m_library.trust(path);   // written here: no question about where it comes from
-  openInEditor(path);
+  edit(path);
 }
 
 void ScriptsMenu::chooseInterpreter()
@@ -246,4 +256,18 @@ void ScriptsMenu::chooseInterpreter()
   m_settings->setString(kInterpreterKey, line.trimmed());
   m_settings->save();
   applyInterpreter();
+}
+
+ScriptLibrary::Entry ScriptsMenu::entryFor(const QString &path) const
+{
+  const QFileInfo fi(path);
+  for (const ScriptLibrary::Entry &e : ScriptLibrary::list(m_project(), m_settings->configDir()))
+    if (QFileInfo(e.path) == fi)
+      return e;
+  return { fi.absoluteFilePath(), fi.completeBaseName(), ScriptLibrary::Own };
+}
+
+void ScriptsMenu::edit(const QString &path)
+{
+  m_editor->open(path);
 }
