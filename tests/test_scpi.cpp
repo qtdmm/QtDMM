@@ -866,6 +866,16 @@ int main(int argc, char **argv)
     r.process("QTDMM:RES:COL \"a\",\"b\",\"c\"");
     check(table.columns() == QStringList{ "a", "b", "c" } && table.units() == QStringList{ "", "", "" },
           "results: columns as separate strings");
+    r.process("QTDMM:RES:NAME \"Bode\";:QTDMM:RES:AXIS:X:LOG ON;:QTDMM:RES:AXIS:Y:LOG 1");
+    check(table.logX() && table.logY() && ask(r, "QTDMM:RES:AXIS:X:LOG?") == "1" && ask(r, "SYST:ERR?").startsWith("0,"),
+          "results: AXIS:X:LOG ON, AXIS:Y:LOG 1");
+    r.process("QTDMM:RES:AXIS:Z:LOG ON");
+    check(ask(r, "SYST:ERR?").startsWith("-113,"), "results: no Z axis");
+    r.process("QTDMM:RES:AXIS:X:LOG maybe");
+    check(ask(r, "SYST:ERR?").startsWith("-224,") && table.logX(), "results: AXIS:X:LOG maybe refused");
+    r.process("QTDMM:RES:COL \"a\",\"b\",\"c\"");
+    check(!table.logX() && !table.logY() && table.name().isEmpty() && ask(r, "QTDMM:RES:AXIS:Y:LOG?") == "0",
+          "results: new columns, no name and linear axes of the last table");
     // a table that goes is kept in the open project
     QTemporaryDir project;
     ProjectFolder::set(project.path());

@@ -44,7 +44,7 @@ public:
     if (!m_table || !index.isValid())
       return {};
     if (role == Qt::DisplayRole)
-      return QString::number(m_table->row(index.row()).at(index.column()), 'g', 8);
+      return QString::number(m_table->row(index.row()).at(index.column()), 'g', 6);
     if (role == Qt::TextAlignmentRole)
       return int(Qt::AlignRight | Qt::AlignVCenter);
     return {};

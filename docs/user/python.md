@@ -52,7 +52,7 @@ The rows appear in QtDMM's window **Results** while the script runs.
 | `dev.channels()`, `dev.channel_for("A")` | the device's values as (channel, quantity, unit); the first channel in a unit, e.g. a supply's own current - None when it has none |
 | `dev.voltage`, `dev.current`, `dev.output` | a supply: read back from the device, set and wait for the confirmation |
 | `dev.function`, `dev.frequency`, `dev.amplitude`, `dev.offset`, `dev.output` | a generator, the same way |
-| `qd.results(columns, name="")`, `.add(...)`, `.clear()`, `len()` | the table in the window Results |
+| `qd.results(columns, name="", log_x=False, log_y=False)`, `.add(...)`, `.clear()`, `len()` | the table in the window Results; `log_x`/`log_y` make its graph's axes logarithmic |
 | `qd.mark(title, text="")` | a note at the newest reading in the graph |
 | `with qd.recording(save=None):` | records while the block runs, saves the recording when `save` names a file |
 | `qd.all_off()` | the emergency off: every output of every device |

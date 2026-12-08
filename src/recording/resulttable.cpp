@@ -30,7 +30,30 @@ void ResultTable::setColumns(const QStringList &specs)
     m_columns << (m.hasMatch() ? m.captured(1) : spec.trimmed());
     m_units << (m.hasMatch() ? m.captured(2) : QString());
   }
+  // a new table: nothing of the last one's look stays
+  m_logX = m_logY = false;
+  const bool hadName = !m_name.isEmpty();
+  m_name.clear();
   Q_EMIT reset();
+  if (hadName)
+    Q_EMIT nameChanged(m_name);
+  Q_EMIT axesChanged();
+}
+
+void ResultTable::setLogX(bool on)
+{
+  if (on == m_logX)
+    return;
+  m_logX = on;
+  Q_EMIT axesChanged();
+}
+
+void ResultTable::setLogY(bool on)
+{
+  if (on == m_logY)
+    return;
+  m_logY = on;
+  Q_EMIT axesChanged();
 }
 
 void ResultTable::setName(const QString &name)

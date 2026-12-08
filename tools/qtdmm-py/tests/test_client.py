@@ -45,6 +45,7 @@ class FakeQtdmm:
         self.selected = None
         self.state = {}       # (device, key) -> value
         self.columns, self.rows, self.name = [], [], ""
+        self.log_x = False
         self.log, self.errors, self.marks = [], [], []
         self.recording = False
         self.srv = socket.socket()
@@ -140,6 +141,10 @@ class FakeQtdmm:
             return '"A"'
         if h == "QTDMM:RESULT:COLUMNS":
             self.columns, self.rows = [c.strip().strip('"') for c in split_args(args)], []
+            self.log_x = False
+            return None
+        if h == "QTDMM:RESULT:AXIS:X:LOG":
+            self.log_x = args.strip().upper() in ("ON", "1")
             return None
         if h == "QTDMM:RESULT:NAME":
             self.name = unq
@@ -374,6 +379,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(len(self.fake.rows), 3)
         self.run_example("bode.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
         self.assertEqual(self.fake.columns, ["f[Hz]", "Vout[V]", "Gain[dB]"])
+        self.assertTrue(self.fake.log_x)   # asked for its log X axis
         self.assertEqual(len(self.fake.rows), 3)
         self.run_example("ac_bandwidth.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
         self.assertEqual(len(self.fake.rows), 3)

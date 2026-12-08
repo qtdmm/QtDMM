@@ -308,9 +308,10 @@ class Client:
             if save:
                 self.write(f"QTDMM:RECord:SAVE {_quote(save)}" + (",RAW" if raw else ""))
 
-    def results(self, columns: list[str], name: str = "") -> "Results":
-        """Starts the table in QtDMM's window Results: "U[V]" is the column U in V."""
-        return Results(self, columns, name)
+    def results(self, columns: list[str], name: str = "", log_x: bool = False, log_y: bool = False) -> "Results":
+        """Starts the table in QtDMM's window Results: "U[V]" is the column U in V;
+        log_x, log_y: the graph's axes logarithmic."""
+        return Results(self, columns, name, log_x, log_y)
 
     def all_off(self) -> None:
         """The emergency off: every output of every device in QtDMM."""
@@ -490,12 +491,17 @@ class Device:
 class Results:
     """The table in QtDMM's window Results (QTDMM:RESult)."""
 
-    def __init__(self, client: Client, columns: list[str], name: str = ""):
+    def __init__(self, client: Client, columns: list[str], name: str = "",
+                 log_x: bool = False, log_y: bool = False):
         self._client = client
         self.columns = list(columns)
         cmd = "QTDMM:RESult:COLumns " + ",".join(_quote(c) for c in self.columns)
         if name:
             cmd += f";:QTDMM:RESult:NAME {_quote(name)}"
+        if log_x:
+            cmd += ";:QTDMM:RESult:AXIS:X:LOG ON"
+        if log_y:
+            cmd += ";:QTDMM:RESult:AXIS:Y:LOG ON"
         client.write(cmd)
 
     def add(self, *values: float) -> None:

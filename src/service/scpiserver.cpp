@@ -875,9 +875,29 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
 
   // QTDMM:RESult - the results of a script, as a table and an XY graph:
   // :COLumns "U[V],I[A]" starts a table, :ROW 0.6,0.012 adds a row,
-  // :CLEar empties it, :NAME "<name>"; :COLumns? :COUNt? :NAME?
+  // :CLEar empties it, :NAME "<name>"; :COLumns? :COUNt? :NAME?;
+  // :AXIS:X|Y:LOG ON|OFF[?] the graph's axes
   if (matches(sub, "RESult") && depth == 3)
     return handleResult(cmd, leaf, isQuery);
+  if (matches(sub, "RESult") && depth == 5 && matches(leaf, "AXIS") && matches(cmd.path[4], "LOG"))
+  {
+    if (!m_results)
+      return refuse(isQuery, -221, "Settings conflict; no results here");
+    const bool x = cmd.path[3].toUpper() == "X";
+    if (!x && cmd.path[3].toUpper() != "Y")
+      return refuse(isQuery, -113, "Undefined header");
+    if (cmd.query)
+      return (x ? m_results->logX() : m_results->logY()) ? QStringLiteral("1") : QStringLiteral("0");
+    const QString a = cmd.args.trimmed().toUpper();
+    if (a != "ON" && a != "1" && a != "OFF" && a != "0")
+      return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+    const bool on = a == "ON" || a == "1";
+    if (x)
+      m_results->setLogX(on);
+    else
+      m_results->setLogY(on);
+    return {};
+  }
 
   // QTDMM:SCRipt - the scripts of the Scripts menu: :CATalog?, :RUN
   // "<name>"[,"<arguments>"], :STOP ["<name>"], :STATe? "<name>",

@@ -32,7 +32,7 @@ vin_rms = a.amplitude / (2 * math.sqrt(2))   # a sine's RMS from Vpp
 with qtdmm.connect(a.host, a.port) as qd:
     gen = qd.device(a.gen).channel(a.gen_channel)
     meter = qd.device(a.meter).channel(a.meter_channel)
-    table = qd.results(["f[Hz]", "Vout[V]", "Gain[dB]"], name=a.name)
+    table = qd.results(["f[Hz]", "Vout[V]", "Gain[dB]"], name=a.name, log_x=True)
     gen.function = "SIN"
     gen.amplitude = a.amplitude
     gen.offset = 0

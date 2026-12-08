@@ -32,7 +32,7 @@ a = p.parse_args()
 with qtdmm.connect(a.host, a.port) as qd:
     gen = qd.device(a.gen).channel(a.gen_channel)
     meter = qd.device(a.meter).channel(a.meter_channel)
-    table = qd.results(["f[Hz]", "V[V]", "Error[%]"], name=a.name)
+    table = qd.results(["f[Hz]", "V[V]", "Error[%]"], name=a.name, log_x=True)
     gen.function = "SIN"
     gen.amplitude = a.amplitude
     gen.output = True
