@@ -4,6 +4,7 @@
 server: it keeps setpoints, outputs and the results table and logs every
 command. The real server is tested in tests/test_scpi.cpp."""
 
+import math
 import os
 import re
 import socket
@@ -39,7 +40,7 @@ class FakeQtdmm:
     """Enough of QtDMM's SCPI server for the client: INST:SEL, SOUR/OUTP,
     READ?, QTDMM:RESult, MARK, INIT/ABOR, SYST:ERR?."""
 
-    def __init__(self, devices=("PSU", "DMM", "GEN")):
+    def __init__(self, devices=("PSU", "DMM", "GEN", "OLD")):
         self.devices = list(devices)
         self.selected = None
         self.state = {}       # (device, key) -> value
@@ -125,7 +126,13 @@ class FakeQtdmm:
             self.state[(self.selected, "OUTP" + m.group(1))] = args.strip().upper() == "ON"
             return None
         if h == "READ?":
+            if self.selected == "OLD":
+                self.error(-230, "Data corrupt or stale")
+                return "9.91E+37"
             return f"{self.read():+E}"
+        if h == "QTDMM:REMOTE:TOKEN":
+            self.token = unq
+            return None
         if h == "UNIT?":
             return '"A"'
         if h == "QTDMM:RESULT:COLUMNS":
@@ -190,7 +197,7 @@ class ClientTest(unittest.TestCase):
 
     def test_supply_and_results(self):
         with qtdmm.connect(port=self.fake.port) as qd:
-            self.assertEqual(qd.devices(), ["PSU", "DMM", "GEN"])
+            self.assertEqual(qd.devices(), ["PSU", "DMM", "GEN", "OLD"])
             psu = qd.device("PSU")
             psu.voltage = 0.6
             psu.current = 0.05
@@ -256,6 +263,20 @@ class ClientTest(unittest.TestCase):
             self.assertFalse(self.fake.recording)
             self.assertIn('QTDMM:RECord:SAVE "run.csv"', self.fake.log)
             self.assertEqual(self.fake.marks, ["here"])
+
+    def test_stale_reading_is_nan(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            self.assertTrue(math.isnan(qd.device("OLD").read(avg=2, interval=0)))
+            self.assertEqual(qd.device("DMM").read(), 0.5)   # the queue was drained
+
+    def test_token_from_environment(self):
+        os.environ["QTDMM_TOKEN"] = "t0k"
+        try:
+            with qtdmm.connect(port=self.fake.port):
+                pass
+        finally:
+            del os.environ["QTDMM_TOKEN"]
+        self.assertEqual(self.fake.token, "t0k")
 
     def test_port_from_environment(self):
         os.environ["QTDMM_PORT"] = str(self.fake.port)

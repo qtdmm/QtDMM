@@ -8,7 +8,9 @@
 
 #include <QtCore>
 
+#include "service/scpiserver.h"
 #include "service/scriptrunner.h"
+#include "service/scriptservice.h"
 #include "testutil.h"
 
 namespace
@@ -152,6 +154,42 @@ int main(int argc, char **argv)
     check(!busy.start(dir.filePath("x.py")) && !busy.error().isEmpty(), "a second start is refused");
     busy.stop();
     waitFor([&] { return b.done; }, ScriptRunner::kStopGraceMs + 3000);
+  }
+
+  // ScriptService: the script reaches QtDMM through the local listener with its token
+  {
+    ScpiServer scpi;
+    ScriptService service(&scpi);
+    service.setPackageDir(package);
+    QList<int> counts;
+    QObject::connect(&service, &ScriptService::runningChanged, [&](int n) { counts << n; });
+    const QString script = write(dir, "talk.py",
+      "import qtdmm\n"
+      "with qtdmm.connect() as qd:\n"
+      "    print(qd.identify().split(',')[0])\n"
+      "    print(qd.query('QTDMM:REMote:HOLD?'))\n");
+    QString error;
+    ScriptRunner *r = service.run(script, {}, true, &error);
+    check(r && error.isEmpty(), "service: started " + error);
+    check(scpi.localPort() != 0 && !scpi.isListening(), "service: the local listener is open, the server stays off");
+    QString out, err;
+    bool done = false;
+    if (r)
+    {
+      QObject::connect(r, &ScriptRunner::output, r, [&](const QString &t, bool e) { (e ? err : out) += t; });
+      QObject::connect(r, &ScriptRunner::finished, r, [&] { done = true; });
+    }
+    check(waitFor([&] { return done; }, 10000), "service: the script ended");
+    check(QString(out).remove('\r').split('\n').value(0) == "QtDMM" && err.isEmpty(),
+          "service: it talked to QtDMM (the token accepted): " + out + err);
+    check(waitFor([&] { return service.running().isEmpty() && scpi.localPort() == 0; }),
+          "service: the listener closes with the last script");
+    check(counts == QList<int>({ 1, 0 }), "service: running 1, then 0");
+    ScriptService none(&scpi);
+    none.setInterpreter({ dir.filePath("no-such-python") });
+    check(none.run(script, {}, false) == nullptr || waitFor([&] { return none.running().isEmpty(); }),
+          "service: one that does not start goes again");
+    check(waitFor([&] { return scpi.localPort() == 0; }), "service: ... and the listener with it");
   }
 
   if (failed)

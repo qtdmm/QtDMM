@@ -780,6 +780,49 @@ int main(int argc, char **argv)
     r.stop();
   }
 
+  // the scripts' own way in: a local listener, tokens that allow outputs
+  {
+    ScpiServer r;
+    ScpiDevice psu;
+    TestSupply supply;
+    psu.setPowerSupply(&supply);
+    r.addDevice(&psu);
+    // outputs off in the settings, the public server off too
+    const ScpiEndpoint ep = r.endpoint();
+    const QString allowed = r.addToken(true);
+    const QString setOnly = r.addToken(false);
+    ep.run("QTDMM:REM:TOK \"wrong\"", 21);
+    check(ask(r, "SYST:ERR?").startsWith("-224,"), "token: an unknown one is refused");
+    ep.run("QTDMM:REM:TOK \"" + allowed.toUtf8() + "\";:OUTP ON", 21);
+    check(supply.state(0).output && ask(r, "SYST:ERR?").startsWith("0,"), "token: its client may switch outputs");
+    ep.run("OUTP2 ON", 22);
+    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: another client may not");
+    ep.run("QTDMM:REM:TOK \"" + setOnly.toUtf8() + "\";:OUTP2 ON", 23);
+    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: one without outputs may not");
+    r.removeToken(allowed);
+    ep.run("OUTP2 ON", 21);
+    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: removed, no more");
+    ep.gone(21);
+    supply.allOff();
+
+    check(r.localPort() == 0 && r.startLocal() && r.localPort() != 0 && !r.isListening(),
+          "local: listening on its own, the public server stays off");
+    const QString token = r.addToken(true);
+    QTcpSocket c;
+    c.connectToHost(QHostAddress::LocalHost, r.localPort());
+    check(c.waitForConnected(2000), "local: connected");
+    c.write("QTDMM:REM:TOK \"" + token.toUtf8() + "\";:OUTP ON\n");
+    c.flush();
+    check(waitFor([&] { return supply.state(0).output; }), "local: a script with its token switches on");
+    check(r.clientCount() == 0, "local: not counted as a client of the public server");
+    r.stop();   // the public server stops: the script stays
+    QCoreApplication::processEvents();
+    check(c.state() == QAbstractSocket::ConnectedState && supply.state(0).output, "local: stays when the server stops");
+    r.stopLocal();
+    check(waitFor([&] { return !supply.state(0).output; }), "local: closed, its outputs off");
+    check(r.localPort() == 0, "local: not listening");
+  }
+
   // QTDMM:RESult: the table a script sends back
   {
     ScpiServer r;

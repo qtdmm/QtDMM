@@ -16,6 +16,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
+#include <QUuid>
 
 #include <algorithm>
 #include <optional>
@@ -31,14 +32,17 @@ const char *kNotANumber = "9.91E+37";
 constexpr int kMaxErrors = 20;
 }
 
-ScpiServer::ScpiServer(QObject *parent) : QObject(parent), m_server(new QTcpServer(this)), m_none(new ScpiDevice(this))
+ScpiServer::ScpiServer(QObject *parent)
+  : QObject(parent), m_server(new QTcpServer(this)), m_local(new QTcpServer(this)), m_none(new ScpiDevice(this))
 {
-  connect(m_server, &QTcpServer::newConnection, this, &ScpiServer::onNewConnection);
+  connect(m_server, &QTcpServer::newConnection, this, [this] { onNewConnection(m_server); });
+  connect(m_local, &QTcpServer::newConnection, this, [this] { onNewConnection(m_local); });
 }
 
 ScpiServer::~ScpiServer()
 {
   stop();
+  stopLocal();
 }
 
 bool ScpiServer::start(const QHostAddress &address, quint16 port, int tries)
@@ -91,6 +95,58 @@ quint16 ScpiServer::port() const
 QHostAddress ScpiServer::address() const
 {
   return m_server->serverAddress();
+}
+
+bool ScpiServer::startLocal()
+{
+  if (m_local->isListening())
+    return true;
+  if (!m_local->listen(QHostAddress::LocalHost, 0))
+  {
+    qCWarning(lcScpi) << "no local listener for scripts:" << m_local->errorString();
+    return false;
+  }
+  qCDebug(lcScpi) << "scripts reach us on port" << m_local->serverPort();
+  return true;
+}
+
+void ScpiServer::stopLocal()
+{
+  if (m_local->isListening())
+    m_local->close();
+  for (QTcpSocket *s : std::as_const(m_localClients))
+  {
+    s->disconnect(this);
+    s->close();
+    clientGone(quintptr(s));
+    release(s);
+  }
+  m_localClients.clear();
+}
+
+quint16 ScpiServer::localPort() const
+{
+  return m_local->isListening() ? m_local->serverPort() : 0;
+}
+
+QString ScpiServer::addToken(bool outputs)
+{
+  const QString token = QUuid::createUuid().toString(QUuid::WithoutBraces);
+  m_tokens.insert(token, outputs);
+  return token;
+}
+
+void ScpiServer::removeToken(const QString &token)
+{
+  m_tokens.remove(token);
+}
+
+bool ScpiServer::outputsAllowed() const
+{
+  if (m_outputControl)
+    return true;
+  const auto it = m_tokenOf.constFind(m_client);
+  return it != m_tokenOf.cend() && m_tokens.value(*it, false);
 }
 
 void ScpiServer::addDevice(ScpiDevice *device)
@@ -166,21 +222,25 @@ QStringList ScpiServer::instrumentNames() const
 }
 
 
-void ScpiServer::onNewConnection()
+void ScpiServer::onNewConnection(QTcpServer *server)
 {
-  while (QTcpSocket *s = m_server->nextPendingConnection())
+  const bool local = server == m_local;
+  QList<QTcpSocket *> &clients = local ? m_localClients : m_clients;
+  while (QTcpSocket *s = server->nextPendingConnection())
   {
-    m_clients << s;
+    clients << s;
     connect(s, &QTcpSocket::readyRead, this, [this, s]() { onReadyRead(s); });
-    connect(s, &QTcpSocket::disconnected, this, [this, s]()
+    connect(s, &QTcpSocket::disconnected, this, [this, s, local]()
     {
-      m_clients.removeAll(s);
+      (local ? m_localClients : m_clients).removeAll(s);
       clientGone(quintptr(s));   // what it switched on goes off
       release(s);
-      Q_EMIT clientsChanged(m_clients.size());
+      if (!local)
+        Q_EMIT clientsChanged(m_clients.size());
     });
-    qCDebug(lcScpi) << "client" << s->peerAddress().toString();
-    Q_EMIT clientsChanged(m_clients.size());
+    qCDebug(lcScpi) << (local ? "script" : "client") << s->peerAddress().toString();
+    if (!local)
+      Q_EMIT clientsChanged(m_clients.size());
   }
 }
 
@@ -211,7 +271,7 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
       m_released.clear();
     }
     // the client may have gone while the command ran
-    if (!m_clients.contains(socket))
+    if (!m_clients.contains(socket) && !m_localClients.contains(socket))
       return;
     if (!response.isEmpty())
       socket->write(response);
@@ -729,6 +789,23 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   // :CLEar empties it, :NAME "<name>"; :COLumns? :COUNt? :NAME?
   if (matches(sub, "RESult") && depth == 3)
     return handleResult(cmd, leaf, isQuery);
+
+  // QTDMM:REMote:TOKen "<token>" - a script QtDMM started says who it is
+  // (QTDMM_TOKEN): its outputs follow the token, not the settings
+  if (matches(sub, "REMote") && depth == 3 && matches(leaf, "TOKen"))
+  {
+    if (!commandOnly(cmd, isQuery))
+      return {};
+    const QString token = unquote(cmd.args.trimmed());
+    if (token.isEmpty())
+      return refuse(isQuery, -109, "Missing parameter");
+    if (!m_tokens.contains(token))
+      return refuse(isQuery, -224, "Illegal parameter value; unknown token");
+    if (m_client == 0)
+      return refuse(isQuery, -221, "Settings conflict; no connection");
+    m_tokenOf.insert(m_client, token);
+    return {};
+  }
 
   // QTDMM:OUTPut:ALL:OFF - the emergency off: every output of every
   // device, as ALL OFF in the status bar; always allowed
@@ -1497,7 +1574,7 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
     const double sent = voltage ? st.requested : st.currentRequested;
     return number(std::isnan(set) ? sent : set);
   }
-  if (!m_outputControl)
+  if (!outputsAllowed())
     return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
   const PowerSupply::ChannelInfo info = supply->channel(ch);
   if (!(info.caps & (voltage ? PowerSupply::SetVoltage : PowerSupply::SetCurrent)))
@@ -1554,7 +1631,7 @@ QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
   else if (a != "OFF" && a != "0")
     return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
   // off is always safe; on only when the settings allow it
-  if (on && !m_outputControl)
+  if (on && !outputsAllowed())
     return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
   if (!supply->requestOutput(ch, on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
@@ -1711,7 +1788,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
         }
       return {};
     }
-    if (!m_outputControl)
+    if (!outputsAllowed())
       return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
     const QString arg = unquote(cmd.args.trimmed());
     if (arg.isEmpty())
@@ -1768,7 +1845,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
     const double v = st.get(*value);
     return number(std::isnan(v) ? st.requested[size_t(*value)] : v);
   }
-  if (!m_outputControl)
+  if (!outputsAllowed())
     return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
   const QString arg = cmd.args.trimmed().toUpper();
   if (arg.isEmpty())
@@ -1810,7 +1887,7 @@ QString ScpiServer::generatorOutput(const Command &cmd, bool &isQuery)
     on = true;
   else if (a != "OFF" && a != "0")
     return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
-  if (on && !m_outputControl)
+  if (on && !outputsAllowed())
     return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
   if (!gen->requestOutput(ch, on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
@@ -1841,6 +1918,7 @@ void ScpiServer::remember(QObject *device, int ch, std::optional<bool> on)
 
 void ScpiServer::clientGone(quintptr client)
 {
+  m_tokenOf.remove(client);
   if (!m_remote.contains(client))
     return;
   const Remote r = m_remote.take(client);
