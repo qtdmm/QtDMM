@@ -22,6 +22,25 @@ struct ScriptArgs
     QString     help;
     QStringList choices;
     bool        required = false;
+    QString     label;       ///< the script's label for the form; empty: from dest
+    QString     deviceKind;  ///< a Device: "supply", "generator", "meter"; empty: any
+  };
+
+  /// A device the form offers for a Device parameter.
+  struct Instrument
+  {
+    QString id;               ///< its SCPI name, what the script gets
+    QString name;             ///< its name in QtDMM, what the form shows
+    bool    connected = false;
+    bool    supply = false;
+    bool    generator = false;
+    /// Whether it is what @p kind asks for: a meter is anything but a
+    /// generator (a supply with a meter in it reads too).
+    bool    is(const QString &kind) const
+    {
+      return kind.isEmpty() || (kind == "supply" && supply) || (kind == "generator" && generator)
+             || (kind == "meter" && !generator);
+    }
   };
 
   QString      description;

@@ -10983,22 +10983,37 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
 <context>
     <name>ScriptArgsDialog</name>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="32"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="41"/>
         <source>Run %1</source>
         <translation>%1 ausführen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="115"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="85"/>
+        <source>(none)</source>
+        <translation>(keins)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="96"/>
+        <source>%1 (not connected)</source>
+        <translation>%1 (nicht verbunden)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="143"/>
+        <source>It may set power supplies and function generators and switch their outputs</source>
+        <translation>Es darf Netzteile und Funktionsgeneratoren stellen und ihre Ausgänge schalten</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="147"/>
         <source>Next time run with these values without asking</source>
         <translation>Beim nächsten Mal ohne Nachfrage mit diesen Werten ausführen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="117"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="149"/>
         <source>The form comes back with Ask before running in the script&apos;s menu</source>
         <translation>Das Formular kommt wieder mit „Vorher fragen“ im Menü des Skripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="120"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="152"/>
         <source>&amp;Run</source>
         <translation>&amp;Ausführen</translation>
     </message>
@@ -11205,12 +11220,12 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
 <context>
     <name>ScriptService</name>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="39"/>
+        <location filename="../../src/service/scriptservice.cpp" line="40"/>
         <source>The script is running already.</source>
         <translation>Das Skript läuft bereits.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="45"/>
+        <location filename="../../src/service/scriptservice.cpp" line="46"/>
         <source>QtDMM could not open the connection for scripts.</source>
         <translation>QtDMM konnte die Verbindung für Skripte nicht öffnen.</translation>
     </message>
@@ -11294,7 +11309,7 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
     <message>
         <location filename="../../src/ui/scriptsmenu.cpp" line="133"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="205"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="206"/>
         <source>&amp;Run</source>
         <translation>&amp;Ausführen</translation>
     </message>
@@ -11355,9 +11370,9 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
     <message>
         <location filename="../../src/ui/scriptsmenu.cpp" line="187"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="197"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="221"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="250"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="198"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="228"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="259"/>
         <source>Run %1</source>
         <translation>%1 ausführen</translation>
     </message>
@@ -11367,86 +11382,86 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
         <translation>Das Skript läuft bereits.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="222"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="229"/>
         <source>Arguments, as on a command line:</source>
         <translation>Argumente wie auf der Kommandozeile:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="198"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="199"/>
         <source>Run the script %1?</source>
         <translation>Das Skript %1 ausführen?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="199"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="200"/>
         <source>The script %1 came with the project. It runs as a program with your rights: run it only if you know where it comes from.</source>
         <translation>Das Skript %1 kam mit dem Projekt. Es läuft als Programm mit deinen Rechten: führ es nur aus, wenn du weißt, woher es kommt.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="202"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="203"/>
         <source>It may set power supplies and function generators and switch their outputs</source>
         <translation>Es darf Netzteile und Funktionsgeneratoren stellen und ihre Ausgänge schalten</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="262"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="275"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="290"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="271"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="284"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="299"/>
         <source>New script</source>
         <translation>Neues Skript</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="262"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="271"/>
         <source>Name:</source>
         <translation>Name:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="275"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="284"/>
         <source>%1 exists already.</source>
         <translation>%1 gibt es schon.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="290"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="299"/>
         <source>Could not write %1.</source>
         <translation>%1 konnte nicht geschrieben werden.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="303"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="312"/>
         <source>Python interpreter</source>
         <translation>Python-Interpreter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="304"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="313"/>
         <source>The Python that runs the scripts, e.g. the python of a venv with numpy or PyVISA.
 Empty: the one found, %1.</source>
         <translation>Das Python, das die Skripte ausführt, z. B. das python eines venv mit numpy oder PyVISA.
 Leer: das gefundene, %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="305"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="314"/>
         <source>none</source>
         <translation>keins</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="339"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="348"/>
         <source>Runs the script %1</source>
         <translation>Führt das Skript %1 aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="372"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="381"/>
         <source>Stops the script %1</source>
         <translation>Stoppt das Skript %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="381"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="390"/>
         <source>Key for %1</source>
         <translation>Tastenkürzel für %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="389"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="398"/>
         <source>Press the key that runs the script; empty for none.</source>
         <translation>Drück die Taste, die das Skript ausführt; leer für keine.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="406"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="415"/>
         <source>%1 has this key already.</source>
         <translation>%1 hat diese Taste schon.</translation>
     </message>

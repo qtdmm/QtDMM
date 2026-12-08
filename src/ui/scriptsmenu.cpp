@@ -187,10 +187,11 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArgume
     QMessageBox::information(window, tr("Run %1").arg(entry.name), tr("The script is running already."));
     return nullptr;
   }
-  // asked once, first: a project's script not trusted yet, whether it may
-  // switch outputs - before the form, which starts the script to ask it
+  // a project's script not trusted yet: asked first, before the form, which
+  // starts the script to ask it. Whether it may switch outputs is asked
+  // there too, else in the form, without one here.
   const bool trusted = m_library.isTrusted(entry);
-  if (!trusted || !m_library.outputsDecided(entry.path))
+  const auto ask = [&]
   {
     QMessageBox box(window);
     box.setIcon(trusted ? QMessageBox::Question : QMessageBox::Warning);
@@ -207,11 +208,17 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArgume
     box.setDefaultButton(trusted ? go : qobject_cast<QPushButton *>(box.button(QMessageBox::Cancel)));
     box.exec();
     if (box.clickedButton() != go)
-      return nullptr;
+      return false;
     if (!trusted)
       m_library.trust(entry.path);
     m_library.setMayUseOutputs(entry.path, outputs->isChecked());
-  }
+    return true;
+  };
+  if (!trusted && !ask())
+    return nullptr;
+  const ScriptArgs form = askArguments ? ScriptArgs() : m_service->describe(entry.path);
+  if (!m_library.outputsDecided(entry.path) && form.isEmpty() && !ask())
+    return nullptr;
 
   QStringList args = m_library.arguments(entry.path);
   if (askArguments)
@@ -226,18 +233,20 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArgume
     args = QProcess::splitCommand(line);
     m_library.setArguments(entry.path, args);
   }
-  else if (const ScriptArgs form = m_service->describe(entry.path); !form.isEmpty())
+  else if (!form.isEmpty())
   {
     // the form from its argparse: shown unless told not to and complete
     QMap<QString, QString> values = m_library.formValues(entry.path);
-    if (!m_library.skipForm(entry.path) || !form.missing(values).isEmpty())
+    if (!m_library.skipForm(entry.path) || !form.missing(values).isEmpty() || !m_library.outputsDecided(entry.path))
     {
-      ScriptArgsDialog dlg(entry.name, form, values, m_service->deviceNames(), m_library.skipForm(entry.path), window);
+      ScriptArgsDialog dlg(entry.name, form, values, m_service->instruments(), m_library.skipForm(entry.path),
+                           m_library.mayUseOutputs(entry.path), window);
       if (dlg.exec() != QDialog::Accepted)
         return nullptr;
       values = dlg.values();
       m_library.setFormValues(entry.path, values);
       m_library.setSkipForm(entry.path, dlg.skipForm());
+      m_library.setMayUseOutputs(entry.path, dlg.outputs());
     }
     args = form.arguments(values);
     m_library.setArguments(entry.path, args);

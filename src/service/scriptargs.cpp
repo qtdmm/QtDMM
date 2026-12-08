@@ -33,6 +33,8 @@ ScriptArgs ScriptArgs::fromOutput(const QByteArray &output)
       for (const QJsonValue &c : a.value("choices").toArray())
         p.choices << c.toString();
       p.required = a.value("required").toBool();
+      p.label = a.value("label").toString();
+      p.deviceKind = a.value("device").toString();
       if (!p.dest.isEmpty())
         out.params << p;
     }
