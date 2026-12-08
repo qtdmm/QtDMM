@@ -1,0 +1,77 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <QObject>
+#include <QProcess>
+#include <QProcessEnvironment>
+#include <QStringList>
+
+class QTimer;
+
+/// Runs one Python script as a process of its own (no Python inside QtDMM):
+/// the package qtdmm that comes with QtDMM on PYTHONPATH, where to reach
+/// QtDMM in QTDMM_HOST and QTDMM_PORT, the project in QTDMM_PROJECT. The
+/// script talks to QtDMM over SCPI like any other client.
+///
+/// stop() closes the script's stdin: the package (QTDMM_RUNNER=1) turns
+/// that into a KeyboardInterrupt, so the script's finally blocks run and
+/// its outputs go off. One that does not end within kStopGraceMs is killed.
+class ScriptRunner : public QObject
+{
+  Q_OBJECT
+public:
+  static constexpr int kStopGraceMs = 2000;
+
+  explicit ScriptRunner(QObject *parent = nullptr);
+  ~ScriptRunner() override;
+
+  /// The folder with the package qtdmm (share/qtdmm/python next to the
+  /// program, Resources/python in the macOS bundle, python/ beside a build);
+  /// empty when there is none.
+  static QString packageDir();
+  /// python3 from the PATH (Windows: the launcher py, then python); empty
+  /// when there is none.
+  static QStringList defaultInterpreter();
+
+  /// The interpreter and its leading arguments ("py", "-3"); empty: the default.
+  void        setInterpreter(const QStringList &command) { m_interpreter = command; }
+  /// Overrides packageDir() (tests, a checkout).
+  void        setPackageDir(const QString &dir) { m_packageDir = dir; }
+  /// Where QtDMM listens for the script (SCPI).
+  void        setServer(const QString &host, quint16 port);
+  /// The open project's folder for QTDMM_PROJECT; empty for none.
+  void        setProject(const QString &dir) { m_project = dir; }
+  /// More environment for the script (QTDMM_TOKEN).
+  void        setExtraEnvironment(const QProcessEnvironment &env) { m_extra = env; }
+
+  /// Starts @p script with @p arguments in its own folder; false (and why
+  /// in error()) when it is running already or there is no interpreter.
+  bool        start(const QString &script, const QStringList &arguments = {});
+  /// Asks the script to end, kills it after kStopGraceMs.
+  void        stop();
+  bool        isRunning() const;
+  QString     script() const { return m_script; }
+  QString     error() const { return m_error; }
+  /// The environment start() gives the script (tests).
+  QProcessEnvironment environment() const;
+
+Q_SIGNALS:
+  void        started();
+  /// Text the script wrote, as it came; @p isError for stderr.
+  void        output(const QString &text, bool isError);
+  /// The script ended: its exit code, crashed for one that was killed or crashed.
+  void        finished(int exitCode, bool crashed);
+
+private:
+  QProcess   *m_process;
+  QTimer     *m_killTimer;
+  QStringList m_interpreter;
+  QString     m_packageDir;
+  QString     m_host = QStringLiteral("127.0.0.1");
+  quint16     m_port = 5025;
+  QString     m_project;
+  QString     m_script;
+  QString     m_error;
+  QProcessEnvironment m_extra;
+};

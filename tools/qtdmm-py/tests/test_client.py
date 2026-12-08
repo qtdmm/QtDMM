@@ -265,6 +265,26 @@ class ClientTest(unittest.TestCase):
         finally:
             del os.environ["QTDMM_PORT"]
 
+    def test_stop_by_closing_stdin(self):
+        """Started by QtDMM (QTDMM_RUNNER=1), closing stdin is Ctrl+C: finally runs."""
+        code = ("import time, qtdmm\n"
+                "try:\n"
+                "    print('running', flush=True)\n"
+                "    time.sleep(30)\n"
+                "except KeyboardInterrupt:\n"
+                "    print('interrupted', flush=True)\n"
+                "finally:\n"
+                "    print('cleanup', flush=True)\n")
+        env = dict(os.environ, PYTHONPATH=str(ROOT), QTDMM_RUNNER="1")
+        p = subprocess.Popen([sys.executable, "-u", "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             env=env, text=True)
+        self.assertEqual(p.stdout.readline().strip(), "running")
+        p.stdin.close()
+        p.wait(timeout=5)
+        out = p.stdout.read()
+        p.stdout.close()
+        self.assertEqual(out.split(), ["interrupted", "cleanup"])
+
     def run_example(self, *args):
         env = dict(os.environ, PYTHONPATH=str(ROOT))
         r = subprocess.run([sys.executable, *args, "--port", str(self.fake.port)], cwd=ROOT / "examples",

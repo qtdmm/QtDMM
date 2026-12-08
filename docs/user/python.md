@@ -12,7 +12,8 @@ pip install "git+https://github.com/qtdmm/QtDMM#subdirectory=tools/qtdmm-py"
 ```
 
 or, from a checkout of QtDMM, `pip install tools/qtdmm-py`. The package
-is not on PyPI.
+is not on PyPI. QtDMM also brings it along (`share/qtdmm/python`): a script
+QtDMM runs finds it without installing.
 
 In QtDMM switch on **Settings → SCPI server**. A script that sets
 supplies or generators also needs **Remote control may switch outputs**
@@ -40,7 +41,7 @@ The rows appear in QtDMM's window **Results** while the script runs.
 
 | Call | What it does |
 |---|---|
-| `qtdmm.connect(host="localhost", port=None)` | the connection; use it with `with` |
+| `qtdmm.connect(host=None, port=None)` | the connection; use it with `with`. Host and port from `QTDMM_HOST` and `QTDMM_PORT` (QtDMM sets them when it runs a script), else localhost:5025 |
 | `qd.devices()` | the names of the open devices |
 | `qd.device(name)`, `.channel(n)` | a device, one of its channels (a supply's second output, a meter's second value) |
 | `dev.read(avg=1, interval=0.2)` | the newest reading, or the mean of several; NaN while there is none |
