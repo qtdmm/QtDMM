@@ -227,9 +227,12 @@ int main(int argc, char **argv)
     check(!lib.outputsDecided(a) && !lib.mayUseOutputs(a), "library: outputs not decided, not allowed");
     lib.setMayUseOutputs(a, true);
     lib.setArguments(a, { "--psu", "SPM 6103" });
+    lib.setOnToolbar(a, true);
+    lib.setShortcut(a, "Ctrl+Alt+1");
     ScriptLibrary again(&cfg);
-    check(again.outputsDecided(a) && again.mayUseOutputs(a) && again.arguments(a) == QStringList({ "--psu", "SPM 6103" }),
-          "library: kept in the settings");
+    check(again.outputsDecided(a) && again.mayUseOutputs(a) && again.arguments(a) == QStringList({ "--psu", "SPM 6103" })
+            && again.onToolbar(a) && again.shortcut(a) == "Ctrl+Alt+1" && !again.onToolbar(mine),
+          "library: kept in the settings (outputs, arguments, toolbar, key)");
   }
 
   if (failed)

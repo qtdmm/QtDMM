@@ -585,6 +585,8 @@ void MainWindow::createViews()
     const QString suffix = QFileInfo(path).suffix();
     if (suffix == kWorkspaceSuffix)
       loadWorkspaceFile(path);
+    else if (suffix.compare("py", Qt::CaseInsensitive) == 0)
+      m_scriptsMenu->edit(path);   // a script: into the script editor
     else if ((suffix.compare("csv", Qt::CaseInsensitive) == 0 || suffix == RecordingFile::kSuffix)
              && RecordingFile::read(path).has_value())
     {
@@ -592,6 +594,10 @@ void MainWindow::createViews()
     }
     else
       m_basket->openWithSystem(path);
+  });
+  connect(m_basket, &BasketWidget::runRequested, this, [this](const QString &path)
+  {
+    m_scriptsMenu->run(m_scriptsMenu->entryFor(path));
   });
   m_wid->addPoincare(m_poincare);
 
@@ -1898,6 +1904,21 @@ void MainWindow::fillViewToolbar()
   toolBarDMM->addAction(m_scriptsAction);
   if (auto *button = qobject_cast<QToolButton *>(toolBarDMM->widgetForAction(m_scriptsAction)))
     button->setPopupMode(QToolButton::InstantPopup);
+  // the scripts put on the toolbar: a bar of their own, shown while there are any
+  m_scriptBar = addToolBar(tr("Script buttons"));
+  m_scriptBar->setObjectName("toolBarScripts");
+  m_scriptBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  connect(m_scriptsMenu, &ScriptsMenu::buttonsChanged, this, [this]
+  {
+    m_scriptBar->clear();
+    for (QAction *a : m_scriptsMenu->buttons())
+      if (a->property(ScriptsMenu::kToolbarProperty).toBool())
+        m_scriptBar->addAction(a);
+    m_scriptBar->setVisible(!m_scriptBar->actions().isEmpty());
+  });
+  // the project's scripts come and go with the project
+  connect(m_basket, &BasketWidget::folderChanged, m_scriptsMenu, &ScriptsMenu::updateButtons);
+  m_scriptsMenu->updateButtons();
   connect(m_displayAction, &QAction::toggled, this, &MainWindow::storeDisplaySLOT);
 
   // a click shows or hides the views of the kind, the arrow lists them; the

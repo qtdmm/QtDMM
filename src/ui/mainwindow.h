@@ -249,6 +249,7 @@ protected:
   QAction    *m_resultsAction = nullptr;
   QAction    *m_scriptsAction = nullptr;
   ScriptsMenu *m_scriptsMenu = nullptr;
+  QToolBar   *m_scriptBar = nullptr;   ///< buttons of the scripts put there
   ResultsWidget *m_results = nullptr;
   QMdiSubWindow *m_resultsWin = nullptr;
   QAction    *m_newXYAction = nullptr;

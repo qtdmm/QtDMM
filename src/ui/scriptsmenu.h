@@ -22,6 +22,9 @@ class ScriptsMenu : public QMenu
 {
   Q_OBJECT
 public:
+  /// The property of a button action that is on the toolbar (not key only).
+  static constexpr char kToolbarProperty[] = "scriptOnToolbar";
+
   /// @p project: the open project's folder now (empty for none).
   ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent);
 
@@ -34,16 +37,26 @@ public:
   ScriptLibrary::Entry entryFor(const QString &path) const;
   /// Opens @p path in the script editor.
   void        edit(const QString &path);
+  /// The scripts with a button or a key, as actions (rebuilt by
+  /// updateButtons()): those on the toolbar flagged "toolbar".
+  QList<QAction *> buttons() const { return m_buttons; }
+  /// Builds buttons() anew from the settings and the folders (the project changed).
+  void        updateButtons();
   ScriptConsole *console() const { return m_console; }
   ScriptEditor *editor() const { return m_editor; }
   /// The setting Scripts/interpreter to the service (at the start, after a change).
   void        applyInterpreter();
+
+Q_SIGNALS:
+  /// buttons() changed: the toolbar takes them again.
+  void        buttonsChanged();
 
 private:
   void        rebuild();
   void        addEntries(const QString &title, const QList<ScriptLibrary::Entry> &entries);
   void        newScript(bool inProject);
   void        chooseInterpreter();
+  void        chooseShortcut(const ScriptLibrary::Entry &entry);
 
   ScriptService *m_service;
   Settings   *m_settings;
@@ -51,4 +64,5 @@ private:
   ScriptLibrary m_library;
   ScriptConsole *m_console;
   ScriptEditor *m_editor;
+  QList<QAction *> m_buttons;
 };

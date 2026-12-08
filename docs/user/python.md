@@ -77,7 +77,10 @@ The toolbar button **Scripts** runs scripts from inside QtDMM; no
 - the examples (read only; *Copy to my scripts* makes one your own).
 
 Each has *Run*, *Run with arguments...* (kept for the next run), *May
-switch outputs* and *Edit*. *New script* writes a small start with the
+switch outputs*, *On the toolbar* (a button of its own on the toolbar
+*Script buttons*), *Key...* (a key that runs it; one another command has
+is refused) and *Edit*. In the project view a script opens in the script
+editor with a double click, and *Run script* runs it. *New script* writes a small start with the
 names of the open devices and opens it in the script editor.
 
 The **script editor** is a window of its own, a tab per file: Python

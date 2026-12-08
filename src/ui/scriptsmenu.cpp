@@ -14,7 +14,11 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QDialogButtonBox>
 #include <QInputDialog>
+#include <QKeySequenceEdit>
+#include <QLabel>
+#include <QVBoxLayout>
 #include <QMessageBox>
 #include <QProcess>
 #include <QPushButton>
@@ -128,6 +132,18 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
     outputs->setChecked(m_library.mayUseOutputs(e.path));
     outputs->setToolTip(tr("Whether this script may set power supplies and function generators and switch their outputs"));
     connect(outputs, &QAction::toggled, this, [this, e](bool on) { m_library.setMayUseOutputs(e.path, on); });
+    QAction *button = m->addAction(tr("On the &toolbar"));
+    button->setCheckable(true);
+    button->setChecked(m_library.onToolbar(e.path));
+    connect(button, &QAction::toggled, this, [this, e](bool on)
+    {
+      m_library.setOnToolbar(e.path, on);
+      updateButtons();
+    });
+    const QString key = m_library.shortcut(e.path);
+    QAction *keyAction = m->addAction(key.isEmpty() ? tr("&Key...")
+                                                    : tr("&Key: %1").arg(QKeySequence(key).toString(QKeySequence::NativeText)));
+    connect(keyAction, &QAction::triggered, this, [this, e] { chooseShortcut(e); });
     m->addSeparator();
     if (e.origin == ScriptLibrary::Example)
       connect(m->addAction(tr("&Copy to my scripts")), &QAction::triggered, this, [this, e]
@@ -270,4 +286,72 @@ ScriptLibrary::Entry ScriptsMenu::entryFor(const QString &path) const
 void ScriptsMenu::edit(const QString &path)
 {
   m_editor->open(path);
+}
+
+void ScriptsMenu::updateButtons()
+{
+  qDeleteAll(std::exchange(m_buttons, {}));
+  QWidget *window = parentWidget();
+  for (const ScriptLibrary::Entry &e : ScriptLibrary::list(m_project(), m_settings->configDir()))
+  {
+    const bool bar = m_library.onToolbar(e.path);
+    const QString key = m_library.shortcut(e.path);
+    if (!bar && key.isEmpty())
+      continue;
+    auto *a = new QAction(QIcon::fromTheme("system-run"), QString(e.name).replace('&', "&&"), this);
+    a->setToolTip(tr("Runs the script %1").arg(e.name) + (key.isEmpty() ? QString()
+                                                          : QString(" (%1)").arg(QKeySequence(key).toString(QKeySequence::NativeText))));
+    if (!key.isEmpty())
+    {
+      a->setShortcut(QKeySequence(key));
+      a->setShortcutContext(Qt::ApplicationShortcut);
+    }
+    a->setProperty(kToolbarProperty, bar);
+    a->setData(e.path);
+    connect(a, &QAction::triggered, this, [this, e] { run(e); });
+    if (window)
+      window->addAction(a);   // its key also without the button
+    m_buttons << a;
+  }
+  Q_EMIT buttonsChanged();
+}
+
+void ScriptsMenu::chooseShortcut(const ScriptLibrary::Entry &entry)
+{
+  QWidget *window = parentWidget();
+  QDialog dlg(window);
+  dlg.setWindowTitle(tr("Key for %1").arg(entry.name));
+  auto *edit = new QKeySequenceEdit(QKeySequence(m_library.shortcut(entry.path)), &dlg);
+  edit->setMaximumSequenceLength(1);
+  edit->setClearButtonEnabled(true);
+  auto *note = new QLabel(&dlg);
+  note->setWordWrap(true);
+  auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+  auto *layout = new QVBoxLayout(&dlg);
+  layout->addWidget(new QLabel(tr("Press the key that runs the script; empty for none."), &dlg));
+  layout->addWidget(edit);
+  layout->addWidget(note);
+  layout->addWidget(buttons);
+  // a key another command has: said, and OK waits
+  const auto taken = [window, entry](const QKeySequence &key) -> QString
+  {
+    if (key.isEmpty() || !window)
+      return {};
+    for (const QAction *a : window->findChildren<QAction *>())
+      if (a->shortcuts().contains(key) && a->data().toString() != entry.path)
+        return QString(a->text()).remove('&');
+    return {};
+  };
+  connect(edit, &QKeySequenceEdit::keySequenceChanged, &dlg, [=](const QKeySequence &key)
+  {
+    const QString other = taken(key);
+    note->setText(other.isEmpty() ? QString() : tr("%1 has this key already.").arg(other));
+    buttons->button(QDialogButtonBox::Ok)->setEnabled(other.isEmpty());
+  });
+  connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+  if (dlg.exec() != QDialog::Accepted)
+    return;
+  m_library.setShortcut(entry.path, edit->keySequence().toString(QKeySequence::PortableText));
+  updateButtons();
 }

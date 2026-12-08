@@ -141,3 +141,27 @@ void ScriptLibrary::setArguments(const QString &path, const QStringList &argumen
   e.insert("arguments", arguments);
   setEntry(path, e);
 }
+
+bool ScriptLibrary::onToolbar(const QString &path) const
+{
+  return entryOf(path).value("toolbar").toBool();
+}
+
+void ScriptLibrary::setOnToolbar(const QString &path, bool on)
+{
+  QVariantMap e = entryOf(path);
+  e.insert("toolbar", on);
+  setEntry(path, e);
+}
+
+QString ScriptLibrary::shortcut(const QString &path) const
+{
+  return entryOf(path).value("key").toString();
+}
+
+void ScriptLibrary::setShortcut(const QString &path, const QString &key)
+{
+  QVariantMap e = entryOf(path);
+  e.insert("key", key);
+  setEntry(path, e);
+}
