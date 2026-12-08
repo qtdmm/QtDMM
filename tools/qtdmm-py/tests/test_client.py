@@ -326,16 +326,18 @@ class ClientTest(unittest.TestCase):
                 "p.add_argument('--host')\n"
                 "qtdmm.add_device(p, '--psu', required=True, help='the supply')\n"
                 "p.add_argument('--meter')\n"
+                "qtdmm.add_device(p, '--vm', kind='meter', label='Voltmeter')\n"
+                "qtdmm.add_option(p, '--tol', type=float, label='Tolerance')\n"
                 "p.add_argument('--stop', type=float, default=0.8, help='V')\n"
                 "p.add_argument('--points', type=int, default=41)\n"
                 "p.add_argument('--shape', choices=['SIN', 'SQU'], default='SIN')\n"
                 "p.add_argument('--log', action='store_true')\n"
                 "p.add_argument('name')\n"
                 "a = p.parse_args()\n"
-                "print('ran')\n")
+                "print('SCRIPT RAN')\n")
         r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertNotIn("ran", r.stdout)
+        self.assertNotIn("SCRIPT RAN", r.stdout)
         line = [l for l in r.stdout.splitlines() if l.startswith("QTDMM-ARGS:")][0]
         d = json.loads(line[len("QTDMM-ARGS:"):])
         self.assertEqual(d["description"], "A test")
@@ -343,6 +345,9 @@ class ClientTest(unittest.TestCase):
         self.assertNotIn("host", args)
         self.assertEqual((args["psu"]["kind"], args["psu"]["required"], args["psu"]["flag"]), ("device", True, "--psu"))
         self.assertEqual(args["meter"]["kind"], "device")            # by its name
+        self.assertEqual((args["psu"]["device"], args["meter"]["device"]), ("supply", "meter"))
+        self.assertEqual((args["vm"]["device"], args["vm"]["label"]), ("meter", "Voltmeter"))
+        self.assertEqual((args["tol"]["label"], args["stop"]["label"]), ("Tolerance", ""))
         self.assertEqual((args["stop"]["kind"], args["stop"]["default"]), ("float", "0.8"))
         self.assertEqual(args["points"]["kind"], "int")
         self.assertEqual((args["shape"]["kind"], args["shape"]["choices"]), ("choice", ["SIN", "SQU"]))

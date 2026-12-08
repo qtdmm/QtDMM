@@ -76,6 +76,8 @@ public:
   /// device's name in upper case, other characters than letters, digits and
   /// '_' as '_', "_2" for the second of a name.
   QStringList instrumentNames() const;
+  /// The devices in the order of instrumentNames() (entries may be null).
+  QList<QPointer<ScpiDevice>> devices() const { return m_devices; }
 
   /// One of "My devices" for QTDMM:DEVice:CATalog?.
   struct DeviceEntry

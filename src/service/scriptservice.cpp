@@ -4,6 +4,7 @@
 
 #include "core/projectfolder.h"
 #include "core/settings.h"
+#include "service/scpidevice.h"
 #include "service/scpiserver.h"
 #include "service/scriptlibrary.h"
 #include "service/scriptrunner.h"
@@ -104,6 +105,22 @@ void ScriptService::stopAll()
 QStringList ScriptService::deviceNames() const
 {
   return m_scpi->instrumentNames();
+}
+
+QList<ScriptArgs::Instrument> ScriptService::instruments() const
+{
+  const QStringList ids = m_scpi->instrumentNames();
+  const QList<QPointer<ScpiDevice>> devices = m_scpi->devices();
+  QList<ScriptArgs::Instrument> out;
+  for (int i = 0; i < ids.size() && i < devices.size(); ++i)
+  {
+    const ScpiDevice *d = devices[i];
+    if (!d || ids[i].isEmpty())
+      continue;
+    out << ScriptArgs::Instrument{ ids[i], d->name(), d->connected(), d->powerSupply() != nullptr,
+                                   d->functionGenerator() != nullptr };
+  }
+  return out;
 }
 
 ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)

@@ -31,7 +31,7 @@ import threading
 import time
 from contextlib import contextmanager
 
-__all__ = ["connect", "sweep", "add_device", "Client", "Device", "Results", "ScpiError"]
+__all__ = ["connect", "sweep", "add_device", "add_option", "Client", "Device", "Results", "ScpiError"]
 __version__ = "1.0"
 
 DEFAULT_PORT = 5025
@@ -68,15 +68,31 @@ def _watch_stop():
 
 
 DEVICE = "DEVICE"
-# the names QtDMM also takes for a device without metavar="DEVICE"
-_DEVICE_NAMES = {"psu", "supply", "meter", "dmm", "gen", "generator", "load", "scope"}
+# the names QtDMM also takes for a device without metavar="DEVICE", and
+# the kind of device each one wants
+_DEVICE_NAMES = {"psu": "supply", "supply": "supply", "meter": "meter", "dmm": "meter",
+                 "gen": "generator", "generator": "generator", "load": "", "scope": ""}
+_KINDS = ("supply", "generator", "meter")
 
 
-def add_device(parser, *flags, **kwargs):
+def add_option(parser, *flags, label=None, **kwargs):
+    """parser.add_argument with a label for QtDMM's form ("Tolerance"
+    for --tol); without one the form makes it from the name."""
+    action = parser.add_argument(*flags, **kwargs)
+    action.qtdmm_label = label
+    return action
+
+
+def add_device(parser, *flags, kind=None, label=None, **kwargs):
     """parser.add_argument for a device name: QtDMM's form for the script
-    offers the open devices to choose from (metavar DEVICE)."""
+    offers the connected devices to choose from (metavar DEVICE). kind
+    "supply", "generator" or "meter" offers only those."""
+    if kind is not None and kind not in _KINDS:
+        raise ValueError(f"kind is one of {', '.join(_KINDS)}")
     kwargs.setdefault("metavar", DEVICE)
-    return parser.add_argument(*flags, **kwargs)
+    action = add_option(parser, *flags, label=label, **kwargs)
+    action.qtdmm_kind = kind
+    return action
 
 
 def _describe(parser):
@@ -95,6 +111,9 @@ def _describe(parser):
         kind = "switch" if switch else "choice" if a.choices else \
             "int" if a.type is int else "float" if a.type is float else "text"
         device = not switch and (a.metavar == DEVICE or a.dest.lower() in _DEVICE_NAMES)
+        device_kind = getattr(a, "qtdmm_kind", None)
+        if device_kind is None:
+            device_kind = _DEVICE_NAMES.get(a.dest.lower(), "")
         default = a.default
         if switch:
             # checked means: the flag is given
@@ -107,6 +126,8 @@ def _describe(parser):
             "help": (a.help or "") if a.help is not argparse.SUPPRESS else "",
             "choices": [str(c) for c in a.choices] if a.choices else [],
             "required": bool(a.required or not a.option_strings),
+            "label": getattr(a, "qtdmm_label", None) or "",
+            "device": device_kind if device else "",
         })
     sys.stdout.write("QTDMM-ARGS:" + json.dumps({"description": parser.description or "", "arguments": out}) + "\n")
     sys.stdout.flush()

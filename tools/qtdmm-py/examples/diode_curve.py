@@ -19,20 +19,20 @@ import qtdmm
 p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
 p.add_argument("--host", help="default: QTDMM_HOST, else localhost")
 p.add_argument("--port", type=int)
-qtdmm.add_device(p, "--psu", required=True, help="the supply")
-p.add_argument("--psu-channel", type=int, default=1)
-qtdmm.add_device(p, "--meter", help="a meter in series reading the current (default: the supply's own current)")
-p.add_argument("--meter-channel", type=int, help="its channel (default: the first in A)")
-qtdmm.add_device(p, "--vmeter", help="a meter across the diode: the curve over its voltage (default: the supply's)")
-p.add_argument("--vmeter-channel", type=int, help="its channel (default: the first in V)")
-p.add_argument("--resistor", type=float, default=0,
+qtdmm.add_device(p, "--psu", kind="supply", label="Power supply", required=True, help="the supply")
+qtdmm.add_option(p, "--psu-channel", label="Supply channel", type=int, default=1)
+qtdmm.add_device(p, "--meter", kind="meter", label="Ammeter", help="a meter in series reading the current (default: the supply's own current)")
+qtdmm.add_option(p, "--meter-channel", label="Ammeter channel", type=int, help="its channel (default: the first in A)")
+qtdmm.add_device(p, "--vmeter", kind="meter", label="Voltmeter", help="a meter across the diode: the curve over its voltage (default: the supply's)")
+qtdmm.add_option(p, "--vmeter-channel", label="Voltmeter channel", type=int, help="its channel (default: the first in V)")
+qtdmm.add_option(p, "--resistor", label="Series resistor", type=float, default=0,
                help="the series resistor in ohm: with --vmeter the current is (U supply - U diode) / R, "
                     "finer than a supply's own current reading; 0: read the current")
 p.add_argument("--start", type=float, default=0.0)
 p.add_argument("--stop", type=float, default=0.8, help="last supply voltage in V")
 p.add_argument("--points", type=int, default=41)
-p.add_argument("--limit", type=float, default=0.05, help="current limit in A")
-p.add_argument("--tol", type=float, default=0, help="wait until the current is stable within this (A); 0: no wait")
+qtdmm.add_option(p, "--limit", label="Current limit", type=float, default=0.05, help="current limit in A")
+qtdmm.add_option(p, "--tol", label="Tolerance", type=float, default=0, help="wait until the current is stable within this (A); 0: no wait")
 p.add_argument("--settle", type=float, default=1.0,
                help="seconds after each step before reading (a meter or supply updates about once a second)")
 p.add_argument("--name", default="Diode")
@@ -45,7 +45,8 @@ def reading(qd, name, channel, unit):
         return d.channel(channel)
     found = d.channel_for(unit)
     if found is None:
-        sys.exit(f"{name} has no value in {unit} (yet): give the channel")
+        sys.exit(f"{name} shows no value in {unit}: give its channel, or a meter that reads it "
+                 f"(QtDMM's simulated supply has no current; use --vmeter with --resistor)")
     return found
 
 

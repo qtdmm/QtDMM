@@ -14,10 +14,18 @@
 
 namespace
 {
-/// "meter_channel" -> "Meter channel"
-QString labelOf(const QString &dest)
+/// The script's label, else "meter_channel" -> "Meter channel" and
+/// "psu" -> "PSU"
+QString labelOf(const ScriptArgs::Param &p)
 {
-  QString s = QString(dest).replace('_', ' ');
+  if (!p.label.isEmpty())
+    return p.label;
+  static const QStringList upper = { "psu", "dmm", "ac", "dc", "led", "csv", "id" };
+  QStringList words = QString(p.dest).split('_', Qt::SkipEmptyParts);
+  for (QString &w : words)
+    if (upper.contains(w.toLower()))
+      w = w.toUpper();
+  QString s = words.join(' ');
   if (!s.isEmpty())
     s[0] = s[0].toUpper();
   return s;
@@ -25,7 +33,8 @@ QString labelOf(const QString &dest)
 }
 
 ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, const QMap<QString, QString> &values,
-                                   const QStringList &devices, bool skipForm, QWidget *parent)
+                                   const QList<ScriptArgs::Instrument> &devices, bool skipForm,
+                                   std::optional<bool> outputs, QWidget *parent)
   : QDialog(parent)
   , m_args(args)
 {
@@ -58,23 +67,38 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
       break;
     }
     case ScriptArgs::Choice:
-    case ScriptArgs::Device:
     {
       auto *combo = new QComboBox(this);
-      // a device: the open ones, and any name typed in
-      const QStringList items = p.kind == ScriptArgs::Choice ? p.choices : devices;
-      combo->setEditable(p.kind == ScriptArgs::Device);
-      if (!p.required && p.kind == ScriptArgs::Device)
-        combo->addItem(QString());
-      combo->addItems(items);
+      combo->addItems(p.choices);
       if (!value.isEmpty() && combo->findText(value) < 0)
         combo->addItem(value);
-      // a device it needs, none chosen yet: the first one open
-      combo->setCurrentText(value.isEmpty() && p.required && p.kind == ScriptArgs::Device && !devices.isEmpty()
-                              ? devices.first() : value);
-      if (combo->isEditable())
-        connect(combo, &QComboBox::editTextChanged, this, &ScriptArgsDialog::check);
+      combo->setCurrentText(value);
       connect(combo, &QComboBox::currentTextChanged, this, &ScriptArgsDialog::check);
+      field = combo;
+      break;
+    }
+    case ScriptArgs::Device:
+    {
+      // the connected devices of its kind, by name; the script gets the SCPI name
+      auto *combo = new QComboBox(this);
+      if (!p.required)
+        combo->addItem(tr("(none)"), QString());
+      int matches = 0;
+      for (const ScriptArgs::Instrument &d : devices)
+        if (d.connected && d.is(p.deviceKind))
+        {
+          combo->addItem(d.name, d.id);
+          combo->setItemData(combo->count() - 1, d.id, Qt::ToolTipRole);
+          ++matches;
+        }
+      // the last one, not connected now: kept, said so
+      if (!value.isEmpty() && combo->findData(value) < 0)
+        combo->addItem(tr("%1 (not connected)").arg(value), value);
+      int at = combo->findData(value);
+      if (value.isEmpty() && p.required && matches > 0)
+        at = 0;   // the first that fits; with one, the one
+      combo->setCurrentIndex(qMax(0, at));
+      connect(combo, &QComboBox::currentIndexChanged, this, &ScriptArgsDialog::check);
       field = combo;
       break;
     }
@@ -94,7 +118,7 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
     }
     field->setToolTip(p.help);
     m_fields.insert(p.dest, field);
-    QString label = labelOf(p.dest) + (p.required ? " *" : "");
+    QString label = labelOf(p) + (p.required ? " *" : "");
     auto *row = new QWidget(this);
     auto *rowLayout = new QVBoxLayout(row);
     rowLayout->setContentsMargins(0, 0, 0, 0);
@@ -104,6 +128,8 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
     {
       auto *help = new QLabel(p.help, row);
       help->setWordWrap(true);
+      // wraps at a sensible width, not at the narrowest it could
+      help->setMinimumWidth(help->fontMetrics().averageCharWidth() * 45);
       help->setForegroundRole(QPalette::PlaceholderText);
       QFont f = help->font();
       f.setPointSizeF(f.pointSizeF() * 0.9);
@@ -111,6 +137,12 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
       rowLayout->addWidget(help);
     }
     form->addRow(label, row);
+  }
+  if (outputs)
+  {
+    m_outputs = new QCheckBox(tr("It may set power supplies and function generators and switch their outputs"), this);
+    m_outputs->setChecked(*outputs);
+    layout->addWidget(m_outputs);
   }
   m_skip = new QCheckBox(tr("Next time run with these values without asking"), this);
   m_skip->setChecked(skipForm);
@@ -123,6 +155,11 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
   connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
   layout->addWidget(buttons);
   check();
+  // a window does not grow for wrapped text by itself: as high as the
+  // wrapped help needs at its width
+  adjustSize();
+  if (layout->hasHeightForWidth())
+    setMinimumHeight(layout->totalHeightForWidth(width()));
 }
 
 QMap<QString, QString> ScriptArgsDialog::values() const
@@ -133,11 +170,16 @@ QMap<QString, QString> ScriptArgsDialog::values() const
     if (const auto *box = qobject_cast<const QCheckBox *>(it.value()))
       out.insert(it.key(), box->isChecked() ? "1" : "0");
     else if (const auto *combo = qobject_cast<const QComboBox *>(it.value()))
-      out.insert(it.key(), combo->currentText().trimmed());
+      out.insert(it.key(), combo->currentData().isValid() ? combo->currentData().toString() : combo->currentText());
     else if (const auto *edit = qobject_cast<const QLineEdit *>(it.value()))
       out.insert(it.key(), edit->text().trimmed());
   }
   return out;
+}
+
+bool ScriptArgsDialog::outputs() const
+{
+  return m_outputs && m_outputs->isChecked();
 }
 
 bool ScriptArgsDialog::skipForm() const

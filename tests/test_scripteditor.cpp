@@ -165,12 +165,24 @@ int main(int argc, char **argv)
   {
     ScriptArgs a;
     a.description = "Sweeps.\n\nMore.";
-    a.params << ScriptArgs::Param{ "psu", "--psu", ScriptArgs::Device, "", "the supply", {}, true }
+    ScriptArgs::Param psuParam{ "psu", "--psu", ScriptArgs::Device, "", "the supply", {}, true };
+    psuParam.deviceKind = "supply";
+    ScriptArgs::Param meterParam{ "vmeter", "--vmeter", ScriptArgs::Device, "", "", {}, false };
+    meterParam.deviceKind = "meter";
+    meterParam.label = "Voltmeter";
+    a.params << psuParam << meterParam
              << ScriptArgs::Param{ "stop", "--stop", ScriptArgs::Float, "0.8", "V", {}, false }
              << ScriptArgs::Param{ "shape", "--shape", ScriptArgs::Choice, "SIN", "", { "SIN", "SQU" }, false }
              << ScriptArgs::Param{ "log", "--log", ScriptArgs::Switch, "0", "", {}, false };
-    ScriptArgsDialog dlg("sweep", a, { { "stop", "1.2" } }, { "SIMPSU", "UT61E" }, false);
+    const QList<ScriptArgs::Instrument> devices = {
+      { "SIM_T", "Thermometer", true, false, false },
+      { "NETZTEIL", "Netzteil", true, true, false },
+      { "OLD_PSU", "Old supply", false, true, false },
+      { "GEN", "Generator", true, false, true },
+    };
+    ScriptArgsDialog dlg("sweep", a, { { "stop", "1.2" } }, devices, false, false);
     auto *psu = qobject_cast<QComboBox *>(dlg.field("psu"));
+    auto *vmeter = qobject_cast<QComboBox *>(dlg.field("vmeter"));
     auto *stop = qobject_cast<QLineEdit *>(dlg.field("stop"));
     auto *shape = qobject_cast<QComboBox *>(dlg.field("shape"));
     auto *log = qobject_cast<QCheckBox *>(dlg.field("log"));
@@ -178,21 +190,53 @@ int main(int argc, char **argv)
     for (QAbstractButton *b : dlg.findChild<QDialogButtonBox *>()->buttons())
       if (dlg.findChild<QDialogButtonBox *>()->buttonRole(b) == QDialogButtonBox::AcceptRole)
         run = b;
-    check(psu && psu->isEditable() && psu->count() == 2 && psu->currentText() == "SIMPSU" && stop && stop->text() == "1.2" && shape && !shape->isEditable() && log,
-          "form: a list of devices (the first chosen), the last value, a list of choices, a box");
-    psu->setCurrentText(QString());
-    check(!run->isEnabled(), "form: Run waits for the device");
-    psu->setCurrentText("SIMPSU");
-    check(run->isEnabled(), "form: Run with the device chosen");
+    check(psu && psu->count() == 1 && psu->currentText() == "Netzteil" && psu->currentData() == "NETZTEIL",
+          "form: only the connected supply, by name, chosen");
+    check(vmeter && vmeter->count() == 3 && vmeter->currentText() == "(none)" && vmeter->itemText(1) == "Thermometer",
+          "form: a meter, optional: none, then all but the generator");
+    const QLabel *vlabel = qobject_cast<QLabel *>(dlg.findChild<QFormLayout *>()->labelForField(vmeter->parentWidget()));
+    check(vlabel && vlabel->text() == "Voltmeter", "form: the script's label");
+    check(stop && stop->text() == "1.2" && shape && !shape->isEditable() && log, "form: the last value, choices, a box");
     stop->setText("1.2.3");
     check(!run->isEnabled(), "form: not a number, Run waits");
     stop->setText("2,5");
     log->setChecked(true);
     const QMap<QString, QString> v = dlg.values();
-    check(run->isEnabled() && v.value("psu") == "SIMPSU" && v.value("stop") == "2,5" && v.value("shape") == "SIN" && v.value("log") == "1",
+    check(run->isEnabled() && v.value("psu") == "NETZTEIL" && v.value("vmeter").isEmpty() && v.value("stop") == "2,5"
+            && v.value("shape") == "SIN" && v.value("log") == "1",
           "form: the values");
-    check(a.arguments(v) == QStringList({ "--psu", "SIMPSU", "--stop", "2.5", "--shape", "SIN", "--log" }),
+    check(a.arguments(v) == QStringList({ "--psu", "NETZTEIL", "--stop", "2.5", "--shape", "SIN", "--log" }),
           "form: the command line " + a.arguments(v).join(' '));
+    auto *outputs = dlg.findChild<QCheckBox *>();
+    check(!dlg.outputs(), "form: outputs not allowed yet");
+    for (QCheckBox *box : dlg.findChildren<QCheckBox *>())
+      if (box->text().startsWith("It may set"))
+        outputs = box;
+    outputs->setChecked(true);
+    check(dlg.outputs(), "form: the outputs tick");
+
+    // a device last chosen, not connected now: kept and said; a required one with none waits
+    ScriptArgs b;
+    b.params << psuParam;
+    ScriptArgsDialog gone("x", b, { { "psu", "OLD_PSU" } }, devices, false);
+    auto *gonePsu = qobject_cast<QComboBox *>(gone.field("psu"));
+    check(gonePsu->currentData() == "OLD_PSU" && gonePsu->currentText().contains("not connected"),
+          "form: the last device, not connected: " + gonePsu->currentText());
+    // a long help wraps and shows whole
+    ScriptArgs c;
+    c.params << ScriptArgs::Param{ "resistor", "--resistor", ScriptArgs::Float, "0",
+                                   QString("the series resistor in ohm: with --vmeter the current is (U supply - U diode) / R, ").repeated(3),
+                                   {}, false };
+    ScriptArgsDialog longHelp("x", c, {}, {}, false);
+    longHelp.show();
+    QCoreApplication::processEvents();
+    bool whole = false;
+    for (const QLabel *l : longHelp.findChildren<QLabel *>())
+      if (l->text().startsWith("the series"))
+        whole = l->height() >= l->heightForWidth(l->width()) && l->heightForWidth(l->width()) > l->fontMetrics().height() * 2;
+    check(whole, "form: a long help shows whole");
+    ScriptArgsDialog none("x", b, {}, {}, false);
+    check(none.values().value("psu").isEmpty(), "form: no supply, none chosen");
   }
 
   // with python3: a script that fails, its traceback a link to the line
