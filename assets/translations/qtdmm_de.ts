@@ -10942,6 +10942,19 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
 </context>
 <context>
+    <name>ScriptRunner</name>
+    <message>
+        <location filename="../../src/service/scriptrunner.cpp" line="106"/>
+        <source>The script is running already.</source>
+        <translation>Das Skript läuft schon.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptrunner.cpp" line="112"/>
+        <source>No Python found: install Python 3 or set the interpreter in the settings.</source>
+        <translation>Kein Python gefunden: Python 3 installieren oder den Interpreter in den Einstellungen angeben.</translation>
+    </message>
+</context>
+<context>
     <name>ServiceHost</name>
     <message>
         <location filename="../../src/service/servicehost.cpp" line="79"/>

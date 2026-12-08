@@ -26,6 +26,8 @@ import math
 import os
 import re
 import socket
+import sys
+import threading
 import time
 from contextlib import contextmanager
 
@@ -33,6 +35,40 @@ __all__ = ["connect", "sweep", "Client", "Device", "Results", "ScpiError"]
 __version__ = "1.0"
 
 DEFAULT_PORT = 5025
+
+
+def _watch_stop():
+    """Started by QtDMM (QTDMM_RUNNER): its Stop closes our stdin. That
+    raises KeyboardInterrupt in the script as Ctrl+C would, so finally
+    blocks and closing the connection (outputs off) still run."""
+    import signal
+
+    main = threading.main_thread().ident
+
+    try:
+        fd = sys.stdin.fileno()
+    except (OSError, ValueError):
+        return
+
+    def wait():
+        # the bare file descriptor: a buffered sys.stdin would hold its lock
+        # at interpreter shutdown, a fatal error for a daemon thread
+        try:
+            while os.read(fd, 1024):
+                pass
+        except OSError:
+            return
+        # a real SIGINT for the main thread: it also ends a time.sleep()
+        if hasattr(signal, "pthread_kill"):
+            signal.pthread_kill(main, signal.SIGINT)
+        else:   # Windows: wakes the main thread's sleep as well
+            signal.raise_signal(signal.SIGINT)
+
+    threading.Thread(target=wait, name="qtdmm-stop", daemon=True).start()
+
+
+if os.environ.get("QTDMM_RUNNER") == "1" and sys.stdin is not None:
+    _watch_stop()
 
 
 class ScpiError(RuntimeError):
@@ -76,7 +112,9 @@ _ERROR = re.compile(r'(?:^|;)(-?\d+),("(?:[^"]|"")*")$')
 class Client:
     """One connection to QtDMM's SCPI server (connect())."""
 
-    def __init__(self, host: str = "localhost", port: int | None = None, timeout: float = 10.0):
+    def __init__(self, host: str | None = None, port: int | None = None, timeout: float = 10.0):
+        if host is None:
+            host = os.environ.get("QTDMM_HOST", "localhost")
         if port is None:
             port = int(os.environ.get("QTDMM_PORT", DEFAULT_PORT))
         self.host, self.port = host, port
@@ -200,8 +238,9 @@ class Client:
         self._hold = on
 
 
-def connect(host: str = "localhost", port: int | None = None, timeout: float = 10.0) -> Client:
-    """A connection to QtDMM; port from QTDMM_PORT, else 5025."""
+def connect(host: str | None = None, port: int | None = None, timeout: float = 10.0) -> Client:
+    """A connection to QtDMM; host and port from QTDMM_HOST and QTDMM_PORT
+    (set when QtDMM runs the script), else localhost:5025."""
     return Client(host, port, timeout)
 
 

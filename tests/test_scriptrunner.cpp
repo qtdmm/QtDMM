@@ -1,0 +1,159 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// ScriptRunner: a Python script as a process of its own - the environment it
+// gets, its output, its exit code, stopping it (the package's KeyboardInterrupt
+// when stdin closes, killing one that ignores it). Argument: tools/qtdmm-py.
+// Without python3 on the machine the test is skipped (exit code 77).
+
+#include <QtCore>
+
+#include "service/scriptrunner.h"
+#include "testutil.h"
+
+namespace
+{
+QString write(const QDir &dir, const QString &name, const QByteArray &code)
+{
+  QFile f(dir.filePath(name));
+  f.open(QIODevice::WriteOnly);
+  f.write(code);
+  return f.fileName();
+}
+
+struct Run
+{
+  QString out, err;
+  int code = -100;
+  bool crashed = false;
+  bool done = false;
+  bool started = false;
+
+  explicit Run(ScriptRunner &r)
+  {
+    QObject::connect(&r, &ScriptRunner::output, &r, [this](const QString &t, bool e) { (e ? err : out) += t; });
+    QObject::connect(&r, &ScriptRunner::started, &r, [this] { started = true; });
+    QObject::connect(&r, &ScriptRunner::finished, &r, [this](int c, bool x)
+    {
+      code = c;
+      crashed = x;
+      done = true;
+    });
+  }
+};
+}
+
+int main(int argc, char **argv)
+{
+  QCoreApplication app(argc, argv);
+  if (argc < 2)
+  {
+    qWarning() << "usage: test_scriptrunner <tools/qtdmm-py>";
+    return 1;
+  }
+  if (ScriptRunner::defaultInterpreter().isEmpty())
+  {
+    qInfo() << "no python3: skipped";
+    return 77;
+  }
+  const QString package = QString::fromLocal8Bit(argv[1]);
+  QTemporaryDir tmp;
+  const QDir dir(tmp.path());
+
+  // the environment: the package, where QtDMM is, the project, the marker
+  {
+    ScriptRunner r;
+    r.setPackageDir(package);
+    r.setServer("127.0.0.1", 5099);
+    r.setProject(tmp.path());
+    QProcessEnvironment extra;
+    extra.insert("QTDMM_TOKEN", "abc");
+    r.setExtraEnvironment(extra);
+    const QString script = write(dir, "env.py",
+      "import os, sys, qtdmm\n"
+      "print(qtdmm.__file__)\n"
+      "print(os.environ['QTDMM_HOST'], os.environ['QTDMM_PORT'], os.environ['QTDMM_RUNNER'], os.environ['QTDMM_TOKEN'])\n"
+      "print(os.getcwd() == os.environ['QTDMM_PROJECT'])\n"
+      "print('args', sys.argv[1:])\n"
+      "print('Grüße', file=sys.stderr)\n"
+      "sys.exit(3)\n");
+    Run run(r);
+    check(r.start(script, { "--points", "5" }), "env: started " + r.error());
+    check(waitFor([&] { return run.done; }, 10000), "env: finished");
+    const QStringList lines = run.out.split('\n');
+    check(run.started && run.code == 3 && !run.crashed, QString("env: exit code 3, got %1").arg(run.code));
+    check(lines.value(0).startsWith(QDir(package).canonicalPath()) || lines.value(0).startsWith(package),
+          "env: the package from PYTHONPATH: " + lines.value(0));
+    check(lines.value(1) == "127.0.0.1 5099 1 abc", "env: host, port, marker, extra: " + lines.value(1));
+    check(lines.value(2) == "True", "env: runs in its own folder (here the project)");
+    check(lines.value(3) == "args ['--points', '5']", "env: arguments " + lines.value(3));
+    check(run.err.trimmed() == QString::fromUtf8("Grüße"), "env: stderr as UTF-8: " + run.err);
+    check(!r.isRunning(), "env: not running after the end");
+  }
+
+  // stop: closing stdin is Ctrl+C for a script with the package
+  {
+    ScriptRunner r;
+    r.setPackageDir(package);
+    const QString script = write(dir, "stop.py",
+      "import time, qtdmm\n"
+      "try:\n"
+      "    print('running')\n"
+      "    time.sleep(30)\n"
+      "finally:\n"
+      "    print('cleanup')\n");
+    Run run(r);
+    r.start(script);
+    check(waitFor([&] { return run.out.contains("running"); }, 10000), "stop: running");
+    QElapsedTimer t;
+    t.start();
+    r.stop();
+    check(waitFor([&] { return run.done; }, 5000), "stop: ended");
+    check(run.out.contains("cleanup") && t.elapsed() < ScriptRunner::kStopGraceMs,
+          QString("stop: finally ran, before the kill (%1 ms)").arg(t.elapsed()));
+    check(run.err.contains("KeyboardInterrupt"), "stop: as Ctrl+C");
+  }
+
+  // a script without the package does not hear the stop: killed after the grace time
+  {
+    ScriptRunner r;
+    r.setPackageDir(package);
+    const QString script = write(dir, "deaf.py",
+      "import signal, time\n"
+      "signal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+      "print('running')\n"
+      "time.sleep(30)\n");
+    Run run(r);
+    r.start(script);
+    check(waitFor([&] { return run.out.contains("running"); }, 10000), "kill: running");
+    QElapsedTimer t;
+    t.start();
+    r.stop();
+    check(waitFor([&] { return run.done; }, ScriptRunner::kStopGraceMs + 3000), "kill: ended");
+    check(t.elapsed() >= ScriptRunner::kStopGraceMs - 100 && run.crashed,
+          QString("kill: after the grace time, as a crash (%1 ms)").arg(t.elapsed()));
+  }
+
+  // no interpreter, a second start while running
+  {
+    ScriptRunner r;
+    r.setInterpreter({ dir.filePath("no-such-python") });
+    Run run(r);
+    r.start(write(dir, "x.py", "print(1)\n"));
+    check(waitFor([&] { return run.done; }, 5000) && run.code == -1 && run.crashed && !run.err.isEmpty(),
+          "an interpreter that does not start: finished(-1, crashed) with the reason");
+    ScriptRunner busy;
+    busy.setPackageDir(package);
+    Run b(busy);
+    busy.start(write(dir, "slow.py", "import time\ntime.sleep(5)\n"));
+    check(!busy.start(dir.filePath("x.py")) && !busy.error().isEmpty(), "a second start is refused");
+    busy.stop();
+    waitFor([&] { return b.done; }, ScriptRunner::kStopGraceMs + 3000);
+  }
+
+  if (failed)
+    qWarning() << failed << "check(s) failed";
+  else
+    qInfo() << "all checks passed";
+  return failed ? 1 : 0;
+}

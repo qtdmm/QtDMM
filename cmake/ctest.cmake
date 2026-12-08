@@ -222,6 +222,10 @@ if (BUILD_TESTING)
 	qtdmm_add_test(mdns_browse test_mdns tests/test_mdns.cpp
 		"${TEST_DATA}/mdns" "${CMAKE_SOURCE_DIR}/tools/qtdmm-bridge")
 
+	## scripts as processes of their own: environment, output, stop
+	qtdmm_add_test(script_runner test_scriptrunner tests/test_scriptrunner.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
+	set_tests_properties(script_runner PROPERTIES SKIP_RETURN_CODE 77)   # no python3
+
 	## SCPI server: command interpreter, TCP round trip, mDNS announcement
 	qtdmm_add_test(scpi_server test_scpi tests/test_scpi.cpp)
 	## another QtDMM as a device: MeterConnection reads a ScpiServer on localhost

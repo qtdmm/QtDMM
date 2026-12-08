@@ -13,7 +13,7 @@ import time
 import qtdmm
 
 p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-p.add_argument("--host", default="localhost")
+p.add_argument("--host", help="default: QTDMM_HOST, else localhost")
 p.add_argument("--port", type=int)
 p.add_argument("--psu", required=True, help="the supply's name in QtDMM")
 p.add_argument("--psu-channel", type=int, default=1)

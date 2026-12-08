@@ -10951,6 +10951,19 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     </message>
 </context>
 <context>
+    <name>ScriptRunner</name>
+    <message>
+        <location filename="../../src/service/scriptrunner.cpp" line="106"/>
+        <source>The script is running already.</source>
+        <translation>Skrypt już działa.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptrunner.cpp" line="112"/>
+        <source>No Python found: install Python 3 or set the interpreter in the settings.</source>
+        <translation>Nie znaleziono Pythona: zainstaluj Python 3 lub wskaż interpreter w ustawieniach.</translation>
+    </message>
+</context>
+<context>
     <name>ServiceHost</name>
     <message>
         <location filename="../../src/service/servicehost.cpp" line="79"/>

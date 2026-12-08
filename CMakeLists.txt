@@ -552,6 +552,24 @@ if (NOT QTDMM_EMBED_TRANSLATIONS)
 	install(FILES ${QM_FILES} DESTINATION share/qtdmm/translations)
 endif()
 
+## the Python package for scripts (ScriptRunner puts it on PYTHONPATH):
+## share/qtdmm/python in the installation, Resources/python in the macOS
+## bundle, python/ beside the program in the build folder
+set(QTDMM_PY_DIR "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
+if (APPLE)
+	set(_qtdmm_py_out "$<TARGET_BUNDLE_CONTENT_DIR:${PROJECT_NAME}>/Resources/python")
+else()
+	set(_qtdmm_py_out "$<TARGET_FILE_DIR:${PROJECT_NAME}>/python")
+endif()
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+	COMMAND ${CMAKE_COMMAND} -E copy_directory "${QTDMM_PY_DIR}/qtdmm" "${_qtdmm_py_out}/qtdmm"
+	COMMAND ${CMAKE_COMMAND} -E copy_directory "${QTDMM_PY_DIR}/examples" "${_qtdmm_py_out}/examples"
+	VERBATIM)
+if (NOT APPLE)
+	install(DIRECTORY "${QTDMM_PY_DIR}/qtdmm" "${QTDMM_PY_DIR}/examples" DESTINATION share/qtdmm/python
+		PATTERN "__pycache__" EXCLUDE)
+endif()
+
 ## include test framework
 include(cmake/ctest.cmake)
 

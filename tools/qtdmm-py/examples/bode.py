@@ -14,7 +14,7 @@ import time
 import qtdmm
 
 p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-p.add_argument("--host", default="localhost")
+p.add_argument("--host", help="default: QTDMM_HOST, else localhost")
 p.add_argument("--port", type=int)
 p.add_argument("--gen", required=True, help="the generator's name in QtDMM")
 p.add_argument("--gen-channel", type=int, default=1)
