@@ -16,8 +16,8 @@ namespace
 QString write(const QDir &dir, const QString &name, const QByteArray &code)
 {
   QFile f(dir.filePath(name));
-  f.open(QIODevice::WriteOnly);
-  f.write(code);
+  const bool written = f.open(QIODevice::WriteOnly) && f.write(code) == code.size();
+  check(written, "wrote " + name);
   return f.fileName();
 }
 
