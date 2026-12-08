@@ -65,6 +65,9 @@ public:
 
   /// The contents' SHA-256 in hex; empty when it cannot be read.
   static QString hashOf(const QString &path);
+  /// The first line of the script's docstring up to a ':' or '.' ("Bode
+  /// plot (magnitude) of a filter"); empty when it has none.
+  static QString titleOf(const QString &path);
 
 private:
   QVariantMap state() const;

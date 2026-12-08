@@ -6,6 +6,7 @@
 #include <QPointer>
 #include <functional>
 
+class QMenu;
 class CodeEdit;
 class QCheckBox;
 class QFileSystemWatcher;
@@ -67,7 +68,8 @@ private:
   void        replace(bool all);
   void        showFind(bool replace);
   void        appendOutput(Tab *tab, const QString &text, bool isError);
-  void        insertDevice();
+  /// The open devices in @p menu: one inserts qd.device("<name>").
+  void        fillDeviceMenu(QMenu *menu);
 
   Settings   *m_settings;
   Runner      m_runner;

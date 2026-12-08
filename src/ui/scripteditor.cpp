@@ -127,16 +127,25 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   layout->addWidget(m_findBar);
   setCentralWidget(central);
 
+  // Save | Run (arrow: with arguments) Stop | Find | Device (arrow: the
+  // devices) | External editor; text as on the main toolbar (setToolButtonStyle)
   QToolBar *bar = addToolBar(tr("Script"));
   bar->setObjectName("ScriptToolBar");
-  bar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  bar->setMovable(false);
+  bar->setFloatable(false);
   QAction *saveAction = bar->addAction(QIcon::fromTheme("document-save"), tr("&Save"), this, [this] { save(); });
   saveAction->setShortcut(QKeySequence::Save);
-  m_runAction = bar->addAction(QIcon::fromTheme("system-run"), tr("R&un"), this, [this] { run(false); });
+  bar->addSeparator();
+  m_runAction = bar->addAction(QIcon::fromTheme("media-playback-start"), tr("R&un"), this, [this] { run(false); });
   m_runAction->setShortcut(Qt::Key_F5);
   m_runAction->setToolTip(tr("Saves and runs the script (F5)"));
-  QAction *runArgs = bar->addAction(tr("Run with &arguments..."), this, [this] { run(true); });
+  auto *runMenu = new QMenu(this);
+  QAction *runArgs = runMenu->addAction(tr("Run with &arguments..."), this, [this] { run(true); });
   runArgs->setShortcut(Qt::SHIFT | Qt::Key_F5);
+  addAction(runArgs);   // its key without the menu open
+  m_runAction->setMenu(runMenu);
+  if (auto *button = qobject_cast<QToolButton *>(bar->widgetForAction(m_runAction)))
+    button->setPopupMode(QToolButton::MenuButtonPopup);
   m_stopAction = bar->addAction(QIcon::fromTheme("process-stop"), tr("S&top"), this, &ScriptEditor::stop);
   m_stopAction->setEnabled(false);
   bar->addSeparator();
@@ -146,9 +155,17 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   replaceAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_H));
   connect(replaceAction, &QAction::triggered, this, [this] { showFind(true); });
   addAction(replaceAction);
-  bar->addAction(tr("&Device name..."), this, &ScriptEditor::insertDevice)
-    ->setToolTip(tr("Inserts qd.device(\"...\") with the name of an open device"));
-  bar->addAction(QIcon::fromTheme("document-open"), tr("&External editor"), this, [this]
+  bar->addSeparator();
+  // the open devices, filled as the menu opens
+  auto *deviceMenu = new QMenu(this);
+  connect(deviceMenu, &QMenu::aboutToShow, this, [this, deviceMenu] { fillDeviceMenu(deviceMenu); });
+  QAction *deviceAction = bar->addAction(QIcon::fromTheme("insert-text"), tr("&Device"));
+  deviceAction->setToolTip(tr("Inserts qd.device(\"...\") with the name of an open device"));
+  deviceAction->setMenu(deviceMenu);
+  if (auto *button = qobject_cast<QToolButton *>(bar->widgetForAction(deviceAction)))
+    button->setPopupMode(QToolButton::InstantPopup);
+  bar->addSeparator();
+  bar->addAction(QIcon::fromTheme("document-edit"), tr("&External editor"), this, [this]
   {
     if (const Tab *t = current())
       QDesktopServices::openUrl(QUrl::fromLocalFile(t->path));
@@ -495,17 +512,16 @@ void ScriptEditor::replace(bool all)
   find(false);
 }
 
-void ScriptEditor::insertDevice()
+void ScriptEditor::fillDeviceMenu(QMenu *menu)
 {
-  CodeEdit *e = currentEdit();
-  if (!e)
-    return;
-  QMenu menu(this);
+  menu->clear();
   const QStringList names = m_deviceNames ? m_deviceNames() : QStringList();
   for (const QString &n : names)
-    connect(menu.addAction(QString(n).replace('&', "&&")), &QAction::triggered, e,
-            [e, n] { e->insertPlainText(QString("qd.device(\"%1\")").arg(n)); });
+    connect(menu->addAction(QString(n).replace('&', "&&")), &QAction::triggered, this, [this, n]
+    {
+      if (CodeEdit *e = currentEdit())
+        e->insertPlainText(QString("qd.device(\"%1\")").arg(n));
+    });
   if (names.isEmpty())
-    menu.addAction(tr("No device open"))->setEnabled(false);
-  menu.exec(QCursor::pos());
+    menu->addAction(tr("No device open"))->setEnabled(false);
 }

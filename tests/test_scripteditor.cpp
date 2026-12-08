@@ -242,6 +242,37 @@ int main(int argc, char **argv)
     check(none.values().value("psu").isEmpty(), "form: no supply, none chosen");
   }
 
+  // an example by the first line of its docstring
+  {
+    QTemporaryDir d;
+    QFile f(d.filePath("bode.py"));
+    check(f.open(QIODevice::WriteOnly) && f.write("#!/usr/bin/env python3\n# Copyright\n\"\"\"Bode plot (magnitude) of a filter: the generator sweeps\nmore\"\"\"\n") > 0,
+          "wrote bode.py");
+    f.close();
+    QFile g(d.filePath("plain.py"));
+    check(g.open(QIODevice::WriteOnly) && g.write("import qtdmm\n") > 0, "wrote plain.py");
+    g.close();
+    check(ScriptLibrary::titleOf(f.fileName()) == "Bode plot (magnitude) of a filter" && ScriptLibrary::titleOf(g.fileName()).isEmpty(),
+          "title from the docstring: " + ScriptLibrary::titleOf(f.fileName()));
+  }
+
+  // the editor's toolbar: fixed, Run with a menu, Device with the devices
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("editor3", cfgDir.path());
+    ScriptEditor editor(&cfg, [](const QString &, bool) -> ScriptRunner * { return nullptr; },
+                        [] { return QStringList{ "SIMPSU" }; }, nullptr);
+    auto *bar = editor.findChild<QToolBar *>("ScriptToolBar");
+    QStringList withMenu;
+    for (QAction *a : bar->actions())
+      if (a->menu())
+        withMenu << QString(a->text()).remove('&');
+    check(bar && !bar->isMovable() && withMenu == QStringList{ "Run", "Device" },
+          "editor toolbar: not movable, Run and Device with a menu " + withMenu.join(','));
+    editor.setToolButtonStyle(Qt::ToolButtonIconOnly);
+    check(bar->toolButtonStyle() == Qt::ToolButtonIconOnly, "editor toolbar: the window's style");
+  }
+
   // the results window: dB beside V on an axis of its own, short numbers,
   // the table's log axes
   {

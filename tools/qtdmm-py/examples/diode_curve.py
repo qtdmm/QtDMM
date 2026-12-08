@@ -77,7 +77,7 @@ with qtdmm.connect(a.host, a.port) as qd:
             else:
                 i = current.wait_stable(a.tol, 1.0) if a.tol > 0 else current.read(avg=3)
             table.add(x, i)
-            print(f"{u:8.4f} V  {x:8.4f} V  {i:.6g} A")
+            print(f"{u:8.4f} V  {x:8.4f} V  {i * 1000:9.4f} mA")
     finally:
         psu.output = False
     qd.mark(a.name, f"{a.points} points {a.start}..{a.stop} V")
