@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/instrument/instrumentdevice.h"
+#include "device/scpi/scpi.h"
 
 #include "device/instrument/tcprawlink.h"
 #include "device/transports/usbtmc.h"
@@ -64,8 +65,8 @@ void InstrumentWorker::send(const QByteArray &message)
       Q_EMIT failed(m_link->error());
       return;
     }
-    // a command without "?" has no answer, and a read would wait for one
-    if (!line.contains('?'))
+    // a command has no answer, and a read would wait for one; a "?" in a string asks nothing
+    if (!Scpi::isQuery(line))
       continue;
     bool gone = false;
     QByteArray bytes = m_link->read(&gone, m_stop);

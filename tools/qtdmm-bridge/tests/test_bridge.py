@@ -642,6 +642,12 @@ class UsbtmcServerTest(unittest.IsolatedAsyncioTestCase):
 
 
 class UsbtmcConfigTest(unittest.TestCase):
+    def test_is_query(self):
+        for line in (b"*IDN?", b"MEAS:VOLT?", b"VOLT 5;:VOLT?", b'DISP:TEXT "a";*OPC?'):
+            self.assertTrue(qb.is_query(line), line)
+        for line in (b"*RST", b'DISP:TEXT "Ready?"', b"DISP:TEXT 'Ok?'", b'SYST:BEEP;DISP:TEXT "?"'):
+            self.assertFalse(qb.is_query(line), line)
+
     def test_port_and_toml(self):
         import tempfile
 
