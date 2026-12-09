@@ -780,6 +780,21 @@ def usbtmc_devices() -> list[str]:
     return sorted(glob.glob("/dev/usbtmc*"))
 
 
+def is_query(line: bytes) -> bool:
+    """Whether a SCPI line asks something: a '?' outside of strings
+    ('DISP:TEXT "Ready?"' asks nothing)."""
+    quote = 0
+    for c in line:
+        if quote:
+            if c == quote:
+                quote = 0
+        elif c in (0x22, 0x27):   # " and '
+            quote = c
+        elif c == 0x3F:           # ?
+            return True
+    return False
+
+
 class UsbtmcInstrument:
     """One /dev/usbtmcN. transact() blocks (it runs in an executor thread):
     a query waits for its answer, a command does not."""
@@ -843,7 +858,7 @@ class UsbtmcInstrument:
                 log.warning("usbtmc: writing %r: %s", line[:40], exc)
                 self._clear()
                 return b""
-            if b"?" not in line:
+            if not is_query(line):
                 return b""
             answer = bytearray()
             try:
