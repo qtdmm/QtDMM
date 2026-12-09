@@ -17,3 +17,9 @@ with qtdmm.connect() as qd:
 
 Documentation: [docs/user/python.md](../../docs/user/python.md).
 Examples: `examples/`. Tests: `python3 -m unittest discover -s tests`.
+
+The examples stay English; QtDMM shows their title, description, labels and
+help in the user's language from the list `ScriptArgs::exampleTexts()` in
+`src/service/scriptargs.cpp` (context "ScriptExamples"). A changed or new
+text goes there too, then into the translations; ctest `script_runner`
+fails while one is missing.

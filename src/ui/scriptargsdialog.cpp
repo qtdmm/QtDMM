@@ -12,25 +12,6 @@
 #include <QRegularExpressionValidator>
 #include <QVBoxLayout>
 
-namespace
-{
-/// The script's label, else "meter_channel" -> "Meter channel" and
-/// "psu" -> "PSU"
-QString labelOf(const ScriptArgs::Param &p)
-{
-  if (!p.label.isEmpty())
-    return p.label;
-  static const QStringList upper = { "psu", "dmm", "ac", "dc", "led", "csv", "id" };
-  QStringList words = QString(p.dest).split('_', Qt::SkipEmptyParts);
-  for (QString &w : words)
-    if (upper.contains(w.toLower()))
-      w = w.toUpper();
-  QString s = words.join(' ');
-  if (!s.isEmpty())
-    s[0] = s[0].toUpper();
-  return s;
-}
-}
 
 ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, const QMap<QString, QString> &values,
                                    const QList<ScriptArgs::Instrument> &devices, bool skipForm,
@@ -43,7 +24,7 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
   if (!args.description.isEmpty())
   {
     // the script's description: its first paragraph
-    auto *about = new QLabel(args.description.section("\n\n", 0, 0).simplified(), this);
+    auto *about = new QLabel(args.shownDescription(), this);
     about->setWordWrap(true);
     layout->addWidget(about);
   }
@@ -116,9 +97,9 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
       break;
     }
     }
-    field->setToolTip(p.help);
+    field->setToolTip(ScriptArgs::shown(p.help));
     m_fields.insert(p.dest, field);
-    QString label = labelOf(p) + (p.required ? " *" : "");
+    QString label = p.shownLabel() + (p.required ? " *" : "");
     auto *row = new QWidget(this);
     auto *rowLayout = new QVBoxLayout(row);
     rowLayout->setContentsMargins(0, 0, 0, 0);
@@ -126,7 +107,7 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
     rowLayout->addWidget(field);
     if (!p.help.isEmpty())
     {
-      auto *help = new QLabel(p.help, row);
+      auto *help = new QLabel(ScriptArgs::shown(p.help), row);
       help->setWordWrap(true);
       // wraps at a sensible width, not at the narrowest it could
       help->setMinimumWidth(help->fontMetrics().averageCharWidth() * 45);

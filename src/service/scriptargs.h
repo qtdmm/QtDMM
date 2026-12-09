@@ -24,6 +24,10 @@ struct ScriptArgs
     bool        required = false;
     QString     label;       ///< the script's label for the form; empty: from dest
     QString     deviceKind;  ///< a Device: "supply", "generator", "meter"; empty: any
+
+    /// The label the form shows: the script's, else "meter_channel" ->
+    /// "Meter channel" and "psu" -> "PSU"; translated as shown().
+    QString shownLabel() const;
   };
 
   /// A device the form offers for a Device parameter.
@@ -56,4 +60,14 @@ struct ScriptArgs
   QStringList  arguments(const QMap<QString, QString> &values) const;
   /// The dests of required ones without a value.
   QStringList  missing(const QMap<QString, QString> &values) const;
+  /// The first paragraph of the description, on one line, translated as shown().
+  QString      shownDescription() const;
+
+  /// @p text in the user's language when it is one of the examples'
+  /// (exampleTexts(), context "ScriptExamples"); white space as one blank.
+  /// The scripts stay English, QtDMM translates what it shows of them.
+  static QString     shown(const QString &text);
+  /// What the examples show in the menu and the form: their titles,
+  /// descriptions, labels and help; a test checks the examples against it.
+  static QStringList exampleTexts();
 };

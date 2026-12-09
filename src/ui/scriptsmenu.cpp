@@ -138,7 +138,7 @@ void ScriptsMenu::addEntries(QMenu *menu, const QString &title, const QList<Scri
   for (const ScriptLibrary::Entry &e : entries)
   {
     // an example by its title, one's own by the file name it was given
-    const QString title = e.origin == ScriptLibrary::Example ? ScriptLibrary::titleOf(e.path) : QString();
+    const QString title = e.origin == ScriptLibrary::Example ? ScriptArgs::shown(ScriptLibrary::titleOf(e.path)) : QString();
     QMenu *m = menu->addMenu(QIcon::fromTheme("text-x-python"), QString(title.isEmpty() ? e.name : title).replace('&', "&&"));
     const QStringList args = m_library.arguments(e.path);
     QAction *runIt = m->addAction(tr("&Run"));
