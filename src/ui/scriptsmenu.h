@@ -5,8 +5,10 @@
 #include "service/scriptlibrary.h"
 
 #include <QMenu>
+#include <QSet>
 #include <functional>
 
+struct ScriptArgs;
 class ScriptConsole;
 class ScriptEditor;
 class ScriptRunner;
@@ -31,10 +33,12 @@ public:
   ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent);
 
   /// Runs @p entry: asks first for a project's script not trusted yet and
-  /// whether it may switch outputs (once per script); null when it did not
-  /// start. Its output goes to the console unless @p toConsole is false
-  /// (the editor shows it itself).
-  ScriptRunner *run(const ScriptLibrary::Entry &entry, bool toConsole = true);
+  /// whether it may switch outputs (once per script), then its form.
+  /// @p started gets the runner, null when it did not start; perhaps later
+  /// (the script is asked for its arguments without waiting). Its output
+  /// goes to the console unless @p toConsole is false (the editor shows it).
+  void        run(const ScriptLibrary::Entry &entry, bool toConsole = true,
+                  std::function<void(ScriptRunner *)> started = {});
   /// The entry of @p path: project, own or example by its folder (own for another).
   ScriptLibrary::Entry entryFor(const QString &path) const;
   /// Opens @p path in the script editor.
@@ -64,6 +68,8 @@ Q_SIGNALS:
   void        scriptsChanged(const QString &dir);
 
 private:
+  /// run() once the arguments it asks for are known: the form, the start.
+  ScriptRunner *runWithForm(const ScriptLibrary::Entry &entry, const ScriptArgs &form, bool toConsole);
   void        rebuild();
   void        addEntries(QMenu *menu, const QString &title, const QList<ScriptLibrary::Entry> &entries);
   void        newScript();
@@ -79,4 +85,5 @@ private:
   ScriptConsole *m_console;
   ScriptEditor *m_editor;
   QList<QAction *> m_buttons;
+  QSet<QString> m_describing;   ///< scripts asked for their arguments now
 };

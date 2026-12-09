@@ -291,6 +291,19 @@ int main(int argc, char **argv)
     check(kinds.contains("psu:" + QString::number(ScriptArgs::Device)) && kinds.contains("meter:" + QString::number(ScriptArgs::Device))
             && kinds.contains("stop:" + QString::number(ScriptArgs::Float)) && !kinds.contains("host:0"),
           "describe: the example's arguments: " + kinds.join(','));
+    {
+      // without waiting: the same answer later, at once when known
+      ScriptService fresh(&scpi);
+      fresh.setPackageDir(package);
+      const QString example = QDir(package).filePath("examples/diode_curve.py");
+      int calls = 0;
+      qsizetype params = -1;
+      fresh.describeAsync(example, &fresh, [&](const ScriptArgs &a) { ++calls; params = a.params.size(); });
+      check(calls == 0, "describeAsync: not at once while unknown");
+      check(waitFor([&] { return calls == 1; }, 10000) && params == d.params.size(), "describeAsync: the same arguments later");
+      fresh.describeAsync(example, &fresh, [&](const ScriptArgs &) { ++calls; });
+      check(calls == 2, "describeAsync: known, answered at once");
+    }
     // argparse without the package would run through: not started
     const QString marker = dir.filePath("ran.txt");
     const QString plain = write(dir, "plain.py",

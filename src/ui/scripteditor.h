@@ -25,9 +25,9 @@ class ScriptEditor : public QMainWindow
 {
   Q_OBJECT
 public:
-  /// Starts the saved file @p path (its form first, if it asks for one).
-  /// The runner, null when it did not start.
-  using Runner = std::function<ScriptRunner *(const QString &path)>;
+  /// Starts the saved file @p path (its form first, if it asks for one) and
+  /// calls back with the runner, null when it did not start; perhaps later.
+  using Runner = std::function<void(const QString &path, std::function<void(ScriptRunner *)> started)>;
 
   ScriptEditor(Settings *settings, Runner runner, std::function<QStringList()> deviceNames, QWidget *parent);
 
@@ -73,6 +73,8 @@ private:
   void        replace(bool all);
   void        showFind(bool replace);
   void        appendOutput(Tab *tab, const QString &text, bool isError);
+  /// Shows the output of @p runner, started for @p path, in @p t.
+  void        attachRun(Tab *t, const QString &path, ScriptRunner *runner);
   /// The open devices in @p menu: one inserts qd.device("<name>").
   void        fillDeviceMenu(QMenu *menu);
 

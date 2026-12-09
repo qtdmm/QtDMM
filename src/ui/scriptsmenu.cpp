@@ -15,6 +15,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
 #include <QDialogButtonBox>
 #include <QInputDialog>
 #include <QKeySequenceEdit>
@@ -51,7 +52,8 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   , m_library(settings)
   , m_console(new ScriptConsole(parent))
   , m_editor(new ScriptEditor(
-      settings, [this](const QString &path) { return run(entryFor(path), false); },
+      settings, [this](const QString &path, std::function<void(ScriptRunner *)> started)
+      { run(entryFor(path), false, std::move(started)); },
       [this] { return m_service->deviceNames(); }, parent))
 {
   // written in the editor: by the user, so no question where it comes from
@@ -166,8 +168,10 @@ void ScriptsMenu::addEntries(QMenu *menu, const QString &title, const QList<Scri
     connect(keyAction, &QAction::triggered, this, [this, e] { chooseShortcut(e); });
     m->addSeparator();
     if (e.origin == ScriptLibrary::Example)
-      connect(m->addAction(QIcon::fromTheme("document-new"), m_project().isEmpty() ? tr("&Copy to my scripts") : tr("&Copy to the project")),
-              &QAction::triggered, this, [this, e] { copyExample(e); });
+    {
+      const QString copy = m_project().isEmpty() ? tr("&Copy to my scripts") : tr("&Copy to the project");
+      connect(m->addAction(QIcon::fromTheme("document-new"), copy), &QAction::triggered, this, [this, e] { copyExample(e); });
+    }
     else
     {
       connect(m->addAction(QIcon::fromTheme("document-edit"), tr("&Edit")), &QAction::triggered, this, [this, e] { edit(e.path); });
@@ -245,13 +249,18 @@ void ScriptsMenu::remove(const ScriptLibrary::Entry &entry)
   Q_EMIT scriptsChanged(QFileInfo(entry.path).absolutePath());
 }
 
-ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole)
+void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::function<void(ScriptRunner *)> started)
 {
   QWidget *window = parentWidget();
-  if (m_service->runnerOf(entry.path))
+  const auto give = [&started](ScriptRunner *r)
+  {
+    if (started)
+      started(r);
+  };
+  if (m_service->runnerOf(entry.path) || m_describing.contains(entry.path))
   {
     QMessageBox::information(window, tr("Run %1").arg(entry.name), tr("The script is running already."));
-    return nullptr;
+    return give(nullptr);
   }
   // a project's script not trusted yet: asked first, before the form, which
   // starts the script to ask it. Whether it may switch outputs is asked
@@ -281,8 +290,24 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole
     return true;
   };
   if (!trusted && !ask())
-    return nullptr;
-  const ScriptArgs form = m_service->describe(entry.path);
+    return give(nullptr);
+  // its arguments: the script asked without waiting (heavy imports take
+  // seconds), the window busy meanwhile
+  m_describing << entry.path;
+  QGuiApplication::setOverrideCursor(Qt::BusyCursor);
+  m_service->describeAsync(entry.path, this, [this, entry, toConsole, started](const ScriptArgs &form)
+  {
+    m_describing.remove(entry.path);
+    QGuiApplication::restoreOverrideCursor();
+    ScriptRunner *r = runWithForm(entry, form, toConsole);
+    if (started)
+      started(r);
+  });
+}
+
+ScriptRunner *ScriptsMenu::runWithForm(const ScriptLibrary::Entry &entry, const ScriptArgs &form, bool toConsole)
+{
+  QWidget *window = parentWidget();
   // the form from its argparse, or a line for the arguments when it has none:
   // shown unless told not to and complete
   QMap<QString, QString> values = m_library.formValues(entry.path);

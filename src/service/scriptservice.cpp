@@ -11,9 +11,11 @@
 
 #include <QFile>
 #include <QFileInfo>
-#include <QRegularExpression>
+#include <QPointer>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QRegularExpression>
+#include <QTimer>
 
 ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
   : QObject(parent)
@@ -124,27 +126,30 @@ QList<ScriptArgs::Instrument> ScriptService::instruments() const
   return out;
 }
 
-ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
+std::optional<ScriptArgs> ScriptService::prepareDescribe(const QString &script, QProcess &p, QString *hash)
 {
-  const QString hash = ScriptLibrary::hashOf(script);
-  if (hash.isEmpty())
-    return {};
-  if (const auto it = m_described.constFind(hash); it != m_described.cend())
+  *hash = ScriptLibrary::hashOf(script);
+  if (hash->isEmpty())
+    return ScriptArgs();
+  if (const auto it = m_described.constFind(*hash); it != m_described.cend())
     return *it;
   // started only when the package can stop it at parse_args(): a script
   // with argparse but without qtdmm would run through
   {
     QFile f(script);
     if (!f.open(QIODevice::ReadOnly))
-      return {};
+      return ScriptArgs();
     static const QRegularExpression usesPackage(R"((^|\n)\s*(import\s+([\w.]+(\s+as\s+\w+)?\s*,\s*)*qtdmm\b|from\s+qtdmm\b))");
     const QString text = QString::fromUtf8(f.readAll());
     if (!text.contains("ArgumentParser") || !text.contains(usesPackage))
     {
-      m_described.insert(hash, {});
-      return {};
+      m_described.insert(*hash, {});
+      return ScriptArgs();
     }
   }
+  const QStringList command = m_interpreter.isEmpty() ? ScriptRunner::defaultInterpreter() : m_interpreter;
+  if (command.isEmpty())
+    return ScriptArgs();
   // the runner's interpreter and environment, without a connection
   ScriptRunner runner;
   runner.setInterpreter(m_interpreter);
@@ -156,15 +161,20 @@ ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
   env.remove("QTDMM_RUNNER");
   env.remove("QTDMM_TOKEN");
   env.insert("QTDMM_PORT", "1");   // should it still connect: to nothing
-  const QStringList command = m_interpreter.isEmpty() ? ScriptRunner::defaultInterpreter() : m_interpreter;
-  if (command.isEmpty())
-    return {};
-  QProcess p;
   p.setProcessEnvironment(env);
   p.setWorkingDirectory(QFileInfo(script).absolutePath());
   p.setProgram(command.first());
   p.setArguments(command.mid(1) + ScriptRunner::pythonArguments(script));
   p.setStandardInputFile(QProcess::nullDevice());
+  return std::nullopt;
+}
+
+ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
+{
+  QProcess p;
+  QString hash;
+  if (const std::optional<ScriptArgs> now = prepareDescribe(script, p, &hash))
+    return *now;
   p.start();
   if (!p.waitForFinished(timeoutMs))
   {
@@ -176,6 +186,47 @@ ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
   const ScriptArgs args = ScriptArgs::fromOutput(p.readAllStandardOutput());
   m_described.insert(hash, args);
   return args;
+}
+
+void ScriptService::describeAsync(const QString &script, QObject *context, std::function<void(const ScriptArgs &)> done,
+                                  int timeoutMs)
+{
+  auto *p = new QProcess(this);
+  QString hash;
+  if (const std::optional<ScriptArgs> now = prepareDescribe(script, *p, &hash))
+  {
+    delete p;
+    done(*now);
+    return;
+  }
+  // the answer when it comes, nothing after timeoutMs: the window goes on meanwhile
+  auto *timer = new QTimer(p);
+  timer->setSingleShot(true);
+  connect(timer, &QTimer::timeout, p, &QProcess::kill);
+  const QPointer<QObject> guard(context);
+  const auto finish = [this, p, hash, guard, done = std::move(done)](bool ok)
+  {
+    ScriptArgs args;
+    if (ok)
+    {
+      args = ScriptArgs::fromOutput(p->readAllStandardOutput());
+      m_described.insert(hash, args);
+    }
+    p->deleteLater();
+    if (guard)
+      done(args);
+  };
+  connect(p, &QProcess::finished, this, [finish, timer](int, QProcess::ExitStatus status)
+  {
+    finish(timer->isActive() && status == QProcess::NormalExit);
+  });
+  connect(p, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError e)
+  {
+    if (e == QProcess::FailedToStart)
+      finish(false);
+  });
+  timer->start(timeoutMs);
+  p->start();
 }
 
 QStringList ScriptService::importDirs() const
