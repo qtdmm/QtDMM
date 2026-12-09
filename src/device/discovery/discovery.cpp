@@ -377,6 +377,7 @@ void UsbDiscoverer::start()
 
 // ---------------------------------------------------------------- USB-TMC
 
+// a new SCPI decoder belongs here, or in the serial-only list of tests/test_discovery.cpp
 bool Families::isScpi(FrameFormat::DataFormat format)
 {
   switch (format)

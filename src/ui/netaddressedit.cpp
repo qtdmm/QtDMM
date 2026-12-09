@@ -18,12 +18,6 @@ namespace
 // the standard port of each way; VXI-11 asks rpcbind for it
 constexpr quint16 kDefaultPort[] = { InstrumentAddress::kScpiPort, 0, InstrumentAddress::kHislipPort, 4000, 2217 };
 const char *const kDefaultDevice[] = { "", "inst0", "hislip0", "", "" };
-
-// "[::1]" -> "::1"; a host with ':' (IPv6) back in brackets for an entry
-QString bracketed(const QString &host)
-{
-  return host.contains(':') ? '[' + host + ']' : host;
-}
 }   // namespace
 
 NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
@@ -166,7 +160,7 @@ QString NetAddressEdit::build(const Fields &f)
   switch (f.way)
   {
     case ScpiSocket:
-      return QStringLiteral("TCPIP %1:%2").arg(bracketed(f.host)).arg(f.port);
+      return "TCPIP " + InstrumentAddress::hostPort(f.host, f.port);
     case Vxi11:
       return QStringLiteral("TCPIP0::%1::%2::INSTR").arg(f.host, f.device.isEmpty() ? QStringLiteral("inst0") : f.device);
     case Hislip:
@@ -178,7 +172,7 @@ QString NetAddressEdit::build(const Fields &f)
     }
     case Bridge:
     case Rfc2217:
-      return QStringLiteral("RFC2217 %1:%2").arg(bracketed(f.host)).arg(f.port);
+      return "RFC2217 " + InstrumentAddress::hostPort(f.host, f.port);
   }
   return QString();
 }
@@ -203,17 +197,10 @@ NetAddressEdit::Fields NetAddressEdit::parse(const QString &entry, Way current, 
         if (f.way != Rfc2217)
           f.way = Bridge;
       }
-      const qsizetype colon = e.lastIndexOf(':');
-      const bool bracket = e.startsWith('[');
-      if (colon > 0 && (!bracket || e.at(colon - 1) == ']') && (bracket || e.indexOf(':') == colon))
-      {
-        f.host = e.left(colon);
-        f.port = e.mid(colon + 1).toInt();
-      }
-      else
-        f.host = e;
-      if (f.host.startsWith('[') && f.host.endsWith(']'))
-        f.host = f.host.mid(1, f.host.size() - 2);
+      // a port that is no number keeps the standard port of the way
+      quint16 port = 0;
+      InstrumentAddress::splitHostPort(e, &f.host, &port, 0);
+      f.port = port;
     }
   }
   if (f.port <= 0)

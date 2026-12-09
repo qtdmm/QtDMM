@@ -8,10 +8,13 @@
 #include <QDeadlineTimer>
 #include <QDebug>
 #include <QFile>
+#include <QSet>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 
 #include "device/discovery/discovery.h"
+#include "device/protocols.h"
+#include "device/scpi/decoderscpi.h"
 #include "testutil.h"
 
 static bool finishes(Discoverer &d, int ms)
@@ -92,6 +95,21 @@ int main(int argc, char **argv)
   check(Families::models(FrameFormat::TextLines, true).value(0).startsWith("Generic Microcontroller"),
         "the microcontroller device for a board");
   check(Families::models(FrameFormat::Invalid, true).size() > 50, "all serial models");
+  {
+    // Families::isScpi is a list by hand: each SCPI decoder is in it, or
+    // here as one that only talks over a serial line
+    const QSet<FrameFormat::DataFormat> serialOnly { FrameFormat::OwonP4000, FrameFormat::OwonXDM, FrameFormat::GwInstekGPD,
+                                                     FrameFormat::GwInstekPSP, FrameFormat::JDS6600, FrameFormat::KeysightU12xx };
+    QStringList wrong;
+    for (const ProtocolInfo &p : protocols())
+    {
+      const std::shared_ptr<DmmDecoder> decoder = p.create(p.id);
+      const bool scpi = dynamic_cast<DecoderScpi *>(decoder.get()) != nullptr;
+      if (Families::isScpi(p.id) != (scpi && !serialOnly.contains(p.id)))
+        wrong += QString::fromLatin1(p.name);
+    }
+    check(wrong.isEmpty(), "Families::isScpi lists the SCPI decoders for USB-TMC and LAN: " + wrong.join(", "));
+  }
   {
     const QStringList victron = Families::models(FrameFormat::VictronBLE, false);
     // USB-TMC: the maker by the vendor id, the model the product names first

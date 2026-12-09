@@ -119,8 +119,55 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   m_pages = new QStackedWidget(this);
   top->addWidget(m_pages, 1);
 
-  // page 1: one tile per kind of connection, a generator and the
-  // calculated values; a click goes on
+  m_pages->addWidget(buildConnectionPage());
+  m_pages->addWidget(buildPortPage());
+
+  m_makeDiscoverers = [](Connection connection) -> QList<Discoverer *>
+  {
+    if (connection == Cable)
+      return { new UsbDiscoverer, new UsbTmcDiscoverer, new SerialDiscoverer };
+    if (connection == Bluetooth)
+      return { new BleDiscoverer };
+    if (connection == Network)
+    {
+      auto *bridge = new BridgeDiscoverer;
+      auto *instruments = new InstrumentNetDiscoverer;
+      return { bridge, instruments };
+    }
+    return {};
+  };
+
+  m_pages->addWidget(buildDevicePage());
+  m_pages->addWidget(buildTargetPage());
+
+  // page 5: a logic node's settings (its NodeEditor), then page 4
+  m_nodePage = new QWidget(m_pages);
+  auto *nodeLayout = new QVBoxLayout(m_nodePage);
+  nodeLayout->setContentsMargins(0, 0, 0, 0);
+  m_pages->addWidget(m_nodePage);
+
+  m_pages->addWidget(buildKindPage());
+
+  auto *buttons = new QDialogButtonBox(this);
+  m_back = buttons->addButton(tr("< &Back"), QDialogButtonBox::ActionRole);
+  m_next = buttons->addButton(tr("&Next >"), QDialogButtonBox::ActionRole);
+  m_next->setDefault(true);
+  buttons->addButton(QDialogButtonBox::Cancel);
+  connect(m_back, &QPushButton::clicked, this, &AddDeviceDlg::back);
+  connect(m_next, &QPushButton::clicked, this, &AddDeviceDlg::next);
+  connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+  top->addWidget(buttons);
+
+  // the kinds of the tile Calculated until another one leads there
+  searchKinds(QString());
+  showPage(ConnectionPage);
+  resize(660, 560);
+}
+
+// page 1: one tile per kind of connection, a generator and the
+// calculated values; a click goes on
+QWidget *AddDeviceDlg::buildConnectionPage()
+{
   auto *connections = new QWidget(m_pages);
   auto *tiles = new QGridLayout(connections);
   const struct { Connection id; const char *icon; QString text; QString toolTip; } kinds[] = {
@@ -166,10 +213,13 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   tiles->setRowStretch(3, 1);
   tiles->setColumnStretch(0, 1);
   tiles->setColumnStretch(4, 1);
-  m_pages->addWidget(connections);
+  return connections;
+}
 
-  // page 2: the search for the chosen connection, every port found, and
-  // the port field
+// page 2: the search for the chosen connection, every port found, and
+// the port field
+QWidget *AddDeviceDlg::buildPortPage()
+{
   auto *port = new QWidget(m_pages);
   auto *portLayout = new QVBoxLayout(port);
   portLayout->setContentsMargins(0, 0, 0, 0);
@@ -282,24 +332,12 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
     updateHint();
     updateButtons();
   });
-  m_pages->addWidget(port);
+  return port;
+}
 
-  m_makeDiscoverers = [](Connection connection) -> QList<Discoverer *>
-  {
-    if (connection == Cable)
-      return { new UsbDiscoverer, new UsbTmcDiscoverer, new SerialDiscoverer };
-    if (connection == Bluetooth)
-      return { new BleDiscoverer };
-    if (connection == Network)
-    {
-      auto *bridge = new BridgeDiscoverer;
-      auto *instruments = new InstrumentNetDiscoverer;
-      return { bridge, instruments };
-    }
-    return {};
-  };
-
-  // page 3: the name, then the settings of the meter
+// page 3: the name, then the settings of the meter
+QWidget *AddDeviceDlg::buildDevicePage()
+{
   auto *device = new QWidget(m_pages);
   auto *deviceLayout = new QVBoxLayout(device);
   deviceLayout->setContentsMargins(0, 0, 0, 0);
@@ -318,10 +356,13 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   connect(m_settings, &DeviceSettings::changed, this, &AddDeviceDlg::suggestName);
   connect(m_settings, &DeviceSettings::changed, this, &AddDeviceDlg::updateButtons);
   connect(m_name, &QLineEdit::textChanged, this, &AddDeviceDlg::updateButtons);
-  m_pages->addWidget(device);
+  return device;
+}
 
-  // page 4: the device as set up - its picture, name, kind and connection -
-  // then where it goes; a click finishes
+// page 4: the device as set up - its picture, name, kind and connection -
+// then where it goes; a click finishes
+QWidget *AddDeviceDlg::buildTargetPage()
+{
   auto *target = new QWidget(m_pages);
   auto *targetLayout = new QVBoxLayout(target);
   auto *line1 = new QFrame(target);
@@ -358,16 +399,13 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   targets->addWidget(m_connect);
   targets->addWidget(m_saveOnly);
   targets->addStretch();
-  m_pages->addWidget(target);
+  return target;
+}
 
-  // page 5: a logic node's settings (its NodeEditor), then page 4
-  m_nodePage = new QWidget(m_pages);
-  auto *nodeLayout = new QVBoxLayout(m_nodePage);
-  nodeLayout->setContentsMargins(0, 0, 0, 0);
-  m_pages->addWidget(m_nodePage);
-
-  // page 6, after the tile Calculated: the logic nodes with inputs, in
-  // groups, what the one marked does beside them; a double click goes on
+// page 6, after the tile Calculated: the logic nodes with inputs, in
+// groups, what the one marked does beside them; a double click goes on
+QWidget *AddDeviceDlg::buildKindPage()
+{
   auto *kindPage = new QWidget(m_pages);
   auto *kindLayout = new QHBoxLayout(kindPage);
   kindLayout->setContentsMargins(0, 0, 0, 0);
@@ -450,22 +488,7 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
     if (item->parent())
       next();
   });
-  m_pages->addWidget(kindPage);
-
-  auto *buttons = new QDialogButtonBox(this);
-  m_back = buttons->addButton(tr("< &Back"), QDialogButtonBox::ActionRole);
-  m_next = buttons->addButton(tr("&Next >"), QDialogButtonBox::ActionRole);
-  m_next->setDefault(true);
-  buttons->addButton(QDialogButtonBox::Cancel);
-  connect(m_back, &QPushButton::clicked, this, &AddDeviceDlg::back);
-  connect(m_next, &QPushButton::clicked, this, &AddDeviceDlg::next);
-  connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-  top->addWidget(buttons);
-
-  // the kinds of the tile Calculated until another one leads there
-  searchKinds(QString());
-  showPage(ConnectionPage);
-  resize(660, 560);
+  return kindPage;
 }
 
 QToolButton *AddDeviceDlg::tile(const QString &icon, const QString &text, const QString &toolTip)
@@ -862,6 +885,36 @@ void AddDeviceDlg::updateHint()
     m_hint->setText(m_port->text().trimmed().isEmpty() ? tr("Choose where the meter is, or type the port.") : QString());
 }
 
+QString AddDeviceDlg::deviceEntry(const QString &port) const
+{
+  if (port.contains(' ') || InstrumentAddress::isInstrument(port))
+    return port;
+  if (m_connection == Network)
+    return "RFC2217 " + port;
+  if (port.startsWith(QLatin1String("/dev/usbtmc")) || port.startsWith(QLatin1String("usb:")))
+    return "USBTMC " + port;
+  return "SERIAL " + port;
+}
+
+QString AddDeviceDlg::filterModels(const QString &port, const QString &model)
+{
+  // an instrument on the network: the SCPI models only, no manual settings
+  // (serial parameters mean nothing there); the model its *IDN? names first
+  if (!isNetInstrument())
+  {
+    m_settings->setModelFilter([connection = m_connection](const DmmDecoder::DMMInfo &info) { return offers(connection, info); },
+                               m_connection == Cable || m_connection == Network);
+    return model;
+  }
+  m_settings->setModelFilter([](const DmmDecoder::DMMInfo &info) { return Families::isScpi(info.protocol); }, false);
+  const QStringList named = m_identityOf == port ? Families::modelsForIdn(m_identity) : QStringList();
+  if (!named.isEmpty())
+    return named.first();
+  if (model.isEmpty() && !m_settings->models().isEmpty())
+    return m_settings->models().first();
+  return model;
+}
+
 void AddDeviceDlg::takePort()
 {
   stopProbe();
@@ -879,27 +932,9 @@ void AddDeviceDlg::takePort()
   else if (m_connection == Bluetooth)
     found.insert("Port settings/ble-address", port);
   else
-    found.insert("Port settings/device", port.contains(' ') || InstrumentAddress::isInstrument(port) ? port
-                                         : m_connection == Network                          ? "RFC2217 " + port
-                                         : port.startsWith(QLatin1String("/dev/usbtmc")) || port.startsWith(QLatin1String("usb:"))
-                                           ? "USBTMC " + port
-                                                                                            : "SERIAL " + port);
+    found.insert("Port settings/device", deviceEntry(port));
 
-  // an instrument on the network: the SCPI models only, no manual settings
-  // (serial parameters mean nothing there); the model its *IDN? names first
-  const bool instrument = isNetInstrument();
-  if (instrument)
-  {
-    m_settings->setModelFilter([](const DmmDecoder::DMMInfo &info) { return Families::isScpi(info.protocol); }, false);
-    const QStringList named = m_identityOf == port ? Families::modelsForIdn(m_identity) : QStringList();
-    if (!named.isEmpty())
-      model = named.first();
-    else if (model.isEmpty() && !m_settings->models().isEmpty())
-      model = m_settings->models().first();
-  }
-  else
-    m_settings->setModelFilter([connection = m_connection](const DmmDecoder::DMMInfo &info) { return offers(connection, info); },
-                               m_connection == Cable || m_connection == Network);
+  model = filterModels(port, model);
 
   m_known = m_library ? m_library->findByPlace(found) : QString();
   const std::optional<MyDevice> entry = m_library ? m_library->find(m_known) : std::nullopt;
