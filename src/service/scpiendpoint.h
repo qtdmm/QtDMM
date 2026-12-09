@@ -16,8 +16,8 @@ struct ScpiEndpoint
   // terminating '\n', or an empty array if the line produced none (ScpiServer::process() does this).
   std::function<QByteArray(const QByteArray &)> process;
 
-  // Status byte for VXI-11 device_readstb and HiSLIP AsyncStatusQuery. Optional.
-  std::function<quint8()> statusByte;
+  // Status byte of a client for VXI-11 device_readstb and HiSLIP AsyncStatusQuery. Optional.
+  std::function<quint8(quintptr client)> statusByte;
 
   // IEEE 488.2 device clear. Optional.
   std::function<void()> deviceClear;
@@ -57,5 +57,5 @@ struct ScpiEndpoint
       clientGone(client);
   }
 
-  quint8 stb() const { return statusByte ? statusByte() : quint8(0); }
+  quint8 stb(quintptr client = 0) const { return statusByte ? statusByte(client) : quint8(0); }
 };

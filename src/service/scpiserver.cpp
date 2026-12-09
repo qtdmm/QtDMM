@@ -16,6 +16,7 @@
 #include <QLoggingCategory>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QScopedValueRollback>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTimer>
@@ -264,6 +265,7 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
   if (socket->bytesAvailable() > 65536 && !socket->canReadLine())
   {
     socket->readAll();
+    const QScopedValueRollback client(m_client, quintptr(socket));
     pushError(-363, "Input buffer overrun");
     return;
   }
@@ -414,12 +416,13 @@ QList<int> ScpiServer::channels(const Command &cmd, int suffix)
 
 void ScpiServer::pushError(int code, const QString &text)
 {
-  if (m_errors.size() >= kMaxErrors)
+  QList<QPair<int, QString>> &errors = m_errors[m_client];
+  if (errors.size() >= kMaxErrors)
   {
-    m_errors.last() = qMakePair(-350, QString("Queue overflow"));
+    errors.last() = qMakePair(-350, QString("Queue overflow"));
     return;
   }
-  m_errors << qMakePair(code, text);
+  errors << qMakePair(code, text);
 }
 
 QByteArray ScpiServer::block(const QByteArray &data)
@@ -432,7 +435,7 @@ ScpiEndpoint ScpiServer::endpoint()
 {
   ScpiEndpoint ep;
   ep.process = [this](const QByteArray &line) { return process(line); };
-  ep.statusByte = [this]() { return statusByte(); };
+  ep.statusByte = [this](quintptr client) { return statusByte(client); };
   ep.setClient = [this](quintptr client) { setClient(client); };
   ep.clientGone = [this](quintptr client) { clientGone(client); };
   // no deviceClear: IEEE 488.2 device clear resets I/O and the parser, but the error queue and the
@@ -1347,7 +1350,7 @@ QString ScpiServer::handleCommon(const Command &cmd, bool &isQuery)
   if (head == "*RST" || head == "*CLS")
   {
     if (commandOnly(cmd, isQuery))
-      m_errors.clear();
+      m_errors.remove(m_client);
     return {};
   }
   if (head == "*OPC")
@@ -1365,7 +1368,7 @@ QString ScpiServer::handleCommon(const Command &cmd, bool &isQuery)
   if (head == "*TST")
     return queryOnly(cmd, isQuery) ? QString("0") : QString();
   if (head == "*STB")
-    return queryOnly(cmd, isQuery) ? QString::number(statusByte()) : QString();
+    return queryOnly(cmd, isQuery) ? QString::number(statusByte(m_client)) : QString();
   if (head == "*ESR" || head == "*ESE" || head == "*SRE")
   {
     if (!cmd.query && (head == "*ESE" || head == "*SRE"))
@@ -1567,12 +1570,15 @@ QString ScpiServer::handleSystem(const Command &cmd, bool &isQuery)
     if (!queryOnly(cmd, isQuery))
       return {};
     if (depth == 3 && matches(cmd.path[2], "COUNt"))
-      return QString::number(m_errors.size());
+      return QString::number(m_errors.value(m_client).size());
     if (depth == 3 && !matches(cmd.path[2], "NEXT"))
       return refuse(isQuery, -113, "Undefined header");
-    if (m_errors.isEmpty())
+    const auto it = m_errors.find(m_client);
+    if (it == m_errors.end() || it->isEmpty())
       return "0,\"No error\"";
-    const auto e = m_errors.takeFirst();
+    const auto e = it->takeFirst();
+    if (it->isEmpty())
+      m_errors.erase(it);
     return QString("%1,\"%2\"").arg(e.first).arg(e.second);
   }
   if (matches(cmd.path[1], "VERSion") && depth == 2)
@@ -1858,7 +1864,10 @@ void ScpiServer::waitForOutputs()
       connect(generator, &FunctionGenerator::stateChanged, &loop, [&] { if (done()) loop.quit(); });
     connect(device, &QObject::destroyed, &loop, &QEventLoop::quit);
     timeout.start((supply ? supply->confirmTimeout() : generator->confirmTimeout()) + 500);
+    // another client's lines run meanwhile and set m_client; the errors below are this one's
+    const quintptr client = m_client;
     loop.exec();
+    m_client = client;
     if (!supply && !generator)
     {
       pushError(-241, "Hardware missing; the device was closed");
@@ -2057,6 +2066,7 @@ void ScpiServer::remember(QObject *device, int ch, std::optional<bool> on)
 
 void ScpiServer::clientGone(quintptr client)
 {
+  m_errors.remove(client);
   m_tokenOf.remove(client);
   if (!m_remote.contains(client))
     return;

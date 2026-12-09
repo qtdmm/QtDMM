@@ -272,13 +272,18 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
     if (!m_startPending && mayStartRecording(&why))
     {
       m_startPending = true;
-      QMetaObject::invokeMethod(this, [this]
+      // a refusal on the way is the error of the client that sent INIT
+      QMetaObject::invokeMethod(this, [this, client = m_host->scpi()->client()]
       {
         QString why;
+        ScpiServer *scpi = m_host->scpi();
+        const quintptr before = scpi->client();
+        scpi->setClient(client);
         if (mayStartRecording(&why))
           Q_EMIT recordingRequested(true);   // may ask the length: pending until it returns
         else
           Q_EMIT info(tr("SCPI: %1").arg(why));
+        scpi->setClient(before);
         m_startPending = false;
       }, Qt::QueuedConnection);
     }

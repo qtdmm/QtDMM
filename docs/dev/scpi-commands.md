@@ -175,7 +175,9 @@ by hand: `lxi screenshot -a host -p keysight-dmm`.)
 | `SYSTem:ERRor?`, `SYSTem:ERRor:NEXT?` | the oldest entry, `0,"No error"` when empty |
 | `SYSTem:ERRor:COUNt?` | number of entries |
 
-The queue holds 20 entries; when full, the last one becomes
+Each client (connection, HiSLIP session, VXI-11 link) has its own queue,
+dropped when it goes; an error found after the command (INIT refused) goes
+to the client that sent it. The queue holds 20 entries; when full, the last one becomes
 `-350,"Queue overflow"`. `*CLS` and `*RST` empty it. Codes used:
 
 | Code | Text | When |

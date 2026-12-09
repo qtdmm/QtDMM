@@ -302,6 +302,23 @@ int main(int argc, char **argv)
       ep.deviceClear();
   }
   check(ask(s, "*STB?") == "4" && ask(s, "SYST:ERR?").startsWith("-113,"), "device clear keeps the error queue");
+  {
+    // each client its own error queue: one client's mistake is not another's error
+    ask(s, "*CLS");
+    s.setClient(1);
+    ask(s, "FOO?");
+    s.setClient(2);
+    const bool otherClean = ask(s, "*STB?") == "0" && ask(s, "SYST:ERR?") == "0,\"No error\"";
+    s.setClient(1);
+    const bool ownError = ask(s, "*STB?") == "4" && ask(s, "SYST:ERR?").startsWith("-113,");
+    ask(s, "FOO?");
+    s.clientGone(1);
+    s.setClient(1);
+    const bool goneDropped = ask(s, "SYST:ERR?") == "0,\"No error\"";
+    s.setClient(0);
+    check(otherClean && ownError && goneDropped && ask(s, "SYST:ERR?") == "0,\"No error\"",
+          "error queue per client, dropped when it goes");
+  }
 
   // --- 4b. QtDMM's own commands and CALCulate ---
   {
@@ -795,21 +812,23 @@ int main(int argc, char **argv)
     const ScpiEndpoint ep = r.endpoint();
     const QString allowed = r.addToken(true);
     const QString setOnly = r.addToken(false);
+    // the error queue of the client that sent it
+    auto error = [&ep](quintptr client) { return QString::fromLatin1(ep.run("SYST:ERR?", client).value(0)); };
     ep.run("QTDMM:REM:TOK \"wrong\"", 21);
-    check(ask(r, "SYST:ERR?").startsWith("-224,"), "token: an unknown one is refused");
+    check(error(21).startsWith("-224,"), "token: an unknown one is refused");
     ep.run("QTDMM:REM:TOK \"" + allowed.toUtf8() + "\";:OUTP ON", 21);
-    check(supply.state(0).output && ask(r, "SYST:ERR?").startsWith("0,"), "token: its client may switch outputs");
+    check(supply.state(0).output && error(21).startsWith("0,"), "token: its client may switch outputs");
     ep.run("OUTP2 ON", 22);
-    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: another client may not");
+    check(!supply.state(1).output && error(22).startsWith("-203,"), "token: another client may not");
     ep.run("QTDMM:REM:TOK \"" + setOnly.toUtf8() + "\";:OUTP2 ON", 23);
-    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: one without outputs may not");
+    check(!supply.state(1).output && error(23).startsWith("-203,"), "token: one without outputs may not");
     r.removeToken(allowed);
     ep.run("OUTP2 ON", 21);
-    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"), "token: removed, no more");
+    check(!supply.state(1).output && error(21).startsWith("-203,"), "token: removed, no more");
     // on in the settings: for other clients only, a token's own answer holds
     r.setOutputControl(true);
     ep.run("OUTP2 ON", 23);
-    check(!supply.state(1).output && ask(r, "SYST:ERR?").startsWith("-203,"),
+    check(!supply.state(1).output && error(23).startsWith("-203,"),
           "token: one without outputs may not, even with the setting on");
     ep.run("OUTP2 ON", 24);
     check(supply.state(1).output, "token: a client without one follows the setting");

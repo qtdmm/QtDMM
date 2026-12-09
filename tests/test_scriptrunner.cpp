@@ -368,7 +368,7 @@ int main(int argc, char **argv)
     const QString token = scpi.addToken(false);
     ask("QTDMM:REM:TOK \"" + token.toUtf8() + "\"", 32);
     ask("QTDMM:SCR:RUN \"hello\"", 32);
-    check(err().startsWith("-203,"), "scripts: not from a script");
+    check(ask("SYST:ERR?", 32).startsWith("-203,"), "scripts: not from a script");
     ask("QTDMM:SCR:STOP \"slow\"");
     check(waitFor([&] { return ask("QTDMM:SCR:STAT? \"slow\"").startsWith("IDLE"); }, 5000), "scripts: STOP");
   }

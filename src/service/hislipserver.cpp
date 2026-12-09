@@ -427,7 +427,7 @@ void HislipServer::handleAsync(QTcpSocket *s, Session &sess, quint8 type, quint8
   {
     case kAsyncStatusQuery:
       // control code of the response = status byte
-      send(s, kAsyncStatusResponse, m_ep.stb(), 0);
+      send(s, kAsyncStatusResponse, m_ep.stb(quintptr(sess.sync)), 0);
       break;
 
     case kAsyncMaximumMessageSize:
