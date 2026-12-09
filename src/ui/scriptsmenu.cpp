@@ -361,13 +361,15 @@ void ScriptsMenu::newScript()
   QString devices;
   for (const QString &d : m_service->deviceNames())
     devices += QString("#   qd.device(\"%1\")\n").arg(d);
-  const QString text = QString("# %1\n"
-                               "# Runs from QtDMM's Scripts button, or with F5 in the script editor.\n"
-                               "# The package: docs/user/python.md\n"
-                               "import qtdmm\n\n"
-                               "# the devices open now:\n%2\n"
-                               "with qtdmm.connect() as qd:\n"
-                               "    print(qd.identify())\n").arg(name, devices.isEmpty() ? QStringLiteral("#   (none)\n") : devices);
+  // the comments in the user's language, the code as it is
+  const QString text = "# " + name + "\n"
+                       "# " + tr("Runs from QtDMM's Scripts button, or with F5 in the script editor.") + "\n"
+                       "# " + tr("The package: docs/user/python.md") + "\n"
+                       "import qtdmm\n\n"
+                       "# " + tr("the devices open now:") + "\n"
+                       + (devices.isEmpty() ? "#   " + tr("(none)") + "\n" : devices) + "\n"
+                       "with qtdmm.connect() as qd:\n"
+                       "    print(qd.identify())\n";
   QFile f(path);
   if (!f.open(QIODevice::WriteOnly) || f.write(text.toUtf8()) < 0)
   {

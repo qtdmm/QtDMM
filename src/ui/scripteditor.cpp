@@ -328,6 +328,9 @@ void ScriptEditor::discard(const QString &path)
     {
       t->edit->document()->setModified(false);
       closeTab(i);
+      // the last one deleted: no empty editor stays behind
+      if (m_tabs->count() == 0)
+        close();
       return;
     }
 }

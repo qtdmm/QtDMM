@@ -226,6 +226,8 @@ private:
   std::optional<bool> onOff(const QString &args, bool &isQuery);
   /// A refused command: @p code queued, nothing to answer (isQuery false).
   QString refuse(bool &isQuery, int code, const QString &text);
+  /// -203 for an output, with the reason: the script's own permission, a local client without token, the setting.
+  QString refuseOutputs(bool &isQuery);
   /// False and -100 queued when @p cmd is not a query, resp. is one.
   bool queryOnly(const Command &cmd, bool &isQuery);
   bool commandOnly(const Command &cmd, bool &isQuery);

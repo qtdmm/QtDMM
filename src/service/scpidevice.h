@@ -9,6 +9,7 @@
 #include <QString>
 #include <QStringList>
 
+#include <algorithm>
 #include <functional>
 
 #include "core/limittest.h"
@@ -118,6 +119,11 @@ public:
   void setModel(const QString &model) { m_model = model; }
   /// Reading of value @p id (0 = main, 1 = second ...) as it arrives:
   /// channel id + 1 of the queries.
+  /// Whether a value of it last came in @p unit ("V").
+  bool hasUnit(const QString &unit) const
+  {
+    return std::any_of(m_readings.cbegin(), m_readings.cend(), [&unit](const Reading &r) { return r.unit == unit; });
+  }
   void setReading(int id, const Reading &reading)
   {
     if (id >= 0)

@@ -277,6 +277,14 @@ int main(int argc, char **argv)
     check(a.arguments({ { "psu", "X" }, { "stop", "" }, { "log", "0" }, { "name", "n" } }) == QStringList({ "--psu", "X", "n" }),
           "args: empty and unticked left out");
     check(ScriptArgs::fromOutput("no marker").isEmpty(), "args: none without the line");
+  {
+    // the kinds of device a form offers; "voltage" takes a generator, not a thermometer
+    const ScriptArgs::Instrument gen { "G", "Gen", true, false, true, true };
+    const ScriptArgs::Instrument thermo { "T", "Thermo", true, false, false, false };
+    const ScriptArgs::Instrument dmm { "M", "DMM", true, false, false, true };
+    check(gen.is("voltage") && dmm.is("voltage") && !thermo.is("voltage"), "args: kind voltage");
+    check(!gen.is("meter") && thermo.is("meter") && gen.is("generator"), "args: kind meter, generator");
+  }
   }
 
   // ScriptService::describe: an example's form; scripts it must not start
@@ -358,6 +366,7 @@ int main(int argc, char **argv)
           "scripts: STATe? its exit code " + ask("QTDMM:SCR:STAT? \"hello\""));
     check(ask("QTDMM:SCR:OUTP? \"hello\"") == "\"hi a b c\\n\"", "scripts: OUTPut? " + ask("QTDMM:SCR:OUTP? \"hello\""));
     check(ask("QTDMM:SCR:STAT? \"slow\"") == "IDLE", "scripts: never run: IDLE");
+    check(ask("QTDMM:SCR:STAT?") == "IDLE,-1" && err().startsWith("0,"), "scripts: STATe? without a name: IDLE,-1");
     lib.setMayUseOutputs(slow, false);
     ask("QTDMM:SCR:RUN \"slow\"");
     check(waitFor([&] { return ask("QTDMM:SCR:OUTP? \"slow\"").contains("slow"); }, 10000)

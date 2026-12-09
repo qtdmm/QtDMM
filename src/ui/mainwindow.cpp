@@ -3187,6 +3187,16 @@ void MainWindow::quitBySignal()
   QCoreApplication::quit();   // closes the windows: closeEvent()
 }
 
+bool MainWindow::confirmQuitScripts(int running)
+{
+  QMessageBox box(QMessageBox::Question, tr("QtDMM: Quit"),
+                  tr("%n script(s) still running. Quitting stops them.", nullptr, running), QMessageBox::NoButton, this);
+  QPushButton *quit = box.addButton(tr("&Quit"), QMessageBox::AcceptRole);
+  box.setDefaultButton(box.addButton(QMessageBox::Cancel));
+  box.exec();
+  return box.clickedButton() == quit;
+}
+
 void MainWindow::closeEvent(QCloseEvent *ev)
 {
   // one question for the bench and the recordings; closeWin() asks no more.
@@ -3203,11 +3213,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
     if (const QStringList unsaved = m_session->unsavedRecordings(); !unsaved.isEmpty())
       AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
   }
-  else if (const int n = int(m_session->host()->scripts()->running().size()); n > 0
-           && QMessageBox::question(this, tr("QtDMM: Quit"),
-                                    tr("%n script(s) still running. Quitting stops them.", nullptr, n),
-                                    QMessageBox::Ok | QMessageBox::Cancel, QMessageBox::Cancel)
-                != QMessageBox::Ok)
+  else if (const int n = int(m_session->host()->scripts()->running().size()); n > 0 && !confirmQuitScripts(n))
   {
     ev->ignore();
     return;

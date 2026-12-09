@@ -72,7 +72,7 @@ DEVICE = "DEVICE"
 # the kind of device each one wants
 _DEVICE_NAMES = {"psu": "supply", "supply": "supply", "meter": "meter", "dmm": "meter",
                  "gen": "generator", "generator": "generator", "load": "", "scope": ""}
-_KINDS = ("supply", "generator", "meter")
+_KINDS = ("supply", "generator", "meter", "voltage")
 
 
 def add_option(parser, *flags, label=None, **kwargs):
@@ -86,7 +86,8 @@ def add_option(parser, *flags, label=None, **kwargs):
 def add_device(parser, *flags, kind=None, label=None, **kwargs):
     """parser.add_argument for a device name: QtDMM's form for the script
     offers the connected devices to choose from (metavar DEVICE). kind
-    "supply", "generator" or "meter" offers only those."""
+    "supply", "generator" or "meter" offers only those; "voltage" those
+    with a value in V, a generator too."""
     if kind is not None and kind not in _KINDS:
         raise ValueError(f"kind is one of {', '.join(_KINDS)}")
     kwargs.setdefault("metavar", DEVICE)
