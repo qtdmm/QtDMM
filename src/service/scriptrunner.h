@@ -14,6 +14,10 @@ class QTimer;
 /// QtDMM in QTDMM_HOST and QTDMM_PORT, the project in QTDMM_PROJECT. The
 /// script talks to QtDMM over SCPI like any other client.
 ///
+/// The script's own folder is not on sys.path: the trust QtDMM keeps is for
+/// the script's file, not for a qtdmm.py or .pyc beside it. Folders whose
+/// modules it may import come with setImportDirs().
+///
 /// stop() closes the script's stdin: the package (QTDMM_RUNNER=1) turns
 /// that into a KeyboardInterrupt, so the script's finally blocks run and
 /// its outputs go off. One that does not end within kStopGraceMs is killed.
@@ -42,6 +46,11 @@ public:
   void        setServer(const QString &host, quint16 port);
   /// The open project's folder for QTDMM_PROJECT; empty for none.
   void        setProject(const QString &dir) { m_project = dir; }
+  /// Folders the script may import from, before PYTHONPATH (one's own scripts).
+  void        setImportDirs(const QStringList &dirs) { m_importDirs = dirs; }
+  /// The interpreter's arguments for @p script: started so that its folder
+  /// is not on sys.path.
+  static QStringList pythonArguments(const QString &script);
   /// More environment for the script (QTDMM_TOKEN).
   void        setExtraEnvironment(const QProcessEnvironment &env) { m_extra = env; }
 
@@ -71,6 +80,7 @@ private:
   QString     m_host = QStringLiteral("127.0.0.1");
   quint16     m_port = 5025;
   QString     m_project;
+  QStringList m_importDirs;
   QString     m_script;
   QString     m_error;
   QProcessEnvironment m_extra;

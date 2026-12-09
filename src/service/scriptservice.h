@@ -82,6 +82,8 @@ Q_SIGNALS:
   void        remoteStarted(ScriptRunner *runner, const QString &name);
 
 private:
+  /// Folders a script may import from (ScriptRunner::setImportDirs()).
+  QStringList importDirs() const;
   void        ended(ScriptRunner *runner, const QString &token);
 
   ScpiServer *m_scpi;

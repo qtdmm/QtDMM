@@ -16,6 +16,16 @@
 
 namespace
 {
+/// Keys a file never carries, neither written nor read: a file is passed
+/// on. A Victron's key is a secret (one added from the file needs it entered
+/// again); the companion program would run a command from the file.
+bool isLocalOnlyKey(const QString &key)
+{
+  static const QStringList keys { "Port settings/ble-key", "Port settings/companion-command",
+                                  "Port settings/companion-autostart" };
+  return keys.contains(key);
+}
+
 // Workspaces are small settings documents; the thumbnail is additionally
 // bounded by encoded size and decoded dimensions before the UI displays it.
 constexpr qint64 kMaxWorkspaceBytes = qint64(32) << 20;
@@ -307,7 +317,8 @@ std::optional<WorkspaceFile> WorkspaceFile::read(const QString &path, QString *e
     d.name = o.value("name").toString();
     const QJsonObject keys = o.value("keys").toObject();
     for (auto it = keys.constBegin(); it != keys.constEnd(); ++it)
-      d.keys.insert(it.key(), it.value().toString());
+      if (!isLocalOnlyKey(it.key()))
+        d.keys.insert(it.key(), it.value().toString());
     d.alarms = ruleFromJson(o.value("alarms"));
     d.limitTest = ruleFromJson(o.value("limitTest"));
     if (d.id.isEmpty())
@@ -376,10 +387,8 @@ bool WorkspaceFile::write(const QString &path, QString *error) const
     {
       o.insert("name", d->name);
       QJsonObject k;
-      // a file is passed on: no secret of the device in it (a Victron's key
-      // stays in My devices; one added from the file needs it entered again)
       for (auto it = d->keys.cbegin(); it != d->keys.cend(); ++it)
-        if (it.key() != QLatin1String("Port settings/ble-key"))
+        if (!isLocalOnlyKey(it.key()))
           k.insert(it.key(), it.value().toString());
       o.insert("keys", k);
       const QJsonValue alarms = ruleToJson(d->alarms);

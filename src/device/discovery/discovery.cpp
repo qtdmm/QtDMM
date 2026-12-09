@@ -409,7 +409,7 @@ QStringList Families::modelsForIdn(const QString &response)
   const Scpi::Identity idn = Scpi::identity(response);
   if (!idn.isValid())
     return {};
-  // another QtDMM names the model of its meter: it is read as a QtDMM
+  // another QtDMM (vendor "QtDMM", whatever its model field): read as a QtDMM
   if (idn.vendor.compare(QLatin1String("QtDMM"), Qt::CaseInsensitive) == 0)
     return models(FrameFormat::QtDMMRemote, true);
   // the models its model field names, as for a USB product

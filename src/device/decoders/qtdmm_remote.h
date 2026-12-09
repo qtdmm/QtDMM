@@ -10,7 +10,8 @@
 /// control, port 5025 by default) - a second profile, a QtDMM next to the
 /// meter on a Raspberry Pi. Read only: it asks and sets nothing else.
 ///
-/// - `*IDN?` now and then: "QtDMM,<model>,0,<version>"; another answer
+/// - `*IDN?` now and then: "QtDMM,QtDMM,0,<version>" (before 27.1 the model of
+///   its meter in the second field); only the vendor counts. Another answer
 ///   (not a QtDMM) is shown as the error of every reading.
 /// - `QTDMM:CHANnel:CATalog?` now and then: `<n>,"<port>","<unit>"` for
 ///   each value of the other QtDMM's meter - how many there are, what each

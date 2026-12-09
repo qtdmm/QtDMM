@@ -150,7 +150,17 @@ bool ScpiServer::outputsAllowed() const
   // is for the other clients
   if (const auto it = m_tokenOf.constFind(m_client); it != m_tokenOf.cend())
     return m_tokens.value(*it, false);
+  // the scripts' way in without a token: something else on this machine
+  // that found the port; the setting is not for it
+  if (fromLocal())
+    return false;
   return m_outputControl;
+}
+
+bool ScpiServer::fromLocal() const
+{
+  return std::any_of(m_localClients.cbegin(), m_localClients.cend(),
+                     [this](const QTcpSocket *s) { return quintptr(s) == m_client; });
 }
 
 void ScpiServer::addDevice(ScpiDevice *device)
@@ -789,8 +799,9 @@ QString ScpiServer::handleScript(const Command &cmd, const QString &leaf, bool &
       return refuse(isQuery, -109, "Missing parameter");
     if (!m_scriptControl)
       return refuse(isQuery, -203, "Command protected; starting scripts is off in the settings");
-    // a script QtDMM started does not start others: its approval is its own
-    if (m_tokenOf.contains(m_client))
+    // a script QtDMM started does not start others: its approval is its own;
+    // nor does anything else on the scripts' way in
+    if (m_tokenOf.contains(m_client) || fromLocal())
       return refuse(isQuery, -203, "Command protected; a script may not start scripts");
     std::optional<QStringList> arguments;
     if (args.size() > 1)

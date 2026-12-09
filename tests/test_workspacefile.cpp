@@ -46,7 +46,8 @@ int main(int argc, char **argv)
     MyDevice a;
     a.id = "a";
     a.name = "Sim A";
-    a.keys = { { "DMM/model", "QtDMM Simulated meter" }, { "Port settings/ble-key", "00112233445566778899aabbccddeeff" } };
+    a.keys = { { "DMM/model", "QtDMM Simulated meter" }, { "Port settings/ble-key", "00112233445566778899aabbccddeeff" },
+              { "Port settings/companion-command", "vds-helper" }, { "Port settings/companion-autostart", "true" } };
     a.limitTest = R"({"enabled":true,"lower":1,"upper":2})";
     ws.devices = { b, a };
     ws.keys = { { "Windows/arrange", "left" }, { "Windows/layout", "V(0.5:display,0.5:graph)" },
@@ -99,8 +100,9 @@ int main(int argc, char **argv)
               && back->device("a")->alarms.isEmpty(),
             "v2: the copies of the devices with their rules");
       check(back->device("a") && !back->device("a")->keys.contains("Port settings/ble-key")
+              && !back->device("a")->keys.contains("Port settings/companion-command")
               && back->device("a")->keys.value("DMM/model") == "QtDMM Simulated meter",
-            "v2: a device's key stays out of the file");
+            "v2: a device's key and companion program stay out of the file");
     }
   }
 
@@ -133,6 +135,17 @@ int main(int argc, char **argv)
           "a newer version a reader of 2 understands: read");
     check(writeText(path("other.json"), R"({"name":"x"})") && !WorkspaceFile::read(path("other.json"), &error),
           "JSON without the format: no workspace: " + error);
+    // a file may come from anyone: a vendor program it names does not start here
+    check(writeText(path("companion.qtdmm-workspace"),
+                    R"({"format":"qtdmm-workspace","version":2,"minReader":2,"devices":[{"id":"c","role":"window","keys":)"
+                    R"({"DMM/model":"OWON VDS1022","Port settings/companion-command":"/bin/evil",)"
+                    R"("Port settings/companion-autostart":"true"}}]})"),
+          "companion file written");
+    const std::optional<WorkspaceFile> comp = WorkspaceFile::read(path("companion.qtdmm-workspace"), &error);
+    check(comp && comp->device("c") && comp->device("c")->keys.value("DMM/model") == "OWON VDS1022"
+            && !comp->device("c")->keys.contains("Port settings/companion-command")
+            && !comp->device("c")->keys.contains("Port settings/companion-autostart"),
+          "a file's companion program and autostart: dropped on reading " + error);
     check(writeText(path("broken.qtdmm-workspace"), R"({"format":"qtdmm-workspace",)")
             && !WorkspaceFile::read(path("broken.qtdmm-workspace"), &error) && !error.isEmpty(),
           "broken JSON: refused: " + error);

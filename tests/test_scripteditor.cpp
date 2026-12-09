@@ -137,6 +137,16 @@ int main(int argc, char **argv)
     ScriptsMenu menu(&service, &cfg, [&] { return project.path(); }, &window);
     const QString scripts = ProjectFolder::dirFor(project.path(), ProjectFolder::Scripts);
     check(menu.targetDir() == scripts, "scripts: new ones into the project " + menu.targetDir());
+    {
+      // a .py elsewhere (Documents, a subfolder): not one's own, asked before it runs
+      const QString stray = QDir(examples.path()).filePath("stray.py");
+      QFile f(stray);
+      check(f.open(QIODevice::WriteOnly) && f.write("print(1)\n") > 0, "wrote a stray script");
+      f.close();
+      const ScriptLibrary::Entry e = menu.entryFor(stray);
+      check(e.origin == ScriptLibrary::Project && !ScriptLibrary(&cfg).isTrusted(e),
+            "scripts: one from elsewhere counts as a project's, untrusted");
+    }
     const QString example = QDir(examples.path()).filePath("bode.py");
     {
       QFile f(example);

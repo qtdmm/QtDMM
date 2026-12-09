@@ -101,6 +101,28 @@ int main(int argc, char **argv)
     check(!r.isRunning(), "env: not running after the end");
   }
 
+  // the script's folder is not on sys.path: a qtdmm.py beside it is not
+  // imported (the trust is for the script only); an import folder is
+  {
+    QTemporaryDir other, mods;
+    const QDir od(other.path());
+    write(od, "qtdmm.py", "print('SHADOW')\n");
+    write(QDir(mods.path()), "helper.py", "X = 7\n");
+    const QString script = write(od, "safe.py",
+      "import qtdmm, helper\n"
+      "print('helper', helper.X)\n"
+      "raise ValueError('boom')\n");
+    ScriptRunner r;
+    r.setPackageDir(package);
+    r.setImportDirs({ mods.path() });
+    Run run(r);
+    check(r.start(script), "safe: started " + r.error());
+    check(waitFor([&] { return run.done; }, 10000), "safe: finished");
+    check(!run.out.contains("SHADOW") && run.out.contains("helper 7"), "safe: no module from beside, the import folder's: " + run.out);
+    check(run.code == 1 && run.err.contains("safe.py") && !run.err.contains("<string>") && !run.err.contains("runpy"),
+          "safe: the traceback starts at the script: " + run.err);
+  }
+
   // stop: closing stdin is Ctrl+C for a script with the package
   {
     ScriptRunner r;

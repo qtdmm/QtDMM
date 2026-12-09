@@ -243,6 +243,8 @@ private:
   QTcpServer *m_server;
   QTcpServer *m_local;                   ///< 127.0.0.1 for the scripts QtDMM runs
   QList<QTcpSocket *> m_localClients;
+  /// The current command came in on the scripts' way in (m_local).
+  bool        fromLocal() const;
   QHash<QString, bool> m_tokens;         ///< token -> may switch outputs
   QHash<quintptr, QString> m_tokenOf;    ///< the token a connection sent
   /// SOURce/OUTPut may switch: the settings, or this client's token

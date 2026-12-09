@@ -66,8 +66,11 @@ void assignPorts(const QString &file, const QString &configDir = {});
 /// default one, not a running one.
 bool remove(const QString &id, const QString &configDir = {}, QString *error = nullptr, bool permanently = false);
 
-/// The arguments of this QtDMM for profile @p id: the same as its own, with another --config-id.
+/// The arguments of this QtDMM for profile @p id: the same as its own, with
+/// another --config-id and without the devices to connect (--connect, --also).
 QStringList arguments(const QString &id);
+/// The same from @p given instead of this QtDMM's own (tests).
+QStringList arguments(const QString &id, const QStringList &given);
 
 /// Brings profile @p id to the front when it runs, else starts it.
 bool open(const QString &id, const QString &configDir = {}, QString *error = nullptr);

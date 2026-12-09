@@ -827,6 +827,23 @@ int main(int argc, char **argv)
     c.flush();
     check(waitFor([&] { return supply.state(0).output; }), "local: a script with its token switches on");
     check(r.clientCount() == 0, "local: not counted as a client of the public server");
+    {
+      // something else on the scripts' way in, without a token: no outputs,
+      // whatever the setting, and no scripts started
+      r.setOutputControl(true);
+      r.setScriptControl(true);
+      QTcpSocket stranger;
+      stranger.connectToHost(QHostAddress::LocalHost, r.localPort());
+      check(stranger.waitForConnected(2000), "local: a stranger connected");
+      stranger.write("OUTP2 ON;:QTDMM:SCR:RUN \"x\";:SYST:ERR?;:SYST:ERR?\n");
+      stranger.flush();
+      QByteArray answer;
+      waitFor([&] { answer += stranger.readAll(); return answer.count('\n') >= 1; }, 3000);
+      check(!supply.state(1).output && answer.startsWith("-203,") && !answer.contains("No error"),
+            "local: no token, no outputs and no script start: " + QString::fromUtf8(answer));
+      r.setOutputControl(false);
+      r.setScriptControl(false);
+    }
     r.stop();   // the public server stops: the script stays
     QCoreApplication::processEvents();
     check(c.state() == QAbstractSocket::ConnectedState && supply.state(0).output, "local: stays when the server stops");

@@ -106,6 +106,9 @@ int main(int argc, char **argv)
 
   check(Profiles::arguments("lab").endsWith("lab"), "arguments with --config-id");
   check(!Profiles::arguments({}).contains("--config-id"), "the default: without --config-id");
+  check(Profiles::arguments("lab", { "--debug", "--connect", "a", "--also=b", "-connect", "c", "--config-id", "x", "--vxi11-rpc", "own" })
+          == QStringList({ "--debug", "--vxi11-rpc", "own", "--config-id", "lab" }),
+        "another profile: without this one's devices and id");
 
   const QString picture = Profiles::previewFile(Profiles::settingsFile("lab", cfg));
   const QFileInfo settingsInfo(Profiles::settingsFile("lab", cfg));

@@ -4,6 +4,7 @@
 
 #include "core/projectfolder.h"
 #include "core/workspacefile.h"
+#include "ui/scripteditor.h"
 #include "recording/zipfile.h"
 
 #include <algorithm>
@@ -852,7 +853,10 @@ void BasketWidget::addSLOT()
 
 void BasketWidget::openWithSystem(const QString &path)
 {
-  if (!QDesktopServices::openUrl(QUrl::fromLocalFile(path)))
+  // a script is edited, not run (Windows runs a .py it opens)
+  const bool opened = path.endsWith(".py", Qt::CaseInsensitive) ? ScriptEditor::openExternally(path)
+                                                                 : QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+  if (!opened)
     Q_EMIT error(tr("No program opens %1").arg(QDir::toNativeSeparators(path)));
 }
 
