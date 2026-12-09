@@ -14,33 +14,6 @@ QString usbId(const QString &text)
   return ok && id <= 0xFFFF ? QString::number(id, 16).rightJustified(4, '0') : QString();
 }
 
-/// "host:port" or "host"; IPv6 in brackets ("[::1]:5025"), a bare IPv6 address without a port
-void hostPort(const QString &text, QString *host, quint16 *port, quint16 fallback)
-{
-  const QString t = text.trimmed();
-  *port = fallback;
-  QString h = t, p;
-  if (t.startsWith('['))
-  {
-    const qsizetype close = t.indexOf(']');
-    h = close > 0 ? t.mid(1, close - 1) : QString();
-    if (close > 0 && t.mid(close + 1).startsWith(':'))
-      p = t.mid(close + 2);
-  }
-  else if (t.count(':') == 1)
-  {
-    h = t.section(':', 0, 0);
-    p = t.section(':', 1);
-  }
-  bool ok = false;
-  const uint n = p.toUInt(&ok);
-  if (!p.isEmpty() && (!ok || n == 0 || n > 0xFFFF))
-    h.clear();   // "host:x": no address
-  else if (ok)
-    *port = quint16(n);
-  *host = h;
-}
-
 InstrumentAddress visa(const QString &entry)
 {
   InstrumentAddress a;
@@ -109,7 +82,8 @@ InstrumentAddress InstrumentAddress::parse(const QString &entry)
     if (isVisa(rest))
       return visa(rest);
     a.kind = Kind::Socket;
-    hostPort(rest, &a.host, &a.port, kScpiPort);
+    if (!splitHostPort(rest, &a.host, &a.port, kScpiPort))
+      a.host.clear();   // "host:x": no address
     if (a.host.isEmpty())
       a.kind = Kind::None;
     return a;
@@ -143,10 +117,43 @@ QString InstrumentAddress::text() const
   {
     case Kind::UsbPath:
     case Kind::UsbIds: return path;
-    case Kind::Socket: return QStringLiteral("%1:%2").arg(host.contains(':') ? '[' + host + ']' : host).arg(port);
+    case Kind::Socket: return hostPort(host, port);
     case Kind::Vxi11:  return host + ' ' + name;
     case Kind::Hislip: return QStringLiteral("%1 %2:%3").arg(host, name).arg(port);
     case Kind::None:   break;
   }
   return QString();
+}
+
+bool InstrumentAddress::splitHostPort(const QString &text, QString *host, quint16 *port, quint16 fallback)
+{
+  const QString t = text.trimmed();
+  *port = fallback;
+  QString h = t, p;
+  if (t.startsWith('['))
+  {
+    const qsizetype close = t.indexOf(']');
+    h = close > 0 ? t.mid(1, close - 1) : QString();
+    if (close > 0 && t.mid(close + 1).startsWith(':'))
+      p = t.mid(close + 2);
+  }
+  else if (t.count(':') == 1)
+  {
+    h = t.section(':', 0, 0);
+    p = t.section(':', 1);
+  }
+  *host = h;
+  if (p.isEmpty())
+    return true;
+  bool ok = false;
+  const uint n = p.toUInt(&ok);
+  if (!ok || n == 0 || n > 0xFFFF)
+    return false;   // "host:x": no address
+  *port = quint16(n);
+  return true;
+}
+
+QString InstrumentAddress::hostPort(const QString &host, int port)
+{
+  return QStringLiteral("%1:%2").arg(host.contains(':') ? '[' + host + ']' : host).arg(port);
 }

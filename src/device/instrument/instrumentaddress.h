@@ -40,6 +40,13 @@ struct InstrumentAddress
   /// For messages: "/dev/usbtmc0", "192.168.1.5:5025", "host hislip0".
   QString text() const;
 
+  /// Splits "host:port" or "host"; IPv6 in brackets ("[::1]:5025"), a bare IPv6 address has no port.
+  /// @p port is @p fallback without one. Returns false for a port that is no number in 1..65535;
+  /// @p host still gets the host part then.
+  static bool splitHostPort(const QString &text, QString *host, quint16 *port, quint16 fallback);
+  /// "host:port", an IPv6 host in brackets.
+  static QString hostPort(const QString &host, int port);
+
   static constexpr quint16 kScpiPort = 5025;
   static constexpr quint16 kHislipPort = 4880;
 };

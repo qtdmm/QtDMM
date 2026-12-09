@@ -147,6 +147,11 @@ protected:
 
 private:
   QToolButton *tile(const QString &icon, const QString &text, const QString &toolTip);
+  QWidget    *buildConnectionPage();
+  QWidget    *buildPortPage();
+  QWidget    *buildDevicePage();
+  QWidget    *buildTargetPage();
+  QWidget    *buildKindPage();
   void        showPage(Page page);
   void        updateButtons();
   /// The name follows the model until it is typed in.
@@ -164,6 +169,10 @@ private:
   /// From page 2 to page 3: the find (or the typed port) into the fields,
   /// a known entry with its name.
   void        takePort();
+  /// The device key for a port typed: "SERIAL ...", "USBTMC ...", "RFC2217 ..." or the entry as it is.
+  QString     deviceEntry(const QString &port) const;
+  /// Sets the model list for the connection; the model to start with, @p model unless *IDN? named one.
+  QString     filterModels(const QString &port, const QString &model);
   /// Page 4: the picture of the kind of instrument and what was set up.
   void        updateDeviceInfo();
 
