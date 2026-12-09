@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Bode plot (magnitude) of a filter: the generator sweeps the frequency in
 decades, a scope or meter channel reads the output amplitude (RMS). QtDMM's
-window Results shows gain in dB over frequency; switch its X axis to log.
+window Results shows gain in dB over a log frequency axis.
 
     python3 bode.py --gen DG812 --meter SDS215S --meter-channel 2 --start 10 --stop 100000
 """
@@ -18,7 +18,7 @@ p.add_argument("--host", help="default: QTDMM_HOST, else localhost")
 p.add_argument("--port", type=int)
 qtdmm.add_device(p, "--gen", kind="generator", label="Generator", required=True, help="the generator")
 qtdmm.add_option(p, "--gen-channel", label="Generator channel", type=int, default=1)
-qtdmm.add_device(p, "--meter", kind="meter", label="Meter", required=True, help="scope or meter reading the output (AC RMS)")
+qtdmm.add_device(p, "--meter", kind="voltage", label="Meter", required=True, help="scope or meter reading the output (AC RMS)")
 p.add_argument("--meter-channel", type=int, default=1)
 p.add_argument("--start", type=float, default=10.0)
 p.add_argument("--stop", type=float, default=100e3)

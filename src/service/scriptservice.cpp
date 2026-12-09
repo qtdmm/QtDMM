@@ -121,7 +121,7 @@ QList<ScriptArgs::Instrument> ScriptService::instruments() const
     if (!d || ids[i].isEmpty())
       continue;
     out << ScriptArgs::Instrument{ ids[i], d->name(), d->connected(), d->powerSupply() != nullptr,
-                                   d->functionGenerator() != nullptr };
+                                   d->functionGenerator() != nullptr, d->hasUnit(QStringLiteral("V")) };
   }
   return out;
 }

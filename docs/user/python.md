@@ -106,7 +106,9 @@ devices by name (the script gets their SCPI name). An argument is a device
 when it is added with `qtdmm.add_device(parser, "--psu", help="the supply")`
 (that is `metavar="DEVICE"`) or is called `--psu`, `--meter`, `--gen`,
 `--load`, `--dmm`, `--scope`. `kind="supply"`, `"generator"` or `"meter"`
-lists only those (`--psu`, `--gen`, `--meter` and `--dmm` imply it); with
+lists only those (`--psu`, `--gen`, `--meter` and `--dmm` imply it);
+`kind="voltage"` lists the devices with a value in volts, a generator
+too (its RMS); with
 one device that fits, it is chosen. `label="Power supply"` names the field;
 for other arguments `qtdmm.add_option(parser, "--tol", label="Tolerance",
 ...)` does the same, else the name of the argument is the label. The form

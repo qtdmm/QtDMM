@@ -759,6 +759,8 @@ protected:
   bool        eventFilter(QObject *watched, QEvent *event) override;
   /// Saves window state; vetoed by InstanceWidget::closeWin() on unsaved data.
   void        closeEvent(QCloseEvent *)Q_DECL_OVERRIDE;
+  /// Asks before quitting stops @p running scripts; true: quit.
+  bool        confirmQuitScripts(int running);
   /// No context menu to hide the toolbars: they are always there.
   QMenu      *createPopupMenu() override;
   /// A size we did not ask for came from the user (or the window manager

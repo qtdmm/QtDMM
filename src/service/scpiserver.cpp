@@ -158,6 +158,16 @@ bool ScpiServer::outputsAllowed() const
   return m_outputControl;
 }
 
+QString ScpiServer::refuseOutputs(bool &isQuery)
+{
+  // why, so the script's author knows where to allow it
+  if (m_tokenOf.contains(m_client))
+    return refuse(isQuery, -203, "Command protected; this script may not switch outputs, allow it when starting it");
+  if (fromLocal())
+    return refuse(isQuery, -203, "Command protected; only a script QtDMM started may switch outputs here");
+  return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+}
+
 bool ScpiServer::fromLocal() const
 {
   return std::any_of(m_localClients.cbegin(), m_localClients.cend(),
@@ -840,7 +850,7 @@ QString ScpiServer::handleScript(const Command &cmd, const QString &leaf, bool &
     if (!queryOnly(cmd, isQuery))
       return {};
     if (!named)
-      return refuse(isQuery, -109, "Missing parameter");
+      return QStringLiteral("IDLE,-1");   // no script named: none runs, as before; no error a poll would pile up
     if (m_scripts->runnerOf(entry.path))
       return QStringLiteral("RUN");
     const std::optional<int> code = m_scripts->lastExit(entry.path);
@@ -1719,7 +1729,7 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
     return number(std::isnan(set) ? sent : set);
   }
   if (!outputsAllowed())
-    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+    return refuseOutputs(isQuery);
   const PowerSupply::ChannelInfo info = supply->channel(ch);
   if (!(info.caps & (voltage ? PowerSupply::SetVoltage : PowerSupply::SetCurrent)))
     return refuse(isQuery, -241, "Hardware missing; the channel cannot set it");
@@ -1790,7 +1800,7 @@ QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
     return {};
   // off is always safe; on only when allowed
   if (*on && !outputsAllowed())
-    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+    return refuseOutputs(isQuery);
   if (!request(*on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
   dev().m_sent.insert(ch, *on ? 1 : 0);
@@ -1950,7 +1960,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
       return {};
     }
     if (!outputsAllowed())
-      return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+      return refuseOutputs(isQuery);
     const QString arg = unquote(cmd.args.trimmed());
     if (arg.isEmpty())
       return refuse(isQuery, -109, "Missing parameter");
@@ -2017,7 +2027,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
     return number(std::isnan(v) ? st.requested[size_t(*value)] : v);
   }
   if (!outputsAllowed())
-    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
+    return refuseOutputs(isQuery);
   const QString arg = cmd.args.trimmed().toUpper();
   if (arg.isEmpty())
     return refuse(isQuery, -109, "Missing parameter");

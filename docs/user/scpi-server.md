@@ -353,7 +353,7 @@ a test system that only speaks SCPI runs a prepared measurement.
 | `QTDMM:SCRipt:CATalog?` | the scripts: `"<name>","project\|own\|example",...` |
 | `QTDMM:SCRipt:RUN "<name>"[,"<arguments>"]` | starts it; without arguments with the last ones (those of its form). `"project/<name>"`, `"own/<name>"`, `"example/<name>"` when a name is there twice. Quotes in the arguments are doubled: `"--name ""run 1"""` |
 | `QTDMM:SCRipt:STOP ["<name>"]` | stops it, or every script, as the Stop button (Ctrl+C for the script) |
-| `QTDMM:SCRipt:STATe? "<name>"` | `RUN`, `IDLE,<exit code>` after a run (-1 stopped or crashed), `IDLE` before one |
+| `QTDMM:SCRipt:STATe? "<name>"` | `RUN`, `IDLE,<exit code>` after a run (-1 stopped or crashed), `IDLE` before one; without a name `IDLE,-1` |
 | `QTDMM:SCRipt:OUTPut? "<name>"` | the last 4 KB it printed, line breaks as `\n` |
 
 Starting needs **Settings → SCPI server → Remote control may start

@@ -34,12 +34,14 @@ struct ScriptArgs
     bool    connected = false;
     bool    supply = false;
     bool    generator = false;
+    bool    voltage = false;   ///< a value of it is in V (a generator's RMS too)
     /// Whether it is what @p kind asks for: a meter is anything but a
-    /// generator (a supply with a meter in it reads too).
+    /// generator (a supply with a meter in it reads too); "voltage" anything
+    /// with a value in V, a generator too.
     bool    is(const QString &kind) const
     {
       return kind.isEmpty() || (kind == "supply" && supply) || (kind == "generator" && generator)
-             || (kind == "meter" && !generator);
+             || (kind == "meter" && !generator) || (kind == "voltage" && voltage);
     }
   };
 

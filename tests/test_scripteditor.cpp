@@ -161,9 +161,10 @@ int main(int argc, char **argv)
     check(ScriptLibrary::list(project.path(), cfg.configDir()).value(0).path == copy, "scripts: listed with the project's");
     ScriptsMenu none(&service, &cfg, [] { return QString(); }, &window);
     check(none.targetDir() == ScriptLibrary::ownDir(cfg.configDir()), "scripts: without a project, one's own folder");
-    check(menu.editor()->currentEdit() != nullptr, "scripts: the copy open in the editor");
+    check(menu.editor()->currentEdit() != nullptr && menu.editor()->isVisible(), "scripts: the copy open in the editor");
     menu.editor()->discard(copy);
-    check(menu.editor()->currentEdit() == nullptr, "scripts: its tab closed when it goes");
+    check(menu.editor()->currentEdit() == nullptr && !menu.editor()->isVisible(),
+          "scripts: its tab closed when it goes, the empty editor too");
     lib.setOnToolbar(copy, true);
     lib.forget(copy);
     check(!lib.onToolbar(copy), "scripts: forgotten, no button");
