@@ -319,6 +319,18 @@ bool ScriptEditor::maySave(Tab *tab)
   return answer == QMessageBox::Discard || saveTab(tab);
 }
 
+void ScriptEditor::discard(const QString &path)
+{
+  const QString abs = QFileInfo(path).absoluteFilePath();
+  for (int i = 0; i < m_tabs->count(); ++i)
+    if (Tab *t = tabOf(i); t && QFileInfo(t->path).absoluteFilePath() == abs)
+    {
+      t->edit->document()->setModified(false);
+      closeTab(i);
+      return;
+    }
+}
+
 void ScriptEditor::closeTab(int index)
 {
   Tab *t = tabOf(index);

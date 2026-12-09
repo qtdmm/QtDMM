@@ -112,6 +112,16 @@ void ScriptLibrary::setEntry(const QString &path, const QVariantMap &entry)
   setState(s);
 }
 
+void ScriptLibrary::forget(const QString &path)
+{
+  QVariantMap s = state();
+  QVariantMap scripts = s.value("scripts").toMap();
+  if (scripts.remove(QFileInfo(path).absoluteFilePath()) == 0)
+    return;
+  s.insert("scripts", scripts);
+  setState(s);
+}
+
 bool ScriptLibrary::isTrusted(const Entry &entry) const
 {
   if (entry.origin != Project)

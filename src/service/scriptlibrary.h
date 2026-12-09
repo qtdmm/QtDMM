@@ -62,6 +62,8 @@ public:
   void        setSkipForm(const QString &path, bool skip);
   QStringList arguments(const QString &path) const;
   void        setArguments(const QString &path, const QStringList &arguments);
+  /// Drops what is kept for @p path (toolbar, key, arguments ...): the file went.
+  void        forget(const QString &path);
 
   /// The contents' SHA-256 in hex; empty when it cannot be read.
   static QString hashOf(const QString &path);

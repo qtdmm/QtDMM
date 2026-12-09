@@ -77,16 +77,21 @@ off for scripts.
 The toolbar button **Scripts** runs scripts from inside QtDMM; no
 `pip install` needed, QtDMM brings the package along. It lists:
 
-- the scripts of the open project (its folder `scripts`),
-- your own (`scripts` in QtDMM's configuration folder),
-- the examples (read only; *Copy to my scripts* makes one your own).
+- the scripts of the open project (its folder `scripts`, the default
+  project's too),
+- older scripts of your own (`scripts` in QtDMM's configuration folder),
+- the examples (read only; *Copy to the project* puts one into the
+  project's `scripts` to change it; one there of that name is replaced
+  only after asking, the old file goes to the trash).
 
 Each has *Run*, *Run with arguments...* (kept for the next run), *May
-switch outputs*, *On the toolbar* (a button of its own on the toolbar
-*Script buttons*), *Key...* (a key that runs it; one another command has
-is refused) and *Edit*. In the project view a script opens in the script
-editor with a double click, and *Run script* runs it. *New script* writes a small start with the
-names of the open devices and opens it in the script editor.
+switch outputs*, *On the toolbar* (a button on the toolbar right after
+*Scripts*), *Key...* (a key that runs it; one another command has is
+refused), *Edit* and *Delete...* (to the trash, after asking; its button
+and key go too). In the project view the folder *Scripts* holds them: a
+script opens in the script editor with a double click, and *Run script*
+runs it. *New script...* writes a small start with the names of the open
+devices into the project's `scripts` and opens it in the script editor.
 
 **A form instead of a command line.** A script that reads its arguments
 with `argparse` (and imports `qtdmm`) gets a form when it runs from QtDMM:
