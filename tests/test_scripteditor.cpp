@@ -16,6 +16,7 @@
 #include "ui/scripteditor.h"
 #include "ui/scriptsmenu.h"
 #include "ui/scriptargsdialog.h"
+#include <QLineEdit>
 #include "service/scpiserver.h"
 #include "recording/resulttable.h"
 #include "ui/resultswidget.h"
@@ -92,7 +93,7 @@ int main(int argc, char **argv)
     QTemporaryDir cfgDir;
     Settings cfg("editor", cfgDir.path());
     QString ranPath;
-    ScriptEditor editor(&cfg, [&](const QString &p, bool) -> ScriptRunner * { ranPath = p; return nullptr; },
+    ScriptEditor editor(&cfg, [&](const QString &p) -> ScriptRunner * { ranPath = p; return nullptr; },
                         [] { return QStringList{ "SIMPSU" }; }, nullptr);
     const QString file = dir.filePath("t.py");
     {
@@ -290,19 +291,28 @@ int main(int argc, char **argv)
           "title from the docstring: " + ScriptLibrary::titleOf(f.fileName()));
   }
 
-  // the editor's toolbar: fixed, Run with a menu, Device with the devices
+  // no argparse: one line for the command line, kept in the values
+  {
+    ScriptArgsDialog line("x", ScriptArgs(), { { ScriptArgsDialog::kCommandLine, "-n 3" } }, {}, false);
+    auto *edit = qobject_cast<QLineEdit *>(line.field(ScriptArgsDialog::kCommandLine));
+    check(edit && edit->text() == "-n 3", "no form: the line with the last arguments");
+    edit->setText("--name \"a b\"");
+    check(line.values().value(ScriptArgsDialog::kCommandLine) == "--name \"a b\"", "no form: the line in the values");
+  }
+
+  // the editor's toolbar: fixed, Device with the devices
   {
     QTemporaryDir cfgDir;
     Settings cfg("editor3", cfgDir.path());
-    ScriptEditor editor(&cfg, [](const QString &, bool) -> ScriptRunner * { return nullptr; },
+    ScriptEditor editor(&cfg, [](const QString &) -> ScriptRunner * { return nullptr; },
                         [] { return QStringList{ "SIMPSU" }; }, nullptr);
     auto *bar = editor.findChild<QToolBar *>("ScriptToolBar");
     QStringList withMenu;
     for (QAction *a : bar->actions())
       if (a->menu())
         withMenu << QString(a->text()).remove('&');
-    check(bar && !bar->isMovable() && withMenu == QStringList{ "Run", "Device" },
-          "editor toolbar: not movable, Run and Device with a menu " + withMenu.join(','));
+    check(bar && !bar->isMovable() && withMenu == QStringList{ "Device" },
+          "editor toolbar: not movable, Device with a menu " + withMenu.join(','));
     editor.setToolButtonStyle(Qt::ToolButtonIconOnly);
     check(bar->toolButtonStyle() == Qt::ToolButtonIconOnly, "editor toolbar: the window's style");
   }
@@ -347,7 +357,7 @@ int main(int argc, char **argv)
     Settings cfg("editor2", cfgDir.path());
     ScriptRunner runner;
     runner.setPackageDir(package);
-    ScriptEditor editor(&cfg, [&](const QString &p, bool) -> ScriptRunner * { return runner.start(p) ? &runner : nullptr; },
+    ScriptEditor editor(&cfg, [&](const QString &p) -> ScriptRunner * { return runner.start(p) ? &runner : nullptr; },
                         [] { return QStringList(); }, nullptr);
     const QString file = dir.filePath("fails.py");
     {

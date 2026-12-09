@@ -127,7 +127,7 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   layout->addWidget(m_findBar);
   setCentralWidget(central);
 
-  // Save | Run (arrow: with arguments) Stop | Find | Device (arrow: the
+  // Save | Run Stop | Find | Device (arrow: the
   // devices) | External editor; text as on the main toolbar (setToolButtonStyle)
   QToolBar *bar = addToolBar(tr("Script"));
   bar->setObjectName("ScriptToolBar");
@@ -136,16 +136,9 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   QAction *saveAction = bar->addAction(QIcon::fromTheme("document-save"), tr("&Save"), this, [this] { save(); });
   saveAction->setShortcut(QKeySequence::Save);
   bar->addSeparator();
-  m_runAction = bar->addAction(QIcon::fromTheme("media-playback-start"), tr("R&un"), this, [this] { run(false); });
+  m_runAction = bar->addAction(QIcon::fromTheme("media-playback-start"), tr("R&un"), this, [this] { run(); });
   m_runAction->setShortcut(Qt::Key_F5);
   m_runAction->setToolTip(tr("Saves and runs the script (F5)"));
-  auto *runMenu = new QMenu(this);
-  QAction *runArgs = runMenu->addAction(tr("Run with &arguments..."), this, [this] { run(true); });
-  runArgs->setShortcut(Qt::SHIFT | Qt::Key_F5);
-  addAction(runArgs);   // its key without the menu open
-  m_runAction->setMenu(runMenu);
-  if (auto *button = qobject_cast<QToolButton *>(bar->widgetForAction(m_runAction)))
-    button->setPopupMode(QToolButton::MenuButtonPopup);
   m_stopAction = bar->addAction(QIcon::fromTheme("process-stop"), tr("S&top"), this, &ScriptEditor::stop);
   m_stopAction->setEnabled(false);
   bar->addSeparator();
@@ -390,14 +383,14 @@ void ScriptEditor::fileChanged(const QString &path)
   }
 }
 
-void ScriptEditor::run(bool askArguments)
+void ScriptEditor::run()
 {
   Tab *t = current();
   if (!t || (t->runner && t->runner->isRunning()))
     return;
   if (t->edit->document()->isModified() && !saveTab(t))
     return;
-  ScriptRunner *runner = m_runner(t->path, askArguments);
+  ScriptRunner *runner = m_runner(t->path);
   if (!runner)
     return;
   t->runner = runner;

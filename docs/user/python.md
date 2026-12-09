@@ -80,12 +80,11 @@ The toolbar button **Scripts** runs scripts from inside QtDMM; no
 - the scripts of the open project (its folder `scripts`, the default
   project's too),
 - older scripts of your own (`scripts` in QtDMM's configuration folder),
-- the examples (read only; *Copy to the project* puts one into the
+- the examples, in the submenu *Examples* (read only; *Copy to the project* puts one into the
   project's `scripts` to change it; one there of that name is replaced
   only after asking, the old file goes to the trash).
 
-Each has *Run*, *Run with arguments...* (kept for the next run), *May
-switch outputs*, *On the toolbar* (a button on the toolbar right after
+Each has *Run*, *Ask before running*, *May switch outputs*, *On the toolbar* (a button on the toolbar right after
 *Scripts*), *Key...* (a key that runs it; one another command has is
 refused), *Edit* and *Delete...* (to the trash, after asking; its button
 and key go too). In the project view the folder *Scripts* holds them: a
@@ -107,8 +106,9 @@ for other arguments `qtdmm.add_option(parser, "--tol", label="Tolerance",
 ...)` does the same, else the name of the argument is the label. The form
 also holds the tick whether the script may switch outputs. The last values
 are filled in; *Next time run with these values without asking* skips the
-form, *Ask before running* in the script's menu brings it back. *Run with
-arguments...* still takes a command line as text. To build the form QtDMM
+form, *Ask before running* in the script's menu brings it back. A script
+without `argparse` gets the same window with one line *Arguments*, taken
+as on a command line (with a space in quotes). To build the form QtDMM
 starts the script briefly with `QTDMM_DESCRIBE=1`: the package answers at
 `parse_args()` and ends it, and `connect()` does nothing then.
 
@@ -126,8 +126,8 @@ highlighted, line numbers, Tab as four spaces, the indent kept (one more
 after a `:`), Ctrl+/ comments lines in and out, Ctrl+F finds, Ctrl+H
 replaces. F5 saves and runs the script; its output shows below the text,
 and the lines of a traceback are links to the line; a command QtDMM
-refused shows as one such line, not a traceback through the package. The
-arrow at *Run* has *Run with arguments...* (Shift+F5); *Device* lists the
+refused shows as one such line, not a traceback through the package.
+*Device* lists the
 open devices and inserts `qd.device("...")`. *External editor* opens the
 file in your own editor; what you save there is read in again.
 
