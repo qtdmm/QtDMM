@@ -564,7 +564,9 @@ void MeterConnection::timerEvent(QTimerEvent *)
   }
 #endif
   // a meter in HOLD may send nothing until HOLD goes off (OWON CM2100B,
-  // dmm-tools fe8fb3a1): the held value stands, the link is fine
+  // dmm-tools fe8fb3a1): the held value stands, the link is fine. The
+  // price: a meter that goes away while in HOLD (a BLE one out of range)
+  // stays "connected" with its held value until a frame comes again
   if ((m_state == LinkState::Connecting || m_state == LinkState::Connected || m_state == LinkState::Timeout)
       && m_lastFrame.elapsed() > m_timeoutMs && !m_held)
     setState(LinkState::Timeout, timeoutMessage());

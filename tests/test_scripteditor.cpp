@@ -93,7 +93,7 @@ int main(int argc, char **argv)
     QTemporaryDir cfgDir;
     Settings cfg("editor", cfgDir.path());
     QString ranPath;
-    ScriptEditor editor(&cfg, [&](const QString &p) -> ScriptRunner * { ranPath = p; return nullptr; },
+    ScriptEditor editor(&cfg, [&](const QString &p, auto started) { ranPath = p; started(nullptr); },
                         [] { return QStringList{ "SIMPSU" }; }, nullptr);
     const QString file = dir.filePath("t.py");
     {
@@ -314,7 +314,7 @@ int main(int argc, char **argv)
   {
     QTemporaryDir cfgDir;
     Settings cfg("editor3", cfgDir.path());
-    ScriptEditor editor(&cfg, [](const QString &) -> ScriptRunner * { return nullptr; },
+    ScriptEditor editor(&cfg, [](const QString &, auto started) { started(nullptr); },
                         [] { return QStringList{ "SIMPSU" }; }, nullptr);
     auto *bar = editor.findChild<QToolBar *>("ScriptToolBar");
     QStringList withMenu;
@@ -367,7 +367,7 @@ int main(int argc, char **argv)
     Settings cfg("editor2", cfgDir.path());
     ScriptRunner runner;
     runner.setPackageDir(package);
-    ScriptEditor editor(&cfg, [&](const QString &p) -> ScriptRunner * { return runner.start(p) ? &runner : nullptr; },
+    ScriptEditor editor(&cfg, [&](const QString &p, auto started) { started(runner.start(p) ? &runner : nullptr); },
                         [] { return QStringList(); }, nullptr);
     const QString file = dir.filePath("fails.py");
     {

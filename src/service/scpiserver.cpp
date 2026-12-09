@@ -872,13 +872,13 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   {
     if (cmd.query)
       return m_remote.value(m_client).hold ? QStringLiteral("1") : QStringLiteral("0");
-    const QString a = cmd.args.trimmed().toUpper();
-    if (a != "ON" && a != "1" && a != "OFF" && a != "0")
-      return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+    const std::optional<bool> on = onOff(cmd.args, isQuery);
+    if (!on)
+      return {};
     if (m_client == 0)
       return refuse(isQuery, -221, "Settings conflict; no connection to hold for");
     const bool before = m_remote.contains(m_client);
-    m_remote[m_client].hold = a == "ON" || a == "1";
+    m_remote[m_client].hold = *on;
     if (!before)
       Q_EMIT remoteClientsChanged(remoteClients());
     return {};
@@ -899,14 +899,13 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
       return refuse(isQuery, -113, "Undefined header");
     if (cmd.query)
       return (x ? m_results->logX() : m_results->logY()) ? QStringLiteral("1") : QStringLiteral("0");
-    const QString a = cmd.args.trimmed().toUpper();
-    if (a != "ON" && a != "1" && a != "OFF" && a != "0")
-      return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
-    const bool on = a == "ON" || a == "1";
+    const std::optional<bool> on = onOff(cmd.args, isQuery);
+    if (!on)
+      return {};
     if (x)
-      m_results->setLogX(on);
+      m_results->setLogX(*on);
     else
-      m_results->setLogY(on);
+      m_results->setLogY(*on);
     return {};
   }
 
@@ -1178,6 +1177,17 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   return refuse(isQuery, -113, "Undefined header");
 }
 
+std::optional<bool> ScpiServer::onOff(const QString &args, bool &isQuery)
+{
+  const QString a = args.trimmed().toUpper();
+  if (a == "ON" || a == "1")
+    return true;
+  if (a == "OFF" || a == "0")
+    return false;
+  refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+  return std::nullopt;
+}
+
 QString ScpiServer::refuse(bool &isQuery, int code, const QString &text)
 {
   pushError(code, text);
@@ -1248,13 +1258,8 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
   {
     if (cmd.query)
       return dev().m_connected ? "1" : "0";
-    const QString a = cmd.args.toUpper();
-    if (a == "ON" || a == "1")
-      Q_EMIT dev().connectRequested(true);
-    else if (a == "OFF" || a == "0")
-      Q_EMIT dev().connectRequested(false);
-    else
-      pushError(a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
+    if (const std::optional<bool> on = onOff(cmd.args, isQuery))
+      Q_EMIT dev().connectRequested(*on);
     return {};
   }
 
@@ -1450,12 +1455,10 @@ QString ScpiServer::handleLimit(const Command &cmd, bool &isQuery)
   {
     if (cmd.query)
       return test.enabled ? "1" : "0";
-    const QString a = arg.toUpper();
-    if (a.isEmpty())
-      return refuse(isQuery, -109, "Missing parameter");
-    if (a != "ON" && a != "1" && a != "OFF" && a != "0")
-      return refuse(isQuery, -224, "Illegal parameter value");
-    test.enabled = a == "ON" || a == "1";
+    const std::optional<bool> on = onOff(arg, isQuery);
+    if (!on)
+      return {};
+    test.enabled = *on;
     src.setLimitTest(test);
     return {};
   }
@@ -1748,30 +1751,44 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
 
 QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
 {
-  // OUTPut[n][:STATe] ON|OFF|1|0
+  // OUTPut[n][:STATe] ON|OFF|1|0, of a supply or else a generator
   if (cmd.path.size() > 2 || (cmd.path.size() == 2 && !matches(cmd.path[1], "STATe")))
     return refuse(isQuery, -113, "Undefined header");
-  if (!dev().m_supply && dev().m_generator)
-    return generatorOutput(cmd, isQuery);
-  PowerSupply *supply = nullptr;
-  const int ch = supplyChannel(cmd, isQuery, supply);
-  if (ch < 0)
-    return {};
+  QObject *device = nullptr;
+  int ch = -1;
+  bool current = false;
+  std::function<bool(bool)> request;
+  if (FunctionGenerator *gen = dev().m_supply ? nullptr : dev().m_generator.data())
+  {
+    ch = channelOf(cmd, isQuery, gen->channelCount());
+    if (ch < 0)
+      return {};
+    device = gen;
+    current = gen->state(ch).output;
+    request = [gen, ch](bool on) { return gen->requestOutput(ch, on); };
+  }
+  else
+  {
+    PowerSupply *supply = nullptr;
+    ch = supplyChannel(cmd, isQuery, supply);
+    if (ch < 0)
+      return {};
+    device = supply;
+    current = supply->state(ch).output;
+    request = [supply, ch](bool on) { return supply->requestOutput(ch, on); };
+  }
   if (cmd.query)
-    return supply->state(ch).output ? QStringLiteral("1") : QStringLiteral("0");
-  const QString a = cmd.args.trimmed().toUpper();
-  bool on = false;
-  if (a == "ON" || a == "1")
-    on = true;
-  else if (a != "OFF" && a != "0")
-    return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
-  // off is always safe; on only when the settings allow it
-  if (on && !outputsAllowed())
+    return current ? QStringLiteral("1") : QStringLiteral("0");
+  const std::optional<bool> on = onOff(cmd.args, isQuery);
+  if (!on)
+    return {};
+  // off is always safe; on only when allowed
+  if (*on && !outputsAllowed())
     return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
-  if (!supply->requestOutput(ch, on))
+  if (!request(*on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
-  dev().m_sent.insert(ch, on ? 1 : 0);
-  remember(supply, ch, on);
+  dev().m_sent.insert(ch, *on ? 1 : 0);
+  remember(device, ch, *on);
   return {};
 }
 
@@ -2015,29 +2032,6 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
   remember(gen, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
-  return {};
-}
-
-QString ScpiServer::generatorOutput(const Command &cmd, bool &isQuery)
-{
-  FunctionGenerator *gen = dev().m_generator;
-  const int ch = channelOf(cmd, isQuery, gen->channelCount());
-  if (ch < 0)
-    return {};
-  if (cmd.query)
-    return gen->state(ch).output ? QStringLiteral("1") : QStringLiteral("0");
-  const QString a = cmd.args.trimmed().toUpper();
-  bool on = false;
-  if (a == "ON" || a == "1")
-    on = true;
-  else if (a != "OFF" && a != "0")
-    return refuse(isQuery, a.isEmpty() ? -109 : -224, a.isEmpty() ? "Missing parameter" : "Illegal parameter value");
-  if (on && !outputsAllowed())
-    return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
-  if (!gen->requestOutput(ch, on))
-    return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
-  dev().m_sent.insert(ch, on ? 1 : 0);
-  remember(gen, ch, on);
   return {};
 }
 

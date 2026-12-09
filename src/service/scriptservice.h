@@ -6,12 +6,14 @@
 #include "service/scriptlibrary.h"
 
 #include <QHash>
-#include <optional>
 #include <QList>
 #include <QObject>
 #include <QStringList>
-#include <functional>
 
+#include <functional>
+#include <optional>
+
+class QProcess;
 class ScpiServer;
 class ScriptRunner;
 class Settings;
@@ -69,6 +71,11 @@ public:
   /// it before it does anything), at most @p timeoutMs. Kept by the file's
   /// contents; empty for a script without arguments or that does not say.
   ScriptArgs  describe(const QString &script, int timeoutMs = 5000);
+  /// The same without waiting: @p done gets the answer, at once when it is
+  /// known, else when the script answered (empty after @p timeoutMs);
+  /// not when @p context is gone by then.
+  void        describeAsync(const QString &script, QObject *context, std::function<void(const ScriptArgs &)> done,
+                            int timeoutMs = 5000);
   /// The names scripts reach the open devices by (INSTrument:CATalog?).
   QStringList deviceNames() const;
   /// The devices for a script's form: SCPI name, name, connected, kind.
@@ -84,6 +91,9 @@ Q_SIGNALS:
 private:
   /// Folders a script may import from (ScriptRunner::setImportDirs()).
   QStringList importDirs() const;
+  /// describe()'s start: the answer when there is one without asking the
+  /// script, else nullopt and @p p ready to start; @p hash the file's.
+  std::optional<ScriptArgs> prepareDescribe(const QString &script, QProcess &p, QString *hash);
   void        ended(ScriptRunner *runner, const QString &token);
 
   ScpiServer *m_scpi;

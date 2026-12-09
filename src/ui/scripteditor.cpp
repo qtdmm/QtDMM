@@ -243,6 +243,7 @@ bool ScriptEditor::open(const QString &path)
   t->output = new QTextBrowser(t->page);
   t->output->setOpenLinks(false);
   t->output->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+  t->output->document()->setMaximumBlockCount(20000);   // as the console: a script printing for hours
   t->output->hide();   // until it runs
   t->page->addWidget(t->edit);
   t->page->addWidget(t->output);
@@ -397,8 +398,14 @@ void ScriptEditor::run()
     return;
   if (t->edit->document()->isModified() && !saveTab(t))
     return;
-  ScriptRunner *runner = m_runner(t->path);
-  if (!runner)
+  const QString path = t->path;
+  m_runner(path, [this, t, path](ScriptRunner *runner) { attachRun(t, path, runner); });
+}
+
+void ScriptEditor::attachRun(Tab *t, const QString &path, ScriptRunner *runner)
+{
+  // the tab may have gone while the form was asked for
+  if (!runner || !m_open.contains(t) || t->path != path)
     return;
   t->runner = runner;
   t->output->clear();

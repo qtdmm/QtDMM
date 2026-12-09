@@ -208,7 +208,6 @@ private:
   /// [SOURce[n]:]FREQuency, FUNCtion, VOLTage[:OFFSet] for a function
   /// generator, and its OUTPut.
   QString handleGenerator(const Command &cmd, bool &isQuery);
-  QString generatorOutput(const Command &cmd, bool &isQuery);
   /// The channel of @p cmd (its largest numeric suffix) within @p count,
   /// 0-based, or -1 with -114 queued.
   int channelOf(const Command &cmd, bool &isQuery, int count);
@@ -220,6 +219,8 @@ private:
   void waitForOutputs();
   /// The meter the commands go to: the chosen one, or an empty stand-in.
   ScpiDevice &dev() const;
+  /// ON|OFF|1|0 in @p args; refused (-109 missing, -224 other) as nullopt.
+  std::optional<bool> onOff(const QString &args, bool &isQuery);
   /// A refused command: @p code queued, nothing to answer (isQuery false).
   QString refuse(bool &isQuery, int code, const QString &text);
   /// False and -100 queued when @p cmd is not a query, resp. is one.
