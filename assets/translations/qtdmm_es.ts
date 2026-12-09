@@ -10988,47 +10988,47 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
 <context>
     <name>ScriptArgsDialog</name>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="41"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="22"/>
         <source>Run %1</source>
         <translation>Ejecutar %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="85"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="66"/>
         <source>(none)</source>
         <translation>(ninguno)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="96"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="77"/>
         <source>%1 (not connected)</source>
         <translation>%1 (no conectado)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="145"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="126"/>
         <source>Arguments, as on a command line; with a space in quotes</source>
         <translation>Argumentos, como en una línea de comandos; con espacio entre comillas</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="147"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="128"/>
         <source>&amp;Arguments</source>
         <translation>&amp;Argumentos</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="151"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="132"/>
         <source>It may set power supplies and function generators and switch their outputs</source>
         <translation>Puede ajustar fuentes de alimentación y generadores de funciones y conmutar sus salidas</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="155"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="136"/>
         <source>Next time run with these values without asking</source>
         <translation>La próxima vez ejecutar con estos valores sin preguntar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="157"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="138"/>
         <source>The form comes back with Ask before running in the script&apos;s menu</source>
         <translation>El formulario vuelve con «Preguntar antes» en el menú del script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptargsdialog.cpp" line="160"/>
+        <location filename="../../src/ui/scriptargsdialog.cpp" line="141"/>
         <source>&amp;Run</source>
         <translation>&amp;Ejecutar</translation>
     </message>
@@ -11212,6 +11212,289 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
         <location filename="../../src/ui/scripteditor.cpp" line="561"/>
         <source>No device open</source>
         <translation>Ningún dispositivo abierto</translation>
+    </message>
+</context>
+<context>
+    <name>ScriptExamples</name>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="104"/>
+        <source>AC bandwidth of a multimeter</source>
+        <translation>Ancho de banda AC de un multímetro</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="105"/>
+        <source>AC bandwidth of a multimeter: the generator gives a sine of fixed amplitude at rising frequencies, the meter&apos;s AC reading is compared with the one at the first frequency. Where it drops by more than --drop percent is the meter&apos;s usable range.</source>
+        <translation>Ancho de banda AC de un multímetro: el generador da un seno de amplitud fija a frecuencias crecientes y la lectura AC del medidor se compara con la de la primera frecuencia. Donde cae más de --drop por ciento está el rango útil del medidor.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="106"/>
+        <source>Generator</source>
+        <translation>Generador</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="107"/>
+        <source>the generator</source>
+        <translation>el generador</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="108"/>
+        <source>Generator channel</source>
+        <translation>Canal del generador</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="109"/>
+        <source>Meter</source>
+        <translation>Medidor</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="110"/>
+        <source>the meter, set to AC volts</source>
+        <translation>el medidor, en voltios AC</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="111"/>
+        <source>Meter channel</source>
+        <translation>Canal del medidor</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="112"/>
+        <source>Start</source>
+        <translation>Inicio</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="113"/>
+        <source>Stop</source>
+        <translation>Fin</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="114"/>
+        <source>Points</source>
+        <translation>Puntos</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="115"/>
+        <source>Amplitude</source>
+        <translation>Amplitud</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="116"/>
+        <source>Vpp</source>
+        <translation>Vpp</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="117"/>
+        <source>Settle</source>
+        <translation>Estabilización</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="118"/>
+        <source>seconds after each step (a DMM is slow)</source>
+        <translation>segundos tras cada paso (un DMM es lento)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="119"/>
+        <source>Drop</source>
+        <translation>Caída</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="120"/>
+        <source>percent</source>
+        <translation>por ciento</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="121"/>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="122"/>
+        <source>Battery discharge</source>
+        <translation>Descarga de batería</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="123"/>
+        <source>Battery discharge: a load is switched on through a device&apos;s output (an electronic load, or a relay on a supply channel), a meter watches the battery voltage, QtDMM records. Below --cutoff the load goes off, a mark says when, and the recording is saved.</source>
+        <translation>Descarga de batería: una carga se conecta mediante la salida de un dispositivo (una carga electrónica o un relé en un canal de la fuente), un medidor vigila la tensión de la batería y QtDMM graba. Por debajo de --cutoff la carga se apaga, una marca indica cuándo y la grabación se guarda.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="124"/>
+        <source>Load switch</source>
+        <translation>Interruptor de carga</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="125"/>
+        <source>the device whose output switches the load</source>
+        <translation>el dispositivo cuya salida conmuta la carga</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="126"/>
+        <source>Load channel</source>
+        <translation>Canal de carga</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="127"/>
+        <source>the meter on the battery</source>
+        <translation>el medidor en la batería</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="128"/>
+        <source>Cutoff</source>
+        <translation>Corte</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="129"/>
+        <source>V</source>
+        <translation>V</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="130"/>
+        <source>Interval</source>
+        <translation>Intervalo</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="131"/>
+        <source>seconds between rows of the table</source>
+        <translation>segundos entre filas de la tabla</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="132"/>
+        <source>Max hours</source>
+        <translation>Horas máx.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="133"/>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="134"/>
+        <source>file name for the recording (QtDMM&apos;s folder for recordings)</source>
+        <translation>nombre de archivo de la grabación (carpeta de grabaciones de QtDMM)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="135"/>
+        <source>Bode plot (magnitude) of a filter</source>
+        <translation>Diagrama de Bode (magnitud) de un filtro</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="136"/>
+        <source>Bode plot (magnitude) of a filter: the generator sweeps the frequency in decades, a scope or meter channel reads the output amplitude (RMS). QtDMM&apos;s window Results shows gain in dB over a log frequency axis.</source>
+        <translation>Diagrama de Bode (magnitud) de un filtro: el generador barre la frecuencia en décadas y un canal de osciloscopio o medidor lee la amplitud de salida (RMS). La ventana Resultados de QtDMM muestra la ganancia en dB sobre un eje de frecuencia logarítmico.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="137"/>
+        <source>scope or meter reading the output (AC RMS)</source>
+        <translation>osciloscopio o medidor que lee la salida (AC RMS)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="138"/>
+        <source>seconds after each step</source>
+        <translation>segundos tras cada paso</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="139"/>
+        <source>U/I curve of a diode or LED</source>
+        <translation>Curva U/I de un diodo o LED</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="140"/>
+        <source>U/I curve of a diode or LED: the supply steps the voltage (through a series resistor, current limit set) and the current is read - from the supply&apos;s own current reading, or from a meter in series. With a voltmeter across the diode (--vmeter) the curve is over the diode&apos;s voltage, else over the supply&apos;s. It grows in QtDMM&apos;s window Results; use its log Y axis for the exponential part.</source>
+        <translation>Curva U/I de un diodo o LED: la fuente sube la tensión por pasos (a través de una resistencia en serie, con límite de corriente) y se lee la corriente, de la propia medición de la fuente o de un medidor en serie. Con un voltímetro sobre el diodo (--vmeter) la curva es sobre la tensión del diodo; si no, sobre la de la fuente. Crece en la ventana Resultados de QtDMM; use su eje Y logarítmico para la parte exponencial.</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="141"/>
+        <source>Power supply</source>
+        <translation>Fuente de alimentación</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="142"/>
+        <source>the supply</source>
+        <translation>la fuente</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="143"/>
+        <source>Supply channel</source>
+        <translation>Canal de la fuente</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="144"/>
+        <source>Ammeter</source>
+        <translation>Amperímetro</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="145"/>
+        <source>a meter in series reading the current (default: the supply&apos;s own current)</source>
+        <translation>un medidor en serie que lee la corriente (por defecto: la medición propia de la fuente)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="146"/>
+        <source>Ammeter channel</source>
+        <translation>Canal del amperímetro</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="147"/>
+        <source>its channel (default: the first in A)</source>
+        <translation>su canal (por defecto: el primero en A)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="148"/>
+        <source>Voltmeter</source>
+        <translation>Voltímetro</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="149"/>
+        <source>a meter across the diode: the curve over its voltage (default: the supply&apos;s)</source>
+        <translation>un medidor sobre el diodo: la curva sobre su tensión (por defecto: la de la fuente)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="150"/>
+        <source>Voltmeter channel</source>
+        <translation>Canal del voltímetro</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="151"/>
+        <source>its channel (default: the first in V)</source>
+        <translation>su canal (por defecto: el primero en V)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="152"/>
+        <source>Series resistor</source>
+        <translation>Resistencia en serie</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="153"/>
+        <source>the series resistor in ohm: with --vmeter the current is (U supply - U diode) / R, finer than a supply&apos;s own current reading; 0: read the current</source>
+        <translation>la resistencia en serie en ohmios: con --vmeter la corriente es (U fuente - U diodo) / R, más fina que la medición propia de una fuente; 0: leer la corriente</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="154"/>
+        <source>last supply voltage in V</source>
+        <translation>última tensión de la fuente en V</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="155"/>
+        <source>Current limit</source>
+        <translation>Límite de corriente</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="156"/>
+        <source>current limit in A</source>
+        <translation>límite de corriente en A</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="157"/>
+        <source>Tolerance</source>
+        <translation>Tolerancia</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="158"/>
+        <source>wait until the current is stable within this (A); 0: no wait</source>
+        <translation>esperar hasta que la corriente sea estable dentro de este valor (A); 0: no esperar</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptargs.cpp" line="159"/>
+        <source>seconds after each step before reading (a meter or supply updates about once a second)</source>
+        <translation>segundos tras cada paso antes de leer (un medidor o fuente se actualiza aproximadamente una vez por segundo)</translation>
     </message>
 </context>
 <context>

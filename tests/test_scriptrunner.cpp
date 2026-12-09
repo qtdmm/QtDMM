@@ -292,6 +292,30 @@ int main(int argc, char **argv)
     ScpiServer scpi;
     ScriptService service(&scpi);
     service.setPackageDir(package);
+    {
+      // what the examples show is in the list QtDMM translates (ScriptExamples)
+      const QStringList known = ScriptArgs::exampleTexts();
+      QStringList missing;
+      const auto need = [&](const QString &text)
+      {
+        if (!text.simplified().isEmpty() && !known.contains(text.simplified()))
+          missing << text.simplified();
+      };
+      const QFileInfoList examples = QDir(QDir(package).filePath("examples")).entryInfoList({ "*.py" }, QDir::Files);
+      for (const QFileInfo &f : examples)
+      {
+        need(ScriptLibrary::titleOf(f.filePath()));
+        const ScriptArgs e = service.describe(f.filePath());
+        need(e.shownDescription());
+        for (const ScriptArgs::Param &p : e.params)
+        {
+          need(p.shownLabel());
+          need(p.help);
+        }
+      }
+      check(examples.size() >= 4 && missing.isEmpty(),
+            "examples: their texts in ScriptArgs::exampleTexts() (src/service/scriptargs.cpp): " + missing.join(" | "));
+    }
     const ScriptArgs d = service.describe(QDir(package).filePath("examples/diode_curve.py"));
     QStringList kinds;
     for (const ScriptArgs::Param &p : d.params)
