@@ -33,6 +33,8 @@ public:
 
   /// Opens @p path in a tab (the one it has already); false when it cannot be read.
   bool        open(const QString &path);
+  /// Closes the tab of @p path without asking (the file was deleted).
+  void        discard(const QString &path);
   /// Saves the current tab; false when it could not.
   bool        save();
   /// Runs the current tab's script (saved first).

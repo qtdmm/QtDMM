@@ -763,6 +763,15 @@ void BasketWidget::showFolder()
   updateEmpty();
 }
 
+void BasketWidget::refresh()
+{
+  // the model watches a folder that is there; one made since was not
+  if (m_view->isHidden() || m_model->rootPath() != m_folder)
+    showFolder();
+  else
+    updateEmpty();
+}
+
 void BasketWidget::updateEmpty()
 {
   const bool there = !m_folder.isEmpty() && QFileInfo(m_folder).isDir();

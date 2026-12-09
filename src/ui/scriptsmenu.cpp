@@ -92,11 +92,8 @@ void ScriptsMenu::rebuild()
     addAction(tr("No scripts yet"))->setEnabled(false);
 
   addSeparator();
-  QMenu *create = addMenu(QIcon::fromTheme("document-new"), tr("&New script"));
-  QAction *inProject = create->addAction(tr("In the &project..."));
-  inProject->setEnabled(!project.isEmpty());
-  connect(inProject, &QAction::triggered, this, [this] { newScript(true); });
-  connect(create->addAction(tr("&My script...")), &QAction::triggered, this, [this] { newScript(false); });
+  QAction *create = addAction(QIcon::fromTheme("document-new"), tr("&New script..."), this, &ScriptsMenu::newScript);
+  create->setToolTip(QDir::toNativeSeparators(targetDir()));
   QMenu *folders = addMenu(QIcon::fromTheme("document-open"), tr("Open &folder"));
   const auto addFolder = [folders](const QString &text, const QString &dir)
   {
@@ -160,25 +157,83 @@ void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::En
     connect(keyAction, &QAction::triggered, this, [this, e] { chooseShortcut(e); });
     m->addSeparator();
     if (e.origin == ScriptLibrary::Example)
-      connect(m->addAction(tr("&Copy to my scripts")), &QAction::triggered, this, [this, e]
-      {
-        const QString dir = ScriptLibrary::ownDir(m_settings->configDir());
-        QDir().mkpath(dir);
-        QString target = QDir(dir).filePath(QFileInfo(e.path).fileName());
-        for (int n = 2; QFileInfo::exists(target); ++n)
-          target = QDir(dir).filePath(QString("%1 %2.py").arg(e.name).arg(n));
-        if (QFile::copy(e.path, target))
-        {
-          QFile(target).setPermissions(QFile(target).permissions() | QFileDevice::WriteOwner);
-          edit(target);
-        }
-      });
+      connect(m->addAction(QIcon::fromTheme("document-new"), m_project().isEmpty() ? tr("&Copy to my scripts") : tr("&Copy to the project")),
+              &QAction::triggered, this, [this, e] { copyExample(e); });
     else
     {
       connect(m->addAction(QIcon::fromTheme("document-edit"), tr("&Edit")), &QAction::triggered, this, [this, e] { edit(e.path); });
       connect(m->addAction(tr("Open in e&xternal editor")), &QAction::triggered, this, [e] { openInEditor(e.path); });
+      m->addSeparator();
+      connect(m->addAction(QIcon::fromTheme("edit-delete"), tr("&Delete...")), &QAction::triggered, this, [this, e] { remove(e); });
     }
   }
+}
+
+QString ScriptsMenu::targetDir() const
+{
+  const QString project = m_project();
+  return project.isEmpty() ? ScriptLibrary::ownDir(m_settings->configDir()) : ProjectFolder::dirFor(project, ProjectFolder::Scripts);
+}
+
+void ScriptsMenu::copyExample(const ScriptLibrary::Entry &entry)
+{
+  QWidget *window = parentWidget();
+  const QString dir = targetDir();
+  QDir().mkpath(dir);
+  const QString target = QDir(dir).filePath(QFileInfo(entry.path).fileName());
+  if (QFileInfo::exists(target))
+  {
+    // one's changes would go: asked, and the old one kept in the trash
+    if (QMessageBox::question(window, tr("Copy %1").arg(entry.name),
+                              tr("%1 exists already. Replace it with the example? The old file goes to the trash.")
+                                .arg(QDir::toNativeSeparators(target)),
+                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+      return;
+    if (m_service->runnerOf(target))
+    {
+      QMessageBox::warning(window, tr("Copy %1").arg(entry.name), tr("The script is running already."));
+      return;
+    }
+    // no trash, nothing replaced: the file is not lost unasked
+    if (!QFile::moveToTrash(target))
+    {
+      QMessageBox::warning(window, tr("Copy %1").arg(entry.name), tr("Could not replace %1.").arg(QDir::toNativeSeparators(target)));
+      return;
+    }
+  }
+  if (!QFile::copy(entry.path, target))
+  {
+    QMessageBox::warning(window, tr("Copy %1").arg(entry.name), tr("Could not write %1.").arg(QDir::toNativeSeparators(target)));
+    return;
+  }
+  QFile(target).setPermissions(QFile(target).permissions() | QFileDevice::WriteOwner);
+  m_library.trust(target);   // copied here by hand: no stranger's script
+  Q_EMIT scriptsChanged(dir);
+  edit(target);
+}
+
+void ScriptsMenu::remove(const ScriptLibrary::Entry &entry)
+{
+  QWidget *window = parentWidget();
+  if (m_service->runnerOf(entry.path))
+  {
+    QMessageBox::information(window, tr("Delete %1").arg(entry.name), tr("The script is running: stop it first."));
+    return;
+  }
+  if (QMessageBox::question(window, tr("Delete %1").arg(entry.name),
+                            tr("Move %1 to the trash?").arg(QDir::toNativeSeparators(entry.path)),
+                            QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+    return;
+  if (!QFile::moveToTrash(entry.path))
+  {
+    QMessageBox::warning(window, tr("Delete %1").arg(entry.name),
+                         tr("Could not move %1 to the trash.").arg(QDir::toNativeSeparators(entry.path)));
+    return;
+  }
+  m_editor->discard(entry.path);
+  m_library.forget(entry.path);
+  updateButtons();
+  Q_EMIT scriptsChanged(QFileInfo(entry.path).absolutePath());
 }
 
 ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments, bool toConsole)
@@ -266,7 +321,7 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArgume
   return runner;
 }
 
-void ScriptsMenu::newScript(bool inProject)
+void ScriptsMenu::newScript()
 {
   QWidget *window = parentWidget();
   bool ok = false;
@@ -276,9 +331,7 @@ void ScriptsMenu::newScript(bool inProject)
   name.replace(QRegularExpression(R"([/\\:*?"<>|])"), "_");
   if (name.endsWith(".py", Qt::CaseInsensitive))
     name.chop(3);
-  const QString project = m_project();
-  const QString dir = inProject && !project.isEmpty() ? ProjectFolder::dirFor(project, ProjectFolder::Scripts)
-                                                      : ScriptLibrary::ownDir(m_settings->configDir());
+  const QString dir = targetDir();
   QDir().mkpath(dir);
   const QString path = QDir(dir).filePath(name + ".py");
   if (QFileInfo::exists(path))
@@ -304,6 +357,7 @@ void ScriptsMenu::newScript(bool inProject)
   }
   f.close();
   m_library.trust(path);   // written here: no question about where it comes from
+  Q_EMIT scriptsChanged(dir);
   edit(path);
 }
 

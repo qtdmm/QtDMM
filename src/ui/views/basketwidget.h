@@ -142,6 +142,9 @@ public Q_SLOTS:
   void        exportSLOT();
   /// Opens @p path with the program the system has for it.
   void        openWithSystem(const QString &path);
+  /// Something was written into the project from outside the basket (a
+  /// script): a project folder made only now is shown.
+  void        refresh();
 
 protected:
   void        dragEnterEvent(QDragEnterEvent *event) override;

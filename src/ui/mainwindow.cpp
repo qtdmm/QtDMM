@@ -1911,6 +1911,7 @@ void MainWindow::fillViewToolbar()
   connect(m_scriptsMenu, &ScriptsMenu::buttonsChanged, this, &MainWindow::placeScriptButtons);
   // the project's scripts come and go with the project
   connect(m_basket, &BasketWidget::folderChanged, m_scriptsMenu, &ScriptsMenu::updateButtons);
+  connect(m_scriptsMenu, &ScriptsMenu::scriptsChanged, m_basket, &BasketWidget::refresh);
   m_scriptsMenu->updateButtons();
   connect(m_displayAction, &QAction::toggled, this, &MainWindow::storeDisplaySLOT);
 

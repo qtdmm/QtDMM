@@ -48,17 +48,27 @@ public:
   void        updateButtonStates();
   ScriptConsole *console() const { return m_console; }
   ScriptEditor *editor() const { return m_editor; }
+  /// Where new and copied scripts go: scripts/ of the open project (the
+  /// default one too), else one's own folder.
+  QString     targetDir() const;
+  /// Copies the example into targetDir() (asks before replacing) and opens it.
+  void        copyExample(const ScriptLibrary::Entry &entry);
   /// The setting Scripts/interpreter to the service (at the start, after a change).
   void        applyInterpreter();
 
 Q_SIGNALS:
   /// buttons() changed: the toolbar takes them again.
   void        buttonsChanged();
+  /// A script was written into or removed from @p dir (the project's view
+  /// shows a folder made only now).
+  void        scriptsChanged(const QString &dir);
 
 private:
   void        rebuild();
   void        addEntries(const QString &title, const QList<ScriptLibrary::Entry> &entries);
-  void        newScript(bool inProject);
+  void        newScript();
+  /// Moves the script to the trash after asking; its button and key go.
+  void        remove(const ScriptLibrary::Entry &entry);
   void        chooseInterpreter();
   void        chooseShortcut(const ScriptLibrary::Entry &entry);
 

@@ -7,6 +7,7 @@
 
 #include <QtWidgets>
 
+#include "core/projectfolder.h"
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "testutil.h"
@@ -123,6 +124,39 @@ int main(int argc, char **argv)
     check(ScriptEditor::tracebackLine("nothing", file) == 0, "traceback: not one");
     editor.currentEdit()->document()->setModified(false);
     editor.close();
+  }
+
+  // scripts go into the project, the default one too; an example copied there
+  {
+    QTemporaryDir cfgDir, project, examples;
+    Settings cfg("copy", cfgDir.path());
+    ScpiServer scpi;
+    ScriptService service(&scpi);
+    QWidget window;
+    ScriptsMenu menu(&service, &cfg, [&] { return project.path(); }, &window);
+    const QString scripts = ProjectFolder::dirFor(project.path(), ProjectFolder::Scripts);
+    check(menu.targetDir() == scripts, "scripts: new ones into the project " + menu.targetDir());
+    const QString example = QDir(examples.path()).filePath("bode.py");
+    {
+      QFile f(example);
+      check(f.open(QIODevice::WriteOnly) && f.write("import qtdmm\n") > 0, "wrote the example");
+    }
+    QFile(example).setPermissions(QFileDevice::ReadOwner);   // as installed: read only
+    menu.copyExample(ScriptLibrary::Entry{ example, "bode", ScriptLibrary::Example });
+    const QString copy = QDir(scripts).filePath("bode.py");
+    const ScriptLibrary::Entry copied{ copy, "bode", ScriptLibrary::Project };
+    ScriptLibrary lib(&cfg);
+    check(QFileInfo(copy).isWritable() && lib.isTrusted(copied), "scripts: the example in the project, writable, trusted");
+    check(ScriptLibrary::list(project.path(), cfg.configDir()).value(0).path == copy, "scripts: listed with the project's");
+    ScriptsMenu none(&service, &cfg, [] { return QString(); }, &window);
+    check(none.targetDir() == ScriptLibrary::ownDir(cfg.configDir()), "scripts: without a project, one's own folder");
+    check(menu.editor()->currentEdit() != nullptr, "scripts: the copy open in the editor");
+    menu.editor()->discard(copy);
+    check(menu.editor()->currentEdit() == nullptr, "scripts: its tab closed when it goes");
+    lib.setOnToolbar(copy, true);
+    lib.forget(copy);
+    check(!lib.onToolbar(copy), "scripts: forgotten, no button");
+    menu.editor()->close();
   }
 
   // the Scripts menu's buttons: on the toolbar, a key, gone again
