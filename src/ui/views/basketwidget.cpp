@@ -853,9 +853,16 @@ void BasketWidget::addSLOT()
 
 void BasketWidget::openWithSystem(const QString &path)
 {
-  // a script is edited, not run (Windows runs a .py it opens)
-  const bool opened = path.endsWith(".py", Qt::CaseInsensitive) ? ScriptEditor::openExternally(path)
-                                                                 : QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+  // Python is edited, not run: Windows' launcher runs what it opens. A
+  // compiled or zipped one has nothing to edit and is not opened at all
+  const QString suffix = QFileInfo(path).suffix().toLower();
+  if (suffix == "pyc" || suffix == "pyo" || suffix == "pyz")
+  {
+    Q_EMIT error(tr("%1 is a Python program: QtDMM does not open it").arg(QDir::toNativeSeparators(path)));
+    return;
+  }
+  const bool opened = suffix == "py" || suffix == "pyw" ? ScriptEditor::openExternally(path)
+                                                        : QDesktopServices::openUrl(QUrl::fromLocalFile(path));
   if (!opened)
     Q_EMIT error(tr("No program opens %1").arg(QDir::toNativeSeparators(path)));
 }
