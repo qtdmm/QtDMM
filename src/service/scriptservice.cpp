@@ -52,6 +52,7 @@ ScriptRunner *ScriptService::run(const QString &script, const QStringList &argum
     runner->setPackageDir(m_packageDir);
   runner->setServer(QStringLiteral("127.0.0.1"), m_scpi->localPort());
   runner->setProject(ProjectFolder::current());
+  runner->setImportDirs(importDirs());
   const QString token = m_scpi->addToken(outputs);
   QProcessEnvironment extra;
   extra.insert("QTDMM_TOKEN", token);
@@ -149,6 +150,7 @@ ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
   runner.setInterpreter(m_interpreter);
   if (!m_packageDir.isEmpty())
     runner.setPackageDir(m_packageDir);
+  runner.setImportDirs(importDirs());
   QProcessEnvironment env = runner.environment();
   env.insert("QTDMM_DESCRIBE", "1");
   env.remove("QTDMM_RUNNER");
@@ -161,7 +163,7 @@ ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
   p.setProcessEnvironment(env);
   p.setWorkingDirectory(QFileInfo(script).absolutePath());
   p.setProgram(command.first());
-  p.setArguments(command.mid(1) + QStringList{ QFileInfo(script).absoluteFilePath() });
+  p.setArguments(command.mid(1) + ScriptRunner::pythonArguments(script));
   p.setStandardInputFile(QProcess::nullDevice());
   p.start();
   if (!p.waitForFinished(timeoutMs))
@@ -174,6 +176,16 @@ ScriptArgs ScriptService::describe(const QString &script, int timeoutMs)
   const ScriptArgs args = ScriptArgs::fromOutput(p.readAllStandardOutput());
   m_described.insert(hash, args);
   return args;
+}
+
+QStringList ScriptService::importDirs() const
+{
+  // one's own folder: its scripts import their neighbours, any script one's
+  // own modules. Not a project's folder: it may come from anyone, and its
+  // neighbours are not what was trusted
+  if (!m_settings)
+    return {};
+  return { ScriptLibrary::ownDir(m_settings->configDir()) };
 }
 
 void ScriptService::setContext(Settings *settings, std::function<QString()> project)

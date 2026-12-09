@@ -48,6 +48,9 @@ public:
   QString     currentPath() const;
   /// The line of a traceback that names @p file: its line number, else 0.
   static int  tracebackLine(const QString &line, const QString &file);
+  /// Opens @p path in the system's editor; false when none opened it. On
+  /// Windows a .py opens with "Edit" (else Notepad): opening it would run it.
+  static bool openExternally(const QString &path);
 
 Q_SIGNALS:
   /// A file was saved here: written by the user (ScriptLibrary::trust()).

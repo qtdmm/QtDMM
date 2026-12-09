@@ -38,7 +38,7 @@ public:
   /// connected first; empty: none.
   QString     windowDevice;
   /// Copies of the devices' entries in My devices, those connected
-  /// ("Windows/open-devices") in their order; without secrets (ble-key).
+  /// ("Windows/open-devices") in their order; without secrets (ble-key) or a program to start (companion-*).
   QList<MyDevice> devices;
   /// The window's keys (storeWorkspace()).
   QVariantMap keys;

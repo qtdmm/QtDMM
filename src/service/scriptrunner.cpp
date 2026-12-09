@@ -78,14 +78,20 @@ void ScriptRunner::setServer(const QString &host, quint16 port)
 QProcessEnvironment ScriptRunner::environment() const
 {
   QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+  // QtDMM's package first: the one that fits this QtDMM; then the folders
+  // the script may import from
+  QStringList path;
   const QString package = m_packageDir.isEmpty() ? packageDir() : m_packageDir;
   if (!package.isEmpty())
-  {
-    // QtDMM's package first: the one that fits this QtDMM
-    const QString before = env.value("PYTHONPATH");
-    env.insert("PYTHONPATH", QDir::toNativeSeparators(package)
-                               + (before.isEmpty() ? QString() : QDir::listSeparator() + before));
-  }
+    path << QDir::toNativeSeparators(package);
+  for (const QString &dir : m_importDirs)
+    path << QDir::toNativeSeparators(dir);
+  const QString before = env.value("PYTHONPATH");
+  if (!before.isEmpty())
+    path << before;
+  if (!path.isEmpty())
+    env.insert("PYTHONPATH", path.join(QDir::listSeparator()));
+  env.insert("PYTHONSAFEPATH", "1");    // Python 3.11+: no script folder, no cwd on sys.path
   env.insert("QTDMM_HOST", m_host);
   env.insert("QTDMM_PORT", QString::number(m_port));
   env.insert("QTDMM_RUNNER", "1");
@@ -96,6 +102,30 @@ QProcessEnvironment ScriptRunner::environment() const
   for (const QString &key : m_extra.keys())
     env.insert(key, m_extra.value(key));
   return env;
+}
+
+QStringList ScriptRunner::pythonArguments(const QString &script)
+{
+  // run through runpy from -c: no script folder on sys.path; -c puts the
+  // working directory there as "" (before 3.11, which has PYTHONSAFEPATH)
+  static const QString bootstrap = QStringLiteral(
+    "import sys, runpy\n"
+    "sys.argv = sys.argv[1:]\n"
+    "sys.path[:] = [p for p in sys.path if p not in ('', '.')]\n"
+    "try:\n"
+    "    runpy.run_path(sys.argv[0], run_name='__main__')\n"
+    "except (SystemExit, KeyboardInterrupt):\n"
+    "    raise\n"
+    "except BaseException as e:\n"
+    // the traceback from the script on, as if it had been started directly
+    "    tb = e.__traceback__\n"
+    "    while tb and tb.tb_frame.f_code.co_filename != sys.argv[0]:\n"
+    "        tb = tb.tb_next\n"
+    "    if tb:\n"
+    "        e = e.with_traceback(tb)\n"
+    "    sys.excepthook(type(e), e, e.__traceback__)\n"
+    "    sys.exit(1)\n");
+  return { "-u", "-c", bootstrap, QFileInfo(script).absoluteFilePath() };
 }
 
 bool ScriptRunner::start(const QString &script, const QStringList &arguments)
@@ -117,7 +147,7 @@ bool ScriptRunner::start(const QString &script, const QStringList &arguments)
   m_process->setProcessEnvironment(environment());
   m_process->setWorkingDirectory(fi.absolutePath());
   m_process->setProgram(command.first());
-  m_process->setArguments(command.mid(1) + QStringList{ "-u", m_script } + arguments);
+  m_process->setArguments(command.mid(1) + pythonArguments(m_script) + arguments);
   m_process->start();
   return true;
 }

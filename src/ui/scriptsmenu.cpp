@@ -32,7 +32,7 @@ const QString kInterpreterKey = QStringLiteral("Scripts/interpreter");
 
 void openInEditor(const QString &path)
 {
-  QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+  ScriptEditor::openExternally(path);
 }
 
 /// @p args as one line again, those with a space in quotes
@@ -377,7 +377,9 @@ ScriptLibrary::Entry ScriptsMenu::entryFor(const QString &path) const
   for (const ScriptLibrary::Entry &e : ScriptLibrary::list(m_project(), m_settings->configDir()))
     if (QFileInfo(e.path) == fi)
       return e;
-  return { fi.absoluteFilePath(), fi.completeBaseName(), ScriptLibrary::Own };
+  // anywhere else (a project's subfolder, Documents): from someone else
+  // until trusted, like a project's script
+  return { fi.absoluteFilePath(), fi.completeBaseName(), ScriptLibrary::Project };
 }
 
 void ScriptsMenu::edit(const QString &path)

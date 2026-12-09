@@ -230,15 +230,32 @@ bool remove(const QString &id, const QString &configDir, QString *error, bool pe
 
 QStringList arguments(const QString &id)
 {
+  return arguments(id, QCoreApplication::arguments().mid(1));
+}
+
+QStringList arguments(const QString &id, const QStringList &given)
+{
+  // not passed on: the profile, and the devices to connect, which are
+  // this profile's (the other one would open them a second time)
+  static const QStringList dropped { "config-id", "connect", "also" };
+  const auto droppedOption = [](const QString &a, bool *withValue)
+  {
+    QString name = a;
+    while (name.startsWith('-'))
+      name.remove(0, 1);
+    if (name.size() == a.size())
+      return false;   // no option
+    *withValue = !name.contains('=');
+    return dropped.contains(name.section('=', 0, 0));
+  };
   QStringList args;
-  const QStringList given = QCoreApplication::arguments().mid(1);
   for (qsizetype i = 0; i < given.size(); ++i)
   {
-    const QString &a = given.at(i);
-    if (a == "--config-id" || a == "-config-id")
-      ++i;
-    else if (!a.startsWith("--config-id=") && !a.startsWith("-config-id="))
-      args << a;
+    bool valueFollows = false;
+    if (droppedOption(given.at(i), &valueFollows))
+      i += valueFollows ? 1 : 0;
+    else
+      args << given.at(i);
   }
   if (!id.isEmpty())
     args << "--config-id" << id;

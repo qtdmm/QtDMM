@@ -11,6 +11,7 @@
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDir>
+#include <QProcess>
 #include <QFile>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -29,6 +30,12 @@
 #include <QToolButton>
 #include <QUrl>
 #include <QVBoxLayout>
+
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#include <shellapi.h>
+#pragma comment(lib, "shell32.lib")
+#endif
 
 struct ScriptEditor::Tab
 {
@@ -161,7 +168,7 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   bar->addAction(QIcon::fromTheme("document-edit"), tr("&External editor"), this, [this]
   {
     if (const Tab *t = current())
-      QDesktopServices::openUrl(QUrl::fromLocalFile(t->path));
+      openExternally(t->path);
   })->setToolTip(tr("Opens the file in the system's editor; changes there are read here again"));
 
   const QByteArray geometry = QByteArray::fromBase64(m_settings->getString(kGeometryKey).toLatin1());
@@ -415,6 +422,19 @@ void ScriptEditor::stop()
 {
   if (Tab *t = current(); t && t->runner)
     t->runner->stop();
+}
+
+bool ScriptEditor::openExternally(const QString &path)
+{
+#ifdef Q_OS_WIN
+  // a .py's default action is Python: the verb "edit", Notepad without one
+  const std::wstring file = QDir::toNativeSeparators(path).toStdWString();
+  if (reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"edit", file.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32)
+    return true;
+  return QProcess::startDetached("notepad.exe", { QDir::toNativeSeparators(path) });
+#else
+  return QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+#endif
 }
 
 int ScriptEditor::tracebackLine(const QString &line, const QString &file)

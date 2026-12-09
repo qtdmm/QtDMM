@@ -92,6 +92,12 @@ script opens in the script editor with a double click, and *Run script*
 runs it. *New script...* writes a small start with the names of the open
 devices into the project's `scripts` and opens it in the script editor.
 
+**Imports.** A script imports `qtdmm` and modules from your own folder
+(`scripts` in QtDMM's configuration folder), not from the folder it lies
+in: a project may come from someone else, and QtDMM's question before a
+new project script covers that script only, not a `qtdmm.py` or `.pyc`
+beside it. Put helper modules into your own folder.
+
 **A form instead of a command line.** A script that reads its arguments
 with `argparse` (and imports `qtdmm`) gets a form when it runs from QtDMM:
 a field per argument, with its help - a number field, a list for
