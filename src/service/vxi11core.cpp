@@ -113,7 +113,7 @@ RpcStatus Vxi11Core::call(quint32 proc, XdrReader &a, XdrWriter &r, quint64 conn
       quint32 stb = 0;
       if (!err)
       {
-        stb = m_ep.stb();
+        stb = m_ep.stb(clientId(lid));
         if (!m_links[lid].out.isEmpty())
           stb |= 0x10; // MAV: a response is waiting
       }

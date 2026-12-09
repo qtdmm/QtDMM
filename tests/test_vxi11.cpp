@@ -305,7 +305,7 @@ int main(int argc, char **argv)
       return QByteArray(10000, 'x') + '\n';
     return {};
   };
-  ep.statusByte = [] { return quint8(0); };
+  ep.statusByte = [](quintptr) { return quint8(0); };
   ep.deviceClear = [&cleared] { ++cleared; };
 
   // --- 1. own portmapper on a high port; no system rpcbind to be found ---

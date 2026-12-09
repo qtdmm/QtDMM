@@ -74,6 +74,7 @@
 
 ### Fixes
 
+- **SCPI: an error queue per client** — one client's mistake no longer shows up at another's `SYST:ERR?`; a script measuring over SCPI stopped on an error another client had caused. `*STB?` follows the client's own queue.
 - **SCPI `*IDN?` names QtDMM** — QtDMM's SCPI server answers `QtDMM,QtDMM,0,<version>`; it named the meter of the window before (`QtDMM,UNI-T UT61E,0,...`). The devices are listed by `INSTrument:CATalog?`. Another QtDMM read as a device (*QtDMM (remote)*) is recognised by the vendor field as before.
 - **Reset in a graph's menu** — with two graphs showing different devices, Reset in the second one emptied the first; it now clears the readings of the devices that graph shows (a file it shows closes; a running recording still goes as a whole).
 - **Needle meter: the scale fits the value** — a Victron's 13.23 V stood beyond a 0–10 V scale, a generator's scale jumped between 6 and 60 with its decimals; devices without ranges (generators, formulas, Victron, microcontroller boards) now get a scale that follows their values in 1-2-5 steps, and any meter whose value goes beyond its display count too. An end label that does not fit on the dial is left out instead of lying on the red zone.

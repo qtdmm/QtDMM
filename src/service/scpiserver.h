@@ -117,8 +117,8 @@ public:
   /// The interpreter for the other transports (HiSLIP): process() and the
   /// status byte; valid as long as this object lives.
   ScpiEndpoint endpoint();
-  /// IEEE 488.2 status byte: bit 2 (4) while the error queue holds errors.
-  quint8 statusByte() const { return m_errors.isEmpty() ? 0 : 4; }
+  /// IEEE 488.2 status byte of @p client: bit 2 (4) while its error queue holds errors.
+  quint8 statusByte(quintptr client) const { return m_errors.value(client).isEmpty() ? 0 : 4; }
 
   /// Whether SOURce and OUTPut may change outputs (the setting "Remote
   /// control may switch outputs", off by default). Off, they are refused
@@ -154,6 +154,9 @@ public:
   /// Commands come from @p client (a transport's id, 0: none) until the
   /// next call; the raw socket, HiSLIP and VXI-11 tell it (ScpiEndpoint).
   void setClient(quintptr client) { m_client = client; }
+  /// The client of the command running now; an error found later (a queued
+  /// check) goes to its queue with setClient().
+  quintptr client() const { return m_client; }
   /// @p client went: the outputs it switched on go off again, unless it
   /// asked to keep them (QTDMM:REMote:HOLD ON).
   void clientGone(quintptr client);
@@ -261,7 +264,8 @@ private:
   int m_selected = 0;                ///< index into m_devices (INSTrument:NSELect - 1); -1: the one chosen was closed
   ScpiDevice *m_none;                ///< answers when there is no meter
   DeviceControl m_deviceControl;
-  QList<QPair<int, QString>> m_errors;
+  /// the error queue of each client (m_client), so one does not read another's errors
+  QHash<quintptr, QList<QPair<int, QString>>> m_errors;
   ScreenshotSource m_screenshot;
   std::function<QString()> m_webViewUrl;
   QByteArray m_screenshotFormat = "PNG";
