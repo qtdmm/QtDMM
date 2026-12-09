@@ -25,9 +25,9 @@ class ScriptEditor : public QMainWindow
 {
   Q_OBJECT
 public:
-  /// Starts the saved file @p path; @p askArguments: asks for them first.
+  /// Starts the saved file @p path (its form first, if it asks for one).
   /// The runner, null when it did not start.
-  using Runner = std::function<ScriptRunner *(const QString &path, bool askArguments)>;
+  using Runner = std::function<ScriptRunner *(const QString &path)>;
 
   ScriptEditor(Settings *settings, Runner runner, std::function<QStringList()> deviceNames, QWidget *parent);
 
@@ -38,7 +38,7 @@ public:
   /// Saves the current tab; false when it could not.
   bool        save();
   /// Runs the current tab's script (saved first).
-  void        run(bool askArguments = false);
+  void        run();
   void        stop();
 
   /// For tests: the editor of the current tab, its output, the tabs.

@@ -34,6 +34,13 @@ void openInEditor(const QString &path)
 {
   QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }
+
+/// @p args as one line again, those with a space in quotes
+QString quoted(QStringList args)
+{
+  static const QRegularExpression spaced("^(.*\\s.*)$");
+  return args.replaceInStrings(spaced, "\"\\1\"").join(' ');
+}
 }
 
 ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::function<QString()> project, QWidget *parent)
@@ -44,7 +51,7 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   , m_library(settings)
   , m_console(new ScriptConsole(parent))
   , m_editor(new ScriptEditor(
-      settings, [this](const QString &path, bool ask) { return run(entryFor(path), ask, false); },
+      settings, [this](const QString &path) { return run(entryFor(path), false); },
       [this] { return m_service->deviceNames(); }, parent))
 {
   // written in the editor: by the user, so no question where it comes from
@@ -85,11 +92,13 @@ void ScriptsMenu::rebuild()
   for (const ScriptLibrary::Entry &e : all)
     (e.origin == ScriptLibrary::Project ? ofProject : e.origin == ScriptLibrary::Own ? mine : examples) << e;
   if (!project.isEmpty())
-    addEntries(tr("Project"), ofProject);
-  addEntries(tr("My scripts"), mine);
-  addEntries(tr("Examples"), examples);
-  if (all.isEmpty())
+    addEntries(this, tr("Project"), ofProject);
+  addEntries(this, tr("My scripts"), mine);
+  if (ofProject.isEmpty() && mine.isEmpty())
     addAction(tr("No scripts yet"))->setEnabled(false);
+  // the examples in a menu of their own: not in the way of one's scripts
+  if (!examples.isEmpty())
+    addEntries(addMenu(QIcon::fromTheme("help-contents"), tr("&Examples")), QString(), examples);
 
   addSeparator();
   QAction *create = addAction(QIcon::fromTheme("document-new"), tr("&New script..."), this, &ScriptsMenu::newScript);
@@ -118,21 +127,21 @@ void ScriptsMenu::rebuild()
   });
 }
 
-void ScriptsMenu::addEntries(const QString &title, const QList<ScriptLibrary::Entry> &entries)
+void ScriptsMenu::addEntries(QMenu *menu, const QString &title, const QList<ScriptLibrary::Entry> &entries)
 {
   if (entries.isEmpty())
     return;
-  addSection(title);
+  if (!title.isEmpty())
+    menu->addSection(title);
   for (const ScriptLibrary::Entry &e : entries)
   {
     // an example by its title, one's own by the file name it was given
     const QString title = e.origin == ScriptLibrary::Example ? ScriptLibrary::titleOf(e.path) : QString();
-    QMenu *m = addMenu(QIcon::fromTheme("text-x-python"), QString(title.isEmpty() ? e.name : title).replace('&', "&&"));
+    QMenu *m = menu->addMenu(QIcon::fromTheme("text-x-python"), QString(title.isEmpty() ? e.name : title).replace('&', "&&"));
     const QStringList args = m_library.arguments(e.path);
     QAction *runIt = m->addAction(tr("&Run"));
     runIt->setToolTip(args.isEmpty() ? e.path : e.path + "\n" + args.join(' '));
     connect(runIt, &QAction::triggered, this, [this, e] { run(e); });
-    connect(m->addAction(tr("Run with &arguments...")), &QAction::triggered, this, [this, e] { run(e, true); });
     QAction *outputs = m->addAction(tr("May switch &outputs"));
     outputs->setCheckable(true);
     outputs->setChecked(m_library.mayUseOutputs(e.path));
@@ -236,7 +245,7 @@ void ScriptsMenu::remove(const ScriptLibrary::Entry &entry)
   Q_EMIT scriptsChanged(QFileInfo(entry.path).absolutePath());
 }
 
-ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArguments, bool toConsole)
+ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole)
 {
   QWidget *window = parentWidget();
   if (m_service->runnerOf(entry.path))
@@ -273,41 +282,26 @@ ScriptRunner *ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool askArgume
   };
   if (!trusted && !ask())
     return nullptr;
-  const ScriptArgs form = askArguments ? ScriptArgs() : m_service->describe(entry.path);
-  if (!m_library.outputsDecided(entry.path) && form.isEmpty() && !ask())
-    return nullptr;
-
-  QStringList args = m_library.arguments(entry.path);
-  if (askArguments)
+  const ScriptArgs form = m_service->describe(entry.path);
+  // the form from its argparse, or a line for the arguments when it has none:
+  // shown unless told not to and complete
+  QMap<QString, QString> values = m_library.formValues(entry.path);
+  if (form.isEmpty() && !values.contains(ScriptArgsDialog::kCommandLine))
+    values.insert(ScriptArgsDialog::kCommandLine, quoted(m_library.arguments(entry.path)));
+  if (!m_library.skipForm(entry.path) || !form.missing(values).isEmpty() || !m_library.outputsDecided(entry.path))
   {
-    // the command line as text, for whatever the form does not cover
-    bool ok = false;
-    const QString line = QInputDialog::getText(window, tr("Run %1").arg(entry.name),
-                                               tr("Arguments, as on a command line:"), QLineEdit::Normal,
-                                               QStringList(args).replaceInStrings(QRegularExpression("^(.*\\s.*)$"), "\"\\1\"").join(' '), &ok);
-    if (!ok)
+    ScriptArgsDialog dlg(entry.name, form, values, m_service->instruments(), m_library.skipForm(entry.path),
+                         m_library.mayUseOutputs(entry.path), window);
+    if (dlg.exec() != QDialog::Accepted)
       return nullptr;
-    args = QProcess::splitCommand(line);
-    m_library.setArguments(entry.path, args);
+    values = dlg.values();
+    m_library.setFormValues(entry.path, values);
+    m_library.setSkipForm(entry.path, dlg.skipForm());
+    m_library.setMayUseOutputs(entry.path, dlg.outputs());
   }
-  else if (!form.isEmpty())
-  {
-    // the form from its argparse: shown unless told not to and complete
-    QMap<QString, QString> values = m_library.formValues(entry.path);
-    if (!m_library.skipForm(entry.path) || !form.missing(values).isEmpty() || !m_library.outputsDecided(entry.path))
-    {
-      ScriptArgsDialog dlg(entry.name, form, values, m_service->instruments(), m_library.skipForm(entry.path),
-                           m_library.mayUseOutputs(entry.path), window);
-      if (dlg.exec() != QDialog::Accepted)
-        return nullptr;
-      values = dlg.values();
-      m_library.setFormValues(entry.path, values);
-      m_library.setSkipForm(entry.path, dlg.skipForm());
-      m_library.setMayUseOutputs(entry.path, dlg.outputs());
-    }
-    args = form.arguments(values);
-    m_library.setArguments(entry.path, args);
-  }
+  const QStringList args = form.isEmpty() ? QProcess::splitCommand(values.value(ScriptArgsDialog::kCommandLine))
+                                          : form.arguments(values);
+  m_library.setArguments(entry.path, args);
 
   QString error;
   ScriptRunner *runner = m_service->run(entry.path, args, m_library.mayUseOutputs(entry.path), &error);

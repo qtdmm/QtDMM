@@ -18,10 +18,14 @@ class QPushButton;
 /// choices, a box for a switch, the connected devices of the kind asked
 /// for by name - with its help, the last values filled in, and the tick
 /// whether the script may switch outputs. Run waits for the required ones.
+/// A script without argparse gets one line for its command line instead.
 class ScriptArgsDialog : public QDialog
 {
   Q_OBJECT
 public:
+  /// The key of that line in values()
+  static inline const QString kCommandLine = QStringLiteral("_commandline");
+
   ScriptArgsDialog(const QString &name, const ScriptArgs &args, const QMap<QString, QString> &values,
                    const QList<ScriptArgs::Instrument> &devices, bool skipForm,
                    std::optional<bool> outputs = std::nullopt, QWidget *parent = nullptr);

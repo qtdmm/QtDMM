@@ -138,6 +138,14 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
     }
     form->addRow(label, row);
   }
+  if (args.isEmpty())
+  {
+    // no argparse: the arguments as on a command line
+    auto *line = new QLineEdit(values.value(kCommandLine), this);
+    line->setToolTip(tr("Arguments, as on a command line; with a space in quotes"));
+    m_fields.insert(kCommandLine, line);
+    form->addRow(tr("&Arguments"), line);
+  }
   if (outputs)
   {
     m_outputs = new QCheckBox(tr("It may set power supplies and function generators and switch their outputs"), this);

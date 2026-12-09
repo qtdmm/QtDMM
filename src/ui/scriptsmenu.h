@@ -34,7 +34,7 @@ public:
   /// whether it may switch outputs (once per script); null when it did not
   /// start. Its output goes to the console unless @p toConsole is false
   /// (the editor shows it itself).
-  ScriptRunner *run(const ScriptLibrary::Entry &entry, bool askArguments = false, bool toConsole = true);
+  ScriptRunner *run(const ScriptLibrary::Entry &entry, bool toConsole = true);
   /// The entry of @p path: project, own or example by its folder (own for another).
   ScriptLibrary::Entry entryFor(const QString &path) const;
   /// Opens @p path in the script editor.
@@ -65,7 +65,7 @@ Q_SIGNALS:
 
 private:
   void        rebuild();
-  void        addEntries(const QString &title, const QList<ScriptLibrary::Entry> &entries);
+  void        addEntries(QMenu *menu, const QString &title, const QList<ScriptLibrary::Entry> &entries);
   void        newScript();
   /// Moves the script to the trash after asking; its button and key go.
   void        remove(const ScriptLibrary::Entry &entry);
