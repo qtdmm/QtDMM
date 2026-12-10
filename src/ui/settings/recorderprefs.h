@@ -94,7 +94,7 @@ private:
   QLineEdit    *ui_raisingThreshold, *ui_fallingThreshold;
   QCheckBox    *ui_preTrigger;
   QWidget      *m_thresholdRow, *m_preRow;
-  int           m_lengthValue = 500;
-  int           m_lengthUnit = 0;
+  int           m_lengthValue = 0;   // until Stop
+  int           m_lengthUnit = 1;
   ValueRef      m_triggerValue;   ///< as stored; another meter's source is kept
 };

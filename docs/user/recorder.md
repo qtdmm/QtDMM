@@ -22,20 +22,21 @@ The graph is in one of three modes:
   hour). The time begins with the first reading, so the curve starts at 0
   also when the meter took a while to connect or after *Clear*. Live is no recording: there is
   nothing to lose, and leaving it asks nothing.
-- **Recording** — *Record* (Space, in the menu, or *Start recording* in the
-  graph's right-click menu) asks
+- **Recording** — the red dot above the graph, *Record* (Space, in the
+  menu) or *Start recording* in the graph's right-click menu asks
   how long to record, with the last length ready: Enter starts it, *Until
-  Stop* records until you stop it. Then it clears the graph and records
-  from now on, until the length is reached or you press the button again
-  (now a red square ■, *Stop*). Top left in the graph stands
-  `● REC 0:42 / 10:00`. A recording keeps all its readings from the start,
+  Stop* (the choice at first) records until you stop it. Then it clears the
+  graph and records with the next reading, until the length is reached or you
+  press the button again (now a red square ■). Beside it stands, in bold,
+  `Recording · 0:00:42`. A recording keeps all its readings from the start,
   up to two million; beyond that the oldest go.
 - **View** — a recording that ended, or a file loaded with *Import*,
   stands in the graph to zoom, scroll, save and export. Top left in grey
   stands where it comes from: `Recording of 06.10.26 14:32 · 10:00`, or
   the file's name.
 
-*Live* in the graph's right-click menu goes back to Live from View. Going back to Live, starting a new recording
+*Live* beside `Stopped` above the graph, or *Back to live* in its
+right-click menu, goes back to Live from View. Going back to Live, starting a new recording
 and importing a file ask first when the readings viewed are not saved yet:
 **Export data first**, drop them, or cancel.
 
@@ -45,11 +46,11 @@ The time axis runs on smoothly with the clock, also between two readings of
 a meter that sends one a second: live, and while recording with the end of
 the recording in view. A slow computer draws it less often by itself.
 
-## Sampling
+## The grid of the export
 
 **Settings → Recording** (Ctrl+F8) sets:
 
-- **Sample every** — the grid of the [export](#export-and-import), in
+- **Grid of the export** — the rows of the [export](#export-and-import), in
   tenths of a second, seconds, minutes, hours or days: one row per
   interval, the average of the readings in it, each weighted with how long
   it was shown. A reading counts until the next one, at most until it
@@ -74,9 +75,10 @@ The vertical axis is in the unit that suits its range - mV for an axis up to
 
 Three ways to start, chosen under **Start** on the Recording page:
 
-- **By hand** — *Record* in the menu (Space) or the graph's right-click
-  menu. With several devices connected, *Record* records all of them
-  on one time base; *Start recording* in the graph's menu only those whose
+- **By hand** — the red dot above the graph, *Record* in the menu (Space) or
+  the graph's right-click menu. With several devices connected, *Record*
+  records all of them on one time base; the red dot and *Start recording* in
+  the graph's menu only those whose
   values the graph shows (the others stay Live). A device opened while it
   records joins when the graph shows a value of it.
 - **At a clock time** — recording begins at the given time of day.
@@ -408,7 +410,8 @@ the graph (see above):
   N alone sets one at the newest reading), **Cursor A here** / **Cursor B
   here**, and only when there is something to undo **Undo zoom** and
   **Remove time cursors**.
-- **Start recording** / **Stop recording**.
+- **Start recording** / **Stop recording**, and **Back to live** while a
+  recording stands.
 - **Data**: **Save (with picture)** (the recording as CSV and the graph as a
   picture into the open project; only while one is open), **Export...**,
   **Live in LabPlot**, **Reset** (deletes the readings, asked first when not
@@ -514,7 +517,7 @@ The formats of the recording:
   start other programs: open the file in LabPlot yourself.
 
 **CSV, on the recording's grid** writes the recording on the grid of
-**Sample every**; **Excel** and **OpenDocument** write a spreadsheet with
+**Grid of the export**; **Excel** and **OpenDocument** write a spreadsheet with
 the same columns. **CSV, every reading** writes each reading at its own time
 instead, a gap as a row of its own; *Import* reads its times back. In the spreadsheet
 the timestamps are date cells (shown with milliseconds) and the values

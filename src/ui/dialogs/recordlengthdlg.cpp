@@ -18,7 +18,8 @@ RecordLengthDlg::RecordLengthDlg(int value, int unit, const QString &startHint, 
   auto *layout = new QVBoxLayout(this);
   layout->setSpacing(fontMetrics().height() / 2);
 
-  QString text = tr("How long should it record? Afterwards the recording stands in the graph to look at and to save.");
+  QString text = tr("How long should it record? The graph starts anew with it, the live curve shown now goes. "
+                    "Afterwards the recording stands in the graph to look at and to save.");
   if (!startHint.isEmpty())
     text += "<p>" + startHint;
   auto *intro = new QLabel(text, this);

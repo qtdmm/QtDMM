@@ -93,10 +93,15 @@ int main(int argc, char **argv)
     check(p.flags == (SampleFlag::DC | SampleFlag::Autorange), QString("point: flags 0x%1").arg(p.flags, 0, 16));
     check(p.quality == Quality::Valid, "point: quality not Valid");
 
-    // a new recording starts with the value the meter shows
+    // a new recording starts with the next reading, not with the one shown:
+    // that is older, at 0 it would stand as a spike beside the next one
     store.start();
-    check(store.count() == 1 && store.series().first().t == 0 && store.series().first().value == 0.01234,
-          "start: the first point is the current value");
+    check(store.count() == 0 && store.isRunning(), "start: not with the value shown before");
+    store.setReading(clock.at(400, reading(0.01234, "12.34", "DC")));
+    check(store.count() == 1 && store.series().first().t == 0 && store.series().first().value == 0.01234
+            && store.startDateTime() == TestClock::wall(400),
+          "start: the first point is the next reading");
+    store.start();
     store.setReading(clock.at(500, reading(0.005, "5.000", "ACDC", true, "MANU")));
     check(store.series().last().flags == (SampleFlag::AC | SampleFlag::DC | SampleFlag::Hold),
           QString("point: ACDC + hold flags 0x%1").arg(store.series().last().flags, 0, 16));
@@ -161,13 +166,14 @@ int main(int argc, char **argv)
     store.setReading(clock.at(10100, reading(0.02, "20.00", "DC")));
     store.setReading(clock.at(10110, other(2, 21.5, "21.5", "°C")));
     check(store.extraCount() == 3 && store.extra(2).id == 2, "a second other value: its own series");
-    // clear empties them, a new recording starts with what the displays show
-    // (°C, fresh; the % of value 1 is too old)
+    // clear empties them, a new recording starts with the next readings
     store.clear();
     check(store.extraCount() == 0, "clear: no other series");
     store.start();
-    check(store.count() == 1 && store.extraCount() == 1 && store.extra(0).id == 2 && store.extra(0).first().t == 0,
-          QString("start: the other values shown, %1 series").arg(store.extraCount()));
+    store.setReading(clock.at(10200, reading(0.02, "20.00", "DC")));
+    store.setReading(clock.at(10210, other(2, 21.5, "21.5", "°C")));
+    check(store.count() == 1 && store.extraCount() == 1 && store.extra(0).id == 2 && store.extra(0).first().t == 10,
+          QString("start: the other values as they come, %1 series").arg(store.extraCount()));
     // a recording that stopped takes nothing more
     store.stop();
     store.setReading(clock.at(10500, other(2, 22, "22.0", "°C")));
@@ -267,15 +273,15 @@ int main(int argc, char **argv)
         ordered = ordered && store.extra(i).at(j).t >= store.extra(i).at(j - 1).t;
     check(ordered, "Hz/% back and forth: each series in time order");
 
-    // a value taken along at the start stands at 0 however old it was: its
-    // gap never lies after now
+    // a value taken along at the start of the live window stands at 0
+    // however old it was: its gap never lies after now
     RecordingStore late;
     TestClock c3;
     c3.attach(late);
     late.setReading(c3.at(0, reading(0.001, "1.000", "DC")));
     late.setReading(c3.at(10, other(1, 50, "50.00", "Hz")));
     late.setReading(c3.at(2000, reading(0.001, "1.000", "DC")));
-    late.start();
+    late.live();
     for (qint64 t = 2100; t <= 3500; t += 100)
       late.setReading(c3.at(t, reading(0.001, "1.000", "DC")));
     check(late.extraCount() == 1 && late.extra(0).last().gap() && late.extra(0).last().t <= late.series().last().t,
@@ -333,11 +339,12 @@ int main(int argc, char **argv)
     check(store.series().first().t == 0 && store.series().last().t == 500 && store.duration() == 500
             && store.startDateTime() == TestClock::wall(5000),
           QString("first reading: t %1, duration %2").arg(store.series().first().t).arg(store.duration()));
-    // a recording with the value shown begins with it at 0 anyway
+    // a recording too: no time before its first reading
     clock.now = 6000;
     store.start();
     store.setReading(clock.at(6500, reading(3, "3.000", "DC")));
-    check(store.series().first().t == 0 && store.series().last().t == 500, "start: from the value shown");
+    check(store.count() == 1 && store.series().first().t == 0 && store.startDateTime() == TestClock::wall(6500),
+          "start: from the first reading");
   }
 
   // --- 2. quality: an overload is a point without a value, Overload; the
@@ -517,7 +524,7 @@ int main(int argc, char **argv)
     manual.setPreTrigger(2000);
     manual.setReading(mc.at(0, reading(1, "1", "DC")));
     manual.start();
-    check(manual.count() == 1 && manual.marks().isEmpty(), "pre-trigger: not for a manual start");
+    check(manual.count() == 0 && manual.marks().isEmpty(), "pre-trigger: not for a manual start");
   }
 
   // --- 4. marks by time: now while recording; a mark goes with the
@@ -1024,7 +1031,7 @@ int main(int argc, char **argv)
     store.start();
     store.setReading(reading(1, "1.000", "DC"));
     check(store.readingCount() == 3, "readings: a paused series takes nothing");
-    check(store.count() == 2, "readings: pausing the series must not stop the recording (start value and 1 V)");
+    check(store.count() == 1, "readings: pausing the series must not stop the recording");
     store.setReadingsPaused(false);
     // and the other way round: a stopped recording does not stop the series
     store.stop();
@@ -1050,7 +1057,7 @@ int main(int argc, char **argv)
     store.setReadingCapacity(100);
     store.clearReadings();
     check(store.readingCount() == 0 && cleared == 1, "readings: clear");
-    check(store.count() == 2, "readings: clearing the series must not clear the recording");
+    check(store.count() == 1, "readings: clearing the series must not clear the recording");
     store.clearReadings();
     check(cleared == 1, "readings: clearing an empty series says nothing");
     // logReading() feeds the series only, not the recording
@@ -1230,11 +1237,12 @@ int main(int argc, char **argv)
             && store.series().first().value == 1000,
           QString("live: another function starts the window anew, %1 points").arg(store.count()));
 
-    // a recording starts cleared, from the value shown, and ends in View
+    // a recording starts cleared, with the next reading, and ends in View
     store.start();
     check(store.state() == RecordingStore::Record && store.isRunning() && running.size() == 1,
           "record: started");
-    check(store.count() == 1 && store.series().first().t == 0, "record: cleared, the value shown first");
+    check(store.count() == 0, "record: cleared");
+    store.setReading(clock.at(10200, ohm));
     store.setReading(clock.at(10700, ohm));
     check(store.dirty(), "record: unsaved");
     check(store.remainingLength() == 15, QString("record: %1 tenths left").arg(store.remainingLength()));
@@ -1328,9 +1336,9 @@ int main(int argc, char **argv)
     lead.holdOrigin();
     clock.now = 1500;
     follow.startAt(lead.startClock(), lead.startDateTime());
-    check(follow.isRunning() && follow.startDateTime() == TestClock::wall(1300) && follow.count() == 2
-            && follow.series().first().t == 0 && follow.series().last().t == 100,
-          QString("startAt: %1 points from 1300 ms, the last at %2").arg(follow.count()).arg(follow.series().last().t));
+    check(follow.isRunning() && follow.startDateTime() == TestClock::wall(1300) && follow.count() == 1
+            && follow.series().first().t == 100,
+          QString("startAt: %1 points from 1300 ms, none older: the first at %2").arg(follow.count()).arg(follow.series().first().t));
     lead.setReading(clock.at(1800, reading(5, "5", "DC")));
     follow.setReading(clock.at(1800, reading(4, "4", "DC")));
     check(lead.series().last().t == 500 && follow.series().last().t == 500 && lead.startDateTime() == TestClock::wall(1300),

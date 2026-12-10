@@ -253,7 +253,8 @@ vxi11=false
     check(rec.startsWith("VIEW,") && rec.section(',', 2, 2).toInt() >= 3, QString("%1 recorded: %2").arg(inst, rec));
     spans << seconds(rec);
     const QString data = scpi.ask("QTDMM:REC:DATA? 1000");
-    check(data.section('\n', 1, 1).startsWith("0.000,"), QString("%1 begins at 0: %2").arg(inst, data.section('\n', 1, 1)));
+    // on the common time base its first reading after the start, none from before
+    check(data.section('\n', 1, 1).section(',', 0, 0).toDouble() < 0.6, QString("%1 begins soon: %2").arg(inst, data.section('\n', 1, 1)));
   }
   check(qAbs(spans[0] - spans[1]) < 0.1 && qAbs(spans[0] - spans[2]) < 0.1,
         QString("one time base: %1, %2, %3 s").arg(spans[0]).arg(spans[1]).arg(spans[2]));

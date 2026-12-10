@@ -46,6 +46,7 @@
 #include "ui/resultswidget.h"
 #include "ui/scripteditor.h"
 #include "ui/scriptsmenu.h"
+#include "ui/views/graphtimebar.h"
 #include "ui/views/resultplot.h"
 #include "ui/xyview.h"
 #include "ui/graphmodel.h"
@@ -1022,6 +1023,9 @@ QMdiSubWindow *MainWindow::addGraphWindow(const QString &name, const QString &ti
   });
   // the start threshold dragged: the Recording page takes it
   connect(graph, &GraphWidget::startThresholdDragged, m_wid->settingsDialog(), &SettingsDialog::thresholdChangedSLOT);
+  connect(graph->timeBar(), &GraphTimeBar::recordClicked, view, [this, view] { toggleGraphRecording(view); });
+  graph->timeBar()->setRecordEnabled(action_Record->isEnabled(), action_Record->toolTip());
+  connect(graph->timeBar(), &GraphTimeBar::liveClicked, view, [this, view] { graphToLive(view); });
   QMdiSubWindow *win = addView(graph, title, MdiArranger::Graph, name);
   graph->setContextMenuPolicy(Qt::CustomContextMenu);
   connect(graph, &QWidget::customContextMenuRequested, this, [this, graph, win](const QPoint &pos)
@@ -3052,6 +3056,9 @@ void MainWindow::updateRecorderActions()
   action_Record->setText(recording ? tr("&Stop") : tr("Rec&ord"));
   const QString key = action_Record->shortcut().toString(QKeySequence::NativeText);
   action_Record->setToolTip(QString("%1 (%2)").arg(recording ? tr("Stop recording") : tr("Start recording"), key));
+  // each graph's own record button
+  for (const GraphView *view : std::as_const(m_graphViews))
+    view->graph()->timeBar()->setRecordEnabled(action_Record->isEnabled(), action_Record->toolTip());
   action_Live->setEnabled(!recording);
   action_Live->setChecked(state == RecordingStore::Live);
   if (m_labPlotLive)
@@ -3487,6 +3494,32 @@ void MainWindow::addGraphMarkActions(QMenu *menu, GraphWidget *graph, int mark)
     connect(menu->addAction(word("&Remove mark")), &QAction::triggered, graph, [graph, mark] { graph->removeMark(mark); });
 }
 
+void MainWindow::toggleGraphRecording(GraphView *graphView)
+{
+  if (m_session->isRecording())
+  {
+    action_Stop->trigger();
+    return;
+  }
+  // only the devices whose values it shows; one with a file says nothing about them
+  QStringList sources;
+  if (!graphView->showsFile())
+    for (const ValueRef &v : graphView->model()->values())
+      sources << v.source;
+  m_session->setRecordingScope(sources);
+  action_Start->trigger();
+  if (!m_session->isRecording())
+    m_session->clearRecordingScope();   // cancelled
+}
+
+void MainWindow::graphToLive(GraphView *graphView)
+{
+  if (graphView->showsFile())
+    graphView->closeFile();
+  else
+    action_Live->trigger();
+}
+
 void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &globalPos)
 {
   // the core menu (tmp/redesign/kontextmenue_einheitlich.md): what it shows,
@@ -3537,19 +3570,12 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
     connect(menu->addAction(tr("Remove &time cursors")), &QAction::triggered, graph, &GraphWidget::clearTimeCursors);
   menu->addSeparator();
   // recording, as the button does: only the devices whose values it shows
-  if (graph->store() && graph->store()->isRunning())
-    connect(menu->addAction(word("Stop recording")), &QAction::triggered, action_Stop, &QAction::trigger);
-  else if (!graphView->showsFile() && action_Start->isEnabled())
-    connect(menu->addAction(word("Start recording")), &QAction::triggered, this, [this, graphView]
-    {
-      QStringList sources;
-      for (const ValueRef &v : graphView->model()->values())
-        sources << v.source;
-      m_session->setRecordingScope(sources);
-      action_Start->trigger();
-      if (!m_session->isRecording())
-        m_session->clearRecordingScope();   // cancelled
-    });
+  const bool running = graph->store() && graph->store()->isRunning();
+  if (running || (!graphView->showsFile() && action_Start->isEnabled()))
+    connect(menu->addAction(running ? word("Stop recording") : word("Start recording")), &QAction::triggered, graphView,
+            [this, graphView] { toggleGraphRecording(graphView); });
+  if (!graphView->showsFile() && graph->store() && graph->store()->state() == RecordingStore::View)
+    connect(menu->addAction(tr("Back to l&ive")), &QAction::triggered, graphView, [this, graphView] { graphToLive(graphView); });
   {
     // the recording; what is off in the window is off here
     QMenu *data = menu->addMenu(tr("D&ata"));
