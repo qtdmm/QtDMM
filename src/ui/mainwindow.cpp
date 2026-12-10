@@ -2243,11 +2243,31 @@ void MainWindow::createDesignMenu()
 
 void MainWindow::allOutputsOff()
 {
-  const int n = OutputRegistry::instance().allOff();
-  if (n == 1)
-    statusBar()->showMessage(tr("All outputs off"), 6000);
-  else if (n > 1)
-    statusBar()->showMessage(tr("All outputs off, %1 devices").arg(n), 6000);
+  // a script in a loop would switch on again: it ends too, and until it has
+  // it may switch off only
+  ScriptService *scripts = m_session->host()->scripts();
+  const int running = int(scripts->running().size());
+  m_session->host()->scpi()->revokeOutputs();
+  scripts->stopAll();
+  if (OutputRegistry::instance().allOff() > 0 && !OutputRegistry::instance().offPending().isEmpty())
+    statusBar()->showMessage(tr("Switching all outputs off ..."), 6000);
+  if (running > 0)
+    Q_EMIT m_wid->error(tr("Emergency off: %n script(s) stopped", nullptr, running));
+}
+
+void MainWindow::showOffPending()
+{
+  // who has not said "off": the names as in the sidebar
+  QStringList names;
+  for (const QObject *device : OutputRegistry::instance().offPending())
+    for (const MeterController *ctl : m_session->controllers())
+      if (ctl->powerSupply() == device || ctl->functionGenerator() == device)
+        names << ctl->deviceName();
+  m_offWarning->setVisible(!names.isEmpty());
+  if (names.isEmpty())
+    return;
+  m_offWarning->setText(tr("NOT CONFIRMED OFF: %1").arg(names.join(", ")));
+  AppLog::warning("app", "outputs not confirmed off: " + names.join(", "));
 }
 
 // The readings dot, the connection and the info field, and what feeds them.
@@ -2297,6 +2317,27 @@ void MainWindow::createStatusBar()
   connect(m_allOffButton, &QToolButton::clicked, this, &MainWindow::allOutputsOff);
   connect(&OutputRegistry::instance(), &OutputRegistry::changed, m_allOffButton,
           [this] { m_allOffButton->setVisible(OutputRegistry::instance().count() > 0); });
+  // red until the device says so, or is closed: switched off at the device
+  m_offWarning = new QLabel(statusBar());
+  m_offWarning->setTextFormat(Qt::PlainText);
+  m_offWarning->setObjectName("offWarning");
+  m_offWarning->setStyleSheet("background: #c82020; color: white; font-weight: bold; padding: 1px 6px;");
+  m_offWarning->setToolTip(tr("This device did not answer that its output is off: switch it off at the device. QtDMM goes on "
+                              "sending the command and takes this away when the device confirms it."));
+  m_offWarning->hide();
+  statusBar()->insertPermanentWidget(0, m_offWarning);
+  OutputRegistry *outputs = &OutputRegistry::instance();
+  connect(outputs, &OutputRegistry::allOffLate, this, &MainWindow::showOffPending);
+  connect(outputs, &OutputRegistry::allOffConfirmed, this, [this](int n)
+  {
+    m_offWarning->hide();
+    statusBar()->showMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
+  });
+  connect(outputs, &OutputRegistry::changed, this, [this]
+  {
+    if (m_offWarning->isVisible())
+      showOffPending();
+  });
   auto *allOff = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Pause), this);
   allOff->setContext(Qt::ApplicationShortcut);
   connect(allOff, &QShortcut::activated, this, &MainWindow::allOutputsOff);

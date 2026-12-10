@@ -78,6 +78,13 @@ public:
   /// Queue a one-off SCPI query, preceded by optional write-only commands.
   /// Used by controls that need an authoritative read-back.
   void queueQuery(const QByteArray &query, const QByteArray &before = {});
+  /// Switches something off: @p command goes out on the next tick
+  /// (urgentRequest()), @p query, its read-back, before all queued. What
+  /// waits for the same read-back (an "on") goes, with @p dropCommands
+  /// every command that waits.
+  void queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands);
+  QByteArray urgentRequest() const override;
+  void connectionClosed() override;
   /// The last decoded line was the reply to a queued control query, not a meter reading.
   bool lastWasQueuedAnswer() const { return m_lastQueuedAnswer; }
   /// Questions that got no answer before the next was due.
@@ -124,5 +131,6 @@ private:
   mutable int m_queuedWaits = 0;            ///< ticks a queued query waited for its answer
   mutable QMutex m_queueMutex;
   mutable QQueue<QPair<QByteArray, QByteArray>> m_queries;
+  mutable QByteArrayList m_urgent;   ///< queueUrgent()'s commands not written yet
   bool m_lastQueuedAnswer = false;
 };

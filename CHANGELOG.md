@@ -82,6 +82,7 @@
 
 ### Fixes
 
+- **Emergency off: sure and honest** — the command to a real supply or generator waited behind other settings and could get lost while the device paused, yet *All outputs off* was shown. It goes before everything now, is repeated until the device confirms it, also after a lost connection, and only then *All outputs off* appears; a device that does not confirm it is named in red in the status line. It also stops scripts that run. A setting or an *on* that waited when the connection was lost is not sent any more when it is back.
 - **SCPI server: closed to web pages** — a page open in a browser on this computer could post commands to the SCPI server, also with *This computer only*. A connection that starts as an HTTP request is closed now before any of it is read as a command; the same in qtdmm-bridge.
 - **SCPI server: limits** — at most 32 clients on the socket and 32 connections for VXI-11, questions wait while a client does not fetch its answers, and one message's answers stop at 16 MB; before, a single client could use up the memory or hold the window for many seconds. A channel named twice in a list, `(@1,1)`, is refused.
 - **Import of a project** — unpacks one file after the other instead of the whole archive in memory, and refuses one that would unpack to far more than its size.

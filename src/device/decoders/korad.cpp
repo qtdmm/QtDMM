@@ -95,6 +95,28 @@ void DecoderKorad::queueQuery(const QByteArray &query, const QByteArray &before)
   m_queued.enqueue({ query, before });
 }
 
+void DecoderKorad::queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands)
+{
+  QMutexLocker lock(&m_mutex);
+  m_queued.removeIf([&](const QPair<QByteArray, QByteArray> &q) { return q.first == query || (dropCommands && !q.second.isEmpty()); });
+  m_queued.prepend({ query, QByteArray() });
+  m_urgent = command;   // one channel: one output
+}
+
+QByteArray DecoderKorad::urgentRequest() const
+{
+  QMutexLocker lock(&m_mutex);
+  return std::exchange(m_urgent, QByteArray());
+}
+
+void DecoderKorad::connectionClosed()
+{
+  QMutexLocker lock(&m_mutex);
+  m_queued.clear();
+  m_urgent.clear();
+  m_asked.clear();
+}
+
 QByteArray DecoderKorad::pollRequest() const
 {
   QMutexLocker lock(&m_mutex);

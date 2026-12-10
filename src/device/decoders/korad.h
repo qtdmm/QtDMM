@@ -43,6 +43,10 @@ public:
   /// A read-back @p query sent after the command @p before (no answer) on
   /// the next ticks; its answer goes out as answerReceived().
   void queueQuery(const QByteArray &query, const QByteArray &before = {});
+  /// As DecoderScpi::queueUrgent().
+  void queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands);
+  QByteArray urgentRequest() const override;
+  void connectionClosed() override;
   /// The last frame answered a queued or setpoint query, not the reading.
   bool lastWasQueuedAnswer() const { return m_lastQueuedAnswer; }
 
@@ -60,6 +64,7 @@ private:
 
   mutable QMutex m_mutex;
   mutable QQueue<QPair<QByteArray, QByteArray>> m_queued;   ///< (query, before)
+  mutable QByteArray m_urgent;    ///< queueUrgent()'s command not written yet
   mutable QByteArray m_asked;     ///< the question whose answer comes next
   mutable bool m_askedQueued = false;
   mutable int m_step = 0;         ///< in the round: 0 VOUT, 1 IOUT, 2 STATUS, 3 VSET, 4 ISET

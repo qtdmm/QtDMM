@@ -158,10 +158,15 @@ qint64 InstrumentDevice::writeData(const char *data, qint64 len)
 {
   if (!m_isOpen)
     return -1;
-  // one waiting for its answer, one queued: a request more is dropped
-  // (FrameReader asks again) instead of piling up behind a silent instrument
+  // one waiting for its answer, one queued: a question more is dropped
+  // (FrameReader asks again) instead of piling up behind a silent
+  // instrument. A command never: nobody sends it again (R26-01)
   if (m_worker->pending.load() >= 2)
-    return len;
+  {
+    const QList<QByteArray> lines = QByteArray(data, qsizetype(len)).split('\n');
+    if (std::all_of(lines.cbegin(), lines.cend(), [](const QByteArray &l) { return l.trimmed().isEmpty() || Scpi::isQuery(l.trimmed()); }))
+      return len;
+  }
   ++m_worker->pending;
   Q_EMIT sendRequested(QByteArray(data, int(len)));
   return len;

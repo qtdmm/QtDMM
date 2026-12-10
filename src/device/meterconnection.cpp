@@ -197,6 +197,19 @@ bool MeterConnection::queueScpiQuery(const QByteArray &query, const QByteArray &
   return true;
 }
 
+bool MeterConnection::queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands)
+{
+  if (!m_decoder || !isOpen())
+    return false;
+  if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
+    scpi->queueUrgent(query, command, dropCommands);
+  else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
+    korad->queueUrgent(query, command, dropCommands);
+  else
+    return false;
+  return true;
+}
+
 bool MeterConnection::sendOnce(const QByteArray &frame, const QByteArray &what)
 {
   QIODevice *port = m_portHandler->port();
@@ -435,6 +448,8 @@ QString MeterConnection::timeoutMessage() const
 void MeterConnection::closePort()
 {
   m_readerThread->setHandle(nullptr);
+  if (m_decoder)
+    m_decoder->connectionClosed();
   if (m_portHandler->port() && !m_dmmInfo.externalSetup)
     m_portHandler->close();
 }

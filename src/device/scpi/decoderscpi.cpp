@@ -77,6 +77,34 @@ void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before)
   m_queries.enqueue(qMakePair(query, before));
 }
 
+void DecoderScpi::queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands)
+{
+  QMutexLocker lock(&m_queueMutex);
+  m_queries.removeIf([&](const QPair<QByteArray, QByteArray> &q) { return q.first == query || (dropCommands && !q.second.isEmpty()); });
+  m_queries.prepend(qMakePair(query, QByteArray()));
+  if (!m_urgent.contains(command))
+    m_urgent << command;
+}
+
+QByteArray DecoderScpi::urgentRequest() const
+{
+  QMutexLocker lock(&m_queueMutex);
+  QByteArray out;
+  for (const QByteArray &command : std::as_const(m_urgent))
+    out += command + m_terminator;
+  m_urgent.clear();
+  return out;
+}
+
+void DecoderScpi::connectionClosed()
+{
+  QMutexLocker lock(&m_queueMutex);
+  m_queries.clear();
+  m_urgent.clear();
+  m_pending.reset();
+  m_queuedWaits = 0;
+}
+
 QByteArray DecoderScpi::pollRequest() const
 {
   if (m_plan.isEmpty())

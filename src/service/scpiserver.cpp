@@ -148,6 +148,12 @@ void ScpiServer::removeToken(const QString &token)
   m_tokens.remove(token);
 }
 
+void ScpiServer::revokeOutputs()
+{
+  for (bool &outputs : m_tokens)
+    outputs = false;
+}
+
 bool ScpiServer::outputsAllowed() const
 {
   // a script QtDMM started: only its own permission counts, the setting

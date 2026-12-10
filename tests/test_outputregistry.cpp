@@ -42,6 +42,18 @@ public:
 protected:
   void sendVoltage(int ch, double u) override { confirmVoltage(ch, u); }
   void sendOutput(int ch, bool on) override { confirmOutput(ch, on); }
+  void sendOff(int ch, bool dropOthers) override
+  {
+    ++offs;
+    dropped = dropped || dropOthers;
+    if (!deaf)
+      confirmOutput(ch, false);
+  }
+
+public:
+  bool deaf = false;      ///< the command gets lost
+  int  offs = 0;
+  bool dropped = false;
 };
 
 class TestGen : public FunctionGenerator
@@ -91,6 +103,38 @@ int main(int argc, char **argv)
   check(!supply->state(0).output, "supply CH1 off, though set from outside and control not allowed");
   check(supply->state(1).output, "a hidden channel is never touched");
   check(!gen->state(0).output, "generator off, though set from outside");
+
+  // a device that does not answer: said so, not "all off"; repeated until it does
+  {
+    int confirmed = 0, late = 0;
+    auto c1 = QObject::connect(&reg, &OutputRegistry::allOffConfirmed, [&confirmed](int n) { confirmed += n; });
+    auto c2 = QObject::connect(&reg, &OutputRegistry::allOffLate, [&late] { ++late; });
+    reg.allOff();
+    check(confirmed == 2 && reg.offPending().isEmpty(), "both answer: confirmed");
+    confirmed = 0;
+    supply->allowed = true;
+    supply->external(0, false);
+    supply->requestOutput(0, true);
+    supply->deaf = true;
+    supply->offs = 0;
+    supply->dropped = false;
+    reg.allOff();
+    check(confirmed == 0 && supply->dropped && reg.offPending() == QList<QObject *>{ supply.get() }, "one is silent: not confirmed");
+    check(waitFor([&] { return late == 1; }, 4000) && confirmed == 0 && supply->offs >= 3 && supply->state(0).output,
+          QString("... said after a while, sent %1 times").arg(supply->offs));
+    supply->deaf = false;
+    check(waitFor([&] { return confirmed == 2; }, 2000) && !supply->state(0).output && !supply->offPending(), "it answers again: off and confirmed");
+    // switched on again by the user: the wish is over
+    supply->deaf = true;
+    supply->force(0, true);
+    supply->switchOff(0);
+    check(supply->offPending(), "a single output asked off waits too");
+    supply->requestOutput(0, true);
+    check(!supply->offPending(), "asked on again: no longer");
+    supply->deaf = false;
+    QObject::disconnect(c1);
+    QObject::disconnect(c2);
+  }
 
   // gone: destroyed or removed
   gen.reset();

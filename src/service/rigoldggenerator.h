@@ -27,6 +27,7 @@ protected:
   void sendShape(int ch, Shape shape, const QString &arbitrary) override;
   void sendValue(int ch, Value v, double value) override;
   void sendOutput(int ch, bool on) override;
+  void sendOff(int ch, bool dropOthers) override;
 
 private:
   void send(int ch, const QByteArray &command, const QByteArray &query);

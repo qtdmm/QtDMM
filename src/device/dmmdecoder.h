@@ -181,6 +181,13 @@ public:
   /// Bytes to send to the meter to make it emit a frame; empty for meters
   /// that stream on their own. FrameReader writes it once per read cycle.
   virtual QByteArray pollRequest() const { return QByteArray(); }
+  /// Bytes that must not wait for their turn (an output off): FrameReader
+  /// writes them on its next tick, also while an answer is awaited. Taken
+  /// once; empty for most.
+  virtual QByteArray urgentRequest() const { return QByteArray(); }
+  /// The port was closed or lost: what waits for the device goes. A command
+  /// asked before must not reach it when it is back ("output on").
+  virtual void connectionClosed() {}
   /// How often pollRequest() is sent, in ms. Below a second the next request
   /// goes out at this pace once the meter has answered (OpenOSC: 3 readings
   /// a second); a request without a frame for an answer, or a lost one, is

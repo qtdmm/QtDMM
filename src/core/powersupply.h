@@ -10,6 +10,7 @@
 
 #include <limits>
 
+class OffKeeper;
 class RequestDeadlines;
 
 /// A power supply QtDMM operates: the simulated one (SimPsuNode), later
@@ -153,7 +154,13 @@ public:
   bool    requestOutput(int ch, bool on);
   /// Every shown channel's output off, also one set from outside (EXT) or
   /// while control is not allowed: off is always safe (the emergency off).
+  /// What waits for the device goes; repeated until it reads back as off.
   void    allOff();
+  /// The same for channel @p ch alone, also while the device is away; what
+  /// waits for other channels stays.
+  void    switchOff(int ch);
+  /// An output asked off is not confirmed yet by the device.
+  bool    offPending() const;
   /// Within this the device answers a request, else it failed (ms).
   int     confirmTimeout() const;
   void    setConfirmTimeout(int ms);
@@ -175,6 +182,8 @@ Q_SIGNALS:
   void    stateChanged(int ch);
   /// The settings of a channel changed (shown, colour, limits, steps).
   void    settingsChanged(int ch);
+  /// offPending() changed.
+  void    offPendingChanged();
   /// The setpoint read back changed (to store it with the entry).
   void    setpointChanged(int ch);
   /// ARM was switched (setArmed(), or off by itself).
@@ -189,6 +198,10 @@ protected:
   virtual void sendCurrent(int ch, double i) { Q_UNUSED(ch); Q_UNUSED(i); }
   virtual void sendProtection(int ch, Limit which, double value) { Q_UNUSED(ch); Q_UNUSED(which); Q_UNUSED(value); }
   virtual void sendOutput(int ch, bool on) = 0;
+  /// Switches channel @p ch off before all that waits for the device; with
+  /// @p dropOthers that is not sent any more (the emergency off). Called
+  /// again until confirmOutput(ch, false).
+  virtual void sendOff(int ch, bool dropOthers) { Q_UNUSED(dropOthers); sendOutput(ch, false); }
   void    confirmVoltage(int ch, double u);
   void    failVoltage(int ch, const QString &error);
   void    confirmCurrent(int ch, double i);
@@ -211,6 +224,8 @@ protected:
 private:
   bool    valid(int ch) const { return ch >= 0 && ch < int(m_states.size()); }
   bool    sendable(int ch) const;
+  OffKeeper *m_off;
+  bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
   void    expired(int ch);
   void    currentExpired(int ch);
   void    protectionExpired(int ch);

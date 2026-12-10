@@ -3,9 +3,11 @@
 #include "core/functiongenerator.h"
 
 #include <QJsonArray>
+#include <QScopedValueRollback>
 
 #include <cmath>
 
+#include "core/offkeeper.h"
 #include "core/requestdeadlines.h"
 
 namespace
@@ -96,6 +98,8 @@ FunctionGenerator::ChannelSettings FunctionGenerator::ChannelSettings::fromJson(
 
 FunctionGenerator::FunctionGenerator(QObject *parent) : QObject(parent), m_deadlines(new RequestDeadlines(this))
 {
+  m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
+  connect(m_off, &OffKeeper::pendingChanged, this, &FunctionGenerator::offPendingChanged);
   m_deadlines->setTimeout(kDefaultConfirmTimeout);
   connect(m_deadlines, &RequestDeadlines::expired, this, &FunctionGenerator::expired);
 }
@@ -320,7 +324,13 @@ bool FunctionGenerator::requestOutput(int ch, bool on)
 {
   if (!sendable(ch))
     return false;
-  sendOutput(ch, on);
+  if (!on)
+    switchOff(ch);
+  else
+  {
+    m_off->forget(ch);
+    sendOutput(ch, true);
+  }
   return true;
 }
 
@@ -328,9 +338,20 @@ void FunctionGenerator::allOff()
 {
   // off is always safe: also while set from outside or not released for
   // control (the emergency off, OutputRegistry)
+  const QScopedValueRollback<bool> drop(m_dropOthers, true);
   for (int ch : shownChannels())
-    if (valid(ch) && m_states[ch].connected)
-      sendOutput(ch, false);
+    switchOff(ch);
+}
+
+void FunctionGenerator::switchOff(int ch)
+{
+  if (valid(ch) && m_settings[ch].shown)
+    m_off->want(ch);
+}
+
+bool FunctionGenerator::offPending() const
+{
+  return m_off->pending();
 }
 
 void FunctionGenerator::expired(int ch)
@@ -384,6 +405,8 @@ void FunctionGenerator::failRequest(int ch, const QString &error)
 
 void FunctionGenerator::confirmOutput(int ch, bool on)
 {
+  if (!on)
+    m_off->confirmed(ch);
   if (!valid(ch) || m_states[ch].output == on)
     return;
   m_states[ch].output = on;

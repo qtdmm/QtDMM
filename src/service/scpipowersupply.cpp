@@ -88,6 +88,15 @@ void ScpiPowerSupply::sendOutput(int ch, bool on)
                                DecoderScpiPsu::onChannel(m_family, m_channels, n, on ? m_commands.outputOn : m_commands.outputOff));
 }
 
+void ScpiPowerSupply::sendOff(int ch, bool dropOthers)
+{
+  if (ch < 0 || ch >= m_channels)
+    return;
+  const int n = ch + 1;
+  m_connection->queueScpiOff(DecoderScpiPsu::onChannel(m_family, m_channels, n, m_commands.outputQuery),
+                             DecoderScpiPsu::onChannel(m_family, m_channels, n, m_commands.outputOff), dropOthers);
+}
+
 void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
 {
   // ":INST:NSEL 2;:SOUR:VOLT?" -> channel 1 (0-based), "SOUR:VOLT?"
