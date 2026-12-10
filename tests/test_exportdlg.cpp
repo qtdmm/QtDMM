@@ -23,7 +23,7 @@ int main(int argc, char **argv)
   QTemporaryDir tmp;
   Settings cfg("exportdlg", tmp.path());
 
-  check(ExportDlg::formats(ExportDlg::Recording).size() == 7 && ExportDlg::formats(ExportDlg::Table).size() == 3
+  check(ExportDlg::formats(ExportDlg::Recording).size() == 6 && ExportDlg::formats(ExportDlg::Table).size() == 3
           && ExportDlg::formats(ExportDlg::Picture).first().first == "png", "formats of each kind");
 
   {
@@ -47,8 +47,11 @@ int main(int argc, char **argv)
           "file field in the basket: " + (edits.isEmpty() ? QString() : edits.first()->text()));
     auto combos = dlg.findChildren<QComboBox *>();
     combos[0]->setCurrentIndex(0);   // the recording
-    combos[1]->setCurrentIndex(1);   // every reading
-    check(dlg.format() == "csv" && dlg.everyReading(), "every reading: csv");
+    auto *rows = dlg.findChild<QComboBox *>("ui_exportRows");
+    check(rows && rows->isEnabled() && dlg.format() == "csv" && dlg.everyReading(), "every reading at first");
+    if (rows)
+      rows->setCurrentIndex(1);
+    check(!dlg.everyReading(), "on the grid when chosen");
     check(!dlg.toBasket(), "a file was chosen last time");
     dlg.findChildren<QRadioButton *>().first()->setChecked(true);
     check(dlg.toBasket() && dlg.file().isEmpty(), "into the basket: no file");
@@ -74,6 +77,18 @@ int main(int argc, char **argv)
     cfg.setString("Export/values", "all");
   }
 
+  {
+    // the choices of before 27.1: the CSV on the grid stays on it, the one
+    // with every reading is the plain CSV now
+    for (const auto &[format, every] : { std::pair(QString("csv"), false), std::pair(QString("csv-raw"), true), std::pair(QString("xlsx"), true) })
+    {
+      Settings old("exportold" + format, tmp.path());
+      old.setString("Export/format-0", format);
+      old.save();
+      ExportDlg dlg(ExportDlg::Recording, QString(), &old);
+      check(dlg.everyReading() == every && dlg.format() == (format == "xlsx" ? "xlsx" : "csv"), "before 27.1: " + format);
+    }
+  }
   {
     // LabPlot: the checkbox takes the format made for it, another format drops it
     ExportDlg dlg(ExportDlg::Recording, QString(), &cfg);

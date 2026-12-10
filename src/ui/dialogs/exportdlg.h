@@ -16,7 +16,7 @@ class Settings;
 /// basket), and whether LabPlot opens the recording then. It only asks;
 /// MainWindow::exportDialog() writes. The last choice is kept
 /// (Export/format-<what>, Export/to-basket, Export/dir, Export/labplot,
-/// Export/values). Ctrl+E opens it.
+/// Export/values, Export/rows). Ctrl+E opens it.
 class ExportDlg : public QDialog
 {
   Q_OBJECT
@@ -34,7 +34,7 @@ public:
   QString     format() const;
   /// The recording with the values of the graph used last only, not all devices'.
   bool        graphValuesOnly() const;
-  /// CSV with every reading instead of the recording's grid.
+  /// The recording with every reading, not averaged on its grid.
   bool        everyReading() const;
   /// Into the project basket, the name made there; else file().
   bool        toBasket() const;
@@ -60,4 +60,5 @@ private:
   QLineEdit    *m_file;
   QCheckBox    *m_labPlot;
   QComboBox    *m_values;
+  QComboBox    *m_rows;
 };

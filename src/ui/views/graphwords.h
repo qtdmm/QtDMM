@@ -81,7 +81,7 @@
   QT_TRANSLATE_NOOP("GraphWidget", "CSV (*.csv)"),
   QT_TRANSLATE_NOOP("GraphWidget", "Excel (*.xlsx)"),
   QT_TRANSLATE_NOOP("GraphWidget", "OpenDocument (*.ods)"),
-  QT_TRANSLATE_NOOP("GraphWidget", "CSV, every reading (*.csv)"),
+  QT_TRANSLATE_NOOP("GraphWidget", "CSV, on the grid, averaged (*.csv)"),
   QT_TRANSLATE_NOOP("GraphWidget", "Export data"),
   QT_TRANSLATE_NOOP("GraphWidget", "Scope blue"),
   QT_TRANSLATE_NOOP("GraphWidget", "Phosphor green"),

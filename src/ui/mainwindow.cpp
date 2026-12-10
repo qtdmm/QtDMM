@@ -5356,7 +5356,7 @@ bool MainWindow::writeGraphRecording(GraphView *view, const QString &path, bool 
 void MainWindow::graphToBasketOf(GraphView *view)
 {
   const QString csv = basketName(ProjectFolder::Recordings, "csv");
-  if (!writeGraphRecording(view, csv, false))
+  if (!writeGraphRecording(view, csv, true))
     return;
   const QString png = BasketWidget::freeName(ProjectFolder::dirFor(m_basket->folder(), ProjectFolder::Images),
                                              QFileInfo(csv).completeBaseName() + ".png");

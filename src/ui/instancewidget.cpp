@@ -453,13 +453,13 @@ QString InstanceWidget::askExportFile(bool *raw)
   const QString csvFilter = word("CSV (*.csv)"), xlsxFilter = word("Excel (*.xlsx)"), odsFilter = word("OpenDocument (*.ods)");
   // the CSV with what it does not keep (marks), in a ZIP
   const QString qtdmmFilter = word("QtDMM recording (*.%1)").arg(RecordingFile::kSuffix);
-  // every reading at its time instead of the sample time's grid
-  const QString rawFilter = word("CSV, every reading (*.csv)");
+  // the means on the grid instead of every reading at its time
+  const QString gridFilter = word("CSV, on the grid, averaged (*.csv)");
   QString filter = fnSuffix == "xlsx" ? xlsxFilter : fnSuffix == "ods" ? odsFilter
                  : fnSuffix == RecordingFile::kSuffix ? qtdmmFilter : csvFilter;
   ProjectFolder::Proposal where(fn, ProjectFolder::Recordings);
   fn = QFileDialog::getSaveFileName(this, word("Export data"), where.path(),
-                                    csvFilter + ";;" + xlsxFilter + ";;" + odsFilter + ";;" + rawFilter + ";;" + qtdmmFilter,
+                                    csvFilter + ";;" + xlsxFilter + ";;" + odsFilter + ";;" + gridFilter + ";;" + qtdmmFilter,
                                     &filter);
   if (fn.isNull())
     return QString();
@@ -467,7 +467,7 @@ QString InstanceWidget::askExportFile(bool *raw)
   if (QFileInfo(fn).suffix().isEmpty())
     fn += filter == xlsxFilter ? ".xlsx" : filter == odsFilter ? ".ods"
           : filter == qtdmmFilter ? QString(".") + RecordingFile::kSuffix : ".csv";
-  *raw = filter == rawFilter;
+  *raw = filter != gridFilter;
   where.keep(fn);   // written by the caller
   m_settings->setString("QtDMM/LastUsesPath", QDir().absoluteFilePath(fn));
   return fn;
