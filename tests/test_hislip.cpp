@@ -185,6 +185,23 @@ int main(int argc, char **argv)
     check(dump.size() == 1 && dump.first().size() > 10000, QString("screen dump in pieces: %1 bytes")
           .arg(dump.isEmpty() ? 0 : dump.first().size()));
 
+    {
+      // asked on and on, nothing read: the questions wait, and go on once it reads (R25-13)
+      int dumps = 0;
+      scpi.setScreenshotSource([&dumps](const QByteArray &) { ++dumps; return QByteArray(1 << 20, 'x'); });
+      Session slow;
+      check(slow.open(port), "greedy: session opened");
+      slow.sync.sock.setReadBufferSize(1 << 16);
+      for (int i = 0; i < 60; ++i)
+        slow.sync.send(DataEnd, 0, slow.msgId + 2 * i, "HCOP:SDUM:DATA?\n");
+      waitFor([] { return false; }, 1500);
+      check(dumps > 0 && dumps < 60, QString("greedy: %1 of 60 answers made while nobody reads").arg(dumps));
+      slow.sync.sock.setReadBufferSize(0);
+      qint64 got = 0;
+      check(waitFor([&] { got += slow.sync.sock.readAll().size(); return got >= qint64(60) << 20; }, 30000) && dumps == 60,
+            QString("greedy: all %1 when it reads").arg(dumps));
+    }
+
     // status byte: an error in the queue is bit 2
     s.async.send(AsyncStatusQuery, 0, s.msgId);
     check(s.async.receive().ctrl == 0, "status byte 0");

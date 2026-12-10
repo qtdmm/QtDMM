@@ -12,6 +12,10 @@
 
 struct ScpiEndpoint
 {
+  /// Answers collected for one client before no further question is taken up
+  /// (one answer alone, a large screen dump, may be more).
+  static constexpr qsizetype kMaxAnswers = qsizetype(16) << 20;
+
   // Executes ONE program message line (no line terminator). Returns the response including its
   // terminating '\n', or an empty array if the line produced none (ScpiServer::process() does this).
   std::function<QByteArray(const QByteArray &)> process;
@@ -31,10 +35,13 @@ struct ScpiEndpoint
   QList<QByteArray> run(const QByteArray &message, quintptr client = 0) const
   {
     QList<QByteArray> responses;
+    qsizetype total = 0;
     if (!process)
       return responses;
     for (const QByteArray &raw : message.split('\n'))
     {
+      if (total > kMaxAnswers)
+        break;
       if (setClient)
         setClient(client);   // per line: a line before may have waited while another client's ran
       QByteArray line = raw;
@@ -44,7 +51,10 @@ struct ScpiEndpoint
         continue;
       const QByteArray response = process(line);
       if (!response.isEmpty())
+      {
         responses << response;
+        total += response.size();
+      }
     }
     if (setClient)
       setClient(0);

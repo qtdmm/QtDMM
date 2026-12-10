@@ -292,6 +292,12 @@ void TcpRpcServer::onNewConnection()
 {
   while (QTcpSocket *sock = m_server.nextPendingConnection())
   {
+    if (m_server.findChildren<QTcpSocket *>(Qt::FindDirectChildrenOnly).size() > kMaxConnections)
+    {
+      sock->abort();
+      sock->deleteLater();
+      continue;
+    }
     sock->setSocketOption(QAbstractSocket::LowDelayOption, 1);
     // a client that goes away without closing (cable, crash) frees its links in time
     sock->setSocketOption(QAbstractSocket::KeepAliveOption, 1);

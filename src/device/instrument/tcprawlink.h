@@ -31,6 +31,8 @@ public:
   QString    error() const override { return m_error; }
 
   static constexpr int kConnectMs = 3000;
+  /// An answer longer than this without its LF: the connection is given up.
+  static constexpr qsizetype kMaxAnswer = 1 << 20;
 
 private:
   bool connected(const std::atomic<bool> &stop);

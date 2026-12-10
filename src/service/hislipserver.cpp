@@ -3,6 +3,7 @@
 #include "service/hislipserver.h"
 
 #include <QLoggingCategory>
+#include <QScopeGuard>
 #include <QTcpSocket>
 #include <QTimer>
 #include <QtEndian>
@@ -135,6 +136,10 @@ void HislipServer::onNewConnection()
       }
     });
     connect(s, &QTcpSocket::readyRead, this, [this, s]() { onReadyRead(s); });
+    // its answers fetched: on with its messages
+    connect(s, &QTcpSocket::bytesWritten, this, [this, s]() { onReadyRead(s); });
+    // what it sends meanwhile waits in the system, not in our memory
+    s->setReadBufferSize(2 * qint64(kMaxMessage));
     connect(s, &QTcpSocket::disconnected, this, [this, s]() { onDisconnected(s); });
   }
 }
@@ -183,6 +188,9 @@ quint16 HislipServer::newSessionId()
 
 void HislipServer::onReadyRead(QTcpSocket *s)
 {
+  // called again while one of its messages waits (*OPC?): the loop below goes on with the rest
+  if (m_serving.contains(s))
+    return;
   auto it = m_conns.find(s);
   if (it == m_conns.end())
     return;
@@ -191,13 +199,18 @@ void HislipServer::onReadyRead(QTcpSocket *s)
     s->readAll();
     return;
   }
-  it->in += s->readAll();
+  m_serving.insert(s);
+  const auto served = qScopeGuard([this, s] { m_serving.remove(s); });
 
   for (;;)
   {
+    // answers not fetched: no more messages until they are (bytesWritten)
+    if (s->bytesToWrite() > ScpiEndpoint::kMaxAnswers)
+      return;
     it = m_conns.find(s); // the entry may be gone after dispatch()
     if (it == m_conns.end() || it->closing)
       return;
+    it->in += s->readAll();
     QByteArray &in = it->in;
     if (in.size() < kHeaderSize)
       return;

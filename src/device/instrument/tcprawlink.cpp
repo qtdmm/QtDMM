@@ -3,6 +3,7 @@
 #include "device/instrument/tcprawlink.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QTcpSocket>
 #include <QTimer>
@@ -99,6 +100,10 @@ QByteArray TcpRawLink::read(bool *gone, const std::atomic<bool> &stop)
     *gone = true;
     return {};
   }
+  // an instrument that sends on and on without an end: neither the memory
+  // nor the time for it is unlimited (an answer may come in many pieces)
+  QElapsedTimer total;
+  total.start();
   for (int waited = 0; !stop.load(); )
   {
     if (const qsizetype end = m_pending.indexOf('\n'); end >= 0)
@@ -106,6 +111,15 @@ QByteArray TcpRawLink::read(bool *gone, const std::atomic<bool> &stop)
       const QByteArray answer = m_pending.left(end + 1);
       m_pending.remove(0, end + 1);
       return answer;
+    }
+    if (m_pending.size() > kMaxAnswer || total.hasExpired(10 * qint64(m_timeoutMs)))
+    {
+      m_error = QCoreApplication::translate("InstrumentDevice", "The answer of %1:%2 does not end").arg(m_host).arg(m_port);
+      m_pending.clear();
+      m_socket->abort();
+      m_socket.reset();
+      *gone = true;
+      return {};
     }
     if (waited >= m_timeoutMs)
       break;

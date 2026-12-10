@@ -290,6 +290,16 @@ int main(int argc, char **argv)
   check(!BasketWidget::importProject(tampered, dir.filePath("base"), &folder, &why) && why.contains("a.csv")
           && !QFileInfo::exists(dir.filePath("base/Bench 3")),
         "a changed file: refused, nothing written: " + why);
+  // one the export lists is missing: refused as well
+  check(!BasketWidget::importProject(zipOf("short.zip", { { "Bench/project.qtdmm", exportedProject } }), dir.filePath("base"), &folder, &why)
+          && why.contains("a.csv") && !QFileInfo::exists(dir.filePath("base/Bench 3")),
+        "a missing file: refused, nothing written: " + why);
+  // 300 MB of zeros in 300 KB: not unpacked (R25-06)
+  check(!BasketWidget::importProject(zipOf("bomb.zip", { { "Bomb/project.qtdmm", "{\"format\": 1}" },
+                                                         { "Bomb/zeros.csv", QByteArray(300 * 1024 * 1024, '0') } }),
+                                     dir.filePath("base"), &folder, &why)
+          && !QFileInfo::exists(dir.filePath("base/Bomb")),
+        "a ZIP bomb: refused, nothing left: " + why);
   // no way out of the folder
   const QString slip = zipOf("slip.zip", { { "Bench/../../evil.txt", "x" } });
   check(!BasketWidget::importProject(slip, dir.filePath("base"), &folder, &why)

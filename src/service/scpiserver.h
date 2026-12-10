@@ -4,6 +4,7 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QSet>
 #include <QHostAddress>
 #include <QList>
 #include <QMap>
@@ -264,6 +265,12 @@ private:
   /// from under its own readyRead.
   int m_running = 0;
   QList<QTcpSocket *> m_released;
+  /// Clients at a time, each way in on its own; more are dropped.
+  static constexpr int kMaxClients = 32;
+  QSet<quintptr> m_leaving;       ///< disconnected, with lines still to run
+  /// @p socket has gone and its lines have run: what it switched on goes off.
+  void        clientLeft(QTcpSocket *socket);
+  QSet<QTcpSocket *> m_serving;   ///< onReadyRead() is at their lines now (a command may wait)
   QString m_error;
   QList<QPointer<ScpiDevice>> m_devices;
   int m_selected = 0;                ///< index into m_devices (INSTrument:NSELect - 1); -1: the one chosen was closed

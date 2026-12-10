@@ -246,8 +246,21 @@ struct Parser
   const QStringList &names;
   int pos = 0;
   QList<int> seen;
+  int depth = 0;
 
   bool node(Node &out)
+  {
+    // a bench file may come from anyone: no deeper than any real layout
+    constexpr int kMaxDepth = 64;
+    if (depth >= kMaxDepth)
+      return false;
+    ++depth;
+    const bool ok = nodeAt(out);
+    --depth;
+    return ok;
+  }
+
+  bool nodeAt(Node &out)
   {
     if (pos + 1 < s.size() && (s[pos] == 'H' || s[pos] == 'V') && s[pos + 1] == '(')
     {

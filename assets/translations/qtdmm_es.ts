@@ -1192,259 +1192,259 @@
 <context>
     <name>BasketWidget</name>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="134"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="135"/>
         <source>&amp;Description...</source>
         <translation>&amp;Descripción...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="179"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="930"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="180"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="948"/>
         <source>&amp;Add...</source>
         <translation>&amp;Añadir...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="195"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="196"/>
         <source>Open &amp;folder</source>
         <translation>Abrir la &amp;carpeta</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="215"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="216"/>
         <source>Empty. Drop files here or add them with Add...</source>
         <translation>Vacía. Suelte archivos aquí o añádalos con Añadir...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="465"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="466"/>
         <source>Project description</source>
         <translation>Descripción del proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="466"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="467"/>
         <source>What the project is about:</source>
         <translation>De qué trata el proyecto:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="114"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="115"/>
         <source>Project</source>
         <translation>Proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="121"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="122"/>
         <source>&amp;New project...</source>
         <translation>&amp;Nuevo proyecto...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="122"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="123"/>
         <source>&amp;Open project...</source>
         <translation>&amp;Abrir proyecto...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="123"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="124"/>
         <source>&amp;Close project</source>
         <translation>&amp;Cerrar proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="136"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="137"/>
         <source>E&amp;xport project as file...</source>
         <translation>&amp;Exportar proyecto como archivo...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="142"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="143"/>
         <source>A project keeps its files in one folder: its benches, recordings, pictures, PDFs, LabPlot projects.</source>
         <translation>Un proyecto guarda sus archivos en una carpeta: sus puestos de medida, grabaciones, imágenes, PDF, proyectos de LabPlot.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="183"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="184"/>
         <source>Copy files into the project</source>
         <translation>Copiar archivos al proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="188"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="189"/>
         <source>&amp;Photo...</source>
         <translation>&amp;Foto…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="192"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="193"/>
         <source>Photo of the setup into the project, with a note in the graph</source>
         <translation>Foto del montaje en el proyecto, con una nota en el gráfico</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="199"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="200"/>
         <source>Show the project in the file manager</source>
         <translation>Mostrar el proyecto en el gestor de archivos</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="348"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="349"/>
         <source>New project</source>
         <translation>Proyecto nuevo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="349"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="350"/>
         <source>&amp;Name:</source>
         <translation>&amp;Nombre:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="350"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="351"/>
         <source>&amp;Make</source>
         <translation>&amp;Crear</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="369"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="796"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="825"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="370"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="814"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="843"/>
         <source>Project: cannot make the folder %1</source>
         <translation>Proyecto: no se puede crear la carpeta %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="424"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="425"/>
         <source>Default</source>
         <translation>Predeterminado</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="471"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="472"/>
         <source>Project: cannot write %1</source>
         <translation>Proyecto: no se puede escribir %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="486"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="487"/>
         <source>there is no folder %1</source>
         <translation>no existe la carpeta %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="512"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="596"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="513"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="604"/>
         <source>cannot read %1</source>
         <translation>no se puede leer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="516"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="531"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="517"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="532"/>
         <source>the project is too large for a ZIP file (4 GB)</source>
         <translation>el proyecto es demasiado grande para un archivo ZIP (4 GB)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="535"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="677"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="536"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="682"/>
         <source>cannot write %1</source>
         <translation>no se puede escribir %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="555"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="556"/>
         <source>Export project: %1</source>
         <translation>Exportar proyecto: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="602"/>
-        <source>%1 is no ZIP file, is damaged or unpacks to more than 4 GB</source>
-        <translation>%1 no es un archivo ZIP, está dañado o descomprimido ocupa más de 4 GB</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="605"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="611"/>
         <source>%1 is empty</source>
         <translation>%1 está vacío</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="617"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="671"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="623"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="679"/>
         <source>%1 has a file outside its folder: %2</source>
         <translation>%1 contiene un archivo fuera de su carpeta: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="649"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="692"/>
         <source>missing or changed since the export: %1</source>
         <translation>falta o ha cambiado desde la exportación: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="660"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="656"/>
         <source>cannot make the folder %1</source>
         <translation>no se puede crear la carpeta %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="692"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="719"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="741"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="606"/>
+        <source>%1 is no ZIP file, is damaged or unpacks to too much</source>
+        <translation>%1 no es un archivo ZIP, está dañado u ocupa demasiado al descomprimirse</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="710"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="737"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="759"/>
         <source>Open project</source>
         <translation>Abrir proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="720"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="738"/>
         <source>A project “%1” is there already:
 %2</source>
         <translation>Ya existe un proyecto «%1»:
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="722"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="740"/>
         <source>Open &amp;that one</source>
         <translation>Abrir &amp;ese</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="723"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="741"/>
         <source>Unpack as &amp;copy (%1)</source>
         <translation>Desempaquetar como &amp;copia (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="741"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="759"/>
         <source>Open project: %1</source>
         <translation>Abrir proyecto: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="745"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="763"/>
         <source>Project unpacked to %1</source>
         <translation>Proyecto desempaquetado en %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="809"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="827"/>
         <source>Project: cannot copy %1</source>
         <translation>Proyecto: no se puede copiar %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="822"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="840"/>
         <source>New folder</source>
         <translation>Nueva carpeta</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="846"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="864"/>
         <source>Project: cannot move %1</source>
         <translation>Proyecto: no se puede mover %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="853"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="931"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="871"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="949"/>
         <source>Add to the project</source>
         <translation>Añadir al proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="863"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="881"/>
         <source>%1 is a Python program: QtDMM does not open it</source>
         <translation>%1 es un programa de Python: QtDMM no lo abre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="892"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="910"/>
         <source>R&amp;un script</source>
         <translation>&amp;Ejecutar script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="906"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="924"/>
         <source>Project: cannot move %1 to the trash</source>
         <translation>Proyecto: no se puede mover %1 a la papelera</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="913"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="931"/>
         <source>New &amp;folder</source>
         <translation>Nueva &amp;carpeta</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="869"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="887"/>
         <source>No program opens %1</source>
         <translation>Ningún programa abre %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="545"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="546"/>
         <source>Export project as file</source>
         <translation>Exportar proyecto como archivo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="547"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="548"/>
         <source>QtDMM project (*.%1)</source>
         <translation>Proyecto de QtDMM (*.%1)</translation>
     </message>
@@ -1454,27 +1454,27 @@
         <translation>%1 no es un proyecto de QtDMM: no tiene archivo de proyecto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="693"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="711"/>
         <source>QtDMM project (%1 %2 *.%3 *.zip)</source>
         <translation>Proyecto de QtDMM (%1 %2 *.%3 *.zip)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="884"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="902"/>
         <source>&amp;Open</source>
         <translation>A&amp;brir</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="894"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="912"/>
         <source>Open &amp;with the system</source>
         <translation>Abrir con el &amp;sistema</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="896"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="914"/>
         <source>&amp;Rename</source>
         <translation>Cambiar el &amp;nombre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="898"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="916"/>
         <source>Move to &amp;trash</source>
         <translation>Mover a la &amp;papelera</translation>
     </message>
@@ -5999,9 +5999,14 @@ No permission? The sensor needs a udev rule for USB ID %1:%2.</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/tcprawlink.cpp" line="62"/>
+        <location filename="../../src/device/instrument/tcprawlink.cpp" line="63"/>
         <source>No connection to %1:%2: %3</source>
         <translation>Sin conexión con %1:%2: %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/tcprawlink.cpp" line="117"/>
+        <source>The answer of %1:%2 does not end</source>
+        <translation>La respuesta de %1:%2 no termina</translation>
     </message>
     <message>
         <location filename="../../src/device/transports/usbtmclibusb.cpp" line="174"/>

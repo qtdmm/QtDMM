@@ -490,6 +490,9 @@ static void testArranged()
     for (int i = 0; i < 3; ++i)
       other.addWindow(wins[i], i == 2 ? R::Graph : R::Instrument);
     check(other.setLayoutText(saved), "layout text taken back");
+    const int levels = 200000;   // a bench file of someone else (R25-07)
+    check(!other.setLayoutText(QString("H(1:").repeated(levels)) && other.setLayoutText(saved),
+          "a layout nested without end: refused, no crash");
     QTest::qWait(50);
     check(wins[2]->geometry() == graphBefore && wins[0]->geometry().left() > wins[1]->geometry().left(),
           "layout text: same layout again");

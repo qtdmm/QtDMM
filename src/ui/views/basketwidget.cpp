@@ -36,6 +36,7 @@
 #include <QMimeData>
 #include <QPushButton>
 #include <QSaveFile>
+#include <QHash>
 #include <QSet>
 #include <QRegularExpression>
 #include <QStackedWidget>
@@ -557,17 +558,24 @@ void BasketWidget::exportSLOT()
 
 namespace
 {
-/// The one folder all of @p files lie in (as exportProject() packs them),
-/// empty when they lie in more or at the top.
-QString zipTop(const QList<ZipFileEntry> &files)
+/// The one folder all of the files @p names lie in (as exportProject() packs
+/// them), empty when they lie in more or at the top.
+QString zipTop(const QStringList &names)
 {
-  if (files.isEmpty())
+  if (names.isEmpty())
     return QString();
-  const QString top = files.first().name.section('/', 0, 0);
-  for (const ZipFileEntry &f : files)
-    if (!f.name.startsWith(top + '/'))
-      return QString();
-  return top;
+  const QString top = names.first().section('/', 0, 0);
+  const bool all = std::all_of(names.cbegin(), names.cend(), [&top](const QString &n) { return n.startsWith(top + '/'); });
+  return all ? top : QString();
+}
+
+/// The file @p in as bytes, mapped rather than read where that works; valid
+/// while @p in is open.
+QByteArray mapped(QFile &in)
+{
+  if (const uchar *data = in.size() > 0 ? in.map(0, in.size()) : nullptr)
+    return QByteArray::fromRawData(reinterpret_cast<const char *>(data), qsizetype(in.size()));
+  return in.readAll();
 }
 }
 
@@ -576,10 +584,10 @@ QString BasketWidget::zipProjectName(const QString &zipFile)
   QFile in(zipFile);
   if (!in.open(QIODevice::ReadOnly))
     return QString();
-  const std::optional<QList<ZipFileEntry>> files = zipFiles(in.readAll(), qint64(4) << 30);
-  if (!files || files->isEmpty())
+  const std::optional<QStringList> names = zipNames(mapped(in));
+  if (!names || names->isEmpty())
     return QString();
-  const QString top = zipTop(*files);
+  const QString top = zipTop(*names);
   return top.isEmpty() ? QFileInfo(zipFile).completeBaseName() : top;
 }
 
@@ -594,59 +602,47 @@ bool BasketWidget::importProject(const QString &zipFile, const QString &baseDir,
   QFile in(zipFile);
   if (!in.open(QIODevice::ReadOnly))
     return fail(tr("cannot read %1").arg(QDir::toNativeSeparators(zipFile)));
-  // what exportProject() writes at most
-  constexpr qint64 kMaxTotal = qint64(4) << 30;
-  std::optional<QList<ZipFileEntry>> files = zipFiles(in.readAll(), kMaxTotal);
-  in.close();
-  if (!files)
-    return fail(tr("%1 is no ZIP file, is damaged or unpacks to more than 4 GB")
-                  .arg(QDir::toNativeSeparators(zipFile)));
-  if (files->isEmpty())
+  const QByteArray zip = mapped(in);
+  const QString damaged = tr("%1 is no ZIP file, is damaged or unpacks to too much").arg(QDir::toNativeSeparators(zipFile));
+  const std::optional<QStringList> names = zipNames(zip);
+  if (!names)
+    return fail(damaged);
+  if (names->isEmpty())
     return fail(tr("%1 is empty").arg(QDir::toNativeSeparators(zipFile)));
 
   // no path out of the folder: none absolute, none with "..", no drive, no
   // empty part ("Bench//home/x" is absolute once the top folder is cut off)
   static const QRegularExpression drive(QStringLiteral("^[A-Za-z]:"));
-  for (const ZipFileEntry &f : std::as_const(*files))
+  for (const QString &file : *names)
   {
-    const QStringList parts = f.name.split('/');
-    const bool bad = f.name.contains('\\') || std::any_of(parts.cbegin(), parts.cend(), [](const QString &part) {
+    const QStringList parts = file.split('/');
+    const bool bad = file.contains('\\') || std::any_of(parts.cbegin(), parts.cend(), [](const QString &part) {
       return part.isEmpty() || part == QLatin1String("..") || part == QLatin1String(".") || part.contains(drive);
     });
     if (bad)
-      return fail(tr("%1 has a file outside its folder: %2").arg(QDir::toNativeSeparators(zipFile), f.name));
+      return fail(tr("%1 has a file outside its folder: %2").arg(QDir::toNativeSeparators(zipFile), file));
   }
   // one folder at the top (as exportProject() packs it): the basket's name
-  const QString top = zipTop(*files);
-  for (ZipFileEntry &f : *files)
-    if (!top.isEmpty())
-      f.name = f.name.mid(top.size() + 1);
+  const QString top = zipTop(*names);
+  auto inside = [&top](const QString &file) { return top.isEmpty() ? file : file.mid(top.size() + 1); };
   const QString name = top.isEmpty() ? QFileInfo(zipFile).completeBaseName() : top;
 
-  QJsonObject project;
-  qsizetype projectIndex = -1;
-  for (qsizetype i = 0; i < files->size(); ++i)
-    if (ProjectFolder::isProjectFile(files->at(i).name))
-    {
-      project = QJsonDocument::fromJson(files->at(i).data).object();
-      projectIndex = i;
-    }
   // [E 25.11.] a project's ZIP only: any other is not unpacked
-  if (projectIndex < 0)
+  QString projectFile;
+  for (const QString &file : *names)
+    if (ProjectFolder::isProjectFile(inside(file)))
+      projectFile = file;
+  if (projectFile.isEmpty())
     return fail(tr("%1 is no QtDMM project: it has no project file").arg(QDir::toNativeSeparators(zipFile)));
-  // what the export listed is there, unchanged
-  QStringList wrong;
+  constexpr qint64 kMaxProjectFile = qint64(16) << 20;
+  const std::optional<QByteArray> json = zipEntry(zip, projectFile, kMaxProjectFile);
+  if (!json)
+    return fail(damaged);
+  QJsonObject project = QJsonDocument::fromJson(*json).object();
+  // what the export listed is there, unchanged: path, size and checksum
+  QHash<QString, QJsonObject> listed;
   for (const QJsonValue &v : project.value("export").toObject().value("files").toArray())
-  {
-    const QJsonObject listed = v.toObject();
-    const QString path = listed.value("path").toString();
-    auto it = std::find_if(files->cbegin(), files->cend(), [&path](const ZipFileEntry &f) { return f.name == path; });
-    if (it == files->cend() || it->data.size() != qint64(listed.value("size").toDouble())
-        || QCryptographicHash::hash(it->data, QCryptographicHash::Sha256).toHex() != listed.value("sha256").toString().toLatin1())
-      wrong << path;
-  }
-  if (!wrong.isEmpty())
-    return fail(tr("missing or changed since the export: %1").arg(wrong.join(", ")));
+    listed.insert(v.toObject().value("path").toString(), v.toObject());
   project.remove("export");
 
   // a folder of its own, beside any of the same name
@@ -659,23 +655,45 @@ bool BasketWidget::importProject(const QString &zipFile, const QString &baseDir,
   if (!QDir().mkpath(target))
     return fail(tr("cannot make the folder %1").arg(QDir::toNativeSeparators(target)));
   const QDir dir(target);
-  for (qsizetype i = 0; i < files->size(); ++i)
+  // each file checked and written before the next is unpacked: one at a time in memory
+  QString why;
+  QStringList wrong;
+  auto unpack = [&](const ZipFileEntry &f)
   {
-    const ZipFileEntry &f = files->at(i);
+    const QString path = inside(f.name);
+    if (const auto it = listed.constFind(path); it != listed.cend())
+    {
+      if (f.data.size() != qint64(it->value("size").toDouble())
+          || QCryptographicHash::hash(f.data, QCryptographicHash::Sha256).toHex() != it->value("sha256").toString().toLatin1())
+        wrong << path;
+      listed.erase(it);
+    }
+    // nothing is kept any more, only the list of them is completed
+    if (!wrong.isEmpty())
+      return true;
+    const bool own = f.name == projectFile;
     // an export of before 27.1 has project.json: unpacked as project.qtdmm
-    QFile out(QDir::cleanPath(dir.absoluteFilePath(i == projectIndex ? QString::fromLatin1(ProjectFolder::kProjectFile) : f.name)));
+    QFile out(QDir::cleanPath(dir.absoluteFilePath(own ? QString::fromLatin1(ProjectFolder::kProjectFile) : path)));
     // checked above already; the last word before writing
     if (!out.fileName().startsWith(dir.absolutePath() + '/'))
-    {
-      QDir(target).removeRecursively();
-      return fail(tr("%1 has a file outside its folder: %2").arg(QDir::toNativeSeparators(zipFile), f.name));
-    }
-    if (!QDir().mkpath(QFileInfo(out).absolutePath()) || !out.open(QIODevice::WriteOnly)
-        || out.write(i == projectIndex ? QJsonDocument(project).toJson() : f.data) < 0 || !out.flush())
-    {
-      QDir(target).removeRecursively();   // made just now, nothing of the user's in it
-      return fail(tr("cannot write %1").arg(QDir::toNativeSeparators(out.fileName())));
-    }
+      why = tr("%1 has a file outside its folder: %2").arg(QDir::toNativeSeparators(zipFile), f.name);
+    else if (!QDir().mkpath(QFileInfo(out).absolutePath()) || !out.open(QIODevice::WriteOnly)
+             || out.write(own ? QJsonDocument(project).toJson() : f.data) < 0 || !out.flush())
+      why = tr("cannot write %1").arg(QDir::toNativeSeparators(out.fileName()));
+    return why.isEmpty();
+  };
+  // what exportProject() writes at most
+  constexpr qint64 kMaxTotal = qint64(4) << 30;
+  if (!zipVisit(zip, kMaxTotal, unpack) && why.isEmpty())
+    why = damaged;
+  if (why.isEmpty())
+    wrong << listed.keys();
+  if (why.isEmpty() && !wrong.isEmpty())
+    why = tr("missing or changed since the export: %1").arg(wrong.join(", "));
+  if (!why.isEmpty())
+  {
+    QDir(target).removeRecursively();   // made just now, nothing of the user's in it
+    return fail(why);
   }
   if (folder)
     *folder = target;

@@ -280,6 +280,12 @@ RpcStatus Vxi11Core::deviceWrite(XdrReader &a, XdrWriter &r, quint64 conn)
   {
     const QByteArray message = l.in;
     l.in.clear();
+    // asked on and on without reading: what waits goes (IEEE 488.2, INTERRUPTED)
+    qsizetype waiting = 0;
+    for (const QByteArray &response : std::as_const(l.out))
+      waiting += response.size();
+    if (waiting > ScpiEndpoint::kMaxAnswers)
+      l.out.clear();
     const QList<QByteArray> responses = m_ep.run(message, clientId(lid));
     // run() may have re-entered us (device cleared, link destroyed): look the link up again
     auto it = m_links.find(lid);

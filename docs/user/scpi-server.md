@@ -175,6 +175,10 @@ that runs on after the script, `QTDMM:REMote:HOLD?` asks). While
 connections control outputs, the status bar says *Remote control: n
 script(s)*, and when one went and switched something off, how many.
 
+Lines sent after `*OPC?` on the same connection wait until it has
+answered, the emergency off too (a few seconds at most); on a second
+connection it works at once.
+
 ## Function generators
 
 A function generator QtDMM operates - the Rigol DG, the generator of

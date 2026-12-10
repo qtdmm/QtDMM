@@ -9,6 +9,8 @@
 #include <QtCore>
 #include <QtNetwork>
 #include <QtTest>
+#include <memory>
+#include <vector>
 
 #include "service/mdnsbrowser.h"
 #include "service/mdnsresponder.h"
@@ -884,6 +886,83 @@ int main(int argc, char **argv)
         page.flush();
         check(waitFor([&] { return page.state() == QAbstractSocket::UnconnectedState; }, 3000) && !supply.state(1).output,
               QString("http: a POST of %1 bytes disconnected, nothing switched").arg(target.size()));
+      }
+      {
+        // no more than 32 clients; the first ones stay (R25-03)
+        std::vector<std::unique_ptr<QTcpSocket>> many;
+        for (int i = 0; i < 40; ++i)
+        {
+          many.push_back(std::make_unique<QTcpSocket>());
+          many.back()->connectToHost(QHostAddress::LocalHost, r.port());
+          many.back()->waitForConnected(2000);
+        }
+        check(waitFor([&] { return many.back()->state() == QAbstractSocket::UnconnectedState; }, 3000) && r.clientCount() == 32
+                && many.front()->state() == QAbstractSocket::ConnectedState,
+              QString("clients: %1 kept").arg(r.clientCount()));
+        // questions on and on, all answered in their order though the window gets its turn
+        QTcpSocket &first = *many.front();
+        const int asked = 20000;
+        first.write(QByteArray("*IDN?\n").repeated(asked) + "*OPC?\n");
+        QByteArray all;
+        check(waitFor([&] { all += first.readAll(); return all.endsWith("\n1\n"); }, 20000) && all.count('\n') == asked + 1,
+              QString("clients: %1 answers to %2 questions").arg(all.count('\n')).arg(asked + 1));
+      }
+      check(waitFor([&] { return r.clientCount() == 0; }, 3000), "clients: all gone");
+      {
+        // large answers: one message stops at the limit, a client that does
+        // not read gets them once it does (R25-02)
+        int dumps = 0;
+        r.setScreenshotSource([&dumps](const QByteArray &) { ++dumps; return QByteArray(1 << 20, 'x'); });
+        const QByteArray many = r.process(QByteArray("HCOP:SDUM:DATA?;:").repeated(100) + "SYST:ERR?");
+        check(many.size() < (20 << 20) && r.process("SYST:ERR?").startsWith("-223,"), QString("answers: stopped at %1 bytes").arg(many.size()));
+        dumps = 0;
+        QTcpSocket slow;
+        slow.setReadBufferSize(1 << 16);
+        slow.connectToHost(QHostAddress::LocalHost, r.port());
+        slow.waitForConnected(2000);
+        slow.write(QByteArray("HCOP:SDUM:DATA?\n").repeated(60));
+        slow.flush();
+        waitFor([] { return false; }, 1000);
+        check(dumps > 0 && dumps < 60, QString("answers: %1 of 60 made while nobody reads").arg(dumps));
+        qint64 got = 0;
+        slow.setReadBufferSize(0);
+        check(waitFor([&] { got += slow.readAll().size(); return got >= qint64(60) << 20; }, 20000) && dumps == 60, "answers: the rest when it reads");
+        r.setScreenshotSource({});
+      }
+      check(r.process("READ? (@1,1)").isEmpty() && r.process("SYST:ERR?").startsWith("-224,"), "channels: one twice is refused");
+      {
+        // sent and gone at once, with more than the window's turn takes: all
+        // of it runs, the last line too, its questions do not (R25-12)
+        int offs = 0, dumps = 0;
+        r.setAllOff([&offs] { ++offs; QThread::msleep(2); });
+        r.setScreenshotSource([&dumps](const QByteArray &) { ++dumps; QThread::msleep(2); return QByteArray("x"); });
+        {
+          QTcpSocket brief;
+          brief.connectToHost(QHostAddress::LocalHost, r.port());
+          brief.waitForConnected(2000);
+          brief.write(QByteArray("QTDMM:OUTP:ALL:OFF\n").repeated(300) + QByteArray("HCOP:SDUM:DATA?\n").repeated(300)
+                      + "QTDMM:OUTP:ALL:OFF\n");
+          while (brief.bytesToWrite() > 0 && brief.waitForBytesWritten(1000))
+            ;
+          brief.disconnectFromHost();
+        }
+        check(waitFor([&] { return r.clientCount() == 0 && offs > 0; }, 10000) && offs == 301 && dumps < 300,
+              QString("gone at once: %1 of 301 commands run, %2 questions").arg(offs).arg(dumps));
+        // and a page that closes right after its POST runs nothing
+        offs = 0;
+        {
+          QTcpSocket page;
+          page.connectToHost(QHostAddress::LocalHost, r.port());
+          page.waitForConnected(2000);
+          page.write("POST / HTTP/1.1\r\n\r\nQTDMM:OUTP:ALL:OFF\n");
+          while (page.bytesToWrite() > 0 && page.waitForBytesWritten(1000))
+            ;
+          page.disconnectFromHost();
+        }
+        waitFor([] { return false; }, 300);
+        check(offs == 0 && r.clientCount() == 0, "gone at once: a POST runs nothing");
+        r.setAllOff({});
+        r.setScreenshotSource({});
       }
       QTcpSocket plain;
       plain.connectToHost(QHostAddress::LocalHost, r.port());
