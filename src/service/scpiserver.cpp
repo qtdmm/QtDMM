@@ -284,18 +284,31 @@ void ScpiServer::onNewConnection(QTcpServer *server)
       if (s->canReadLine() && s->bytesToWrite() <= ScpiEndpoint::kMaxAnswers)
         onReadyRead(s);
     });
-    connect(s, &QTcpSocket::disconnected, this, [this, s, local]()
+    connect(s, &QTcpSocket::disconnected, this, [this, s]()
     {
-      (local ? m_localClients : m_clients).removeAll(s);
-      clientGone(quintptr(s));   // what it switched on goes off
-      release(s);
-      if (!local)
-        Q_EMIT clientsChanged(m_clients.size());
+      if (!s->canReadLine())
+        return clientLeft(s);
+      // sent and gone at once (printf ... | nc): what it sent still runs, an
+      // emergency off at its end too (R25-12); clientLeft() after the last line
+      m_leaving.insert(quintptr(s));
+      onReadyRead(s);
     });
     qCDebug(lcScpi) << (local ? "script" : "client") << s->peerAddress().toString();
     if (!local)
       Q_EMIT clientsChanged(m_clients.size());
   }
+}
+
+void ScpiServer::clientLeft(QTcpSocket *socket)
+{
+  const bool local = m_localClients.removeAll(socket) > 0;
+  const bool known = m_clients.removeAll(socket) > 0;
+  if (!local && !known)
+    return;
+  clientGone(quintptr(socket));   // what it switched on goes off
+  release(socket);
+  if (known)
+    Q_EMIT clientsChanged(m_clients.size());
 }
 
 void ScpiServer::onReadyRead(QTcpSocket *socket)
@@ -309,10 +322,15 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
   // only: the browser runs here. Its request line comes before the body, so
   // none of the body is read. A long one may come without its end yet (R25-01)
   static const QRegularExpression http("^[A-Z]+ +(/|https?:|\\S+ HTTP/\\d)");
-  auto browser = [socket]
+  auto browser = [this, socket]
   {
     qCWarning(lcScpi) << "an HTTP request, disconnected:" << socket->peerAddress().toString();
-    socket->abort();
+    // nothing of it runs, also when the page has closed already
+    socket->readAll();
+    if (m_leaving.contains(quintptr(socket)))
+      clientLeft(socket);
+    else
+      socket->abort();
   };
   // a client that never sends a terminator must not grow our buffer forever
   if (socket->bytesAvailable() > 65536 && !socket->canReadLine())
@@ -329,7 +347,7 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
   while (socket->canReadLine())
   {
     // answers not fetched: no more questions until they are (bytesWritten)
-    if (socket->bytesToWrite() > ScpiEndpoint::kMaxAnswers)
+    if (socket->bytesToWrite() > ScpiEndpoint::kMaxAnswers && !m_leaving.contains(quintptr(socket)))
       return;
     // many lines at once: the window gets its turn in between
     if (busy.hasExpired(kMaxBusyMs))
@@ -357,9 +375,11 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
     // the client may have gone while the command ran
     if (!m_clients.contains(socket) && !m_localClients.contains(socket))
       return;
-    if (!response.isEmpty())
+    if (!response.isEmpty() && !m_leaving.contains(quintptr(socket)))
       socket->write(response);
   }
+  if (m_leaving.contains(quintptr(socket)))
+    clientLeft(socket);
 }
 
 void ScpiServer::release(QTcpSocket *socket)
@@ -597,6 +617,10 @@ QByteArray ScpiServer::process(const QByteArray &message)
     cmd.path = path;
     if (!path.first().startsWith('*'))
       prefix = path.mid(0, path.size() - 1);
+
+    // nobody is there for the answer; *OPC? still waits for what was set
+    if (cmd.query && path.first() != "*OPC" && m_leaving.contains(m_client))
+      continue;
 
     bool isQuery = false;
     const QByteArray answer = strangerOnLocal(cmd) ? refuse(isQuery, -203, "Command protected; send QTDMM:REMote:TOKen first").toUtf8()
@@ -2151,6 +2175,7 @@ void ScpiServer::clientGone(quintptr client)
 {
   m_errors.remove(client);
   m_tokenOf.remove(client);
+  m_leaving.remove(client);
   if (!m_remote.contains(client))
     return;
   const Remote r = m_remote.take(client);

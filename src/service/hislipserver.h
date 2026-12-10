@@ -10,6 +10,7 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QSet>
 #include <QHostAddress>
 #include <QObject>
 #include <QString>
@@ -95,5 +96,6 @@ private:
   /// waits in m_released, deleting it there would pull it from under its own
   /// readyRead.
   int m_running = 0;
+  QSet<QTcpSocket *> m_serving;   ///< onReadyRead() is at their messages now
   QList<QTcpSocket *> m_released;
 };

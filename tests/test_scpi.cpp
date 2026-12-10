@@ -930,6 +930,40 @@ int main(int argc, char **argv)
         r.setScreenshotSource({});
       }
       check(r.process("READ? (@1,1)").isEmpty() && r.process("SYST:ERR?").startsWith("-224,"), "channels: one twice is refused");
+      {
+        // sent and gone at once, with more than the window's turn takes: all
+        // of it runs, the last line too, its questions do not (R25-12)
+        int offs = 0, dumps = 0;
+        r.setAllOff([&offs] { ++offs; QThread::msleep(2); });
+        r.setScreenshotSource([&dumps](const QByteArray &) { ++dumps; QThread::msleep(2); return QByteArray("x"); });
+        {
+          QTcpSocket brief;
+          brief.connectToHost(QHostAddress::LocalHost, r.port());
+          brief.waitForConnected(2000);
+          brief.write(QByteArray("QTDMM:OUTP:ALL:OFF\n").repeated(300) + QByteArray("HCOP:SDUM:DATA?\n").repeated(300)
+                      + "QTDMM:OUTP:ALL:OFF\n");
+          while (brief.bytesToWrite() > 0 && brief.waitForBytesWritten(1000))
+            ;
+          brief.disconnectFromHost();
+        }
+        check(waitFor([&] { return r.clientCount() == 0 && offs > 0; }, 10000) && offs == 301 && dumps < 300,
+              QString("gone at once: %1 of 301 commands run, %2 questions").arg(offs).arg(dumps));
+        // and a page that closes right after its POST runs nothing
+        offs = 0;
+        {
+          QTcpSocket page;
+          page.connectToHost(QHostAddress::LocalHost, r.port());
+          page.waitForConnected(2000);
+          page.write("POST / HTTP/1.1\r\n\r\nQTDMM:OUTP:ALL:OFF\n");
+          while (page.bytesToWrite() > 0 && page.waitForBytesWritten(1000))
+            ;
+          page.disconnectFromHost();
+        }
+        waitFor([] { return false; }, 300);
+        check(offs == 0 && r.clientCount() == 0, "gone at once: a POST runs nothing");
+        r.setAllOff({});
+        r.setScreenshotSource({});
+      }
       QTcpSocket plain;
       plain.connectToHost(QHostAddress::LocalHost, r.port());
       plain.waitForConnected(2000);

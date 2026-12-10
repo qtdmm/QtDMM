@@ -267,6 +267,9 @@ private:
   QList<QTcpSocket *> m_released;
   /// Clients at a time, each way in on its own; more are dropped.
   static constexpr int kMaxClients = 32;
+  QSet<quintptr> m_leaving;       ///< disconnected, with lines still to run
+  /// @p socket has gone and its lines have run: what it switched on goes off.
+  void        clientLeft(QTcpSocket *socket);
   QSet<QTcpSocket *> m_serving;   ///< onReadyRead() is at their lines now (a command may wait)
   QString m_error;
   QList<QPointer<ScpiDevice>> m_devices;
