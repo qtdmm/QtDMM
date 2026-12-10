@@ -165,6 +165,7 @@ ReadingsWidget::ReadingsWidget(QWidget *parent) :
   layout->addLayout(m_row2);
 
   m_stats = new QLabel(this);
+  m_stats->setTextFormat(Qt::PlainText);
   m_stats->setTextInteractionFlags(Qt::TextSelectableByMouse);
   m_stats->setWordWrap(true);   // a long line must not dictate the width
   layout->addWidget(m_stats);

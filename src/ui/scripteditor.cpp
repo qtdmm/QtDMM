@@ -5,6 +5,7 @@
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "ui/codeedit.h"
+#include "ui/plaintext.h"
 #include "ui/pythonhighlighter.h"
 
 #include <QCheckBox>
@@ -502,7 +503,7 @@ bool ScriptEditor::open(const QString &path)
     }
   if (!QFileInfo(abs).isReadable() || QFileInfo(abs).isDir())
   {
-    QMessageBox::warning(this, tr("Script editor"), tr("Could not read %1.").arg(QDir::toNativeSeparators(abs)));
+    QMessageBox::warning(this, tr("Script editor"), plainText(tr("Could not read %1.").arg(QDir::toNativeSeparators(abs))));
     return false;
   }
   auto *t = new Tab;
@@ -571,6 +572,7 @@ bool ScriptEditor::saveTab(Tab *tab)
     return !tab->edit->document()->isModified();
   if (m_options.trim)
     tab->edit->trimLines();
+  Q_EMIT saving(tab->path);
   if (!write(tab, tab->path))
     return false;
   tab->edit->document()->setModified(false);
@@ -616,7 +618,7 @@ bool ScriptEditor::write(const Tab *tab, const QString &path)
   if (f.open(QIODevice::WriteOnly) && f.write(text.toUtf8()) >= 0 && f.commit())
     return true;
   QMessageBox::warning(this, tr("Script editor"),
-                       tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), f.errorString()));
+                       plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), f.errorString())));
   return false;
 }
 
@@ -632,11 +634,12 @@ bool ScriptEditor::saveAs(const QString &path)
     if (other->path == abs)
     {
       QMessageBox::warning(this, tr("Script editor"),
-                           tr("%1 is open in the editor. Close it first.").arg(QDir::toNativeSeparators(abs)));
+                           plainText(tr("%1 is open in the editor. Close it first.").arg(QDir::toNativeSeparators(abs))));
       return false;
     }
   if (m_options.trim)
     t->edit->trimLines();
+  Q_EMIT saving(t->path);
   if (!write(t, abs))
     return false;
   m_watcher->removePath(t->path);
@@ -670,7 +673,7 @@ bool ScriptEditor::maySave(Tab *tab)
     return true;
   m_tabs->setCurrentWidget(tab->page);
   const auto answer = QMessageBox::question(this, tr("Script editor"),
-                                            tr("%1 has changed. Save it?").arg(QFileInfo(tab->path).fileName()),
+                                            plainText(tr("%1 has changed. Save it?").arg(QFileInfo(tab->path).fileName())),
                                             QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Save);
   if (answer == QMessageBox::Cancel)
     return false;
@@ -741,8 +744,8 @@ void ScriptEditor::fileChanged(const QString &path)
     f.close();
     if (t->edit->document()->isModified()
         && QMessageBox::question(this, tr("Script editor"),
-                                 tr("%1 was changed outside and here. Load the other version and lose the changes here?")
-                                   .arg(QFileInfo(path).fileName())) != QMessageBox::Yes)
+                                 plainText(tr("%1 was changed outside and here. Load the other version and lose the changes here?")
+                                             .arg(QFileInfo(path).fileName()))) != QMessageBox::Yes)
       return;
     load(t);
     updateTitle(t);

@@ -251,6 +251,9 @@ private:
   QList<QTcpSocket *> m_localClients;
   /// The current command came in on the scripts' way in (m_local).
   bool        fromLocal() const;
+  /// The scripts' way in, without the token of a running script: another
+  /// program on this computer found the port. @p cmd is not for it.
+  bool        strangerOnLocal(const Command &cmd) const;
   QHash<QString, bool> m_tokens;         ///< token -> may switch outputs
   QHash<quintptr, QString> m_tokenOf;    ///< the token a connection sent
   /// SOURce/OUTPut may switch: the settings, or this client's token

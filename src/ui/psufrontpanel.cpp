@@ -20,6 +20,7 @@
 #include "core/powersupply.h"
 #include "ui/controlbar.h"
 #include "ui/rotaryknob.h"
+#include "ui/plaintext.h"
 #include "ui/views/psulcdwidget.h"
 
 namespace
@@ -169,6 +170,7 @@ void PsuFrontPanel::rebuild()
     column->addLayout(row);
     // the channel's name on its colour, as on the LCD, for knob and key
     auto *name = new QLabel(info.name, s.box);
+    name->setTextFormat(Qt::PlainText);
     const QColor color = m_supply->color(ch);
     name->setStyleSheet(QString("QLabel { background: %1; color: %2; border-radius: 3px; padding: 1px 5px;"
                                 " font-weight: bold; }")
@@ -189,13 +191,13 @@ void PsuFrontPanel::rebuild()
       s.current->setDecimals(info.iDecimals);
       s.current->setUnit(QStringLiteral("A"));
       s.current->setColor(color);
-      s.current->setToolTip(tr("%1: current limit").arg(info.name));
+      s.current->setToolTip(plainText(tr("%1: current limit").arg(info.name)));
     }
     s.out = new QToolButton(s.box);
     s.out->setText(QStringLiteral("OUT"));
     s.out->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     s.out->setStyleSheet(key);
-    s.out->setToolTip(tr("%1: output on or off").arg(info.name));
+    s.out->setToolTip(plainText(tr("%1: output on or off").arg(info.name)));
     row->addStretch(1);
     row->addWidget(name, 0, Qt::AlignVCenter);
     row->addWidget(s.knob, 0, Qt::AlignVCenter);
@@ -497,5 +499,5 @@ bool PsuFrontPanel::mayTurnOn(int ch)
     values = tr("%1, limit %2 A").arg(values, QString::number(st.currentSetpoint, 'f', info.iDecimals));
   const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
                                         : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
-  return QMessageBox::question(this, tr("Output on"), text) == QMessageBox::Yes;
+  return QMessageBox::question(this, tr("Output on"), plainText(text)) == QMessageBox::Yes;
 }

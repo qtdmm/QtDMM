@@ -860,8 +860,40 @@ int main(int argc, char **argv)
       waitFor([&] { answer += stranger.readAll(); return answer.count('\n') >= 1; }, 3000);
       check(!supply.state(1).output && answer.startsWith("-203,") && !answer.contains("No error"),
             "local: no token, no outputs and no script start: " + QString::fromUtf8(answer));
+      // nor anything else but its errors and who this is
+      stranger.write("QTDMM:RES:COL \"U[V]\";*IDN?;:SYST:ERR?\n");
+      stranger.flush();
+      answer.clear();
+      waitFor([&] { answer += stranger.readAll(); return answer.count('\n') >= 1; }, 3000);
+      check(answer.startsWith("QtDMM,") && answer.contains(";-203,"), "local: no token, only *IDN? " + QString::fromUtf8(answer));
       r.setOutputControl(false);
       r.setScriptControl(false);
+    }
+    {
+      // a web page posts to the port: disconnected at the request line, the
+      // body never runs - also when that line is longer than our buffer
+      check(r.start(QHostAddress::LocalHost, 0), "http: the server listens");
+      r.setOutputControl(true);
+      for (const QByteArray &target : { QByteArray("/"), "/?" + QByteArray(200000, 'x') })
+      {
+        QTcpSocket page;
+        page.connectToHost(QHostAddress::LocalHost, r.port());
+        check(page.waitForConnected(2000), "http: connected");
+        page.write("POST " + target + " HTTP/1.1\r\nHost: localhost\r\nContent-Type: text/plain\r\n\r\n"
+                   "OUTP2 ON\nQTDMM:REM:HOLD ON\n");
+        page.flush();
+        check(waitFor([&] { return page.state() == QAbstractSocket::UnconnectedState; }, 3000) && !supply.state(1).output,
+              QString("http: a POST of %1 bytes disconnected, nothing switched").arg(target.size()));
+      }
+      QTcpSocket plain;
+      plain.connectToHost(QHostAddress::LocalHost, r.port());
+      plain.waitForConnected(2000);
+      plain.write("QTDMM:RES:NAME \"GET / HTTP/1.1\";NAME?\n");
+      plain.flush();
+      QByteArray answer;
+      waitFor([&] { answer += plain.readAll(); return answer.contains('\n'); }, 3000);
+      check(plain.state() == QAbstractSocket::ConnectedState, "http: the words in a text are no request");
+      r.setOutputControl(false);
     }
     r.stop();   // the public server stops: the script stays
     QCoreApplication::processEvents();

@@ -168,6 +168,15 @@ QString ScpiServer::refuseOutputs(bool &isQuery)
   return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
 }
 
+bool ScpiServer::strangerOnLocal(const Command &cmd) const
+{
+  if (!fromLocal() || m_tokens.contains(m_tokenOf.value(m_client)))
+    return false;
+  const QString &head = cmd.path.first();
+  return head != "*CLS" && head != "*IDN" && !matches(head, "SYSTem")
+         && !(matches(head, "QTDMM") && cmd.path.size() == 3 && matches(cmd.path[1], "REMote") && matches(cmd.path[2], "TOKen"));
+}
+
 bool ScpiServer::fromLocal() const
 {
   return std::any_of(m_localClients.cbegin(), m_localClients.cend(),
@@ -271,9 +280,20 @@ void ScpiServer::onNewConnection(QTcpServer *server)
 
 void ScpiServer::onReadyRead(QTcpSocket *socket)
 {
+  // a web page can post to this port, also to one open for this computer
+  // only: the browser runs here. Its request line comes before the body, so
+  // none of the body is read. A long one may come without its end yet (R25-01)
+  static const QRegularExpression http("^[A-Z]+ +(/|https?:|\\S+ HTTP/\\d)");
+  auto browser = [socket]
+  {
+    qCWarning(lcScpi) << "an HTTP request, disconnected:" << socket->peerAddress().toString();
+    socket->abort();
+  };
   // a client that never sends a terminator must not grow our buffer forever
   if (socket->bytesAvailable() > 65536 && !socket->canReadLine())
   {
+    if (http.match(QString::fromLatin1(socket->peek(256))).hasMatch())
+      return browser();
     socket->readAll();
     const QScopedValueRollback client(m_client, quintptr(socket));
     pushError(-363, "Input buffer overrun");
@@ -284,6 +304,8 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
     QByteArray line = socket->readLine();
     while (line.endsWith('\n') || line.endsWith('\r'))
       line.chop(1);
+    if (http.match(QString::fromLatin1(line.first(std::min(line.size(), qsizetype(256))))).hasMatch())
+      return browser();
     ++m_running;
     // a command may wait (*OPC?) while another client's runs: each its own
     const quintptr before = m_client;
@@ -528,7 +550,8 @@ QByteArray ScpiServer::process(const QByteArray &message)
       prefix = path.mid(0, path.size() - 1);
 
     bool isQuery = false;
-    const QByteArray answer = handle(cmd, isQuery);
+    const QByteArray answer = strangerOnLocal(cmd) ? refuse(isQuery, -203, "Command protected; send QTDMM:REMote:TOKen first").toUtf8()
+                                                   : handle(cmd, isQuery);
     if (isQuery)
     {
       answers << answer;

@@ -147,7 +147,7 @@ supply. Choose it with `INSTrument:SELect`, then:
 | `*OPC?` | answers `1` once every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
 | `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar |
 | `QTDMM:REMote:HOLD ON\|OFF`, `QTDMM:REMote:HOLD?` | keeps what this connection switched on when it closes (off by default) |
-| `QTDMM:REMote:TOKen "<token>"` | sent by a script QtDMM runs (the package does it, from `QTDMM_TOKEN`): whether it may switch outputs is then decided per script, not by the setting below |
+| `QTDMM:REMote:TOKen "<token>"` | sent by a script QtDMM runs (the package does it, from `QTDMM_TOKEN`; without it the scripts' own connection takes no command): whether it may switch outputs is then decided per script, not by the setting below |
 
 ```
 $ lxi scpi -a localhost -p 5025 'INST:SEL "SPM6103";:VOLT 3.3;CURR 0.1;:OUTP ON;*OPC?'

@@ -6,6 +6,7 @@
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "service/scriptservice.h"
+#include "ui/plaintext.h"
 #include "ui/scriptargsdialog.h"
 #include "ui/scriptconsole.h"
 #include "ui/scripteditor.h"
@@ -56,8 +57,15 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
       { run(entryFor(path), false, std::move(started)); },
       [this] { return m_service->deviceNames(); }, parent))
 {
-  // written in the editor: by the user, so no question where it comes from
-  connect(m_editor, &ScriptEditor::saved, this, [this](const QString &path) { m_library.trust(path); });
+  // changed in the editor: trusted as before. A stranger's script stays one
+  // after a word changed in it: its first run asks (R25-04)
+  connect(m_editor, &ScriptEditor::saving, this,
+          [this](const QString &path) { m_savingTrusted = QFileInfo::exists(path) && m_library.isTrusted(entryFor(path)); });
+  connect(m_editor, &ScriptEditor::saved, this, [this](const QString &path)
+  {
+    if (std::exchange(m_savingTrusted, false))
+      m_library.trust(path);
+  });
   connect(m_editor, &ScriptEditor::newRequested, this, [this] { newScript(m_editor); });
   connect(m_editor, &ScriptEditor::settingsRequested, this, &ScriptsMenu::settingsRequested);
   m_editor->setFolder([this] { return targetDir(); });
@@ -207,8 +215,8 @@ void ScriptsMenu::copyExample(const ScriptLibrary::Entry &entry)
   {
     // one's changes would go: asked, and the old one kept in the trash
     if (QMessageBox::question(window, tr("Copy %1").arg(entry.name),
-                              tr("%1 exists already. Replace it with the example? The old file goes to the trash.")
-                                .arg(QDir::toNativeSeparators(target)),
+                              plainText(tr("%1 exists already. Replace it with the example? The old file goes to the trash.")
+                                          .arg(QDir::toNativeSeparators(target))),
                               QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
       return;
     if (m_service->runnerOf(target))
@@ -219,13 +227,13 @@ void ScriptsMenu::copyExample(const ScriptLibrary::Entry &entry)
     // no trash, nothing replaced: the file is not lost unasked
     if (!QFile::moveToTrash(target))
     {
-      QMessageBox::warning(window, tr("Copy %1").arg(entry.name), tr("Could not replace %1.").arg(QDir::toNativeSeparators(target)));
+      QMessageBox::warning(window, tr("Copy %1").arg(entry.name), plainText(tr("Could not replace %1.").arg(QDir::toNativeSeparators(target))));
       return;
     }
   }
   if (!QFile::copy(entry.path, target))
   {
-    QMessageBox::warning(window, tr("Copy %1").arg(entry.name), tr("Could not write %1.").arg(QDir::toNativeSeparators(target)));
+    QMessageBox::warning(window, tr("Copy %1").arg(entry.name), plainText(tr("Could not write %1.").arg(QDir::toNativeSeparators(target))));
     return;
   }
   QFile(target).setPermissions(QFile(target).permissions() | QFileDevice::WriteOwner);
@@ -243,13 +251,13 @@ void ScriptsMenu::remove(const ScriptLibrary::Entry &entry)
     return;
   }
   if (QMessageBox::question(window, tr("Delete %1").arg(entry.name),
-                            tr("Move %1 to the trash?").arg(QDir::toNativeSeparators(entry.path)),
+                            plainText(tr("Move %1 to the trash?").arg(QDir::toNativeSeparators(entry.path))),
                             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
     return;
   if (!QFile::moveToTrash(entry.path))
   {
     QMessageBox::warning(window, tr("Delete %1").arg(entry.name),
-                         tr("Could not move %1 to the trash.").arg(QDir::toNativeSeparators(entry.path)));
+                         plainText(tr("Could not move %1 to the trash.").arg(QDir::toNativeSeparators(entry.path))));
     return;
   }
   m_editor->discard(entry.path);
@@ -277,13 +285,15 @@ void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::fu
   const bool trusted = m_library.isTrusted(entry);
   const auto ask = [&]
   {
+    const QString asked = ScriptLibrary::hashOf(entry.path);
     QMessageBox box(window);
     box.setIcon(trusted ? QMessageBox::Question : QMessageBox::Warning);
     box.setWindowTitle(tr("Run %1").arg(entry.name));
+    box.setTextFormat(Qt::PlainText);   // the name is the project's
     box.setText(trusted ? tr("Run the script %1?").arg(entry.name)
                         : tr("The script %1 came with the project. It runs as a program with your rights: "
                              "run it only if you know where it comes from.").arg(entry.name));
-    box.setInformativeText(QDir::toNativeSeparators(entry.path));
+    box.setInformativeText(plainText(QDir::toNativeSeparators(entry.path)));
     auto *outputs = new QCheckBox(tr("It may set power supplies and function generators and switch their outputs"), &box);
     outputs->setChecked(m_library.mayUseOutputs(entry.path));
     box.setCheckBox(outputs);
@@ -293,6 +303,12 @@ void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::fu
     box.exec();
     if (box.clickedButton() != go)
       return false;
+    // changed while the question was open: that one was not asked about
+    if (ScriptLibrary::hashOf(entry.path) != asked)
+    {
+      QMessageBox::warning(window, tr("Run %1").arg(entry.name), changedMeanwhile());
+      return false;
+    }
     if (!trusted)
       m_library.trust(entry.path);
     m_library.setMayUseOutputs(entry.path, outputs->isChecked());
@@ -312,6 +328,11 @@ void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::fu
     if (started)
       started(r);
   });
+}
+
+QString ScriptsMenu::changedMeanwhile()
+{
+  return tr("The script has changed meanwhile. Run it again to be asked about it as it is now.");
 }
 
 ScriptRunner *ScriptsMenu::runWithForm(const ScriptLibrary::Entry &entry, const ScriptArgs &form, bool toConsole)
@@ -336,12 +357,18 @@ ScriptRunner *ScriptsMenu::runWithForm(const ScriptLibrary::Entry &entry, const 
   const QStringList args = form.isEmpty() ? QProcess::splitCommand(values.value(ScriptArgsDialog::kCommandLine))
                                           : form.arguments(values);
   m_library.setArguments(entry.path, args);
+  // changed since the question, e.g. while the form was open
+  if (!m_library.isTrusted(entry))
+  {
+    QMessageBox::warning(window, tr("Run %1").arg(entry.name), changedMeanwhile());
+    return nullptr;
+  }
 
   QString error;
   ScriptRunner *runner = m_service->run(entry.path, args, m_library.mayUseOutputs(entry.path), &error);
   if (!runner)
   {
-    QMessageBox::warning(window, tr("Run %1").arg(entry.name), error);
+    QMessageBox::warning(window, tr("Run %1").arg(entry.name), plainText(error));
     return nullptr;
   }
   if (toConsole)
@@ -417,7 +444,7 @@ void ScriptsMenu::updateButtons()
     if (!bar && key.isEmpty())
       continue;
     auto *a = new QAction(QIcon::fromTheme("text-x-python"), QString(e.name).replace('&', "&&"), this);
-    a->setToolTip(tr("Runs the script %1").arg(e.name) + (key.isEmpty() ? QString()
+    a->setToolTip(plainText(tr("Runs the script %1").arg(e.name)) + (key.isEmpty() ? QString()
                                                           : QString(" (%1)").arg(QKeySequence(key).toString(QKeySequence::NativeText))));
     if (!key.isEmpty())
     {
@@ -450,7 +477,7 @@ void ScriptsMenu::updateButtonStates()
   {
     const bool running = m_service->runnerOf(a->data().toString()) != nullptr;
     a->setIcon(QIcon::fromTheme(running ? "process-stop" : "text-x-python"));
-    a->setToolTip(running ? tr("Stops the script %1").arg(a->property(kNameProperty).toString())
+    a->setToolTip(running ? plainText(tr("Stops the script %1").arg(a->property(kNameProperty).toString()))
                           : a->property(kRunTipProperty).toString());
   }
 }

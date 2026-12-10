@@ -39,6 +39,7 @@ import errno
 import glob
 import logging
 import os
+import re
 import signal
 import socket
 import struct
@@ -880,6 +881,11 @@ class UsbtmcInstrument:
             return bytes(answer)
 
 
+# a web page can post to a port here; its request line comes first and the
+# body, which it chooses, must not reach the instrument
+HTTP_REQUEST = re.compile(rb"^[A-Z]+ +(/|https?:|\S+ HTTP/\d)")
+
+
 class UsbtmcServer:
     """One TCP listener speaking raw SCPI (as QtDMM's 'SCPI over LAN' and
     lxi tools expect), one USB-TMC instrument, at most one client."""
@@ -936,6 +942,9 @@ class UsbtmcServer:
                     line = raw.strip()
                     if not line:
                         continue
+                    if HTTP_REQUEST.match(line):
+                        log.warning("%s: an HTTP request from %s, dropped", self.cfg.name, peer)
+                        return
                     answer = await loop.run_in_executor(None, self.instrument.transact, line)
                     if answer is None and b"?" in line:
                         answer = USBTMC_NO_DEVICE
@@ -1062,10 +1071,15 @@ class PortServer:
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
             keeper = asyncio.ensure_future(self._keep_device_open(backend, writer))
             try:
+                first = True
                 while True:
                     data = await reader.read(4096)
                     if not data:
                         break
+                    if first and HTTP_REQUEST.match(data):
+                        log.warning("%s: an HTTP request from %s, dropped", self.cfg.name, peer)
+                        break
+                    first = False
                     session.feed(data)
             finally:
                 keeper.cancel()

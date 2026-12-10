@@ -14,6 +14,7 @@
 #include "testutil.h"
 #include "ui/codeedit.h"
 #include "ui/pythonhighlighter.h"
+#include "ui/plaintext.h"
 #include "ui/scripteditor.h"
 #include "ui/scriptsmenu.h"
 #include "ui/scriptargsdialog.h"
@@ -274,6 +275,31 @@ int main(int argc, char **argv)
       check(e.origin == ScriptLibrary::Project && !ScriptLibrary(&cfg).isTrusted(e),
             "scripts: one from elsewhere counts as a project's, untrusted");
     }
+    {
+      // the project's, not trusted: a word changed in the editor does not
+      // make it so; trusted, it stays so when saved (R25-04)
+      const QString theirs = QDir(scripts).filePath("theirs.py");
+      QFile f(theirs);
+      check(f.open(QIODevice::WriteOnly) && f.write("print(1)\n") > 0, "wrote a project's script");
+      f.close();
+      ScriptLibrary lib(&cfg);
+      menu.edit(theirs);
+      menu.editor()->currentEdit()->insertPlainText("# mine\n");
+      check(menu.editor()->save() && !lib.isTrusted(menu.entryFor(theirs)), "scripts: a stranger's, saved: still to be asked about");
+      const QString other = QDir(scripts).filePath("theirs2.py");
+      check(menu.editor()->saveAs(other) && !lib.isTrusted(menu.entryFor(other)), "scripts: ... also under another name");
+      lib.trust(other);
+      menu.editor()->currentEdit()->insertPlainText("# again\n");
+      check(menu.editor()->save() && lib.isTrusted(menu.entryFor(other)), "scripts: a trusted one stays trusted when saved");
+      menu.editor()->discard(other);
+      QFile::remove(theirs);
+      QFile::remove(other);
+    }
+    // a name that is HTML shows as it is
+    const QString html = "<b>measure<!--.py";
+    QTextDocument shown;
+    shown.setHtml(plainText(html));
+    check(plainText("a & b.py") == "a & b.py" && shown.toPlainText() == html, "a name with HTML in it: shown as it is");
     const QString example = QDir(examples.path()).filePath("bode.py");
     {
       QFile f(example);

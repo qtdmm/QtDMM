@@ -12,6 +12,7 @@ AlarmBar::AlarmBar(QWidget *parent) : QWidget(parent)
   auto *layout = new QHBoxLayout(this);
   layout->setContentsMargins(10, 4, 6, 4);
   m_text = new QLabel(this);
+  m_text->setTextFormat(Qt::PlainText);
   m_text->setWordWrap(true);
   QFont f = m_text->font();
   f.setBold(true);

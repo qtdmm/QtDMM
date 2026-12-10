@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QRegularExpression>
 
 #include "ui/engnumbervalidator.h"
 
@@ -115,6 +116,12 @@ QList<Alarm> Alarm::listFromJson(const QString &json)
   return list;
 }
 
+QString Alarm::soundWithoutFile(const QString &sound)
+{
+  static const QRegularExpression name("^\\w*$");
+  return name.match(sound).hasMatch() ? sound : QStringLiteral("beep");
+}
+
 QString Alarm::listWithoutPrograms(const QString &json, bool *removed)
 {
   if (removed)
@@ -128,6 +135,7 @@ QString Alarm::listWithoutPrograms(const QString &json, bool *removed)
       *removed = true;
     a.command.clear();
     a.disconnect = false;
+    a.sound = soundWithoutFile(a.sound);
   }
   return listToJson(alarms);
 }

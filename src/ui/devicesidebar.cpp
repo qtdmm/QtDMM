@@ -28,6 +28,7 @@
 #include "logic/integralnode.h"
 #include "logic/legacynodes.h"
 #include "ui/devicesymbol.h"
+#include "ui/plaintext.h"
 
 namespace
 {
@@ -381,7 +382,7 @@ void DeviceSidebar::setOpenDevices(const QList<OpenDevice> &devices)
     const OpenDevice &device = devices[i];
     QTreeWidgetItem *item = m_open->child(i);
     item->setText(0, device.name);
-    item->setToolTip(0, device.name);
+    item->setToolTip(0, plainText(device.name));
     item->setForeground(0, device.connected ? palette().text() : palette().brush(QPalette::Disabled, QPalette::Text));
     // connected: green while readings come in, grey while they do not
     item->setIcon(0, dot(device.active      ? QColor(0x22, 0xaa, 0x22)
@@ -413,8 +414,8 @@ void DeviceSidebar::setOpenDevices(const QList<OpenDevice> &devices)
       row->setText(0, fn.fault.isEmpty() ? fn.name : QString("%1 (%2)").arg(fn.name, fn.fault));
       row->setIcon(0, dot(fn.fault.isEmpty() ? QColor() : QColor(0xcc, 0x22, 0x22), devicePixelRatioF()));
       row->setForeground(0, fn.shown ? palette().text() : palette().brush(QPalette::Disabled, QPalette::Text));
-      row->setToolTip(0, fn.shown ? tr("%1: a double click brings its window to the front").arg(fn.name)
-                                  : tr("%1: its window is closed; a double click opens it").arg(fn.name));
+      row->setToolTip(0, plainText(fn.shown ? tr("%1: a double click brings its window to the front").arg(fn.name)
+                                            : tr("%1: its window is closed; a double click opens it").arg(fn.name)));
     }
     // the values below their function; those of none below the device
     QList<Value> rest = device.values;
@@ -458,7 +459,7 @@ void DeviceSidebar::fillValues(QTreeWidgetItem *parent, int first, const QList<V
     item->setData(0, kValueId, value.id);
     // its name with the unit ("Carbon dioxide (ppm)"), the number in the tooltip
     item->setText(0, value.name);
-    item->setToolTip(0, tr("Value %1: %2").arg(value.id + 1).arg(value.name));
+    item->setToolTip(0, plainText(tr("Value %1: %2").arg(value.id + 1).arg(value.name)));
     const QPixmap marks = shownMarks(value, devicePixelRatioF());
     item->setData(kShown, kMarks, marks.isNull() ? QVariant() : QVariant(marks));
     QString where = tr("Where it is shown; a click points to it");
@@ -585,7 +586,7 @@ void DeviceSidebar::setWorkspaces(const QList<Workspace> &workspaces, bool offer
     else
     {
       item->setForeground(0, grey);
-      item->setToolTip(0, tr("%1 (not found)").arg(path));
+      item->setToolTip(0, plainText(tr("%1 (not found)").arg(path)));
     }
   }
   if (offerNewBench)
@@ -1057,7 +1058,7 @@ void DeviceSidebar::contextMenuEvent(QContextMenuEvent *event)
   else if (capture && chosen == capture)
     Q_EMIT captureRequested(id);
   else if (chosen == remove
-           && QMessageBox::question(this, tr("Remove device"), tr("Remove \"%1\" from My devices?").arg(d->name))
+           && QMessageBox::question(this, tr("Remove device"), plainText(tr("Remove \"%1\" from My devices?").arg(d->name)))
                 == QMessageBox::Yes)
     m_library->remove(id);
 }

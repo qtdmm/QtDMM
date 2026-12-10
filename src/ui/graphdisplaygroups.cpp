@@ -215,6 +215,7 @@ QWidget *axes(GraphModel *model, GraphWidget *graph, const std::function<QString
         box->setCurrentIndex(qMax(0, box->findData(model->valueAxis(value))));
         QObject::connect(box, &QComboBox::activated, model, [model, value, box] { model->setValueAxis(value, box->currentData().toInt()); });
         auto *label = new QLabel(name, host);
+        label->setTextFormat(Qt::PlainText);
         label->setWordWrap(true);
         form->addRow(label, box);
       }

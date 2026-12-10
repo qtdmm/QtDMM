@@ -72,6 +72,7 @@ Q_SIGNALS:
   void        scriptsChanged(const QString &dir);
 
 private:
+  static QString changedMeanwhile();
   /// run() once the arguments it asks for are known: the form, the start.
   ScriptRunner *runWithForm(const ScriptLibrary::Entry &entry, const ScriptArgs &form, bool toConsole);
   void        rebuild();
@@ -90,4 +91,5 @@ private:
   ScriptEditor *m_editor;
   QList<QAction *> m_buttons;
   QSet<QString> m_describing;   ///< scripts asked for their arguments now
+  bool m_savingTrusted = false; ///< the file the editor writes now was trusted before
 };
