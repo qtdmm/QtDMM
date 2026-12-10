@@ -32,6 +32,12 @@ public:
   /// The font of the text and the line numbers; the tab width follows.
   void        setCodeFont(const QFont &font);
   void        setShowWhitespace(bool on);
+  void        setShowLineNumbers(bool on);
+  void        setMarkCurrentLine(bool on);
+  /// A thin line after @p column characters; 0 for none.
+  void        setMarginColumn(int column);
+  /// Removes the blanks at the ends of the lines, one step to undo.
+  void        trimLines();
   /// Marks every place of @p text; empty marks none.
   void        setSearch(const QString &text, bool caseSensitive);
   int         searchHits() const { return int(m_hits.size()); }
@@ -47,6 +53,7 @@ Q_SIGNALS:
 
 protected:
   void        keyPressEvent(QKeyEvent *event) override;
+  void        paintEvent(QPaintEvent *event) override;
   void        resizeEvent(QResizeEvent *event) override;
   void        wheelEvent(QWheelEvent *event) override;
 
@@ -62,5 +69,7 @@ private:
   QWidget    *m_numbers;
   QString     m_search;
   bool        m_searchCase = false;
+  bool        m_markLine = true;
+  int         m_margin = 0;
   QList<QTextCursor> m_hits;
 };

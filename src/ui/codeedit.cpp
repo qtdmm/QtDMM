@@ -77,8 +77,62 @@ void CodeEdit::updateMargins()
   m_numbers->setGeometry(r.left(), r.top(), lineNumberWidth(), r.height());
 }
 
+void CodeEdit::setShowLineNumbers(bool on)
+{
+  m_numbers->setVisible(on);
+  updateMargins();
+}
+
+void CodeEdit::setMarkCurrentLine(bool on)
+{
+  m_markLine = on;
+  updateMarks();
+}
+
+void CodeEdit::setMarginColumn(int column)
+{
+  m_margin = column;
+  viewport()->update();
+}
+
+void CodeEdit::paintEvent(QPaintEvent *event)
+{
+  QPlainTextEdit::paintEvent(event);
+  if (m_margin <= 0)
+    return;
+  const QFontMetricsF metrics(font());
+  const int x = qRound(contentOffset().x() + document()->documentMargin() + metrics.horizontalAdvance(' ') * m_margin);
+  QColor c = palette().color(QPalette::Text);
+  c.setAlpha(50);
+  QPainter p(viewport());
+  p.setPen(c);
+  p.drawLine(x, event->rect().top(), x, event->rect().bottom());
+}
+
+void CodeEdit::trimLines()
+{
+  QTextCursor c(document());
+  c.beginEditBlock();
+  for (QTextBlock b = document()->begin(); b.isValid(); b = b.next())
+  {
+    const QString text = b.text();
+    int end = int(text.size());
+    while (end > 0 && text[end - 1].isSpace())
+      --end;
+    if (end == text.size())
+      continue;
+    c.setPosition(b.position() + end);
+    c.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+    c.removeSelectedText();
+  }
+  c.endEditBlock();
+}
+
 int CodeEdit::lineNumberWidth() const
 {
+  // isHidden(): also right before the window is shown
+  if (m_numbers->isHidden())
+    return 0;
   int digits = 1;
   for (int n = qMax(1, blockCount()); n >= 10; n /= 10)
     ++digits;
@@ -200,7 +254,9 @@ void CodeEdit::updateMarks()
   line.format.setProperty(QTextFormat::FullWidthSelection, true);
   line.cursor = textCursor();
   line.cursor.clearSelection();
-  QList<QTextEdit::ExtraSelection> marks{ line };
+  QList<QTextEdit::ExtraSelection> marks;
+  if (m_markLine)
+    marks << line;
   QTextEdit::ExtraSelection mark;
   mark.format.setBackground(QColor(255, 200, 0, 90));
   for (const QTextCursor &hit : std::as_const(m_hits))

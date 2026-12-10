@@ -59,6 +59,7 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   // written in the editor: by the user, so no question where it comes from
   connect(m_editor, &ScriptEditor::saved, this, [this](const QString &path) { m_library.trust(path); });
   connect(m_editor, &ScriptEditor::newRequested, this, [this] { newScript(m_editor); });
+  connect(m_editor, &ScriptEditor::settingsRequested, this, &ScriptsMenu::settingsRequested);
   m_editor->setFolder([this] { return targetDir(); });
   setTitle(tr("Scripts"));
   setToolTipsVisible(true);
@@ -70,6 +71,12 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   connect(m_service, &ScriptService::remoteStarted, this,
           [this](ScriptRunner *runner, const QString &name) { m_console->addRun(runner, name); });
   applyInterpreter();
+}
+
+void ScriptsMenu::applySettings()
+{
+  applyInterpreter();
+  m_editor->applyOptions();
 }
 
 void ScriptsMenu::applyInterpreter()
@@ -122,7 +129,7 @@ void ScriptsMenu::rebuild()
     addFolder(tr("The &project's scripts"), ScriptLibrary::projectDir(project));
   addFolder(tr("&My scripts"), ScriptLibrary::ownDir(m_settings->configDir()));
   addFolder(tr("&Examples"), ScriptLibrary::examplesDir());
-  connect(addAction(tr("Python &interpreter...")), &QAction::triggered, this, &ScriptsMenu::chooseInterpreter);
+  connect(addAction(tr("Python &interpreter...")), &QAction::triggered, this, &ScriptsMenu::settingsRequested);
   connect(addAction(tr("Script &output")), &QAction::triggered, this, [this]
   {
     m_console->show();
@@ -381,22 +388,6 @@ void ScriptsMenu::newScript(QWidget *window)
   m_library.trust(path);   // written here: no question about where it comes from
   Q_EMIT scriptsChanged(dir);
   edit(path);
-}
-
-void ScriptsMenu::chooseInterpreter()
-{
-  const QStringList found = ScriptRunner::defaultInterpreter();
-  bool ok = false;
-  const QString line = QInputDialog::getText(
-    parentWidget(), tr("Python interpreter"),
-    tr("The Python that runs the scripts, e.g. the python of a venv with numpy or PyVISA.\n"
-       "Empty: the one found, %1.").arg(found.isEmpty() ? tr("none") : QDir::toNativeSeparators(found.join(' '))),
-    QLineEdit::Normal, m_settings->getString(kInterpreterKey), &ok);
-  if (!ok)
-    return;
-  m_settings->setString(kInterpreterKey, line.trimmed());
-  m_settings->save();
-  applyInterpreter();
 }
 
 ScriptLibrary::Entry ScriptsMenu::entryFor(const QString &path) const

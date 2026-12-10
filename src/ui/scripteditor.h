@@ -6,6 +6,8 @@
 #include <QPointer>
 #include <functional>
 
+#include "ui/editoroptions.h"
+
 class QMenu;
 class CodeEdit;
 class QCheckBox;
@@ -51,6 +53,8 @@ public:
   /// The size of the text in percent of the font's, kept in the settings.
   void        setZoom(int percent);
   int         zoom() const { return m_zoom; }
+  /// Takes the settings (EditorOptions) anew, for every tab.
+  void        applyOptions();
   /// Runs the current tab's script (saved first).
   void        run();
   void        stop();
@@ -71,6 +75,10 @@ Q_SIGNALS:
   void        saved(const QString &path);
   /// File, New: a new script is wanted (ScriptsMenu asks for its name).
   void        newRequested();
+  /// View, Editor settings: the page "Scripts" of the settings is wanted.
+  void        settingsRequested();
+  /// The View menu changed settings the page "Scripts" shows too.
+  void        optionsChanged();
 
 protected:
   void        closeEvent(QCloseEvent *event) override;
@@ -92,9 +100,8 @@ private:
   /// What the window offers, as the current tab allows it.
   void        updateActions();
   void        updateStatus();
-  /// Font, wrapping, blanks of the settings on @p tab.
+  /// Font and look of the settings on @p tab, at the zoom.
   void        applyView(const Tab *tab);
-  void        applyViewToAll();
   void        chooseFile();
   void        chooseSaveAs();
   void        chooseLine();
@@ -121,6 +128,7 @@ private:
   Runner      m_runner;
   std::function<QStringList()> m_deviceNames;
   std::function<QString()> m_folder;
+  EditorOptions m_options;
   QTabWidget *m_tabs;
   QList<Tab *> m_open;
   QFileSystemWatcher *m_watcher;
@@ -135,6 +143,8 @@ private:
   QAction    *m_runAction = nullptr;
   QAction    *m_stopAction = nullptr;
   QAction    *m_outputAction = nullptr;
+  QAction    *m_wrapAction = nullptr;
+  QAction    *m_whitespaceAction = nullptr;
   QList<QAction *> m_tabActions;      ///< only with a tab
   QList<QAction *> m_changeActions;   ///< only with a tab that may be changed
   QToolButton *m_position = nullptr;

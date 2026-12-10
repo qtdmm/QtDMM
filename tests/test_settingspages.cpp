@@ -21,6 +21,7 @@
 #include "ui/settings/graphprefs.h"
 #include "ui/settings/guiprefs.h"
 #include "ui/settings/recorderprefs.h"
+#include "ui/settings/scriptprefs.h"
 #include "ui/views/lcdwidget.h"
 #include "testutil.h"
 
@@ -43,6 +44,44 @@ int main(int argc, char **argv)
     qputenv("QT_QPA_PLATFORM", "offscreen");
   QApplication app(argc, argv);
   QTemporaryDir dir;
+
+  // --- 0. the Scripts page: its keys, the system's font as "none chosen",
+  //        the editor's View menu ---
+  {
+    Settings cfg("scripts_page", dir.path());
+    ScriptPrefs page;
+    page.setCfg(&cfg);
+    page.defaultsSLOT();
+    EditorOptions o = page.options();
+    check(o.family.isEmpty() && o.size == 0 && o.lineNumbers && o.currentLine && !o.wrap && o.margin == 0 && !o.trim,
+          "scripts: the defaults, the system's font by no name: " + o.family);
+    EditorOptions set;
+    set.size = 23;
+    set.lineNumbers = set.currentLine = false;
+    set.wrap = set.whitespace = set.trim = true;
+    set.margin = 88;
+    set.store(&cfg);
+    cfg.setString("Scripts/interpreter", "/opt/venv/bin/python");
+    cfg.save();
+    page.defaultsSLOT();
+    Settings out("scripts_page_out", dir.path());
+    page.setCfg(&out);
+    page.applySLOT();
+    out.save();
+    o = EditorOptions::load(&out);
+    check(o.size == 23 && !o.lineNumbers && !o.currentLine && o.wrap && o.whitespace && o.trim && o.margin == 88
+          && out.getString("Scripts/interpreter") == "/opt/venv/bin/python", "scripts: the keys through the page");
+    // View, Wrap in the editor: OK on the page keeps it
+    o.wrap = false;
+    o.store(&out);
+    out.save();
+    page.updateViewOptions();
+    page.applySLOT();
+    out.save();
+    check(!EditorOptions::load(&out).wrap && EditorOptions::load(&out).margin == 88, "scripts: the editor's choice after OK");
+    page.factoryDefaultsSLOT();
+    check(page.options().size == 0 && page.options().lineNumbers, "scripts: factory defaults");
+  }
 
   // --- 1. the keys go through the pages unchanged: loaded, applied, saved
   //        - values off the defaults, so a page that dropped one shows ---

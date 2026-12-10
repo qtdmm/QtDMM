@@ -222,6 +222,26 @@ int main(int argc, char **argv)
     check(editor.open(latin) && editor.currentEdit()->isReadOnly() && statusHas(editor, "not UTF-8")
           && editor.currentEdit()->toPlainText() == QString::fromUtf8("# \u00b5V\n"), "not UTF-8: shown, only to read");
 
+    // the options: taken by an open tab, trimmed when saved, the View menu's
+    check(editor.open(write("trim.py", "a = 1  \n\tb\n")), "open trim.py");
+    EditorOptions options;
+    options.trim = true;
+    options.lineNumbers = false;
+    options.size = 20;
+    options.store(&cfg);
+    cfg.save();
+    editor.applyOptions();
+    check(editor.currentEdit()->lineNumberWidth() == 0 && qRound(editor.currentEdit()->font().pointSizeF()) == 20,
+          "options: an open tab takes them");
+    check(editor.save() && read(dir.filePath("trim.py")) == "a = 1\n\tb\n", "options: blanks at the ends removed");
+    int changed = 0;
+    QObject::connect(&editor, &ScriptEditor::optionsChanged, [&] { ++changed; });
+    for (QAction *a : editor.findChildren<QAction *>())
+      if (a->text() == "&Wrap long lines")
+        a->trigger();
+    check(changed == 1 && EditorOptions::load(&cfg).wrap && EditorOptions::load(&cfg).trim
+          && editor.currentEdit()->lineWrapMode() == QPlainTextEdit::WidgetWidth, "options: the View menu's kept, the others too");
+
     const qreal size = editor.currentEdit()->font().pointSizeF();
     editor.setZoom(200);
     check(qAbs(editor.currentEdit()->font().pointSizeF() - 2 * size) < 0.1 && statusHas(editor, "200 %"), "zoom: twice the size");

@@ -177,6 +177,9 @@ public Q_SLOTS:
   /// Opens the settings dialog on the SCPI server page.
   void        configScpiSLOT();
   void        configWebViewSLOT();
+  void        configScriptsSLOT();
+  /// The script editor's View menu changed settings: the page takes them.
+  void        updateScriptPage();
   /// The print dialog, then @p print with the printer, the title and the comment.
   void        printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print);
   /// Writes what Export writes into @p file, without the dialog; the format

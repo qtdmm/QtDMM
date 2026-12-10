@@ -59,10 +59,14 @@ public:
   void        copyExample(const ScriptLibrary::Entry &entry);
   /// The setting Scripts/interpreter to the service (at the start, after a change).
   void        applyInterpreter();
+  /// The settings were applied: interpreter and editor take them.
+  void        applySettings();
 
 Q_SIGNALS:
   /// buttons() changed: the toolbar takes them again.
   void        buttonsChanged();
+  /// The page "Scripts" of the settings is wanted (interpreter, editor).
+  void        settingsRequested();
   /// A script was written into or removed from @p dir (the project's view
   /// shows a folder made only now).
   void        scriptsChanged(const QString &dir);
@@ -76,7 +80,6 @@ private:
   void        newScript(QWidget *window);
   /// Moves the script to the trash after asking; its button and key go.
   void        remove(const ScriptLibrary::Entry &entry);
-  void        chooseInterpreter();
   void        chooseShortcut(const ScriptLibrary::Entry &entry);
 
   ScriptService *m_service;

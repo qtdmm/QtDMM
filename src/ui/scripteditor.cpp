@@ -16,7 +16,6 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
-#include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
@@ -59,8 +58,6 @@ namespace
 {
 const QString kGeometryKey = QStringLiteral("Scripts/editor-geometry");
 const QString kZoomKey = QStringLiteral("Scripts/editor-zoom");
-const QString kWrapKey = QStringLiteral("Scripts/editor-wrap");
-const QString kWhitespaceKey = QStringLiteral("Scripts/editor-whitespace");
 constexpr int kMinZoom = 50;
 constexpr int kMaxZoom = 300;
 constexpr int kZoomStep = 10;
@@ -111,8 +108,8 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   buildToolBar();
   buildMenus();
   buildStatusBar();
+  applyOptions();
   updateActions();
-  updateStatus();
 
   const QByteArray geometry = QByteArray::fromBase64(m_settings->getString(kGeometryKey).toLatin1());
   if (!geometry.isEmpty())
@@ -256,20 +253,22 @@ void ScriptEditor::buildMenus()
   view->addAction(tr("&Smaller"), QKeySequence(Qt::CTRL | Qt::Key_Minus), this, [this] { setZoom(m_zoom - kZoomStep); });
   view->addAction(tr("&Normal size"), QKeySequence(Qt::CTRL | Qt::Key_0), this, [this] { setZoom(100); });
   view->addSeparator();
-  const auto addOption = [this, view](const QString &text, const QString &key)
+  const auto addOption = [this, view](const QString &text, bool EditorOptions::*option)
   {
     QAction *a = view->addAction(text);
     a->setCheckable(true);
-    a->setChecked(m_settings->getBool(key, false));
-    connect(a, &QAction::toggled, this, [this, key](bool on)
+    connect(a, &QAction::toggled, this, [this, option](bool on)
     {
-      m_settings->setBool(key, on);
+      m_options.*option = on;
+      m_options.store(m_settings);
       m_settings->save();
-      applyViewToAll();
+      applyOptions();
+      Q_EMIT optionsChanged();
     });
+    return a;
   };
-  addOption(tr("&Wrap long lines"), kWrapKey);
-  addOption(tr("Show &blanks"), kWhitespaceKey);
+  m_wrapAction = addOption(tr("&Wrap long lines"), &EditorOptions::wrap);
+  m_whitespaceAction = addOption(tr("Show &blanks"), &EditorOptions::whitespace);
   view->addSeparator();
   m_outputAction = view->addAction(tr("&Output"));
   m_outputAction->setCheckable(true);
@@ -279,6 +278,9 @@ void ScriptEditor::buildMenus()
     if (const Tab *t = current())
       t->output->setVisible(on);
   });
+  view->addSeparator();
+  // no role: macOS would move it into the application menu as QtDMM's settings
+  view->addAction(tr("&Editor settings..."), this, &ScriptEditor::settingsRequested)->setMenuRole(QAction::NoRole);
 
   QMenu *script = menuBar()->addMenu(tr("&Script"));
   script->addAction(m_runAction);
@@ -368,22 +370,25 @@ void ScriptEditor::setZoom(int percent)
 {
   m_zoom = qBound(kMinZoom, percent, kMaxZoom);
   m_settings->setInt(kZoomKey, m_zoom);   // written with the window's geometry
-  applyViewToAll();
+  for (const Tab *t : std::as_const(m_open))
+    applyView(t);
+  updateStatus();
 }
 
 void ScriptEditor::applyView(const Tab *tab)
 {
-  QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-  const qreal size = font.pointSizeF() > 0 ? font.pointSizeF() : QFontInfo(font).pointSizeF();
-  font.setPointSizeF(size * m_zoom / 100);
-  tab->edit->setCodeFont(font);
-  tab->output->setFont(font);
-  tab->edit->setLineWrapMode(m_settings->getBool(kWrapKey, false) ? QPlainTextEdit::WidgetWidth : QPlainTextEdit::NoWrap);
-  tab->edit->setShowWhitespace(m_settings->getBool(kWhitespaceKey, false));
+  m_options.applyTo(tab->edit, m_zoom);
+  tab->output->setFont(m_options.font(m_zoom));
 }
 
-void ScriptEditor::applyViewToAll()
+void ScriptEditor::applyOptions()
 {
+  m_options = EditorOptions::load(m_settings);
+  for (QAction *a : { m_wrapAction, m_whitespaceAction })
+  {
+    const QSignalBlocker block(a);
+    a->setChecked(a == m_wrapAction ? m_options.wrap : m_options.whitespace);
+  }
   for (const Tab *t : std::as_const(m_open))
     applyView(t);
   updateStatus();
@@ -564,6 +569,8 @@ bool ScriptEditor::saveTab(Tab *tab)
 {
   if (tab->edit->isReadOnly())
     return !tab->edit->document()->isModified();
+  if (m_options.trim)
+    tab->edit->trimLines();
   if (!write(tab, tab->path))
     return false;
   tab->edit->document()->setModified(false);
@@ -628,6 +635,8 @@ bool ScriptEditor::saveAs(const QString &path)
                            tr("%1 is open in the editor. Close it first.").arg(QDir::toNativeSeparators(abs)));
       return false;
     }
+  if (m_options.trim)
+    t->edit->trimLines();
   if (!write(t, abs))
     return false;
   m_watcher->removePath(t->path);

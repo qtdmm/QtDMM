@@ -51,6 +51,7 @@
 #include "ui/settings/keyboardprefs.h"
 #include "ui/settings/recorderprefs.h"
 #include "ui/settings/scpiprefs.h"
+#include "ui/settings/scriptprefs.h"
 #include "ui/settings/webviewprefs.h"
 #include "device/meterconnection.h"
 #include "service/metercontroller.h"
@@ -374,6 +375,16 @@ void InstanceWidget::configScpiSLOT()
 void InstanceWidget::configWebViewSLOT()
 {
   openConfig(SettingsDialog::WebView);
+}
+
+void InstanceWidget::configScriptsSLOT()
+{
+  openConfig(SettingsDialog::Scripts);
+}
+
+void InstanceWidget::updateScriptPage()
+{
+  m_configDlg->scriptPage()->updateViewOptions();
 }
 
 void InstanceWidget::applySLOT()

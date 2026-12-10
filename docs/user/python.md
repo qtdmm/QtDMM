@@ -136,7 +136,9 @@ place (F3 the next one, Esc closes the bar), Ctrl+H replaces, Ctrl+G goes
 to a line, Ctrl+/ comments lines in and out, Ctrl+D doubles a line,
 Alt+Up and Alt+Down move it; Ctrl and the mouse wheel change the size of the
 text. The status line shows the cursor, insert or overwrite (Ins), the line
-ends (kept when saving) and the size. F5 saves and runs the script; its output shows below the text,
+ends (kept when saving) and the size. **Settings → Scripts** has the font,
+line numbers, wrapping, a line at a column and whether saving removes the
+blanks at line ends. F5 saves and runs the script; its output shows below the text,
 and the lines of a traceback are links to the line; a command QtDMM
 refused shows as one such line, not a traceback through the package.
 *Device* lists the
@@ -144,7 +146,8 @@ open devices and inserts `qd.device("...")`. *External editor* opens the
 file in your own editor; what you save there is read in again.
 
 A script runs as a program of its own with Python 3 (*Python
-interpreter...* chooses another one, such as a venv with numpy). It reaches
+interpreter...* opens **Settings → Scripts**, where another one is chosen,
+such as a venv with numpy). It reaches
 QtDMM on a connection of its own, also with the SCPI server switched off.
 What it prints shows in the window **Script output**, which has *Stop*:
 the script gets Ctrl+C, so `finally` blocks run, and its outputs go off.
