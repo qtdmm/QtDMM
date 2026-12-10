@@ -58,12 +58,17 @@ public:
     // MeterController::publish()
     m_stale.arrived(t + kOffset);
     m_store.setReading(r);
+    m_last = r;
   }
 
   void start(qint64 t)
   {
     run(t, false);
     m_store.start();
+    // golden_grid.csv was recorded with the value shown at the start as the
+    // first point; a recording begins with the next reading now: that one, at t
+    m_last.t = t;
+    m_store.setReading(m_last);
     advance(t);
   }
 
@@ -107,6 +112,7 @@ private:
   ReadingAdapter  m_adapter;
   StaleRule       m_stale;
   qint64          m_now = -2000;
+  Reading         m_last;            ///< the newest one
   qint64          m_ticked = -2000;   ///< the last tick that ran
   bool            m_staleShown = false;
 };

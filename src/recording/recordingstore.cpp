@@ -248,8 +248,10 @@ QVector<GridPoint> RecordingStore::gridOf(const RecordingSeries &series, int ten
     g.t = k * step;
     if (k == 0)
     {
-      // the first step is the value at the start
-      const int j = before(0);
+      // the first step is the value at the start: with several meters on one
+      // time base the first reading comes a moment after it
+      const int held = before(0);
+      const int j = held < 0 && n > 0 && series.at(0).t < step ? 0 : held;
       g.value = j < 0 ? qQNaN() : series.at(j).value;
       g.quality = j < 0 ? Quality::Stale : series.at(j).quality;
       g.limit = j < 0 ? 0 : series.at(j).flags & (SampleFlag::Limit | SampleFlag::State);
@@ -888,7 +890,7 @@ bool RecordingStore::trigger(double val)
     if (crossed)
     {
       Q_EMIT alert();
-      begin(m_preMs);
+      begin(m_preMs, true);
       started = true;
     }
   }
@@ -981,10 +983,10 @@ bool RecordingStore::lengthReached(qint64 t)
 
 void RecordingStore::start()
 {
-  begin(0);
+  begin(0, false);
 }
 
-void RecordingStore::begin(qint64 preMs)
+void RecordingStore::begin(qint64 preMs, bool triggered)
 {
   // the pre-trigger: what the live window holds of that time, from the
   // reading that held at its start on
@@ -1010,8 +1012,10 @@ void RecordingStore::begin(qint64 preMs)
     m_marks.append(Mark { back, kTriggerColor, QCoreApplication::translate("RecordingStore", "Trigger"), {}, MarkKind::Trigger });
     Q_EMIT marksChanged();
   }
-  else
-    appendCurrent();
+  else if (triggered)
+    appendCurrent();   // the reading that crossed the threshold, it came just now
+  // started by hand or the clock: with the first reading to come. The one
+  // shown is older than the start, at 0 it stood beside the next as a spike
   started(was);
 }
 
@@ -1019,7 +1023,7 @@ void RecordingStore::startAt(qint64 t0, const QDateTime &start)
 {
   LivePart since;
   if (m_state == Live)
-    since = livePart(t0 - m_t0);
+    since = livePart(t0 - m_t0, false);
   const State was = m_state;
   m_state = Record;
   clear();
@@ -1028,21 +1032,27 @@ void RecordingStore::startAt(qint64 t0, const QDateTime &start)
   m_t0 = t0;
   m_start = start;
   m_holdOrigin = true;
-  // what came since the start; when that is only the reading that held
-  // then, the one shown now if it is fresh, at the time it came: the
-  // start may lie back (the pre-trigger)
-  if (since.main.size() > 1)
+  // what came since the start, which may lie back (the pre-trigger); nothing
+  // yet: the first reading to come
+  if (!since.main.isEmpty())
     appendLivePart(since);
   else
     appendCurrent(true);
   started(was);
 }
 
-RecordingStore::LivePart RecordingStore::livePart(qint64 from) const
+RecordingStore::LivePart RecordingStore::livePart(qint64 from, bool held) const
 {
+  // the first reading of a series: one in that time, else with @p held the
+  // one that still held then
+  auto first = [from, held](const RecordingSeries &s)
+  {
+    const int i = s.lowerBound(from);
+    return i < s.count() || !held ? i : qMax(0, s.holding(from));
+  };
   LivePart part;
   part.t0 = m_t0;
-  for (int i = qMax(0, m_series.holding(from)); i < m_series.count(); ++i)
+  for (int i = first(m_series); i < m_series.count(); ++i)
     part.main.append(m_series.at(i));
   for (const RecordingSeries &s : std::as_const(m_extra))
   {
@@ -1053,7 +1063,7 @@ RecordingStore::LivePart RecordingStore::livePart(qint64 from) const
     extra.port = s.port;
     extra.unit = s.unit;
     extra.name = s.name;
-    for (int i = qMax(0, s.holding(from)); i < s.count(); ++i)
+    for (int i = first(s); i < s.count(); ++i)
       extra.append(s.at(i));
     part.extra.append(extra);
   }
@@ -1096,12 +1106,11 @@ void RecordingStore::started(State was)
 
 void RecordingStore::appendCurrent(bool atItsTime)
 {
-  // the first value is the one the meter shows at the start
-  if (!m_haveReading || m_monotonic() - m_reading.t > m_staleMs)
+  if (!m_haveReading || m_monotonic() - m_reading.t > m_staleMs || (atItsTime && m_reading.t < m_t0))
     return;
   RawPoint p;
   if (atItsTime)
-    p.t = qMax<qint64>(0, m_reading.t - m_t0);
+    p.t = m_reading.t - m_t0;
   p.value = m_reading.overload ? overloadValue(m_reading.value) : m_reading.value;
   p.quality = pointQuality(m_reading);
   p.flags = m_reading.flags;
@@ -1109,10 +1118,10 @@ void RecordingStore::appendCurrent(bool atItsTime)
   // and what the other displays show, at the same moment
   const QMap<int, Reading> current = m_extraReading;
   for (const Reading &r : current)
-    if (m_monotonic() - r.t <= m_staleMs && !r.text.isEmpty())
+    if (m_monotonic() - r.t <= m_staleMs && !r.text.isEmpty() && (!atItsTime || r.t >= m_t0))
     {
       Reading now = r;
-      now.t = atItsTime ? qMax(r.t, m_t0) : m_t0;
+      now.t = atItsTime ? r.t : m_t0;
       appendExtra(now);
       m_extraReading[r.id] = r;   // it came when it came
     }

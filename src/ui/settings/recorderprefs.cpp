@@ -38,7 +38,7 @@
 RecorderPrefs::RecorderPrefs(QWidget *parent) : SettingsPage(parent)
 {
   m_label = tr("Recording");
-  m_description = tr("How often a reading is kept and when the recording starts.");
+  m_description = tr("When the recording starts, and the grid of its export.");
   m_iconName = "media-record";
 
   auto *validator = new EngNumberValidator(this);
@@ -47,7 +47,7 @@ RecorderPrefs::RecorderPrefs(QWidget *parent) : SettingsPage(parent)
 
   m_form = createForm();
 
-  addSection(m_form, tr("Sampling"));
+  addSection(m_form, tr("Export"));
   sampleEvery = new QSpinBox(this);
   sampleEvery->setObjectName("sampleEvery");
   sampleEvery->setRange(1, 99999);
@@ -56,7 +56,7 @@ RecorderPrefs::RecorderPrefs(QWidget *parent) : SettingsPage(parent)
   ui_sampleUnit = new QComboBox(this);
   ui_sampleUnit->setObjectName("ui_sampleUnit");
   ui_sampleUnit->addItems(QStringList { tr("1/10 Seconds") } + units);
-  m_form->addRow(tr("Sample &every:"), row({ sampleEvery, ui_sampleUnit }));
+  m_form->addRow(tr("&Grid of the export:"), row({ sampleEvery, ui_sampleUnit }));
 
   addSection(m_form, tr("Start"));
   manualBut = new QRadioButton(tr("&By hand"), this);
@@ -152,8 +152,8 @@ void RecorderPrefs::defaultsSLOT()
 {
   sampleEvery->setValue(m_cfg->getInt("Sample/rate", 1));
   ui_sampleUnit->setCurrentIndex(m_cfg->getInt("Sample/rate-unit", 1));
-  m_lengthValue = m_cfg->getInt("Sample/time", 500);
-  m_lengthUnit = qBound(0, m_cfg->getInt("Sample/time-unit"), 3);
+  m_lengthValue = m_cfg->getInt("Sample/time", 0);
+  m_lengthUnit = qBound(0, m_cfg->getInt("Sample/time-unit", 1), 3);
 
   RecordingStore::StartMode mode = static_cast<RecordingStore::StartMode>(m_cfg->getInt("Start/mode"));
   if (mode == RecordingStore::Time)

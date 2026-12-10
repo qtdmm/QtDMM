@@ -468,7 +468,7 @@ private:
   bool        lengthReached(qint64 t);
   /// Starts a recording; with @p preMs (from Live) it reaches back into
   /// the live window.
-  void        begin(qint64 preMs);
+  void        begin(qint64 preMs, bool triggered);
   /// What Live holds from @p from (ms of its time) on: the reading that
   /// held then and those after it, of every value.
   struct LivePart
@@ -477,14 +477,15 @@ private:
     QList<RecordingSeries> extra;
     qint64  t0 = 0;   ///< Live's start, which their times count from
   };
-  LivePart    livePart(qint64 from) const;
+  LivePart    livePart(qint64 from, bool held = true) const;
   /// Appends @p part to the recording, its times counted from m_t0.
   void        appendLivePart(const LivePart &part);
   /// The signals at the start of a recording, in state @p was before.
   void        started(State was);
-  /// The value the meter shows, as the first point at the start (when it
-  /// is not stale); the other values too. @p atItsTime: at the time it
-  /// came, not at the start (startAt() reaching back without Live).
+  /// The value the meter shows as the first point at 0, when it is not
+  /// stale; the other values too: the live window, and a recording the
+  /// reading itself triggered. @p atItsTime: at the time it came, if that is
+  /// after the start (startAt() reaching back without Live).
   void        appendCurrent(bool atItsTime = false);
   /// A reading of another value (id > 0) into its series.
   void        appendExtra(const Reading &reading);

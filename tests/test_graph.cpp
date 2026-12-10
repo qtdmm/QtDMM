@@ -529,6 +529,19 @@ static void testScroll()
   store.stop();
   graph.refreshNow();
   check(graph.stateText().startsWith("Stopped"), "the state says Stopped, not \"" + graph.stateText() + "\"");
+  {
+    // beside it the way back to Live, and the record button
+    auto *live = graph.timeBar()->findChild<QToolButton *>("ui_graphLiveButton");
+    auto *record = graph.timeBar()->findChild<QToolButton *>("ui_graphRecordButton");
+    int lives = 0, records = 0;
+    QObject::connect(graph.timeBar(), &GraphTimeBar::liveClicked, &graph, [&lives] { ++lives; });
+    QObject::connect(graph.timeBar(), &GraphTimeBar::recordClicked, &graph, [&records] { ++records; });
+    graph.timeBar()->setRecordEnabled(true, "Start recording (Space)");
+    check(live && !live->isHidden() && record && record->isEnabled(), "stopped: Live and Record beside the state");
+    live->click();
+    record->click();
+    check(lives == 1 && records == 1, "both buttons say so");
+  }
   graph.showFrom(-5000);
   check(graph.timeAxisStart() == 0, "not before the start");
   graph.showFrom(store.duration());
@@ -549,6 +562,7 @@ static void testLiveHeld()
   record(feed, 200);
   graph.refreshNow();
   check(graph.stateText() == "Live" && graph.following(), "Live follows");
+  check(graph.timeBar()->findChild<QToolButton *>("ui_graphLiveButton")->isHidden(), "Live: no button back to it");
   graph.showFrom(50000);
   check(graph.stateText() == "Live · held" && graph.timeAxisStart() == 50, "put back in Live: held at 50 s");
   record(feed, 20);

@@ -423,6 +423,8 @@ void GraphWidget::updateTimeBar()
   if (!m_notice.isEmpty())
     state = state.isEmpty() ? m_notice : state + "   " + m_notice;
   m_timeBar->setStateText(state);
+  const RecordingStore::State recorder = m_store ? m_store->state() : RecordingStore::Live;
+  m_timeBar->setRecorder(recorder == RecordingStore::Record, recorder == RecordingStore::View);
 }
 
 double GraphWidget::timeAxisStart() const

@@ -621,6 +621,11 @@ protected:
   void        resultsToProject();
   void        addPanelColourMenu(QMenu *menu, QMdiSubWindow *win);
   void        addGraphMarkActions(QMenu *menu, GraphWidget *graph, int mark);
+  /// Starts a recording of the devices whose values @p graphView shows, as
+  /// its menu and its record button do; stops one that runs.
+  void        toggleGraphRecording(GraphView *graphView);
+  /// Back to Live from a recording or a file @p graphView stands on.
+  void        graphToLive(GraphView *graphView);
   void        addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &globalPos);
   /// The limit test's dialog for the meter @p ctl; @p enable ticks "Check
   /// the limits" in it (switched on from the menu without limits yet),
