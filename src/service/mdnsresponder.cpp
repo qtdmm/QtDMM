@@ -126,7 +126,8 @@ void MdnsResponder::onReadyRead()
     // every socket sees every datagram of the group; the one bound to the
     // asker's subnet answers, so the A record fits the asker
     const bool mine = from.isInSubnet(ifaceAddress, prefixLength);
-    if (!mine && m_sockets.size() > 1)
+    // one from another network gets no answer at all (RFC 6762, 11)
+    if (!mine && (m_sockets.size() > 1 || prefixLength > 0))
       continue;
     const QByteArray a = answer(packet, ifaceAddress);
     if (a.isEmpty())

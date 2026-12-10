@@ -321,7 +321,9 @@ std::optional<WorkspaceFile> WorkspaceFile::read(const QString &path, QString *e
         d.keys.insert(it.key(), it.value().toString());
     d.alarms = ruleFromJson(o.value("alarms"));
     d.limitTest = ruleFromJson(o.value("limitTest"));
-    if (d.id.isEmpty())
+    // an id My devices would not take: it got another there at every loading
+    static const QRegularExpression plainId(QStringLiteral("^[A-Za-z0-9_-]{1,32}$"));
+    if (!plainId.match(d.id).hasMatch())
       continue;
     ws.devices << d;
     if (o.value("role").toString() != QLatin1String("beside"))

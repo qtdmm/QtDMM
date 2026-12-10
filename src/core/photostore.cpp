@@ -106,7 +106,7 @@ PhotoStore::Photo PhotoStore::newest(const QString &project)
   QString bestKey;
   for (const QString &dir : { QDir(project).filePath(ProjectFolder::folderName(ProjectFolder::Photos)), project })
   {
-    for (const QFileInfo &f : QDir(dir).entryInfoList({ "photo_*" }, QDir::Files))
+    for (const QFileInfo &f : QDir(dir).entryInfoList({ "photo_*" }, QDir::Files | QDir::NoSymLinks))
     {
       const QRegularExpressionMatch m = name.match(f.fileName());
       if (!m.hasMatch())

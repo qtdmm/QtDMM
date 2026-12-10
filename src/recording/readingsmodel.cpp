@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "recording/readingsmodel.h"
+#include "core/csvtext.h"
 #include "core/reading.h"
 #include "recording/recordingstore.h"
 
@@ -455,7 +456,7 @@ bool ReadingsModel::write(const QString &path, QString *error) const
   {
     const Entry e = entry(i);
     if (m_devices)
-      ts << data(index(i, Device)).toString() << ';';
+      ts << CsvText::guarded(data(index(i, Device)).toString()) << ';';
     ts << QString("%1;%2;%3;%4;%5;%6")
             .arg(e.when.toString("yyyy-MM-ddTHH:mm:ss,zzz"), SiPrefix::withoutLeadingZeros(e.val), e.unit,
                  modeColumn(e.id, e.port, e.flags), e.range, e.hold ? "1" : "0");

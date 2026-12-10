@@ -1198,7 +1198,7 @@
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="180"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="948"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="973"/>
         <source>&amp;Add...</source>
         <translation>&amp;Dodaj...</translation>
     </message>
@@ -1213,12 +1213,12 @@
         <translation>Pusto. Upuść tu pliki lub dodaj je przyciskiem Dodaj...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="466"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="476"/>
         <source>Project description</source>
         <translation>Opis projektu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="467"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="477"/>
         <source>What the project is about:</source>
         <translation>Czego dotyczy projekt:</translation>
     </message>
@@ -1273,208 +1273,219 @@
         <translation>Pokaż projekt w menedżerze plików</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="349"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="359"/>
         <source>New project</source>
         <translation>Nowy projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="350"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="360"/>
         <source>&amp;Name:</source>
         <translation>&amp;Nazwa:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="351"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="361"/>
         <source>&amp;Make</source>
         <translation>&amp;Utwórz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="370"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="814"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="843"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="380"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="825"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="854"/>
         <source>Project: cannot make the folder %1</source>
         <translation>Projekt: nie można utworzyć folderu %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="425"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="435"/>
         <source>Default</source>
         <translation>Domyślny</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="472"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="482"/>
         <source>Project: cannot write %1</source>
         <translation>Projekt: nie można zapisać %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="487"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="497"/>
         <source>there is no folder %1</source>
         <translation>folder %1 nie istnieje</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="513"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="604"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="524"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="615"/>
         <source>cannot read %1</source>
         <translation>nie można odczytać %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="517"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="532"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="528"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="543"/>
         <source>the project is too large for a ZIP file (4 GB)</source>
         <translation>projekt jest za duży na plik ZIP (4 GB)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="536"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="682"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="547"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="693"/>
         <source>cannot write %1</source>
         <translation>nie można zapisać %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="556"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="567"/>
         <source>Export project: %1</source>
         <translation>Eksport projektu: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="611"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="622"/>
         <source>%1 is empty</source>
         <translation>%1 jest pusty</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="623"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="679"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="634"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="690"/>
         <source>%1 has a file outside its folder: %2</source>
         <translation>%1 zawiera plik spoza swojego folderu: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="692"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="703"/>
         <source>missing or changed since the export: %1</source>
         <translation>brak lub zmieniono od eksportu: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="656"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="667"/>
         <source>cannot make the folder %1</source>
         <translation>nie można utworzyć folderu %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="606"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="617"/>
         <source>%1 is no ZIP file, is damaged or unpacks to too much</source>
         <translation>%1 nie jest plikiem ZIP, jest uszkodzony lub po rozpakowaniu jest za duży</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="710"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="737"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="759"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="721"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="748"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="770"/>
         <source>Open project</source>
         <translation>Otwórz projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="738"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="749"/>
         <source>A project “%1” is there already:
 %2</source>
         <translation>Projekt „%1” już istnieje:
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="740"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="751"/>
         <source>Open &amp;that one</source>
         <translation>Otwórz &amp;istniejący</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="741"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="752"/>
         <source>Unpack as &amp;copy (%1)</source>
         <translation>Rozpakuj jako &amp;kopię (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="759"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="770"/>
         <source>Open project: %1</source>
         <translation>Otwórz projekt: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="763"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="774"/>
         <source>Project unpacked to %1</source>
         <translation>Projekt rozpakowany do %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="827"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="838"/>
         <source>Project: cannot copy %1</source>
         <translation>Projekt: nie można skopiować %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="840"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="851"/>
         <source>New folder</source>
         <translation>Nowy folder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="864"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="875"/>
         <source>Project: cannot move %1</source>
         <translation>Projekt: nie można przenieść %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="871"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="949"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="882"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="974"/>
         <source>Add to the project</source>
         <translation>Dodaj do projektu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="881"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="892"/>
         <source>%1 is a Python program: QtDMM does not open it</source>
         <translation>%1 to program w Pythonie: QtDMM go nie otwiera</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="910"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="899"/>
+        <source>Open with the system</source>
+        <translation>Otwórz w systemie</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="900"/>
+        <source>%1 is no document QtDMM knows. It may be a program, and opening it may run it: open it only if you know where it comes from.</source>
+        <translation>%1 nie jest dokumentem znanym QtDMM. Może to być program, który uruchomi się przy otwarciu: otwórz tylko, jeśli wiesz, skąd pochodzi.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="935"/>
         <source>R&amp;un script</source>
         <translation>&amp;Uruchom skrypt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="924"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="949"/>
         <source>Project: cannot move %1 to the trash</source>
         <translation>Projekt: nie można przenieść %1 do kosza</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="931"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="956"/>
         <source>New &amp;folder</source>
         <translation>Nowy &amp;folder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="887"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="912"/>
         <source>No program opens %1</source>
         <translation>Żaden program nie otwiera %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="546"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="557"/>
         <source>Export project as file</source>
         <translation>Eksportuj projekt jako plik</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="548"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="559"/>
         <source>QtDMM project (*.%1)</source>
         <translation>Projekt QtDMM (*.%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="636"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="647"/>
         <source>%1 is no QtDMM project: it has no project file</source>
         <translation>%1 nie jest projektem QtDMM: brak pliku projektu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="711"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="722"/>
         <source>QtDMM project (%1 %2 *.%3 *.zip)</source>
         <translation>Projekt QtDMM (%1 %2 *.%3 *.zip)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="902"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="903"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="927"/>
         <source>&amp;Open</source>
         <translation>&amp;Otwórz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="912"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="937"/>
         <source>Open &amp;with the system</source>
         <translation>Otwórz &amp;programem systemu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="914"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="939"/>
         <source>&amp;Rename</source>
         <translation>Zmień &amp;nazwę</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="916"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="941"/>
         <source>Move to &amp;trash</source>
         <translation>Przenieś do &amp;kosza</translation>
     </message>
@@ -10169,117 +10180,117 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>ReadingsModel</name>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="202"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="203"/>
         <source>AC+DC</source>
         <translation>AC+DC</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="199"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="200"/>
         <source>Diode</source>
         <translation>Dioda</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="208"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="209"/>
         <source>Continuity</source>
         <translation>Ciągłość</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="209"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="210"/>
         <source>Resistance</source>
         <translation>Rezystancja</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="210"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="211"/>
         <source>Capacitance</source>
         <translation>Pojemność</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="211"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="212"/>
         <source>Frequency</source>
         <translation>Częstotliwość</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="212"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="213"/>
         <source>Temperature</source>
         <translation>Temperatura</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="255"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="494"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="256"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="495"/>
         <source>HOLD</source>
         <translation>HOLD</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="269"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="270"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Time</source>
         <translation>Czas</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="270"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="483"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="271"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="484"/>
         <source>Device</source>
         <translation>Urządzenie</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="271"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="272"/>
         <source>No.</source>
         <translation>Nr</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="272"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="273"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Value</source>
         <translation>Wartość</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="273"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="274"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Unit</source>
         <translation>Jednostka</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="274"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="275"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Mode</source>
         <translation>Tryb</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="275"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="276"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Range</source>
         <translation>Zakres</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="276"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="277"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Hold</source>
         <translation>Hold</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="277"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="485"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="278"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="486"/>
         <source>Limit</source>
         <translation>Granica</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="448"/>
-        <location filename="../../src/recording/readingsmodel.cpp" line="477"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="449"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="478"/>
         <source>Nothing to export.</source>
         <translation>Nie ma nic do wyeksportowania.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="451"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="452"/>
         <source>Cannot open file.</source>
         <translation>Nie można otworzyć pliku.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="480"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Readings</source>
         <translation>Odczyty</translation>
     </message>
     <message>
-        <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
+        <location filename="../../src/recording/readingsmodel.cpp" line="482"/>
         <source>Alarm</source>
         <translation>Alarm</translation>
     </message>
@@ -10682,91 +10693,91 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>RecordingFile</name>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="266"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="688"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="267"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="690"/>
         <source>Cannot open file.</source>
         <translation>Nie można otworzyć pliku.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="303"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="438"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="304"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="439"/>
         <source>Oops! Seems not to be a valid file</source>
         <translation>Ups! To chyba nie jest prawidłowy plik</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="331"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="332"/>
         <source>File contains only header</source>
         <translation>Plik zawiera tylko nagłówek</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="682"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="814"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="684"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="816"/>
         <source>Nothing to export.</source>
         <translation>Nic do wyeksportowania.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="693"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="695"/>
         <source>Cannot write the file.</source>
         <translation>Nie można zapisać pliku.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="817"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
         <source>Recording</source>
         <translation>Nagranie</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
         <source>timestamp</source>
         <translation>znacznik czasu</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
         <source>time (s)</source>
         <translation>czas (s)</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
         <source>value</source>
         <translation>wartość</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
         <source>unit</source>
         <translation>jednostka</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
         <source>status</source>
         <translation>stan</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="823"/>
         <source>limit</source>
         <translation>granica</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="824"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="826"/>
         <source>flags</source>
         <translation>znaczniki</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="827"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="829"/>
         <source>mark</source>
         <translation>znacznik</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="827"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="829"/>
         <source>note</source>
         <translation>notatka</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="277"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="283"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="278"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="284"/>
         <source>The recording archive is too large to import.</source>
         <translation>Archiwum pomiarów jest zbyt duże, aby je zaimportować.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="289"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="290"/>
         <source>No usable recording data found (recording.csv is missing, invalid, or too large).</source>
         <translation>Nie znaleziono prawidłowych danych pomiarowych (brak recording.csv, plik jest nieprawidłowy lub zbyt duży).</translation>
     </message>
@@ -10982,17 +10993,12 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>Zdalne sterowanie może uruchamiać &amp;skrypty</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="88"/>
-        <source>Lets SCPI clients start and stop the Python scripts of the Scripts menu (QTDMM:SCRipt:RUN): only those already run once here, with the outputs allowed there. Starting a script runs a program on this computer: allow it only where you trust everyone who can reach the port.</source>
-        <translation>Pozwala klientom SCPI uruchamiać i zatrzymywać skrypty Pythona z menu Skrypty (QTDMM:SCRipt:RUN): tylko te, które raz już tu działały, z dozwolonymi tam wyjściami. Uruchomienie skryptu uruchamia program na tym komputerze: zezwalaj tylko tam, gdzie ufasz każdemu, kto ma dostęp do portu.</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="159"/>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="160"/>
         <source>VISA address: &lt;code&gt;%1&lt;/code&gt;</source>
         <translation>Adres VISA: &lt;code&gt;%1&lt;/code&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="162"/>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="163"/>
         <source>VXI-11: &lt;code&gt;%1&lt;/code&gt;, or &lt;code&gt;lxi scpi -a %2 &quot;*IDN?&quot;&lt;/code&gt;</source>
         <translation>VXI-11: &lt;code&gt;%1&lt;/code&gt;, lub &lt;code&gt;lxi scpi -a %2 &quot;*IDN?&quot;&lt;/code&gt;</translation>
     </message>
@@ -11027,7 +11033,12 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>Pozwala klientom SCPI ustawiać zasilacze i generatory funkcyjne oraz przełączać ich wyjścia (SOURce:VOLTage, FREQuency, OUTPut ON) – skrypt może wtedy sterować stanowiskiem. Wyłączone: te polecenia są odrzucane; wyłączanie i QTDMM:OUTPut:ALL:OFF działają zawsze. To, co klient włączył, wyłącza się po jego rozłączeniu. Brak uwierzytelniania: zezwalaj tylko tam, gdzie ufasz wszystkim, którzy mogą dotrzeć do portu.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/scpiprefs.cpp" line="154"/>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="88"/>
+        <source>Lets SCPI clients start the Python scripts of the Scripts menu (QTDMM:SCRipt:RUN): only those already run once here, with the outputs allowed there. Stopping one is always possible. Starting a script runs a program on this computer: allow it only where you trust everyone who can reach the port.</source>
+        <translation>Pozwala klientom SCPI uruchamiać skrypty Pythona z menu Skrypty (QTDMM:SCRipt:RUN): tylko te, które raz już tu działały, z dozwolonymi tam wyjściami. Zatrzymać skrypt można zawsze. Uruchomienie skryptu uruchamia program na tym komputerze: zezwalaj tylko tam, gdzie ufasz wszystkim, którzy mogą dotrzeć do portu.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scpiprefs.cpp" line="155"/>
         <source>Try it: &lt;code&gt;lxi scpi -a %1 -p %2 &quot;*IDN?&quot;&lt;/code&gt; or &lt;code&gt;printf &apos;READ?\n&apos; | nc %1 %2&lt;/code&gt;</source>
         <translation>Wypróbuj: &lt;code&gt;lxi scpi -a %1 -p %2 &quot;*IDN?&quot;&lt;/code&gt; lub &lt;code&gt;printf &apos;READ?\n&apos; | nc %1 %2&lt;/code&gt;</translation>
     </message>
@@ -12004,7 +12015,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     </message>
     <message>
         <location filename="../../src/ui/scriptsmenu.cpp" line="161"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="300"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="301"/>
         <source>&amp;Run</source>
         <translation>&amp;Uruchom</translation>
     </message>
@@ -12111,9 +12122,9 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/scriptsmenu.cpp" line="279"/>
         <location filename="../../src/ui/scriptsmenu.cpp" line="291"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="309"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="363"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="371"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="310"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="364"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="372"/>
         <source>Run %1</source>
         <translation>Uruchom %1</translation>
     </message>
@@ -12139,25 +12150,25 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>Może ustawiać zasilacze i generatory funkcyjne oraz przełączać ich wyjścia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="382"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="393"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="411"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="383"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="394"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="412"/>
         <source>New script</source>
         <translation>Nowy skrypt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="382"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="383"/>
         <source>Name:</source>
         <translation>Nazwa:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="393"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="394"/>
         <source>%1 exists already.</source>
         <translation>%1 już istnieje.</translation>
     </message>
     <message>
         <location filename="../../src/ui/scriptsmenu.cpp" line="236"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="411"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="412"/>
         <source>Could not write %1.</source>
         <translation>Nie można zapisać %1.</translation>
     </message>
@@ -12167,52 +12178,52 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>&amp;Nowy skrypt...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="335"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="336"/>
         <source>The script has changed meanwhile. Run it again to be asked about it as it is now.</source>
         <translation>Skrypt zmienił się w międzyczasie. Uruchom go ponownie, a pytanie będzie dotyczyć obecnej wersji.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="401"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="402"/>
         <source>Runs from QtDMM&apos;s Scripts button, or with F5 in the script editor.</source>
         <translation>Uruchamiany przyciskiem Skrypty w QtDMM lub klawiszem F5 w edytorze skryptów.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="402"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="403"/>
         <source>The package: docs/user/python.md</source>
         <translation>Pakiet: docs/user/python.md</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="404"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="405"/>
         <source>the devices open now:</source>
         <translation>urządzenia otwarte teraz:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="405"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="406"/>
         <source>(none)</source>
         <translation>(brak)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="447"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="448"/>
         <source>Runs the script %1</source>
         <translation>Uruchamia skrypt %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="480"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="481"/>
         <source>Stops the script %1</source>
         <translation>Zatrzymuje skrypt %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="489"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="490"/>
         <source>Key for %1</source>
         <translation>Skrót dla %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="497"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="498"/>
         <source>Press the key that runs the script; empty for none.</source>
         <translation>Naciśnij klawisz, który uruchamia skrypt; puste — brak.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="514"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="515"/>
         <source>%1 has this key already.</source>
         <translation>%1 ma już ten klawisz.</translation>
     </message>
@@ -14293,7 +14304,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>To stanowisko pomiarowe wymaga nowszego QtDMM (format pliku %1).</translation>
     </message>
     <message>
-        <location filename="../../src/core/workspacefile.cpp" line="470"/>
+        <location filename="../../src/core/workspacefile.cpp" line="472"/>
         <source>Cannot write the file.</source>
         <translation>Nie można zapisać pliku.</translation>
     </message>
@@ -14309,7 +14320,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>Miniatura stanowiska jest zbyt duża.</translation>
     </message>
     <message>
-        <location filename="../../src/core/workspacefile.cpp" line="463"/>
+        <location filename="../../src/core/workspacefile.cpp" line="465"/>
         <source>The workspace file is too large to write.</source>
         <translation>Plik stanowiska jest zbyt duży, aby go zapisać.</translation>
     </message>

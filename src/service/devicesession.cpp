@@ -523,6 +523,9 @@ void DeviceSession::installScpi()
   };
   control.close = [this](const QString &id)
   {
+    // nobody there to ask: a recording not saved is not thrown away (R25-11)
+    if (!unsavedRecordings(id).isEmpty())
+      return QStringLiteral("-221,Settings conflict; its recording is not saved, QTDMM:RECord:SAVE first");
     QString error;
     close(id, &error);
     return error;

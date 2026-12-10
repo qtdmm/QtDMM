@@ -313,6 +313,21 @@ int main(int argc, char **argv)
             && rm.at(1).toObject().value("name").toString() == "Alarm Hi" && rm.at(2).toObject().value("t").toDouble() == 3000
             && rm.at(2).toObject().value("kind").toString() == "note",
           "marks: read back as notes at their rows");
+    // a name or a note that would be a formula in a spreadsheet (R25-10)
+    Recording formula = rec;
+    formula.device = "=1+1";
+    formula.meta["marks"] = QJsonArray{ QJsonObject{ { "t", 1100.0 }, { "name", "-5 V" }, { "note", "'=x" }, { "kind", "note" } } };
+    const QString fpath = tmp.filePath("formula.csv");
+    check(RecordingFile::write(formula, fpath, &err), "formula: CSV written " + err);
+    QFile ff(fpath);
+    check(ff.open(QIODevice::ReadOnly), "formula: CSV opened");
+    const QString ftext = QString::fromUtf8(ff.readAll());
+    ff.close();
+    const std::optional<Recording> fback = RecordingFile::read(fpath, &err);
+    const QJsonObject fmark = fback ? fback->meta.value("marks").toArray().at(0).toObject() : QJsonObject();
+    check(ftext.contains(";'=1+1: value;") && ftext.contains(";'-5 V;''=x") && fback && fback->device == "=1+1"
+            && fmark.value("name") == "-5 V" && fmark.value("note") == "'=x",
+          "formula: text in the CSV, as it was when read back: " + ftext.section('\n', 0, 2));
     const QString rpath = tmp.filePath("marks.qtdmm-rec");
     check(RecordingFile::writeAny(withMarks, rpath, &err), "marks: recording written " + err);
     const std::optional<Recording> recBack = RecordingFile::read(rpath, &err);

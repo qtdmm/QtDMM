@@ -39,9 +39,11 @@ double click opens these settings; the context menu also copies the
 address (`localhost:5025`, `TCPIP::localhost::hislip0::INSTR`,
 `TCPIP::localhost::INSTR`).
 There is **no authentication**: whoever can reach the port can read the
-meter, start the recorder, connect or disconnect - and fetch a picture of
-the QtDMM window (`HCOPy:SDUMp:DATA?`), which shows the readings, the
-window title and whatever the readings table holds. Keep *This computer
+meter, start the recorder, set the limit test, connect or disconnect - and
+fetch a picture of the QtDMM window (`HCOPy:SDUMp:DATA?`), which shows the
+readings, the window title and whatever the readings table holds, the
+newest photo of the project, what scripts printed and the link of the web
+view. Keep *This computer
 only* unless the network is yours; from elsewhere use an SSH tunnel
 (`ssh -L 5025:localhost:5025 bench`).
 
@@ -118,7 +120,7 @@ Bluetooth meter, the other open devices - is under `QTDMM:`.
 | `QTDMM:CHANnel:CATalog?` | the channels of `READ? (@n)`: number, what it measures and unit - `1,"carbon_dioxide","ppm",2,"temperature","C"`; empty strings before a channel's first reading |
 | `QTDMM:FUNCtion:CATalog?` | the functions of a device with several in one case (the OWON SPM: a power supply and a multimeter): key, name and its channels, the main one first - `"psu","Power supply","1,2,3","dmm","Multimeter","4"`; empty for a device with one |
 | `QTDMM:DEVice:CATalog?` | the entries of *My devices*: id, name, and 1 when this QtDMM has it open - `"ab12cd34","UT61E bench",1,"9f3e01aa","SmartShunt",0` |
-| `QTDMM:DEVice:OPEN "<id>"`, `QTDMM:DEVice:CLOSe "<id>"` | connects an entry of *My devices* in this QtDMM, as *Connect* in the sidebar, or closes it again; `INSTrument` then reaches it. Error -224 for an unknown id, -221 for one connected already, -240 when it does not connect. It records with the others: its recording starts and stops with theirs, on the same time base and sample time, also when it is connected while they record. Save it with `QTDMM:RECord:SAVE`: the next start overwrites one not saved (the status bar says so) |
+| `QTDMM:DEVice:OPEN "<id>"`, `QTDMM:DEVice:CLOSe "<id>"` | connects an entry of *My devices* in this QtDMM, as *Connect* in the sidebar, or closes it again; `INSTrument` then reaches it. Error -224 for an unknown id, -221 for one connected already or for closing one whose recording is not saved, -240 when it does not connect. It records with the others: its recording starts and stops with theirs, on the same time base and sample time, also when it is connected while they record. Save it with `QTDMM:RECord:SAVE`: the next start overwrites one not saved (the status bar says so) |
 
 ```
 $ lxi scpi -a localhost -p 5025 -r "QTDMM:REC?;:CALC:AVER:MIN?;MAX?"

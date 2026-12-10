@@ -14,6 +14,7 @@
 
 #include <cmath>
 
+#include "core/csvtext.h"
 #include "core/limittest.h"
 #include "core/siprefix.h"
 #include "recording/labplotproject.h"
@@ -165,7 +166,7 @@ ColumnName columnName(const QString &text)
   const qsizetype colon = text.lastIndexOf(QLatin1String(": "));
   if (colon >= 0)
   {
-    name.device = text.left(colon);
+    name.device = CsvText::unguarded(text.left(colon));
     rest = text.mid(colon + 2);
   }
   const QStringList parts = rest.split(' ');
@@ -476,13 +477,14 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
       if (withMarks && !f.value(f.size() - 2).isEmpty())
       {
         // back as notes at the row's time; several on one row were joined
-        const QStringList titles = f.value(f.size() - 2).split(QLatin1String(kMarkSeparator));
-        const QStringList texts = f.value(f.size() - 1).split(QLatin1String(kMarkSeparator));
+        const QStringList titles = CsvText::unguarded(f.value(f.size() - 2)).split(QLatin1String(kMarkSeparator));
+        const QString note = CsvText::unguarded(f.value(f.size() - 1));
+        const QStringList texts = note.split(QLatin1String(kMarkSeparator));
         for (int k = 0; k < titles.size(); ++k)
           marks.append(QJsonObject{ { "t", double(rec.start.msecsTo(at)) },
                                     { "color", QString("#%1").arg(RecordingFile::kNoteColor, 8, 16, QChar('0')) },
                                     { "name", titles[k] },
-                                    { "note", titles.size() == texts.size() ? texts[k] : (k == 0 ? f.last() : QString()) },
+                                    { "note", titles.size() == texts.size() ? texts[k] : (k == 0 ? note : QString()) },
                                     { "kind", "note" } });
       }
     }
@@ -512,7 +514,7 @@ QString columnName(const QString &word, const RecordingColumn &col, int g)
   if (col.device.isEmpty())
     return QString("%1 %2").arg(word).arg((col.id > 0 ? col.id : g + 1) + 1);
   QString device = col.device;
-  device.replace(';', ',');   // the CSV's separator
+  device = CsvText::guarded(device.replace(';', ','));   // the CSV's separator
   return col.id > 0 ? QString("%1: %2 %3").arg(device, word).arg(col.id + 1) : QString("%1: %2").arg(device, word);
 }
 
@@ -520,7 +522,7 @@ QString columnName(const QString &word, const RecordingColumn &col, int g)
 QString mainName(const QString &word, const Recording &rec)
 {
   QString device = rec.device;
-  device.replace(';', ',');   // the CSV's separator
+  device = CsvText::guarded(device.replace(';', ','));   // the CSV's separator
   return device.isEmpty() ? word : QString("%1: %2").arg(device, word);
 }
 
@@ -668,7 +670,7 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
     for (int c : flags)
       ts << ';' << flagCell(recording, c, i);
     if (!marks.isEmpty())
-      ts << ';' << csvField(marks[i].first) << ';' << csvField(marks[i].second);
+      ts << ';' << csvField(CsvText::guarded(marks[i].first)) << ';' << csvField(CsvText::guarded(marks[i].second));
     ts << '\n';
   }
   ts.flush();

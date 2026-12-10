@@ -169,6 +169,13 @@ int main(int argc, char **argv)
   check(!lead->isRunning() && mine->state() == RecordingStore::View && mine->dirty(), "ABOR here stops the window's");
   // saved into the folder for recordings, by name only, nothing overwritten
   ctl->setSaveDir(dir.path() + "/rec");
+  {
+    // a recording not saved is not thrown away by a client (R25-11)
+    ask("*CLS");
+    ask(QString("QTDMM:DEV:CLOS \"%1\"").arg(ctl->deviceId()).toLatin1());
+    const QString refused = ask("SYST:ERR?");
+    check(refused.startsWith("-221,") && refused.contains("RECord:SAVE"), "QTDMM:DEV:CLOS with a recording not saved: refused " + refused);
+  }
   ask("QTDMM:REC:SAVE \"bench\"");
   check(ask("SYST:ERR?").startsWith("0,") && QFile::exists(dir.path() + "/rec/bench.csv") && !mine->dirty(),
         "QTDMM:REC:SAVE");
