@@ -207,8 +207,8 @@ window **Results** as a table and an XY graph while the script runs.
 The first column goes across, every other one is a curve: those in the
 unit of the first curve on the left axis, the others (dB beside V) on the
 right one. The script or the right click switches either axis to
-logarithmic; the right click also exports the table (CSV,
-Excel, OpenDocument) and clears it.
+logarithmic; **Data** there saves the table and the graph into the open
+project, exports the table (CSV, Excel, OpenDocument) and clears it.
 
 | Command | What it does |
 |---|---|

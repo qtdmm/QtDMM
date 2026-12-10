@@ -755,10 +755,10 @@ void MainWindow::createViews()
   connect(m_session, &DeviceSession::opened, this, sourcesShown);
   connect(m_session, &DeviceSession::closed, this, sourcesShown);
   // what the view shows, as files into the open project basket
-  m_graphToBasket = new QAction(tr("Into the pro&ject"), this);
+  m_graphToBasket = new QAction(tr("&Save (with picture)"), this);
   m_graphToBasket->setToolTip(tr("The recording as CSV and the graph as a picture, into the project"));
   connect(m_graphToBasket, &QAction::triggered, this, &MainWindow::graphToBasket);
-  m_tableToBasket = new QAction(tr("Into the pro&ject"), this);
+  m_tableToBasket = new QAction(tr("&Save"), this);
   m_tableToBasket->setToolTip(tr("The readings as CSV, into the project"));
   connect(m_tableToBasket, &QAction::triggered, this, &MainWindow::tableToBasket);
   for (QAction *a : { m_graphToBasket, m_tableToBasket })
@@ -3359,37 +3359,91 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
   return QMainWindow::eventFilter(watched, event);
 }
 
-void MainWindow::addPictureMenu(QMenu *menu, QWidget *context, bool held, const std::function<void(bool)> &setHold,
-                                const std::function<void()> &reset, const std::function<void()> &copy,
-                                const std::function<void()> &save)
+/// "histogram_2026-12-10_143205": a name for a file written without asking
+static QString stampedName(const QString &name)
 {
-  // the same four in every graph (tmp/redesign/kontextmenue_einheitlich.md)
-  QMenu *picture = menu->addMenu(tr("Pi&cture"));
-  QAction *hold = picture->addAction(tr("&Hold"));
-  hold->setCheckable(true);
-  hold->setChecked(held);
-  connect(hold, &QAction::toggled, context, [setHold](bool on) { setHold(on); });
-  connect(picture->addAction(tr("&Reset")), &QAction::triggered, context, [reset] { reset(); });
-  connect(picture->addAction(tr("&Copy")), &QAction::triggered, context, [copy] { copy(); });
-  connect(picture->addAction(tr("&Save...")), &QAction::triggered, context, [save] { save(); });
+  return name + QDateTime::currentDateTime().toString("_yyyy-MM-dd_HHmmss");
 }
 
-void MainWindow::addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QString &fileName)
+void MainWindow::addViewMenu(QMenu *menu, GraphCommon *plot, const QString &name, const std::function<void()> &saveAs,
+                             const std::function<void()> &print)
 {
-  addPictureMenu(menu, plot, plot->hold(), [plot](bool on) { plot->setHold(on); }, [plot] { plot->clear(); },
-                 [plot] { QGuiApplication::clipboard()->setImage(plot->picture().toImage()); },
-                 [this, plot, fileName]
-                 {
-                   const QString png = tr("PNG image (*.png)");
-                   const ProjectFolder::Proposal where(fileName, ProjectFolder::Images);
-                   QString path = QFileDialog::getSaveFileName(this, tr("Save image"), where.path(), png);
-                   if (path.isEmpty())
-                     return;
-                   if (QFileInfo(path).suffix().isEmpty())
-                     path += ".png";
-                   if (!plot->picture().save(path))
-                     QMessageBox::warning(this, tr("Save image"), tr("Could not save the image."));
-                 });
+  // the same in every graph (tmp/redesign/kontextmenue_ansicht_daten.md)
+  QMenu *view = menu->addMenu(tr("&View"));
+  QAction *hold = view->addAction(tr("&Hold"));
+  hold->setCheckable(true);
+  hold->setChecked(plot->hold());
+  connect(hold, &QAction::toggled, plot, [plot](bool on) { plot->setHold(on); });
+  connect(view->addAction(tr("&Copy")), &QAction::triggered, plot, [plot] { plot->copyImage(); });
+  if (!m_basket->folder().isEmpty())
+    connect(view->addAction(tr("&Save")), &QAction::triggered, plot, [this, plot, name] { savePictureToProject(plot, name); });
+  connect(view->addAction(tr("Save &as...")), &QAction::triggered, plot, [saveAs] { saveAs(); });
+  connect(view->addAction(tr("&Print...")), &QAction::triggered, plot, [print] { print(); });
+}
+
+void MainWindow::addPlotViewMenu(QMenu *menu, GraphCommon *plot, const QString &name)
+{
+  addViewMenu(menu, plot, name, [this, plot, name] { savePlotAs(plot, name); },
+              [this, plot, name]
+              {
+                m_wid->printWith([plot = QPointer<GraphCommon>(plot)](QPrinter *printer, const QString &title, const QString &comment)
+                {
+                  if (plot)
+                    plot->print(printer, title, comment);
+                }, stampedName(name) + ".pdf");
+              });
+}
+
+void MainWindow::addPlotReset(QMenu *menu, GraphCommon *plot)
+{
+  connect(menu->addAction(tr("&Reset")), &QAction::triggered, plot, &GraphCommon::clear);
+}
+
+void MainWindow::savePlotAs(GraphCommon *plot, const QString &name)
+{
+  const QPointer<GraphCommon> open(plot);   // it may go while the dialog is open
+  const QString jpg = tr("JPEG image (*.jpg *.jpeg)"), svg = tr("Scalable vector graphics (*.svg)");
+  QStringList filters{ tr("PNG image (*.png)"), jpg };
+  if (plot->exportsSvg())
+    filters << svg;
+  QString filter = filters.first();
+  const ProjectFolder::Proposal where(name + ".png", ProjectFolder::Images);
+  QString path = QFileDialog::getSaveFileName(this, tr("Save image"), where.path(), filters.join(";;"), &filter);
+  if (path.isEmpty() || !open)
+    return;
+  // a name typed without a suffix follows the chosen filter
+  if (QFileInfo(path).suffix().isEmpty())
+    path += filter == jpg ? ".jpg" : filter == svg ? ".svg" : ".png";
+  if (!open->exportImageFile(path))
+    QMessageBox::warning(this, tr("Save image"), tr("Could not save the image."));
+}
+
+void MainWindow::savePictureToProject(GraphCommon *plot, const QString &name)
+{
+  const QString png = BasketWidget::freeName(ProjectFolder::dirFor(m_basket->folder(), ProjectFolder::Images),
+                                             stampedName(name) + ".png");
+  if (!plot->exportImageFile(png))
+    Q_EMIT m_wid->error(tr("Project: cannot write %1").arg(QDir::toNativeSeparators(png)));
+  else
+    Q_EMIT m_wid->error(tr("Into the project: %1").arg(QFileInfo(png).fileName()));
+}
+
+void MainWindow::resultsToProject()
+{
+  const QString csv = BasketWidget::freeName(ProjectFolder::dirFor(m_basket->folder(), ProjectFolder::Analysis),
+                                             stampedName(m_results->fileBase()) + ".csv");
+  QString error;
+  if (!m_results->writeTable(csv, &error))
+  {
+    Q_EMIT m_wid->error(tr("Project: cannot write %1: %2").arg(QDir::toNativeSeparators(csv), error));
+    return;
+  }
+  const QString png = BasketWidget::freeName(ProjectFolder::dirFor(m_basket->folder(), ProjectFolder::Images),
+                                             QFileInfo(csv).completeBaseName() + ".png");
+  if (!m_results->plot()->exportImageFile(png))
+    Q_EMIT m_wid->error(tr("Project: cannot write %1").arg(QDir::toNativeSeparators(png)));
+  else
+    Q_EMIT m_wid->error(tr("Into the project: %1").arg(QFileInfo(csv).completeBaseName()));
 }
 
 void MainWindow::addPanelColourMenu(QMenu *menu, QMdiSubWindow *win)
@@ -3434,7 +3488,7 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
 {
   // the core menu (tmp/redesign/kontextmenue_einheitlich.md): what it shows,
   // its colours, what the click point means, recording, the switches in
-  // "Display", the files in "Output", the picture
+  // "Display", the recording in "Data", the picture in "View"
   GraphWidget *graph = graphView->graph();
   GraphModel *model = graphView->model();
   auto word = [](const char *text) { return QCoreApplication::translate("GraphWidget", text); };
@@ -3494,26 +3548,23 @@ void MainWindow::addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &g
         m_session->clearRecordingScope();   // cancelled
     });
   {
-    // pictures and the recording; the window's actions without their letters
-    QMenu *output = menu->addMenu(tr("Out&put"));
-    for (QAction *shared : { action_Print, m_graphExport, m_graphToBasket, m_labPlotLive })
+    // the recording; what is off in the window is off here
+    QMenu *data = menu->addMenu(tr("D&ata"));
+    for (QAction *shared : { m_graphToBasket, m_graphExport, m_labPlotLive })
     {
-      QAction *a = output->addAction(shared->icon(), QString(shared->text()).remove('&'));
+      QAction *a = data->addAction(shared->icon(), shared->text());
+      a->setVisible(shared->isVisible());
       a->setEnabled(shared->isEnabled());
       connect(a, &QAction::triggered, shared, &QAction::trigger);
     }
+    data->addSeparator();
+    // this graph's: a file it shows closes; else, outside a recording, the
+    // readings of the devices whose values it shows go (asked first when not
+    // saved) - not the leading meter's, which another graph may show
+    connect(data->addAction(tr("&Reset")), &QAction::triggered, graphView, [this, graphView] { resetGraph(graphView); });
   }
-  menu->addSeparator();
-  // this graph's: a file it shows closes; else, outside a recording, the
-  // readings of the devices whose values it shows go (asked first when not
-  // saved) - not the leading meter's, which another graph may show
-  addPictureMenu(menu, graph, graph->hold(), [graph](bool on) { graph->setHold(on); },
-                 [this, graphView = QPointer<GraphView>(graphView)]
-                 {
-                   if (graphView)
-                     resetGraph(graphView);
-                 },
-                 [graph] { graph->copyImage(); }, [this, graphView] { exportGraphImage(graphView); });
+  addViewMenu(menu, graph, QStringLiteral("graph"), [this, graphView] { exportGraphImage(graphView); },
+              [this] { action_Print->trigger(); });
 }
 
 void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
@@ -3618,24 +3669,22 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
     if (plot)
       plot->plot()->addMenuActions(&menu);
     if (results)
-      results->addMenuActions(&menu);
+      results->addMenuActions(&menu, m_basket->folder().isEmpty() ? std::function<void()>() : [this] { resultsToProject(); });
 
-    // the picture
+    // the picture; a side plot's readings are gone with Reset, so it stands outside "View"
     menu.addSeparator();
-    if (plot)
-    {
-      PoincarePlot *p = plot->plot();
-      addPictureMenu(&menu, p, p->hold(), [p](bool on) { p->setHold(on); }, [p] { p->clear(); },
-                     [p] { QGuiApplication::clipboard()->setImage(p->picture().toImage()); }, [p] { p->exportImageSLOT(); });
-    }
-    if (xy)
-      addPlotPictureMenu(&menu, xy->plot(), QStringLiteral("xy.png"));
-    if (histogram)
-      addPlotPictureMenu(&menu, histogram->plot(), QStringLiteral("histogram.png"));
-    if (heatmap)
-      addPlotPictureMenu(&menu, heatmap->plot(), QStringLiteral("heatmap.png"));
+    const std::pair<GraphCommon *, QString> plots[] = {
+      { plot ? plot->plot() : nullptr, QStringLiteral("poincare") }, { xy ? xy->plot() : nullptr, QStringLiteral("xy") },
+      { histogram ? histogram->plot() : nullptr, QStringLiteral("histogram") },
+      { heatmap ? heatmap->plot() : nullptr, QStringLiteral("heatmap") } };
+    for (const auto &[p, name] : plots)
+      if (p)
+      {
+        addPlotReset(&menu, p);
+        addPlotViewMenu(&menu, p, name);
+      }
     if (results)
-      addPlotPictureMenu(&menu, results->plot(), QStringLiteral("results.png"));
+      addPlotViewMenu(&menu, results->plot(), results->fileBase());
   }
 
   // the window last; locked, the way out instead
@@ -5296,7 +5345,7 @@ void MainWindow::exportGraphImage(GraphView *view)
   const QFileInfo last(cfg->getString("QtDMM/LastImagePath"));
   const QStringList suffixes = { "svg", "pdf", "png", "jpg" };
   const QString suffix = suffixes.contains(last.suffix().toLower()) ? last.suffix().toLower() : "svg";
-  const QString name = last.baseName().isEmpty() ? QString("untitled") : last.absolutePath() + "/" + last.baseName();
+  const QString name = last.baseName().isEmpty() ? QString("graph") : last.absolutePath() + "/" + last.baseName();
   const QString svgFilter = word("Scalable vector graphics (*.svg)"), pdfFilter = word("PDF (*.pdf)"),
                 pngFilter = word("PNG image (*.png)"), jpgFilter = word("JPEG image (*.jpg)");
   QString filter = suffix == "pdf" ? pdfFilter : suffix == "png" ? pngFilter : suffix == "jpg" ? jpgFilter : svgFilter;

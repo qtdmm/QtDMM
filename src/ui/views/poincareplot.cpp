@@ -5,7 +5,6 @@
 
 #include <QActionGroup>
 #include <QApplication>
-#include <QFileDialog>
 #include <QFileInfo>
 #include <QMenu>
 #include <QMouseEvent>
@@ -14,7 +13,6 @@
 #include <QSvgGenerator>
 #include <cmath>
 
-#include "core/projectfolder.h"
 #include "core/settings.h"
 #include "core/siprefix.h"
 
@@ -181,31 +179,26 @@ void PoincarePlot::addMenuActions(QMenu *menu)
   connect(ellipse, &QAction::toggled, this, &PoincarePlot::setEllipse);
 }
 
-bool PoincarePlot::exportImageSLOT()
+bool PoincarePlot::exportImageFile(const QString &fileName)
 {
-//  const QString dir = ProjectFolder::lastFolder(ProjectFolder::Images);
-  const ProjectFolder::Proposal where("poincare.png", ProjectFolder::Images);
-  const QString file = QFileDialog::getSaveFileName(this, tr("Save Poincaré plot"), where.path(),
-                                                     tr("Images (*.png *.jpg *.jpeg *.svg)"));
-  if (file.isEmpty())
-    return false;
-  const QString suffix = QFileInfo(file).suffix().toLower();
-  if (suffix == "svg")
+  if (QFileInfo(fileName).suffix().toLower() == "svg")
   {
     QSvgGenerator svg;
-    svg.setFileName(file);
+    svg.setFileName(fileName);
     svg.setSize(size());
     svg.setViewBox(rect());
     svg.setTitle(tr("QtDMM Poincaré plot"));
-    QPainter p(&svg);
+    QPainter p;
+    if (!p.begin(&svg))
+      return false;
     render(p, QRect(QPoint(0, 0), size()));
-    return true;
+    return p.end();
   }
   QImage image(size(), QImage::Format_ARGB32_Premultiplied);
   QPainter p(&image);
   render(p, QRect(QPoint(0, 0), size()));
   p.end();
-  return image.save(file);
+  return image.save(fileName);
 }
 
 QRect PoincarePlot::plotRect(const QRect &area) const

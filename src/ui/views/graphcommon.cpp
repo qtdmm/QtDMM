@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/views/graphcommon.h"
 
+#include <QClipboard>
+#include <QDateTime>
+#include <QGuiApplication>
 #include <QIcon>
+#include <QPainter>
+#include <QPrinter>
 #include <QToolButton>
 
 GraphCommon::GraphCommon(QWidget *parent) : QWidget(parent)
@@ -57,6 +62,46 @@ QPixmap GraphCommon::picture()
   const QPixmap shot = grab();
   m_holdButton->setVisible(shown);
   return shot;
+}
+
+bool GraphCommon::exportImageFile(const QString &fileName)
+{
+  return picture().save(fileName);
+}
+
+void GraphCommon::copyImage()
+{
+  QGuiApplication::clipboard()->setImage(picture().toImage());
+}
+
+void GraphCommon::print(QPrinter *printer, const QString &title, const QString &comment)
+{
+  printer->setDocName(!title.isEmpty() ? title : tr("QtDMM: %1").arg(QDateTime::currentDateTime().toString()));
+  printer->setCreator("QtDMM");
+  const QPixmap shot = picture();
+  QPainter p;
+  if (!p.begin(printer))
+    return;
+  const int w = printer->width();
+  const int h = printer->height();
+  int top = 0;
+  // a text over the page's width, the next one below it
+  auto text = [&](const QString &words, int size, Qt::Alignment align)
+  {
+    if (words.isEmpty())
+      return;
+    p.setFont(QFont("Helvetica", size));
+    const int flags = int(align | Qt::AlignTop) | Qt::TextWordWrap;
+    const int high = p.boundingRect(0, 0, w, h, flags, words).height();
+    p.drawText(0, top, w, high, flags, words);
+    top += high + p.fontMetrics().height() / 2;
+  };
+  text(title, 16, Qt::AlignHCenter);
+  text(comment, 10, Qt::AlignLeft);
+  const QSize size = shot.size().scaled(w, qMax(1, h - top), Qt::KeepAspectRatio);
+  p.setRenderHint(QPainter::SmoothPixmapTransform);
+  p.drawPixmap(QRect(QPoint(0, top), size), shot);
+  p.end();
 }
 
 void GraphCommon::setHoldButtonShown(bool shown)

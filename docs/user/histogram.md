@@ -32,12 +32,15 @@ by another one. Above the plot stand the device and the name of the value.
 
 Right-click the histogram to:
 
-- **Picture** ▸ **Hold** - freeze the current bars while new readings continue to
+- **Reset** - remove all collected readings.
+- **View** ▸ **Hold** - freeze the current bars while new readings continue to
   collect; the pause button at the top right does the same. Releasing Hold shows the
   accumulated readings again.
-- **Picture** ▸ **Reset** - remove all collected readings.
-- **Picture** ▸ **Copy** - copy it to the clipboard.
-- **Picture** ▸ **Save...** - save the visible histogram as a PNG image.
+- **View** ▸ **Copy** - copy it to the clipboard.
+- **View** ▸ **Save** - the picture into the open project without asking,
+  `images/histogram_2026-12-10_143205.png`; only while a project is open.
+- **View** ▸ **Save as...** - the picture into a file you choose, PNG or JPEG.
+- **View** ▸ **Print...** - print it with a title and a comment.
 
 Hovering over the plot shows dotted crosshair lines and, at the top left, the values under the mouse with their units (the value and the number of readings).
 

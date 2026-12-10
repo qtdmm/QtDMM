@@ -3,6 +3,8 @@
 //
 // PoincareSeries on its own: the pairs, SD1 and SD2, gaps, port changes,
 // capacity, lag and the axis; the plot's labels.
+#include <QTemporaryDir>
+#include <QFileInfo>
 #include <QApplication>
 #include <QDebug>
 #include <QImage>
@@ -198,6 +200,20 @@ int main(int argc, char **argv)
     // the square plot is about 250 px wide in the middle: its labels start
     // well right of 200
     check(leftmost > 200 && leftmost < 500, QString("wide plot: the labels start at x %1").arg(leftmost));
+  }
+
+  // the picture as a file: PNG, JPEG and SVG
+  {
+    PoincarePlot plot;
+    plot.resize(400, 300);
+    plot.setThemeColors(QBrush(Qt::white), QColor(Qt::gray), QColor(Qt::black), QColor(Qt::blue));
+    QTemporaryDir dir;
+    for (const QString &suffix : { QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("svg") })
+    {
+      const QString file = dir.filePath("poincare." + suffix);
+      check(plot.exportImageFile(file) && QFileInfo(file).size() > 500, "the plot as " + suffix);
+    }
+    check(plot.exportsSvg() && !plot.exportImageFile(dir.filePath("none/poincare.svg")), "a folder that is not there: not written");
   }
 
   if (failed)

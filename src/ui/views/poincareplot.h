@@ -36,8 +36,6 @@ public:
   void        setTitle(const QString &title) override;
   /// The plot's own entries for the window's context menu.
   void        addMenuActions(QMenu *menu);
-  /// Asks for a file and saves the picture (PNG, JPEG or SVG).
-  bool        exportImageSLOT();
 
   const PoincareSeries &series() const { return m_series; }
   void        setLag(int k);
@@ -50,7 +48,8 @@ public:
   void        setValueId(int id);
   int         valueId() const { return m_valueId; }
   /// Writes the plot as PNG, JPEG or SVG (by suffix).
-  bool        exportImageFile(const QString &fileName, QSize size = QSize());
+  bool        exportImageFile(const QString &fileName) override;
+  bool        exportsSvg() const override { return true; }
 
 public Q_SLOTS:
   /// A reading from the MeterController; only the value valueId() counts.

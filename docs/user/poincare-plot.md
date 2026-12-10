@@ -55,11 +55,14 @@ Right-click into the plot:
   later. With a larger distance slow changes show more clearly.
 - **Points** - how many readings the plot keeps, 100 to 5000.
 - **Ellipse SD1/SD2** - the ellipse on or off; the numbers stay.
-- **Picture** ▸ **Hold** (or the pause button at the top right) - freezes what you see; the readings go on being
+- **Reset** - starts afresh.
+- **View** ▸ **Hold** (or the pause button at the top right) - freezes what you see; the readings go on being
   collected, and the next update after releasing it shows them.
-- **Picture** ▸ **Reset** - starts afresh.
-- **Picture** ▸ **Copy** - copies it to the clipboard.
-- **Picture** ▸ **Save...** - the plot as PNG or SVG.
+- **View** ▸ **Copy** - copy it to the clipboard.
+- **View** ▸ **Save** - the picture into the open project without asking,
+  `images/poincare_2026-12-10_143205.png`; only while a project is open.
+- **View** ▸ **Save as...** - the picture into a file you choose, PNG, JPEG or SVG.
+- **View** ▸ **Print...** - print it with a title and a comment.
 
 **Sources...** in its right-click menu chooses the value plotted, of any
 connected device; another one starts afresh. Kept with the window layout.

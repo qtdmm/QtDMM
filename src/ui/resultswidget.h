@@ -5,6 +5,8 @@
 #include <QPointer>
 #include <QWidget>
 
+#include <functional>
+
 class QMenu;
 class QSplitter;
 class QTableView;
@@ -28,8 +30,13 @@ public:
   Qt::Orientation orientation() const;
   /// Asks for a file and writes the table (CSV, xlsx, ods).
   void        exportTable();
-  /// The window's own entries for its menu: log axes, export, clear.
-  void        addMenuActions(QMenu *menu);
+  /// The start of a file's name: the table's name, else "results".
+  QString     fileBase() const;
+  /// Writes the table into @p file, the format by its suffix.
+  bool        writeTable(const QString &file, QString *error) const;
+  /// The window's own entries for its menu: log axes and "Data" with save
+  /// (@p save, left out when empty: no project open), export, clear.
+  void        addMenuActions(QMenu *menu, const std::function<void()> &save);
 
 Q_SIGNALS:
   /// A right click in the table or the graph: the window's menu (MainWindow).
