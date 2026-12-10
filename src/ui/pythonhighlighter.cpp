@@ -22,6 +22,8 @@ PythonHighlighter::PythonHighlighter(QTextDocument *document) : QSyntaxHighlight
           << Rule{ QRegularExpression("\\b(self|cls)\\b"), &m_self }
           << Rule{ QRegularExpression("\\b(0[xX][0-9a-fA-F_]+|\\d[\\d_]*\\.?\\d*([eE][+-]?\\d+)?)\\b"), &m_number }
           << Rule{ QRegularExpression("^\\s*@[\\w.]+"), &m_decorator };
+  m_string.setProperty(kLiteralProperty, true);
+  m_comment.setProperty(kLiteralProperty, true);
   setDark(false);
 }
 

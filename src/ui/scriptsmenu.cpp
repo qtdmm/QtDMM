@@ -58,6 +58,8 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
 {
   // written in the editor: by the user, so no question where it comes from
   connect(m_editor, &ScriptEditor::saved, this, [this](const QString &path) { m_library.trust(path); });
+  connect(m_editor, &ScriptEditor::newRequested, this, [this] { newScript(m_editor); });
+  m_editor->setFolder([this] { return targetDir(); });
   setTitle(tr("Scripts"));
   setToolTipsVisible(true);
   connect(this, &QMenu::aboutToShow, this, &ScriptsMenu::rebuild);
@@ -103,7 +105,7 @@ void ScriptsMenu::rebuild()
     addEntries(addMenu(QIcon::fromTheme("help-contents"), tr("&Examples")), QString(), examples);
 
   addSeparator();
-  QAction *create = addAction(QIcon::fromTheme("document-new"), tr("&New script..."), this, &ScriptsMenu::newScript);
+  QAction *create = addAction(QIcon::fromTheme("document-new"), tr("&New script..."), this, [this] { newScript(parentWidget()); });
   create->setToolTip(QDir::toNativeSeparators(targetDir()));
   QMenu *folders = addMenu(QIcon::fromTheme("document-open"), tr("Open &folder"));
   const auto addFolder = [folders](const QString &text, const QString &dir)
@@ -340,9 +342,8 @@ ScriptRunner *ScriptsMenu::runWithForm(const ScriptLibrary::Entry &entry, const 
   return runner;
 }
 
-void ScriptsMenu::newScript()
+void ScriptsMenu::newScript(QWidget *window)
 {
-  QWidget *window = parentWidget();
   bool ok = false;
   QString name = QInputDialog::getText(window, tr("New script"), tr("Name:"), QLineEdit::Normal, QString(), &ok).trimmed();
   if (!ok || name.isEmpty())

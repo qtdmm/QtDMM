@@ -131,8 +131,12 @@ a = p.parse_args()
 
 The **script editor** is a window of its own, a tab per file: Python
 highlighted, line numbers, Tab as four spaces, the indent kept (one more
-after a `:`), Ctrl+/ comments lines in and out, Ctrl+F finds, Ctrl+H
-replaces. F5 saves and runs the script; its output shows below the text,
+after a `:`), the matching bracket marked. Ctrl+F finds and marks every
+place (F3 the next one, Esc closes the bar), Ctrl+H replaces, Ctrl+G goes
+to a line, Ctrl+/ comments lines in and out, Ctrl+D doubles a line,
+Alt+Up and Alt+Down move it; Ctrl and the mouse wheel change the size of the
+text. The status line shows the cursor, insert or overwrite (Ins), the line
+ends (kept when saving) and the size. F5 saves and runs the script; its output shows below the text,
 and the lines of a traceback are links to the line; a command QtDMM
 refused shows as one such line, not a traceback through the package.
 *Device* lists the

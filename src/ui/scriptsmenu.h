@@ -72,7 +72,8 @@ private:
   ScriptRunner *runWithForm(const ScriptLibrary::Entry &entry, const ScriptArgs &form, bool toConsole);
   void        rebuild();
   void        addEntries(QMenu *menu, const QString &title, const QList<ScriptLibrary::Entry> &entries);
-  void        newScript();
+  /// Asks for a name over @p window, writes the script and opens it.
+  void        newScript(QWidget *window);
   /// Moves the script to the trash after asking; its button and key go.
   void        remove(const ScriptLibrary::Entry &entry);
   void        chooseInterpreter();

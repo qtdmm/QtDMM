@@ -2,12 +2,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/codeedit.h"
 
+#include "ui/pythonhighlighter.h"
+
 #include <QFontDatabase>
 #include <QRegularExpression>
 #include <QPainter>
 #include <QTextBlock>
+#include <QTextLayout>
+#include <QWheelEvent>
 
+#include <algorithm>
 #include <climits>
+
+namespace
+{
+constexpr int kMaxHits = 2000;   ///< places marked at most
+}
 
 /// The strip with the line numbers left of a CodeEdit.
 class LineNumberArea : public QWidget
@@ -27,10 +37,9 @@ CodeEdit::CodeEdit(QWidget *parent)
   : QPlainTextEdit(parent)
   , m_numbers(new LineNumberArea(this))
 {
-  setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
   setLineWrapMode(QPlainTextEdit::NoWrap);
-  setTabStopDistance(fontMetrics().horizontalAdvance(' ') * kIndent);
-  connect(this, &QPlainTextEdit::blockCountChanged, this, [this] { setViewportMargins(lineNumberWidth(), 0, 0, 0); });
+  setCodeFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+  connect(this, &QPlainTextEdit::blockCountChanged, this, &CodeEdit::updateMargins);
   connect(this, &QPlainTextEdit::updateRequest, this, [this](const QRect &rect, int dy)
   {
     if (dy)
@@ -38,9 +47,34 @@ CodeEdit::CodeEdit(QWidget *parent)
     else
       m_numbers->update(0, rect.y(), m_numbers->width(), rect.height());
   });
-  connect(this, &QPlainTextEdit::cursorPositionChanged, this, &CodeEdit::markCurrentLine);
+  connect(this, &QPlainTextEdit::cursorPositionChanged, this, &CodeEdit::updateMarks);
+  connect(this, &QPlainTextEdit::textChanged, this, [this]
+  {
+    if (!m_search.isEmpty())
+      updateHits();
+  });
+  updateMarks();
+}
+
+void CodeEdit::setCodeFont(const QFont &font)
+{
+  setFont(font);
+  setTabStopDistance(fontMetrics().horizontalAdvance(' ') * kIndent);
+  updateMargins();
+}
+
+void CodeEdit::setShowWhitespace(bool on)
+{
+  QTextOption option = document()->defaultTextOption();
+  option.setFlags(option.flags().setFlag(QTextOption::ShowTabsAndSpaces, on));
+  document()->setDefaultTextOption(option);
+}
+
+void CodeEdit::updateMargins()
+{
   setViewportMargins(lineNumberWidth(), 0, 0, 0);
-  markCurrentLine();
+  const QRect r = contentsRect();
+  m_numbers->setGeometry(r.left(), r.top(), lineNumberWidth(), r.height());
 }
 
 int CodeEdit::lineNumberWidth() const
@@ -54,8 +88,19 @@ int CodeEdit::lineNumberWidth() const
 void CodeEdit::resizeEvent(QResizeEvent *event)
 {
   QPlainTextEdit::resizeEvent(event);
-  const QRect r = contentsRect();
-  m_numbers->setGeometry(r.left(), r.top(), lineNumberWidth(), r.height());
+  updateMargins();
+}
+
+void CodeEdit::wheelEvent(QWheelEvent *event)
+{
+  if (!(event->modifiers() & Qt::ControlModifier))
+  {
+    QPlainTextEdit::wheelEvent(event);
+    return;
+  }
+  if (const int dy = event->angleDelta().y(); dy != 0)
+    Q_EMIT zoomRequested(dy > 0 ? 1 : -1);
+  event->accept();
 }
 
 void CodeEdit::paintNumbers(QPaintEvent *event)
@@ -80,7 +125,73 @@ void CodeEdit::paintNumbers(QPaintEvent *event)
   }
 }
 
-void CodeEdit::markCurrentLine()
+void CodeEdit::setSearch(const QString &text, bool caseSensitive)
+{
+  m_search = text;
+  m_searchCase = caseSensitive;
+  updateHits();
+}
+
+void CodeEdit::updateHits()
+{
+  m_hits.clear();
+  if (!m_search.isEmpty())
+  {
+    QTextDocument::FindFlags flags;
+    if (m_searchCase)
+      flags |= QTextDocument::FindCaseSensitively;
+    for (QTextCursor hit = document()->find(m_search, 0, flags); !hit.isNull() && m_hits.size() < kMaxHits;
+         hit = document()->find(m_search, hit, flags))
+      m_hits << hit;
+  }
+  updateMarks();
+}
+
+namespace
+{
+/// Whether the character at @p column of @p block is in a string or comment.
+bool isLiteral(const QTextBlock &block, int column)
+{
+  const QList<QTextLayout::FormatRange> formats = block.layout()->formats();
+  return std::any_of(formats.cbegin(), formats.cend(), [column](const QTextLayout::FormatRange &r)
+  {
+    return column >= r.start && column < r.start + r.length && r.format.boolProperty(PythonHighlighter::kLiteralProperty);
+  });
+}
+}
+
+int CodeEdit::matchingBracket(int position) const
+{
+  static const QString kOpen = QStringLiteral("([{"), kClose = QStringLiteral(")]}");
+  QTextBlock block = document()->findBlock(position);
+  int column = position - block.position();
+  if (!block.isValid() || column >= block.text().size() || isLiteral(block, column))
+    return -1;
+  const QChar own = block.text()[column];
+  const bool forward = kOpen.contains(own);
+  const int kind = int(forward ? kOpen.indexOf(own) : kClose.indexOf(own));
+  if (kind < 0)
+    return -1;
+  const QChar other = forward ? kClose[kind] : kOpen[kind];
+  int depth = 0;
+  while (block.isValid())
+  {
+    const QString text = block.text();
+    for (int i = column; i >= 0 && i < text.size(); i += forward ? 1 : -1)
+    {
+      if ((text[i] != own && text[i] != other) || isLiteral(block, i))
+        continue;
+      depth += text[i] == own ? 1 : -1;
+      if (depth == 0)
+        return block.position() + i;
+    }
+    block = forward ? block.next() : block.previous();
+    column = forward ? 0 : int(block.text().size()) - 1;
+  }
+  return -1;
+}
+
+void CodeEdit::updateMarks()
 {
   QTextEdit::ExtraSelection line;
   QColor c = palette().color(QPalette::Highlight);
@@ -89,7 +200,32 @@ void CodeEdit::markCurrentLine()
   line.format.setProperty(QTextFormat::FullWidthSelection, true);
   line.cursor = textCursor();
   line.cursor.clearSelection();
-  setExtraSelections({ line });
+  QList<QTextEdit::ExtraSelection> marks{ line };
+  QTextEdit::ExtraSelection mark;
+  mark.format.setBackground(QColor(255, 200, 0, 90));
+  for (const QTextCursor &hit : std::as_const(m_hits))
+  {
+    mark.cursor = hit;
+    marks << mark;
+  }
+  // the bracket right of the cursor, else the one left of it
+  const int at = textCursor().position();
+  for (const int position : { at, at - 1 })
+  {
+    const int other = position >= 0 ? matchingBracket(position) : -1;
+    if (other < 0)
+      continue;
+    mark.format.setBackground(QColor(80, 180, 80, 110));
+    for (const int p : { position, other })
+    {
+      mark.cursor = textCursor();
+      mark.cursor.setPosition(p);
+      mark.cursor.setPosition(p + 1, QTextCursor::KeepAnchor);
+      marks << mark;
+    }
+    break;
+  }
+  setExtraSelections(marks);
   m_numbers->update();
 }
 
@@ -187,9 +323,53 @@ void CodeEdit::indentLines(bool back)
   c.endEditBlock();
 }
 
+void CodeEdit::moveLines(bool up)
+{
+  const QTextCursor before = textCursor();
+  const auto [first, last] = selectedBlocks(before, document());
+  const QTextBlock beside = up ? first.previous() : last.next();
+  if (!beside.isValid())
+    return;
+  const int shift = up ? -beside.length() : beside.length();
+  const int start = first.position();
+  const int end = last.position() + last.length() - 1;   // without the line's end
+  const QString text = beside.text();
+  QTextCursor c(document());
+  c.setPosition(start);
+  c.setPosition(end, QTextCursor::KeepAnchor);
+  const QString lines = c.selectedText();
+  c.setPosition(up ? beside.position() : start);
+  c.setPosition(up ? end : beside.position() + int(text.size()), QTextCursor::KeepAnchor);
+  c.insertText(up ? lines + '\n' + text : text + '\n' + lines);
+  // the selection goes along; one that ended at the next line's start may
+  // now end at the document's
+  const int max = document()->characterCount() - 1;
+  QTextCursor after(document());
+  after.setPosition(qMin(before.anchor() + shift, max));
+  after.setPosition(qMin(before.position() + shift, max), QTextCursor::KeepAnchor);
+  setTextCursor(after);
+}
+
+void CodeEdit::duplicateLines()
+{
+  const auto [first, last] = selectedBlocks(textCursor(), document());
+  QTextCursor c(document());
+  c.setPosition(first.position());
+  c.setPosition(last.position() + last.length() - 1, QTextCursor::KeepAnchor);
+  const QString lines = c.selectedText();
+  // above: the cursor stays in the lower copy
+  c.setPosition(first.position());
+  c.insertText(lines + '\n');
+}
+
 void CodeEdit::keyPressEvent(QKeyEvent *event)
 {
   QTextCursor c = textCursor();
+  if (event->key() == Qt::Key_Insert && !(event->modifiers() & ~Qt::KeypadModifier))
+  {
+    Q_EMIT overwriteToggled();
+    return;
+  }
   if (event->key() == Qt::Key_Slash && (event->modifiers() & Qt::ControlModifier))
   {
     toggleComment();
