@@ -430,7 +430,7 @@ int main(int argc, char **argv)
     model->append(entry(0.6, "0.600", "A", 1, 1));
     model->setValueNames({ "Battery voltage", "Battery current" });
     check(!view->isColumnHidden(ReadingsModel::Number), "two values: the number column");
-    check(stats->text().contains("Value\u00a01\u00a0(Battery\u00a0voltage):") && stats->text().contains("2\u00a0reading"),
+    check(stats->text().contains("Value\u00a01\u00a0(Battery\u00a0voltage):") && stats->text().contains("Readings:\u00a02"),
           "the line names its value and counts its readings: " + stats->text());
     model->setValueHidden(1, true);
     check(view->model()->rowCount() == 2 && view->model()->index(1, ReadingsModel::Value).data().toString() == "2.000",
@@ -450,7 +450,7 @@ int main(int argc, char **argv)
     QEventLoop wait;
     QTimer::singleShot(400, &wait, &QEventLoop::quit);
     wait.exec();
-    check(stats->text() != before && stats->text().contains("8\u00a0reading"), "then it has them: " + stats->text());
+    check(stats->text() != before && stats->text().contains("Readings:\u00a08"), "then it has them: " + stats->text());
     model->setValueHidden(0, false);
     check(view->model() == model && view->model()->rowCount() == 11, "all shown: the table on the model again");
   }

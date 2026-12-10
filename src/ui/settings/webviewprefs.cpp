@@ -57,8 +57,11 @@ WebViewPrefs::WebViewPrefs(QWidget *parent) : SettingsPage(parent)
   form->addRow(intervalLabel, m_interval);
 
   addSection(form, tr("Link"));
+  // a text that wraps asks for a narrow column of its own accord
+  const int textWidth = fontMetrics().horizontalAdvance('x') * 60;
   m_link = new QLabel(this);
   m_link->setWordWrap(true);
+  m_link->setMinimumWidth(textWidth);
   m_link->setTextInteractionFlags(Qt::TextSelectableByMouse);
   form->addRow(QString(), m_link);
   m_copy = new QPushButton(QIcon::fromTheme("edit-copy"), tr("&Copy link"), this);
@@ -70,6 +73,7 @@ WebViewPrefs::WebViewPrefs(QWidget *parent) : SettingsPage(parent)
                              "<code>QTDMM:WEB:URL?</code> over SCPI."),
                           this);
   hint->setWordWrap(true);
+  hint->setMinimumWidth(textWidth);
   form->addRow(QString(), hint);
 
   connect(m_enabled, &QCheckBox::toggled, this, &WebViewPrefs::updateEnabled);

@@ -282,8 +282,8 @@ QcpPlotBase::CrosshairAt GraphWidget::crosshairAt(double x, double y)
 {
   CrosshairAt at{ x, y, false, QString() };
   const qint64 t = qRound64(x * 1000);
-  // what curve @p i read there: as its axis shows numbers (not the twelve
-  // digits of the reading), with what the meter said (HOLD, REL); OL or the
+  // what curve @p i read there: two digits finer than its axis shows numbers,
+  // about what the meter showed (not the twelve digits of the reading), with what the meter said (HOLD, REL); OL or the
   // gap's cause; "–" for none
   auto valueText = [this](const RawPoint *r, int i)
   {
@@ -291,7 +291,7 @@ QcpPlotBase::CrosshairAt GraphWidget::crosshairAt(double x, double y)
       return QStringLiteral("–");
     if (r->gap())
       return r->quality == Quality::Overload ? QStringLiteral("OL") : GraphStats::gapCause(*r);
-    QString text = levelText(r->value, i);
+    QString text = levelText(r->value, i, 2);
     if (const QString state = GraphStats::stateWords(r->flags, Quality::Valid); !state.isEmpty())
       text += "   " + state;
     return text;
@@ -557,7 +557,7 @@ int GraphWidget::decimalsFor(double span)
 
 // As the axis' numbers: the prefix that suits the value, the digits of the
 // axis' span in that prefix
-QString GraphWidget::levelText(double value, int curve) const
+QString GraphWidget::levelText(double value, int curve, int finer) const
 {
   if (curve < 0)
     curve = leftCurve();
@@ -567,7 +567,7 @@ QString GraphWidget::levelText(double value, int curve) const
   const double v = SiPrefix::scale(value, base, &prefix);
   const double k = value != 0 ? v / value : 1;
   const double span = axis >= m_axes.size() ? 0 : m_axes.at(axis).axis->range().size() * m_axes.at(axis).factor * k;
-  const QString number = QString::number(v, 'f', decimalsFor(std::abs(span)));
+  const QString number = QString::number(v, 'f', decimalsFor(std::abs(span)) + finer);
   return base.isEmpty() || base == kNoUnit ? number : QString("%1 %2").arg(number, SiPrefix::displayText(prefix + base));
 }
 

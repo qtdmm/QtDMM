@@ -90,6 +90,7 @@ GeneralPrefs::GeneralPrefs(QWidget *parent) : SettingsPage(parent)
   addSection(form, tr("Project"));
   ui_basketBase = new QLineEdit(this);
   ui_basketBase->setObjectName("ui_basketBase");
+  ui_basketBase->setMinimumWidth(fontMetrics().horizontalAdvance('x') * 45);
   ui_basketBase->setPlaceholderText(defaultBasketBase());
   ui_basketBase->setToolTip(tr("New projects are made in this folder."));
   auto *browseBase = new QToolButton(this);

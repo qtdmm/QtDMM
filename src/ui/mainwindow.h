@@ -525,6 +525,7 @@ protected:
   ShortcutRegistry *m_shortcuts = nullptr;
   bool        m_running;
   QLabel     *m_error;
+  QTimer      m_errorAge;   ///< a message of one line goes after a while
   QLabel     *m_info;
   QMenu      *m_menu;
   QAction    *m_arrangeEntry = nullptr;   ///< Arrange in m_menu, shown while the toolbar is hidden

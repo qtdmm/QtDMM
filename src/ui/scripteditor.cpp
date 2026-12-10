@@ -708,6 +708,16 @@ void ScriptEditor::closeTab(int index)
   delete t;
 }
 
+void ScriptEditor::changeEvent(QEvent *event)
+{
+  QMainWindow::changeEvent(event);
+  // another window design: the colours for a light or dark background
+  if (event->type() == QEvent::PaletteChange)
+    for (const Tab *t : std::as_const(m_open))
+      if (t->highlighter)
+        t->highlighter->setDark(isDark(palette()));
+}
+
 void ScriptEditor::closeEvent(QCloseEvent *event)
 {
   for (Tab *t : std::as_const(m_open))

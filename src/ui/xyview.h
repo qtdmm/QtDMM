@@ -40,6 +40,7 @@ private:
   qint64      m_lastXT = -1;
   qint64      m_lastYT = -1;
   qint64      m_plottedT = -1;
+  bool        m_same = false;   ///< one value on both axes: nothing is drawn
   QString     m_xSource;
   QString     m_ySource;
   QString     m_xName;

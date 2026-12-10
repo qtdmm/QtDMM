@@ -52,6 +52,8 @@ NAMES = [
     # scripts (27.3): menu, buttons, editor, console
     "text-x-python", "process-stop", "edit-find", "insert-text", "document-edit", "document-new",
     "edit-clear", "window-close", "dialog-error",
+    # the menu: Profiles
+    "system-users",
 ]
 # Breeze has these under another name: its browser icon is coloured, the globe
 # fits the monochrome set

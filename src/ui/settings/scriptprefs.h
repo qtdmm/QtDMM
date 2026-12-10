@@ -5,6 +5,7 @@
 #include "ui/editoroptions.h"
 #include "ui/settings/settingspage.h"
 
+class PythonHighlighter;
 class CodeEdit;
 class QCheckBox;
 class QFontComboBox;
@@ -27,6 +28,9 @@ public:
   /// does not bring the old ones back.
   void updateViewOptions();
 
+protected:
+  void changeEvent(QEvent *event) override;
+
 public Q_SLOTS:
   void defaultsSLOT() override;
   void factoryDefaultsSLOT() override;
@@ -35,6 +39,8 @@ public Q_SLOTS:
 private:
   void setOptions(const EditorOptions &options);
   void updatePreview();
+  /// The preview's colours for a light or dark background.
+  void updateColours();
   void chooseInterpreter();
 
   QFontComboBox *m_font;
@@ -47,5 +53,6 @@ private:
   QSpinBox *m_marginColumn;
   QCheckBox *m_trim;
   CodeEdit *m_preview;
+  PythonHighlighter *m_highlighter = nullptr;
   QLineEdit *m_interpreter;
 };

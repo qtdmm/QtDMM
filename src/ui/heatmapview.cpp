@@ -46,6 +46,9 @@ void HeatmapView::setValues(const ValueRef &x, const ValueRef &y, const ValueRef
   updateAxisUnits();
   for (int a = 0; a < 3; ++a)
     m_feed[a]->setValue(m_ref[a]);
+  // one value against itself is a diagonal and says nothing
+  m_same = x == y && !x.source.isEmpty();
+  m_plot->setNoDataText(m_same ? tr("Choose a second value: right click, Sources...") : HeatmapPlot::tr("No heatmap data yet"));
   updateLegend();
 }
 
@@ -104,6 +107,8 @@ void HeatmapView::feed(int axis, const Reading &reading)
 
 void HeatmapView::tryEmit(int axis)
 {
+  if (m_same)
+    return;
   for (double v : m_last)
     if (!std::isfinite(v))
       return;
