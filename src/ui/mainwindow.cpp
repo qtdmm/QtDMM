@@ -2326,14 +2326,15 @@ void MainWindow::createStatusBar()
                               "sending the command and takes this away when the device confirms it."));
   m_offWarning->hide();
   statusBar()->insertPermanentWidget(0, m_offWarning);
+  // the field as the context: the registry outlives the window, its devices go after the status line
   OutputRegistry *outputs = &OutputRegistry::instance();
-  connect(outputs, &OutputRegistry::allOffLate, this, &MainWindow::showOffPending);
-  connect(outputs, &OutputRegistry::allOffConfirmed, this, [this](int n)
+  connect(outputs, &OutputRegistry::allOffLate, m_offWarning, [this] { showOffPending(); });
+  connect(outputs, &OutputRegistry::allOffConfirmed, m_offWarning, [this](int n)
   {
     m_offWarning->hide();
     statusBar()->showMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
   });
-  connect(outputs, &OutputRegistry::changed, this, [this]
+  connect(outputs, &OutputRegistry::changed, m_offWarning, [this]
   {
     if (m_offWarning->isVisible())
       showOffPending();
