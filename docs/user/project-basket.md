@@ -111,11 +111,16 @@ is about; the window shows it under the name.
   Files are copied, the originals stay where they are. Each goes into the
   folder of its kind (see below); dropped onto a folder of the project (or
   a file in it) they go into that folder.
-- **Into the project** in the context menu of the graph writes the
+- **Data ▸ Save (with picture)** in the context menu of the graph writes the
   recording as CSV into `recordings` and the graph as a picture under the
-  same name into `images`; in the readings table it writes the readings as
-  CSV into `recordings`. The names are date and time and the device,
+  same name into `images`; **Save** in the readings table writes the readings
+  as CSV into `recordings`. The names are date and time and the device,
   `recordings/2026-11-08 0714 UT61E.csv`.
+- **Data ▸ Save (with picture)** in the window *Results* writes the table as
+  CSV into `analysis` and its graph into `images`, named by the table's name:
+  `analysis/1N4148_2026-12-10_143205.csv`.
+- **View ▸ Save** in the context menu of every graph writes only the picture
+  into `images`, named by the kind of graph: `images/histogram_2026-12-10_143205.png`.
 - **Live in LabPlot** writes its CSV and LabPlot project into `analysis`.
 - **Export...** (Ctrl+E) can write any format into the project, see
   [Export and import](recorder.md#export-and-import).

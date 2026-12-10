@@ -329,11 +329,12 @@ public:
   /// The picture as an image at its natural size.
   QImage      pictureImage();
   /// The picture as a file, by its suffix: svg, pdf, png or jpg. False: not written.
-  bool        exportImageFile(const QString &fileName);
+  bool        exportImageFile(const QString &fileName) override;
+  bool        exportsSvg() const override { return true; }
   /// The picture on the clipboard.
-  void        copyImage();
+  void        copyImage() override;
   /// A page: @p title, when the recording started, its sample time, @p comment, the picture below.
-  void        print(QPrinter *printer, const QString &title, const QString &comment);
+  void        print(QPrinter *printer, const QString &title, const QString &comment) override;
   /// The colour @p value is drawn in; invalid while it is not drawn (not
   /// shown, or no axis for its unit).
   QColor      drawnColor(const ValueRef &value) const;

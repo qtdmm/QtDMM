@@ -5,6 +5,7 @@
 // over lines, saving, reading a file changed outside, a traceback's line as a
 // link (with python3: a real script that fails). Argument: tools/qtdmm-py.
 
+#include <QMenu>
 #include <QtWidgets>
 
 #include "core/projectfolder.h"
@@ -474,6 +475,26 @@ int main(int argc, char **argv)
     check(plot->logX() && !plot->logY(), "results: the table's log X in the plot");
     plot->setLogY(true);
     check(table.logY(), "results: the menu's log Y in the table");
+    // the menu's "Data": saving only with a project, the file named by the table
+    auto dataTexts = [&results](const std::function<void()> &save)
+    {
+      QMenu menu;
+      results.addMenuActions(&menu, save);
+      QStringList texts;
+      for (QAction *a : menu.actions())
+        if (a->menu())
+          for (QAction *entry : a->menu()->actions())
+            texts << QString(entry->text()).remove('&');
+      return texts;
+    };
+    check(dataTexts({}) == QStringList{ "Export...", "Clear table" }, "results: no save without a project");
+    check(dataTexts([] {}) == QStringList{ "Save (with picture)", "Export...", "Clear table" }, "results: save with a project");
+    check(results.fileBase() == "results", "results: file name without a name");
+    table.setName("1N4148 a/b");
+    check(results.fileBase() == "1N4148 a_b", "results: the file takes the table's name " + results.fileBase());
+    const QString csv = dir.filePath("table.csv");
+    QString error;
+    check(results.writeTable(csv, &error) && QFileInfo(csv).size() > 10, "results: the table written " + error);
     // narrow: the table above the graph, whole; wide: side by side
     table.setColumns({ "f[Hz]", "Vout[V]", "Gain[dB]" });
     results.resize(440, 500);

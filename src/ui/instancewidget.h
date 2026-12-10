@@ -180,8 +180,11 @@ public Q_SLOTS:
   void        configScriptsSLOT();
   /// The script editor's View menu changed settings: the page takes them.
   void        updateScriptPage();
-  /// The print dialog, then @p print with the printer, the title and the comment.
-  void        printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print);
+  /// The print dialog, then @p print with the printer, the title and the
+  /// comment. @p pdfName: the PDF's name this time (a side plot's); empty:
+  /// the file of the settings, the main graph's.
+  void        printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print,
+                        const QString &pdfName = QString());
   /// Writes what Export writes into @p file, without the dialog; the format
   /// by its suffix (csv, xlsx, ods), @p everyReading instead of the grid.
   /// @p values: only these (a graph's), empty all devices'. A file a graph

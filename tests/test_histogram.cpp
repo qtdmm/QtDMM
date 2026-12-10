@@ -10,7 +10,11 @@
 #include "testutil.h"
 
 #include <QApplication>
+#include <QFileInfo>
+#include <QImage>
 #include <QMouseEvent>
+#include <QPrinter>
+#include <QTemporaryDir>
 #include <QToolButton>
 
 int main(int argc, char **argv)
@@ -106,6 +110,23 @@ int main(int argc, char **argv)
     check(!shot.isNull() && button->isVisible(), "picture() keeps the button on screen");
     histogram.setHold(false);   // the menu's way
     check(!button->isChecked() && toggled == 2, "released from the menu: button up");
+  }
+
+  // the menu's files: PNG and JPEG, a page with title and comment; no SVG
+  {
+    QTemporaryDir dir;
+    for (const QString &suffix : { QStringLiteral("png"), QStringLiteral("jpg") })
+    {
+      const QString file = dir.filePath("histogram." + suffix);
+      check(histogram.exportImageFile(file) && QImage(file).size() == histogram.picture().size(), "a picture as " + suffix);
+    }
+    check(!histogram.exportsSvg() && !histogram.exportImageFile(dir.filePath("none/histogram.png")),
+          "no SVG; a folder that is not there: not written");
+    QPrinter printer;
+    printer.setOutputFormat(QPrinter::PdfFormat);
+    printer.setOutputFileName(dir.filePath("page.pdf"));
+    histogram.print(&printer, "Title", "Comment");
+    check(QFileInfo(dir.filePath("page.pdf")).size() > 1000, "a page as PDF");
   }
 
   if (failed == 0)

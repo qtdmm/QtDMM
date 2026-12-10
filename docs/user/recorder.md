@@ -232,9 +232,9 @@ were; the integration curve carries on across a gap.
   keyboard: Ctrl++ / Ctrl+- zoom, Ctrl+0 shows the whole recording, after a
   click into the graph also `+`, `-`, `0`, the arrow keys, Home and End (see
   [Keyboard and mouse](keyboard.md)).
-- **Copy image** (right-click menu **Picture ▸ Copy**, or Ctrl+Shift+C) puts a picture of the graph
+- **Copy image** (right-click menu **View ▸ Copy**, or Ctrl+Shift+C) puts a picture of the graph
   on the clipboard.
-- **Export image...** (right-click menu **Picture ▸ Save...**) writes the graph to a file: **SVG** or
+- **Export image...** (right-click menu **View ▸ Save as...**) writes the graph to a file: **SVG** or
   **PDF** keep the curve, the axes and their labels as vectors, so they stay
   sharp at any size and can be edited in Inkscape or dropped into a document;
   **PNG** and **JPEG** are pixels. The picture is what the graph shows, so zoom
@@ -383,7 +383,7 @@ recording.
 - With several graphs the **Graph** entry of a value in the sidebar has a
   submenu for each, by its window's title; a value dragged from the sidebar
   goes into the graph it is dropped on.
-- Print, Export, *Into the project*, *Copy graph image* and the zoom and note
+- Print, Export, *Save (with picture)*, *Copy graph image* and the zoom and note
   keys work on the graph used last (a click in it, its menu, its window
   active); from a graph's own menu on that graph. *Import* in the toolbar
   and a recording opened from the project go into the graph used last.
@@ -409,11 +409,14 @@ the graph (see above):
   here**, and only when there is something to undo **Undo zoom** and
   **Remove time cursors**.
 - **Start recording** / **Stop recording**.
-- **Output**: **Print**, **Export...**, **Into the
-  project**, **Live in LabPlot**. The picture is the legend, the plot and
-  the states' strip, without the buttons, the overview and the statistics.
-- **Picture**: **Hold**, **Reset**, **Copy**, **Save...** - the same
-  four in every graph window. **Hold** is also the pause button at the
+- **Data**: **Save (with picture)** (the recording as CSV and the graph as a
+  picture into the open project; only while one is open), **Export...**,
+  **Live in LabPlot**, **Reset** (deletes the readings, asked first when not
+  saved).
+- **View**: **Hold**, **Copy**, **Save** (the picture into the open project,
+  without asking), **Save as...**, **Print...** - the same in every graph
+  window. The picture is the legend, the plot and the states' strip, without
+  the buttons, the overview and the statistics. **Hold** is also the pause button at the
   right end of the time bar (play while the picture stands); the readings
   go on being recorded.
 - **Hide view** / **Close window** last.

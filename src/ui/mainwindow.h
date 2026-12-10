@@ -605,11 +605,20 @@ protected:
   void        bindWindowAction(QAction *action, QMdiSubWindow *win);
   /// The window's context menu (from its header line).
   void        windowMenu(QMdiSubWindow *win, const QPoint &globalPos);
-  /// "Picture": hold, reset, copy and save, the same in every graph.
-  void        addPictureMenu(QMenu *menu, QWidget *context, bool held, const std::function<void(bool)> &setHold,
-                             const std::function<void()> &reset, const std::function<void()> &copy,
-                             const std::function<void()> &save);
-  void        addPlotPictureMenu(QMenu *menu, GraphCommon *plot, const QString &fileName);
+  /// "View": hold, copy, save, save as and print, the same in every graph.
+  /// @p name starts the file's name ("histogram").
+  void        addViewMenu(QMenu *menu, GraphCommon *plot, const QString &name, const std::function<void()> &saveAs,
+                          const std::function<void()> &print);
+  /// The same for a side plot, with its own save dialog and printing.
+  void        addPlotViewMenu(QMenu *menu, GraphCommon *plot, const QString &name);
+  /// "Reset" of a side plot, in the menu itself: it deletes its readings.
+  void        addPlotReset(QMenu *menu, GraphCommon *plot);
+  /// A side plot's picture into a file asked for.
+  void        savePlotAs(GraphCommon *plot, const QString &name);
+  /// @p plot's picture into the project, without a question.
+  void        savePictureToProject(GraphCommon *plot, const QString &name);
+  /// The results' table as CSV and their graph as a picture, into the project.
+  void        resultsToProject();
   void        addPanelColourMenu(QMenu *menu, QMdiSubWindow *win);
   void        addGraphMarkActions(QMenu *menu, GraphWidget *graph, int mark);
   void        addGraphMenu(QMenu *menu, GraphView *graphView, const QPoint &globalPos);

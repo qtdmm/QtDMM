@@ -7,6 +7,7 @@
 #include <QWidget>
 
 class QIcon;
+class QPrinter;
 class QToolButton;
 
 /// What every side plot has, whatever draws it: the design's colours, a
@@ -35,6 +36,13 @@ public:
   virtual void     clear() = 0;
   /// The picture as it is, without the hold button.
   QPixmap          picture();
+  /// The picture as a file, by its suffix (png, jpg; svg where exportsSvg()). False: not written.
+  virtual bool     exportImageFile(const QString &fileName);
+  virtual bool     exportsSvg() const { return false; }
+  /// The picture on the clipboard.
+  virtual void     copyImage();
+  /// A page: @p title, @p comment, the picture below.
+  virtual void     print(QPrinter *printer, const QString &title, const QString &comment);
   /// Pause, or play while @p held (the readings table's icons).
   static QIcon     holdIcon(bool held);
   /// For tests: the hold button.

@@ -37,12 +37,15 @@ Above the plot stands what each axis shows, device and name of the value.
 
 Right-click the plot to:
 
-- **Picture** ▸ **Hold** - freeze the current picture while new points continue to
+- **Reset** - remove all points.
+- **View** ▸ **Hold** - freeze the current picture while new points continue to
   collect; the pause button at the top right does the same. Releasing Hold shows the
   accumulated points again.
-- **Picture** ▸ **Reset** - remove all points.
-- **Picture** ▸ **Copy** - copy it to the clipboard.
-- **Picture** ▸ **Save...** - save the visible diagram as a PNG image.
+- **View** ▸ **Copy** - copy it to the clipboard.
+- **View** ▸ **Save** - the picture into the open project without asking,
+  `images/xy_2026-12-10_143205.png`; only while a project is open.
+- **View** ▸ **Save as...** - the picture into a file you choose, PNG or JPEG.
+- **View** ▸ **Print...** - print it with a title and a comment.
 
 Hovering over the plot shows dotted crosshair lines and, at the top left, the values under the mouse with their units (X and Y).
 

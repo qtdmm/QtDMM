@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/resultswidget.h"
 
+#include "core/projectfolder.h"
 #include "recording/resulttable.h"
 #include "ui/views/resultplot.h"
 
@@ -138,7 +139,7 @@ void ResultsWidget::updateOrientation()
   m_split->setSizes(want == Qt::Horizontal ? QList<int>{ needed, total - needed } : QList<int>{ total / 3, total - total / 3 });
 }
 
-void ResultsWidget::addMenuActions(QMenu *menu)
+void ResultsWidget::addMenuActions(QMenu *menu, const std::function<void()> &save)
 {
   QAction *logX = menu->addAction(tr("Logarithmic &X axis"));
   logX->setCheckable(true);
@@ -150,20 +151,39 @@ void ResultsWidget::addMenuActions(QMenu *menu)
   connect(logY, &QAction::toggled, m_plot, &ResultPlot::setLogY);
   menu->addSeparator();
   const bool empty = !m_table || m_table->isEmpty();
-  QAction *exportAction = menu->addAction(QIcon::fromTheme("document-save-as"), tr("&Export..."), this, &ResultsWidget::exportTable);
+  QMenu *data = menu->addMenu(tr("D&ata"));
+  if (save)
+  {
+    QAction *saveAction = data->addAction(QIcon::fromTheme("document-save"), tr("&Save (with picture)"), this, save);
+    saveAction->setToolTip(tr("The table as CSV and the graph as a picture, into the project"));
+    saveAction->setEnabled(!empty);
+  }
+  QAction *exportAction = data->addAction(QIcon::fromTheme("document-save-as"), tr("&Export..."), this, &ResultsWidget::exportTable);
   exportAction->setEnabled(!empty);
-  QAction *clear = menu->addAction(QIcon::fromTheme("edit-clear"), tr("Clear &table"), this, [this] { m_table->clear(); });
+  QAction *clear = data->addAction(QIcon::fromTheme("edit-clear"), tr("Clear &table"), this, [this] { m_table->clear(); });
   clear->setEnabled(!empty);
+}
+
+QString ResultsWidget::fileBase() const
+{
+  QString base = !m_table || m_table->name().isEmpty() ? tr("results") : m_table->name();
+  base.replace(QRegularExpression(R"([/\\:*?"<>|])"), "_");
+  return base;
+}
+
+bool ResultsWidget::writeTable(const QString &file, QString *error) const
+{
+  return m_table && m_table->save(file, error);
 }
 
 void ResultsWidget::exportTable()
 {
   if (!m_table)
     return;
-  QString base = m_table->name().isEmpty() ? tr("results") : m_table->name();
-  base.replace(QRegularExpression(R"([/\\:*?"<>|])"), "_");
+  // into the open project's folder, as every save dialog
   const QString dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-  const QString file = QFileDialog::getSaveFileName(this, tr("Export results"), QDir(dir).filePath(base + ".csv"),
+  const ProjectFolder::Proposal where(QDir(dir).filePath(fileBase() + ".csv"), ProjectFolder::Analysis);
+  const QString file = QFileDialog::getSaveFileName(this, tr("Export results"), where.path(),
                                                     tr("CSV (*.csv);;Excel (*.xlsx);;OpenDocument (*.ods)"));
   if (file.isEmpty())
     return;

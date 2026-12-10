@@ -499,8 +499,17 @@ bool InstanceWidget::exportRecording()
   return true;
 }
 
-void InstanceWidget::printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print)
+void InstanceWidget::printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print,
+                               const QString &pdfName)
 {
+  const QString usual = m_printer.outputFileName();
+  const bool ownName = !pdfName.isEmpty() && m_printer.outputFormat() == QPrinter::PdfFormat;
+  if (ownName)
+  {
+    const QString dir = usual.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+                                        : QFileInfo(usual).absolutePath();
+    m_printer.setOutputFileName(QDir(dir).filePath(pdfName));
+  }
   // printing into a PDF with a project open: among its documents
   std::optional<ProjectFolder::Proposal> where;
   if (m_printer.outputFormat() == QPrinter::PdfFormat && !ProjectFolder::current().isEmpty())
@@ -513,9 +522,13 @@ void InstanceWidget::printWith(const std::function<void(QPrinter *, const QStrin
 
   if (m_printDlg->exec())
   {
-    m_configDlg->writePrinter(&m_printer);
     print(&m_printer, m_printDlg->title(), m_printDlg->comment());
+    if (ownName)   // not kept: the next graph printed would overwrite it
+      m_printer.setOutputFileName(usual);
+    m_configDlg->writePrinter(&m_printer);
   }
+  else if (ownName)
+    m_printer.setOutputFileName(usual);
 }
 
 void InstanceWidget::clearSLOT()
