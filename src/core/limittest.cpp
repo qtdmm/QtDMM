@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <cmath>
 
+#include "core/alarm.h"
 #include "core/sampletypes.h"
 #include "ui/engnumbervalidator.h"
 
@@ -162,6 +163,16 @@ LimitTest LimitTest::fromJson(const QJsonObject &o)
 LimitTest LimitTest::fromJsonText(const QString &json)
 {
   return fromJson(QJsonDocument::fromJson(json.toUtf8()).object());
+}
+
+QString LimitTest::textWithoutFiles(const QString &json)
+{
+  if (json.isEmpty())
+    return json;
+  LimitTest t = fromJsonText(json);
+  for (QString *sound : { &t.highSound, &t.lowSound, &t.passSound })
+    *sound = Alarm::soundWithoutFile(*sound);
+  return t.toJsonText();
 }
 
 QString LimitTest::toJsonText() const

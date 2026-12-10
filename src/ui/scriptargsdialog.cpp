@@ -25,6 +25,7 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
   {
     // the script's description: its first paragraph
     auto *about = new QLabel(args.shownDescription(), this);
+    about->setTextFormat(Qt::PlainText);
     about->setWordWrap(true);
     layout->addWidget(about);
   }
@@ -108,6 +109,7 @@ ScriptArgsDialog::ScriptArgsDialog(const QString &name, const ScriptArgs &args, 
     if (!p.help.isEmpty())
     {
       auto *help = new QLabel(ScriptArgs::shown(p.help), row);
+      help->setTextFormat(Qt::PlainText);
       help->setWordWrap(true);
       // wraps at a sensible width, not at the narrowest it could
       help->setMinimumWidth(help->fontMetrics().averageCharWidth() * 45);

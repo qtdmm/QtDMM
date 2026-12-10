@@ -71,7 +71,10 @@ public:
   static bool openExternally(const QString &path);
 
 Q_SIGNALS:
-  /// A file was saved here: written by the user (ScriptLibrary::trust()).
+  /// The tab's file @p path is written next, there or under a new name
+  /// (saved()): is it trusted as it is now?
+  void        saving(const QString &path);
+  /// A file was saved here.
   void        saved(const QString &path);
   /// File, New: a new script is wanted (ScriptsMenu asks for its name).
   void        newRequested();

@@ -7,6 +7,7 @@
 #include <QtCore>
 
 #include "core/alarm.h"
+#include "core/limittest.h"
 #include "ui/engnumbervalidator.h"
 #include "testutil.h"
 
@@ -300,6 +301,15 @@ int main(int argc, char **argv)
     const QList<Alarm> back = Alarm::listFromJson(Alarm::listWithoutPrograms(Alarm::listToJson({ run, quiet }), &removed));
     check(removed && back.size() == 2 && back[0].name == "Fridge" && back[0].command.isEmpty() && !back[0].disconnect,
           "file alarms: the program and the disconnect left out, the alarm kept");
+    run.sound = "//host/share/x.wav";
+    quiet.sound = "alarm_high";
+    const QList<Alarm> sounds = Alarm::listFromJson(Alarm::listWithoutPrograms(Alarm::listToJson({ run, quiet })));
+    check(sounds.value(0).sound == "beep" && sounds.value(1).sound == "alarm_high", "file alarms: no sound from a file, a built-in one kept");
+    LimitTest test;
+    test.highSound = "C:/x.wav";
+    test.passSound = "alarm_ok";
+    const LimitTest kept = LimitTest::fromJsonText(LimitTest::textWithoutFiles(test.toJsonText()));
+    check(kept.highSound == "beep" && kept.lowSound.isEmpty() && kept.passSound == "alarm_ok", "file limit test: the same");
     Alarm::listWithoutPrograms(Alarm::listToJson({ quiet }), &removed);
     check(!removed, "file alarms: none with a program: nothing said");
     const bool none = Alarm::listWithoutPrograms(QString(), &removed).isEmpty();

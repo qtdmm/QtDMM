@@ -620,6 +620,18 @@ class UsbtmcServerTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.inst.lines, [b"CHAN1:SCAL 1", b"*IDN?", b"MEAS?"])
         writer.close()
 
+    async def test_web_page(self):
+        """A browser's POST: dropped at the request line, its body never sent on."""
+        reader, writer = await self.connect()
+        writer.write(b"POST / HTTP/1.1\r\nHost: x\r\n\r\n:OUTP ON\n")
+        await writer.drain()
+        try:
+            self.assertEqual(await asyncio.wait_for(reader.read(), 1), b"")
+        except ConnectionResetError:
+            pass
+        self.assertEqual(self.inst.lines, [])
+        writer.close()
+
     async def test_no_instrument(self):
         self.inst.present = False
         reader, writer = await self.connect()

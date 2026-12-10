@@ -10,6 +10,7 @@
 #include "service/devicesession.h"
 #include "service/metercontroller.h"
 #include "ui/alarmsound.h"
+#include "ui/plaintext.h"
 
 AlarmService::AlarmService(DeviceSession *session, QWidget *window, QObject *parent)
   : QObject(parent), m_session(session), m_window(window)
@@ -109,7 +110,7 @@ void AlarmService::alarmRaised(MeterController *ctl, int index, const Alarm &ala
                             ? tr("QtDMM alarm: %1 (%2)").arg(alarm.name, ctl->deviceName())
                             : tr("QtDMM alarm: %1").arg(alarm.name);
     auto *box = new QMessageBox(QMessageBox::Warning, title,
-                                QString("%1\n%2   %3").arg(text, shown, QDateTime::currentDateTime().toString("HH:mm:ss")),
+                                plainText(QString("%1\n%2   %3").arg(text, shown, QDateTime::currentDateTime().toString("HH:mm:ss"))),
                                 QMessageBox::Ok, m_window);
     box->setAttribute(Qt::WA_DeleteOnClose);
     box->setModal(false);

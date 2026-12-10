@@ -136,6 +136,7 @@ static const char *kBasketKey = "Windows/basket";
 #include "ui/dialogs/exportdlg.h"
 #include "ui/labplot.h"
 #include "ui/dialogs/workspacedlg.h"
+#include "ui/plaintext.h"
 #include <QBuffer>
 #include <QMdiArea>
 #include <QDirIterator>
@@ -1386,7 +1387,7 @@ bool MainWindow::loadRecordingInto(GraphView *view, const QString &path)
   QString error;
   if (view->loadFile(path, &error))
     return true;
-  QMessageBox::warning(this, tr("Load recording"), error);
+  QMessageBox::warning(this, tr("Load recording"), plainText(error));
   return false;
 }
 
@@ -1586,7 +1587,7 @@ bool MainWindow::keepRecordingOf(const QString &id, const QString &text)
   const QStringList unsaved = m_session->unsavedRecordings(id);
   if (unsaved.isEmpty())
     return true;
-  return QMessageBox::question(this, tr("QtDMM: Unsaved data"), tr("%1: %2").arg(unsaved.first(), text),
+  return QMessageBox::question(this, tr("QtDMM: Unsaved data"), plainText(tr("%1: %2").arg(unsaved.first(), text)),
                                QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel)
          == QMessageBox::Discard;
 }
@@ -2246,11 +2247,13 @@ void MainWindow::allOutputsOff()
 void MainWindow::createStatusBar()
 {
   m_error = new QLabel(statusBar());
+  m_error->setTextFormat(Qt::PlainText);   // names from files and from the network
   m_error->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_error, 20);
   m_error->setLineWidth(1);
 
   m_info = new QLabel(statusBar());
+  m_info->setTextFormat(Qt::PlainText);
   m_info->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_info, 10);
   m_info->setLineWidth(1);
@@ -2319,7 +2322,7 @@ void MainWindow::createStatusBar()
   {
     const QString firstLine = text.section('\n', 0, 0);
     m_error->setText(firstLine);
-    m_error->setToolTip(text.contains('\n') ? text : QString());
+    m_error->setToolTip(text.contains('\n') ? plainText(text) : QString());
   });
   connect(m_wid, &InstanceWidget::info, this, [this](const QString &text)
   {
@@ -2327,7 +2330,7 @@ void MainWindow::createStatusBar()
     if (m_session->controllers().isEmpty() && m_wid->recordingState() == RecordingStore::Live)
       return;
     m_info->setText(text.section('\n', 0, 0));
-    m_info->setToolTip(text.section('\n', 1));
+    m_info->setToolTip(plainText(text.section('\n', 1)));
   });
   connect(m_wid, &InstanceWidget::useTextLabel, this, &MainWindow::setUseTextLabel);
   connect(m_wid, &InstanceWidget::iconSet, this, [](const QString &set)
@@ -2645,7 +2648,7 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
   std::unique_ptr<LogicNode> stored = nodeOf(keys, &why);
   // a calculated value of before naming a device no longer there: set up anew
   if (!stored && LegacyNodes::isLegacy(keys))
-    QMessageBox::warning(this, *name, tr("%1\nSet up its formula anew.").arg(why));
+    QMessageBox::warning(this, *name, plainText(tr("%1\nSet up its formula anew.").arg(why)));
   const QString type = stored ? stored->type() : QString::fromLatin1(FormulaNode::kType);
   const QString title = type == QLatin1String(IntegralNode::kType)    ? tr("Integral")
                         : type == QLatin1String(GeneratorNode::kType) ? tr("Simulated values")
@@ -5565,7 +5568,7 @@ bool MainWindow::writeWorkspace(const QString &file, const QString &name, const 
   QString error;
   if (!ws.write(file, &error))
   {
-    QMessageBox::warning(this, tr("QtDMM: Save bench"), tr("Could not write %1.").arg(QDir::toNativeSeparators(file)));
+    QMessageBox::warning(this, tr("QtDMM: Save bench"), plainText(tr("Could not write %1.").arg(QDir::toNativeSeparators(file))));
     return false;
   }
   m_wid->settings()->setString("Windows/workspace-dir", QFileInfo(file).absolutePath());
@@ -5776,7 +5779,7 @@ bool MainWindow::leaveProject(BasketWidget::Leave why)
     {
       // a bench never saved: taken along or not, one question [E 29.11.]
       QMessageBox question(QMessageBox::Question, tr("QtDMM: New project"),
-                           tr("Take the bench along into \u201c%1\u201d?").arg(project),
+                           plainText(tr("Take the bench along into \u201c%1\u201d?").arg(project)),
                            QMessageBox::Cancel, this);
       QPushButton *take = question.addButton(tr("&Take along"), QMessageBox::AcceptRole);
       QPushButton *discard = question.addButton(tr("&Discard"), QMessageBox::DestructiveRole);
@@ -5879,7 +5882,7 @@ QString MainWindow::placeBench(const QString &file, WorkspaceFile ws, bool chang
     return target;
   if (!(changed ? ws.write(target) : QFile::copy(file, target)))
   {
-    QMessageBox::warning(this, title, tr("Could not write %1.").arg(QDir::toNativeSeparators(target)));
+    QMessageBox::warning(this, title, plainText(tr("Could not write %1.").arg(QDir::toNativeSeparators(target))));
     return QString();
   }
   // written, but the original stays (read-only, not one's own): the copy
@@ -5954,7 +5957,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   std::optional<WorkspaceFile> ws = WorkspaceFile::read(file, &error);
   if (!ws)
   {
-    QMessageBox::warning(this, tr("QtDMM: Load bench"), tr("%1: %2").arg(QDir::toNativeSeparators(file), error));
+    QMessageBox::warning(this, tr("QtDMM: Load bench"), plainText(tr("%1: %2").arg(QDir::toNativeSeparators(file), error)));
     return false;
   }
   // a bench from another configuration: its devices are new ids here, but one
@@ -6021,7 +6024,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
       }
     if (!existing.isEmpty())
       text += "\n\n" + tr("It was imported before: \u201c%1\u201d.").arg(QFileInfo(existing).completeBaseName());
-    QMessageBox question(QMessageBox::Information, tr("QtDMM: Load bench"), text, QMessageBox::Cancel, this);
+    QMessageBox question(QMessageBox::Information, tr("QtDMM: Load bench"), plainText(text), QMessageBox::Cancel, this);
     QPushButton *openExisting = existing.isEmpty() ? nullptr
                                                    : question.addButton(tr("&Open existing"), QMessageBox::AcceptRole);
     QPushButton *importButton = question.addButton(existing.isEmpty() ? tr("&Import") : tr("Import &again"),
@@ -6055,7 +6058,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
     if (!lib->find(d.id) && lib->add(d.name, d.keys, d.id) == d.id)
     {
       bool removed = false;
-      lib->setRules(d.id, Alarm::listWithoutPrograms(d.alarms, &removed), d.limitTest);
+      lib->setRules(d.id, Alarm::listWithoutPrograms(d.alarms, &removed), LimitTest::textWithoutFiles(d.limitTest));
       programsLeft = programsLeft || removed;
       // a Victron reads with its key, which no file has
       if (d.keys.value("Port settings/device").toString().startsWith(QLatin1String("ble "))
@@ -6235,6 +6238,7 @@ void MainWindow::fillEmptyProject()
   auto heading = [this, layout](const QString &text)
   {
     auto *l = new QLabel(text, m_emptyProject);
+    l->setTextFormat(Qt::PlainText);
     l->setAlignment(Qt::AlignHCenter);
     layout->addSpacing(8);
     layout->addWidget(l);

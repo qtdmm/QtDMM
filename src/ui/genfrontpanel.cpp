@@ -14,6 +14,7 @@
 
 #include "ui/controlbar.h"
 #include "ui/rotaryknob.h"
+#include "ui/plaintext.h"
 #include "ui/views/genlcdwidget.h"
 
 namespace
@@ -190,6 +191,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
   auto *keys = new QHBoxLayout;
   keys->setSpacing(4);
   auto *name = new QLabel(info.name, s.box);
+  name->setTextFormat(Qt::PlainText);
   name->setStyleSheet(QString("QLabel { background: %1; color: %2; border-radius: 3px; padding: 1px 5px;"
                               " font-weight: bold; }")
                         .arg(color.name(), GenLcdWidget::segmentsOn(color).name()));
@@ -203,7 +205,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
     b->setIconSize(QSize(28, 16));
     b->setCheckable(true);
     b->setStyleSheet(shapeKeyStyle);
-    b->setToolTip(QString("%1: %2").arg(info.name, shapeTip(shape)));
+    b->setToolTip(plainText(QString("%1: %2").arg(info.name, shapeTip(shape))));
     connect(b, &QToolButton::clicked, this, [this, ch, shape]
     {
       if (m_generator)
@@ -220,7 +222,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
     more->setIconSize(QSize(28, 16));
     more->setCheckable(true);
     more->setStyleSheet(shapeKeyStyle);
-    more->setToolTip(QString("%1: %2").arg(info.name, shapeTip(Shape::Arbitrary)));
+    more->setToolTip(plainText(QString("%1: %2").arg(info.name, shapeTip(Shape::Arbitrary))));
     more->setPopupMode(QToolButton::InstantPopup);
     auto *menu = new QMenu(more);
     for (const QString &arb : info.arbitrary)
@@ -238,7 +240,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
   s.out->setText(QStringLiteral("OUT"));
   s.out->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
   s.out->setStyleSheet(key);
-  s.out->setToolTip(tr("%1: output on or off").arg(info.name));
+  s.out->setToolTip(plainText(tr("%1: output on or off").arg(info.name)));
   connect(s.out, &QToolButton::clicked, this, [this, ch]
   {
     if (m_generator)
@@ -286,7 +288,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
       k->setSteps(spec.coarse, spec.fine);
       k->setDecimals(spec.decimals);
     }
-    k->setToolTip(QString("%1, %2: %3").arg(info.name, spec.caption, spec.tip));
+    k->setToolTip(plainText(QString("%1, %2: %3").arg(info.name, spec.caption, spec.tip)));
     auto *caption = new QLabel(spec.caption, holder);
     caption->setAlignment(Qt::AlignHCenter);
     QFont f = caption->font();
@@ -334,7 +336,7 @@ void GenFrontPanel::showState(int ch)
   m_display->setExternal(k, st.external);
   m_display->setStale(!st.connected);
   m_display->setChannelError(k, failed ? st.error : QString());
-  m_display->setToolTip(failed ? tr("%1: not set: %2").arg(m_generator->channel(ch).name, st.error) : QString());
+  m_display->setToolTip(failed ? plainText(tr("%1: not set: %2").arg(m_generator->channel(ch).name, st.error)) : QString());
   if (st.setState == FunctionGenerator::SetState::Pending)
     m_display->markSet(k);
 

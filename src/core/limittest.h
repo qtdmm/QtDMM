@@ -83,5 +83,7 @@ struct LimitTest
   static LimitTest fromJson(const QJsonObject &o);
   /// From the settings' text; empty or junk is a test that is off.
   static LimitTest fromJsonText(const QString &json);
+  /// The test of a bench from someone else: no sounds from files (Alarm::soundWithoutFile()).
+  static QString textWithoutFiles(const QString &json);
   QString toJsonText() const;
 };

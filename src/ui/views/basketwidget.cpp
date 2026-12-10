@@ -6,6 +6,7 @@
 #include "core/workspacefile.h"
 #include "ui/scripteditor.h"
 #include "recording/zipfile.h"
+#include "ui/plaintext.h"
 
 #include <algorithm>
 
@@ -207,6 +208,7 @@ BasketWidget::BasketWidget(QWidget *parent) :
   bar->addWidget(open);
   layout->addLayout(bar);
   m_description = new QLabel(page);
+  m_description->setTextFormat(Qt::PlainText);   // a project may come from someone else
   m_description->setWordWrap(true);
   m_description->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
   layout->addWidget(m_description);
@@ -715,7 +717,7 @@ bool BasketWidget::openZip(const QString &zipFile)
     for (int n = 2; QFileInfo::exists(copy); ++n)
       copy = QDir(m_baseFolder).filePath(QString("%1 %2").arg(name).arg(n));
     QMessageBox question(QMessageBox::Question, tr("Open project"),
-                         tr("A project \u201c%1\u201d is there already:\n%2").arg(name, QDir::toNativeSeparators(existing)),
+                         plainText(tr("A project \u201c%1\u201d is there already:\n%2").arg(name, QDir::toNativeSeparators(existing))),
                          QMessageBox::Cancel, this);
     QPushButton *open = question.addButton(tr("Open &that one"), QMessageBox::AcceptRole);
     QPushButton *unpack = question.addButton(tr("Unpack as &copy (%1)").arg(QFileInfo(copy).fileName()), QMessageBox::ActionRole);
@@ -736,7 +738,7 @@ bool BasketWidget::openZip(const QString &zipFile)
   if (!ok)
   {
     // in a dialog: the status line is easily missed after a file dialog
-    QMessageBox::warning(this, tr("Open project"), tr("Open project: %1").arg(why));
+    QMessageBox::warning(this, tr("Open project"), plainText(tr("Open project: %1").arg(why)));
     return false;
   }
   setFolder(folder);
@@ -755,7 +757,7 @@ void BasketWidget::showFolder()
   const QString description = readProject(m_folder).value("description").toString();
   m_description->setText(description);
   m_description->setVisible(!description.isEmpty());
-  m_title->setToolTip(QDir::toNativeSeparators(m_folder));
+  m_title->setToolTip(plainText(QDir::toNativeSeparators(m_folder)));
   // a folder that is not there yet shows nothing, not the whole disk
   const bool there = QFileInfo(m_folder).isDir();
   m_model->setRootPath(there ? m_folder : QString());
