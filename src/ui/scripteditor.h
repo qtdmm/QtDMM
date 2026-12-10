@@ -85,6 +85,7 @@ Q_SIGNALS:
 
 protected:
   void        closeEvent(QCloseEvent *event) override;
+  void        changeEvent(QEvent *event) override;
 
 private:
   struct Tab;

@@ -57,6 +57,9 @@ void XYView::setValues(const ValueRef &x, const ValueRef &y)
   updateAxisUnits();
   m_xFeed->setValue(x);
   m_yFeed->setValue(y);
+  // one value against itself is a diagonal and says nothing
+  m_same = x == y && !x.source.isEmpty();
+  m_plot->setNoDataText(m_same ? tr("Choose a second value: right click, Sources...") : XYPlot::tr("No XY data yet"));
   updateLegend();
 }
 
@@ -108,7 +111,7 @@ void XYView::feedX(const Reading &reading)
   m_xName = reading.name;
   updateLegend();
   m_lastXT = reading.t;
-  if (std::isfinite(m_lastY) && (m_x.source != m_y.source || (m_lastXT == m_lastYT && m_plottedT != m_lastXT)))
+  if (!m_same && std::isfinite(m_lastY) && (m_x.source != m_y.source || (m_lastXT == m_lastYT && m_plottedT != m_lastXT)))
   {
     m_plot->addPoint(m_lastX, m_lastY);
     m_plottedT = m_lastXT;
@@ -139,7 +142,7 @@ void XYView::feedY(const Reading &reading)
   m_yName = reading.name;
   updateLegend();
   m_lastYT = reading.t;
-  if (std::isfinite(m_lastX) && (m_x.source != m_y.source || (m_lastXT == m_lastYT && m_plottedT != m_lastYT)))
+  if (!m_same && std::isfinite(m_lastX) && (m_x.source != m_y.source || (m_lastXT == m_lastYT && m_plottedT != m_lastYT)))
   {
     m_plot->addPoint(m_lastX, m_lastY);
     m_plottedT = m_lastYT;

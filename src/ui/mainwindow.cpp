@@ -325,7 +325,10 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
       QMessageBox::warning(nullptr, tr("Update"),
                            tr("QtDMM could not be started again: %1").arg(QDir::toNativeSeparators(path)));
   });
-  QTimer::singleShot(5000, m_updateBar, &UpdateBar::startupCheck);
+  // the question of the first start at once: later it came in above the start
+  // page and moved its button under the mouse
+  const bool asks = m_wid->settings()->getString("Update/check").isEmpty();
+  QTimer::singleShot(asks ? 0 : 5000, m_updateBar, &UpdateBar::startupCheck);
   // --connect <id> (--also before 26.4): more of "My devices", after those of last time
   QTimer::singleShot(1000, this, [this, ids = parser.values("connect") + parser.values("also")]
   {
@@ -704,7 +707,7 @@ void MainWindow::createViews()
   m_xyAction = windowAction(m_xyWin, tr("&XY diagram"), "", "qtdmm-xy",
     tr("Plot one measured value against another in an XY diagram."));
   m_xyAction->setObjectName("action_WindowXY");
-  m_resultsAction = windowAction(m_resultsWin, tr("Results"), "", "qtdmm-xy",
+  m_resultsAction = windowAction(m_resultsWin, tr("Results"), "", "x-office-spreadsheet",
     tr("<html><head/><body><p><span style=\" font-weight:600;\">Results</span></p>"
        "<p>The results a script sends with QTDMM:RESult: a table and its XY graph. "
        "Opens by itself when a script starts a table.</p></body></html>"));
@@ -2322,11 +2325,20 @@ void MainWindow::createStatusBar()
 
   // messages such as the permission hint span several lines; the status bar
   // shows the first one and keeps the rest in the tooltip
+  m_errorAge.setSingleShot(true);
+  m_errorAge.setInterval(30000);
+  connect(&m_errorAge, &QTimer::timeout, m_error, &QLabel::clear);
   connect(m_wid, &InstanceWidget::error, this, [this](const QString &text)
   {
     const QString firstLine = text.section('\n', 0, 0);
     m_error->setText(firstLine);
     m_error->setToolTip(text.contains('\n') ? plainText(text) : QString());
+    // "Exported to ..." has been read after a while; a hint of several lines
+    // (what to do about a permission) stays until the next message
+    if (text.contains('\n'))
+      m_errorAge.stop();
+    else
+      m_errorAge.start();
   });
   connect(m_wid, &InstanceWidget::info, this, [this](const QString &text)
   {
@@ -3125,6 +3137,7 @@ void MainWindow::on_action_Menu_triggered()
     m_menu->addAction(m_poincareAction);
     m_menu->addAction(m_histogramAction);
     m_menu->addAction(m_heatmapAction);
+    m_menu->addAction(m_xyAction);
     m_menu->addAction(action_Graph);
     m_menu->addAction(m_readingsAction);
     m_menu->addAction(m_resultsAction);

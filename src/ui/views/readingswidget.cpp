@@ -311,6 +311,11 @@ QSize ReadingsWidget::minimumSizeHint() const
 {
   const QMargins m = layout()->contentsMargins();
   QSize size = QWidget::minimumSizeHint();
+  // the header and a few rows: with many windows beside it one row was left
+  constexpr int kMinRows = 4;
+  size.setHeight(size.height() - m_view->minimumSizeHint().height()
+                 + qMax(m_view->minimumSizeHint().height(),
+                        m_view->horizontalHeader()->sizeHint().height() + kMinRows * m_view->verticalHeader()->defaultSectionSize()));
   size.setWidth(qMax(m_barLeft->sizeHint().width(), m_barRight->sizeHint().width()) + m.left() + m.right());
   return size;
 }
@@ -396,7 +401,7 @@ void ReadingsWidget::updateStats()
     const QString name = m_log->valueNames().value(s.id);
     entries << entry(name.isEmpty() ? tr("Value %1:").arg(s.id + 1) : tr("Value %1 (%2):").arg(s.id + 1).arg(name));
   }
-  entries << entry(tr("%n reading(s)", "", s.count));
+  entries << entry(tr("Readings: %1").arg(s.count));
   if (s.numeric)
     entries << entry(tr("Min %1").arg(fmt(s.min))) << entry(tr("Max %1").arg(fmt(s.max)))
             << entry(tr("Mean %1").arg(fmt(s.mean))) << entry(tr("Span %1").arg(fmt(s.max - s.min)));

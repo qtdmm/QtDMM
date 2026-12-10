@@ -1186,9 +1186,9 @@ static void testCrosshairAndCursors()
 
   // the crosshair: on the reading that holds, on the next one when nearer
   QString text = graph.crosshairTextAt(pixel(3.3));
-  check(text.startsWith("0:00:03.000") && text.contains(graph.levelText(3)), "the reading that holds at 3.3 s: " + text);
+  check(text.startsWith("0:00:03.000") && text.contains(graph.levelText(3, -1, 2)), "the reading that holds at 3.3 s: " + text);
   text = graph.crosshairTextAt(pixel(3.8));
-  check(text.startsWith("0:00:04.000") && text.contains(graph.levelText(4)), "the nearer one at 3.8 s: " + text);
+  check(text.startsWith("0:00:04.000") && text.contains(graph.levelText(4, -1, 2)), "the nearer one at 3.8 s: " + text);
   text = graph.crosshairTextAt(pixel(8.4));
   check(text.contains("OL") && !text.contains(" V"), "an overload says so: " + text);
   text = graph.crosshairTextAt(pixel(12.1));
@@ -1201,7 +1201,7 @@ static void testCrosshairAndCursors()
     check(level.contains('.') && !level.contains(',') && level.section('.', 1).section(' ', 0, 0).size() <= 4,
           "a level as the axis shows it: " + level);
   }
-  check(text.contains(graph.levelText(12)) && text.contains("HOLD"), "a held reading says so: " + text);
+  check(text.contains(graph.levelText(12, -1, 2)) && text.contains("HOLD"), "a held reading says so: " + text);
   text = graph.crosshairTextAt(pixel(40));
   check(!text.contains("V"), "after the recording: the time alone: " + text);
 

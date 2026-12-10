@@ -82,8 +82,8 @@ ScriptPrefs::ScriptPrefs(QWidget *parent) : SettingsPage(parent)
                           "    print(qd.identify())\n");
   m_preview->setMinimumWidth(m_preview->fontMetrics().horizontalAdvance('x') * 60);
   m_preview->setFixedHeight(m_preview->fontMetrics().lineSpacing() * 8);
-  auto *highlighter = new PythonHighlighter(m_preview->document());
-  highlighter->setDark(palette().color(QPalette::Base).lightness() < 128);
+  m_highlighter = new PythonHighlighter(m_preview->document());
+  updateColours();
   form->addRow(tr("Preview:"), m_preview);
 
   addSection(form, tr("Saving"));
@@ -159,6 +159,19 @@ void ScriptPrefs::updateViewOptions()
   const EditorOptions stored = EditorOptions::load(m_cfg);
   m_wrap->setChecked(stored.wrap);
   m_whitespace->setChecked(stored.whitespace);
+}
+
+void ScriptPrefs::updateColours()
+{
+  m_highlighter->setDark(palette().color(QPalette::Base).lightness() < 128);
+}
+
+void ScriptPrefs::changeEvent(QEvent *event)
+{
+  SettingsPage::changeEvent(event);
+  // the window design comes after the page is made, and may change
+  if (event->type() == QEvent::PaletteChange && m_highlighter)
+    updateColours();
 }
 
 void ScriptPrefs::chooseInterpreter()

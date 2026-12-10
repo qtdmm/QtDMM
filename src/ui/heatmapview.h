@@ -35,6 +35,7 @@ private:
   HeatmapPlot *m_plot;
   std::array<ValueFeed *, 3> m_feed{};
   std::array<ValueRef, 3>    m_ref;
+  bool                       m_same = false;   ///< X and Y are one value: nothing is drawn
   std::array<double, 3>      m_last{qQNaN(), qQNaN(), qQNaN()};
   std::array<qint64, 3>      m_lastT{-1, -1, -1};
   std::array<QString, 3>     m_source;

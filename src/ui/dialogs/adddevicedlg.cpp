@@ -152,6 +152,10 @@ AddDeviceDlg::AddDeviceDlg(DeviceLibrary *library, QWidget *parent)
   m_back = buttons->addButton(tr("< &Back"), QDialogButtonBox::ActionRole);
   m_next = buttons->addButton(tr("&Next >"), QDialogButtonBox::ActionRole);
   m_next->setDefault(true);
+  // on the last page it hides and its place stays: Back does not move under the mouse
+  QSizePolicy keep = m_next->sizePolicy();
+  keep.setRetainSizeWhenHidden(true);
+  m_next->setSizePolicy(keep);
   buttons->addButton(QDialogButtonBox::Cancel);
   connect(m_back, &QPushButton::clicked, this, &AddDeviceDlg::back);
   connect(m_next, &QPushButton::clicked, this, &AddDeviceDlg::next);
