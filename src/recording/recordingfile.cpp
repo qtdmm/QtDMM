@@ -816,6 +816,13 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
     setError(error, tr("Nothing to export."));
     return false;
   }
+  // more than a sheet of Excel or LibreOffice has, the header taken off
+  constexpr qsizetype kMaxSheetRows = 1048575;
+  if (recording.values.size() > kMaxSheetRows)
+  {
+    setError(error, tr("%1 rows are too many for a spreadsheet: export on the grid, or as CSV.").arg(recording.values.size()));
+    return false;
+  }
   SpreadsheetWriter sheet(tr("Recording"));
   const QList<int> limits = limitColumns(recording);
   QStringList head = QStringList{ tr("timestamp"), tr("time (s)") } + columnNames(recording, { tr("value"), tr("unit"), tr("status") });

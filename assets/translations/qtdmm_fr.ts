@@ -3625,16 +3625,6 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>ExportDlg</name>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="32"/>
-        <source>CSV, on the recording&apos;s grid</source>
-        <translation>CSV, sur la grille de l&apos;enregistrement</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="32"/>
-        <source>CSV, every reading</source>
-        <translation>CSV, chaque mesure</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="33"/>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="38"/>
         <source>Excel (xlsx)</source>
@@ -3662,6 +3652,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>CSV pour LabPlot, nombres seuls</translation>
     </message>
     <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="33"/>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="38"/>
         <source>CSV</source>
         <translation>CSV</translation>
@@ -3688,8 +3679,8 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="50"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="184"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="197"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="199"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="212"/>
         <source>Export</source>
         <translation>Exporter</translation>
     </message>
@@ -3720,71 +3711,91 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="63"/>
+        <source>Every reading</source>
+        <translation>Chaque mesure</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="64"/>
+        <source>On the grid, averaged</source>
+        <translation>Sur la grille, en moyenne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="65"/>
+        <source>Every reading at its own time, as the graph shows it, or one row per step of the grid set in Settings, Recording: the mean of the readings in it</source>
+        <translation>Chaque mesure à son instant, comme le graphique la montre, ou une ligne par pas de la grille définie dans Réglages, Enregistrement : la moyenne des mesures qu&apos;il contient</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="70"/>
+        <source>&amp;Rows:</source>
+        <translation>Li&amp;gnes :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="74"/>
         <source>All devices</source>
         <translation>Tous les appareils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="64"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="75"/>
         <source>The values of this graph</source>
         <translation>Les valeurs de ce graphique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="65"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="76"/>
         <source>This graph: the one used last. The main value of the recording is its time base and is always written</source>
         <translation>Ce graphique : le dernier utilisé. La valeur principale de l’enregistrement est sa base de temps et est toujours écrite</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="68"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="79"/>
         <source>&amp;Values:</source>
         <translation>&amp;Valeurs :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="70"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="81"/>
         <source>Into the &amp;project</source>
         <translation>Dans le pro&amp;jet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="72"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="83"/>
         <source>No project is open</source>
         <translation>Aucun projet n&apos;est ouvert</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="73"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="84"/>
         <source>To a f&amp;ile:</source>
         <translation>Dans un f&amp;ichier :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="78"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="89"/>
         <source>Choose the file</source>
         <translation>Choisir le fichier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="87"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="98"/>
         <source>Where to:</source>
         <translation>Où :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="88"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="99"/>
         <source>Then open in &amp;LabPlot</source>
         <translation>Puis ouvrir dans &amp;LabPlot</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="89"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="100"/>
         <source>LabPlot (labplot.org) opens the recording as a project with a graph, for analysis: fits, statistics, plots</source>
         <translation>LabPlot (labplot.org) ouvre l&apos;enregistrement comme projet avec un graphique, pour l&apos;analyse : ajustements, statistiques, tracés</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="94"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="105"/>
         <source>&amp;Export</source>
         <translation>&amp;Exporter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="111"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="125"/>
         <source>export</source>
         <translation>export</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="197"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="212"/>
         <source>%1 exists already. Replace it?</source>
         <translation>%1 existe déjà. Le remplacer ?</translation>
     </message>
@@ -5319,8 +5330,8 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="84"/>
-        <source>CSV, every reading (*.csv)</source>
-        <translation>CSV, chaque mesure (*.csv)</translation>
+        <source>CSV, on the grid, averaged (*.csv)</source>
+        <translation>CSV, sur la grille, en moyenne (*.csv)</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="85"/>
@@ -10722,52 +10733,57 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
         <translation>Impossible d&apos;écrire le fichier.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="819"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="823"/>
+        <source>%1 rows are too many for a spreadsheet: export on the grid, or as CSV.</source>
+        <translation>%1 lignes sont trop nombreuses pour un tableur : exportez sur la grille ou en CSV.</translation>
+    </message>
+    <message>
+        <location filename="../../src/recording/recordingfile.cpp" line="826"/>
         <source>Recording</source>
         <translation>Enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="828"/>
         <source>timestamp</source>
         <translation>horodatage</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="828"/>
         <source>time (s)</source>
         <translation>temps (s)</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="828"/>
         <source>value</source>
         <translation>valeur</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="828"/>
         <source>unit</source>
         <translation>unité</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="821"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="828"/>
         <source>status</source>
         <translation>état</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="823"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="830"/>
         <source>limit</source>
         <translation>limite</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="826"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="833"/>
         <source>flags</source>
         <translation>indicateurs</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="829"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="836"/>
         <source>mark</source>
         <translation>marque</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="829"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="836"/>
         <source>note</source>
         <translation>note</translation>
     </message>

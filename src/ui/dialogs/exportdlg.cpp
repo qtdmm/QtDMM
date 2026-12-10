@@ -21,16 +21,16 @@
 #include "core/settings.h"
 #include "recording/recordingfile.h"
 
-// the format of a CSV with every reading: csv as well, told apart by this
-static const QString kEveryReading = QStringLiteral("csv-raw");
+// "every" or "grid"; before 27.1 only the CSV had the choice, as a format of its own
+static const QString kRowsKey = QStringLiteral("Export/rows");
+static const QString kOldEveryReading = QStringLiteral("csv-raw");
 
 QList<QPair<QString, QString>> ExportDlg::formats(What what)
 {
   switch (what)
   {
     case Recording:
-      return { { "csv", tr("CSV, on the recording's grid") }, { kEveryReading, tr("CSV, every reading") },
-               { "xlsx", tr("Excel (xlsx)") }, { "ods", tr("OpenDocument (ods)") },
+      return { { "csv", tr("CSV") }, { "xlsx", tr("Excel (xlsx)") }, { "ods", tr("OpenDocument (ods)") },
                { RecordingFile::kSuffix, tr("QtDMM recording, with the marks") },
                { RecordingFile::kLabPlotProjectSuffix, tr("LabPlot project, with a graph") },
                { RecordingFile::kLabPlotSuffix, tr("CSV for LabPlot, numbers only") } };
@@ -57,7 +57,18 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
   form->addRow(tr("&What:"), m_what);
   m_format = new QComboBox(this);
   form->addRow(tr("&Format:"), m_format);
-  // the recording: every device's values, or the graph's only
+  // the recording: every reading at its time, or one row per step of the grid
+  m_rows = new QComboBox(this);
+  m_rows->setObjectName("ui_exportRows");
+  m_rows->addItem(tr("Every reading"), QStringLiteral("every"));
+  m_rows->addItem(tr("On the grid, averaged"), QStringLiteral("grid"));
+  m_rows->setToolTip(tr("Every reading at its own time, as the graph shows it, or one row per step of the grid set in "
+                        "Settings, Recording: the mean of the readings in it"));
+  // a CSV chosen before was the one on the grid
+  const QString format0 = m_cfg->getString(QString("Export/format-%1").arg(int(Recording)));
+  m_rows->setCurrentIndex(m_rows->findData(m_cfg->getString(kRowsKey, format0 == QLatin1String("csv") ? "grid" : "every")));
+  form->addRow(tr("&Rows:"), m_rows);
+  // every device's values, or the graph's only
   m_values = new QComboBox(this);
   m_values->setObjectName("ui_exportValues");
   m_values->addItem(tr("All devices"), QStringLiteral("all"));
@@ -100,7 +111,10 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
 
   // the last choice; the view it was opened from decides what
   fillFormats();
-  const int last = m_format->findData(m_cfg->getString(QString("Export/format-%1").arg(int(what))));
+  QString lastFormat = m_cfg->getString(QString("Export/format-%1").arg(int(what)));
+  if (lastFormat == kOldEveryReading)
+    lastFormat = QStringLiteral("csv");
+  const int last = m_format->findData(lastFormat);
   if (last >= 0)
     m_format->setCurrentIndex(last);
   const bool basketLast = m_cfg->getBool("Export/to-basket", true);
@@ -116,10 +130,12 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
                         && format() == QLatin1String(RecordingFile::kLabPlotProjectSuffix));
   m_labPlot->setEnabled(what == Recording);
   m_values->setEnabled(what == Recording);
+  m_rows->setEnabled(what == Recording);
   connect(m_what, &QComboBox::currentIndexChanged, this, [this]
   {
     m_labPlot->setEnabled(this->what() == Recording);
     m_values->setEnabled(this->what() == Recording);
+    m_rows->setEnabled(this->what() == Recording);
     if (this->what() != Recording)
       m_labPlot->setChecked(false);
   });
@@ -149,13 +165,12 @@ ExportDlg::What ExportDlg::what() const
 
 QString ExportDlg::format() const
 {
-  const QString f = m_format->currentData().toString();
-  return f == kEveryReading ? QStringLiteral("csv") : f;
+  return m_format->currentData().toString();
 }
 
 bool ExportDlg::everyReading() const
 {
-  return m_format->currentData().toString() == kEveryReading;
+  return what() == Recording && m_rows->currentData().toString() == QLatin1String("every");
 }
 
 bool ExportDlg::toBasket() const
@@ -201,7 +216,10 @@ void ExportDlg::accept()
   m_cfg->setString(QString("Export/format-%1").arg(int(what())), m_format->currentData().toString());
   m_cfg->setBool("Export/to-basket", toBasket());
   if (what() == Recording)
+  {
     m_cfg->setString("Export/values", m_values->currentData().toString());
+    m_cfg->setString(kRowsKey, m_rows->currentData().toString());
+  }
   if (what() == Recording)
     m_cfg->setBool("Export/labplot", openInLabPlot());
   if (!toBasket())

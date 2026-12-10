@@ -516,11 +516,13 @@ The formats of the recording:
   **Settings → General → Programs → LabPlot**. QtDMM as Flatpak cannot
   start other programs: open the file in LabPlot yourself.
 
-**CSV, on the recording's grid** writes the recording on the grid of
-**Grid of the export**; **Excel** and **OpenDocument** write a spreadsheet with
-the same columns. **CSV, every reading** writes each reading at its own time
-instead, a gap as a row of its own; *Import* reads its times back. In the spreadsheet
-the timestamps are date cells (shown with milliseconds) and the values
+**Rows** says what a row is, in every format: **Every reading** (the choice
+at first) writes each reading at its own time, as the graph shows it, a gap
+as a row of its own; *Import* reads the times back. **On the grid, averaged**
+writes one row per step of the **Grid of the export** in *Settings →
+Recording*, the mean of the readings in it. *Save (with picture)* writes every
+reading. **Excel** and **OpenDocument** write a spreadsheet with
+the same columns, at most 1,048,575 rows. In the spreadsheet the timestamps are date cells (shown with milliseconds) and the values
 numbers, so charts and formulas work without converting anything; the
 header row is bold and stays put when you scroll. CSV is what *Import*
 reads back (spreadsheets are not imported; save as CSV from there).
@@ -564,7 +566,7 @@ column.
 
 The other values of the meter follow, three columns each - `value 2;unit 2;status 2`, then
 `value 3` ... - on the same rows. On the grid each is the mean over the step
-like the main value; with *CSV, every reading* there is a row at every
+like the main value; with *Every reading* there is a row at every
 reading of any of the values, and each value holds until its next one. Before
 a value began, its cells are empty:
 
