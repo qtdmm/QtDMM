@@ -6,10 +6,12 @@
 #include <QFileInfo>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QTimer>
 
 namespace
 {
 const QByteArray kRaise = "raise";
+constexpr int kLingerMs = 5000;   // for the asking side to read the answer
 }
 
 InstanceChannel::InstanceChannel(QObject *parent) : QObject(parent) {}
@@ -49,7 +51,10 @@ bool InstanceChannel::listen(const QString &settingsFile, RaiseHandler onRaise)
           if (m_onRaise)
             m_onRaise(space < 0 ? QString() : QString::fromUtf8(line.mid(space + 1)));
         }
-        socket->disconnectFromServer();
+        // the asking side closes once it has the answer: on Windows closing
+        // here throws away what it has not read yet. One that does not is
+        // closed after a while
+        QTimer::singleShot(kLingerMs, socket, &QLocalSocket::disconnectFromServer);
       });
     }
   });
@@ -66,7 +71,8 @@ bool InstanceChannel::requestRaise(const QString &settingsFile, const QString &t
   if (!socket.waitForBytesWritten(timeoutMs))
     return false;
   while (!socket.canReadLine())
-    if (!socket.waitForReadyRead(timeoutMs))
+    // closed by the other side: what came before that counts
+    if (!socket.waitForReadyRead(timeoutMs) && !socket.canReadLine())
       return false;
   return socket.readLine().trimmed() == "ok";
 }
