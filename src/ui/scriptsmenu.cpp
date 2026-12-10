@@ -295,7 +295,8 @@ void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::fu
                              "run it only if you know where it comes from.").arg(entry.name));
     box.setInformativeText(plainText(QDir::toNativeSeparators(entry.path)));
     auto *outputs = new QCheckBox(tr("It may set power supplies and function generators and switch their outputs"), &box);
-    outputs->setChecked(m_library.mayUseOutputs(entry.path));
+    // allowed for the script that was here; another one in its place is asked anew
+    outputs->setChecked(trusted && m_library.mayUseOutputs(entry.path));
     box.setCheckBox(outputs);
     QPushButton *go = box.addButton(tr("&Run"), QMessageBox::AcceptRole);
     box.addButton(QMessageBox::Cancel);

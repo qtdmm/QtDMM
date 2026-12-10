@@ -103,6 +103,9 @@ public:
   /// when it lies in none. A bench belongs to that project.
   static QString projectOf(const QString &file, const QString &open = QString());
   /// @p name in @p dir if free, else "name (2).ext", "name (3).ext" ...
+  /// A file that opens without running anything, by its suffix: the others
+  /// are asked about first (openWithSystem()).
+  static bool    isDocument(const QString &fileName);
   static QString freeName(const QString &dir, const QString &name);
   /// While New project asks what becomes of the bench: the new project's name.
   QString     newProjectName() const { return m_newName; }

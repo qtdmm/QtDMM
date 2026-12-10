@@ -300,6 +300,10 @@ int main(int argc, char **argv)
                                      dir.filePath("base"), &folder, &why)
           && !QFileInfo::exists(dir.filePath("base/Bomb")),
         "a ZIP bomb: refused, nothing left: " + why);
+  // what opens without a question
+  check(BasketWidget::isDocument("a.PDF") && BasketWidget::isDocument("graph.png") && BasketWidget::isDocument("t.docx")
+          && !BasketWidget::isDocument("setup.exe") && !BasketWidget::isDocument("a.csv.lnk") && !BasketWidget::isDocument("run"),
+        "documents open, anything else asks");
   // no way out of the folder
   const QString slip = zipOf("slip.zip", { { "Bench/../../evil.txt", "x" } });
   check(!BasketWidget::importProject(slip, dir.filePath("base"), &folder, &why)

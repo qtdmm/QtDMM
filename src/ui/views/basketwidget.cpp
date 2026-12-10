@@ -281,6 +281,16 @@ QString BasketWidget::fileIconName(const QString &fileName, bool dir)
   return names.value(suffix);
 }
 
+bool BasketWidget::isDocument(const QString &fileName)
+{
+  // with the types that have an icon here
+  static const QSet<QString> more = {
+    "odt", "odp", "odg", "docx", "pptx", "rtf", "tsv", "tif", "tiff", "gif", "webp", "heic",
+    "mp4", "webm", "mov", "mp3", "ogg", "wav", "zip", "7z", "gz", "xz", "yml", "toml", "ini",
+  };
+  return !fileIconName(fileName, false).isEmpty() || more.contains(QFileInfo(fileName).suffix().toLower());
+}
+
 QString BasketWidget::freeName(const QString &dir, const QString &name)
 {
   const QDir d(dir);
@@ -489,7 +499,8 @@ bool BasketWidget::exportProject(const QString &dir, const QString &zipFile, QSt
   const QString target = QFileInfo(zipFile).absoluteFilePath();
   // sorted: the same basket gives the same archive
   QStringList files;
-  QDirIterator it(root.absolutePath(), QDir::Files | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+  // no links: a project of someone else could have one to a file of the user's
+  QDirIterator it(root.absolutePath(), QDir::Files | QDir::NoDotAndDotDot | QDir::NoSymLinks, QDirIterator::Subdirectories);
   while (it.hasNext())
   {
     const QString path = it.next();
@@ -880,6 +891,20 @@ void BasketWidget::openWithSystem(const QString &path)
   {
     Q_EMIT error(tr("%1 is a Python program: QtDMM does not open it").arg(QDir::toNativeSeparators(path)));
     return;
+  }
+  // what a double click runs on Windows is in no list to be had (.exe, .bat,
+  // .js, .lnk ...): documents open, anything else asks first (R25-09)
+  if (!QFileInfo(path).isDir() && !isDocument(path) && suffix != "py" && suffix != "pyw")
+  {
+    QMessageBox box(QMessageBox::Warning, tr("Open with the system"),
+                    plainText(tr("%1 is no document QtDMM knows. It may be a program, and opening it may run it: "
+                                 "open it only if you know where it comes from.").arg(QDir::toNativeSeparators(path))),
+                    QMessageBox::Cancel, this);
+    const QPushButton *open = box.addButton(tr("&Open"), QMessageBox::AcceptRole);
+    box.setDefaultButton(QMessageBox::Cancel);
+    box.exec();
+    if (box.clickedButton() != open)
+      return;
   }
   const bool opened = suffix == "py" || suffix == "pyw" ? ScriptEditor::openExternally(path)
                                                         : QDesktopServices::openUrl(QUrl::fromLocalFile(path));

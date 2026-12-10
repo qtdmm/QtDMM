@@ -85,8 +85,9 @@ ScpiPrefs::ScpiPrefs(QWidget *parent) : SettingsPage(parent)
                            "where you trust everyone who can reach the port."));
   form->addRow(QString(), m_outputs);
   m_scripts = new QCheckBox(tr("Remote control may start &scripts"), group);
-  m_scripts->setToolTip(tr("Lets SCPI clients start and stop the Python scripts of the Scripts menu "
+  m_scripts->setToolTip(tr("Lets SCPI clients start the Python scripts of the Scripts menu "
                            "(QTDMM:SCRipt:RUN): only those already run once here, with the outputs allowed there. "
+                           "Stopping one is always possible. "
                            "Starting a script runs a program on this computer: allow it only where you trust "
                            "everyone who can reach the port."));
   form->addRow(QString(), m_scripts);

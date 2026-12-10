@@ -222,7 +222,7 @@ are never moved, either way.
 
 | Action | What it does |
 |---|---|
-| Double click, **Open** | A bench is loaded, a recording of QtDMM (CSV) goes into the graph; any other file opens in the program the system has for it |
+| Double click, **Open** | A bench is loaded, a recording of QtDMM (CSV) goes into the graph; any other document opens in the program the system has for it; a file that may be a program asks first |
 | **Open with the system** | Opens a CSV in the spreadsheet or LabPlot instead |
 | **Rename** (F2) | Renames the file in the folder |
 | **Move to trash** | Moves the selected files to the system's trash, never deletes them for good |
@@ -246,8 +246,8 @@ version and every file with its size and SHA-256 checksum, to check that
 nothing went missing or changed on the way. The `project.qtdmm` in the
 project itself stays as it is.
 
-Hidden files and folders (names beginning with a dot, such as `.git`) stay
-out, as does the file itself when it is saved into the project. It holds
+Hidden files and folders (names beginning with a dot, such as `.git`) and
+links to files elsewhere stay out, as does the file itself when it is saved into the project. It holds
 at most 4 GB.
 
 ## Opening a packed project

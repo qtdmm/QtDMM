@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "recording/resulttable.h"
 
+#include "core/csvtext.h"
 #include "core/projectfolder.h"
 #include "recording/spreadsheet.h"
 
@@ -110,7 +111,7 @@ QByteArray ResultTable::toCsv() const
 {
   QStringList head;
   for (const QString &h : header(m_columns, m_units))
-    head << csvField(h);
+    head << csvField(CsvText::guarded(h));
   QByteArray out = head.join(',').toUtf8() + '\n';
   for (const QList<double> &row : m_rows)
   {
