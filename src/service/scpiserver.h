@@ -139,6 +139,9 @@ public:
   /// with setOutputControl() off. Valid until removeToken().
   /// The emergency off: the scripts that run may switch nothing on any more.
   void revokeOutputs();
+  /// QtDMM quits: what the clients and scripts switched on goes off (unless
+  /// held, QTDMM:REMote:HOLD), and they may switch nothing on any more.
+  void releaseOutputs();
   QString addToken(bool outputs);
   void    removeToken(const QString &token);
   /// @}
@@ -292,6 +295,7 @@ private:
     QList<QPair<QPointer<QObject>, int>> on;   ///< the outputs it switched on (device, channel)
   };
   QHash<quintptr, Remote> m_remote;   ///< by client
+  void outputsOffOf(quintptr client);
   ResultTable *m_results = nullptr;
   ScriptService *m_scripts = nullptr;   ///< ServiceHost's
   bool m_scriptControl = false;   ///< ServiceHost's, outlives this

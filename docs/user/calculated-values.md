@@ -137,6 +137,12 @@ front panel:
   when the device was disconnected and comes back, until it is confirmed or
   you switch the output on again. Supplies QtDMM only reads (Manson, Motech,
   GW Instek, RDTech ...) it cannot switch off.
+- **Closing:** a new empty bench, another project or another bench switch the
+  outputs of the devices they close off first and wait for the answer, 2
+  seconds at most; a device that does not confirm it is named. **Quitting**
+  switches off what scripts and SCPI clients switched on. Outputs you
+  switched on yourself stay on when QtDMM quits, and when you disconnect a
+  device.
 
 A real power supply (the OWON SPM series) has the same front, with more.
 The SPM has a multimeter in the same case: it gets a window of its own,

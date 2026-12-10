@@ -2182,6 +2182,19 @@ void ScpiServer::clientGone(quintptr client)
   m_errors.remove(client);
   m_tokenOf.remove(client);
   m_leaving.remove(client);
+  outputsOffOf(client);
+}
+
+void ScpiServer::releaseOutputs()
+{
+  revokeOutputs();
+  m_outputControl = false;
+  for (const quintptr client : m_remote.keys())
+    outputsOffOf(client);
+}
+
+void ScpiServer::outputsOffOf(quintptr client)
+{
   if (!m_remote.contains(client))
     return;
   const Remote r = m_remote.take(client);
@@ -2189,11 +2202,15 @@ void ScpiServer::clientGone(quintptr client)
   if (!r.hold)
     for (const auto &[device, ch] : r.on)
     {
-      // off is always allowed, as the emergency off
-      if (auto *supply = qobject_cast<PowerSupply *>(device.data()); supply && supply->state(ch).output)
-        off += supply->requestOutput(ch, false) ? 1 : 0;
-      else if (auto *gen = qobject_cast<FunctionGenerator *>(device.data()); gen && gen->state(ch).output)
-        off += gen->requestOutput(ch, false) ? 1 : 0;
+      // off is always allowed, as the emergency off; also when it does not
+      // read back as on yet: the "on" may still be on its way (R26-04)
+      if (auto *supply = qobject_cast<PowerSupply *>(device.data()))
+        supply->switchOff(ch);
+      else if (auto *gen = qobject_cast<FunctionGenerator *>(device.data()))
+        gen->switchOff(ch);
+      else
+        continue;
+      ++off;
     }
   Q_EMIT remoteClientsChanged(remoteClients());
   if (off > 0)

@@ -144,6 +144,11 @@ DMM\virtual-waveform=0
 DMM\virtual-min=2.5
 DMM\virtual-max=2.5
 
+[device-s]
+name=Supply
+order=4
+DMM\model=QtDMM Power supply
+
 [device-p]
 name=Power
 order=3
@@ -195,7 +200,7 @@ vxi11=false
     messages += more;
     std::fwrite(more.constData(), 1, size_t(more.size()), stderr);   // as forwarded before
   });
-  qtdmm.start(QString::fromLocal8Bit(argv[1]), { "--config-dir", cfg, "--config-id", "e2e", "--also", "b", "--also", "p" });
+  qtdmm.start(QString::fromLocal8Bit(argv[1]), { "--config-dir", cfg, "--config-id", "e2e", "--also", "b", "--also", "p", "--also", "s" });
   check(qtdmm.waitForStarted(5000), "qtdmm starts: " + qtdmm.errorString());
   // never left running: ended before ctest's timeout (60 s) ends the test
   QTimer::singleShot(45000, &qtdmm, [&qtdmm]
@@ -299,8 +304,12 @@ vxi11=false
   check(qAbs(value("POWER") - 3.75) < 1e-9, "Power again 3.75 W");
 
   qtdmm.terminate();
-  if (!qtdmm.waitForFinished(5000))
+  if (!qtdmm.waitForFinished(8000))
     qtdmm.kill();
   qtdmm.waitForFinished(2000);
+#ifndef Q_OS_WIN   // terminate() asks a window there, offscreen has none
+  check(qtdmm.exitStatus() == QProcess::NormalExit && qtdmm.exitCode() == 0,
+        QString("ends cleanly: %1, code %2").arg(qtdmm.exitStatus()).arg(qtdmm.exitCode()));
+#endif
   return failed == 0 ? 0 : 1;
 }
