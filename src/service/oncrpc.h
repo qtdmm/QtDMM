@@ -78,6 +78,8 @@ class TcpRpcServer : public QObject
 public:
   // Largest record (all fragments of one call) accepted; VXI-11 blocks are at most 64 KiB.
   static constexpr qsizetype kMaxRecord = 1024 * 1024;
+  // Connections at a time; more are dropped (each costs a file descriptor).
+  static constexpr int kMaxConnections = 32;
 
   explicit TcpRpcServer(const RpcDispatcher *dispatcher, QObject *parent = nullptr);
   bool listen(const QHostAddress &address, quint16 port);

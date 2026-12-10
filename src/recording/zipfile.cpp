@@ -123,12 +123,42 @@ std::optional<QByteArray> zipEntry(const QByteArray &zip, const QString &name, q
 
 std::optional<QList<ZipFileEntry>> zipFiles(const QByteArray &zip, qint64 maxTotal)
 {
-  if (maxTotal < 0)
+  QList<ZipFileEntry> files;
+  if (!zipVisit(zip, maxTotal, [&files](const ZipFileEntry &f) { files << f; return true; }))
     return std::nullopt;
+  return files;
+}
+
+std::optional<QStringList> zipNames(const QByteArray &zip)
+{
   mz_zip_archive archive{};
   if (!mz_zip_reader_init_mem(&archive, zip.constData(), size_t(zip.size()), 0))
     return std::nullopt;
-  QList<ZipFileEntry> files;
+  QStringList names;
+  bool ok = true;
+  const mz_uint count = mz_zip_reader_get_num_files(&archive);
+  for (mz_uint i = 0; ok && i < count; ++i)
+  {
+    mz_zip_archive_file_stat stat;
+    ok = mz_zip_reader_file_stat(&archive, i, &stat);
+    if (ok && !mz_zip_reader_is_file_a_directory(&archive, i))
+      names << QString::fromUtf8(stat.m_filename);
+  }
+  mz_zip_reader_end(&archive);
+  if (!ok)
+    return std::nullopt;
+  return names;
+}
+
+bool zipVisit(const QByteArray &zip, qint64 maxTotal, const std::function<bool(const ZipFileEntry &)> &visit)
+{
+  // text of a recording packs to a tenth or so, never to this
+  constexpr qint64 kMaxRatio = 200, kRatioFrom = qint64(100) << 20;
+  if (maxTotal < 0)
+    return false;
+  mz_zip_archive archive{};
+  if (!mz_zip_reader_init_mem(&archive, zip.constData(), size_t(zip.size()), 0))
+    return false;
   bool ok = true;
   const mz_uint count = mz_zip_reader_get_num_files(&archive);
   // the sizes the archive says first: a small file that unpacks to more
@@ -145,6 +175,7 @@ std::optional<QList<ZipFileEntry>> zipFiles(const QByteArray &zip, qint64 maxTot
         total += qint64(stat.m_uncomp_size);
     }
   }
+  ok = ok && (total <= kRatioFrom || total / kMaxRatio <= zip.size());
   for (mz_uint i = 0; ok && i < count; ++i)
   {
     if (mz_zip_reader_is_file_a_directory(&archive, i))
@@ -158,7 +189,7 @@ std::optional<QList<ZipFileEntry>> zipFiles(const QByteArray &zip, qint64 maxTot
     // an empty file: miniz's heap of 0 bytes may be none
     if (stat.m_uncomp_size == 0)
     {
-      files.append(ZipFileEntry{ QString::fromUtf8(stat.m_filename), QByteArray() });
+      ok = visit(ZipFileEntry{ QString::fromUtf8(stat.m_filename), QByteArray() });
       continue;
     }
     size_t size = 0;
@@ -166,12 +197,11 @@ std::optional<QList<ZipFileEntry>> zipFiles(const QByteArray &zip, qint64 maxTot
     ok = data != nullptr;
     if (ok)
     {
-      files.append(ZipFileEntry{ QString::fromUtf8(stat.m_filename), QByteArray(static_cast<const char *>(data), qsizetype(size)) });
+      const ZipFileEntry file{ QString::fromUtf8(stat.m_filename), QByteArray(static_cast<const char *>(data), qsizetype(size)) };
       mz_free(data);
+      ok = visit(file);
     }
   }
   mz_zip_reader_end(&archive);
-  if (!ok)
-    return std::nullopt;
-  return files;
+  return ok;
 }

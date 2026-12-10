@@ -220,6 +220,14 @@ void HislipServer::onReadyRead(QTcpSocket *s)
     if (quint64(in.size()) < kHeaderSize + len)
       return;
 
+    // asks on and on without reading the answers: they would fill the memory
+    if (s->bytesToWrite() > ScpiEndpoint::kMaxAnswers && s->flush() && s->bytesToWrite() > ScpiEndpoint::kMaxAnswers)
+    {
+      qCWarning(lcHislip) << "the client does not read its answers, disconnected";
+      s->abort();
+      return;
+    }
+
     const QByteArray payload = in.mid(kHeaderSize, qsizetype(len));
     in.remove(0, kHeaderSize + qsizetype(len));
     dispatch(s, type, ctrl, param, payload);

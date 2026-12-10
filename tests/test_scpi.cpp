@@ -9,6 +9,8 @@
 #include <QtCore>
 #include <QtNetwork>
 #include <QtTest>
+#include <memory>
+#include <vector>
 
 #include "service/mdnsbrowser.h"
 #include "service/mdnsresponder.h"
@@ -885,6 +887,49 @@ int main(int argc, char **argv)
         check(waitFor([&] { return page.state() == QAbstractSocket::UnconnectedState; }, 3000) && !supply.state(1).output,
               QString("http: a POST of %1 bytes disconnected, nothing switched").arg(target.size()));
       }
+      {
+        // no more than 32 clients; the first ones stay (R25-03)
+        std::vector<std::unique_ptr<QTcpSocket>> many;
+        for (int i = 0; i < 40; ++i)
+        {
+          many.push_back(std::make_unique<QTcpSocket>());
+          many.back()->connectToHost(QHostAddress::LocalHost, r.port());
+          many.back()->waitForConnected(2000);
+        }
+        check(waitFor([&] { return many.back()->state() == QAbstractSocket::UnconnectedState; }, 3000) && r.clientCount() == 32
+                && many.front()->state() == QAbstractSocket::ConnectedState,
+              QString("clients: %1 kept").arg(r.clientCount()));
+        // questions on and on, all answered in their order though the window gets its turn
+        QTcpSocket &first = *many.front();
+        const int asked = 20000;
+        first.write(QByteArray("*IDN?\n").repeated(asked) + "*OPC?\n");
+        QByteArray all;
+        check(waitFor([&] { all += first.readAll(); return all.endsWith("\n1\n"); }, 20000) && all.count('\n') == asked + 1,
+              QString("clients: %1 answers to %2 questions").arg(all.count('\n')).arg(asked + 1));
+      }
+      check(waitFor([&] { return r.clientCount() == 0; }, 3000), "clients: all gone");
+      {
+        // large answers: one message stops at the limit, a client that does
+        // not read gets them once it does (R25-02)
+        int dumps = 0;
+        r.setScreenshotSource([&dumps](const QByteArray &) { ++dumps; return QByteArray(1 << 20, 'x'); });
+        const QByteArray many = r.process(QByteArray("HCOP:SDUM:DATA?;:").repeated(100) + "SYST:ERR?");
+        check(many.size() < (20 << 20) && r.process("SYST:ERR?").startsWith("-223,"), QString("answers: stopped at %1 bytes").arg(many.size()));
+        dumps = 0;
+        QTcpSocket slow;
+        slow.setReadBufferSize(1 << 16);
+        slow.connectToHost(QHostAddress::LocalHost, r.port());
+        slow.waitForConnected(2000);
+        slow.write(QByteArray("HCOP:SDUM:DATA?\n").repeated(60));
+        slow.flush();
+        waitFor([] { return false; }, 1000);
+        check(dumps > 0 && dumps < 60, QString("answers: %1 of 60 made while nobody reads").arg(dumps));
+        qint64 got = 0;
+        slow.setReadBufferSize(0);
+        check(waitFor([&] { got += slow.readAll().size(); return got >= qint64(60) << 20; }, 20000) && dumps == 60, "answers: the rest when it reads");
+        r.setScreenshotSource({});
+      }
+      check(r.process("READ? (@1,1)").isEmpty() && r.process("SYST:ERR?").startsWith("-224,"), "channels: one twice is refused");
       QTcpSocket plain;
       plain.connectToHost(QHostAddress::LocalHost, r.port());
       plain.waitForConnected(2000);

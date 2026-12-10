@@ -188,6 +188,29 @@ int main(int argc, char **argv)
       if (fd >= 0)
         ::close(fd);
   }
+  // an instrument that never ends its answer: given up, no endless memory (R25-08)
+  {
+    QTcpServer endless;
+    endless.listen(QHostAddress::LocalHost, 0);
+    QTimer pour;
+    QObject::connect(&endless, &QTcpServer::newConnection, &endless, [&]
+    {
+      QTcpSocket *s = endless.nextPendingConnection();
+      QObject::connect(&pour, &QTimer::timeout, s, [s] { s->write(QByteArray(200000, 'x')); });
+      pour.start(10);
+    });
+    std::atomic<bool> stop{false};
+    TcpRawLink link("127.0.0.1", endless.serverPort(), 1000);
+    bool gone = false;
+    QByteArray answer;
+    QThread *thread = QThread::create([&] { if (link.write("*IDN?", stop)) answer = link.read(&gone, stop); });
+    thread->start();
+    check(waitFor([thread] { return thread->isFinished(); }, 5000) && gone && answer.isEmpty(),
+          "an answer without an end: the connection given up: " + link.error());
+    stop = true;
+    thread->wait();
+    delete thread;
+  }
   // close() while connecting does not wait for the connection (R23-02)
   {
     QList<int> fds;

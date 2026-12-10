@@ -6,7 +6,9 @@
 #include <QDateTime>
 #include <QList>
 #include <QString>
+#include <QStringList>
 
+#include <functional>
 #include <optional>
 
 /// A plain ZIP writer: local headers with the sizes known up front, no data
@@ -46,3 +48,9 @@ struct ZipFileEntry
 /// order; nothing when @p zip is no archive, a file cannot be unpacked or
 /// all of them unpacked would pass @p maxTotal bytes.
 std::optional<QList<ZipFileEntry>> zipFiles(const QByteArray &zip, qint64 maxTotal);
+/// The same, one file after the other given to @p visit, so only one of them
+/// is in memory; false stops. False as well as zipFiles() gives nothing, and
+/// for an archive that unpacks to far more than its size (a ZIP bomb).
+bool zipVisit(const QByteArray &zip, qint64 maxTotal, const std::function<bool(const ZipFileEntry &)> &visit);
+/// The names of its files, nothing unpacked; nothing when it is no archive.
+std::optional<QStringList> zipNames(const QByteArray &zip);

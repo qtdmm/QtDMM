@@ -4,6 +4,7 @@
 
 #include <QByteArray>
 #include <QHash>
+#include <QSet>
 #include <QHostAddress>
 #include <QList>
 #include <QMap>
@@ -264,6 +265,9 @@ private:
   /// from under its own readyRead.
   int m_running = 0;
   QList<QTcpSocket *> m_released;
+  /// Clients at a time, each way in on its own; more are dropped.
+  static constexpr int kMaxClients = 32;
+  QSet<QTcpSocket *> m_serving;   ///< onReadyRead() is at their lines now (a command may wait)
   QString m_error;
   QList<QPointer<ScpiDevice>> m_devices;
   int m_selected = 0;                ///< index into m_devices (INSTrument:NSELect - 1); -1: the one chosen was closed

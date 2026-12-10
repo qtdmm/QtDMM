@@ -11,11 +11,13 @@
 
 #include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QLoggingCategory>
 #include <QProcess>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QScopedValueRollback>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -34,6 +36,7 @@ namespace
 const char *kOverload = "9.9E+37";
 const char *kNotANumber = "9.91E+37";
 constexpr int kMaxErrors = 20;
+constexpr int kMaxBusyMs = 100;   // a client's lines at a stretch
 }
 
 ScpiServer::ScpiServer(QObject *parent)
@@ -262,8 +265,25 @@ void ScpiServer::onNewConnection(QTcpServer *server)
   QList<QTcpSocket *> &clients = local ? m_localClients : m_clients;
   while (QTcpSocket *s = server->nextPendingConnection())
   {
+    if (clients.size() >= kMaxClients)
+    {
+      qCWarning(lcScpi) << "too many clients, disconnected:" << s->peerAddress().toString();
+      s->abort();
+      s->deleteLater();
+      continue;
+    }
     clients << s;
+    // one that went without closing (cable, crash) makes room in time
+    s->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
+    // what it sends meanwhile waits in the system, not in our memory
+    s->setReadBufferSize(1 << 20);
     connect(s, &QTcpSocket::readyRead, this, [this, s]() { onReadyRead(s); });
+    // its answers fetched: on with its questions
+    connect(s, &QTcpSocket::bytesWritten, this, [this, s]()
+    {
+      if (s->canReadLine() && s->bytesToWrite() <= ScpiEndpoint::kMaxAnswers)
+        onReadyRead(s);
+    });
     connect(s, &QTcpSocket::disconnected, this, [this, s, local]()
     {
       (local ? m_localClients : m_clients).removeAll(s);
@@ -280,6 +300,11 @@ void ScpiServer::onNewConnection(QTcpServer *server)
 
 void ScpiServer::onReadyRead(QTcpSocket *socket)
 {
+  // called again while one of its commands waits (*OPC?): the loop below goes on with the rest
+  if (m_serving.contains(socket) || (!m_clients.contains(socket) && !m_localClients.contains(socket)))
+    return;
+  m_serving.insert(socket);
+  const auto served = qScopeGuard([this, socket] { m_serving.remove(socket); });
   // a web page can post to this port, also to one open for this computer
   // only: the browser runs here. Its request line comes before the body, so
   // none of the body is read. A long one may come without its end yet (R25-01)
@@ -299,8 +324,19 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
     pushError(-363, "Input buffer overrun");
     return;
   }
+  QElapsedTimer busy;
+  busy.start();
   while (socket->canReadLine())
   {
+    // answers not fetched: no more questions until they are (bytesWritten)
+    if (socket->bytesToWrite() > ScpiEndpoint::kMaxAnswers)
+      return;
+    // many lines at once: the window gets its turn in between
+    if (busy.hasExpired(kMaxBusyMs))
+    {
+      QTimer::singleShot(0, socket, [this, socket] { onReadyRead(socket); });
+      return;
+    }
     QByteArray line = socket->readLine();
     while (line.endsWith('\n') || line.endsWith('\r'))
       line.chop(1);
@@ -441,7 +477,14 @@ QList<int> ScpiServer::channels(const Command &cmd, int suffix)
       return {};
     }
     for (int c = from; c <= to; ++c)
+    {
+      if (out.contains(c))   // each once: the answer stays as short as the meter has channels
+      {
+        pushError(-224, QString("Illegal parameter value; channel %1 is in the list twice").arg(c));
+        return {};
+      }
       out << c;
+    }
   }
   return out;
 }
@@ -506,8 +549,14 @@ QByteArray ScpiServer::process(const QByteArray &message)
   }
 
   QStringList prefix;
+  qsizetype size = 0;
   for (const QString &unitRaw : units)
   {
+    if (size > ScpiEndpoint::kMaxAnswers)
+    {
+      pushError(-223, "Too much data; ask in several messages");
+      break;
+    }
     QString unit = unitRaw.trimmed();
     if (unit.isEmpty())
       continue;
@@ -555,6 +604,7 @@ QByteArray ScpiServer::process(const QByteArray &message)
     if (isQuery)
     {
       answers << answer;
+      size += answer.size();
       any = true;
     }
   }
