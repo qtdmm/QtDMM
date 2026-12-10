@@ -5851,122 +5851,122 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
 <context>
     <name>InstanceWidget</name>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="251"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="252"/>
         <source>QtDMM: Unsaved data</source>
         <translation>QtDMM : données non enregistrées</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="266"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="267"/>
         <source>Export data first</source>
         <translation>Exporter d&apos;abord</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="234"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="235"/>
         <source>Quit without saving</source>
         <translation>Quitter sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="119"/>
-        <location filename="../../src/ui/instancewidget.cpp" line="334"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="120"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="335"/>
         <source>Value %1</source>
         <translation>Valeur %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="234"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="235"/>
         <source>If you quit now it will be lost.</source>
         <translation>Si vous quittez maintenant, elles seront perdues.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="248"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="249"/>
         <source>Not saved: %1.</source>
         <translation>Non enregistré : %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="252"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="253"/>
         <source>&lt;font size=+2&gt;&lt;b&gt;Unsaved data&lt;/b&gt;&lt;/font&gt;&lt;p&gt;You still have unsaved measured data in memory. %1&lt;p&gt;Do you want to export your unsaved data first?</source>
         <translation>&lt;font size=+2&gt;&lt;b&gt;Données non enregistrées&lt;/b&gt;&lt;/font&gt;&lt;p&gt;Des mesures non enregistrées sont encore en mémoire. %1&lt;p&gt;Voulez-vous d&apos;abord les exporter ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="478"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="489"/>
         <source>Export failed: the device was closed meanwhile</source>
         <translation>Échec de l&apos;export : l&apos;appareil a été fermé entre-temps</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="430"/>
-        <location filename="../../src/ui/instancewidget.cpp" line="485"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="441"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="496"/>
         <source>Export failed: %1</source>
         <translation>Échec de l&apos;export : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="336"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="337"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="425"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5265"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="436"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5268"/>
         <source>nothing recorded</source>
         <translation>rien d&apos;enregistré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="512"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5240"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="523"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5243"/>
         <source>Clear deletes it.</source>
         <translation>Vider les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="512"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5241"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="523"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5244"/>
         <source>Clear without saving</source>
         <translation>Vider sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="536"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="547"/>
         <source>Live clears it.</source>
         <translation>Le direct les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="536"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="547"/>
         <source>Live without saving</source>
         <translation>Direct sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="557"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="568"/>
         <source>A new recording clears it.</source>
         <translation>Un nouvel enregistrement les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="557"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="568"/>
         <source>Record without saving</source>
         <translation>Enregistrer sans sauvegarder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="565"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="576"/>
         <source>It starts now. A recording at %1 starts by itself from Live.</source>
         <translation>Il démarre maintenant. Un enregistrement à %1 démarre de lui-même depuis le Direct.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="567"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="578"/>
         <source>It starts now. A recording at the threshold starts by itself from Live.</source>
         <translation>Il démarre maintenant. Un enregistrement au seuil démarre de lui-même depuis le Direct.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="622"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="633"/>
         <source>Automatic start at %1</source>
         <translation>Démarrage automatique à %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="624"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="635"/>
         <source>Raising threshold %1</source>
         <translation>Seuil montant %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="626"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="637"/>
         <source>Falling threshold %1</source>
         <translation>Seuil descendant %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="668"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="679"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
@@ -6651,47 +6651,47 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>&amp;Tableau des mesures</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2093"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2096"/>
         <source>&lt;p&gt;Drag a divider between two windows to share the space differently. Ctrl+drag a window (or drag its title bar) onto another one to swap them.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Faites glisser un séparateur entre deux fenêtres pour répartir l&apos;espace autrement. Faites glisser une fenêtre avec Ctrl (ou par sa barre de titre) sur une autre pour les échanger.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2095"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2098"/>
         <source>Displays on &amp;top</source>
         <translation>Afficheurs en &amp;haut</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2096"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2099"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Displays on top&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The displays share a strip at the top, the graph takes the rest and the readings table a column on the right; everything follows the window size.&lt;/p&gt;%1&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Afficheurs en haut&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Les afficheurs se partagent une bande en haut, le graphique prend le reste et le tableau des mesures une colonne à droite ; tout suit la taille de la fenêtre.&lt;/p&gt;%1&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2100"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2103"/>
         <source>Displays on the &amp;left</source>
         <translation>Afficheurs à &amp;gauche</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2101"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2104"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Displays on the left&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The displays share a column on the left, the graph and the readings table take the rest; everything follows the window size.&lt;/p&gt;%1&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Afficheurs à gauche&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Les afficheurs se partagent une colonne à gauche, le graphique et le tableau des mesures prennent le reste ; tout suit la taille de la fenêtre.&lt;/p&gt;%1&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2105"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2108"/>
         <source>F&amp;ixed</source>
         <translation>Fi&amp;xe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2106"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2109"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Fixed&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Keeps the layout as it is: from Displays on top or on the left as they are, from Free the windows snap into a grid made from their positions. A window shown later gets a place at the edge.&lt;/p&gt;%1&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Fixe&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Garde la disposition telle quelle : depuis Afficheurs en haut ou à gauche telle qu&apos;elle est, depuis Libre les fenêtres s&apos;alignent sur une grille tirée de leurs positions. Une fenêtre affichée plus tard obtient une place au bord.&lt;/p&gt;%1&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2111"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2114"/>
         <source>&amp;Free</source>
         <translation>&amp;Libre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2116"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2119"/>
         <source>&amp;Hide title bars</source>
         <translation>&amp;Masquer les barres de titre</translation>
     </message>
@@ -6747,83 +6747,83 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Ajouter un appareil&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pas à pas : comment le multimètre est connecté, lequel c&apos;est, et s&apos;il va dans cette fenêtre ou une nouvelle. Il est gardé dans Mes appareils.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2112"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2115"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Free&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Place and size the windows as you like; Ctrl+drag moves a window, also one without title bar.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Libre&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Placez et dimensionnez les fenêtres comme vous voulez ; Ctrl+glisser déplace une fenêtre, même sans barre de titre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2120"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2123"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Hide title bars&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Windows without title bar sit flush next to each other. Right-click the display or the meter for the window&apos;s menu; Ctrl+drag moves a window, in the arranged modes onto another one to swap them.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Masquer les barres de titre&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Les fenêtres sans barre de titre sont accolées. Un clic droit sur l&apos;afficheur ou l&apos;instrument ouvre le menu de la fenêtre ; Ctrl+glisser déplace une fenêtre, dans les modes disposés sur une autre pour les échanger.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2140"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2143"/>
         <source>&amp;Arrange</source>
         <translation>Dispo&amp;ser</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2205"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2208"/>
         <source>Arrange the windows</source>
         <translation>Disposer les fenêtres</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2219"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2222"/>
         <source>D&amp;esign</source>
         <translation>&amp;Apparence</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2221"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2224"/>
         <source>&amp;System</source>
         <translation>&amp;Système</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2222"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2225"/>
         <source>&amp;Dark</source>
         <translation>S&amp;ombre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2844"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2847"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Full screen&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the whole screen for the instruments, e.g. on a lab monitor. The same key again returns to the normal window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Plein écran&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Utiliser tout l’écran pour les instruments, par ex. sur un moniteur de laboratoire. La même touche à nouveau revient à la fenêtre normale.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2904"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2907"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Copy graph image&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Puts a picture of the graph on the clipboard, ready to paste into a report or a chat.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Copier l&apos;image du graphique&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Place une image du graphique dans le presse-papiers, prête à coller dans un rapport ou une discussion.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2990"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2993"/>
         <source>The toolbar is hidden. The arrow at the right end of the status line brings it back.</source>
         <translation>La barre d&apos;outils est masquée. La flèche à l&apos;extrémité droite de la ligne d&apos;état la fait revenir.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2992"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2995"/>
         <source>The toolbar is hidden. %1 brings it back, and so does the arrow at the right end of the status line.</source>
         <translation>La barre d&apos;outils est masquée. %1 la fait revenir, de même que la flèche à l&apos;extrémité droite de la ligne d&apos;état.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3070"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3073"/>
         <source>&lt;h2&gt;QtDMM %1&lt;/h2&gt;&lt;p&gt;A readout and transient recorder for digital multimeters.&lt;/p&gt;&lt;p&gt;Built with &lt;b&gt;Qt&lt;/b&gt; %2. Licensed under the &lt;b&gt;GNU GPL 3 or later&lt;/b&gt; (versions before 0.9.0 under GPL 2 or later).&lt;/p&gt;&lt;p&gt;0.9.5 onwards: tuxmaster and contributors, see the AUTHORS file.&lt;br&gt;0.9.3 and before: &amp;copy; 2001-2016 M. Toussaint &amp;lt;&lt;a href=&apos;mailto:qtdmm@mtoussaint.de&apos;&gt;qtdmm@mtoussaint.de&lt;/a&gt;&amp;gt;&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://qtdmm.de&apos;&gt;qtdmm.de&lt;/a&gt; &amp;middot; Contact: &lt;a href=&apos;mailto:hello@qtdmm.de&apos;&gt;hello@qtdmm.de&lt;/a&gt;&lt;br&gt;Source and bug reports: &lt;a href=&apos;https://github.com/qtdmm/QtDMM&apos;&gt;github.com/qtdmm/QtDMM&lt;/a&gt;&lt;br&gt;Symbols from the &lt;b&gt;Oxygen&lt;/b&gt; and &lt;b&gt;Breeze&lt;/b&gt; icon themes of the KDE community (LGPL 3); QtDMM&apos;s own symbols are drawn in its style.&lt;/p&gt;</source>
         <translation>&lt;h2&gt;QtDMM %1&lt;/h2&gt;&lt;p&gt;Affichage et enregistreur de transitoires pour multimètres numériques.&lt;/p&gt;&lt;p&gt;Construit avec &lt;b&gt;Qt&lt;/b&gt; %2. Sous licence &lt;b&gt;GNU GPL 3 ou ultérieure&lt;/b&gt; (versions antérieures à 0.9.0 sous GPL 2 ou ultérieure).&lt;/p&gt;&lt;p&gt;À partir de 0.9.5 : tuxmaster et contributeurs, voir le fichier AUTHORS.&lt;br&gt;0.9.3 et antérieures : &amp;copy; 2001-2016 M. Toussaint &amp;lt;&lt;a href=&apos;mailto:qtdmm@mtoussaint.de&apos;&gt;qtdmm@mtoussaint.de&lt;/a&gt;&amp;gt;&lt;/p&gt;&lt;p&gt;Site web : &lt;a href=&apos;https://qtdmm.de&apos;&gt;qtdmm.de&lt;/a&gt; &amp;middot; Contact : &lt;a href=&apos;mailto:hello@qtdmm.de&apos;&gt;hello@qtdmm.de&lt;/a&gt;&lt;br&gt;Sources et rapports de bogues : &lt;a href=&apos;https://github.com/qtdmm/QtDMM&apos;&gt;github.com/qtdmm/QtDMM&lt;/a&gt;&lt;br&gt;Les symboles proviennent des thèmes d&apos;icônes &lt;b&gt;Oxygen&lt;/b&gt; et &lt;b&gt;Breeze&lt;/b&gt; de la communauté KDE (LGPL 3) ; les symboles propres à QtDMM sont dessinés dans son style.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4684"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4687"/>
         <source>Show the toolbar</source>
         <translation>Afficher la barre d&apos;outils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4684"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4687"/>
         <source>Hide the toolbar</source>
         <translation>Masquer la barre d&apos;outils</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="739"/>
         <location filename="../../src/ui/mainwindow.cpp" line="740"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="1965"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3439"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3547"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3553"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3560"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1968"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3442"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3550"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3556"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3563"/>
         <source>S&amp;ources...</source>
         <translation>S&amp;ources...</translation>
     </message>
@@ -6846,8 +6846,8 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <location filename="../../src/ui/mainwindow.cpp" line="1589"/>
         <location filename="../../src/ui/mainwindow.cpp" line="1740"/>
         <location filename="../../src/ui/mainwindow.cpp" line="1746"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="4159"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5905"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4162"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5908"/>
         <source>%1: %2</source>
         <translation>%1 : %2</translation>
     </message>
@@ -6868,7 +6868,7 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1318"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3647"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3650"/>
         <source>&amp;Hide view</source>
         <translation>&amp;Masquer la vue</translation>
     </message>
@@ -6913,360 +6913,360 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2426"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2429"/>
         <source>Show or hide the project&apos;s window; without a project: a new one. The arrow: new, open, the last ones</source>
         <translation>Afficher ou masquer la fenêtre du projet ; sans projet : un nouveau. La flèche : nouveau, ouvrir, les derniers ouverts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="1935"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="1942"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="1949"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="1956"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="1969"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="1978"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1938"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1945"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1952"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1959"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1972"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="1981"/>
         <source>&amp;New...</source>
         <translation>&amp;Nouveau...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2221"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2224"/>
         <source>&amp;Light</source>
         <translation>&amp;Clair</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2222"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2225"/>
         <source>Light &amp;Metal</source>
         <translation>&amp;Métal clair</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2223"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2226"/>
         <source>Dark Me&amp;tal</source>
         <translation>Mé&amp;tal sombre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2694"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2697"/>
         <source>Connected: %1</source>
         <translation>Connecté : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2827"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2830"/>
         <source>&amp;Log...</source>
         <translation>&amp;Journal...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2829"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2832"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Log&lt;/span&gt;&lt;/p&gt;&lt;p&gt;What QtDMM did: errors, connection states and messages of the program, with the levels to show, a search and the export to attach to a report.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Journal&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Ce que QtDMM a fait : erreurs, états de connexion et messages du programme, avec les niveaux à afficher, une recherche et l&apos;export à joindre à un rapport.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2840"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2843"/>
         <source>&amp;Full screen</source>
         <translation>&amp;Plein écran</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2849"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2852"/>
         <source>Hide &amp;toolbar</source>
         <translation>Masquer la &amp;barre d&apos;outils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2853"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2856"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Hide toolbar&lt;/span&gt;&lt;/p&gt;&lt;p&gt;More room for the instruments. The menu stays at hand with F7, the same key again brings the toolbar back.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Masquer la barre d&apos;outils&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Plus de place pour les instruments. Le menu reste accessible avec F7 ; la même touche fait revenir la barre d&apos;outils.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2864"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2867"/>
         <source>Zoom &amp;in</source>
         <translation>Zoom ava&amp;nt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2872"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2875"/>
         <source>Zoom &amp;out</source>
         <translation>Zoom a&amp;rrière</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2880"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2883"/>
         <source>Show &amp;whole recording</source>
         <translation>Afficher tout l’&amp;enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2889"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2892"/>
         <source>&amp;Note in the graph...</source>
         <translation>&amp;Note dans le graphique…</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2892"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2895"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Note in the graph&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sets a note at the newest reading: a flag with its title under the graph, its text on a click. In the graph&apos;s context menu also where you clicked; N in the graph does the same.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Note dans le graphique&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Place une note sur la mesure la plus récente : un fanion avec son titre sous le graphique, son texte au clic. Dans le menu contextuel du graphique aussi à l&apos;endroit cliqué ; N dans le graphique fait de même.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2901"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2904"/>
         <source>Cop&amp;y graph image</source>
         <translation>Copier le graphe comme &amp;image</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2929"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2932"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2929"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2932"/>
         <source>Recording and graph</source>
         <translation>Enregistrement et graphique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2929"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2932"/>
         <source>Windows</source>
         <translation>Fenêtres</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2930"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2933"/>
         <source>Settings and help</source>
         <translation>Paramètres et aide</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2933"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2936"/>
         <source>Record / Stop</source>
         <translation>Enregistrer / Arrêter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2945"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2948"/>
         <source>Settings</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2946"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2949"/>
         <source>Recording settings</source>
         <translation>Paramètres d&apos;enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2995"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2998"/>
         <source>The menu opens with %1.</source>
         <translation>Le menu s&apos;ouvre avec %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2996"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2999"/>
         <source>Hide toolbar</source>
         <translation>Masquer la barre d&apos;outils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2997"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3000"/>
         <source>&amp;Do not show this again</source>
         <translation>&amp;Ne plus afficher</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3048"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3051"/>
         <source>Stop recording</source>
         <translation>Arrêter l&apos;enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3048"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3051"/>
         <source>Start recording</source>
         <translation>Démarrer l&apos;enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3067"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3070"/>
         <source>About QtDMM</source>
         <translation>À propos de QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3087"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3090"/>
         <source>Supported devices...</source>
         <translation>Appareils pris en charge…</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1318"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3647"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3650"/>
         <source>&amp;Close window</source>
         <translation>&amp;Fermer la fenêtre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3681"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3684"/>
         <source>&amp;Alarms...</source>
         <translation>&amp;Alarmes...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4005"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4008"/>
         <source>A front panel shows the values of its own device</source>
         <translation>Une face avant affiche les valeurs de son propre appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4021"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4024"/>
         <source>New &amp;Poincaré plot</source>
         <translation>Nouveau diagramme de &amp;Poincaré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4024"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4027"/>
         <source>In the &amp;graph</source>
         <translation>Dans le &amp;graphique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4170"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4173"/>
         <source>Value %1</source>
         <translation>Valeur %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4456"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4459"/>
         <source>The changes connect it anew, which discards its recording, which is not saved.</source>
         <translation>Les modifications le reconnectent, ce qui abandonne son enregistrement, qui n&apos;est pas sauvegardé.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4458"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4461"/>
         <source>%1: the changes take effect when it is connected next</source>
         <translation>%1 : les modifications prendront effet à la prochaine connexion</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4513"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4516"/>
         <source>Its port is in use by %1.</source>
         <translation>Son port est utilisé par %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4514"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4517"/>
         <source>Not connected. Connect takes it out of My devices.</source>
         <translation>Non connecté. Connecter le sort de Mes appareils.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4560"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4563"/>
         <source>%1 is connected already</source>
         <translation>%1 est déjà connecté</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4561"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4564"/>
         <source>%1: its port is in use by %2</source>
         <translation>%1 : son port est utilisé par %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4567"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4570"/>
         <source>%1: waiting for the device</source>
         <translation>%1 : en attente de l&apos;appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4569"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4572"/>
         <source>%1 connected</source>
         <translation>%1 connecté</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5349"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5352"/>
         <source>Exported to %1</source>
         <translation>Exporté vers %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5271"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5351"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5274"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5354"/>
         <source>Export failed: %1</source>
         <translation>Échec de l&apos;export : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5367"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5370"/>
         <source>Live in LabPlot: start a recording first</source>
         <translation>En direct dans LabPlot : démarrez d&apos;abord un enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5381"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5384"/>
         <source>live</source>
         <translation>direct</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5399"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5402"/>
         <source>Live in LabPlot: the recording ended, the file has all of it</source>
         <translation>En direct dans LabPlot : l&apos;enregistrement est terminé, le fichier le contient en entier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5405"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5411"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5408"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5414"/>
         <source>Live in LabPlot: %1</source>
         <translation>En direct dans LabPlot : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5526"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5529"/>
         <source>Bench “%1” saved in the project “%2”</source>
         <translation>Banc de mesure «&#xa0;%1&#xa0;» enregistré dans le projet «&#xa0;%2&#xa0;»</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5527"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5530"/>
         <source>Bench “%1” saved</source>
         <translation>Banc de mesure «&#xa0;%1&#xa0;» enregistré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5727"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5730"/>
         <source>Take the bench along into “%1”?</source>
         <translation>Emporter le banc dans « %1 » ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5729"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5732"/>
         <source>&amp;Take along</source>
         <translation>&amp;Emporter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5730"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5733"/>
         <source>&amp;Discard</source>
         <translation>&amp;Abandonner</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5806"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5809"/>
         <source>Bench “%1” moved into “%2”</source>
         <translation>Banc « %1 » déplacé dans « %2 »</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5825"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5828"/>
         <source>QtDMM: Move bench</source>
         <translation>QtDMM : Déplacer le banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5838"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5841"/>
         <source>Could not move %1: it cannot be removed where it is.</source>
         <translation>Impossible de déplacer %1 : il ne peut pas être supprimé de son emplacement.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5862"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5865"/>
         <source>&amp;New project...</source>
         <translation>&amp;Nouveau projet...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5872"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5875"/>
         <source>&amp;Other project...</source>
         <translation>&amp;Autre projet...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5875"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5878"/>
         <source>Move bench to project</source>
         <translation>Déplacer le banc de mesure dans un projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5876"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5879"/>
         <source>QtDMM project (%1 %2)</source>
         <translation>Projet QtDMM (%1 %2)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5971"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5974"/>
         <source>It was imported before: “%1”.</source>
         <translation>Il a déjà été importé : « %1 ».</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5974"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5977"/>
         <source>&amp;Open existing</source>
         <translation>&amp;Ouvrir l’existant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5975"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5978"/>
         <source>Import &amp;again</source>
         <translation>Importer à &amp;nouveau</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6048"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6051"/>
         <source>Bench loaded</source>
         <translation>Banc de mesure chargé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6052"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6055"/>
         <source>back in My devices: %1</source>
         <translation>de retour dans Mes appareils : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6054"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6057"/>
         <source>the programs of their alarms were left out, set them again in Alarms...</source>
         <translation>les programmes de leurs alarmes ont été omis, à redéfinir dans Alarmes...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6056"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6059"/>
         <source>%1 without its key: enter it in the device settings</source>
         <translation>%1 sans sa clé : saisissez-la dans les réglages de l&apos;appareil</translation>
     </message>
@@ -7276,42 +7276,42 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>Appareils : afficher ou masquer la barre latérale avec Mes appareils et les appareils ouverts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3602"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3605"/>
         <source>Hide &amp;controls</source>
         <translation>Masquer les &amp;commandes</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3396"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3399"/>
         <source>&amp;Classic</source>
         <translation>&amp;Classique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3396"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3399"/>
         <source>&amp;Backlight blue</source>
         <translation>Rétroéclairage &amp;bleu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3397"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3400"/>
         <source>&amp;Amber</source>
         <translation>&amp;Ambre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3397"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3400"/>
         <source>&amp;High contrast</source>
         <translation>Contraste é&amp;levé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3398"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3401"/>
         <source>C&amp;ustom (from the settings)</source>
         <translation>&amp;Personnalisé (des réglages)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3661"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3664"/>
         <source>PASS/FAIL &amp;test</source>
         <translation>&amp;Test PASS/FAIL</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3676"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3679"/>
         <source>L&amp;imits...</source>
         <translation>L&amp;imites...</translation>
     </message>
@@ -7478,59 +7478,59 @@ Pas de permission ? Le capteur a besoin d’une règle udev pour l’ID USB %1:%
         <translation>Enregistrements (*.%1 *.csv *.txt);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2127"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2130"/>
         <source>Loc&amp;k layout</source>
         <translation>&amp;Verrouiller la disposition</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2153"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2156"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Load bench&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Takes a set-up saved with &lt;i&gt;Save bench&lt;/i&gt;: the devices connected (others close), which windows are shown with which values, the arrangement, title bars, toolbar, design and the size of the main window. A device missing in My devices is added back from the file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Charger le banc de mesure&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Reprend un montage enregistré avec &lt;i&gt;Enregistrer le banc de mesure&lt;/i&gt; : les appareils connectés (les autres sont fermés), les fenêtres affichées et leurs valeurs, la disposition, les barres de titre, la barre d&apos;outils, le thème et la taille de la fenêtre principale. Un appareil absent de Mes appareils est recréé à partir du fichier.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2160"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2163"/>
         <source>&amp;Recent benches</source>
         <translation>Bancs de mesure &amp;récents</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2194"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2197"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Move bench to project&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Moves the bench into a new project or another one and opens that: its file goes into the project&apos;s benches (no copy stays); a bench not saved yet goes along and is saved there.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Déplacer le banc de mesure dans un projet&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Déplace le banc de mesure dans un nouveau projet ou un autre et l&apos;ouvre : son fichier va dans les bancs du projet (aucune copie ne reste) ; un banc pas encore enregistré suit et y est enregistré.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2527"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2530"/>
         <source>value %1</source>
         <translation>valeur %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2645"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2648"/>
         <source>%1
 Set up its formula anew.</source>
         <translation>%1
 Configurez à nouveau sa formule.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2464"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2467"/>
         <source>Calculated</source>
         <translation>Calculé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2457"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2460"/>
         <source>Simulated</source>
         <translation>Simulé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3046"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3049"/>
         <source>&amp;Stop</source>
         <translation>Ar&amp;rêter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3046"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3049"/>
         <source>Rec&amp;ord</source>
         <translation>&amp;Enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3477"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3480"/>
         <source>Remove &amp;time cursors</source>
         <translation>Retirer les c&amp;urseurs de temps</translation>
     </message>
@@ -7552,7 +7552,7 @@ Configurez à nouveau sa formule.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1036"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3423"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3426"/>
         <source>Show &amp;photo</source>
         <translation>Afficher la &amp;photo</translation>
     </message>
@@ -7562,145 +7562,145 @@ Configurez à nouveau sa formule.</translation>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Appareils&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Le panneau latéral avec Mes appareils : le menu contextuel d&apos;un appareil le connecte, propose ses réglages, renommer et retirer ; un double-clic le connecte ou affiche sa face avant. Faites glisser une entrée pour changer l&apos;ordre.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2151"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2154"/>
         <source>&amp;Load bench...</source>
         <translation>&amp;Charger le banc de mesure...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2164"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2167"/>
         <source>&amp;Save bench</source>
         <translation>&amp;Enregistrer le banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2167"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2170"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Save bench&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Writes the set-up into the file of the bench in use, with a new picture of the windows; a bench not saved yet asks for its name first, as &lt;i&gt;Save bench as&lt;/i&gt;. A star after the bench&apos;s name in the sidebar: it differs from its file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Enregistrer le banc de mesure&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Écrit le montage dans le fichier du banc de mesure en cours, avec une nouvelle image des fenêtres ; un banc de mesure jamais enregistré demande d&apos;abord son nom, comme &lt;i&gt;Enregistrer le banc de mesure sous&lt;/i&gt;. Une étoile après le nom du banc de mesure dans la barre latérale : il diffère de son fichier.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2173"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2176"/>
         <source>Save bench &amp;as...</source>
         <translation>Enregistrer le banc de mesure &amp;sous...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2175"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2178"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Save bench as&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Writes the set-up to a file, under a name and a description, with a picture of the windows: the devices connected (a copy of their entries in My devices), which windows are shown with which values, the arrangement, title bars, toolbar, design and the size of the main window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Enregistrer le banc de mesure sous&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Écrit le montage dans un fichier, avec un nom, une description et une image des fenêtres : les appareils connectés (une copie de leurs entrées dans Mes appareils), les fenêtres affichées et leurs valeurs, la disposition, les barres de titre, la barre d&apos;outils, le thème et la taille de la fenêtre principale.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2181"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2184"/>
         <source>New &amp;empty bench</source>
         <translation>Nouveau banc de mesure &amp;vide</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2183"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2186"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;New empty bench&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Switches the outputs of supplies and generators off, closes every device and starts the windows anew; an open project stays open. A changed bench and recordings not saved are asked about first. &lt;i&gt;Save bench&lt;/i&gt; then asks for the new bench&apos;s name.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Nouveau banc de mesure vide&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Coupe les sorties des alimentations et des générateurs, ferme tous les appareils et recommence les fenêtres ; un projet ouvert reste ouvert. Un banc de mesure modifié et des enregistrements non sauvegardés font l&apos;objet d&apos;une question avant. &lt;i&gt;Enregistrer le banc de mesure&lt;/i&gt; demande ensuite le nom du nouveau banc de mesure.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2189"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2192"/>
         <source>Move bench to &amp;project</source>
         <translation>Déplacer le banc dans un &amp;projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2237"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2240"/>
         <source>All outputs off</source>
         <translation>Toutes les sorties coupées</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2239"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2242"/>
         <source>All outputs off, %1 devices</source>
         <translation>Toutes les sorties coupées, %1 appareils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2277"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2280"/>
         <source>ALL OFF</source>
         <translation>TOUT OFF</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2278"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2281"/>
         <source>Every output off: all power supplies and generators, also those set by a logic node (Ctrl+Pause)</source>
         <translation>Couper toutes les sorties : toutes les alimentations et tous les générateurs, aussi ceux pilotés par un nœud logique (Ctrl+Pause)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2459"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="2649"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2462"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2652"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2461"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="2650"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2464"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2653"/>
         <source>Function generator</source>
         <translation>Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2647"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2650"/>
         <source>Integral</source>
         <translation>Intégrale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2648"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2651"/>
         <source>Simulated values</source>
         <translation>Valeurs simulées</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2651"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2654"/>
         <source>Calculated value</source>
         <translation>Valeur calculée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2822"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2825"/>
         <source>Check for &amp;updates...</source>
         <translation>Rechercher des mi&amp;ses à jour...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2825"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2828"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Check for updates&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Looks whether a newer QtDMM is out and offers it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Rechercher des mises à jour&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Vérifie si un QtDMM plus récent est sorti et le propose.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3134"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3137"/>
         <source>Profile&amp;s...</source>
         <translation>Pro&amp;fils...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3192"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3221"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3195"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3224"/>
         <source>QtDMM: Quit</source>
         <translation>QtDMM : Quitter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3221"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3224"/>
         <source>Quit without saving</source>
         <translation>Quitter sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3365"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3368"/>
         <source>&amp;Hold</source>
         <translation>&amp;Figer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3370"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3373"/>
         <source>&amp;Copy</source>
         <translation>&amp;Copier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3371"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3374"/>
         <source>&amp;Save...</source>
         <translation>&amp;Enregistrer...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3475"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3478"/>
         <source>&amp;Undo zoom</source>
         <translation>&amp;Annuler le zoom</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3495"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3498"/>
         <source>Out&amp;put</source>
         <translation>Sor&amp;tie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3440"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3443"/>
         <source>&amp;Load recording...</source>
         <translation>&amp;Charger un enregistrement...</translation>
     </message>
@@ -7725,17 +7725,17 @@ Configurez à nouveau sa formule.</translation>
         <translation>Scripts Python qui pilotent le banc : lancer, arrêter, en écrire un nouveau</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2131"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2134"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Lock layout&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The windows as a front panel: sidebar, toolbar and title bars go, the windows can be neither moved, resized nor closed. The meter keys, the graph and the display&apos;s menu still work. Ctrl+L or the display&apos;s menu unlocks it. With F11 it fills the screen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Verrouiller la disposition&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Les fenêtres comme une face avant : la barre latérale, la barre d&apos;outils et les barres de titre disparaissent, les fenêtres ne peuvent être ni déplacées, ni redimensionnées, ni fermées. Les touches de l&apos;appareil, le graphique et le menu de l&apos;affichage fonctionnent toujours. Ctrl+L ou le menu de l&apos;affichage la déverrouille. Avec F11, elle remplit l&apos;écran.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2258"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2261"/>
         <source>SCPI clients that set or switched outputs. When one disconnects, the outputs it switched on go off again (unless it sent QTDMM:REMote:HOLD ON).</source>
         <translation>Clients SCPI qui ont réglé ou commuté des sorties. Quand l&apos;un se déconnecte, les sorties qu&apos;il a allumées s&apos;éteignent (sauf s&apos;il a envoyé QTDMM:REMote:HOLD ON).</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/mainwindow.cpp" line="2265"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2268"/>
         <source>Remote control: %n script(s)</source>
         <translation>
             <numerusform>Commande à distance : %n script</numerusform>
@@ -7743,7 +7743,7 @@ Configurez à nouveau sa formule.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/mainwindow.cpp" line="2270"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2273"/>
         <source>A script disconnected: %n output(s) it switched on are off</source>
         <translation>
             <numerusform>Un script s&apos;est déconnecté : %n sortie qu&apos;il avait allumée est éteinte</numerusform>
@@ -7751,12 +7751,12 @@ Configurez à nouveau sa formule.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="2305"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="2308"/>
         <source>The layout is locked: click to unlock it</source>
         <translation>La disposition est verrouillée : cliquez pour la déverrouiller</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/mainwindow.cpp" line="3193"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3196"/>
         <source>%n script(s) still running. Quitting stops them.</source>
         <translation>
             <numerusform>%n script est encore en cours. Quitter l&apos;arrête.</numerusform>
@@ -7764,182 +7764,182 @@ Configurez à nouveau sa formule.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3194"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3197"/>
         <source>&amp;Quit</source>
         <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3364"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3367"/>
         <source>Pi&amp;cture</source>
         <translation>&amp;Image</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3394"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3445"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3568"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3585"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3397"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3448"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3571"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3588"/>
         <source>Colour &amp;scheme</source>
         <translation>Schéma de c&amp;ouleurs</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3402"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3455"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3578"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3405"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3458"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3581"/>
         <source>&amp;Default</source>
         <translation>Par &amp;défaut</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3442"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3445"/>
         <source>Back to the &amp;device</source>
         <translation>Re&amp;tour à l&apos;appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3580"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3583"/>
         <source>&amp;Dark studio</source>
         <translation>Studio &amp;sombre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3581"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3584"/>
         <source>Classic &amp;ivory</source>
         <translation>&amp;Ivoire classique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3642"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3645"/>
         <source>&amp;Unlock layout</source>
         <translation>&amp;Déverrouiller la disposition</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3660"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3663"/>
         <source>Limits &amp;&amp; &amp;alarms</source>
         <translation>Limites et &amp;alarmes</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3758"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3761"/>
         <source>off</source>
         <translation>arrêté</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3758"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3761"/>
         <source>failed</source>
         <translation>échec</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3759"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3762"/>
         <source>1 client</source>
         <translation>1 client</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3759"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3762"/>
         <source>%1 clients</source>
         <translation>%1 clients</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3761"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3764"/>
         <source>%1 could not start: %2. Double-click for its settings.</source>
         <translation>%1 n&apos;a pas pu démarrer : %2. Double-clic pour ses réglages.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3763"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3766"/>
         <source>%1 is off. Double-click for its settings.</source>
         <translation>%1 est arrêté. Double-clic pour ses réglages.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3765"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3768"/>
         <source>HiSLIP for VISA (NI-VISA, LabVIEW, PyVISA): %1, %2 connected.</source>
         <translation>HiSLIP pour VISA (NI-VISA, LabVIEW, PyVISA) : %1, %2 connecté(s).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3769"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3772"/>
         <source>Web view: %1, 1 browser watching. Double-click opens it.</source>
         <translation>Vue web : %1, 1 navigateur regarde. Un double clic l’ouvre.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3770"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3773"/>
         <source>Web view: %1, %2 browsers watching. Double-click opens it.</source>
         <translation>Vue web : %1, %2 navigateurs regardent. Un double clic l’ouvre.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3772"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3775"/>
         <source>Announced as &quot;%1&quot; (without the link&apos;s secret).</source>
         <translation>Annoncé comme « %1 » (sans le secret du lien).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3775"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3778"/>
         <source>VXI-11 for VISA and lxi-tools: %1, %2 connected.</source>
         <translation>VXI-11 pour VISA et lxi-tools : %1, %2 connecté(s).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3777"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3780"/>
         <source>SCPI server (raw socket) on %1, %2 connected.</source>
         <translation>Serveur SCPI (socket brut) sur %1, %2 connecté(s).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3790"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3793"/>
         <source>Web view</source>
         <translation>Vue web</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3800"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3803"/>
         <source>Scan it with a phone or tablet in the same network. Whoever has the link can watch.</source>
         <translation>Scannez-le avec un téléphone ou une tablette sur le même réseau. Qui a le lien peut regarder.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3861"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3864"/>
         <source>Readings table</source>
         <translation>Tableau des mesures</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3991"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3994"/>
         <source>A graph showing a loaded recording takes no values of a device: Back to the device in its menu</source>
         <translation>Un graphe qui montre un enregistrement chargé ne prend pas de valeurs d&apos;un appareil : « Retour à l&apos;appareil » dans son menu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4020"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4023"/>
         <source>New &amp;needle meter</source>
         <translation>Nouveau &amp;galvanomètre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4022"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4025"/>
         <source>New &amp;histogram</source>
         <translation>Nouvel &amp;histogramme</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4023"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4026"/>
         <source>New &amp;heatmap</source>
         <translation>Nouvelle carte &amp;thermique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4025"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4028"/>
         <source>New g&amp;raph</source>
         <translation>Nouveau g&amp;raphique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4521"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4524"/>
         <source>Not connected.</source>
         <translation>Non connecté.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4522"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4525"/>
         <source>Connecting ...</source>
         <translation>Connexion …</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4523"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4526"/>
         <source>Connected, but the meter sends nothing.</source>
         <translation>Connecté, mais l&apos;appareil n&apos;envoie rien.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4524"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4527"/>
         <source>The connection went away; QtDMM tries again.</source>
         <translation>La connexion a été perdue ; QtDMM réessaie.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4526"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4529"/>
         <source>Connected, readings are coming in.</source>
         <translation>Connecté, les mesures arrivent.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/mainwindow.cpp" line="4527"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4530"/>
         <source>Connected, no reading for %n s.</source>
         <translation>
             <numerusform>Connecté, aucune mesure depuis %n s.</numerusform>
@@ -7947,7 +7947,7 @@ Configurez à nouveau sa formule.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/mainwindow.cpp" line="4532"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4535"/>
         <source>Last reading %n s ago.</source>
         <translation>
             <numerusform>Dernière mesure il y a %n s.</numerusform>
@@ -7955,266 +7955,266 @@ Configurez à nouveau sa formule.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4534"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4537"/>
         <source>The meter&apos;s battery is low.</source>
         <translation>La pile de l&apos;appareil est faible.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4536"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4539"/>
         <source>The meter&apos;s battery is half full.</source>
         <translation>La pile de l&apos;appareil est à moitié pleine.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4538"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4541"/>
         <source>The meter&apos;s battery is full.</source>
         <translation>La pile de l&apos;appareil est pleine.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4647"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4650"/>
         <source>QtDMM: Layout locked</source>
         <translation>QtDMM : Disposition verrouillée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4647"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4650"/>
         <source>Unlock the layout?</source>
         <translation>Déverrouiller la disposition ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="4662"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="4665"/>
         <source>Layout locked - %1 unlocks it</source>
         <translation>Disposition verrouillée – %1 la déverrouille</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5188"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5196"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5191"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5199"/>
         <source>Photo</source>
         <translation>Photo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5214"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5217"/>
         <source>The photo %1 cannot be shown: not found in the open project.</source>
         <translation>Impossible d&apos;afficher la photo %1 : introuvable dans le projet ouvert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5283"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5286"/>
         <source>Project: cannot write %1</source>
         <translation>Projet : impossible d&apos;écrire %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5285"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5421"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5288"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5424"/>
         <source>Into the project: %1</source>
         <translation>Dans le projet : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5397"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5400"/>
         <source>Live in LabPlot: cannot write %1, stopped</source>
         <translation>En direct dans LabPlot : impossible d&apos;écrire %1, arrêté</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5419"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5422"/>
         <source>Project: cannot write %1: %2</source>
         <translation>Projet : impossible d&apos;écrire %1 : %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5458"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5461"/>
         <source>Save bench</source>
         <translation>Enregistrer le banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5459"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5892"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5462"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5895"/>
         <source>QtDMM bench (*.%1)</source>
         <translation>Banc de mesure QtDMM (*.%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5516"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5519"/>
         <source>QtDMM: Save bench</source>
         <translation>QtDMM : Enregistrer le banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5627"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5630"/>
         <source>Move the bench “%1” into “%2”?</source>
         <translation>Déplacer le banc « %1 » dans « %2 » ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5630"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5633"/>
         <source>The bench has not been saved yet. Save it?</source>
         <translation>Le banc de mesure n’a pas encore été enregistré. L’enregistrer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5633"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5636"/>
         <source>The new bench has been changed. Save it?</source>
         <translation>Le nouveau banc de mesure a été modifié. L’enregistrer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5634"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5637"/>
         <source>The bench “%1” has been changed. Save it?</source>
         <translation>Le banc de mesure « %1 » a été modifié. L’enregistrer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5636"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5639"/>
         <source>Not saved: the recording of %1. It is lost unless exported.</source>
         <translation>Non enregistré : l&apos;enregistrement de %1. Il est perdu s&apos;il n&apos;est pas exporté.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5644"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5647"/>
         <source>Don&apos;t move, &amp;export data</source>
         <translation>Ne pas déplacer, e&amp;xporter les données</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5644"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5647"/>
         <source>Don&apos;t move, &amp;save</source>
         <translation>Ne pas déplacer, &amp;enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5645"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5648"/>
         <source>Export data first</source>
         <translation>Exporter d&apos;abord</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5646"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5649"/>
         <source>&amp;Save</source>
         <translation>&amp;Enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5646"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5649"/>
         <source>&amp;Save and export...</source>
         <translation>&amp;Enregistrer et exporter...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5648"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5651"/>
         <source>Don&apos;t move, &amp;discard</source>
         <translation>Ne pas déplacer, a&amp;bandonner</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5683"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5686"/>
         <source>QtDMM: New empty bench</source>
         <translation>QtDMM : Nouveau banc de mesure vide</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5726"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5738"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5743"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5754"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5729"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5741"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5746"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5757"/>
         <source>QtDMM: New project</source>
         <translation>QtDMM : Nouveau projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5626"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5629"/>
         <source>Move the bench “%1” into the new project?</source>
         <translation>Déplacer le banc de mesure « %1 » dans le nouveau projet ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5640"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5643"/>
         <source>&amp;Move</source>
         <translation>&amp;Déplacer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5649"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5652"/>
         <source>Do&amp;n&apos;t move</source>
         <translation>&amp;Ne pas déplacer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5738"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5743"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5765"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5936"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5741"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5746"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5768"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5939"/>
         <source>Discard</source>
         <translation>Abandonner</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5760"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5763"/>
         <source>QtDMM: Project</source>
         <translation>QtDMM : Projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5891"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5894"/>
         <source>Load bench</source>
         <translation>Charger le banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5825"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5905"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5936"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5972"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5828"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5908"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5939"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5975"/>
         <source>QtDMM: Load bench</source>
         <translation>QtDMM : Charger le banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6050"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6053"/>
         <source>a copy of it in the project</source>
         <translation>une copie dans le projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6198"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6201"/>
         <source>Project “%1”: no bench yet</source>
         <translation>Projet « %1 » : pas encore de banc de mesure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6199"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6202"/>
         <source>Benches in project “%1”:</source>
         <translation>Bancs de mesure du projet « %1 » :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5516"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="5830"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5519"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5833"/>
         <source>Could not write %1.</source>
         <translation>Impossible d&apos;écrire %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5949"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5952"/>
         <source>The bench “%1” is imported to your benches (copied). The original stays as it is.</source>
         <translation>Le banc « %1 » est importé dans vos bancs (copié). L’original reste inchangé.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5951"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5954"/>
         <source>The bench “%1” is imported into the project “%2” (copied). The original stays as it is.</source>
         <translation>Le banc « %1 » est importé dans le projet « %2 » (copié). L’original reste inchangé.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5954"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5957"/>
         <source>The bench “%1” is imported from the project “%2” into “%3” (copied). The original stays as it is.</source>
         <translation>Le banc « %1 » est importé du projet « %2 » dans « %3 » (copié). L’original reste inchangé.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="5975"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="5978"/>
         <source>&amp;Import</source>
         <translation>&amp;Importer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6201"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6204"/>
         <source>Benches:</source>
         <translation>Bancs de mesure :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6223"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6226"/>
         <source>Recent projects:</source>
         <translation>Projets récents :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6325"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6328"/>
         <source>&amp;Clear list</source>
         <translation>&amp;Vider la liste</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3369"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3372"/>
         <source>&amp;Reset</source>
         <translation>&amp;Réinitialiser</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3382"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="3388"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3385"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3391"/>
         <source>Save image</source>
         <translation>Enregistrer l’image</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3380"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3383"/>
         <source>PNG image (*.png)</source>
         <translation>Image PNG (*.png)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="3388"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="3391"/>
         <source>Could not save the image.</source>
         <translation>Impossible d’enregistrer l’image.</translation>
     </message>
@@ -11069,147 +11069,408 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
 <context>
     <name>ScriptEditor</name>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="70"/>
         <location filename="../../src/ui/scripteditor.cpp" line="82"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="231"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="298"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="315"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="385"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="91"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="505"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="618"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="634"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="672"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="743"/>
         <source>Script editor</source>
         <translation>Éditeur de scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="82"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="91"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="650"/>
         <source>%1 - Script editor</source>
         <translation>%1 – Éditeur de scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="89"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="124"/>
         <source>Find</source>
         <translation>Rechercher</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="92"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="127"/>
         <source>Replace with</source>
         <translation>Remplacer par</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="93"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="128"/>
         <source>Match &amp;case</source>
         <translation>Respecter la &amp;casse</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="95"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="130"/>
         <source>&amp;Next</source>
         <translation>&amp;Suivant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="97"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="132"/>
         <source>&amp;Previous</source>
         <translation>&amp;Précédent</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="99"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="134"/>
         <source>&amp;Replace</source>
         <translation>Re&amp;mplacer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="101"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="136"/>
         <source>Replace a&amp;ll</source>
         <translation>Remplacer t&amp;out</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="139"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="172"/>
         <source>Script</source>
         <translation>Script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="143"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="176"/>
         <source>&amp;Save</source>
         <translation>&amp;Enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="146"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="179"/>
         <source>R&amp;un</source>
         <translation>&amp;Lancer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="148"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="181"/>
         <source>Saves and runs the script (F5)</source>
         <translation>Enregistre et lance le script (F5)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="149"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="182"/>
         <source>S&amp;top</source>
         <translation>Arrê&amp;ter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="152"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="185"/>
         <source>&amp;Find</source>
         <translation>&amp;Rechercher</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="154"/>
-        <source>Replace</source>
-        <translation>Remplacer</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="162"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="191"/>
         <source>&amp;Device</source>
         <translation>&amp;Appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="163"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="192"/>
         <source>Inserts qd.device(&quot;...&quot;) with the name of an open device</source>
         <translation>Insère qd.device(&quot;...&quot;) avec le nom d’un appareil ouvert</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="168"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="197"/>
         <source>&amp;External editor</source>
         <translation>Éditeur e&amp;xterne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="172"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="202"/>
         <source>Opens the file in the system&apos;s editor; changes there are read here again</source>
         <translation>Ouvre le fichier dans l’éditeur du système ; les modifications y sont relues ici</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="231"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="207"/>
+        <source>&amp;File</source>
+        <translation>&amp;Fichier</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="208"/>
+        <source>&amp;New...</source>
+        <translation>&amp;Nouveau...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="209"/>
+        <source>&amp;Open...</source>
+        <translation>&amp;Ouvrir...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="212"/>
+        <source>Save &amp;as...</source>
+        <translation>Enregistrer &amp;sous...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="214"/>
+        <source>Save a&amp;ll</source>
+        <translation>&amp;Tout enregistrer</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="218"/>
+        <source>&amp;Close tab</source>
+        <translation>&amp;Fermer l&apos;onglet</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="223"/>
+        <source>&amp;Edit</source>
+        <translation>Édi&amp;tion</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="224"/>
+        <source>&amp;Undo</source>
+        <translation>&amp;Annuler</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="225"/>
+        <source>&amp;Redo</source>
+        <translation>Réta&amp;blir</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="227"/>
+        <source>Cu&amp;t</source>
+        <translation>Cou&amp;per</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="228"/>
+        <source>&amp;Copy</source>
+        <translation>&amp;Copier</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="236"/>
+        <source>&amp;Paste</source>
+        <translation>C&amp;oller</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="237"/>
+        <source>Select &amp;all</source>
+        <translation>&amp;Tout sélectionner</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="240"/>
+        <source>Find &amp;next</source>
+        <translation>Rechercher le &amp;suivant</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="241"/>
+        <source>Find pre&amp;vious</source>
+        <translation>Rechercher le précé&amp;dent</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="242"/>
+        <source>R&amp;eplace...</source>
+        <translation>Re&amp;mplacer...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="243"/>
+        <source>&amp;Go to line...</source>
+        <translation>A&amp;ller à la ligne...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="245"/>
+        <source>C&amp;omment in or out</source>
+        <translation>Comm&amp;enter ou décommenter</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="246"/>
+        <source>&amp;Duplicate line</source>
+        <translation>D&amp;upliquer la ligne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="247"/>
+        <source>&amp;Move line up</source>
+        <translation>Déplacer la ligne vers le &amp;haut</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="248"/>
+        <source>Move line do&amp;wn</source>
+        <translation>Déplacer la li&amp;gne vers le bas</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="250"/>
+        <source>&amp;View</source>
+        <translation>&amp;Affichage</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="251"/>
+        <source>&amp;Larger</source>
+        <translation>&amp;Plus grand</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="253"/>
+        <source>&amp;Smaller</source>
+        <translation>Plus pe&amp;tit</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="254"/>
+        <source>&amp;Normal size</source>
+        <translation>Taille &amp;normale</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="270"/>
+        <source>&amp;Wrap long lines</source>
+        <translation>&amp;Couper les lignes longues</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="271"/>
+        <source>Show &amp;blanks</source>
+        <translation>Afficher les &amp;espaces</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="273"/>
+        <source>&amp;Output</source>
+        <translation>&amp;Sortie</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="283"/>
+        <source>&amp;Editor settings...</source>
+        <translation>&amp;Réglages de l&apos;éditeur...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="285"/>
+        <source>&amp;Script</source>
+        <translation>Sc&amp;ript</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="315"/>
+        <source>Go to line (Ctrl+G)</source>
+        <translation>Aller à la ligne (Ctrl+G)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="317"/>
+        <source>Insert or overwrite (Ins)</source>
+        <translation>Insertion ou remplacement (Inser)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="320"/>
+        <source>How the file ends its lines; kept when saving</source>
+        <translation>Fin des lignes du fichier ; conservée à l&apos;enregistrement</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="324"/>
+        <source>Size of the text; a click sets it back to 100 %</source>
+        <translation>Taille du texte ; un clic la remet à 100 %</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="347"/>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="351"/>
+        <source>Line %1, column %2</source>
+        <translation>Ligne %1, colonne %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="353"/>
+        <source>(%1 selected)</source>
+        <translation>(%1 sélectionnés)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="355"/>
+        <source>OVR</source>
+        <comment>overwrite mode</comment>
+        <translation>RFP</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="355"/>
+        <source>INS</source>
+        <comment>insert mode</comment>
+        <translation>INS</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="357"/>
+        <source>not UTF-8</source>
+        <translation>pas en UTF-8</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="358"/>
+        <source>Read only: saving would change the characters that are not UTF-8</source>
+        <translation>Lecture seule : l&apos;enregistrement changerait les caractères qui ne sont pas en UTF-8</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="401"/>
+        <source>Open script</source>
+        <translation>Ouvrir un script</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="401"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="416"/>
+        <source>Python scripts (*.py *.pyw);;All files (*)</source>
+        <translation>Scripts Python (*.py *.pyw);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="416"/>
+        <source>Save script as</source>
+        <translation>Enregistrer le script sous</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="430"/>
+        <source>Go to line</source>
+        <translation>Aller à la ligne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="430"/>
+        <source>Line (1 to %1):</source>
+        <translation>Ligne (1 à %1) :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="505"/>
         <source>Could not read %1.</source>
         <translation>Impossible de lire %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="281"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="558"/>
         <source>(read only)</source>
         <translation>(lecture seule)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="299"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="580"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="653"/>
+        <source>Saved %1</source>
+        <translation>%1 enregistré</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="619"/>
         <source>Could not save %1: %2</source>
         <translation>Impossible d’enregistrer %1 : %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="316"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="635"/>
+        <source>%1 is open in the editor. Close it first.</source>
+        <translation>%1 est ouvert dans l&apos;éditeur. Fermez-le d&apos;abord.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="673"/>
         <source>%1 has changed. Save it?</source>
         <translation>%1 a été modifié. L’enregistrer ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="386"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="744"/>
         <source>%1 was changed outside and here. Load the other version and lose the changes here?</source>
         <translation>%1 a été modifié à l’extérieur et ici. Charger l’autre version et perdre les modifications d’ici ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="421"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="778"/>
         <source>Stopped or crashed.</source>
         <translation>Arrêté ou planté.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="421"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="778"/>
         <source>Ended with exit code %1.</source>
         <translation>Terminé avec le code %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="561"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="880"/>
+        <source>Search goes on at the end</source>
+        <translation>La recherche reprend à la fin</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="880"/>
+        <source>Search goes on at the start</source>
+        <translation>La recherche reprend au début</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="884"/>
+        <source>Not found: %1</source>
+        <translation>Introuvable : %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="906"/>
+        <source>Places replaced: %1</source>
+        <translation>Occurrences remplacées : %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scripteditor.cpp" line="926"/>
         <source>No device open</source>
         <translation>Aucun appareil ouvert</translation>
     </message>
@@ -11498,6 +11759,119 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
     </message>
 </context>
 <context>
+    <name>ScriptPrefs</name>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="33"/>
+        <source>Scripts</source>
+        <translation>Scripts</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="34"/>
+        <source>The script editor and the Python that runs the scripts.</source>
+        <translation>L&apos;éditeur de scripts et le Python qui les exécute.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="38"/>
+        <source>Font</source>
+        <translation>Police</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="42"/>
+        <source>For the text and the output below it</source>
+        <translation>Pour le texte et la sortie en dessous</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="50"/>
+        <source>Si&amp;ze:</source>
+        <translation>&amp;Taille :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="54"/>
+        <source>Display</source>
+        <translation>Affichage</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="63"/>
+        <source>&amp;Line numbers</source>
+        <translation>&amp;Numéros de ligne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="64"/>
+        <source>&amp;Mark the current line</source>
+        <translation>&amp;Marquer la ligne actuelle</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="65"/>
+        <source>&amp;Wrap long lines</source>
+        <translation>Co&amp;uper les lignes longues</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="66"/>
+        <source>Show &amp;blanks</source>
+        <translation>Afficher les &amp;espaces</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="43"/>
+        <source>Fon&amp;t:</source>
+        <translation>&amp;Police :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="67"/>
+        <source>Line at col&amp;umn</source>
+        <translation>Ligne à la &amp;colonne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="69"/>
+        <source>A thin line that shows how long a line should get at most</source>
+        <translation>Une ligne fine qui montre la longueur à ne pas dépasser</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="87"/>
+        <source>Preview:</source>
+        <translation>Aperçu :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="89"/>
+        <source>Saving</source>
+        <translation>Enregistrement</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="90"/>
+        <source>Remove blanks at line &amp;ends</source>
+        <translation>&amp;Supprimer les espaces en fin de ligne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="94"/>
+        <source>Python</source>
+        <translation>Python</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="99"/>
+        <source>none found</source>
+        <translation>aucun trouvé</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="100"/>
+        <source>The Python that runs the scripts, e.g. the python of a venv with numpy or PyVISA. Empty: the one found. A path with blanks in quotes.</source>
+        <translation>Le Python qui exécute les scripts, p. ex. le python d&apos;un venv avec numpy ou PyVISA. Vide : celui trouvé. Un chemin avec des espaces entre guillemets.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="102"/>
+        <source>C&amp;hoose...</source>
+        <translation>C&amp;hoisir...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="104"/>
+        <source>&amp;Interpreter:</source>
+        <translation>&amp;Interpréteur :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/scriptprefs.cpp" line="166"/>
+        <source>Python interpreter</source>
+        <translation>Interpréteur Python</translation>
+    </message>
+</context>
+<context>
     <name>ScriptRunner</name>
     <message>
         <location filename="../../src/service/scriptrunner.cpp" line="136"/>
@@ -11526,282 +11900,265 @@ Puis déconnectez-vous et reconnectez-vous pour que l&apos;appartenance au group
 <context>
     <name>ScriptsMenu</name>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="61"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="64"/>
         <source>Scripts</source>
         <translation>Scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="85"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="94"/>
         <source>Stop %1</source>
         <translation>Arrêter %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="97"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="106"/>
         <source>Project</source>
         <translation>Projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="98"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="107"/>
         <source>My scripts</source>
         <translation>Mes scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="100"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="109"/>
         <source>No scripts yet</source>
         <translation>Pas encore de scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="108"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="117"/>
         <source>Open &amp;folder</source>
         <translation>Ouvrir le &amp;dossier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="120"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="129"/>
         <source>The &amp;project&apos;s scripts</source>
         <translation>Scripts du &amp;projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="121"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="130"/>
         <source>&amp;My scripts</source>
         <translation>&amp;Mes scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="103"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="122"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="112"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="131"/>
         <source>&amp;Examples</source>
         <translation>&amp;Exemples</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="123"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="132"/>
         <source>Python &amp;interpreter...</source>
         <translation>&amp;Interpréteur Python...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="124"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="133"/>
         <source>Script &amp;output</source>
         <translation>&amp;Sortie des scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="144"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="281"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="153"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="290"/>
         <source>&amp;Run</source>
         <translation>&amp;Lancer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="147"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="156"/>
         <source>May switch &amp;outputs</source>
         <translation>Peut commuter les s&amp;orties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="150"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="159"/>
         <source>Whether this script may set power supplies and function generators and switch their outputs</source>
         <translation>Si ce script peut régler les alimentations et générateurs de fonctions et commuter leurs sorties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="152"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="161"/>
         <source>On the &amp;toolbar</source>
         <translation>Dans la &amp;barre d’outils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="160"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="169"/>
         <source>Ask &amp;before running</source>
         <translation>Demander a&amp;vant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="163"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="172"/>
         <source>Shows the form of the script&apos;s arguments before it runs; off: the last values</source>
         <translation>Affiche le formulaire des arguments du script avant de le lancer ; désactivé : les dernières valeurs</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="166"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="175"/>
         <source>&amp;Key...</source>
         <translation>&amp;Raccourci...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="167"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="176"/>
         <source>&amp;Key: %1</source>
         <translation>&amp;Raccourci : %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="172"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="181"/>
         <source>&amp;Copy to my scripts</source>
         <translation>&amp;Copier dans mes scripts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="172"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="181"/>
         <source>&amp;Copy to the project</source>
         <translation>&amp;Copier dans le projet</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="177"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="186"/>
         <source>&amp;Edit</source>
         <translation>&amp;Modifier</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="178"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="187"/>
         <source>Open in e&amp;xternal editor</source>
         <translation>Ouvrir dans l’éditeur e&amp;xterne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="180"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="189"/>
         <source>&amp;Delete...</source>
         <translation>Su&amp;pprimer...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="200"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="207"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="213"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="219"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="209"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="216"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="222"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="228"/>
         <source>Copy %1</source>
         <translation>Copier %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="201"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="210"/>
         <source>%1 exists already. Replace it with the example? The old file goes to the trash.</source>
         <translation>%1 existe déjà. Le remplacer par l’exemple ? L’ancien fichier va à la corbeille.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="213"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="222"/>
         <source>Could not replace %1.</source>
         <translation>Impossible de remplacer %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="233"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="236"/>
         <location filename="../../src/ui/scriptsmenu.cpp" line="242"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="245"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="251"/>
         <source>Delete %1</source>
         <translation>Supprimer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="233"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="242"/>
         <source>The script is running: stop it first.</source>
         <translation>Le script est en cours : arrêtez-le d’abord.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="237"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="246"/>
         <source>Move %1 to the trash?</source>
         <translation>Mettre %1 à la corbeille ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="243"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="252"/>
         <source>Could not move %1 to the trash.</source>
         <translation>Impossible de mettre %1 à la corbeille.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="262"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="273"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="335"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="271"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="282"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="344"/>
         <source>Run %1</source>
         <translation>Lancer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="207"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="262"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="216"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="271"/>
         <source>The script is running already.</source>
         <translation>Le script est déjà en cours d&apos;exécution.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="274"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="283"/>
         <source>Run the script %1?</source>
         <translation>Lancer le script %1 ?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="275"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="284"/>
         <source>The script %1 came with the project. It runs as a program with your rights: run it only if you know where it comes from.</source>
         <translation>Le script %1 est venu avec le projet. Il s’exécute comme un programme avec vos droits : ne le lancez que si vous savez d’où il vient.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="278"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="287"/>
         <source>It may set power supplies and function generators and switch their outputs</source>
         <translation>Il peut régler les alimentations et générateurs de fonctions et commuter leurs sorties</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="347"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="358"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="376"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="355"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="366"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="384"/>
         <source>New script</source>
         <translation>Nouveau script</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="347"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="355"/>
         <source>Name:</source>
         <translation>Nom :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="358"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="366"/>
         <source>%1 exists already.</source>
         <translation>%1 existe déjà.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="219"/>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="376"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="228"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="384"/>
         <source>Could not write %1.</source>
         <translation>Impossible d’écrire %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="106"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="115"/>
         <source>&amp;New script...</source>
         <translation>&amp;Nouveau script...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="366"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="374"/>
         <source>Runs from QtDMM&apos;s Scripts button, or with F5 in the script editor.</source>
         <translation>Se lance avec le bouton Scripts de QtDMM ou avec F5 dans l&apos;éditeur de scripts.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="367"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="375"/>
         <source>The package: docs/user/python.md</source>
         <translation>Le paquet : docs/user/python.md</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="369"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="377"/>
         <source>the devices open now:</source>
         <translation>les appareils ouverts maintenant :</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="370"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="378"/>
         <source>(none)</source>
         <translation>(aucun)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="390"/>
-        <source>Python interpreter</source>
-        <translation>Interpréteur Python</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="391"/>
-        <source>The Python that runs the scripts, e.g. the python of a venv with numpy or PyVISA.
-Empty: the one found, %1.</source>
-        <translation>Le Python qui exécute les scripts, p. ex. le python d’un venv avec numpy ou PyVISA.
-Vide : celui trouvé, %1.</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="392"/>
-        <source>none</source>
-        <translation>aucun</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="428"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="420"/>
         <source>Runs the script %1</source>
         <translation>Lance le script %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="461"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="453"/>
         <source>Stops the script %1</source>
         <translation>Arrête le script %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="470"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="462"/>
         <source>Key for %1</source>
         <translation>Raccourci pour %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="478"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="470"/>
         <source>Press the key that runs the script; empty for none.</source>
         <translation>Appuyez sur la touche qui lance le script ; vide pour aucune.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scriptsmenu.cpp" line="495"/>
+        <location filename="../../src/ui/scriptsmenu.cpp" line="487"/>
         <source>%1 has this key already.</source>
         <translation>%1 a déjà cette touche.</translation>
     </message>

@@ -41,6 +41,7 @@ class GraphPrefs;
 class AlarmPrefs;
 class ScpiPrefs;
 class WebViewPrefs;
+class ScriptPrefs;
 class KeyboardPrefs;
 class ShortcutRegistry;
 #include "core/alarm.h"
@@ -69,6 +70,7 @@ public:
     Alarms,
     Scpi,
     WebView,    ///< the picture of the window area in a browser
+    Scripts,    ///< the script editor, the Python interpreter
     Keyboard,   ///< the keys of the main window, for all instances
     NumItems,
   };
@@ -86,6 +88,7 @@ public:
   AlarmPrefs           *alarmPage() const { return m_alarms; }
   ScpiPrefs            *scpiPage() const { return m_scpi; }
   WebViewPrefs         *webViewPage() const { return m_webView; }
+  ScriptPrefs          *scriptPage() const { return m_scripts; }
   KeyboardPrefs        *keyboardPage() const { return m_keyboard; }
   /// @}
 
@@ -128,6 +131,7 @@ protected:
   AlarmPrefs           *m_alarms;
   ScpiPrefs            *m_scpi;
   WebViewPrefs         *m_webView;
+  ScriptPrefs          *m_scripts;
   KeyboardPrefs        *m_keyboard;
   bool                  m_buttonBox_OK;
 

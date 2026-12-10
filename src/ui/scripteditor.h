@@ -6,18 +6,23 @@
 #include <QPointer>
 #include <functional>
 
+#include "ui/editoroptions.h"
+
 class QMenu;
 class CodeEdit;
 class QCheckBox;
 class QFileSystemWatcher;
+class QLabel;
 class QLineEdit;
 class QTabWidget;
+class QToolButton;
 class QTextBrowser;
 class ScriptRunner;
 class Settings;
 
 /// The script editor: a window of its own (not in the bench), a tab per
-/// file. Python highlighted, line numbers, find and replace; Run (F5) saves
+/// file. Python highlighted, line numbers, find and replace, a status line
+/// (cursor, insert or overwrite, line ends, zoom); Run (F5) saves
 /// and starts the script through the Scripts menu (trust, outputs), its
 /// output below the text with the lines of a traceback as links to the line.
 /// A file changed outside is read again (asked when changed here too).
@@ -37,6 +42,19 @@ public:
   void        discard(const QString &path);
   /// Saves the current tab; false when it could not.
   bool        save();
+  /// Saves the current tab as @p path, which the tab then shows.
+  bool        saveAs(const QString &path);
+  /// Saves every changed tab; false when one could not.
+  bool        saveAll();
+  /// The folder Open starts in without a file open.
+  void        setFolder(std::function<QString()> folder) { m_folder = std::move(folder); }
+  /// Typing replaces the text (Ins), in every tab.
+  void        setOverwrite(bool on);
+  /// The size of the text in percent of the font's, kept in the settings.
+  void        setZoom(int percent);
+  int         zoom() const { return m_zoom; }
+  /// Takes the settings (EditorOptions) anew, for every tab.
+  void        applyOptions();
   /// Runs the current tab's script (saved first).
   void        run();
   void        stop();
@@ -55,12 +73,40 @@ public:
 Q_SIGNALS:
   /// A file was saved here: written by the user (ScriptLibrary::trust()).
   void        saved(const QString &path);
+  /// File, New: a new script is wanted (ScriptsMenu asks for its name).
+  void        newRequested();
+  /// View, Editor settings: the page "Scripts" of the settings is wanted.
+  void        settingsRequested();
+  /// The View menu changed settings the page "Scripts" shows too.
+  void        optionsChanged();
 
 protected:
   void        closeEvent(QCloseEvent *event) override;
 
 private:
   struct Tab;
+  void        buildFindBar();
+  void        buildToolBar();
+  /// After the tool bar, whose actions the menus show too.
+  void        buildMenus();
+  void        buildStatusBar();
+  /// An action of the menus that works on the current tab's text.
+  QAction    *editAction(QMenu *menu, const QString &text, const QKeySequence &key, std::function<void(CodeEdit *)> work,
+                         bool changes = true);
+  /// Reads the file of @p tab into its editor; false when it cannot be read.
+  bool        load(Tab *tab);
+  /// Writes the text of @p tab to @p path.
+  bool        write(const Tab *tab, const QString &path);
+  /// What the window offers, as the current tab allows it.
+  void        updateActions();
+  void        updateStatus();
+  /// Font and look of the settings on @p tab, at the zoom.
+  void        applyView(const Tab *tab);
+  void        chooseFile();
+  void        chooseSaveAs();
+  void        chooseLine();
+  void        markSearch();
+  void        hideFind();
   Tab        *tabOf(int index) const;
   Tab        *current() const;
   bool        saveTab(Tab *tab);
@@ -81,6 +127,8 @@ private:
   Settings   *m_settings;
   Runner      m_runner;
   std::function<QStringList()> m_deviceNames;
+  std::function<QString()> m_folder;
+  EditorOptions m_options;
   QTabWidget *m_tabs;
   QList<Tab *> m_open;
   QFileSystemWatcher *m_watcher;
@@ -89,6 +137,21 @@ private:
   QLineEdit  *m_replace;
   QWidget    *m_replaceRow;
   QCheckBox  *m_case;
-  QAction    *m_runAction;
-  QAction    *m_stopAction;
+  QAction    *m_saveAction = nullptr;
+  QAction    *m_findAction = nullptr;
+  QAction    *m_externalAction = nullptr;
+  QAction    *m_runAction = nullptr;
+  QAction    *m_stopAction = nullptr;
+  QAction    *m_outputAction = nullptr;
+  QAction    *m_wrapAction = nullptr;
+  QAction    *m_whitespaceAction = nullptr;
+  QList<QAction *> m_tabActions;      ///< only with a tab
+  QList<QAction *> m_changeActions;   ///< only with a tab that may be changed
+  QToolButton *m_position = nullptr;
+  QToolButton *m_insertMode = nullptr;
+  QToolButton *m_zoomButton = nullptr;
+  QLabel     *m_lineEnds = nullptr;
+  QLabel     *m_encoding = nullptr;
+  bool        m_overwrite = false;
+  int         m_zoom = 100;
 };

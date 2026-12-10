@@ -77,6 +77,52 @@ int main(int argc, char **argv)
     check(e.toPlainText() == "x = 1\n    y = 2\n", "unindent lines: one step back");
   }
 
+  // CodeEdit: lines moved and doubled, the bracket's partner, places found, Ins
+  {
+    CodeEdit e;
+    PythonHighlighter h(e.document());
+    e.setPlainText("a\nb\nc");
+    e.goToLine(3);
+    e.moveLines(true);
+    check(e.toPlainText() == "a\nc\nb" && e.textCursor().blockNumber() == 1, "line up: " + e.toPlainText());
+    e.moveLines(false);
+    e.moveLines(false);   // the last one stays
+    check(e.toPlainText() == "a\nb\nc" && e.textCursor().blockNumber() == 2, "line down: " + e.toPlainText());
+    e.goToLine(1);
+    e.moveLines(true);    // the first one stays
+    QTextCursor two(e.document());
+    two.setPosition(4, QTextCursor::KeepAnchor);   // a and b, to the start of c
+    e.setTextCursor(two);
+    e.moveLines(false);
+    check(e.toPlainText() == "c\na\nb", "two lines down: " + e.toPlainText());
+    e.undo();
+    check(e.toPlainText() == "a\nb\nc", "moving is one step to undo");
+    e.goToLine(2);
+    e.duplicateLines();
+    check(e.toPlainText() == "a\nb\nb\nc" && e.textCursor().blockNumber() == 2, "line doubled: " + e.toPlainText());
+
+    e.setPlainText("f(a[1], ')',\n  2)  # )\n(");
+    h.rehighlight();
+    const int close = int(e.toPlainText().indexOf("2)")) + 1;
+    check(e.matchingBracket(1) == close && e.matchingBracket(close) == 1, "bracket: over lines, not the one in a string");
+    check(e.matchingBracket(9) == -1 && e.matchingBracket(0) == -1, "bracket: none in a string, none for a letter");
+    check(e.matchingBracket(int(e.toPlainText().size()) - 1) == -1, "bracket: one without a partner");
+
+    e.setPlainText("Volt volt\nvolt");
+    e.setSearch("volt", false);
+    check(e.searchHits() == 3, "search: every place");
+    e.setSearch("volt", true);
+    check(e.searchHits() == 2, "search: the case counts");
+    e.appendPlainText("volt");
+    check(e.searchHits() == 3, "search: what is typed counts too");
+
+    int toggled = 0;
+    QObject::connect(&e, &CodeEdit::overwriteToggled, [&] { ++toggled; });
+    key(&e, Qt::Key_Insert);
+    key(&e, Qt::Key_Insert, Qt::ShiftModifier);   // paste
+    check(toggled == 1, "Ins: alone switches, Shift+Ins pastes");
+  }
+
   // the highlighter: a """ string goes on over the next line
   {
     QTextDocument doc;
@@ -125,6 +171,86 @@ int main(int argc, char **argv)
     check(ScriptEditor::tracebackLine("nothing", file) == 0, "traceback: not one");
     editor.currentEdit()->document()->setModified(false);
     editor.close();
+  }
+
+  // the editor: line ends kept, Save as, a file that is not UTF-8, the status line
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("editor2", cfgDir.path());
+    const auto write = [&](const QString &name, const QByteArray &data)
+    {
+      QFile f(dir.filePath(name));
+      check(f.open(QIODevice::WriteOnly) && f.write(data) == data.size(), "wrote " + name);
+      return QFileInfo(f).absoluteFilePath();
+    };
+    const auto read = [](const QString &path)
+    {
+      QFile f(path);
+      return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    };
+    const auto statusHas = [](const ScriptEditor &e, const QString &text)
+    {
+      const QList<QWidget *> widgets = e.statusBar()->findChildren<QWidget *>();
+      return std::any_of(widgets.cbegin(), widgets.cend(), [&](const QWidget *w)
+      { return !w->isHidden() && w->property("text").toString() == text; });
+    };
+    ScriptEditor editor(&cfg, [](const QString &, auto started) { started(nullptr); }, [] { return QStringList(); }, nullptr);
+    const QString crlf = write("crlf.py", "a = 1\r\nb = 2\r\n");
+    check(editor.open(crlf) && statusHas(editor, "CRLF") && statusHas(editor, "Line 1, column 1"), "status: CRLF, the cursor");
+    editor.currentEdit()->appendPlainText("c = 3");
+    check(editor.save() && read(crlf) == "a = 1\r\nb = 2\r\n\r\nc = 3", "save: the line ends stay CR LF");
+    QCoreApplication::processEvents();
+    check(!editor.currentEdit()->document()->isModified(), "save: not read again as changed outside");
+
+    check(statusHas(editor, "INS"), "status: insert");
+    key(editor.currentEdit(), Qt::Key_Insert);
+    const QString lf = write("lf.py", "xyz\n");
+    check(editor.open(lf) && statusHas(editor, "OVR") && statusHas(editor, "LF") && editor.currentEdit()->overwriteMode(),
+          "Ins: a tab opened later overwrites too");
+    type(editor.currentEdit(), "A");
+    check(editor.currentEdit()->toPlainText() == "Ayz\n", "overwrite: the letter replaced");
+    editor.setOverwrite(false);
+    check(!editor.currentEdit()->overwriteMode() && statusHas(editor, "INS"), "Ins: back");
+
+    QTimer::singleShot(0, [] { if (QWidget *box = QApplication::activeModalWidget()) box->close(); });
+    check(!editor.saveAs(crlf), "save as: not over a file open in another tab");
+    const QString copy = dir.filePath("copy.py");
+    check(editor.saveAs(copy) && editor.currentPath() == QFileInfo(copy).absoluteFilePath() && read(copy) == "Ayz\n"
+          && read(lf) == "xyz\n", "save as: the tab is the copy, the first file as it was");
+
+    const QString latin = write("latin.py", "# \xb5V\n");
+    check(editor.open(latin) && editor.currentEdit()->isReadOnly() && statusHas(editor, "not UTF-8")
+          && editor.currentEdit()->toPlainText() == QString::fromUtf8("# \u00b5V\n"), "not UTF-8: shown, only to read");
+
+    // the options: taken by an open tab, trimmed when saved, the View menu's
+    check(editor.open(write("trim.py", "a = 1  \n\tb\n")), "open trim.py");
+    EditorOptions options;
+    options.trim = true;
+    options.lineNumbers = false;
+    options.size = 20;
+    options.store(&cfg);
+    cfg.save();
+    editor.applyOptions();
+    check(editor.currentEdit()->lineNumberWidth() == 0 && qRound(editor.currentEdit()->font().pointSizeF()) == 20,
+          "options: an open tab takes them");
+    check(editor.save() && read(dir.filePath("trim.py")) == "a = 1\n\tb\n", "options: blanks at the ends removed");
+    int changed = 0;
+    QObject::connect(&editor, &ScriptEditor::optionsChanged, [&] { ++changed; });
+    for (QAction *a : editor.findChildren<QAction *>())
+      if (a->text() == "&Wrap long lines")
+        a->trigger();
+    check(changed == 1 && EditorOptions::load(&cfg).wrap && EditorOptions::load(&cfg).trim
+          && editor.currentEdit()->lineWrapMode() == QPlainTextEdit::WidgetWidth, "options: the View menu's kept, the others too");
+
+    const qreal size = editor.currentEdit()->font().pointSizeF();
+    editor.setZoom(200);
+    check(qAbs(editor.currentEdit()->font().pointSizeF() - 2 * size) < 0.1 && statusHas(editor, "200 %"), "zoom: twice the size");
+    editor.setZoom(1000);
+    check(editor.zoom() == 300, "zoom: within its limits");
+    editor.close();
+    check(editor.fileCount() == 0, "closed");
+    ScriptEditor again(&cfg, [](const QString &, auto started) { started(nullptr); }, [] { return QStringList(); }, nullptr);
+    check(again.zoom() == 300, "zoom: kept");
   }
 
   // scripts go into the project, the default one too; an example copied there

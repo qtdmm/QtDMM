@@ -13,6 +13,9 @@ class PythonHighlighter : public QSyntaxHighlighter
 {
   Q_OBJECT
 public:
+  /// Set in the format of strings and comments (brackets there do not count).
+  static constexpr int kLiteralProperty = QTextFormat::UserProperty + 1;
+
   explicit PythonHighlighter(QTextDocument *document);
   /// New colours for a light or dark background.
   void        setDark(bool dark);
