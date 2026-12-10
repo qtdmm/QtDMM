@@ -31,6 +31,10 @@ struct ScpiEndpoint
   std::function<void(quintptr client)> setClient;
   std::function<void(quintptr client)> clientGone;
 
+  // The client has disconnected and some of its messages are still to run: nobody reads the
+  // answers, questions need not be worked out. clientGone() follows. Optional.
+  std::function<void(quintptr client)> clientLeaving;
+
   // A single write may carry several lines; every query answers with a message of its own.
   QList<QByteArray> run(const QByteArray &message, quintptr client = 0) const
   {

@@ -16,6 +16,7 @@
 
 #include "core/limittest.h"
 #include "core/readingadapter.h"
+#include "recording/recordingfile.h"
 #include "recording/recordingstore.h"
 #include "testutil.h"
 
@@ -1343,6 +1344,19 @@ int main(int argc, char **argv)
     follow.setReading(clock.at(1800, reading(4, "4", "DC")));
     check(lead.series().last().t == 500 && follow.series().last().t == 500 && lead.startDateTime() == TestClock::wall(1300),
           QString("one time base: %1 and %2 ms").arg(lead.series().last().t).arg(follow.series().last().t));
+    {
+      // every reading: from the first of any meter, also before the leading
+      // one's first (R26-10)
+      const Recording all = lead.toRecording(true, {}, { RecordingStore::Foreign{ &follow, 0, "B" } }, "A");
+      check(all.start == TestClock::wall(1400) && all.values.size() == 2 && std::isnan(all.values[0]) && all.values[1] == 5
+              && all.extra.size() == 1 && all.extra[0].values == QVector<double>({ 3, 4 }),
+            QString("every reading: %1 rows from %2").arg(all.values.size()).arg(all.start.toString("ss.zzz")));
+      QTemporaryDir tmp;
+      QString why;
+      check(RecordingFile::write(all, tmp.filePath("two.csv"), &why), "... written " + why);
+      const std::optional<Recording> back = RecordingFile::read(tmp.filePath("two.csv"), &why);
+      check(back && back->values.size() == 2 && back->extra.value(0).values.value(0) == 3, "... and read back " + why);
+    }
     // started without a fresh reading: the reading that held, as start() has it
     RecordingStore late;
     clock.attach(late);

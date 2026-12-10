@@ -323,7 +323,13 @@ bool MeterConnection::openPort()
         m_error = permissionHint();
         // once, not again at each retry
         if (m_error != m_openError)
-          QMessageBox::critical(nullptr, tr("Missing Permission"), m_error);
+        {
+          // not waited for: the device may be closed while it is open, and a
+          // SCPI client that opens it gets its answer
+          auto *box = new QMessageBox(QMessageBox::Critical, tr("Missing Permission"), m_error, QMessageBox::Ok);
+          box->setAttribute(Qt::WA_DeleteOnClose);
+          box->open();
+        }
         break;
       case QSerialPort::DeviceNotFoundError:
         m_error = tr("No such device %1.").arg(deviceName());

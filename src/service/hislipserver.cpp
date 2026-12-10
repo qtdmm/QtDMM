@@ -3,7 +3,6 @@
 #include "service/hislipserver.h"
 
 #include <QLoggingCategory>
-#include <QScopeGuard>
 #include <QTcpSocket>
 #include <QTimer>
 #include <QtEndian>
@@ -146,6 +145,29 @@ void HislipServer::onNewConnection()
 
 void HislipServer::onDisconnected(QTcpSocket *s)
 {
+  const auto it = m_conns.find(s);
+  const auto session = it != m_conns.end() && it->kind != Kind::Unknown ? m_sessions.constFind(it->session) : m_sessions.constEnd();
+  QTcpSocket *sync = session != m_sessions.constEnd() ? session->sync : nullptr;
+  const auto main = sync ? m_conns.find(sync) : m_conns.end();
+  // sent and gone, as on the raw socket (R25-12): the messages that came run
+  // to the last one, an emergency off behind an *OPC? too (R26-13)
+  const bool serving = sync && m_serving.contains(sync);
+  if (main != m_conns.end() && !main->closing && (serving || !main->in.isEmpty() || sync->bytesAvailable() > 0))
+  {
+    main->leaving = true;
+    if (m_ep.clientLeaving)
+      m_ep.clientLeaving(quintptr(sync));
+    if (!serving)
+      onReadyRead(sync);   // ends with disconnected()
+    return;
+  }
+  disconnected(s);
+}
+
+void HislipServer::disconnected(QTcpSocket *s)
+{
+  if (!m_conns.contains(s))
+    return;   // gone with the other channel
   const Conn c = m_conns.take(s);
   if (c.kind != Kind::Unknown)
   {
@@ -159,7 +181,16 @@ void HislipServer::onDisconnected(QTcpSocket *s)
       m_ep.gone(client);   // what it switched on goes off
       qCDebug(lcHislip) << "session" << c.session << "closed";
       if (other && other != s)
-        other->disconnectFromHost();
+      {
+        // its own disconnected() may have come while the messages ran
+        if (other->state() == QAbstractSocket::UnconnectedState)
+        {
+          m_conns.remove(other);
+          release(other);
+        }
+        else
+          other->disconnectFromHost();
+      }
       Q_EMIT sessionsChanged(int(m_sessions.size()));
     }
   }
@@ -200,15 +231,22 @@ void HislipServer::onReadyRead(QTcpSocket *s)
     return;
   }
   m_serving.insert(s);
-  const auto served = qScopeGuard([this, s] { m_serving.remove(s); });
+  serve(s);
+  m_serving.remove(s);
+  it = m_conns.find(s);
+  if (it != m_conns.end() && it->leaving)
+    disconnected(s);
+}
 
+void HislipServer::serve(QTcpSocket *s)
+{
   for (;;)
   {
-    // answers not fetched: no more messages until they are (bytesWritten)
-    if (s->bytesToWrite() > ScpiEndpoint::kMaxAnswers)
-      return;
-    it = m_conns.find(s); // the entry may be gone after dispatch()
+    const auto it = m_conns.find(s); // the entry may be gone after dispatch()
     if (it == m_conns.end() || it->closing)
+      return;
+    // answers not fetched: no more messages until they are (bytesWritten)
+    if (s->bytesToWrite() > ScpiEndpoint::kMaxAnswers && !it->leaving)
       return;
     it->in += s->readAll();
     QByteArray &in = it->in;
@@ -406,7 +444,7 @@ void HislipServer::handleSync(QTcpSocket *s, Session &sess, quint8 type, quint8 
       // running it may have spun an event loop: the client gone, sess moved
       // by a rehash of m_sessions - find both again
       const auto cit = m_conns.constFind(s);
-      if (cit == m_conns.constEnd() || cit->closing)
+      if (cit == m_conns.constEnd() || cit->closing || cit->leaving)
         return;
       const auto sit = m_sessions.constFind(cit->session);
       if (sit == m_sessions.constEnd())

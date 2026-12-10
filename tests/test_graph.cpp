@@ -1273,7 +1273,7 @@ static void testCrosshairAndCursors()
     auto *display = new QLabel("display page");
     graph.setDisplayPage(display);
     int pages = 0;
-    QObject::connect(&graph, &GraphWidget::sidePageChanged, [&] { pages++; });
+    const auto counting = QObject::connect(&graph, &GraphWidget::sidePageChanged, [&] { pages++; });
     check(gear != nullptr, "a ⚙ button in the time bar");
     gear->click();
     QTest::qWait(30);
@@ -1286,6 +1286,7 @@ static void testCrosshairAndCursors()
     gear->click();
     QTest::qWait(30);
     check(graph.sidePage() == 0 && graph.plotRect().width() == width, "⚙ twice: open, then closed");
+    QObject::disconnect(counting);   // pages goes
   }
 
   // the ⚙ tab's groups work on the model

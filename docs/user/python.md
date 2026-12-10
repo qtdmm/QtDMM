@@ -68,9 +68,8 @@ When the script ends - also by an error or Ctrl+C - the outputs it
 switched on go off, unless `qd.hold()` was called. QtDMM does the same
 when the connection drops.
 
-`qd.recording()` starts QtDMM's recorder. If QtDMM is set to ask for a
-recording length first, the dialog waits in QtDMM; switch that question
-off for scripts.
+`qd.recording()` starts QtDMM's recorder at once, without the question for
+a length; the length chosen last in QtDMM ends it, if there is one.
 
 ## Scripts in QtDMM
 

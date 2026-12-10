@@ -171,6 +171,9 @@ private:
   {
     const bool settling = state == MeterConnection::LinkState::Timeout && m_sent.isValid()
                           && m_sent.elapsed() < kSettleMs;
+    // the link says only when it changes: looked again once the time is over (R26-14)
+    if (settling)
+      QTimer::singleShot(int(kSettleMs - m_sent.elapsed()) + 50, this, [this] { followLink(m_connection->linkState()); });
     setConnected(state == MeterConnection::LinkState::Connected || settling);
   }
 
@@ -286,7 +289,7 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
         const quintptr before = scpi->client();
         scpi->setClient(client);
         if (mayStartRecording(&why))
-          Q_EMIT recordingRequested(true);   // may ask the length: pending until it returns
+          Q_EMIT recordingRequested(true);   // pending until it returns
         else
           Q_EMIT info(tr("SCPI: %1").arg(why));
         scpi->setClient(before);

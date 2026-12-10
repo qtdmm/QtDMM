@@ -283,8 +283,13 @@ void TcpRpcServer::close()
   const auto sockets = m_server.findChildren<QTcpSocket *>(Qt::FindDirectChildrenOnly);
   for (QTcpSocket *s : sockets)
   {
+    // one whose call runs now (*OPC? waits) is deleted by its connection
+    // when that returns, Qt still stands in it (RpcConnection::gone())
+    const QObjectList &kids = s->children();
+    const bool served = std::any_of(kids.cbegin(), kids.cend(), [](QObject *o) { return dynamic_cast<RpcConnection *>(o) != nullptr; });
     s->abort();
-    s->deleteLater();
+    if (!served)
+      s->deleteLater();
   }
 }
 

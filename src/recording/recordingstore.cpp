@@ -386,7 +386,13 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
     // of any of the values; each value holds until its next one
     const int n = m_series.count();
     const int first = qMax(0, m_series.holding(origin()));
-    const qint64 t0 = first < n ? m_series.at(first).t : 0;
+    qint64 t0 = first < n ? m_series.at(first).t : 0;
+    // several meters on one time base: from the first reading of any of them,
+    // the main value may come later (R26-10)
+    if (m_holdOrigin)
+      for (const RecordingSeries *s : std::as_const(others))
+        if (const int j = qMax(0, s->holding(origin())); j < s->count())
+          t0 = qMin(t0, s->at(j).t);
     rec.start = m_start.addMSecs(t0);
     if (n == 0)
       return rec;
@@ -416,10 +422,21 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
     for (qint64 t : std::as_const(times))
     {
       // the last of the readings at this time
-      const RawPoint &p = m_series.at(qMax(0, m_series.holding(t)));
-      rec.values << p.value;
-      rec.states << cellState(p.value, p.quality);
-      rec.limits << (p.flags & (SampleFlag::Limit | SampleFlag::State));
+      const int at = m_series.holding(t);
+      if (at < 0 && t < m_series.first().t)
+      {
+        // before its first reading: a gap, as on the grid
+        rec.values << qQNaN();
+        rec.states << cellState(qQNaN(), Quality::Stale);
+        rec.limits << 0u;
+      }
+      else
+      {
+        const RawPoint &p = m_series.at(qMax(0, at));
+        rec.values << p.value;
+        rec.states << cellState(p.value, p.quality);
+        rec.limits << (p.flags & (SampleFlag::Limit | SampleFlag::State));
+      }
       rec.times << t - t0;
       for (int c = 0; c < others.size(); ++c)
       {

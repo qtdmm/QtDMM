@@ -60,6 +60,7 @@ private:
     QByteArray in;
     Kind kind = Kind::Unknown;
     quint16 session = 0;
+    bool leaving = false;   ///< disconnected, its messages still run
     bool closing = false;   ///< FatalError sent: what still comes is read and dropped
   };
   struct Session // one per HiSLIP session (two connections)
@@ -73,6 +74,8 @@ private:
   void onNewConnection();
   void onReadyRead(QTcpSocket *s);
   void onDisconnected(QTcpSocket *s);
+  void disconnected(QTcpSocket *s);   ///< the connection and its session end
+  void serve(QTcpSocket *s);          ///< the messages that are complete
 
   void dispatch(QTcpSocket *s, quint8 type, quint8 ctrl, quint32 param, const QByteArray &payload);
   void handleSync(QTcpSocket *s, Session &sess, quint8 type, quint8 ctrl, quint32 param, const QByteArray &payload);

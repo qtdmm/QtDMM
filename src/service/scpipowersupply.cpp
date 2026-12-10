@@ -3,6 +3,7 @@
 #include "service/scpipowersupply.h"
 
 #include <QRegularExpression>
+#include <QTimer>
 
 #include <cmath>
 
@@ -170,5 +171,8 @@ void ScpiPowerSupply::followLink(int state)
   // then is no lost link, the front stays live (as PolledPowerSupply)
   const auto link = MeterConnection::LinkState(state);
   const bool settling = link == MeterConnection::LinkState::Timeout && m_sent.isValid() && m_sent.elapsed() < kSettleMs;
+  // the link says only when it changes: looked again once the time is over (R26-14)
+  if (settling)
+    QTimer::singleShot(int(kSettleMs - m_sent.elapsed()) + 50, this, [this] { followLink(int(m_connection->linkState())); });
   setConnected(link == MeterConnection::LinkState::Connected || settling);
 }

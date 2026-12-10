@@ -91,7 +91,9 @@ private:
   QToolButton  *m_emergencyStop = nullptr;
   QToolButton  *m_arm = nullptr;
   /// Asks before channel @p ch's output goes on (confirmOutputOn(), not ARMed).
-  bool          mayTurnOn(int ch);
+  /// Switches channel @p ch on, asked first where the supply wants it. The
+  /// question does not block: the panel may go while it is open.
+  void          turnOn(int ch);
   QToolButton  *m_protection = nullptr;   ///< shows the OVP/OCP fields
   QWidget      *m_bottomLeft = nullptr;   ///< ARM and m_protection
   /// ARM's look and the OUT keys' frame for @p armed.
