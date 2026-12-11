@@ -210,7 +210,7 @@ meter working, please report it on the
 | Metex | M-3870D | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N1 | DTR | 4000 |
 | Metex | M-4650C | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 20000 |
 | Metex | ME-11 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
-| Metex | ME-21 ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
+| Metex | ME-21 ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 2400 7N2 | DTR | 4000 |
 | Metex | ME-22 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 2400 7N2 | DTR | 4000 |
 | Metex | ME-32 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Metex | ME-42 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
@@ -251,7 +251,7 @@ meter working, please report it on the
 | OWON | SPM3103 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6053 ¹ | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
 | OWON | SPM6103 | Power supply | - | `OwonSPM` | 115200 8N1 | - | 20000 |
-| OWON | VDS1022 | Bench oscilloscope | - | `OwonVDS` | 115200 8N1 | - | 10000 |
+| OWON | VDS1022 | Bench oscilloscope | - | `OwonVDS` | network | - | 10000 |
 | OWON | XDM1041 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
 | OWON | XDM1241 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
 | OWON | XDM2041 ¹ | Bench multimeter | - | `OwonXDM` | 115200 8N1 | - | 55000 |
@@ -268,7 +268,7 @@ meter working, please report it on the
 | PeakTech | 4390 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 4000 |
 | PeakTech | 451 | Handheld multimeter | - | `PeakTech10` | 600 7N2 | DTR | 4000 |
 | Pro'sKit | MT-1820 ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 6000 |
-| QtDMM | Remote instance | Virtual meter | - | `QtDMMRemote` | 115200 8N1 | - | 1000000 |
+| QtDMM | Remote instance | Virtual meter | - | `QtDMMRemote` | network | - | 1000000 |
 | Radioshack | 22-805 DMM | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Radioshack | 22-812 | Handheld multimeter | - | `RS22812Continuous` | 4800 8N1 | DTR | 4000 |
 | Radioshack | RS22-168A | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
