@@ -137,6 +137,8 @@ public:
   /// A token for one script (QTDMM_TOKEN): a connection that sends
   /// QTDMM:REMote:TOKen "<token>" may switch outputs when @p outputs, also
   /// with setOutputControl() off. Valid until removeToken().
+  /// The emergency off: the scripts that run may switch nothing on any more.
+  void revokeOutputs();
   QString addToken(bool outputs);
   void    removeToken(const QString &token);
   /// @}

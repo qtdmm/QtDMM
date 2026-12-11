@@ -38,6 +38,7 @@ protected:
   void sendCurrent(int ch, double i) override;
   void sendProtection(int ch, Limit which, double value) override;
   void sendOutput(int ch, bool on) override;
+  void sendOff(int ch, bool dropOthers) override;
 
 private:
   /// @p command with value @p value on channel @p ch (0-based), then its

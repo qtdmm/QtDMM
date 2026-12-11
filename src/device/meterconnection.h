@@ -81,6 +81,9 @@ public:
   bool    sendKey(const QString &key);
   /// Queue a SCPI query, optionally preceded by a write, on the normal poll stream.
   bool    queueScpiQuery(const QByteArray &query, const QByteArray &before = {});
+  /// Switches an output off with @p command before all that waits, @p query
+  /// reads it back (DecoderScpi::queueUrgent()). False: no port open.
+  bool    queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands);
   /// The keys of DmmDecoder::keyNames() the meter has (DmmDecoder::hasKey());
   /// empty for a meter without.
   QStringList keys() const;

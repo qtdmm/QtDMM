@@ -8,6 +8,7 @@
 
 class FunctionGenerator;
 class PowerSupply;
+class QTimer;
 
 /// The devices with outputs that are open now - power supplies and
 /// function generators, simulated or real - for the emergency off: one
@@ -31,15 +32,29 @@ public:
   /// Every output off: each device's allOff() - the channels shown, also
   /// those set from outside (EXT); channels hidden in the settings stay
   /// untouched, as always. Returns how many devices were asked.
+  /// The devices say with allOffConfirmed() when their outputs are off; one
+  /// that does not within kConfirmMs is named by allOffLate(), and the
+  /// command goes on being repeated (OffKeeper).
   int     allOff();
+  /// The devices with an output asked off and not confirmed yet.
+  QList<QObject *> offPending() const;
+  static constexpr int kConfirmMs = 2500;
 
 Q_SIGNALS:
+  /// Every output of allOff() read back as off, of @p devices devices.
+  void    allOffConfirmed(int devices);
+  /// Not confirmed in time by offPending(): they may still be on.
+  void    allOffLate();
   /// A device came or went.
   void    changed();
 
 private:
-  OutputRegistry() = default;
+  OutputRegistry();
   void    forget(QObject *device);
+  void    check();
+
+  int     m_asked = 0;       ///< devices asked by the allOff() under way, 0: none
+  QTimer *m_late = nullptr;
 
   QList<QPointer<PowerSupply>> m_supplies;
   QList<QPointer<FunctionGenerator>> m_generators;

@@ -152,6 +152,12 @@ protected:
       m_connection->queueScpiQuery(m_commands.outputQuery, on ? m_commands.outputOn : m_commands.outputOff);
   }
 
+  void sendOff(int ch, bool dropOthers) override
+  {
+    if (ch == 0)
+      m_connection->queueScpiOff(m_commands.outputQuery, m_commands.outputOff, dropOthers);
+  }
+
 private:
   /// @p value with @p decimals, zeros in front up to @p width characters
   static QByteArray number(double value, int decimals, int width)

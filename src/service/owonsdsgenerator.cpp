@@ -86,6 +86,15 @@ void OwonSdsGenerator::sendOutput(int ch, bool on)
   send(on ? ":CHAN ON" : ":CHAN OFF", ":CHAN?");
 }
 
+void OwonSdsGenerator::sendOff(int ch, bool dropOthers)
+{
+  Q_UNUSED(ch);
+  m_offRetries = kOffRetries;
+  // a shape that waits switches the output on: it goes in any case
+  Q_UNUSED(dropOthers);
+  m_connection->queueScpiOff(":CHAN?", ":CHAN OFF", true);
+}
+
 bool OwonSdsGenerator::possible(Value v, double value) const
 {
   // a number out of the device's range is the answer to another question

@@ -1,9 +1,11 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/powersupply.h"
+#include "core/offkeeper.h"
 #include "core/requestdeadlines.h"
 
 #include <QJsonArray>
+#include <QScopedValueRollback>
 
 #include <cmath>
 
@@ -66,6 +68,8 @@ PowerSupply::PowerSupply(QObject *parent)
   : QObject(parent), m_deadlines(new RequestDeadlines(this)), m_currentDeadlines(new RequestDeadlines(this))
   , m_protectionDeadlines(new RequestDeadlines(this))
 {
+  m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
+  connect(m_off, &OffKeeper::pendingChanged, this, &PowerSupply::offPendingChanged);
   m_deadlines->setTimeout(kDefaultConfirmTimeout);
   connect(m_deadlines, &RequestDeadlines::expired, this, &PowerSupply::expired);
   m_currentDeadlines->setTimeout(kDefaultConfirmTimeout);
@@ -266,7 +270,13 @@ bool PowerSupply::requestOutput(int ch, bool on)
 {
   if (!sendable(ch))
     return false;
-  sendOutput(ch, on);
+  if (!on)
+    switchOff(ch);
+  else
+  {
+    m_off->forget(ch);
+    sendOutput(ch, true);
+  }
   return true;
 }
 
@@ -283,9 +293,20 @@ void PowerSupply::allOff()
   setArmed(false);
   // off is always safe: also while set from outside or not released for
   // control (the emergency off, OutputRegistry)
+  const QScopedValueRollback<bool> drop(m_dropOthers, true);
   for (int ch : shownChannels())
-    if (valid(ch) && m_states[ch].connected)
-      sendOutput(ch, false);
+    switchOff(ch);
+}
+
+void PowerSupply::switchOff(int ch)
+{
+  if (valid(ch) && m_settings[ch].shown)
+    m_off->want(ch);
+}
+
+bool PowerSupply::offPending() const
+{
+  return m_off->pending();
 }
 
 void PowerSupply::expired(int ch)
@@ -329,6 +350,8 @@ void PowerSupply::failVoltage(int ch, const QString &error)
 
 void PowerSupply::confirmOutput(int ch, bool on)
 {
+  if (!on)
+    m_off->confirmed(ch);
   if (!valid(ch) || m_states[ch].output == on)
     return;
   m_states[ch].output = on;

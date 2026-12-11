@@ -142,6 +142,14 @@ int FrameReader::pollInterval() const
 
 void FrameReader::timer()
 {
+  // an output off goes before all else, whatever answer is awaited; the
+  // next question a tick later, some supplies need the time
+  if (m_decoder && m_port && m_port->isOpen())
+    if (const QByteArray urgent = m_decoder->urgentRequest(); !urgent.isEmpty())
+    {
+      m_port->write(urgent);
+      return;
+    }
   if (!m_readValue)
     return;
   // a meter polled faster than once a second is asked again as soon as it

@@ -160,7 +160,11 @@ protected:
   void      createDesignMenu();
   void      createStatusBar();
   /// The emergency off: every output of every power supply and generator.
+  /// Also ends the scripts that run; "All outputs off" is said once the
+  /// devices have confirmed it.
   void      allOutputsOff();
+  /// The red field in the status line with the devices that have not.
+  void      showOffPending();
   void      placeWindow();
   /// @}
 
@@ -373,6 +377,7 @@ protected:
   QToolButton *m_lockButton = nullptr;      ///< shown while the layout is locked; a click asks to unlock
   QToolButton *m_toolbarButton = nullptr;   ///< toolbar on/off, at the end of the status line
   QToolButton *m_allOffButton = nullptr;    ///< the emergency off, while a device with outputs is open
+  QLabel      *m_offWarning = nullptr;      ///< devices that did not confirm it
   QMdiSubWindow *m_meterWin;
   QMdiSubWindow *m_graphWin;
   QMdiSubWindow *m_readingsWin;

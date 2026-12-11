@@ -103,6 +103,12 @@ void RigolDgGenerator::sendOutput(int ch, bool on)
   send(ch, output + (on ? " ON" : " OFF"), output + '?');
 }
 
+void RigolDgGenerator::sendOff(int ch, bool dropOthers)
+{
+  const QByteArray output = "OUTP" + QByteArray::number(ch + 1);
+  m_connection->queueScpiOff(output + '?', output + " OFF", dropOthers);
+}
+
 void RigolDgGenerator::gotAnswer(const QByteArray &query, const QString &answer)
 {
   const QString text = answer.trimmed().remove('"');
