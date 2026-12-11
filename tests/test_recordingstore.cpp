@@ -1351,6 +1351,16 @@ int main(int argc, char **argv)
       check(all.start == TestClock::wall(1400) && all.values.size() == 2 && std::isnan(all.values[0]) && all.values[1] == 5
               && all.extra.size() == 1 && all.extra[0].values == QVector<double>({ 3, 4 }),
             QString("every reading: %1 rows from %2").arg(all.values.size()).arg(all.start.toString("ss.zzz")));
+      // the grid from the same moment, nothing of the leading one before it came
+      clock.now = 1900;
+      lead.setSampleTime(1);
+      lead.addNote(500, "here", {});
+      const Recording steps = lead.toRecording(false, {}, { RecordingStore::Foreign{ &follow, 0, "B" } }, "A");
+      check(steps.start == all.start && steps.values.size() == 6 && std::isnan(steps.values.value(0)) && steps.values.value(5) == 5
+              && steps.extra.value(0).values.value(0) == 3 && steps.extra.value(0).values.value(1) == 3,
+            QString("the grid: %1 rows from %2").arg(steps.values.size()).arg(steps.start.toString("ss.zzz")));
+      const QJsonArray marks = steps.meta.value("marks").toArray();
+      check(marks.size() == 1 && marks[0].toObject().value("t").toInt() == 400, "... a mark at its time of the file");
       QTemporaryDir tmp;
       QString why;
       check(RecordingFile::write(all, tmp.filePath("two.csv"), &why), "... written " + why);
@@ -1384,6 +1394,11 @@ int main(int argc, char **argv)
     alone.setReading(clock.at(4500, reading(1, "1", "DC")));
     check(alone.series().first().t == 0 && alone.startClock() == 4500,
           QString("alone: the first reading at %1 ms, from %2").arg(alone.series().first().t).arg(alone.startClock()));
+    clock.now = 6600;
+    alone.setSampleTime(10);
+    const Recording steps = alone.toRecording(), every = alone.toRecording(true);
+    check(steps.start == TestClock::wall(4500) && every.start == steps.start && steps.values == QVector<double>({ 1, 1, 1 }),
+          "alone: grid and every reading from the first one");
   }
 
   // --- 7a. another meter's values in the export (one time base): a column
