@@ -217,9 +217,19 @@ void WorkspaceFile::renameDevice(const QString &from, const QString &to)
     return;
   // ids are 8 hex digits: as a word they name nothing else ("panel-<id>", "device:<id>")
   const QRegularExpression word("\\b" + QRegularExpression::escape(from) + "\\b");
+  // what they read, "0@device:<id>": a node's inputs, the alarms and limits (R27-03)
+  const QRegularExpression source("\\bdevice:" + QRegularExpression::escape(from) + "\\b");
+  const QString renamedSource = "device:" + to;
   for (MyDevice &d : devices)
+  {
     if (d.id == from)
       d.id = to;
+    for (QVariant &value : d.keys)
+      if (value.typeId() == QMetaType::QString)
+        value = value.toString().replace(source, renamedSource);
+    d.alarms.replace(source, renamedSource);
+    d.limitTest.replace(source, renamedSource);
+  }
   if (windowDevice == from)
     windowDevice = to;
   QVariantMap renamed;

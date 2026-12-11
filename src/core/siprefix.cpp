@@ -53,12 +53,13 @@ double factor(const QString &prefix)
 
 // units of their own that start with a prefix letter: "ppm" (CO2 sensors)
 // is not pico-"pm", "min" (APPA) not milli-"in", "fc" (foot-candle,
-// luxmeters) not femto-"c", "cd" (candela) not centi-"d", "m/s" (anemometers) not milli-"/s"
+// luxmeters) not femto-"c", "cd" (candela) not centi-"d", "m/s" (anemometers) not milli-"/s",
+// "in" (inch) has no prefix: 0.5 in would be "500 min"
 const QStringList &wholeUnits()
 {
   static const QStringList kWhole = { "ppm", "fc", "min", "mol", "dB", "dBm", "dBV", "cosphi", "hFE", "HFE", "m/s",
                                       "%RH", "dBA", "dBC", "m/min", "in/min", "ft/min", "ft", "REV",
-                                      "cd", "lx·h" };
+                                      "cd", "lx·h", "km/h", "mph", "knots", "in" };
   return kWhole;
 }
 

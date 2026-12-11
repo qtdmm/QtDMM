@@ -400,6 +400,60 @@ int main(int argc, char **argv)
     }
   }
 
+  // units read back as they were, large and small, as CSV and packed (R27-04, R27-07)
+  {
+    QTemporaryDir tmp;
+    QStringList wrong;
+    const QList<QPair<QString, QString>> units{ { "V", "V" }, { "km/h", "km/h" }, { "mph", "mph" }, { "knots", "knots" },
+                                                { "m/s", "m/s" }, { "in", "in" }, { "ft/min", "ft/min" }, { "%RH", "%RH" },
+                                                { "a;b", "a,b" }, { "1\"", QString("1") + QChar(0x2033) } };
+    for (const auto &[unit, readBack] : units)
+      for (const QString &name : { QStringLiteral("u.csv"), QStringLiteral("u.qtdmm-rec") })
+      {
+        Recording rec;
+        rec.start = QDateTime(QDate(2026, 12, 11), QTime(8, 0));
+        rec.unit = unit;
+        rec.values = { 0, 0.5, 5, 2000 };
+        rec.times = { 0, 1000, 2000, 3000 };
+        rec.states = { CellState::Ok, CellState::Ok, CellState::Ok, CellState::Ok };
+        rec.meta["marks"] = QJsonArray{ QJsonObject{ { "t", 2000 }, { "name", "n" }, { "note", "x" }, { "kind", "note" } } };
+        QString why;
+        const QString path = tmp.filePath(name);
+        const bool written = RecordingFile::writeAny(rec, path, &why);
+        const std::optional<Recording> back = written ? RecordingFile::read(path, &why) : std::nullopt;
+        bool same = back && back->unit == readBack && back->values.size() == 4;
+        for (int i = 0; same && i < 4; ++i)
+          same = qAbs(back->values[i] - rec.values[i]) < 1e-9;
+        same = same && back->meta.value("marks").toArray().at(0).toObject().value("t").toInt() == 2000;
+        if (!same)
+          wrong << QString("%1 in %2: %3 %4").arg(unit, name, back ? back->unit : QStringLiteral("not read"), why);
+      }
+    check(wrong.isEmpty(), "units read back: " + wrong.join("; "));
+  }
+
+  // the end of summer time: the time of day goes back an hour, the recording goes on (R27-05)
+  {
+    QTemporaryDir tmp;
+    const QString path = tmp.filePath("dst.csv");
+    auto file = [&](const QByteArray &rows)
+    {
+      QFile f(path);
+      return f.open(QIODevice::WriteOnly) && f.write("timestamp;time (s);value;unit;status;mark;note\n" + rows) > 0;
+    };
+    QString why;
+    check(file("2027-10-31T02:00:00,000;0;1;V;ok;;\n2027-10-31T02:59:00,000;3540;2;V;ok;;\n"
+               "2027-10-31T02:01:00,000;3660;3;V;ok;n;x\n"), "clock change: the file");
+    std::optional<Recording> back = RecordingFile::read(path, &why);
+    check(back && back->times == QVector<qint64>({ 0, 3540000, 3660000 })
+            && back->meta.value("marks").toArray().at(0).toObject().value("t").toInt() == 3660000,
+          "clock change: the rows go on, the mark at its row " + why);
+    // a column that does not fit the timestamps: those count
+    check(file("2027-06-30T02:00:00,000;0;1;V;ok;;\n2027-06-30T02:00:10,000;10;2;V;ok;;\n"
+               "2027-06-30T02:00:20,000;10;3;V;ok;;\n"), "other times: the file");
+    back = RecordingFile::read(path, &why);
+    check(back && back->times == QVector<qint64>({ 0, 10000, 20000 }), "other times: the timestamps count " + why);
+  }
+
   if (failed == 0)
     qInfo() << "All recording file tests passed.";
   else
