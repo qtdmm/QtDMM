@@ -310,6 +310,11 @@ bool PowerSupply::offPending() const
   return m_off->pending();
 }
 
+QList<int> PowerSupply::offPendingChannels() const
+{
+  return m_off->channels();
+}
+
 void PowerSupply::expired(int ch)
 {
   if (valid(ch) && m_states[ch].setState == SetState::Pending)

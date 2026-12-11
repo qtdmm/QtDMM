@@ -147,7 +147,7 @@ supply. Choose it with `INSTrument:SELect`, then:
 | `VOLTage?`, `CURRent?` | the setpoint as the device read it back (the one sent while it has not) |
 | `OUTPut[n][:STATe] ON\|OFF`, `OUTPut[n]?` | switches the output, `1` / `0` as the device reports it |
 | `*OPC?` | answers `1` once every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
-| `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar |
+| `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar; `*OPC?` after it waits until all have confirmed it, 2.5 s at most, then error -240 names each that has not |
 | `QTDMM:REMote:HOLD ON\|OFF`, `QTDMM:REMote:HOLD?` | keeps what this connection switched on when it closes (off by default) |
 | `QTDMM:REMote:TOKen "<token>"` | sent by a script QtDMM runs (the package does it, from `QTDMM_TOKEN`; without it the scripts' own connection takes no command): whether it may switch outputs is then decided per script, not by the setting below |
 

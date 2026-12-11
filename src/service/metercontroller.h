@@ -82,6 +82,10 @@ public:
   /// An output of it was asked off and the device has not confirmed it:
   /// closing it now would drop the command.
   bool                    offPending() const;
+  /// The channels of those outputs, and switching such channels off again
+  /// (the device was connected anew).
+  QList<int>              offPendingChannels() const;
+  void                    switchOff(const QList<int> &channels);
   /// The device's functions, the main one first; empty: one, as before
   /// (every device but an "x in 1" one, and a logic node).
   QList<DeviceFunction>   functions() const;

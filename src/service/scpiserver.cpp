@@ -1073,6 +1073,12 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   {
     if (!commandOnly(cmd, isQuery))
       return {};
+    // what was asked on before is off now, for *OPC?
+    for (const auto &d : std::as_const(m_devices))
+      if (d)
+        for (int &on : d->m_sent)
+          on = qMin(on, 0);
+    m_askedAllOff.insert(m_client);
     if (m_allOff)
       m_allOff();
     else if (PowerSupply *supply = dev().m_supply)
@@ -1490,6 +1496,7 @@ QString ScpiServer::handleCommon(const Command &cmd, bool &isQuery)
     if (!cmd.query)
       return {};
     waitForOutputs();
+    waitForAllOff();
     return QStringLiteral("1");
   }
   if (head == "*WAI")
@@ -2016,6 +2023,37 @@ void ScpiServer::waitForOutputs()
   }
 }
 
+void ScpiServer::waitForAllOff()
+{
+  if (!m_askedAllOff.remove(m_client))
+    return;
+  // asked each time: a device may close while we wait
+  auto pending = [this]
+  {
+    QStringList names;
+    for (const auto &d : std::as_const(m_devices))
+      if (d && ((d->m_supply && d->m_supply->offPending()) || (d->m_generator && d->m_generator->offPending())))
+        names << d->name();
+    return names;
+  };
+  if (!pending().isEmpty())
+  {
+    QEventLoop loop;
+    QTimer look, timeout;
+    connect(&look, &QTimer::timeout, &loop, [&] { if (pending().isEmpty()) loop.quit(); });
+    connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
+    timeout.setSingleShot(true);
+    look.start(20);
+    timeout.start(kAllOffMs);
+    // another client's lines run meanwhile and set m_client; the errors below are this one's
+    const quintptr client = m_client;
+    loop.exec();
+    m_client = client;
+  }
+  for (const QString &name : pending())
+    pushError(-240, QString("Hardware error; %1 has not confirmed that its outputs are off").arg(name));
+}
+
 // ---------------------------------------------------------------------------
 // function generators: FREQuency, FUNCtion, VOLTage[:OFFSet], OUTPut
 
@@ -2201,6 +2239,7 @@ void ScpiServer::clientGone(quintptr client)
   m_errors.remove(client);
   m_tokenOf.remove(client);
   m_leaving.remove(client);
+  m_askedAllOff.remove(client);
   outputsOffOf(client);
 }
 

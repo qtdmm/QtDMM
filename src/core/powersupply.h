@@ -161,6 +161,8 @@ public:
   void    switchOff(int ch);
   /// An output asked off is not confirmed yet by the device.
   bool    offPending() const;
+  /// The channels it waits for.
+  QList<int> offPendingChannels() const;
   /// Within this the device answers a request, else it failed (ms).
   int     confirmTimeout() const;
   void    setConfirmTimeout(int ms);
