@@ -381,7 +381,12 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
     limitGroup << g;
   }
   QDateTime end;
-  QJsonArray marks;   // from the mark;note columns
+  QJsonArray marks;   // from the mark;note columns, "t" the row until all are read
+  // the column "time (s)", which runs on where the local time of the
+  // timestamps goes back an hour (the end of summer time, R27-05); empty
+  // when it is none or does not fit them
+  QVector<qint64> elapsed;
+  bool runs = headerNames.value(1) == QLatin1String("time (s)");
   auto when = [](const QRegularExpressionMatch &m)
   {
     return QDateTime(QDate(m.captured("year").toInt(), m.captured("month").toInt(), m.captured("day").toInt()),
@@ -451,7 +456,21 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
       // the old tab-separated export was always on the grid, often to the
       // second only
       if (!isLegacy)
+      {
         rec.times << rec.start.msecsTo(at);
+        bool number = false;
+        const double seconds = f.value(1).toDouble(&number);
+        runs = runs && number && std::isfinite(seconds) && std::abs(seconds) < 1e12;
+        if (runs)
+        {
+          elapsed << qRound64(seconds * 1000) - (elapsed.isEmpty() ? 0 : elapsed.first());
+          // off by the clock change at most, half an hour on some islands
+          constexpr qint64 kHalfHour = 1800000;
+          const qint64 off = elapsed.size() == 1 ? 0 : elapsed.last() - rec.times.last();
+          const qint64 steps = qRound64(double(off) / kHalfHour);
+          runs = qAbs(steps) <= 2 && qAbs(off - steps * kHalfHour) <= 1000;
+        }
+      }
       rec.values << stateValue(cells[0].state, cells[0].value * unitScaleFactor(cells[0].unit, rec.unit));
       if (withStatus)
         rec.states << cells[0].state;
@@ -482,7 +501,7 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
         const QString note = CsvText::unguarded(f.value(f.size() - 1));
         const QStringList texts = note.split(QLatin1String(kMarkSeparator));
         for (int k = 0; k < titles.size(); ++k)
-          marks.append(QJsonObject{ { "t", double(rec.start.msecsTo(at)) },
+          marks.append(QJsonObject{ { "t", double(rec.values.size() - 1) },
                                     { "color", QString("#%1").arg(RecordingFile::kNoteColor, 8, 16, QChar('0')) },
                                     { "name", titles[k] },
                                     { "note", titles.size() == texts.size() ? texts[k] : (k == 0 ? note : QString()) },
@@ -497,7 +516,18 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
   // the row count and then by ten, the old formula, came out as 0 -> 1 for
   // anything sampled slower than every 0.1 s.)
   const int count = rec.values.size();
-  const qint64 spanMs = rec.start.msecsTo(end);
+  if (runs && elapsed.size() == rec.times.size() && !elapsed.isEmpty())
+  {
+    elapsed.first() = 0;
+    rec.times = elapsed;
+  }
+  for (QJsonValueRef v : marks)
+  {
+    QJsonObject m = v.toObject();
+    m["t"] = double(rec.timeAt(int(m.value("t").toDouble())));
+    v = m;
+  }
+  const qint64 spanMs = rec.times.isEmpty() ? rec.start.msecsTo(end) : rec.times.last();
   rec.sampleTimeTenths = count > 1 ? qMax(1, qRound(spanMs / 100.0 / (count - 1))) : 1;
   rec.meta = meta;
   if (!marks.isEmpty() && !rec.meta.contains("marks"))
@@ -650,13 +680,18 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
   if (!marks.isEmpty())
     ts << ";mark;note";
   ts << '\n';
+  // the separator, quotes and line breaks would break the row (R27-07)
+  auto plainUnit = [](QString unit)
+  {
+    return unit.replace(';', ',').replace('"', QChar(0x2033)).replace('\n', ' ').replace('\r', ' ');   // inches
+  };
   auto cell = [&](double v, CellState state, const QString &unit)
   {
     if (state == CellState::None)
       return QString(";;");
     QString prefix;
     const QString value = state == CellState::Ok ? SiPrefix::format(v, unit, &prefix) : QString("nan");
-    return QString("%1;%2;%3").arg(value, prefix + unit, QLatin1String(stateText(state)));
+    return QString("%1;%2;%3").arg(value, plainUnit(prefix + unit), QLatin1String(stateText(state)));
   };
   for (int i = 0; i < recording.values.size(); ++i)
   {

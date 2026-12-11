@@ -183,6 +183,13 @@ int main(int argc, char **argv)
     d.id = "1a2b3c4d";
     d.name = "UT61E";
     ws.devices << d;
+    // a formula that reads it, with an alarm on it (R27-03)
+    MyDevice formula;
+    formula.id = "ffff0000";
+    formula.keys.insert("Node/json", R"({"inputs":["0@device:1a2b3c4d"],"note":"1a2b3c4d"})");
+    formula.alarms = R"([{"value":"1@device:1a2b3c4d"}])";
+    formula.limitTest = R"({"value":"0@device:1a2b3c4d"})";
+    ws.devices << formula;
     ws.windowDevice = "1a2b3c4d";
     ws.keys.insert("Windows/open-devices", "1a2b3c4d ffff0000");
     ws.keys.insert("Windows/panel-1a2b3c4d-value", "device:1a2b3c4d/0");
@@ -193,6 +200,10 @@ int main(int argc, char **argv)
             && ws.keys.value("Windows/panel-99887766-value").toString() == "device:99887766/0"
             && !ws.keys.contains("Windows/panel-1a2b3c4d-value"),
           "renamed: in key names and texts");
+    const MyDevice &node = ws.devices.last();
+    check(node.id == "ffff0000" && node.keys.value("Node/json").toString() == R"({"inputs":["0@device:99887766"],"note":"1a2b3c4d"})"
+            && node.alarms == R"([{"value":"1@device:99887766"}])" && node.limitTest == R"({"value":"0@device:99887766"})",
+          "renamed: what the others read of it " + node.keys.value("Node/json").toString() + node.alarms);
     check(ws.keys.value("Windows/other").toString() == "x1a2b3c4dx", "renamed: only as a whole word");
   }
 
