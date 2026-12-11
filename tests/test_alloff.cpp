@@ -9,12 +9,17 @@
 #include <QElapsedTimer>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QTemporaryDir>
 #include <QTimer>
 
+#include "core/devicelibrary.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
 #include "device/metersetup.h"
+#include "service/devicesession.h"
 #include "service/metercontroller.h"
+#include "service/scpiserver.h"
+#include "service/servicehost.h"
 #include "testutil.h"
 
 namespace
@@ -180,6 +185,39 @@ int main(int argc, char **argv)
   check(waitFor([&] { return connected() && reg.offPending().isEmpty(); }, 10000), "reopen: connected, off confirmed");
   waitFor([] { return false; }, 1000);
   check(!fake.output && !fake.outputs.contains("OUTP ON"), "reopen: the old on never sent " + fake.outputs.join(','));
+
+  // closing over SCPI does not take an off with it that is not confirmed (R26-19)
+  ctl.connectMeter(false);
+  {
+    QTemporaryDir dir;
+    DeviceLibrary lib(dir.path());
+    FakeSupply other;
+    const QString id = lib.add("Bench supply", { { "DMM/model", "Rigol DP712 *" },
+                                                 { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(other.server.serverPort()) } });
+    DeviceSession session;
+    session.setInstanceId("test");
+    session.setConfigDir(dir.path());
+    auto ask = [&](const QByteArray &line) { return QString::fromLatin1(session.host()->scpi()->process(line)).trimmed(); };
+    MeterController *dev = session.open(id);
+    PowerSupply *supply = dev ? dev->powerSupply() : nullptr;
+    check(supply != nullptr, "close: a supply of My devices");
+    if (supply)
+    {
+      check(waitFor([&] { return supply->state(0).connected; }, 6000), "close: connected");
+      supply->requestOutput(0, true);
+      check(waitFor([&] { return other.output && supply->state(0).output; }, 6000), "close: on first");
+      other.silent = true;
+      reg.allOff();
+      const QByteArray close = "QTDMM:DEV:CLOS \"" + id.toLatin1() + '"';
+      ask(close);
+      check(ask("SYST:ERR?").startsWith("-221,") && session.controller("device:" + id) == dev && dev->offPending(),
+            "close: refused while the off is not confirmed");
+      other.silent = false;
+      check(waitFor([&] { return !dev->offPending(); }, 15000) && !other.output, "close: off and confirmed");
+      ask(close);
+      check(ask("SYST:ERR?").startsWith("0,") && !session.controller("device:" + id), "close: then it closes");
+    }
+  }
 
   if (failed == 0)
     qInfo() << "All tests of the emergency off passed.";

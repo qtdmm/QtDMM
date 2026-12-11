@@ -526,6 +526,9 @@ void DeviceSession::installScpi()
     // nobody there to ask: a recording not saved is not thrown away (R25-11)
     if (!unsavedRecordings(id).isEmpty())
       return QStringLiteral("-221,Settings conflict; its recording is not saved, QTDMM:RECord:SAVE first");
+    // nor does it take the emergency off with it (R26-19)
+    if (const MeterController *ctl = controller("device:" + id); ctl && ctl->offPending())
+      return QStringLiteral("-221,Settings conflict; an output asked off is not confirmed yet, try again");
     QString error;
     close(id, &error);
     return error;
