@@ -1628,6 +1628,13 @@ int main(int argc, char **argv)
         qWarning() << "iENV: 1234 lx shown in fc gives" << (fc ? fc->main().val + " " + fc->main().unit : QString("nothing"));
         ++problems;
       }
+      // captured from a UT363BT set to km/h: the frame has m/s
+      const auto wind = decoder->decode(QByteArray::fromHex("aabb1001372020322e31304d2f533530800462"), 0);
+      if (!wind || wind->main().unit != "km/h" || std::fabs(wind->main().dval - 7.56) > 1e-9)
+      {
+        qWarning() << "iENV: 2.10 m/s shown in km/h gives" << (wind ? wind->main().val + " " + wind->main().unit : QString("nothing"));
+        ++problems;
+      }
       {
         auto hum = DmmDecoder::getInstance(FrameFormat::UniTiENV);
         hum->decode(ienv("  45.2 RH", 0, 0x32, 0x34), 0);
