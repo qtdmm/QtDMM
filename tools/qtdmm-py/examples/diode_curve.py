@@ -52,7 +52,8 @@ def reading(qd, name, channel, unit):
 
 with qtdmm.connect(a.host, a.port) as qd:
     psu = qd.device(a.psu).channel(a.psu_channel)
-    current = reading(qd, a.meter or a.psu, a.meter_channel, "A")
+    # with a resistor the current comes from the voltages: none needs to be shown
+    current = reading(qd, a.meter or a.psu, a.meter_channel, "A") if a.resistor <= 0 else None
     voltage = reading(qd, a.vmeter, a.vmeter_channel, "V") if a.vmeter else None
     if a.resistor > 0 and not voltage:
         sys.exit("--resistor needs --vmeter: the diode's voltage")
