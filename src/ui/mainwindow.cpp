@@ -2279,6 +2279,8 @@ void MainWindow::allOutputsOff()
   ScriptService *scripts = m_session->host()->scripts();
   const int running = int(scripts->running().size());
   m_session->host()->scpi()->revokeOutputs();
+  if (OutputRegistry::instance().count() > 0)
+    m_session->host()->scpi()->lockRemote();   // nor may a client in the network
   scripts->stopAll();
   if (OutputRegistry::instance().allOff() > 0 && !OutputRegistry::instance().offPending().isEmpty())
     statusBar()->showMessage(tr("Switching all outputs off ..."), 6000);
@@ -2377,9 +2379,12 @@ void MainWindow::showOffPending()
       if (ctl->powerSupply() == device || ctl->functionGenerator() == device)
         names << ctl->deviceName();
   m_offWarning->setVisible(!names.isEmpty());
+  const QString text = tr("NOT CONFIRMED OFF: %1").arg(names.join(", "));
   if (names.isEmpty())
+    m_offWarning->clear();   // the next time it is logged again
+  if (names.isEmpty() || text == m_offWarning->text())
     return;
-  m_offWarning->setText(tr("NOT CONFIRMED OFF: %1").arg(names.join(", ")));
+  m_offWarning->setText(text);
   AppLog::warning("app", "outputs not confirmed off: " + names.join(", "));
 }
 
@@ -2426,7 +2431,6 @@ void MainWindow::createStatusBar()
   m_allOffButton->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white)
                                 + QStringLiteral(" QToolButton { font-weight: bold; padding: 1px 8px; }"));
   m_allOffButton->setVisible(OutputRegistry::instance().count() > 0);
-  statusBar()->addPermanentWidget(m_allOffButton);
   connect(m_allOffButton, &QToolButton::clicked, this, &MainWindow::allOutputsOff);
   connect(&OutputRegistry::instance(), &OutputRegistry::changed, m_allOffButton,
           [this] { m_allOffButton->setVisible(OutputRegistry::instance().count() > 0); });
@@ -2438,20 +2442,36 @@ void MainWindow::createStatusBar()
   m_offWarning->setToolTip(tr("This device did not answer that its output is off: switch it off at the device. QtDMM goes on "
                               "sending the command and takes this away when the device confirms it."));
   m_offWarning->hide();
-  statusBar()->insertPermanentWidget(0, m_offWarning);
+  statusBar()->addPermanentWidget(m_offWarning);
   // the field as the context: the registry outlives the window, its devices go after the status line
   OutputRegistry *outputs = &OutputRegistry::instance();
   connect(outputs, &OutputRegistry::allOffLate, m_offWarning, [this] { showOffPending(); });
   connect(outputs, &OutputRegistry::allOffConfirmed, m_offWarning, [this](int n)
   {
     m_offWarning->hide();
+    m_offWarning->clear();
     statusBar()->showMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
   });
-  connect(outputs, &OutputRegistry::changed, m_offWarning, [this]
+  // one of several confirmed, closed or switched on again: no longer named
+  auto refresh = [this]
   {
-    if (m_offWarning->isVisible())
+    if (!m_offWarning->isHidden())
       showOffPending();
-  });
+  };
+  connect(outputs, &OutputRegistry::changed, m_offWarning, refresh);
+  connect(outputs, &OutputRegistry::offPendingChanged, m_offWarning, refresh);
+
+  m_remoteLock = new QToolButton(statusBar());
+  m_remoteLock->setObjectName("remoteLock");
+  m_remoteLock->setText(tr("Remote control locked"));
+  m_remoteLock->setToolTip(tr("Since the emergency off SCPI clients may not set or switch on outputs, nor start scripts. "
+                              "Click to allow it again."));
+  m_remoteLock->setVisible(scpi->remoteLocked());
+  statusBar()->addPermanentWidget(m_remoteLock);
+  connect(m_remoteLock, &QToolButton::clicked, scpi, &ScpiServer::unlockRemote);
+  connect(scpi, &ScpiServer::remoteLockedChanged, m_remoteLock, &QWidget::setVisible);
+  // right of the two: it must not move under the mouse when they appear
+  statusBar()->addPermanentWidget(m_allOffButton);
   // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
   qApp->installEventFilter(new EmergencyKey([this] { allOutputsOff(); }, m_offWarning));
 

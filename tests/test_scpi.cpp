@@ -664,7 +664,21 @@ int main(int argc, char **argv)
     check(ask(p, "SYST:ERR?").startsWith("0,") && supply.sent == QList<QString>{ "O1=0" }, "OUTP OFF always works");
     supply.sent.clear();
 
+    p.lockRemote();
+    check(!p.remoteLocked(), "nothing allowed, nothing to lock");
     p.setOutputControl(true);
+    p.lockRemote();
+    p.process("VOLT 5");
+    const QString setError = ask(p, "SYST:ERR?");
+    p.process("OUTP ON");
+    check(p.remoteLocked() && setError.contains("emergency off") && ask(p, "SYST:ERR?").startsWith("-203,") && supply.sent.isEmpty(),
+          "locked by the emergency off: neither set nor on");
+    p.setOutputControl(true);   // the settings applied again
+    check(p.remoteLocked(), "... also after the settings are applied");
+    p.process("OUTP OFF");
+    check(ask(p, "SYST:ERR?").startsWith("0,") && supply.sent == QList<QString>{ "O1=0" }, "... off works");
+    supply.sent.clear();
+    p.unlockRemote();
     p.process("SOUR:VOLT 5.5;CURR 0.25;:OUTP ON");
     check(supply.sent == QList<QString>{ "U1=5.5", "I1=0.25", "O1=1" }, "SOUR:VOLT;CURR;:OUTP ON " + supply.sent.join(' '));
     check(ask(p, "SOUR:VOLT?") == "+5.500000E+00" && ask(p, "CURR?") == "+2.500000E-01" && ask(p, "OUTP?") == "1",

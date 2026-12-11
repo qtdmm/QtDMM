@@ -166,6 +166,8 @@ Q_SIGNALS:
   void    settingsChanged(int ch);
   /// offPending() changed.
   void    offPendingChanged();
+  /// requestOutput() asks channel @p ch on; what waited to go off may be taken back.
+  void    onRequested(int ch);
   /// What the device was set to changed (to store it with the entry).
   void    setpointChanged(int ch);
 

@@ -131,7 +131,9 @@ front panel:
   logic node (`EXT`); **Ctrl+Pause** does the same from every window of
   QtDMM, also while a dialog is open (but not in the file dialog of the
   system). Channels hidden in the settings stay untouched, as always. Scripts
-  that run are stopped and may switch nothing on any more.
+  that run are stopped and may switch nothing on any more. SCPI clients are
+  locked too: *Remote control locked* appears in the status line, and until
+  you click it they can neither set nor switch on outputs nor start scripts.
   *All outputs off* appears once the devices have confirmed it. One that has
   not after 2.5 seconds is named in red in the status line (*NOT CONFIRMED
   OFF*): switch it off at the device. QtDMM goes on sending the command, also

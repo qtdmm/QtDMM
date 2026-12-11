@@ -154,6 +154,20 @@ void ScpiServer::revokeOutputs()
     outputs = false;
 }
 
+void ScpiServer::lockRemote()
+{
+  if (m_remoteLocked || (!m_outputControl && !m_scriptControl))
+    return;
+  m_remoteLocked = true;
+  Q_EMIT remoteLockedChanged(true);
+}
+
+void ScpiServer::unlockRemote()
+{
+  if (std::exchange(m_remoteLocked, false))
+    Q_EMIT remoteLockedChanged(false);
+}
+
 bool ScpiServer::outputsAllowed() const
 {
   // a script QtDMM started: only its own permission counts, the setting
@@ -164,7 +178,7 @@ bool ScpiServer::outputsAllowed() const
   // that found the port; the setting is not for it
   if (fromLocal())
     return false;
-  return m_outputControl;
+  return m_outputControl && !m_remoteLocked;
 }
 
 QString ScpiServer::refuseOutputs(bool &isQuery)
@@ -174,6 +188,8 @@ QString ScpiServer::refuseOutputs(bool &isQuery)
     return refuse(isQuery, -203, "Command protected; this script may not switch outputs, allow it when starting it");
   if (fromLocal())
     return refuse(isQuery, -203, "Command protected; only a script QtDMM started may switch outputs here");
+  if (m_outputControl && m_remoteLocked)
+    return refuse(isQuery, -203, "Command protected; locked by the emergency off, allow it again in QtDMM's status bar");
   return refuse(isQuery, -203, "Command protected; remote control of outputs is off in the settings");
 }
 
@@ -920,6 +936,8 @@ QString ScpiServer::handleScript(const Command &cmd, const QString &leaf, bool &
     // nor does anything else on the scripts' way in
     if (m_tokenOf.contains(m_client) || fromLocal())
       return refuse(isQuery, -203, "Command protected; a script may not start scripts");
+    if (m_remoteLocked)
+      return refuse(isQuery, -203, "Command protected; locked by the emergency off, allow it again in QtDMM's status bar");
     std::optional<QStringList> arguments;
     if (args.size() > 1)
       arguments = QProcess::splitCommand(args.at(1));

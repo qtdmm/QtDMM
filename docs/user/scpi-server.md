@@ -169,6 +169,11 @@ settings, one set by a logic node or a device not connected takes no
 command (-240). For a real supply the setting replaces the question the
 front asks before an output goes on.
 
+After **ALL OFF** or **Ctrl+Pause** in QtDMM the clients are locked: the
+same commands and `QTDMM:SCRipt:RUN` answer -203 until *Remote control
+locked* in the status line is clicked. `QTDMM:OUTPut:ALL:OFF` sent by a
+client does not lock.
+
 **When a script goes:** the outputs a connection switched on go off again
 when it closes or drops (raw socket, HiSLIP session, VXI-11 link) - a
 script that crashes does not leave the bench on. Send

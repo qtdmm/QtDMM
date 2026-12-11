@@ -186,9 +186,11 @@ private:
       return;
     if (Scpi::sameCommand(query, QByteArrayLiteral("OUTP?")))
     {
-      if (ok && std::isfinite(value)) confirmOutput(0, value != 0);
-      else if (reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0) confirmOutput(0, true);
-      else if (reply.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0) confirmOutput(0, false);
+      // only these words: "0.000" is the late answer to another question (R26-16)
+      if (reply == QLatin1String("1") || reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0)
+        confirmOutput(0, true);
+      else if (reply == QLatin1String("0") || reply.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0)
+        confirmOutput(0, false);
       return;
     }
     if (!ok || !std::isfinite(value)) return;

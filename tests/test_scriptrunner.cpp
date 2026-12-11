@@ -375,6 +375,10 @@ int main(int argc, char **argv)
     ask("QTDMM:SCR:RUN \"hello\"");
     check(err().startsWith("-203,"), "scripts: refused without the setting");
     scpi.setScriptControl(true);
+    scpi.lockRemote();
+    ask("QTDMM:SCR:RUN \"hello\"");
+    check(err().contains("emergency off"), "scripts: none started after the emergency off");
+    scpi.unlockRemote();
     ask("QTDMM:SCR:RUN \"nope\"");
     check(err().startsWith("-224,"), "scripts: an unknown one");
     ask("QTDMM:SCR:RUN \"hello\"");
