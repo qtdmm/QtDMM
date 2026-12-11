@@ -520,7 +520,8 @@ The formats of the recording:
 at first) writes each reading at its own time, as the graph shows it, a gap
 as a row of its own; *Import* reads the times back. **On the grid, averaged**
 writes one row per step of the **Grid of the export** in *Settings →
-Recording*, the mean of the readings in it. *Save (with picture)* writes every
+Recording*, the mean of the readings in it. Both begin with the first reading of any
+of the devices. *Save (with picture)* writes every
 reading. **Excel** and **OpenDocument** write a spreadsheet with
 the same columns, at most 1,048,575 rows. In the spreadsheet the timestamps are date cells (shown with milliseconds) and the values
 numbers, so charts and formulas work without converting anything; the

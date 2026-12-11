@@ -273,7 +273,7 @@ public:
   QList<Mark> marks() const { return m_marks; }
   /// The recording on a grid of @p tenths (the sample time): step k is the
   /// time-weighted mean over the step that ends at k x step, step 0 the value
-  /// at the start. A value holds until the next reading; a step without one
+  /// at the start (NaN when the first reading came later). A value holds until the next reading; a step without one
   /// is NaN. A loaded recording that is on the grid already comes back as it
   /// was.
   QVector<GridPoint> grid(int tenths) const;
@@ -496,8 +496,8 @@ private:
   /// Drops the extra points older than the main series keeps, and series
   /// that ended before it; true when anything went.
   bool        trimExtras();
-  /// grid() of @p series.
-  QVector<GridPoint> gridOf(const RecordingSeries &series, int tenths) const;
+  /// grid() of @p series, its first step at @p start.
+  QVector<GridPoint> gridOf(const RecordingSeries &series, int tenths, qint64 start = 0) const;
   /// An overload has no value: NaN, with the sign of -OL that the
   /// ReadingAdapter put on @p value.
   static double overloadValue(double value) { return std::copysign(qQNaN(), value); }

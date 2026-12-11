@@ -200,7 +200,7 @@ QVector<GridPoint> RecordingStore::grid(int tenths) const
   return gridOf(m_series, tenths);
 }
 
-QVector<GridPoint> RecordingStore::gridOf(const RecordingSeries &series, int tenths) const
+QVector<GridPoint> RecordingStore::gridOf(const RecordingSeries &series, int tenths, qint64 start) const
 {
   QVector<GridPoint> out;
   const int n = series.count();
@@ -219,9 +219,9 @@ QVector<GridPoint> RecordingStore::gridOf(const RecordingSeries &series, int ten
 
   const qint64 step = qint64(qMax(1, tenths)) * 100;
   const qint64 end = duration();
-  const qint64 kFirst = (origin() + step - 1) / step;
-  const qint64 kLast = end / step;
-  if (kLast < kFirst)
+  const qint64 kFirst = (qMax<qint64>(0, origin() - start) + step - 1) / step;
+  const qint64 kLast = (end - start) / step;
+  if (end < start || kLast < kFirst)
     return out;
   out.reserve(int(qMin<qint64>(kLast - kFirst + 1, 10000000)));
 
@@ -245,13 +245,11 @@ QVector<GridPoint> RecordingStore::gridOf(const RecordingSeries &series, int ten
   for (qint64 k = kFirst; k <= kLast; ++k)
   {
     GridPoint g;
-    g.t = k * step;
+    g.t = start + k * step;
     if (k == 0)
     {
-      // the first step is the value at the start: with several meters on one
-      // time base the first reading comes a moment after it
-      const int held = before(0);
-      const int j = held < 0 && n > 0 && series.at(0).t < step ? 0 : held;
+      // the first step is the value at the start, none before the first reading
+      const int j = before(start);
       g.value = j < 0 ? qQNaN() : series.at(j).value;
       g.quality = j < 0 ? Quality::Stale : series.at(j).quality;
       g.limit = j < 0 ? 0 : series.at(j).flags & (SampleFlag::Limit | SampleFlag::State);
@@ -448,8 +446,22 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
     }
     return rec;
   }
-  const QVector<GridPoint> steps = grid(m_sampleTime);
-  rec.start = m_start.addMSecs(steps.isEmpty() ? 0 : steps.first().t);
+  const bool asLoaded = m_loadedGrid > 0 && m_loadedGrid == m_sampleTime;
+  // from the first reading of any of them on, as with every reading, unless
+  // a mark is before it; what is kept from a later origin() on has its steps
+  qint64 start = 0;
+  if (!asLoaded && origin() == 0 && !m_series.isEmpty())
+  {
+    start = m_series.first().t;
+    if (m_holdOrigin)
+      for (const RecordingSeries *s : std::as_const(others))
+        start = qMin(start, s->first().t);
+    for (const Mark &m : m_marks)
+      start = qBound<qint64>(0, m.t, start);
+  }
+  const QVector<GridPoint> steps = gridOf(m_series, m_sampleTime, start);
+  const qint64 shift = steps.isEmpty() ? 0 : steps.first().t;
+  rec.start = m_start.addMSecs(shift);
   rec.values.reserve(steps.size());
   rec.states.reserve(steps.size());
   for (const GridPoint &g : steps)
@@ -461,11 +473,10 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
   // the other values on the same steps; a step before one began (all of it
   // before its first reading) has none, nor has a row a loaded file had
   // without it (gridOf() gives its rows as they were)
-  const bool asLoaded = m_loadedGrid > 0 && m_loadedGrid == m_sampleTime;
   for (int c = 0; c < others.size(); ++c)
   {
     const RecordingSeries &s = *others[c];
-    const QVector<GridPoint> own = gridOf(s, m_sampleTime);
+    const QVector<GridPoint> own = gridOf(s, m_sampleTime, start);
     RecordingColumn &col = rec.extra[c];
     col.values.reserve(steps.size());
     col.states.reserve(steps.size());
@@ -476,7 +487,7 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
         ++j;
       // the step ends at g.t: one that ends when the value comes has none
       // of it (but the first, the value at the start)
-      const bool begun = asLoaded || s.first().t < g.t || s.first().t == 0;
+      const bool begun = asLoaded || s.first().t < g.t || s.first().t == start;
       const bool there = begun && j < own.size() && own[j].t == g.t;
       col.values << (there ? own[j].value : qQNaN());
       col.states << (there ? cellState(own[j].value, own[j].quality) : CellState::None);
@@ -487,7 +498,7 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
   QJsonArray marks;
   for (const Mark &m : m_marks)
   {
-    QJsonObject o{ { "t", double(m.t) }, { "color", QString("#%1").arg(m.color, 8, 16, QChar('0')) }, { "name", m.name } };
+    QJsonObject o{ { "t", double(qMax<qint64>(0, m.t - shift)) }, { "color", QString("#%1").arg(m.color, 8, 16, QChar('0')) }, { "name", m.name } };
     // an alarm's mark as before: older QtDMM read it the same
     if (!m.note.isEmpty())
       o["note"] = m.note;

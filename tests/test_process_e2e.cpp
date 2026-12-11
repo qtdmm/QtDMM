@@ -279,7 +279,7 @@ vxi11=false
   check(scpi.ask("SYST:ERR?").startsWith("0,"), "the window's saved");
   scpi.send("INST SIM_B");
   scpi.send("INIT");
-  waitFor([] { return false; }, 500);
+  waitFor([] { return false; }, 1600);   // longer than a step of the grid
   scpi.send("INST SIM_A");
   check(scpi.ask("QTDMM:REC?").startsWith("REC,"), "INIT on Sim B: the window records");
   scpi.send("INST SIM_B");
@@ -294,7 +294,8 @@ vxi11=false
   QFile saved(home + "/Documents/QtDMM/simb.csv");
   check(saved.open(QIODevice::ReadOnly), "the file " + saved.fileName());
   const QStringList lines = QString::fromUtf8(saved.readAll()).split('\n', Qt::SkipEmptyParts);
-  check(lines.size() >= 2 && lines.value(1).contains(";2.5;V;"), "its readings: " + lines.value(1));
+  // the first row is another meter's, when that one's reading came first
+  check(lines.size() >= 3 && lines.last().contains(";2.5;V;"), "its readings: " + lines.last());
 
   // 5. a meter closed and opened again in the running program
   scpi.send("QTDMM:DEV:CLOS \"p\"");

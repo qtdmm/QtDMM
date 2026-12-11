@@ -83,7 +83,7 @@
 ### Fixes
 
 - **Ctrl+Pause with a dialog open** — the emergency off works there too.
-- **Export of several devices** — *Every reading* begins with the first reading of any of them; what the others measured before the leading device's first reading was left out.
+- **Export of several devices** — *Every reading* begins with the first reading of any of them; what the others measured before the leading device's first reading was left out. The export on the grid begins at the same moment now, and shows no value before the device's first reading.
 - **Crashes** — when a SCPI client closed a device while QtDMM asked *Switch the output on?* or said *Missing Permission*, and when VXI-11 was switched off while a client waited with `*OPC?`.
 - **HiSLIP: messages behind `*OPC?`** — run also when the client disconnects at once.
 - **Outputs off before closing** — a new bench, another project and another bench switch the outputs of the devices they close off and wait until that is confirmed; before, the connection of a real supply was closed before the command had gone. Quitting QtDMM switches off what scripts and SCPI clients switched on, as the help says, and so does a client that goes right after `OUTP ON`.
