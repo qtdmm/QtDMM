@@ -10,6 +10,7 @@
 // what it reads and writes, one channel stays shown.
 // TEST_DISPLAY_DUMP=<dir> writes the fronts as PNGs.
 
+#include <QMessageBox>
 #include <QApplication>
 #include <QCheckBox>
 #include <QDoubleSpinBox>
@@ -321,6 +322,26 @@ int main(int argc, char **argv)
       check(asking.armed(), "ARM on");
       armPanel.outputKey(0)->click();   // no question while armed
       check(asking.state(0).output, "armed: OUT switches without asking");
+      {
+        // not armed: asked, without waiting; a client may close the device meanwhile (R26-09)
+        FakeSupply careful(1);
+        careful.asks = true;
+        QWidget window;
+        auto *front = new PsuFrontPanel(&careful);
+        front->setParent(&window);
+        window.show();
+        front->outputKey(0)->click();
+        auto *question = window.findChild<QMessageBox *>();
+        check(question && !careful.state(0).output, "OUT: asked first");
+        if (question)
+          question->button(QMessageBox::Yes)->click();
+        check(careful.state(0).output, "Yes: on");
+        careful.requestOutput(0, false);
+        front->outputKey(0)->click();
+        delete front;
+        wait(50);
+        check(!careful.state(0).output && window.findChild<QMessageBox *>() == nullptr, "the panel gone while asked: the question goes too");
+      }
       asking.allOff();
       check(!asking.armed() && !armPanel.armKey()->isChecked(), "emergency off: ARM off again");
       asking.setArmed(true);

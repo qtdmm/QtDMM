@@ -380,6 +380,30 @@ int main(int argc, char **argv)
     check(again.query("*IDN?\n").size() == 1, "... and it answers");
   }
 
+  // --- 5b. a message that waits in an event loop of its own (as *OPC?), the
+  //          client gone meanwhile: the one behind it runs too (R26-13) ---
+  for (bool asyncFirst : { false, true })
+  {
+    int offs = 0;
+    scpi.setAllOff([&offs]
+    {
+      if (++offs == 1)
+        waitFor([] { return false; }, 400);
+    });
+    {
+      Session s;
+      check(s.open(port), "session for a client that goes");
+      s.sync.send(DataEnd, 0, s.msgId, "QTDMM:OUTP:ALL:OFF\n");
+      s.sync.send(DataEnd, 0, s.msgId + 2, "QTDMM:OUTP:ALL:OFF\n");
+      waitFor([&offs] { return offs == 1; }, 2000);
+      (asyncFirst ? s.async : s.sync).sock.disconnectFromHost();
+      (asyncFirst ? s.sync : s.async).sock.disconnectFromHost();
+    }
+    check(waitFor([&] { return offs == 2 && server.sessionCount() == 0; }, 3000),
+          QString("gone while a message waits: %1 of 2 run, %2 sessions left").arg(offs).arg(server.sessionCount()));
+    scpi.setAllOff({});
+  }
+
   // --- 6. stop ends the sessions ---
   {
     Session s;

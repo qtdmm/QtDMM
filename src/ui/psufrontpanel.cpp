@@ -244,10 +244,10 @@ void PsuFrontPanel::rebuild()
     {
       if (!m_supply)
         return;
-      const bool on = !m_supply->state(ch).output;
-      if (on && !mayTurnOn(ch))
-        return;
-      m_supply->requestOutput(ch, on);
+      if (m_supply->state(ch).output)
+        m_supply->requestOutput(ch, false);
+      else
+        turnOn(ch);
     });
     m_strips << s;
     showState(ch);
@@ -485,10 +485,15 @@ void PsuFrontPanel::sendPending()
     showState(st.ch);
 }
 
-bool PsuFrontPanel::mayTurnOn(int ch)
+void PsuFrontPanel::turnOn(int ch)
 {
-  if (!m_supply || !m_supply->confirmOutputOn() || m_supply->armed())
-    return true;
+  if (!m_supply)
+    return;
+  if (!m_supply->confirmOutputOn() || m_supply->armed())
+  {
+    m_supply->requestOutput(ch, true);
+    return;
+  }
   // what goes on: the setpoint and the current limit as the device has them
   const PowerSupply::ChannelState st = m_supply->state(ch);
   const PowerSupply::ChannelInfo info = m_supply->channel(ch);
@@ -499,5 +504,16 @@ bool PsuFrontPanel::mayTurnOn(int ch)
     values = tr("%1, limit %2 A").arg(values, QString::number(st.currentSetpoint, 'f', info.iDecimals));
   const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
                                         : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
-  return QMessageBox::question(this, tr("Output on"), plainText(text)) == QMessageBox::Yes;
+  // of the window, not of the panel: a client may close the device meanwhile
+  auto *question = new QMessageBox(QMessageBox::Question, tr("Output on"), plainText(text),
+                                   QMessageBox::Yes | QMessageBox::No, window());
+  question->setAttribute(Qt::WA_DeleteOnClose);
+  question->setDefaultButton(QMessageBox::No);
+  connect(this, &QObject::destroyed, question, &QMessageBox::close);
+  connect(question, &QMessageBox::finished, this, [this, ch](int answer)
+  {
+    if (answer == QMessageBox::Yes && m_supply)
+      m_supply->requestOutput(ch, true);
+  });
+  question->open();
 }

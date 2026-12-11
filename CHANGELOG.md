@@ -82,6 +82,10 @@
 
 ### Fixes
 
+- **Ctrl+Pause with a dialog open** — the emergency off works there too.
+- **Export of several devices** — *Every reading* begins with the first reading of any of them; what the others measured before the leading device's first reading was left out.
+- **Crashes** — when a SCPI client closed a device while QtDMM asked *Switch the output on?* or said *Missing Permission*, and when VXI-11 was switched off while a client waited with `*OPC?`.
+- **HiSLIP: messages behind `*OPC?`** — run also when the client disconnects at once.
 - **Outputs off before closing** — a new bench, another project and another bench switch the outputs of the devices they close off and wait until that is confirmed; before, the connection of a real supply was closed before the command had gone. Quitting QtDMM switches off what scripts and SCPI clients switched on, as the help says, and so does a client that goes right after `OUTP ON`.
 - **Emergency off: sure and honest** — the command to a real supply or generator waited behind other settings and could get lost while the device paused, yet *All outputs off* was shown. It goes before everything now, is repeated until the device confirms it, also after a lost connection, and only then *All outputs off* appears; a device that does not confirm it is named in red in the status line. It also stops scripts that run. A setting or an *on* that waited when the connection was lost is not sent any more when it is back.
 - **SCPI server: closed to web pages** — a page open in a browser on this computer could post commands to the SCPI server, also with *This computer only*. A connection that starts as an HTTP request is closed now before any of it is read as a command; the same in qtdmm-bridge.

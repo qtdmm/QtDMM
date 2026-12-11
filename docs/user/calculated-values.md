@@ -129,7 +129,8 @@ front panel:
   device with outputs is open: the emergency off. It switches every output
   of every power supply (and generator) off at once, also one set by a
   logic node (`EXT`); **Ctrl+Pause** does the same from every window of
-  QtDMM. Channels hidden in the settings stay untouched, as always. Scripts
+  QtDMM, also while a dialog is open (but not in the file dialog of the
+  system). Channels hidden in the settings stay untouched, as always. Scripts
   that run are stopped and may switch nothing on any more.
   *All outputs off* appears once the devices have confirmed it. One that has
   not after 2.5 seconds is named in red in the status line (*NOT CONFIRMED

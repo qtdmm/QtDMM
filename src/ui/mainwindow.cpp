@@ -194,6 +194,37 @@ private:
   bool m_stop;
 };
 
+/// Ctrl+Pause, the emergency off, in whatever window of QtDMM the key comes,
+/// also a modal dialog or a menu. (A native file dialog is not QtDMM's.)
+class EmergencyKey : public QObject
+{
+public:
+  EmergencyKey(std::function<void()> pressed, QObject *parent) : QObject(parent), m_pressed(std::move(pressed)) {}
+
+protected:
+  bool eventFilter(QObject *, QEvent *event) override
+  {
+    if (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride)
+      return false;
+    const auto *key = static_cast<QKeyEvent *>(event);
+    // with Ctrl the key is "Break": Cancel on Windows, no Qt key at all on
+    // X11 and Wayland, only the keysym
+    constexpr quint32 kXkPause = 0xff13, kXkBreak = 0xff6b;
+    const quint32 native = key->nativeVirtualKey();
+    if (!(key->modifiers() & Qt::ControlModifier)
+        || (key->key() != Qt::Key_Pause && key->key() != Qt::Key_Cancel && native != kXkPause && native != kXkBreak))
+      return false;
+    event->accept();
+    // the press comes to the window first, then to its widgets: taken once
+    if (event->type() == QEvent::KeyPress && !key->isAutoRepeat())
+      m_pressed();
+    return true;
+  }
+
+private:
+  std::function<void()> m_pressed;
+};
+
 class PlusIconEngine : public PaintedIconEngine
 {
 public:
@@ -2421,9 +2452,8 @@ void MainWindow::createStatusBar()
     if (m_offWarning->isVisible())
       showOffPending();
   });
-  auto *allOff = new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Pause), this);
-  allOff->setContext(Qt::ApplicationShortcut);
-  connect(allOff, &QShortcut::activated, this, &MainWindow::allOutputsOff);
+  // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
+  qApp->installEventFilter(new EmergencyKey([this] { allOutputsOff(); }, m_offWarning));
 
   // the toolbar on and off: the way back with the mouse, always there
   m_toolbarButton = new QToolButton(statusBar());

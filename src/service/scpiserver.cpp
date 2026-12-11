@@ -539,6 +539,7 @@ ScpiEndpoint ScpiServer::endpoint()
   ep.statusByte = [this](quintptr client) { return statusByte(client); };
   ep.setClient = [this](quintptr client) { setClient(client); };
   ep.clientGone = [this](quintptr client) { clientGone(client); };
+  ep.clientLeaving = [this](quintptr client) { m_leaving.insert(client); };
   // no deviceClear: IEEE 488.2 device clear resets I/O and the parser, but the error queue and the
   // status stay (Keysight: "left unchanged by Device Clear"). Only *CLS empties them.
   return ep;
