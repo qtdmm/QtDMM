@@ -12,7 +12,7 @@ protocol. See [Connecting a meter](connecting.md).
 *Type* is the kind of instrument (handheld or bench multimeter, thermometer,
 battery monitor, ...). *Serial* is baud rate, data bits, parity (N/E/O) and stop bits; meters that
 are not read over a serial line say how they are reached instead
-(*USB-HID (BU-86X)* for the Brymen cable, *Bluetooth LE*, *sigrok-cli*).
+(*USB-HID (BU-86X)* for the Brymen cable, *Bluetooth LE*, *sigrok-cli*, *USB-TMC*).
 *Lines* are the control lines the cable needs driven. *Counts* is the display
 resolution. Not every entry has been confirmed on hardware recently; models
 marked ¹ were added from chip datasheets and protocol documentation and have not
@@ -154,6 +154,9 @@ meter working, please report it on the
 | Iso-Tech | IDM 73 | Handheld multimeter | ES51986 | `CyrustekES51986` | 19200 7O1 | DTR | 6000 |
 | Juntek | JDS6600 ¹ | Function generator | - | `JDS6600` | 115200 8N1 | - | 10000 |
 | Keysight | 34465A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| Keysight | E36311A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Keysight | E36312A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Keysight | E36313A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | Keysight | U1241C ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 10000 |
 | Keysight | U1242C ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 10000 |
 | Keysight | U1273AX ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 30000 |
@@ -237,7 +240,7 @@ meter working, please report it on the
 | OWON | OW69B ¹ | Handheld multimeter | - | `OwonBLE15` | Bluetooth LE | - | 60000 |
 | OWON | P4305 ¹ | Power supply | - | `OwonP4000` | 9600 8N1 | - | 20000 |
 | OWON | P4603 ¹ | Power supply | - | `OwonP4000` | 9600 8N1 | - | 20000 |
-| OWON | SDS215S | Bench oscilloscope | - | `OwonSDS` | 115200 8N1 | - | 10000 |
+| OWON | SDS215S | Bench oscilloscope | - | `OwonSDS` | USB-TMC, network | - | 10000 |
 | OWON | SPE3051 ¹ | Power supply | - | `OwonSPE` | 115200 8N1 | - | 20000 |
 | OWON | SPE3102 ¹ | Power supply | - | `OwonSPE` | 115200 8N1 | - | 20000 |
 | OWON | SPE3103 ¹ | Power supply | - | `OwonSPE` | 115200 8N1 | - | 20000 |
@@ -280,20 +283,35 @@ meter working, please report it on the
 | RDTech | RD6012 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
 | RDTech | RD6018 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
 | RDTech | RD6024 ¹ | Power supply | - | `RDTechRD` | 115200 8N1 | - | 6000 |
-| Rigol | DG1022Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG1032Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG1062Z ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG811 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG812 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG821 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG822 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG831 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG832 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG952 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG972 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
-| Rigol | DG992 ¹ | Function generator | - | `RigolDG` | 115200 8N1 | - | 10000 |
+| Rigol | DG1022Z ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG1032Z ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG1062Z ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG811 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG812 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG821 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG822 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG831 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG832 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG952 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG972 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DG992 ¹ | Function generator | - | `RigolDG` | USB-TMC, network | - | 10000 |
+| Rigol | DP711 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rigol | DP712 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rigol | DP821A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rigol | DP831A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rigol | DP832 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rigol | DP832A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | RND | 320-KA3005P ¹ | Power supply | - | `Korad` | 9600 8N1 | - | 6000 |
 | RND | 320-KD3005P ¹ | Power supply | - | `Korad` | 9600 8N1 | - | 6000 |
+| Rohde & Schwarz | HMC8041 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | HMC8042 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | HMC8043 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | HMP2020 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | HMP2030 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | HMP4030 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | HMP4040 ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | NGE102B ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Rohde & Schwarz | NGE103B ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | RS PRO | 155B ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 50000 |
 | RS PRO | 156B ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 50000 |
 | RS PRO | 157B ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 50000 |
@@ -459,6 +477,6 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-426 devices across 70 vendors.
+444 devices across 71 vendors.
 
-By type: Handheld multimeter 249, Power supply 67, Bench multimeter 36, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 249, Power supply 85, Bench multimeter 36, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.

@@ -35,6 +35,11 @@ ADD_CONFIG = re.compile(
     r'\s*(?P<baud>\d+)\s*,\s*FrameFormat::(?P<protocol>\w+)\s*,\s*(?P<bits>\d)\s*,'
     r'\s*(?P<stop>\d)\s*,\s*(?P<values>\d+)\s*,\s*(?P<parity>\d)\s*,\s*(?P<counts>\d+)\s*,'
     r'\s*(?P<ext>\d)\s*,\s*(?P<rts>\d)\s*,\s*(?P<dtr>\d)')
+# The SCPI supplies are registered in a loop over DecoderScpiPsu::profiles():
+#   { "Rigol", "DP832", F::Rigol, 3, { ... } },
+SCPI_SUPPLY = re.compile(r'\{\s*"(?P<vendor>[^"]+)"\s*,\s*"(?P<model>[^"]+)"\s*,\s*F::\w+\s*,\s*\d')
+# Protocols of instruments without a serial line: their baud rate means nothing.
+SCPI_BUS = {"OwonSDS": "USB-TMC, network", "RigolDG": "USB-TMC, network", "ScpiPsu": "USB-TMC, network"}
 PARITY = {"0": "N", "1": "E", "2": "O"}
 
 # The chip behind a protocol, where it is known: lets a user match an
@@ -124,8 +129,14 @@ def hardware_mod(vendor, model):
 def devices():
     rows = []
     for src in sorted(DECODER_DIR.glob("*.cpp")):
-        for m in ADD_CONFIG.finditer(src.read_text(encoding="utf-8")):
-            d = m.groupdict()
+        text = src.read_text(encoding="utf-8")
+        found = [m.groupdict() for m in ADD_CONFIG.finditer(text)]
+        if src.name == "scpi_psu.cpp":
+            found = [{"vendor": m["vendor"], "model": m["model"] + " *", "protocol": "ScpiPsu", "baud": "115200", "bits": "8",
+                      "stop": "1", "parity": "0", "counts": "10000", "rts": "0", "dtr": "0"} for m in SCPI_SUPPLY.finditer(text)]
+            if not found:
+                sys.exit("no supplies found in scpi_psu.cpp - format changed?")
+        for d in found:
             lines = "DTR" if d["dtr"] == "1" else ""
             if d["rts"] == "1":
                 lines = (lines + " RTS").strip()
@@ -139,7 +150,8 @@ def devices():
                 "type": TYPE_NAMES[TYPE_BY_MODEL.get((d["vendor"], model.rstrip("* ").strip()),
                                                      TYPE_BY_PROTOCOL[d["protocol"]])],
                 # baud 0: not a serial line, the protocol's transport says what it is
-                "serial": f'{d["baud"]} {d["bits"]}{PARITY[d["parity"]]}{d["stop"]}' if d["baud"] != "0"
+                "serial": SCPI_BUS[d["protocol"]] if d["protocol"] in SCPI_BUS
+                          else f'{d["baud"]} {d["bits"]}{PARITY[d["parity"]]}{d["stop"]}' if d["baud"] != "0"
                           else TRANSPORT.get(d["protocol"], "?"),
                 "counts": d["counts"], "lines": lines or "-",
                 "decoder": src.name,
@@ -164,7 +176,7 @@ def render_devices(rows):
         "*Type* is the kind of instrument (handheld or bench multimeter, thermometer,",
         "battery monitor, ...). *Serial* is baud rate, data bits, parity (N/E/O) and stop bits; meters that",
         "are not read over a serial line say how they are reached instead",
-        "(*USB-HID (BU-86X)* for the Brymen cable, *Bluetooth LE*, *sigrok-cli*).",
+        "(*USB-HID (BU-86X)* for the Brymen cable, *Bluetooth LE*, *sigrok-cli*, *USB-TMC*).",
         "*Lines* are the control lines the cable needs driven. *Counts* is the display",
         "resolution. Not every entry has been confirmed on hardware recently; models",
         "marked ¹ were added from chip datasheets and protocol documentation and have not",
