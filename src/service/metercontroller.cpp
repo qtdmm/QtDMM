@@ -394,6 +394,11 @@ void MeterController::configure(const MeterSetup &setup)
   setupPowerSupply();
 }
 
+bool MeterController::offPending() const
+{
+  return (m_powerSupply && m_powerSupply->offPending()) || (m_generator && m_generator->offPending());
+}
+
 QList<DeviceFunction> MeterController::functions() const
 {
   if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPE || m_dmm->format() == FrameFormat::Korad

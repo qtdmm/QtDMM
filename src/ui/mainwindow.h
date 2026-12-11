@@ -167,6 +167,9 @@ protected:
   /// kOffWaitMs at most, before they are closed: closing drops a command
   /// still on its way. Returns the names of those that did not confirm it.
   QStringList outputsOffBeforeClose(const QList<MeterController *> &devices);
+  /// Closes device @p id; an output asked off and not confirmed yet gets
+  /// kOffWaitMs first. Returns its name when it did not confirm in time.
+  QStringList closeDevice(const QString &id);
   /// The scripts end, what they and the SCPI clients switched on goes off,
   /// before the devices close with the program.
   void      endRemoteControl();

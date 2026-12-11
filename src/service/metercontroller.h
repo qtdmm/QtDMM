@@ -79,6 +79,9 @@ public:
   void                    setScpiFunctionGenerator(FunctionGenerator *generator);
   /// The device's function generator (OWON SDS215S), if it has one.
   FunctionGenerator      *functionGenerator() const { return m_generator; }
+  /// An output of it was asked off and the device has not confirmed it:
+  /// closing it now would drop the command.
+  bool                    offPending() const;
   /// The device's functions, the main one first; empty: one, as before
   /// (every device but an "x in 1" one, and a logic node).
   QList<DeviceFunction>   functions() const;

@@ -1698,7 +1698,7 @@ void MainWindow::createSidebar()
   connect(m_sidebar, &DeviceSidebar::closeRequested, this, [this](const QString &id)
   {
     if (keepRecordingOf(id, tr("Closing it discards its recording, which is not saved.")))
-      m_session->close(id);
+      warnNotOff(closeDevice(id));
   });
   connect(m_sidebar, &DeviceSidebar::frontPanelRequested, this, [this](const QString &id)
   {
@@ -2338,6 +2338,21 @@ QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &de
     if (a.pending() && !names.contains(a.name))
       names << a.name;
   return names;
+}
+
+QStringList MainWindow::closeDevice(const QString &id)
+{
+  // looked up each time: it may go while we wait
+  auto pending = [this, &id]
+  {
+    const MeterController *ctl = m_session->controller("device:" + id);
+    return ctl && ctl->offPending();
+  };
+  QStringList notOff;
+  if (!waitUntil([&pending] { return !pending(); }, kOffWaitMs))
+    notOff << m_session->controller("device:" + id)->deviceName();
+  m_session->close(id);
+  return notOff;
 }
 
 void MainWindow::endRemoteControl()
@@ -4758,7 +4773,7 @@ void MainWindow::applyEntryKeys(const QString &id, const QVariantMap &keys)
       nodeInputs = runner->node()->inputs();
       nodeType = runner->node()->type();
     }
-    m_session->close(id);
+    const QStringList notOff = closeDevice(id);
     openBeside(id);
     if (NodeRunner *runner = NodeRunner::of(m_session->controller("device:" + id));
         runner && !nodeState.isEmpty() && runner->node()->type() == nodeType)
@@ -4771,6 +4786,7 @@ void MainWindow::applyEntryKeys(const QString &id, const QVariantMap &keys)
       if (before == after)
         runner->node()->setState(nodeState);
     }
+    warnNotOff(notOff);
   }
 }
 

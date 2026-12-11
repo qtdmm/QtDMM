@@ -133,7 +133,8 @@ front panel:
   system). Channels hidden in the settings stay untouched, as always. Scripts
   that run are stopped and may switch nothing on any more. SCPI clients are
   locked too: *Remote control locked* appears in the status line, and until
-  you click it they can neither set nor switch on outputs nor start scripts.
+  you click it or restart QtDMM they can neither set nor switch on outputs nor
+  start scripts. Without a device with outputs open Ctrl+Pause locks nothing.
   *All outputs off* appears once the devices have confirmed it. One that has
   not after 2.5 seconds is named in red in the status line (*NOT CONFIRMED
   OFF*): switch it off at the device. QtDMM goes on sending the command, also
@@ -142,7 +143,9 @@ front panel:
   GW Instek, RDTech ...) it cannot switch off.
 - **Closing:** a new empty bench, another project or another bench switch the
   outputs of the devices they close off first and wait for the answer, 2
-  seconds at most; a device that does not confirm it is named. **Quitting**
+  seconds at most; a device that does not confirm it is named. *Remove from
+  bench* switches nothing off, but waits the same way for an output just
+  switched off. **Quitting**
   switches off what scripts and SCPI clients switched on. Outputs you
   switched on yourself stay on when QtDMM quits, and when you disconnect a
   device.
