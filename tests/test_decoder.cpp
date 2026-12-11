@@ -491,6 +491,8 @@ int main(int argc, char **argv)
         bad("DP832: three channels with :INST:NSEL");
       if (plan("E36313A *", 2) != QByteArrayList{ ":INST:NSEL 1\n:MEAS:VOLT?\n", ":INST:NSEL 2\n:MEAS:VOLT?\n" })
         bad("Keysight: :INST:NSEL");
+      if (plan("HP 6632B *", 4) != QByteArrayList{ ":MEAS:VOLT?\n", ":MEAS:CURR?\n", "OUTP:STAT?\n", ":SOUR:VOLT?\n" })
+        bad("HP 6632B: one channel, Keysight's commands, got " + QString::fromLatin1(plan("HP 6632B *", 4).join('|')));
       if (plan("HMP4040 *", 5) != QByteArrayList{ "INST:NSEL 1\nMEAS:VOLT?\n", "INST:NSEL 2\nMEAS:VOLT?\n", "INST:NSEL 3\nMEAS:VOLT?\n",
                                                   "INST:NSEL 4\nMEAS:VOLT?\n", "INST:NSEL 1\nMEAS:CURR?\n" })
         bad("R&S: INST:NSEL before, four channels, got " + QString::fromLatin1(plan("HMP4040 *", 5).join('|')));

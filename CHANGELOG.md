@@ -2,6 +2,10 @@
 
 ## Unreleased — 27.2 (not released yet)
 
+### Meters
+
+- **More models from libsigrok's tables** (`*`, untried) — Metex M-3860M and ME-31, PeakTech 3410, 4370 and 4390A, Voltcraft M-3650CR (Metex14), UNI-T UT60G and Tenma 72-7750 (ES51986), Iso-Tech IDM 103N (ES51962); the supplies Agilent N5763A/N5767A and HP 661xC, 663xB, 66312A, 66332A with the commands of the Keysight E36300.
+
 ## v27.1-rc1 — From Bench to Lab (2026-12-14)
 
 ### GUI
