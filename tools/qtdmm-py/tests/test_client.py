@@ -48,6 +48,7 @@ class FakeQtdmm:
         self.log_x = False
         self.log, self.errors, self.marks = [], [], []
         self.recording = False
+        self.supply_current = True   # False: a supply that reads its voltage only, as QtDMM's simulated one
         self.srv = socket.socket()
         self.srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.srv.bind(("127.0.0.1", 0))
@@ -135,8 +136,8 @@ class FakeQtdmm:
             self.token = unq
             return None
         if h == "QTDMM:CHANNEL:CATALOG?":
-            return ('1,"voltage.dc","V",2,"current.dc","A"' if self.selected == "PSU"
-                    else '1,"voltage.dc","V"' if self.selected == "DMM" else "")
+            return ('1,"voltage.dc","V",2,"current.dc","A"' if self.selected == "PSU" and self.supply_current
+                    else '1,"voltage.dc","V"' if self.selected in ("PSU", "DMM") else "")
         if h == "UNIT?":
             return '"A"'
         if h == "QTDMM:RESULT:COLUMNS":
@@ -374,9 +375,11 @@ class ClientTest(unittest.TestCase):
         self.assertFalse(self.fake.state[("PSU", "OUTP1")])
         self.run_example("diode_curve.py", "--psu", "PSU", "--vmeter", "DMM", "--points", "5", "--settle", "0")
         self.assertEqual(self.fake.columns, ["U_D[V]", "I[A]"])   # over the diode's voltage
+        self.fake.supply_current = False   # not needed: it comes from the resistor's voltage
         self.run_example("diode_curve.py", "--psu", "PSU", "--vmeter", "DMM", "--resistor", "150", "--points", "3",
                          "--settle", "0")
         self.assertEqual(len(self.fake.rows), 3)
+        self.fake.supply_current = True
         self.run_example("bode.py", "--gen", "GEN", "--meter", "DMM", "--points", "3", "--settle", "0")
         self.assertEqual(self.fake.columns, ["f[Hz]", "Vout[V]", "Gain[dB]"])
         self.assertTrue(self.fake.log_x)   # asked for its log X axis
