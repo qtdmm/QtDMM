@@ -15,13 +15,13 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QSaveFile>
 #include <QScrollBar>
 #include <QStandardPaths>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
 #include "core/projectfolder.h"
+#include "core/safefile.h"
 #include "core/settings.h"
 #include "device/devicetype.h"
 #include "device/meterconnection.h"
@@ -400,14 +400,7 @@ QString CaptureDlg::yaml() const
 
 bool CaptureDlg::write(const QString &file, QString *error) const
 {
-  QSaveFile out(file);
-  if (!out.open(QIODevice::WriteOnly) || out.write(yaml().toUtf8()) < 0 || !out.commit())
-  {
-    if (error)
-      *error = out.errorString();
-    return false;
-  }
-  return true;
+  return SafeFile::write(file, yaml().toUtf8(), error);
 }
 
 void CaptureDlg::exportCapture()

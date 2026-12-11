@@ -378,6 +378,25 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
     rec.extra[c].unit = others[c]->unit;
     rec.extra[c].device = devices[c];
   }
+  // what the columns do not keep, for a QtDMM recording: from @p shift on, the file's start
+  auto addMarks = [this, &rec](qint64 shift)
+  {
+    QJsonArray marks;
+    for (const Mark &m : m_marks)
+    {
+      QJsonObject o{ { "t", double(qMax<qint64>(0, m.t - shift)) }, { "color", QString("#%1").arg(m.color, 8, 16, QChar('0')) }, { "name", m.name } };
+      // an alarm's mark as before: older QtDMM read it the same
+      if (!m.note.isEmpty())
+        o["note"] = m.note;
+      if (m.kind != MarkKind::Alarm)
+        o["kind"] = m.kind == MarkKind::Note ? "note" : "trigger";
+      if (!m.photo.isEmpty())
+        o["photo"] = m.photo;
+      marks.append(o);
+    }
+    if (!marks.isEmpty())
+      rec.meta["marks"] = marks;
+  };
   if (raw)
   {
     // from the reading that holds at the origin on, a row at every reading
@@ -444,6 +463,7 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
         rec.extra[c].limits << (j < 0 ? 0u : others[c]->at(j).flags & (SampleFlag::Limit | SampleFlag::State));
       }
     }
+    addMarks(t0);
     return rec;
   }
   const bool asLoaded = m_loadedGrid > 0 && m_loadedGrid == m_sampleTime;
@@ -494,22 +514,7 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
       col.limits << (there ? own[j].limit : 0u);
     }
   }
-  // what the columns do not keep, for a QtDMM recording
-  QJsonArray marks;
-  for (const Mark &m : m_marks)
-  {
-    QJsonObject o{ { "t", double(qMax<qint64>(0, m.t - shift)) }, { "color", QString("#%1").arg(m.color, 8, 16, QChar('0')) }, { "name", m.name } };
-    // an alarm's mark as before: older QtDMM read it the same
-    if (!m.note.isEmpty())
-      o["note"] = m.note;
-    if (m.kind != MarkKind::Alarm)
-      o["kind"] = m.kind == MarkKind::Note ? "note" : "trigger";
-    if (!m.photo.isEmpty())
-      o["photo"] = m.photo;
-    marks.append(o);
-  }
-  if (!marks.isEmpty())
-    rec.meta["marks"] = marks;
+  addMarks(shift);
   return rec;
 }
 

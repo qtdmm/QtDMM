@@ -3,6 +3,7 @@
 #include "core/photostore.h"
 
 #include "core/projectfolder.h"
+#include "core/safefile.h"
 
 #include <QBuffer>
 #include <QCoreApplication>
@@ -11,7 +12,6 @@
 #include <QFileInfo>
 #include <QImageReader>
 #include <QRegularExpression>
-#include <QSaveFile>
 
 namespace
 {
@@ -51,11 +51,11 @@ QString PhotoStore::save(const QString &project, const QByteArray &data, const Q
   }
   const QString dir = ProjectFolder::dirFor(project, ProjectFolder::Photos);
   const QString path = freeName(dir, when, suffix);
-  QSaveFile file(path);
-  if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit())
+  QString why;
+  if (!SafeFile::write(path, data, &why))
   {
     if (error)
-      *error = QCoreApplication::translate("PhotoStore", "Could not write %1: %2").arg(QDir::toNativeSeparators(path), file.errorString());
+      *error = QCoreApplication::translate("PhotoStore", "Could not write %1: %2").arg(QDir::toNativeSeparators(path), why);
     return {};
   }
   return path;

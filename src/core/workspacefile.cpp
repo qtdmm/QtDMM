@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/workspacefile.h"
+#include "core/safefile.h"
 
 #include <QCoreApplication>
 #include <QBuffer>
@@ -11,7 +12,6 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QSettings>
 
 namespace
@@ -466,8 +466,7 @@ bool WorkspaceFile::write(const QString &path, QString *error) const
     return false;
   }
 
-  QSaveFile file(path);
-  if (!file.open(QIODevice::WriteOnly) || file.write(data) < 0 || !file.commit())
+  if (!SafeFile::write(path, data))
   {
     setError(error, tr("Cannot write the file."));
     return false;

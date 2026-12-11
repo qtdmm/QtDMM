@@ -8,12 +8,12 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QtEndian>
 
 #include <cmath>
 #include <cstring>
 
+#include "core/safefile.h"
 #include "recording/recordingfile.h"
 
 namespace
@@ -297,8 +297,7 @@ bool LabPlotProject::write(const Recording &recording, const QString &path, QStr
     setError(error, tr("The LabPlot templates are missing."));
     return false;
   }
-  QSaveFile file(path);
-  if (!file.open(QIODevice::WriteOnly) || file.write(text) != text.size() || !file.commit())
+  if (!SafeFile::write(path, text))
   {
     setError(error, tr("Cannot write the file."));
     return false;

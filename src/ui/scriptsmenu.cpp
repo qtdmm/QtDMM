@@ -3,6 +3,7 @@
 #include "ui/scriptsmenu.h"
 
 #include "core/projectfolder.h"
+#include "core/safefile.h"
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "service/scriptservice.h"
@@ -406,13 +407,11 @@ void ScriptsMenu::newScript(QWidget *window)
                        + (devices.isEmpty() ? "#   " + tr("(none)") + "\n" : devices) + "\n"
                        "with qtdmm.connect() as qd:\n"
                        "    print(qd.identify())\n";
-  QFile f(path);
-  if (!f.open(QIODevice::WriteOnly) || f.write(text.toUtf8()) < 0)
+  if (!SafeFile::write(path, text.toUtf8()))
   {
     QMessageBox::warning(window, tr("New script"), tr("Could not write %1.").arg(QDir::toNativeSeparators(path)));
     return;
   }
-  f.close();
   m_library.trust(path);   // written here: no question about where it comes from
   Q_EMIT scriptsChanged(dir);
   edit(path);

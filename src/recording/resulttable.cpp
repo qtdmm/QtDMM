@@ -4,6 +4,7 @@
 
 #include "core/csvtext.h"
 #include "core/projectfolder.h"
+#include "core/safefile.h"
 #include "recording/spreadsheet.h"
 
 #include <QDateTime>
@@ -11,7 +12,6 @@
 #include <QFileInfo>
 
 #include <QRegularExpression>
-#include <QSaveFile>
 
 ResultTable::ResultTable(QObject *parent)
   : QObject(parent)
@@ -138,14 +138,7 @@ bool ResultTable::save(const QString &path, QString *error) const
     }
     return sheet.write(path, *format, error);
   }
-  QSaveFile file(path);
-  if (!file.open(QIODevice::WriteOnly) || file.write(toCsv()) < 0 || !file.commit())
-  {
-    if (error)
-      *error = file.errorString();
-    return false;
-  }
-  return true;
+  return SafeFile::write(path, toCsv(), error);
 }
 
 QString ResultTable::saveToProject() const

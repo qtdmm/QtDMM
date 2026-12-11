@@ -3,10 +3,10 @@
 #include "recording/labplotlive.h"
 
 #include <QFileInfo>
-#include <QSaveFile>
 
 #include <cmath>
 
+#include "core/safefile.h"
 #include "recording/labplotproject.h"
 
 namespace
@@ -67,8 +67,7 @@ bool LabPlotLive::start(const QString &csvPath, const QString &projectPath, QStr
   m_startMs = rec.start.toMSecsSinceEpoch();
   m_lastMs = -1;
   append(rec, 0, m_running() ? int(rec.values.size()) - 1 : int(rec.values.size()));
-  QSaveFile out(projectPath);
-  if (!out.open(QIODevice::WriteOnly) || out.write(project) != project.size() || !out.commit())
+  if (!SafeFile::write(projectPath, project))
   {
     m_file.close();
     setError(error, tr("Cannot write %1").arg(projectPath));
