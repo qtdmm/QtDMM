@@ -32,6 +32,7 @@ public:
   void    forget(int ch);
   bool    pending() const { return !m_wanted.isEmpty(); }
   bool    pending(int ch) const { return m_wanted.contains(ch); }
+  QList<int> channels() const { return m_wanted.values(); }
 
 Q_SIGNALS:
   /// pending() changed.

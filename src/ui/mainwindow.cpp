@@ -2340,7 +2340,7 @@ QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &de
   return names;
 }
 
-QStringList MainWindow::closeDevice(const QString &id)
+QStringList MainWindow::closeDevice(const QString &id, QList<int> *channels)
 {
   // looked up each time: it may go while we wait
   auto pending = [this, &id]
@@ -2350,7 +2350,12 @@ QStringList MainWindow::closeDevice(const QString &id)
   };
   QStringList notOff;
   if (!waitUntil([&pending] { return !pending(); }, kOffWaitMs))
-    notOff << m_session->controller("device:" + id)->deviceName();
+  {
+    const MeterController *ctl = m_session->controller("device:" + id);
+    notOff << ctl->deviceName();
+    if (channels)
+      *channels = ctl->offPendingChannels();
+  }
   m_session->close(id);
   return notOff;
 }
@@ -4738,6 +4743,8 @@ void MainWindow::deviceSettings(const QString &id, bool settingsTab)
 
 void MainWindow::applyEntryKeys(const QString &id, const QVariantMap &keys)
 {
+  const std::optional<MyDevice> before = m_wid->devices()->find(id);
+  const bool samePlace = before && DeviceLibrary::place(before->keys) == DeviceLibrary::place(keys);
   m_wid->devices()->update(id, keys);
   // a device connected takes them at once: connected anew, its panel stays
   // as it was; its recording not saved: only when asked, else next time
@@ -4773,8 +4780,12 @@ void MainWindow::applyEntryKeys(const QString &id, const QVariantMap &keys)
       nodeInputs = runner->node()->inputs();
       nodeType = runner->node()->type();
     }
-    const QStringList notOff = closeDevice(id);
+    QList<int> offChannels;
+    const QStringList notOff = closeDevice(id, &offChannels);
     openBeside(id);
+    // the same device: it still has to switch off; at another port it may be another one
+    if (MeterController *again = m_session->controller("device:" + id); again && samePlace)
+      again->switchOff(offChannels);
     if (NodeRunner *runner = NodeRunner::of(m_session->controller("device:" + id));
         runner && !nodeState.isEmpty() && runner->node()->type() == nodeType)
     {

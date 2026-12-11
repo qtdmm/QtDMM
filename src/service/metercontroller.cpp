@@ -399,6 +399,22 @@ bool MeterController::offPending() const
   return (m_powerSupply && m_powerSupply->offPending()) || (m_generator && m_generator->offPending());
 }
 
+QList<int> MeterController::offPendingChannels() const
+{
+  return m_powerSupply ? m_powerSupply->offPendingChannels() : m_generator ? m_generator->offPendingChannels() : QList<int>();
+}
+
+void MeterController::switchOff(const QList<int> &channels)
+{
+  for (int ch : channels)
+  {
+    if (m_powerSupply)
+      m_powerSupply->switchOff(ch);
+    else if (m_generator)
+      m_generator->switchOff(ch);
+  }
+}
+
 QList<DeviceFunction> MeterController::functions() const
 {
   if (m_dmm && (m_dmm->format() == FrameFormat::OwonSPE || m_dmm->format() == FrameFormat::Korad

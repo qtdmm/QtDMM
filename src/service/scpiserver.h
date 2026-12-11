@@ -234,6 +234,11 @@ private:
   /// *OPC?: waits until the channels sent to are read back (or failed, or
   /// the supply's timeout passed); failures go to the error queue.
   void waitForOutputs();
+  /// *OPC? after QTDMM:OUTPut:ALL:OFF of the same client: until every device
+  /// has confirmed it, kAllOffMs at most; error -240 for one that has not.
+  void waitForAllOff();
+  static constexpr int kAllOffMs = 2500;
+  QSet<quintptr> m_askedAllOff;   ///< clients that sent it since their last *OPC?
   /// The meter the commands go to: the chosen one, or an empty stand-in.
   ScpiDevice &dev() const;
   /// ON|OFF|1|0 in @p args; refused (-109 missing, -224 other) as nullopt.

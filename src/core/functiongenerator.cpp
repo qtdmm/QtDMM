@@ -355,6 +355,11 @@ bool FunctionGenerator::offPending() const
   return m_off->pending();
 }
 
+QList<int> FunctionGenerator::offPendingChannels() const
+{
+  return m_off->channels();
+}
+
 void FunctionGenerator::expired(int ch)
 {
   if (valid(ch) && m_states[ch].setState == SetState::Pending)

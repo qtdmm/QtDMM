@@ -153,6 +153,8 @@ public:
   void    switchOff(int ch);
   /// An output asked off is not confirmed yet by the device.
   bool    offPending() const;
+  /// The channels it waits for.
+  QList<int> offPendingChannels() const;
   /// @p value of @p v as channel @p ch would set it (clamped, rounded).
   double  limited(int ch, Value v, double value) const;
   int     confirmTimeout() const;

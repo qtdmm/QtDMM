@@ -730,6 +730,28 @@ int main(int argc, char **argv)
     p.process("QTDMM:OUTP:ALL:OFF");
     check(allOff == 1 && ask(p, "OUTP?") == "0" && ask(p, "OUTP2?") == "0" && ask(p, "SYST:ERR?").startsWith("0,"),
           "QTDMM:OUTPut:ALL:OFF");
+    // *OPC? after it waits for the confirmation, also of a device not chosen
+    p.setOutputControl(true);
+    p.process("OUTP ON");
+    supply.delayMs = 150;
+    p.process("INST:SEL METER");
+    p.process("QTDMM:OUTP:ALL:OFF");
+    t.restart();
+    check(ask(p, "*OPC?") == "1" && t.elapsed() >= 120 && !supply.offPending() && ask(p, "SYST:ERR?").startsWith("0,"),
+          QString("*OPC? after ALL:OFF waited %1 ms").arg(t.elapsed()));
+    t.restart();
+    check(ask(p, "*OPC?") == "1" && t.elapsed() < 100, "... once only");
+    supply.delayMs = 0;
+    p.process("INST:SEL PSU");
+    p.process("OUTP ON");
+    supply.never = true;
+    p.process("QTDMM:OUTP:ALL:OFF");
+    const QString opc = ask(p, "*OPC?"), notOff = ask(p, "SYST:ERR?");
+    check(opc == "1" && notOff.startsWith("-240,"), "... a silent device is an error " + notOff);
+    p.process("*CLS");
+    supply.never = false;
+    supply.allOff();
+    p.setOutputControl(false);
   }
 
   // --- SOURce / OUTPut: a function generator ---
