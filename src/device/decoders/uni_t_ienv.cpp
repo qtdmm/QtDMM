@@ -11,7 +11,7 @@
 #include "core/sampletypes.h"
 
 // The display counts are the frame's digits, not a manual's ranges. Only the
-// UT333BT has been tried with QtDMM, so the others keep the "*".
+// UT333BT and UT363BT have been tried with QtDMM.
 static const bool registered = []() {
   DmmDecoder::addConfig({"Uni-Trend", "UT333BT", "", 0, FrameFormat::UniTiENV, 8, 1, 1, 0, 1000, 0, 0, 0, "", "", 2});
   DmmDecoder::addConfig({"Uni-Trend", "UT353BT", "", 0, FrameFormat::UniTiENV, 8, 1, 1, 0, 10000, 0, 0, 0});
@@ -36,8 +36,8 @@ constexpr quint8 kModeFast = 0x34;
 
 // The unit ids: frame byte 14 and the SET payload share one id space. "next"
 // is what a unit key selects (a ring, so the wind speed's five units can be
-// stepped through). "FC", "dBC" and the wind units are the vendor app's, not
-// captured.
+// stepped through). "FC" and "dBC" are the vendor app's, not captured; the
+// wind units were stepped through on a UT363BT.
 //
 // The display text is in the base unit (°C, m/s, lx) whatever unit the meter
 // shows: the unit id only tells which one it shows, the value has to be

@@ -132,6 +132,17 @@ int main(int argc, char **argv)
     const PortSample ws = one(a, "3.47", "m/s", "");
     check(ws.port.toString() == "wind_speed" && ws.sample.displayPrefix.isEmpty() && qFuzzyCompare(ws.sample.value, 3.47),
           "m/s: wind speed, not milli-/s");
+    for (const char *unit : { "km/h", "mph", "knots" })
+    {
+      const PortSample wind = one(a, "2000", unit, "");
+      check(wind.port.quantity == Quantity::WindSpeed && wind.unit.base == QLatin1String(unit) && wind.sample.displayPrefix.isEmpty()
+              && qFuzzyCompare(wind.sample.value, 2000.0) && std::isnan(wind.sample.range.full),
+            QString("%1: wind speed, a unit of its own").arg(unit));
+    }
+    check(one(a, "300", "ft/min", "").port.quantity == Quantity::LinearSpeed, "ft/min of a tachometer: linear speed");
+    ReadingAdapter ienv(FrameFormat::UniTiENV);
+    check(ienv.adaptValue(413, "413", "ft/min", "", "", false, true, false, 0, 0).port.quantity == Quantity::WindSpeed,
+          "ft/min of an anemometer: wind speed");
     const PortSample spl = one(a, "101.1", "dBA", "");
     check(spl.port.toString() == "sound_pressure_level" && spl.unit.base == "dBA" && std::isnan(spl.sample.range.full),
           "dBA: sound pressure level, no range");

@@ -275,6 +275,7 @@ bool AnalogMeter::neverNegative(const QString &unit)
   const QString base = SiPrefix::split(unit).baseUnit;
   return base == QLatin1String("ppm") || base == QLatin1String("%") || base == QLatin1String("lx")
          || base == QLatin1String("fc") || base == QLatin1String("%RH") || base == QLatin1String("m/s")
+         || base == QLatin1String("km/h") || base == QLatin1String("mph") || base == QLatin1String("knots")
          || base == QLatin1String("dBA") || base == QLatin1String("dBC");
 }
 

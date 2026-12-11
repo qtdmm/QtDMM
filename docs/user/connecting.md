@@ -358,7 +358,7 @@ UT363BT and UT383BT have UNIT for the next unit of the main value (m/s,
 km/h, ft/min, knots, mph; lx/fc), the UT333BT °C/°F, the UT353BT
 FAST/SLOW. UNIT and °C/°F work once the first reading has told the unit.
 The display shows MAX, MIN and AVG as the meter reports them. The keys are
-tried on the UT333BT.
+tried on the UT333BT and the UT363BT.
 
 The ZOTEK meters (ZOYI, BSIDE, ANENG) have the keys of ZOTEK's app, each
 choosing its function: on the ZT-5B and ZT-5BQ AUTO, CAP, Diode, NCV, Hz,

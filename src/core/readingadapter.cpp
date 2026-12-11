@@ -83,6 +83,9 @@ Meaning meaning(const QString &base, const QString &mode, FrameFormat::DataForma
     { "cd",     Quantity::LuminousIntensity, "cd" },    // from lux and distance
     { "%RH",    Quantity::RelativeHumidity,  "%" },     // hygrometers
     { "m/s",    Quantity::WindSpeed,         "m/s" },
+    { "km/h",   Quantity::WindSpeed,         "km/h" },
+    { "mph",    Quantity::WindSpeed,         "mph" },
+    { "knots",  Quantity::WindSpeed,         "knots" },
     { "m/min",  Quantity::LinearSpeed,       "m/min" },   // a tachometer's measuring wheel
     { "in/min", Quantity::LinearSpeed,       "in/min" },
     { "ft/min", Quantity::LinearSpeed,       "ft/min" },
@@ -101,6 +104,8 @@ Meaning meaning(const QString &base, const QString &mode, FrameFormat::DataForma
         m.quantity = Quantity::StateOfCharge;
       if (victron && m.quantity == Quantity::Time)
         m.quantity = Quantity::TimeToGo;
+      if (format == FrameFormat::UniTiENV && m.quantity == Quantity::LinearSpeed)   // an anemometer in ft/min
+        m.quantity = Quantity::WindSpeed;
       if (tfa && m.unit == QLatin1String("ppm"))   // the TFA sensor measures CO2
         m.quantity = Quantity::CarbonDioxide;
       // a BTHome sensor says what it is by the object: its battery, its CO2
