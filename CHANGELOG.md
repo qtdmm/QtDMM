@@ -82,6 +82,8 @@
 
 ### Fixes
 
+- **Marks and notes in the export** — *Every reading* (the choice at first) left them out, in the QtDMM recording too.
+- **Full disk** — a recording, bench, project export, script or spreadsheet that did not fit replaced the old file with a cut one, mostly without a message; the old file stays now and QtDMM says so.
 - **Ctrl+Pause with a dialog open** — the emergency off works there too.
 - **Export of several devices** — *Every reading* begins with the first reading of any of them; what the others measured before the leading device's first reading was left out. The export on the grid begins at the same moment now, and shows no value before the device's first reading.
 - **Crashes** — when a SCPI client closed a device while QtDMM asked *Switch the output on?* or said *Missing Permission*, and when VXI-11 was switched off while a client waited with `*OPC?`.

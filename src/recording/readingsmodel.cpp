@@ -6,8 +6,8 @@
 #include "recording/recordingstore.h"
 
 #include <QCoreApplication>
-#include <QFile>
 #include <QRegularExpression>
+#include <QSaveFile>
 #include <QTextStream>
 
 #include <cmath>
@@ -447,7 +447,7 @@ bool ReadingsModel::write(const QString &path, QString *error) const
   };
   if (m_store->readingCount() == 0)
     return fail(tr("Nothing to export."));
-  QFile file(path);
+  QSaveFile file(path);
   if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
     return fail(tr("Cannot open file."));
   QTextStream ts(&file);
@@ -464,6 +464,9 @@ bool ReadingsModel::write(const QString &path, QString *error) const
       ts << ';' << LimitTest::verdictText(LimitTest::fromFlags(e.flags));
     ts << '\n';
   }
+  ts.flush();
+  if (ts.status() != QTextStream::Ok || !file.commit())
+    return fail(tr("Cannot write the file."));
   return true;
 }
 

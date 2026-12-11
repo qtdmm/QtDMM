@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QTimeZone>
 
+#include "core/safefile.h"
 #include "recording/zipfile.h"
 
 namespace
@@ -293,9 +294,7 @@ bool SpreadsheetWriter::write(const QString &path, Format format, QString *error
   if (!ok)
     return fail(tr("Cannot write the archive."));
 
-  QFile file(path);
-  const QByteArray bytes = zip.finish();
-  if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size())
-    return fail(tr("Cannot open file."));
+  if (!SafeFile::write(path, zip.finish()))
+    return fail(tr("Cannot write the archive."));
   return true;
 }

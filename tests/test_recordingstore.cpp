@@ -1361,6 +1361,9 @@ int main(int argc, char **argv)
             QString("the grid: %1 rows from %2").arg(steps.values.size()).arg(steps.start.toString("ss.zzz")));
       const QJsonArray marks = steps.meta.value("marks").toArray();
       check(marks.size() == 1 && marks[0].toObject().value("t").toInt() == 400, "... a mark at its time of the file");
+      // every reading has them too, at the same time (R27-01)
+      const Recording noted = lead.toRecording(true, {}, { RecordingStore::Foreign{ &follow, 0, "B" } }, "A");
+      check(noted.meta.value("marks").toArray() == marks, "... and with every reading");
       QTemporaryDir tmp;
       QString why;
       check(RecordingFile::write(all, tmp.filePath("two.csv"), &why), "... written " + why);

@@ -16,6 +16,7 @@
 
 #include "core/csvtext.h"
 #include "core/limittest.h"
+#include "core/safefile.h"
 #include "core/siprefix.h"
 #include "recording/labplotproject.h"
 #include "recording/spreadsheet.h"
@@ -723,9 +724,8 @@ static bool writeQtdmm(const Recording &recording, const QString &path, QString 
     meta["end"] = recording.start.addMSecs(recording.timeAt(int(recording.values.size()) - 1)).toString(Qt::ISODateWithMs);
   meta["sample-time"] = recording.sampleTimeTenths / 10.0;
   ZipWriter zip;
-  QSaveFile out(path);
   if (!zip.add("meta.json", QJsonDocument(meta).toJson(), false) || !zip.add("recording.csv", csv.data(), false)
-      || !out.open(QIODevice::WriteOnly) || out.write(zip.finish()) < 0 || !out.commit())
+      || !SafeFile::write(path, zip.finish()))
   {
     setError(error, tr("Cannot write the file."));
     return false;
@@ -792,7 +792,7 @@ static bool writeLabPlot(const Recording &recording, const QString &path, QStrin
     ts << '\n';
   }
   ts.flush();
-  if (!file.commit())
+  if (ts.status() != QTextStream::Ok || !file.commit())
   {
     setError(error, tr("Cannot write the file."));
     return false;

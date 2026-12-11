@@ -3,6 +3,7 @@
 #include "ui/views/basketwidget.h"
 
 #include "core/projectfolder.h"
+#include "core/safefile.h"
 #include "core/workspacefile.h"
 #include "ui/scripteditor.h"
 #include "recording/zipfile.h"
@@ -35,7 +36,6 @@
 #include <QMessageBox>
 #include <QMimeData>
 #include <QPushButton>
-#include <QSaveFile>
 #include <QHash>
 #include <QSet>
 #include <QRegularExpression>
@@ -417,15 +417,15 @@ QString BasketWidget::ensureDefaultProject(bool make)
 bool BasketWidget::writeProjectFile(const QString &dir)
 {
   // one of before 27.1 counts (and is renamed on the next write)
-  QFile file(ProjectFolder::projectFile(dir));
-  if (file.exists())
+  const QString file = ProjectFolder::projectFile(dir);
+  if (QFile::exists(file))
     return true;
   const QJsonObject project{ { "format", 1 },
                              { "name", QFileInfo(dir).fileName() },
                              { "description", QString() },
                              { "created", QDateTime::currentDateTime().toString(Qt::ISODate) },
                              { "qtdmm", QCoreApplication::applicationVersion() } };
-  return file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(project).toJson()) > 0;
+  return SafeFile::write(file, QJsonDocument(project).toJson());
 }
 
 QString BasketWidget::projectName(const QString &dir)
@@ -466,8 +466,7 @@ bool BasketWidget::setProjectValue(const QString &dir, const QString &key, const
   if (project.value(key) == value)
     return true;
   project[key] = value;
-  QSaveFile file(ProjectFolder::projectFileToWrite(dir));
-  return file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(project).toJson()) > 0 && file.commit();
+  return SafeFile::write(ProjectFolder::projectFileToWrite(dir), QJsonDocument(project).toJson());
 }
 
 void BasketWidget::describeSLOT()
@@ -542,8 +541,7 @@ bool BasketWidget::exportProject(const QString &dir, const QString &zipFile, QSt
                QDateTime::currentDateTime()))
     return fail(tr("the project is too large for a ZIP file (4 GB)"));
 
-  QSaveFile out(zipFile);
-  if (!out.open(QIODevice::WriteOnly) || out.write(zip.finish()) < 0 || !out.commit())
+  if (!SafeFile::write(zipFile, zip.finish()))
     return fail(tr("cannot write %1").arg(QDir::toNativeSeparators(zipFile)));
   return true;
 }
@@ -684,13 +682,13 @@ bool BasketWidget::importProject(const QString &zipFile, const QString &baseDir,
       return true;
     const bool own = f.name == projectFile;
     // an export of before 27.1 has project.json: unpacked as project.qtdmm
-    QFile out(QDir::cleanPath(dir.absoluteFilePath(own ? QString::fromLatin1(ProjectFolder::kProjectFile) : path)));
+    const QString out = QDir::cleanPath(dir.absoluteFilePath(own ? QString::fromLatin1(ProjectFolder::kProjectFile) : path));
     // checked above already; the last word before writing
-    if (!out.fileName().startsWith(dir.absolutePath() + '/'))
+    if (!out.startsWith(dir.absolutePath() + '/'))
       why = tr("%1 has a file outside its folder: %2").arg(QDir::toNativeSeparators(zipFile), f.name);
-    else if (!QDir().mkpath(QFileInfo(out).absolutePath()) || !out.open(QIODevice::WriteOnly)
-             || out.write(own ? QJsonDocument(project).toJson() : f.data) < 0 || !out.flush())
-      why = tr("cannot write %1").arg(QDir::toNativeSeparators(out.fileName()));
+    else if (!QDir().mkpath(QFileInfo(out).absolutePath())
+             || !SafeFile::write(out, own ? QJsonDocument(project).toJson() : f.data))
+      why = tr("cannot write %1").arg(QDir::toNativeSeparators(out));
     return why.isEmpty();
   };
   // what exportProject() writes at most

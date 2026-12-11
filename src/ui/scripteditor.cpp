@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/scripteditor.h"
 
+#include "core/safefile.h"
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "ui/codeedit.h"
@@ -25,7 +26,6 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QRegularExpression>
-#include <QSaveFile>
 #include <QShortcut>
 #include <QSplitter>
 #include <QStatusBar>
@@ -576,7 +576,7 @@ bool ScriptEditor::saveTab(Tab *tab)
   if (!write(tab, tab->path))
     return false;
   tab->edit->document()->setModified(false);
-  // QSaveFile replaces the file: watch the new one
+  // SafeFile replaces the file: watch the new one
   m_watcher->removePath(tab->path);
   m_watcher->addPath(tab->path);
   statusBar()->showMessage(tr("Saved %1").arg(QDir::toNativeSeparators(tab->path)), kMessageMs);
@@ -614,11 +614,11 @@ bool ScriptEditor::write(const Tab *tab, const QString &path)
   QString text = tab->edit->toPlainText();
   if (tab->crlf)
     text.replace('\n', "\r\n");
-  QSaveFile f(path);
-  if (f.open(QIODevice::WriteOnly) && f.write(text.toUtf8()) >= 0 && f.commit())
+  QString why;
+  if (SafeFile::write(path, text.toUtf8(), &why))
     return true;
   QMessageBox::warning(this, tr("Script editor"),
-                       plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), f.errorString())));
+                       plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), why)));
   return false;
 }
 

@@ -1,13 +1,13 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/projectfolder.h"
+#include "core/safefile.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QSaveFile>
 
 #include <optional>
 
@@ -73,9 +73,7 @@ void enterFolder(const QString &project, const KindNames &k)
                                  { "es", QString::fromUtf8(k.es) },
                                  { "pl", QString::fromUtf8(k.pl) } };
   json["folders"] = folders;
-  QSaveFile file(ProjectFolder::projectFileToWrite(project));
-  if (file.open(QIODevice::WriteOnly) && file.write(QJsonDocument(json).toJson()) > 0)
-    file.commit();
+  SafeFile::write(ProjectFolder::projectFileToWrite(project), QJsonDocument(json).toJson());
 }
 }
 
