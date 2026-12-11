@@ -13,7 +13,7 @@ class QTcpSocket;
 /// A message is a line with LF; an answer ends with LF.
 ///
 /// The socket is made in the worker's thread at the first write and
-/// connects then (timeout kConnectMs); a connection that fails or closes is
+/// connects then (timeout TcpConnect::kConnectMs); a connection that fails or closes is
 /// "gone" for good, MeterConnection opens a new link later as for a cable
 /// unplugged.
 /// Raw SCPI has no device clear: what arrived unasked before a message is
@@ -30,7 +30,6 @@ public:
   void       noAnswer() override;
   QString    error() const override { return m_error; }
 
-  static constexpr int kConnectMs = 3000;
   /// An answer longer than this without its LF: the connection is given up.
   static constexpr qsizetype kMaxAnswer = 1 << 20;
 

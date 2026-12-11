@@ -22,6 +22,8 @@ public:
   ~InstrumentWorker() override;
   /// Ends a wait for an answer at its next slice (100 ms); thread-safe.
   void stop() { m_stop.store(true); }
+  /// Closes the link, in the thread it works in.
+  void closeLink();
   /// Messages handed over and not done yet; the device counts up before it
   /// hands one over, send() counts down when done. Thread-safe.
   std::atomic<int> pending{0};
@@ -47,7 +49,7 @@ private:
 /// supplies and generators on USB-TMC or the network (what VISA calls an
 /// INSTR or SOCKET resource). The port entry (InstrumentAddress) says the
 /// way, a link (InstrumentLink) goes it: the usbtmc kernel driver, libusb,
-/// a raw socket.
+/// a raw socket, VXI-11.
 ///
 /// FrameReader writes the decoder's poll requests; an InstrumentWorker in
 /// its own thread writes each line and reads the answer when the line is a

@@ -31,14 +31,13 @@ NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
   m_way->addItem(tr("HiSLIP"));
   m_way->addItem(tr("qtdmm-bridge"));
   m_way->addItem(tr("RFC 2217 (serial port server)"));
-  // VXI-11 and HiSLIP are understood as addresses, the clients come later
+  // HiSLIP is understood as an address, the client comes later
   if (auto *model = qobject_cast<QStandardItemModel *>(m_way->model()))
-    for (int way : { Vxi11, Hislip })
-    {
-      QStandardItem *item = model->item(way);
-      item->setEnabled(false);
-      item->setToolTip(tr("Not yet available"));
-    }
+  {
+    QStandardItem *item = model->item(Hislip);
+    item->setEnabled(false);
+    item->setToolTip(tr("Not yet available"));
+  }
   auto *wayLabel = new QLabel(tr("Conn&ection:"), this);
   wayLabel->setBuddy(m_way);
   form->addRow(wayLabel, m_way);

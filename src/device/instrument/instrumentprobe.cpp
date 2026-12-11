@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/instrument/instrumentprobe.h"
 #include "device/instrument/instrumentaddress.h"
+#include "device/instrument/instrumentdevice.h"
 
 #include <QTcpSocket>
 
@@ -14,12 +15,26 @@ InstrumentProbe::InstrumentProbe(QObject *parent) : QObject(parent)
 void InstrumentProbe::ask(const QString &entry)
 {
   const InstrumentAddress a = InstrumentAddress::parse(entry);
+  closeAll();
+  if (a.kind == InstrumentAddress::Kind::Vxi11)
+  {
+    // its own thread waits; an attempt to connect takes the link's time
+    m_device = new InstrumentDevice(entry, this);
+    connect(m_device, &InstrumentDevice::readyRead, this, [this]
+    { finish(QString::fromLatin1(m_device->readAll()).trimmed(), {}); });
+    connect(m_device, &InstrumentDevice::finished, this, [this] { finish({}, m_device->errorString()); });
+    m_timer.start(kTimeoutMs);
+    if (m_device->open(QIODevice::ReadWrite))
+      m_device->write("*IDN?\n");
+    else
+      finish({}, m_device->errorString());
+    return;
+  }
   if (a.kind != InstrumentAddress::Kind::Socket)
   {
     finish({}, tr("Not a network address: %1").arg(entry));
     return;
   }
-  delete m_socket;
   m_buffer.clear();
   m_socket = new QTcpSocket(this);
   connect(m_socket, &QTcpSocket::connected, this, [this] { m_socket->write("*IDN?\n"); });
@@ -34,7 +49,7 @@ void InstrumentProbe::ask(const QString &entry)
   m_socket->connectToHost(a.host, a.port);
 }
 
-void InstrumentProbe::finish(const QString &identity, const QString &why)
+void InstrumentProbe::closeAll()
 {
   m_timer.stop();
   if (m_socket)
@@ -44,6 +59,18 @@ void InstrumentProbe::finish(const QString &identity, const QString &why)
     m_socket->deleteLater();
     m_socket = nullptr;
   }
+  if (m_device)
+  {
+    m_device->disconnect(this);
+    m_device->close();
+    m_device->deleteLater();
+    m_device = nullptr;
+  }
+}
+
+void InstrumentProbe::finish(const QString &identity, const QString &why)
+{
+  closeAll();
   if (why.isEmpty())
     Q_EMIT answered(identity);
   else

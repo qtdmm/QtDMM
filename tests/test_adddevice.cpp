@@ -542,10 +542,10 @@ int main(int argc, char **argv)
     QTest::keyClicks(host, "fe80::1");
     Q_EMIT host->editingFinished();
     check(host->text() == "fe80::1" && net.entry() == "TCPIP [fe80::1]:5026", "net fields: IPv6 typed: " + net.entry());
-    // VXI-11 and HiSLIP not yet to choose
+    // HiSLIP not yet to choose
     auto *items = qobject_cast<QStandardItemModel *>(way->model());
-    check(items && !items->item(NetAddressEdit::Vxi11)->isEnabled() && !items->item(NetAddressEdit::Hislip)->isEnabled(),
-          "net fields: VXI-11 and HiSLIP greyed");
+    check(items && items->item(NetAddressEdit::Vxi11)->isEnabled() && !items->item(NetAddressEdit::Hislip)->isEnabled(),
+          "net fields: VXI-11 to choose, HiSLIP greyed");
 
     // the device settings: a network entry as these fields
     DeviceSettings settings;
