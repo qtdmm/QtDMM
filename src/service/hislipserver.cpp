@@ -148,10 +148,12 @@ void HislipServer::onDisconnected(QTcpSocket *s)
   const auto it = m_conns.find(s);
   const auto session = it != m_conns.end() && it->kind != Kind::Unknown ? m_sessions.constFind(it->session) : m_sessions.constEnd();
   QTcpSocket *sync = session != m_sessions.constEnd() ? session->sync : nullptr;
-  const auto main = sync ? m_conns.find(sync) : m_conns.end();
+  if (!sync)
+    return disconnected(s);
+  const auto main = m_conns.find(sync);
   // sent and gone, as on the raw socket (R25-12): the messages that came run
   // to the last one, an emergency off behind an *OPC? too (R26-13)
-  const bool serving = sync && m_serving.contains(sync);
+  const bool serving = m_serving.contains(sync);
   if (main != m_conns.end() && !main->closing && (serving || !main->in.isEmpty() || sync->bytesAvailable() > 0))
   {
     main->leaving = true;
