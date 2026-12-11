@@ -410,6 +410,38 @@ int main(int argc, char **argv)
     dropOnto(drops.openItem("u"), drops.devicesNode());
     check(closed.size() == 1 && closed.first().first().toString() == "u", "a connected one dropped back closes");
     check(drops.deviceIds() == order && drops.openItem("u"), "the items stay where they are");
+
+    // "Remove from My devices" of one on the bench: off the bench first; kept there, the entry stays
+    const QString psu = library.add("PSU on the bench", { { "DMM/model", "Rigol DP712 *" } });
+    check(QTest::qWaitFor([&] { return drops.deviceItem(psu) != nullptr; }, 2000), "the new entry is in the list");
+    const DeviceSidebar::OpenDevice onBench { psu, "PSU on the bench", true };
+    auto removeEntry = [&]
+    {
+      drops.setOpenDevices({ onBench });
+      QTreeWidgetItem *entry = drops.deviceItem(psu);
+      drops.scrollToItem(entry);
+      QTimer answer;
+      QObject::connect(&answer, &QTimer::timeout, [&]
+      {
+        if (auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget()))
+        {
+          menu->setActiveAction(menu->actions().last());
+          QTest::keyClick(menu, Qt::Key_Return);
+        }
+        else if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+          box->button(QMessageBox::Yes)->click();
+      });
+      answer.start(20);
+      const QPoint at = drops.visualItemRect(entry).center();
+      QContextMenuEvent event(QContextMenuEvent::Mouse, at, drops.viewport()->mapToGlobal(at));
+      QApplication::sendEvent(drops.viewport(), &event);
+    };
+    closed.clear();
+    removeEntry();
+    check(closed.size() == 1 && closed.first().first().toString() == psu && library.find(psu), "removed while on the bench: asked to close, kept there it stays");
+    QObject::connect(&drops, &DeviceSidebar::closeRequested, &drops, [&drops] { drops.setOpenDevices({}); });
+    removeEntry();
+    check(closed.size() == 2 && !library.find(psu), "closed: the entry goes");
   }
 
   // 8. the services: port or off, the address to copy, settings by a double click

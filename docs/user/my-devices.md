@@ -45,7 +45,10 @@ One disconnected is grey. A double click or
 *Show front panel* in the context menu brings its front panel back;
 *Info and settings...* there opens its entry of My devices (all its values
 for a look), *Connect*/*Disconnect* connects or disconnects it, *Remove from bench* (or
-dragging it back onto My devices) puts it back into the cupboard.
+dragging it back onto My devices) disconnects it and puts it back into the
+cupboard. If an output of a power supply or generator is on, QtDMM asks first
+whether to switch it off or to leave it on; *Disconnect* leaves outputs as
+they are.
 
 ### Several meters: front panels
 
@@ -166,8 +169,9 @@ The context menu of a device:
   [calculated values](calculated-values.md) and answers over SCPI
   (`INSTrument`). Greyed while the device is connected; a port another
   device connected uses is not opened twice.
-- **Remove from My devices** - after a question; a device connected stays
-  so until it is closed.
+- **Remove from My devices** - after a question; a device on the bench is
+  removed from it first, as with *Remove from bench*. If you cancel there, its
+  entry stays too.
 
 Drag a device within My devices to change the order.
 
