@@ -5,6 +5,7 @@
 ### GUI
 
 - **VXI-11 instruments** — *Add device → Network* connects instruments over VXI-11 (`TCPIP::host::inst0::INSTR`) besides raw SCPI, with *Test*, and finds those announced as `_vxi-11._tcp`. Compared on the wire with lxi-tools and PyVISA-py; not tried with a real instrument yet.
+- **HiSLIP instruments** — the same for HiSLIP 1.0 (`TCPIP::host::hislip0::INSTR`, announced as `_hislip._tcp`), synchronized mode, device clear after a question without answer. Not tried with a real instrument yet.
 
 ## v27.1-rc1 — From Bench to Lab (2026-12-14)
 

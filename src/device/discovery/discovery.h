@@ -176,8 +176,8 @@ private:
 
 /// SCPI instruments in the network that announce themselves over mDNS:
 /// "_scpi-raw._tcp" (their SCPI port), "_lxi._tcp" (LXI, SCPI on 5025) and
-/// "_vxi-11._tcp" (offered when the host announces no SCPI port).
-/// Entered as "TCPIP host:port" or the VISA name of VXI-11; no *IDN? asked (it could disturb a
+/// "_hislip._tcp" or "_vxi-11._tcp" (offered when the host announces no
+/// SCPI port). Entered as "TCPIP host:port" or the VISA name; no *IDN? asked (it could disturb a
 /// program that uses the instrument). Another QtDMM's SCPI server is
 /// offered as "QtDMM Remote instance"; this process's own is left out.
 class InstrumentNetDiscoverer : public Discoverer
@@ -189,14 +189,14 @@ public:
   void        stop() override;
 
 private:
-  void        browseVxi11();
+  void        browseVisa(const QString &type, bool hislip);
   void        browserDone();
 
   QList<MdnsBrowser *> m_browsers;
   int         m_running = 0;
   QSet<QString> m_seen;   ///< host:port found already, by either service
   QSet<QString> m_rawHosts;              ///< they announce a SCPI port
-  QMap<QString, Candidate> m_vxi11;      ///< by host, until all have answered
+  QMap<QString, Candidate> m_visa;       ///< HiSLIP before VXI-11, by host, until all have answered
 };
 
 /// Listens to a meter for its first frame and reports the models the frame

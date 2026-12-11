@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/hislipserver.h"
 
+#include "service/hislipmessage.h"
+
 #include <QLoggingCategory>
 #include <QTcpSocket>
 #include <QTimer>
@@ -9,42 +11,14 @@
 
 Q_LOGGING_CATEGORY(lcHislip, "qtdmm.scpi.hislip", QtWarningMsg)
 
+using namespace Hislip;
+
 namespace
 {
-// Message types (IVI-6.1, HiSLIP 1.0)
-enum : quint8
-{
-  kInitialize = 0,
-  kInitializeResponse = 1,
-  kFatalError = 2,
-  kError = 3,
-  kAsyncLock = 4,
-  kAsyncLockResponse = 5,
-  kData = 6,
-  kDataEnd = 7,
-  kDeviceClearComplete = 8,
-  kDeviceClearAcknowledge = 9,
-  kAsyncRemoteLocalControl = 10,
-  kAsyncRemoteLocalResponse = 11,
-  kTrigger = 12,
-  kAsyncMaximumMessageSize = 15,
-  kAsyncMaximumMessageSizeResponse = 16,
-  kAsyncInitialize = 17,
-  kAsyncInitializeResponse = 18,
-  kAsyncDeviceClear = 19,
-  kAsyncStatusQuery = 21,
-  kAsyncStatusResponse = 22,
-  kAsyncDeviceClearAcknowledge = 23,
-  kAsyncLockInfo = 24,
-  kAsyncLockInfoResponse = 25,
-};
-
-constexpr quint16 kServerVersion = 0x0100;  // HiSLIP 1.0
 // connections that have not said which channel they are, on top of two per session
 constexpr int kMaxPendingConnections = 4;
 // after a FatalError: how long what the client still sends is dropped before closing
 constexpr int kFatalLingerMs = 500;
-constexpr qsizetype kHeaderSize = 16;
 } // namespace
 
 HislipServer::HislipServer(const ScpiEndpoint &endpoint, QObject *parent) : QObject(parent), m_ep(endpoint)
@@ -255,16 +229,13 @@ void HislipServer::serve(QTcpSocket *s)
     if (in.size() < kHeaderSize)
       return;
 
-    const char *d = in.constData();
-    if (d[0] != 'H' || d[1] != 'S')
+    const std::optional<Header> head = header(in);
+    if (!head)
     {
       sendFatal(s, 1, QStringLiteral("Poorly formed message header"));
       return;
     }
-    const quint8 type = quint8(d[2]);
-    const quint8 ctrl = quint8(d[3]);
-    const quint32 param = qFromBigEndian<quint32>(d + 4);
-    const quint64 len = qFromBigEndian<quint64>(d + 8);
+    const quint64 len = head->length;
     if (len > HislipServer::kMaxMessage)
     {
       sendFatal(s, 0, QStringLiteral("Message too large"));
@@ -275,24 +246,13 @@ void HislipServer::serve(QTcpSocket *s)
 
     const QByteArray payload = in.mid(kHeaderSize, qsizetype(len));
     in.remove(0, kHeaderSize + qsizetype(len));
-    dispatch(s, type, ctrl, param, payload);
+    dispatch(s, head->type, head->control, head->parameter, payload);
   }
 }
 
 void HislipServer::send(QTcpSocket *s, quint8 type, quint8 ctrl, quint32 param, const QByteArray &payload)
 {
-  QByteArray msg;
-  msg.reserve(kHeaderSize + payload.size());
-  msg.append("HS", 2);
-  msg.append(char(type));
-  msg.append(char(ctrl));
-  char b[8];
-  qToBigEndian(param, b);
-  msg.append(b, 4);
-  qToBigEndian(quint64(payload.size()), b);
-  msg.append(b, 8);
-  msg.append(payload);
-  s->write(msg);
+  s->write(message(type, ctrl, param, payload));
 }
 
 // Sends a response in pieces that fit the client's maximum message size (conservatively without header).
@@ -368,7 +328,7 @@ void HislipServer::dispatch(QTcpSocket *s, quint8 type, quint8 ctrl, quint32 par
     it->session = id;
     qCDebug(lcHislip) << "Initialize, sub-address" << QString::fromUtf8(payload) << "-> session" << id;
     // control code 0 = synchronized mode; parameter = server version | session id
-    send(s, kInitializeResponse, 0, (quint32(kServerVersion) << 16) | id);
+    send(s, kInitializeResponse, 0, (quint32(kVersion) << 16) | id);
     return;
   }
 
@@ -491,9 +451,7 @@ void HislipServer::handleAsync(QTcpSocket *s, Session &sess, quint8 type, quint8
         break;
       }
       sess.clientMaxMsg = qFromBigEndian<quint64>(payload.constData());
-      char b[8];
-      qToBigEndian(HislipServer::kMaxMessage, b);
-      send(s, kAsyncMaximumMessageSizeResponse, 0, 0, QByteArray(b, 8));
+      send(s, kAsyncMaximumMessageSizeResponse, 0, 0, Hislip::size(HislipServer::kMaxMessage));
       break;
     }
 

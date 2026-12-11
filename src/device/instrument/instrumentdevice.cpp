@@ -3,6 +3,7 @@
 #include "device/instrument/instrumentdevice.h"
 #include "device/scpi/scpi.h"
 
+#include "device/instrument/hisliplink.h"
 #include "device/instrument/tcprawlink.h"
 #include "device/instrument/vxi11link.h"
 #include "device/transports/usbtmc.h"
@@ -37,8 +38,7 @@ std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QStri
     case InstrumentAddress::Kind::Vxi11:
       return std::make_unique<Vxi11Link>(address.host, address.name, InstrumentDevice::kTimeoutMs);
     case InstrumentAddress::Kind::Hislip:
-      *error = QCoreApplication::translate("InstrumentDevice", "HiSLIP cannot be used yet (%1).").arg(address.text());
-      return nullptr;
+      return std::make_unique<HislipLink>(address.host, address.port, address.name, InstrumentDevice::kTimeoutMs);
     case InstrumentAddress::Kind::None:
       break;
   }

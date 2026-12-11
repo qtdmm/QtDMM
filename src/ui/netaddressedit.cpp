@@ -9,7 +9,6 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QSpinBox>
-#include <QStandardItemModel>
 
 #include "device/instrument/instrumentaddress.h"
 
@@ -31,13 +30,6 @@ NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
   m_way->addItem(tr("HiSLIP"));
   m_way->addItem(tr("qtdmm-bridge"));
   m_way->addItem(tr("RFC 2217 (serial port server)"));
-  // HiSLIP is understood as an address, the client comes later
-  if (auto *model = qobject_cast<QStandardItemModel *>(m_way->model()))
-  {
-    QStandardItem *item = model->item(Hislip);
-    item->setEnabled(false);
-    item->setToolTip(tr("Not yet available"));
-  }
   auto *wayLabel = new QLabel(tr("Conn&ection:"), this);
   wayLabel->setBuddy(m_way);
   form->addRow(wayLabel, m_way);
