@@ -2255,6 +2255,88 @@ void MainWindow::allOutputsOff()
     Q_EMIT m_wid->error(tr("Emergency off: %n script(s) stopped", nullptr, running));
 }
 
+bool MainWindow::waitUntil(const std::function<bool()> &done, int ms)
+{
+  if (done())
+    return true;
+  QEventLoop loop;
+  QTimer look, timeout;
+  QObject::connect(&look, &QTimer::timeout, &loop, [&] { if (done()) loop.quit(); });
+  QObject::connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
+  timeout.setSingleShot(true);
+  look.start(20);
+  timeout.start(ms);
+  loop.exec(QEventLoop::ExcludeUserInputEvents);
+  return done();
+}
+
+QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &devices)
+{
+  struct Asked
+  {
+    QString name;
+    QPointer<PowerSupply> supply;
+    QPointer<FunctionGenerator> generator;
+    bool pending() const { return (supply && supply->offPending()) || (generator && generator->offPending()); }
+  };
+  QList<Asked> asked;
+  for (const MeterController *ctl : devices)
+  {
+    // one that is away and was off when last seen has nothing to confirm
+    auto matters = [](const auto *device)
+    {
+      const QList<int> shown = device->shownChannels();
+      return std::any_of(shown.cbegin(), shown.cend(), [device](int ch) { return device->state(ch).connected || device->state(ch).output; });
+    };
+    if (PowerSupply *supply = ctl->powerSupply(); supply && matters(supply))
+    {
+      asked << Asked{ ctl->deviceName(), supply, nullptr };
+      supply->allOff();
+    }
+    if (FunctionGenerator *generator = ctl->functionGenerator(); generator && matters(generator))
+    {
+      asked << Asked{ ctl->deviceName(), nullptr, generator };
+      generator->allOff();
+    }
+  }
+  waitUntil([&asked] { return std::none_of(asked.cbegin(), asked.cend(), [](const Asked &a) { return a.pending(); }); }, kOffWaitMs);
+  QStringList names;
+  for (const Asked &a : std::as_const(asked))
+    if (a.pending() && !names.contains(a.name))
+      names << a.name;
+  return names;
+}
+
+void MainWindow::endRemoteControl()
+{
+  const QScopedValueRollback<bool> ending(m_ending, true);
+  ScriptService *scripts = m_session->host()->scripts();
+  // a stopped script gets its time for `finally`, then it is ended
+  scripts->stopAll();
+  waitUntil([scripts] { return scripts->running().isEmpty(); }, 3000);
+  m_session->host()->scpi()->releaseOutputs();
+  auto pending = [] { return OutputRegistry::instance().offPending(); };
+  if (waitUntil([&pending] { return pending().isEmpty(); }, kOffWaitMs))
+    return;
+  QStringList names;
+  for (const QObject *device : pending())
+    for (const MeterController *ctl : m_session->controllers())
+      if (ctl->powerSupply() == device || ctl->functionGenerator() == device)
+        names << ctl->deviceName();
+  warnNotOff(names);
+}
+
+void MainWindow::warnNotOff(const QStringList &names)
+{
+  if (names.isEmpty())
+    return;
+  AppLog::warning("app", "closed without confirmation that the outputs are off: " + names.join(", "));
+  // by a signal nobody is there to read it
+  if (!m_bySignal)
+    QMessageBox::warning(this, tr("Outputs"), plainText(tr("%1 did not confirm that its outputs are off. Switch them off at the device.")
+                                                          .arg(names.join(", "))));
+}
+
 void MainWindow::showOffPending()
 {
   // who has not said "off": the names as in the sidebar
@@ -3270,6 +3352,11 @@ void MainWindow::closeEvent(QCloseEvent *ev)
   // one question for the bench and the recordings; closeWin() asks no more.
   // By a signal (kill, Ctrl+C, logging out) nobody is there to answer: no
   // question, what is not saved goes to the log (R22-07)
+  if (m_ending)
+  {
+    ev->ignore();   // under way already
+    return;
+  }
   const QScopedValueRollback<bool> quitting(m_quitting, true);
   if (m_bySignal)
   {
@@ -3291,6 +3378,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
     ev->ignore();
     return;
   }
+  endRemoteControl();
   saveForQuit();
   if (m_wid->closeWin(false))
     ev->accept();
@@ -5901,13 +5989,14 @@ bool MainWindow::closeBench(const QString &title, bool ask)
   if (ask && !leaveBench(title, m_session->unsavedRecordings(), tr("Discard")))
     return false;
   // the outputs off first, as the emergency off: nothing left driving the set-up
-  OutputRegistry::instance().allOff();
+  const QStringList notOff = outputsOffBeforeClose(m_session->controllers());
   for (const MeterController *ctl : m_session->controllers())
     m_session->close(ctl->deviceId());
   // the windows as at a first start
   applyWorkspace([](const QString &, const QVariant &def) { return def; });
   setCurrentWorkspace(QString());
   updateEmptyStart();
+  warnNotOff(notOff);
   return true;
 }
 
@@ -6150,8 +6239,14 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   // the window's device of a file before 26.4: connected first
   if (lib->find(ws->windowDevice))
     m_oldDevice = ws->windowDevice;
+  // their outputs off first, as with a new bench; by id, waiting may close one
+  QStringList closingIds;
   for (const MeterController *ctl : std::as_const(closing))
-    m_session->close(ctl->deviceId());
+    closingIds << ctl->deviceId();
+  const QStringList notOff = outputsOffBeforeClose(closing);
+  for (const QString &id : std::as_const(closingIds))
+    m_session->close(id);
+  warnNotOff(notOff);
 
   cfg->setString("Windows/workspace-dir", QFileInfo(file).absolutePath());
   // the size first: the arrangement fills the area it gets

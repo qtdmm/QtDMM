@@ -779,6 +779,17 @@ int main(int argc, char **argv)
     check(supply.state(1).output && offs == 1, "HOLD ON: client 13's output stays on");
     ep.gone(12);
     check(r.remoteClients() == 0 && counts.last() == 0, "all gone");
+    // QtDMM quits: what clients switched on goes off, held outputs stay,
+    // and nothing goes on any more (R26-03)
+    supply.allOff();
+    ep.run("OUTP ON", 14);
+    ep.run("OUTP2 ON;:QTDMM:REM:HOLD ON", 15);
+    r.releaseOutputs();
+    check(!supply.state(0).output && supply.state(1).output && r.remoteClients() == 0, "quitting: off, the held one stays");
+    ep.run("OUTP ON", 14);
+    check(!supply.state(0).output, "quitting: nothing on any more");
+    r.setOutputControl(true);
+    offs = 0;
     r.process("QTDMM:REM:HOLD ON");
     check(ask(r, "SYST:ERR?").startsWith("-221,"), "HOLD without a connection");
 

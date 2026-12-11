@@ -163,6 +163,18 @@ protected:
   /// Also ends the scripts that run; "All outputs off" is said once the
   /// devices have confirmed it.
   void      allOutputsOff();
+  /// Switches the outputs of @p devices off and waits for their answer,
+  /// kOffWaitMs at most, before they are closed: closing drops a command
+  /// still on its way. Returns the names of those that did not confirm it.
+  QStringList outputsOffBeforeClose(const QList<MeterController *> &devices);
+  /// The scripts end, what they and the SCPI clients switched on goes off,
+  /// before the devices close with the program.
+  void      endRemoteControl();
+  void      warnNotOff(const QStringList &names);
+  static constexpr int kOffWaitMs = 2000;
+  /// Runs the event loop, without input, until @p done or @p ms are over.
+  static bool waitUntil(const std::function<bool()> &done, int ms);
+  bool      m_ending = false;   ///< endRemoteControl() waits: closing again does nothing
   /// The red field in the status line with the devices that have not.
   void      showOffPending();
   void      placeWindow();
