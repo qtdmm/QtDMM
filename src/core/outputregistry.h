@@ -5,6 +5,7 @@
 #include <QList>
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 
 class FunctionGenerator;
 class PowerSupply;
@@ -34,7 +35,8 @@ public:
   /// untouched, as always. Returns how many devices were asked.
   /// The devices say with allOffConfirmed() when their outputs are off; one
   /// that does not within kConfirmMs is named by allOffLate(), and the
-  /// command goes on being repeated (OffKeeper).
+  /// command goes on being repeated (OffKeeper). Nobody says so when an
+  /// output was asked on meanwhile or a device closed unconfirmed.
   int     allOff();
   /// The devices with an output asked off and not confirmed yet.
   QList<QObject *> offPending() const;
@@ -45,6 +47,8 @@ Q_SIGNALS:
   void    allOffConfirmed(int devices);
   /// Not confirmed in time by offPending(): they may still be on.
   void    allOffLate();
+  /// offPending() may have changed.
+  void    offPendingChanged();
   /// A device came or went.
   void    changed();
 
@@ -54,6 +58,8 @@ private:
   void    check();
 
   int     m_asked = 0;       ///< devices asked by the allOff() under way, 0: none
+  bool    m_allOff = false;  ///< none of them asked on again or closed unconfirmed
+  QSet<const QObject *> m_unconfirmed;   ///< of them, to compare only: they may be gone
   QTimer *m_late = nullptr;
 
   QList<QPointer<PowerSupply>> m_supplies;

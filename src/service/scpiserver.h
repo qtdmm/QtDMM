@@ -126,6 +126,13 @@ public:
   /// with -203; switching off and QTDMM:OUTPut:ALL:OFF always work.
   void setOutputControl(bool allowed) { m_outputControl = allowed; }
   bool outputControl() const { return m_outputControl; }
+  /// The user's emergency off: until unlockRemote() the clients set and
+  /// switch on nothing and start no scripts, whatever the settings say. A
+  /// script the user starts is not meant. Without effect while the settings
+  /// allow neither.
+  void lockRemote();
+  void unlockRemote();
+  bool remoteLocked() const { return m_remoteLocked; }
 
   /// @name The scripts' own way in
   /// A second listener on 127.0.0.1, on a free port, for the scripts QtDMM
@@ -181,6 +188,7 @@ Q_SIGNALS:
   void clientsChanged(int count);
   /// The number of remoteClients() changed.
   void remoteClientsChanged(int count);
+  void remoteLockedChanged(bool locked);
   /// A client went and @p count outputs it had switched on went off.
   void remoteOutputsOff(int count);
 
@@ -288,6 +296,7 @@ private:
   QByteArray m_screenshotFormat = "PNG";
   QStringList m_lastPath;
   bool m_outputControl = false;
+  bool m_remoteLocked = false;    ///< lockRemote()
   quintptr m_client = 0;
   struct Remote
   {

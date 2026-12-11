@@ -390,6 +390,7 @@ protected:
   QToolButton *m_toolbarButton = nullptr;   ///< toolbar on/off, at the end of the status line
   QToolButton *m_allOffButton = nullptr;    ///< the emergency off, while a device with outputs is open
   QLabel      *m_offWarning = nullptr;      ///< devices that did not confirm it
+  QToolButton *m_remoteLock = nullptr;      ///< SCPI clients locked by it, a click allows them again
   QMdiSubWindow *m_meterWin;
   QMdiSubWindow *m_graphWin;
   QMdiSubWindow *m_readingsWin;

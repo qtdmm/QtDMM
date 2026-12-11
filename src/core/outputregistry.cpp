@@ -27,6 +27,7 @@ void OutputRegistry::add(PowerSupply *supply)
   m_supplies << supply;
   connect(supply, &QObject::destroyed, this, &OutputRegistry::forget);
   connect(supply, &PowerSupply::offPendingChanged, this, &OutputRegistry::check);
+  connect(supply, &PowerSupply::onRequested, this, [this] { m_allOff = false; });
   Q_EMIT changed();
 }
 
@@ -37,6 +38,7 @@ void OutputRegistry::add(FunctionGenerator *generator)
   m_generators << generator;
   connect(generator, &QObject::destroyed, this, &OutputRegistry::forget);
   connect(generator, &FunctionGenerator::offPendingChanged, this, &OutputRegistry::check);
+  connect(generator, &FunctionGenerator::onRequested, this, [this] { m_allOff = false; });
   Q_EMIT changed();
 }
 
@@ -55,12 +57,11 @@ void OutputRegistry::forget(QObject *device)
   m_generators.removeIf([device](const QPointer<FunctionGenerator> &p) { return !p || p == device; });
   if (m_supplies.size() + m_generators.size() == before)
     return;
-  // closed while one is awaited: nobody can say any more that all are off
-  if (m_asked > 0)
-  {
-    m_asked = 0;
-    m_late->stop();
-  }
+  // closed while it is awaited: nobody can say any more that all are off,
+  // the others are waited for all the same (R26-15)
+  if (m_unconfirmed.remove(device))
+    m_allOff = false;
+  check();
   Q_EMIT changed();
 }
 
@@ -88,10 +89,19 @@ QList<QObject *> OutputRegistry::offPending() const
 
 void OutputRegistry::check()
 {
-  if (m_asked == 0 || !offPending().isEmpty())
-    return;
-  m_late->stop();
-  Q_EMIT allOffConfirmed(std::exchange(m_asked, 0));
+  if (m_asked > 0)
+  {
+    const QList<QObject *> pending = offPending();
+    m_unconfirmed = QSet<const QObject *>(pending.cbegin(), pending.cend());
+    if (pending.isEmpty())
+    {
+      m_late->stop();
+      const int asked = std::exchange(m_asked, 0);
+      if (m_allOff)
+        Q_EMIT allOffConfirmed(asked);
+    }
+  }
+  Q_EMIT offPendingChanged();
 }
 
 int OutputRegistry::allOff()
@@ -113,6 +123,7 @@ int OutputRegistry::allOff()
   if (n > 0)
   {
     m_asked = n;
+    m_allOff = true;
     m_late->start();
     check();   // the simulated ones have answered
   }

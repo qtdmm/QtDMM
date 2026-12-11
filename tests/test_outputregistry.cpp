@@ -15,6 +15,7 @@
 #include "core/functiongenerator.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
+#include "device/meterconnection.h"
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
 #include "service/owonsdsgenerator.h"
@@ -136,7 +137,55 @@ int main(int argc, char **argv)
     QObject::disconnect(c2);
   }
 
+  // two silent ones, one closed: the other is still waited for, and nobody
+  // says "all off" (R26-15)
+  {
+    int confirmed = 0, late = 0, refreshed = 0;
+    auto c1 = QObject::connect(&reg, &OutputRegistry::allOffConfirmed, [&confirmed](int) { ++confirmed; });
+    auto c2 = QObject::connect(&reg, &OutputRegistry::allOffLate, [&late] { ++late; });
+    auto c3 = QObject::connect(&reg, &OutputRegistry::offPendingChanged, [&refreshed] { ++refreshed; });
+    auto other = std::make_unique<TestSupply>();
+    reg.add(other.get());
+    supply->deaf = other->deaf = true;
+    reg.allOff();
+    check(reg.offPending().size() == 2, "two silent: both awaited");
+    other.reset();
+    check(waitFor([&] { return late == 1; }, 4000) && reg.offPending() == QList<QObject *>{ supply.get() },
+          "one closed: the other is said to be late");
+    refreshed = 0;
+    supply->deaf = false;
+    check(waitFor([&] { return reg.offPending().isEmpty(); }, 2000) && refreshed > 0 && confirmed == 0,
+          "... it confirms: told, but not all are known to be off");
+    // closed after it confirmed: nothing is missing
+    other = std::make_unique<TestSupply>();
+    reg.add(other.get());
+    supply->deaf = true;
+    reg.allOff();
+    reg.remove(other.get());
+    supply->deaf = false;
+    check(waitFor([&] { return confirmed == 1; }, 2000), "closed after it confirmed: all off is said");
+
+    // asked on again meanwhile: not "all off" (R26-17)
+    confirmed = 0;
+    supply->deaf = true;
+    reg.allOff();
+    supply->requestOutput(0, true);
+    check(reg.offPending().isEmpty() && confirmed == 0 && supply->state(0).output, "on again while awaited: not all off");
+    // the confirmed one goes on again while the other is awaited
+    reg.allOff();
+    gen->external(false);
+    gen->requestOutput(0, true);
+    supply->deaf = false;
+    check(waitFor([&] { return reg.offPending().isEmpty(); }, 2000) && confirmed == 0 && gen->state(0).output,
+          "another one on again meanwhile: not all off");
+    reg.allOff();
+    check(confirmed == 1 && !gen->state(0).output, "the next emergency off says it again");
+    for (const auto &c : { c1, c2, c3 })
+      QObject::disconnect(c);
+  }
+
   // gone: destroyed or removed
+  changes = 2;
   gen.reset();
   check(reg.count() == 1 && changes == 3, "a generator destroyed leaves");
   reg.remove(supply.get());
@@ -153,6 +202,19 @@ int main(int argc, char **argv)
                                           { "DMM/data-format", "OwonSPM" } }));
     check(ctl->powerSupply() != nullptr, "the OWON SPM controller has a power supply");
     check(reg.count() == 1, "the SPM supply is in the registry (ALL OFF, Ctrl+Pause)");
+    // OUTP? takes its own words only: the P4000's late "0.000" is a current (R26-16)
+    auto *connection = ctl->findChild<MeterConnection *>();
+    PowerSupply *psu = ctl->powerSupply();
+    if (connection && psu)
+    {
+      for (const auto &[answer, on] : { std::pair{ "ON", true }, { "0.000", true }, { "OFF", false }, { "1.000", false },
+                                        { "1", true }, { "0", false } })
+      {
+        Q_EMIT connection->scpiAnswer("OUTP?", answer);
+        check(psu->state(0).output == on, QString("OUTP? answered with %1").arg(answer));
+      }
+    }
+    check(connection != nullptr, "the controller's connection");
     ctl.reset();
     check(reg.count() == 0, "the SPM controller deleted: its supply left");
   }

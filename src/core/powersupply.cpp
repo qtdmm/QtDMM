@@ -274,6 +274,7 @@ bool PowerSupply::requestOutput(int ch, bool on)
     switchOff(ch);
   else
   {
+    Q_EMIT onRequested(ch);
     m_off->forget(ch);
     sendOutput(ch, true);
   }
