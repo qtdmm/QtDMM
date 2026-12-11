@@ -12869,7 +12869,7 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
     <name>UIDeviceSettings</name>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="26"/>
-        <source>&lt;b&gt;Select yor DMM or set parameter manually&lt;/b&gt;</source>
+        <source>&lt;b&gt;Select your DMM or set parameter manually&lt;/b&gt;</source>
         <translation>&lt;b&gt;Seleccione su multímetro o ajuste los parámetros manualmente&lt;/b&gt;</translation>
     </message>
     <message>
@@ -13104,7 +13104,7 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
     </message>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="607"/>
-        <source>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send the to me.</source>
+        <source>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send them to me.</source>
         <translation>Seleccione aquí el tipo de comunicación. Si su multímetro no está «oficialmente» soportado, pruebe los protocolos existentes; con suerte alguno funcionará. Si encuentra ajustes que funcionan, comuníquelos.</translation>
     </message>
     <message>
@@ -13480,7 +13480,7 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
     </message>
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="180"/>
-        <source>Here you may enter an comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</source>
+        <source>Here you may enter a comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</source>
         <translation>Introduzca un comentario que se imprimirá al principio de la página &lt;i&gt;(opcional)&lt;/i&gt;</translation>
     </message>
     <message>

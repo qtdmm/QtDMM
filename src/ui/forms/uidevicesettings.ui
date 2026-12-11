@@ -23,7 +23,7 @@
       <enum>QFrame::NoFrame</enum>
      </property>
      <property name="text">
-      <string>&lt;b&gt;Select yor DMM or set parameter manually&lt;/b&gt;</string>
+      <string>&lt;b&gt;Select your DMM or set parameter manually&lt;/b&gt;</string>
      </property>
      <property name="wordWrap">
       <bool>false</bool>
@@ -604,7 +604,7 @@
          <item>
           <widget class="QComboBox" name="protocolCombo">
            <property name="whatsThis">
-            <string>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send the to me.</string>
+            <string>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send them to me.</string>
            </property>
           </widget>
          </item>

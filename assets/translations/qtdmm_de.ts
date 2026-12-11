@@ -12869,7 +12869,7 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     <name>UIDeviceSettings</name>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="26"/>
-        <source>&lt;b&gt;Select yor DMM or set parameter manually&lt;/b&gt;</source>
+        <source>&lt;b&gt;Select your DMM or set parameter manually&lt;/b&gt;</source>
         <translation>&lt;b&gt;Bitte das DMM bzw. die Parameter manuell wählen.&lt;/b&gt;</translation>
     </message>
     <message>
@@ -13104,7 +13104,7 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="607"/>
-        <source>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send the to me.</source>
+        <source>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send them to me.</source>
         <translation>Hier den Kommunikationstyp wählen. Wird das Multimeter nicht „offiziell“ unterstützt, einfach die vorhandenen Protokolle ausprobieren; mit etwas Glück passt eines. Wenn Sie funktionierende Einstellungen finden, melden Sie sie bitte.</translation>
     </message>
     <message>
@@ -13480,7 +13480,7 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="180"/>
-        <source>Here you may enter an comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</source>
+        <source>Here you may enter a comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</source>
         <translation>Hier kann ein Kommentar angegeben werden, der dann am Anfang der Seite ausgegeben wird. &lt;i&gt;(optional)&lt;/i&gt;</translation>
     </message>
     <message>
