@@ -125,7 +125,7 @@
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="278"/>
         <source>Asks the instrument at this address who it is (*IDN?)</source>
-        <translation>Pyta instrument pod tym adresem, czym jest (*IDN?)</translation>
+        <translation>Pyta przyrząd pod tym adresem, czym jest (*IDN?)</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="281"/>
@@ -204,7 +204,7 @@
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="634"/>
         <source>host:port of a bridge, or TCPIP host:port of an instrument</source>
-        <translation>host:port mostka lub TCPIP host:port instrumentu</translation>
+        <translation>host:port mostka lub TCPIP host:port przyrządu</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="659"/>
@@ -304,7 +304,7 @@
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="183"/>
         <source>A meter at another computer, through qtdmm-bridge or another RFC 2217 server, or an instrument that speaks SCPI on the network</source>
-        <translation>Miernik na innym komputerze, przez qtdmm-bridge lub inny serwer RFC 2217, albo instrument mówiący SCPI w sieci</translation>
+        <translation>Miernik na innym komputerze, przez qtdmm-bridge lub inny serwer RFC 2217, albo przyrząd mówiący SCPI w sieci</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="187"/>
@@ -314,12 +314,12 @@
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="190"/>
         <source>Formula, integral ...</source>
-        <translation>Wzór, całka …</translation>
+        <translation>Wzór, całka ...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="191"/>
         <source>Values calculated from those of your devices: a formula, an integral ...</source>
-        <translation>Wartości obliczane z wartości twoich urządzeń: wzór, całka …</translation>
+        <translation>Wartości obliczane z wartości twoich urządzeń: wzór, całka ...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="389"/>
@@ -370,7 +370,7 @@
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="441"/>
         <source>&lt;p&gt;Computes up to 16 values from the readings of your devices with formulas of your own: a power from a voltage and a current, a resistance, a dew point.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Inputs:&lt;/b&gt; one or more devices, each with all its values (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; ...).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Example:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; in W - a supply&apos;s voltage times a load&apos;s current is the power the load takes.&lt;/p&gt;</source>
-        <translation>&lt;p&gt;Oblicza do 16 wartości z odczytów twoich urządzeń według własnych wzorów: moc z napięcia i prądu, rezystancję, punkt rosy.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Wejścia:&lt;/b&gt; jedno lub więcej urządzeń, każde ze wszystkimi swoimi wartościami (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; …).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Przykład:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; w W – napięcie zasilacza razy prąd obciążenia to moc pobierana przez obciążenie.&lt;/p&gt;</translation>
+        <translation>&lt;p&gt;Oblicza do 16 wartości z odczytów twoich urządzeń według własnych wzorów: moc z napięcia i prądu, rezystancję, punkt rosy.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Wejścia:&lt;/b&gt; jedno lub więcej urządzeń, każde ze wszystkimi swoimi wartościami (&lt;tt&gt;v1&lt;/tt&gt;, &lt;tt&gt;v1.2&lt;/tt&gt; ...).&lt;/p&gt;&lt;p&gt;&lt;b&gt;Przykład:&lt;/b&gt; &lt;tt&gt;v1*v2&lt;/tt&gt; w W – napięcie zasilacza razy prąd obciążenia to moc pobierana przez obciążenie.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="446"/>
@@ -841,17 +841,17 @@
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="58"/>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="162"/>
         <source>No alarms yet. Add one with Add...</source>
-        <translation>Brak alarmów. Dodaj alarm przyciskiem Dodaj…</translation>
+        <translation>Brak alarmów. Dodaj alarm przyciskiem Dodaj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="77"/>
         <source>&amp;Add...</source>
-        <translation>&amp;Dodaj…</translation>
+        <translation>&amp;Dodaj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="78"/>
         <source>&amp;Edit...</source>
-        <translation>&amp;Edytuj…</translation>
+        <translation>&amp;Edytuj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="79"/>
@@ -1250,7 +1250,7 @@
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="143"/>
         <source>A project keeps its files in one folder: its benches, recordings, pictures, PDFs, LabPlot projects.</source>
-        <translation>Projekt przechowuje swoje pliki w jednym folderze: stanowiska pomiarowe, nagrania, obrazy, PDF, projekty LabPlot.</translation>
+        <translation>Projekt przechowuje swoje pliki w jednym folderze: stanowiska, nagrania, obrazy, PDF, projekty LabPlot.</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="184"/>
@@ -1260,7 +1260,7 @@
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="189"/>
         <source>&amp;Photo...</source>
-        <translation>&amp;Zdjęcie…</translation>
+        <translation>&amp;Zdjęcie...</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="193"/>
@@ -1421,7 +1421,7 @@
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="897"/>
         <source>Open with the system</source>
-        <translation>Otwórz w systemie</translation>
+        <translation>Otwórz programem systemu</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="898"/>
@@ -1518,7 +1518,7 @@
     <message>
         <location filename="../../src/device/transports/blegatt.cpp" line="207"/>
         <source>No Bluetooth address configured.</source>
-        <translation>Nie ustawiono adresu Bluetooth.</translation>
+        <translation>Nie skonfigurowano adresu Bluetooth.</translation>
     </message>
     <message>
         <location filename="../../src/device/transports/blegatt.cpp" line="212"/>
@@ -1676,7 +1676,7 @@
     <message>
         <location filename="../../src/ui/dialogs/capturedlg.cpp" line="86"/>
         <source>Set the meter to what it reads wrong, enter what its display shows and keep the frame. The export holds only the frames and what you entered, no port or address.</source>
-        <translation>Ustaw miernik na to, co jest źle odczytywane, wpisz, co pokazuje jego wyświetlacz, i zachowaj ramkę. Eksport zawiera tylko ramki i Twoje wpisy, bez portu i adresu.</translation>
+        <translation>Ustaw miernik na to, co jest źle odczytywane, wpisz, co pokazuje jego wyświetlacz, i zachowaj ramkę. Eksport zawiera tylko ramki i twoje wpisy, bez portu i adresu.</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/capturedlg.cpp" line="96"/>
@@ -1795,7 +1795,7 @@
     <message>
         <location filename="../../src/ui/dialogs/capturedlg.cpp" line="203"/>
         <source>&amp;Export...</source>
-        <translation>&amp;Eksportuj…</translation>
+        <translation>&amp;Eksportuj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/capturedlg.cpp" line="265"/>
@@ -1805,7 +1805,7 @@
     <message>
         <location filename="../../src/ui/dialogs/capturedlg.cpp" line="266"/>
         <source>Export the capture with Export... - it holds the frames kept, with what the meter showed.</source>
-        <translation>Wyeksportuj zapis przyciskiem Eksportuj… – zawiera zachowane ramki z tym, co pokazywał miernik.</translation>
+        <translation>Wyeksportuj zapis przyciskiem Eksportuj... – zawiera zachowane ramki z tym, co pokazywał miernik.</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/capturedlg.cpp" line="271"/>
@@ -2209,7 +2209,7 @@
     <message>
         <location filename="../../src/ui/controlbar.cpp" line="51"/>
         <source>Diode</source>
-        <translation>Diode</translation>
+        <translation>Dioda</translation>
     </message>
     <message>
         <location filename="../../src/ui/controlbar.cpp" line="51"/>
@@ -2487,17 +2487,17 @@
     <message>
         <location filename="../../src/device/decoders/owon_sds.cpp" line="31"/>
         <source>CH1 Peak-to-peak</source>
-        <translation>CH1 Międzyszczytowa</translation>
+        <translation>CH1 Międzyszczytowe</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_sds.cpp" line="33"/>
         <source>CH1 RMS</source>
-        <translation>CH1 Wartość skuteczna</translation>
+        <translation>CH1 RMS</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_sds.cpp" line="34"/>
         <source>CH2 Peak-to-peak</source>
-        <translation>CH2 Międzyszczytowa</translation>
+        <translation>CH2 Międzyszczytowe</translation>
     </message>
 </context>
 <context>
@@ -2763,7 +2763,7 @@
     <message>
         <location filename="../../src/ui/devicesettings.cpp" line="991"/>
         <source>Running %1 --driver %2 --scan ...</source>
-        <translation>Trwa %1 --driver %2 --scan…</translation>
+        <translation>Trwa %1 --driver %2 --scan...</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesettings.cpp" line="1013"/>
@@ -2823,7 +2823,7 @@
     <message>
         <location filename="../../src/ui/devicesettings.cpp" line="1072"/>
         <source>Scanning for Victron devices (%1 s)...</source>
-        <translation>Wyszukiwanie urządzeń Victron (%1 s)…</translation>
+        <translation>Wyszukiwanie urządzeń Victron (%1 s)...</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesettings.cpp" line="1085"/>
@@ -2887,7 +2887,7 @@
     <message>
         <location filename="../../src/ui/dialogs/devicesettingsdlg.cpp" line="80"/>
         <source>Reads it beside the devices connected: recorded with them, in formulas and over SCPI</source>
-        <translation>Odczytuje je obok połączonych urządzeń: nagrywane razem z nimi, w formułach i przez SCPI</translation>
+        <translation>Odczytuje je obok połączonych urządzeń: nagrywane razem z nimi, we wzorach i przez SCPI</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/devicesettingsdlg.cpp" line="194"/>
@@ -3000,7 +3000,7 @@
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="208"/>
         <source>The benches used last: a double click loads one.</source>
-        <translation>Ostatnio używane stanowiska pomiarowe: podwójne kliknięcie wczytuje jedno.</translation>
+        <translation>Ostatnio używane stanowiska: podwójne kliknięcie wczytuje jedno.</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="193"/>
@@ -3011,7 +3011,7 @@
         <location filename="../../src/ui/devicesidebar.cpp" line="216"/>
         <location filename="../../src/ui/devicesidebar.cpp" line="657"/>
         <source>Bench</source>
-        <translation>Stanowisko pomiarowe</translation>
+        <translation>Stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="221"/>
@@ -3032,13 +3032,13 @@
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="617"/>
         <source>The benches of the open project: a double click loads one.</source>
-        <translation>Stanowiska pomiarowe otwartego projektu: dwuklik wczytuje jedno.</translation>
+        <translation>Stanowiska otwartego projektu: dwuklik wczytuje jedno.</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="594"/>
         <location filename="../../src/ui/devicesidebar.cpp" line="633"/>
         <source>+ New bench...</source>
-        <translation>＋ Nowe stanowisko pomiarowe…</translation>
+        <translation>+ Nowe stanowisko...</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="417"/>
@@ -3063,7 +3063,7 @@
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="658"/>
         <source>Bench · %1</source>
-        <translation>Stanowisko pomiarowe · %1</translation>
+        <translation>Stanowisko · %1</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="667"/>
@@ -3103,7 +3103,7 @@
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="742"/>
         <source>+ Add device...</source>
-        <translation>＋ Dodaj urządzenie…</translation>
+        <translation>+ Dodaj urządzenie...</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="746"/>
@@ -3138,7 +3138,7 @@
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="900"/>
         <source>&amp;Capture...</source>
-        <translation>&amp;Zapis ramek…</translation>
+        <translation>&amp;Zapis ramek...</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="956"/>
@@ -3154,17 +3154,17 @@
         <location filename="../../src/ui/devicesidebar.cpp" line="924"/>
         <location filename="../../src/ui/devicesidebar.cpp" line="1035"/>
         <source>&amp;Info and settings...</source>
-        <translation>&amp;Informacje i ustawienia…</translation>
+        <translation>&amp;Informacje i ustawienia...</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="202"/>
         <source>Recent benches</source>
-        <translation>Ostatnie stanowiska pomiarowe</translation>
+        <translation>Ostatnie stanowiska</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="1038"/>
         <source>Reads it with the other devices connected: recorded with them, in formulas and over SCPI</source>
-        <translation>Odczytuje je razem z innymi połączonymi urządzeniami: nagrywane z nimi, w formułach i przez SCPI</translation>
+        <translation>Odczytuje je razem z innymi połączonymi urządzeniami: nagrywane z nimi, we wzorach i przez SCPI</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesidebar.cpp" line="1044"/>
@@ -3245,7 +3245,7 @@
     <message>
         <location filename="../../src/ui/devicesummary.cpp" line="73"/>
         <source>QtDMM Formula</source>
-        <translation>QtDMM Formuła</translation>
+        <translation>QtDMM Wzór</translation>
     </message>
     <message>
         <location filename="../../src/ui/devicesummary.cpp" line="74"/>
@@ -3554,12 +3554,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/device/discovery/discovery.cpp" line="583"/>
         <source>SCPI instrument</source>
-        <translation>Instrument SCPI</translation>
+        <translation>Przyrząd SCPI</translation>
     </message>
     <message>
         <location filename="../../src/device/discovery/discovery.cpp" line="585"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
-        <translation>Instrument mówiący SCPI w sieci. Wybierz jego model.</translation>
+        <translation>Przyrząd, który mówi SCPI w sieci. Wybierz jego model.</translation>
     </message>
     <message>
         <location filename="../../src/device/discovery/discovery.cpp" line="640"/>
@@ -3952,7 +3952,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/frontpanel.cpp" line="197"/>
         <source>Readings judged since the limits were set or min/max was reset: %1 too high, %2 too low</source>
-        <translation>Odczyty ocenione od ustawienia granic lub wyzerowania min/max: %1 za wysokich, %2 za niskich</translation>
+        <translation>Odczyty ocenione od ustawienia granic lub wyzerowania min/maks: %1 za wysokich, %2 za niskich</translation>
     </message>
 </context>
 <context>
@@ -4003,7 +4003,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/genchannelseditor.cpp" line="25"/>
         <source>Shown on the front, recorded; a channel not shown is never switched by QtDMM</source>
-        <translation>Pokazany na panelu, nagrywany; QtDMM nigdy nie przełącza niepokazanego kanału</translation>
+        <translation>Pokazywany na panelu, nagrywany; QtDMM nigdy nie przełącza niepokazanego kanału</translation>
     </message>
     <message>
         <location filename="../../src/ui/genchannelseditor.cpp" line="26"/>
@@ -4256,7 +4256,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/settings/generalprefs.cpp" line="108"/>
         <source>Benches, recordings, images, analysis and documents each go into a folder of their own in the project, made with the first file. Files already there stay where they are.</source>
-        <translation>Stanowiska pomiarowe, nagrania, obrazy, analizy i dokumenty trafiają w projekcie każde do własnego folderu, tworzonego wraz z pierwszym plikiem. Pliki, które już tam są, zostają na miejscu.</translation>
+        <translation>Stanowiska, nagrania, obrazy, analizy i dokumenty trafiają w projekcie każde do własnego folderu, tworzonego wraz z pierwszym plikiem. Pliki, które już tam są, zostają na miejscu.</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/generalprefs.cpp" line="115"/>
@@ -4347,7 +4347,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/dialogs/generatornodedlg.cpp" line="52"/>
         <source>A shape between min and max with its period in s, or a formula over t (the seconds since the start) and the values above it as y1, y2 ...</source>
-        <translation>Kształt między min a max z okresem w s albo wzór na t (sekundy od startu) i wartościach powyżej jako y1, y2 ...</translation>
+        <translation>Kształt między min a maks z okresem w s albo wzór na t (sekundy od startu) i wartościach powyżej jako y1, y2 ...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/generatornodedlg.cpp" line="59"/>
@@ -4412,7 +4412,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/dialogs/generatornodedlg.cpp" line="188"/>
         <source>max</source>
-        <translation>max</translation>
+        <translation>maks</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/generatornodedlg.cpp" line="188"/>
@@ -4546,22 +4546,22 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="254"/>
         <source>At 0</source>
-        <translation>Przy 0</translation>
+        <translation>Na 0</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="255"/>
         <source>Mean of the window</source>
-        <translation>Średnia okna</translation>
+        <translation>Średnia z okna</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="256"/>
         <source>Minimum of the window</source>
-        <translation>Minimum okna</translation>
+        <translation>Minimum z okna</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="257"/>
         <source>Maximum of the window</source>
-        <translation>Maksimum okna</translation>
+        <translation>Maksimum z okna</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="265"/>
@@ -4587,17 +4587,17 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="327"/>
         <source>Show all</source>
-        <translation>Pokaż wszystko</translation>
+        <translation>Pokaż wszystkie</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="328"/>
         <source>More than n σ from their neighbours</source>
-        <translation>Więcej niż n σ od sąsiadów</translation>
+        <translation>Ponad n σ od sąsiadów</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="329"/>
         <source>Spikes larger than</source>
-        <translation>Skoki większe niż</translation>
+        <translation>Piki większe niż</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaygroups.cpp" line="330"/>
@@ -4640,7 +4640,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/graphdisplaypanel.cpp" line="36"/>
         <source>Patterned lines</source>
-        <translation>Linie ze wzorem</translation>
+        <translation>Linie wzorzyste</translation>
     </message>
     <message>
         <location filename="../../src/ui/graphdisplaypanel.cpp" line="45"/>
@@ -4866,7 +4866,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/settings/graphprefs.cpp" line="90"/>
         <source>XY diagram, histogram and heatmap (from the next start)</source>
-        <translation>Wykres XY, histogram i mapa ciepła (od następnego uruchomienia)</translation>
+        <translation>Wykres XY, histogram i mapa cieplna (od następnego uruchomienia)</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/graphprefs.cpp" line="94"/>
@@ -5017,7 +5017,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="27"/>
         <source>Note now... (N)</source>
-        <translation>Notatka teraz… (N)</translation>
+        <translation>Notatka teraz... (N)</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphwidget_axes.cpp" line="414"/>
@@ -5128,7 +5128,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1076"/>
         <source>&amp;Edit note...</source>
-        <translation>&amp;Edytuj notatkę…</translation>
+        <translation>&amp;Edytuj notatkę...</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1077"/>
@@ -5163,12 +5163,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="50"/>
         <source>Note here...</source>
-        <translation>Notatka tutaj…</translation>
+        <translation>Notatka tutaj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="51"/>
         <source>Configure...</source>
-        <translation>Konfiguruj…</translation>
+        <translation>Konfiguruj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="52"/>
@@ -5448,12 +5448,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="107"/>
         <source>&amp;Fixed: %1 .. %2 %3...</source>
-        <translation>&amp;Stały: %1 .. %2 %3…</translation>
+        <translation>&amp;Stały: %1 .. %2 %3...</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="108"/>
         <source>&amp;Fixed range...</source>
-        <translation>&amp;Stały zakres…</translation>
+        <translation>&amp;Stały zakres...</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/graphwords.h" line="109"/>
@@ -5674,12 +5674,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/settings/guiprefs.cpp" line="143"/>
         <source>How many of the benches loaded or saved last the sidebar and the menu Arrange &gt; Recent benches show. The list is shared by all windows.</source>
-        <translation>Ile ostatnio wczytanych lub zapisanych stanowisk pomiarowych pokazują pasek boczny i menu Rozmieść &gt; Ostatnie stanowiska pomiarowe. Lista jest wspólna dla wszystkich okien.</translation>
+        <translation>Ile ostatnio wczytanych lub zapisanych stanowisk pokazują pasek boczny i menu Rozmieść &gt; Ostatnie stanowiska. Lista jest wspólna dla wszystkich okien.</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/guiprefs.cpp" line="145"/>
         <source>Recent benc&amp;hes:</source>
-        <translation>&amp;Ostatnie stanowiska pomiarowe:</translation>
+        <translation>&amp;Ostatnie stanowiska:</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/guiprefs.cpp" line="113"/>
@@ -5878,7 +5878,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
         <location filename="../../src/ui/views/histogramplot.cpp" line="10"/>
         <location filename="../../src/ui/views/histogramplot.cpp" line="55"/>
         <source>No readings yet</source>
-        <translation>Brak jeszcze odczytów</translation>
+        <translation>Brak odczytów</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/histogramplot.cpp" line="73"/>
@@ -6024,7 +6024,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/device/instrument/instrumentdevice.cpp" line="34"/>
         <source>Not an instrument: %1</source>
-        <translation>To nie jest instrument: %1</translation>
+        <translation>To nie jest przyrząd: %1</translation>
     </message>
     <message>
         <location filename="../../src/device/instrument/instrumentdevice.cpp" line="188"/>
@@ -6232,7 +6232,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/dialogs/integralnodedlg.cpp" line="235"/>
         <source>Note: the sum is in the value&apos;s unit times hours; %1 has no h (for J take Wh times 3600 by a formula).</source>
-        <translation>Uwaga: suma jest w jednostce wartości razy godziny; %1 nie ma h (dla J weź Wh razy 3600 formułą).</translation>
+        <translation>Uwaga: suma jest w jednostce wartości razy godziny; %1 nie ma h (dla J weź Wh razy 3600 wzorem).</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/integralnodedlg.cpp" line="247"/>
@@ -6837,7 +6837,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="3165"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Copy graph image&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Puts a picture of the graph on the clipboard, ready to paste into a report or a chat.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Kopiuj obraz wykresu&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Umieszcza obraz wykresu w schowku, gotowy do wklejenia do raportu lub czatu.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Kopiuj wykres jako obraz&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Umieszcza obraz wykresu w schowku, gotowy do wklejenia do raportu lub czatu.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="3251"/>
@@ -7043,7 +7043,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="3150"/>
         <source>&amp;Note in the graph...</source>
-        <translation>&amp;Notatka na wykresie…</translation>
+        <translation>&amp;Notatka na wykresie...</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="3153"/>
@@ -7123,7 +7123,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="3351"/>
         <source>Supported devices...</source>
-        <translation>Obsługiwane urządzenia…</translation>
+        <translation>Obsługiwane urządzenia...</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1357"/>
@@ -7256,12 +7256,12 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5872"/>
         <source>Bench “%1” saved in the project “%2”</source>
-        <translation>Stanowisko pomiarowe „%1” zapisane w projekcie „%2”</translation>
+        <translation>Stanowisko „%1” zapisane w projekcie „%2”</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5873"/>
         <source>Bench “%1” saved</source>
-        <translation>Stanowisko pomiarowe „%1” zapisane</translation>
+        <translation>Stanowisko „%1” zapisane</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6073"/>
@@ -7331,7 +7331,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6401"/>
         <source>Bench loaded</source>
-        <translation>Stanowisko pomiarowe wczytane</translation>
+        <translation>Stanowisko wczytane</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6405"/>
@@ -7486,7 +7486,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="754"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Project&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The files of a project: its benches, recordings, pictures, PDFs, LabPlot projects. A folder; drop files in to copy them there.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Projekt&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pliki projektu: stanowiska pomiarowe, nagrania, obrazy, PDF, projekty LabPlot. Folder; upuszczone pliki są tam kopiowane.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Projekt&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Pliki projektu: stanowiska, nagrania, obrazy, PDF, projekty LabPlot. Folder; upuszczone pliki są tam kopiowane.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="763"/>
@@ -7557,12 +7557,12 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2194"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Load bench&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Takes a set-up saved with &lt;i&gt;Save bench&lt;/i&gt;: the devices connected (others close), which windows are shown with which values, the arrangement, title bars, toolbar, design and the size of the main window. A device missing in My devices is added back from the file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Wczytaj stanowisko pomiarowe&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Przejmuje układ zapisany przez &lt;i&gt;Zapisz stanowisko pomiarowe&lt;/i&gt;: połączone urządzenia (pozostałe zostaną zamknięte), które okna są widoczne z jakimi wartościami, rozmieszczenie, paski tytułu, pasek narzędzi, motyw i rozmiar okna głównego. Urządzenie, którego brakuje w Moich urządzeniach, zostanie odtworzone z pliku.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Wczytaj stanowisko&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Przejmuje układ zapisany przez &lt;i&gt;Zapisz stanowisko&lt;/i&gt;: połączone urządzenia (pozostałe zostaną zamknięte), które okna są widoczne z jakimi wartościami, rozmieszczenie, paski tytułu, pasek narzędzi, motyw i rozmiar okna głównego. Urządzenie, którego brakuje w Moich urządzeniach, zostanie odtworzone z pliku.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2201"/>
         <source>&amp;Recent benches</source>
-        <translation>Ostatnie s&amp;tanowiska pomiarowe</translation>
+        <translation>Ostatnie s&amp;tanowiska</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2235"/>
@@ -7636,27 +7636,27 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2192"/>
         <source>&amp;Load bench...</source>
-        <translation>&amp;Wczytaj stanowisko pomiarowe...</translation>
+        <translation>&amp;Wczytaj stanowisko...</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2205"/>
         <source>&amp;Save bench</source>
-        <translation>Zapi&amp;sz stanowisko pomiarowe</translation>
+        <translation>Zapi&amp;sz stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2208"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Save bench&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Writes the set-up into the file of the bench in use, with a new picture of the windows; a bench not saved yet asks for its name first, as &lt;i&gt;Save bench as&lt;/i&gt;. A star after the bench&apos;s name in the sidebar: it differs from its file.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Zapisz stanowisko pomiarowe&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zapisuje układ do pliku używanego stanowiska, z nowym obrazem okien; stanowisko jeszcze nie zapisane najpierw pyta o nazwę, jak &lt;i&gt;Zapisz stanowisko pomiarowe jako&lt;/i&gt;. Gwiazdka za nazwą stanowiska w pasku bocznym: różni się od swojego pliku.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Zapisz stanowisko&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zapisuje układ do pliku używanego stanowiska, z nowym obrazem okien; stanowisko jeszcze nie zapisane najpierw pyta o nazwę, jak &lt;i&gt;Zapisz stanowisko jako&lt;/i&gt;. Gwiazdka za nazwą stanowiska w pasku bocznym: różni się od swojego pliku.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2214"/>
         <source>Save bench &amp;as...</source>
-        <translation>Zapisz stanowisko pomiarowe j&amp;ako...</translation>
+        <translation>Zapisz stanowisko j&amp;ako...</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2216"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Save bench as&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Writes the set-up to a file, under a name and a description, with a picture of the windows: the devices connected (a copy of their entries in My devices), which windows are shown with which values, the arrangement, title bars, toolbar, design and the size of the main window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Zapisz stanowisko pomiarowe jako&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zapisuje układ do pliku, z nazwą, opisem i obrazem okien: połączone urządzenia (kopia ich wpisów w Moich urządzeniach), które okna są widoczne z jakimi wartościami, rozmieszczenie, paski tytułu, pasek narzędzi, motyw i rozmiar okna głównego.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Zapisz stanowisko jako&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Zapisuje układ do pliku, z nazwą, opisem i obrazem okien: połączone urządzenia (kopia ich wpisów w Moich urządzeniach), które okna są widoczne z jakimi wartościami, rozmieszczenie, paski tytułu, pasek narzędzi, motyw i rozmiar okna głównego.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2222"/>
@@ -7666,7 +7666,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2224"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;New empty bench&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Switches the outputs of supplies and generators off, closes every device and starts the windows anew; an open project stays open. A changed bench and recordings not saved are asked about first. &lt;i&gt;Save bench&lt;/i&gt; then asks for the new bench&apos;s name.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Nowe puste stanowisko&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Wyłącza wyjścia zasilaczy i generatorów, zamyka wszystkie urządzenia i zaczyna okna od nowa; otwarty projekt pozostaje otwarty. Najpierw pyta o zmienione stanowisko i niezapisane nagrania. &lt;i&gt;Zapisz stanowisko pomiarowe&lt;/i&gt; pyta potem o nazwę nowego stanowiska.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Nowe puste stanowisko&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Wyłącza wyjścia zasilaczy i generatorów, zamyka wszystkie urządzenia i zaczyna okna od nowa; otwarty projekt pozostaje otwarty. Najpierw pyta o zmienione stanowisko i niezapisane nagrania. &lt;i&gt;Zapisz stanowisko&lt;/i&gt; pyta potem o nazwę nowego stanowiska.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2230"/>
@@ -7794,7 +7794,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2172"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Lock layout&lt;/span&gt;&lt;/p&gt;&lt;p&gt;The windows as a front panel: sidebar, toolbar and title bars go, the windows can be neither moved, resized nor closed. The meter keys, the graph and the display&apos;s menu still work. Ctrl+L or the display&apos;s menu unlocks it. With F11 it fills the screen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Zablokuj układ&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Okna jako panel czołowy: pasek boczny, pasek narzędzi i paski tytułu znikają, okien nie można przesuwać, zmieniać ich rozmiaru ani zamykać. Klawisze miernika, wykres i menu wyświetlacza nadal działają. Ctrl+L lub menu wyświetlacza odblokowuje układ. Z F11 wypełnia ekran.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Zablokuj układ&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Okna jako panel przedni: pasek boczny, pasek narzędzi i paski tytułu znikają, okien nie można przesuwać, zmieniać ich rozmiaru ani zamykać. Klawisze miernika, wykres i menu wyświetlacza nadal działają. Ctrl+L lub menu wyświetlacza odblokowuje układ. Z F11 wypełnia ekran.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2285"/>
@@ -8055,7 +8055,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="4868"/>
         <source>Connecting ...</source>
-        <translation>Łączenie …</translation>
+        <translation>Łączenie ...</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="4869"/>
@@ -8160,18 +8160,18 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5804"/>
         <source>Save bench</source>
-        <translation>Zapisz stanowisko pomiarowe</translation>
+        <translation>Zapisz stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5805"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6239"/>
         <source>QtDMM bench (*.%1)</source>
-        <translation>Stanowisko pomiarowe QtDMM (*.%1)</translation>
+        <translation>Stanowisko QtDMM (*.%1)</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5862"/>
         <source>QtDMM: Save bench</source>
-        <translation>QtDMM: Zapisz stanowisko pomiarowe</translation>
+        <translation>QtDMM: Zapisz stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5973"/>
@@ -8274,7 +8274,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6238"/>
         <source>Load bench</source>
-        <translation>Wczytaj stanowisko pomiarowe</translation>
+        <translation>Wczytaj stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6172"/>
@@ -8282,7 +8282,7 @@ Skonfiguruj jego wzór od nowa.</translation>
         <location filename="../../src/ui/mainwindow.cpp" line="6283"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6319"/>
         <source>QtDMM: Load bench</source>
-        <translation>QtDMM: Wczytaj stanowisko pomiarowe</translation>
+        <translation>QtDMM: Wczytaj stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6403"/>
@@ -8400,7 +8400,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="398"/>
         <source>Connecting ...</source>
-        <translation>Łączenie…</translation>
+        <translation>Łączenie...</translation>
     </message>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="418"/>
@@ -8415,7 +8415,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="435"/>
         <source>connecting ...</source>
-        <translation>łączenie…</translation>
+        <translation>łączenie...</translation>
     </message>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="437"/>
@@ -8881,7 +8881,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/ui/dialogs/photocamera.cpp" line="145"/>
         <source>Waiting for the permission to use the camera...</source>
-        <translation>Oczekiwanie na zgodę na użycie kamery…</translation>
+        <translation>Oczekiwanie na zgodę na użycie kamery...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/photocamera.cpp" line="153"/>
@@ -8950,7 +8950,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/ui/dialogs/photodlg.cpp" line="205"/>
         <source>&amp;Add file...</source>
-        <translation>&amp;Dodaj plik…</translation>
+        <translation>&amp;Dodaj plik...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/photodlg.cpp" line="210"/>
@@ -8980,7 +8980,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/ui/dialogs/photodlg.cpp" line="378"/>
         <source>Waiting for the phone...</source>
-        <translation>Oczekiwanie na telefon…</translation>
+        <translation>Oczekiwanie na telefon...</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/photodlg.cpp" line="406"/>
@@ -9024,7 +9024,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/service/photoserver.cpp" line="36"/>
         <source>Sending...</source>
-        <translation>Wysyłanie…</translation>
+        <translation>Wysyłanie...</translation>
     </message>
     <message>
         <location filename="../../src/service/photoserver.cpp" line="37"/>
@@ -9179,7 +9179,7 @@ Czy multimetr jest podłączony i włączony?</translation>
         <location filename="../../src/service/profiles.cpp" line="115"/>
         <location filename="../../src/service/profiles.cpp" line="133"/>
         <source>Could not write %1.</source>
-        <translation>Nie udało się zapisać %1.</translation>
+        <translation>Nie można zapisać %1.</translation>
     </message>
     <message>
         <location filename="../../src/service/profiles.cpp" line="131"/>
@@ -9194,7 +9194,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/service/profiles.cpp" line="161"/>
         <source>Could not rename %1.</source>
-        <translation>Nie udało się zmienić nazwy %1.</translation>
+        <translation>Nie można zmienić nazwy %1.</translation>
     </message>
     <message>
         <location filename="../../src/service/profiles.cpp" line="219"/>
@@ -9210,12 +9210,12 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/service/profiles.cpp" line="223"/>
         <source>Could not move %1 to the trash.</source>
-        <translation>Nie udało się przenieść %1 do kosza.</translation>
+        <translation>Nie można przenieść %1 do kosza.</translation>
     </message>
     <message>
         <location filename="../../src/service/profiles.cpp" line="223"/>
         <source>Could not delete %1.</source>
-        <translation>Nie udało się usunąć %1.</translation>
+        <translation>Nie można usunąć %1.</translation>
     </message>
     <message>
         <location filename="../../src/service/profiles.cpp" line="272"/>
@@ -9239,7 +9239,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="77"/>
         <source>Each profile is a QtDMM with settings, windows and benches of its own; My devices are shared by all.</source>
-        <translation>Każdy profil to QtDMM z własnymi ustawieniami, oknami i stanowiskami pomiarowymi; Moje urządzenia są wspólne dla wszystkich.</translation>
+        <translation>Każdy profil to QtDMM z własnymi ustawieniami, oknami i stanowiskami; Moje urządzenia są wspólne dla wszystkich.</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="89"/>
@@ -9301,7 +9301,7 @@ Czy multimetr jest podłączony i włączony?</translation>
         <source>Name of the new profile (letters, digits, - and _):
 It starts with the settings of the default profile, without its bench.</source>
         <translation>Nazwa nowego profilu (litery, cyfry, - i _):
-Zaczyna z ustawieniami profilu domyślnego, bez jego stanowiska pomiarowego.</translation>
+Zaczyna z ustawieniami profilu domyślnego, bez jego stanowiska.</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/profilesdlg.cpp" line="198"/>
@@ -9736,7 +9736,7 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
     <message>
         <location filename="../../src/device/protocols.cpp" line="99"/>
         <source>Unknown meter: bytes only, for a capture (Capture...)</source>
-        <translation>Nieznany miernik: tylko bajty, do zapisu ramek (Zapis ramek…)</translation>
+        <translation>Nieznany miernik: tylko bajty, do zapisu ramek (Zapis ramek...)</translation>
     </message>
 </context>
 <context>
@@ -9774,7 +9774,7 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
     <message>
         <location filename="../../src/ui/psuchannelseditor.cpp" line="24"/>
         <source>Shown on the front, recorded; a channel not shown is never switched by QtDMM</source>
-        <translation>Pokazywany na panelu, zapisywany; kanału niepokazywanego QtDMM nigdy nie przełącza</translation>
+        <translation>Pokazywany na panelu, nagrywany; QtDMM nigdy nie przełącza niepokazanego kanału</translation>
     </message>
     <message>
         <location filename="../../src/ui/psuchannelseditor.cpp" line="25"/>
@@ -10369,7 +10369,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <location filename="../../src/recording/readingsmodel.cpp" line="449"/>
         <location filename="../../src/recording/readingsmodel.cpp" line="481"/>
         <source>Nothing to export.</source>
-        <translation>Nie ma nic do wyeksportowania.</translation>
+        <translation>Nic do wyeksportowania.</translation>
     </message>
     <message>
         <location filename="../../src/recording/readingsmodel.cpp" line="452"/>
@@ -10407,7 +10407,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/views/readingswidget.cpp" line="94"/>
         <source>&amp;Export...</source>
-        <translation>&amp;Eksportuj…</translation>
+        <translation>&amp;Eksportuj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/views/readingswidget.cpp" line="95"/>
@@ -10872,7 +10872,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <location filename="../../src/recording/recordingfile.cpp" line="279"/>
         <location filename="../../src/recording/recordingfile.cpp" line="285"/>
         <source>The recording archive is too large to import.</source>
-        <translation>Archiwum pomiarów jest zbyt duże, aby je zaimportować.</translation>
+        <translation>Archiwum nagrania jest zbyt duże, aby je zaimportować.</translation>
     </message>
     <message>
         <location filename="../../src/recording/recordingfile.cpp" line="291"/>
@@ -10983,7 +10983,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <location filename="../../src/service/scpipowersupply.cpp" line="70"/>
         <location filename="../../src/service/scpipowersupply.cpp" line="79"/>
         <source>Not connected</source>
-        <translation>Brak połączenia</translation>
+        <translation>Nie połączono</translation>
     </message>
     <message>
         <location filename="../../src/service/scpipowersupply.cpp" line="77"/>
@@ -11016,7 +11016,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/settings/scpiprefs.cpp" line="26"/>
         <source>QtDMM answers SCPI queries (*IDN?, READ?, ...) on a TCP port. With the server on, lxi-tools, LabVIEW, PyVISA or a few lines of Python can read the current value as if the multimeter were a bench instrument with a LAN port. The server only reports; it never sends anything to the meter. INITiate/ABORt start and stop a recording, INPut ON/OFF connect and disconnect.</source>
-        <translation>QtDMM odpowiada na zapytania SCPI (*IDN?, READ?, …) na porcie TCP. Z włączonym serwerem lxi-tools, LabVIEW, PyVISA lub kilka linii Pythona mogą odczytać bieżącą wartość, jakby multimetr był przyrządem laboratoryjnym z portem LAN. Serwer tylko raportuje; nigdy nic nie wysyła do miernika. INITiate/ABORt rozpoczynają i zatrzymują rejestrację, INPut ON/OFF łączą i rozłączają.</translation>
+        <translation>QtDMM odpowiada na zapytania SCPI (*IDN?, READ?, ...) na porcie TCP. Z włączonym serwerem lxi-tools, LabVIEW, PyVISA lub kilka linii Pythona mogą odczytać bieżącą wartość, jakby multimetr był przyrządem laboratoryjnym z portem LAN. Serwer tylko raportuje; nigdy nic nie wysyła do miernika. INITiate/ABORt rozpoczynają i zatrzymują rejestrację, INPut ON/OFF łączą i rozłączają.</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/scpiprefs.cpp" line="43"/>
@@ -12592,7 +12592,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/dialogs/simpsunodedlg.cpp" line="42"/>
         <source>All 0: an ideal supply. A new value comes every 250 ms, too seldom for a 100 Hz hum: the ripple shows as a band of random values, not as a sine. An overshoot needs a rise time of a few seconds to be seen: within 500 ms it falls between two values.</source>
-        <translation>Wszystko 0: idealny zasilacz. Nowa wartość przychodzi co 250 ms, za rzadko na przydźwięk 100 Hz: tętnienia widać jako pasmo losowych wartości, nie jako sinus. Przerzut widać dopiero przy czasie narastania kilku sekund: w ciągu 500 ms wypada między dwiema wartościami.</translation>
+        <translation>Wszystko 0: idealny zasilacz. Nowa wartość przychodzi co 250 ms, za rzadko na przydźwięk 100 Hz: tętnienia widać jako pasmo losowych wartości, nie jako sinus. Przeregulowanie widać dopiero przy czasie narastania kilku sekund: w ciągu 500 ms wypada między dwiema wartościami.</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/simpsunodedlg.cpp" line="57"/>
@@ -12866,7 +12866,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/recording/spreadsheet.cpp" line="228"/>
         <source>Nothing to export.</source>
-        <translation>Nie ma nic do wyeksportowania.</translation>
+        <translation>Nic do wyeksportowania.</translation>
     </message>
     <message>
         <location filename="../../src/recording/spreadsheet.cpp" line="295"/>
@@ -12879,7 +12879,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <name>UIDeviceSettings</name>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="26"/>
-        <source>&lt;b&gt;Select yor DMM or set parameter manually&lt;/b&gt;</source>
+        <source>&lt;b&gt;Select your DMM or set parameter manually&lt;/b&gt;</source>
         <translation>&lt;b&gt;Wybierz multimetr lub ustaw parametry ręcznie&lt;/b&gt;</translation>
     </message>
     <message>
@@ -12920,7 +12920,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="163"/>
         <source>Choose the serial device here. &lt;i&gt;(Hint for DOS people: /dev/ttyS0 corresponds to COM1. /dev/ttyS1 to COM2 ...)&lt;/i&gt;</source>
-        <translation>Wybierz tutaj urządzenie szeregowe. &lt;i&gt;(Dla użytkowników DOS: /dev/ttyS0 odpowiada COM1, /dev/ttyS1 – COM2…)&lt;/i&gt;</translation>
+        <translation>Wybierz tutaj urządzenie szeregowe. &lt;i&gt;(Dla użytkowników DOS: /dev/ttyS0 odpowiada COM1, /dev/ttyS1 – COM2...)&lt;/i&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="243"/>
@@ -13105,7 +13105,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="918"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If you have a device not listed above and find manual settings that work, please open an issue at &lt;a href=&quot;https://github.com/qtdmm/QtDMM/issues&quot;&gt;github.com/qtdmm/QtDMM/issues&lt;/a&gt; with the model and the settings. This way future users of this device can benefit from your help.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Jeśli Twojego urządzenia nie ma na liście, a znalazłeś działające ustawienia ręczne, zgłoś je na &lt;a href=&quot;https://github.com/qtdmm/QtDMM/issues&quot;&gt;github.com/qtdmm/QtDMM/issues&lt;/a&gt; wraz z modelem. Przyszli użytkownicy tego urządzenia skorzystają z Twojej pomocy.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Jeśli twojego urządzenia nie ma na liście, a znalazłeś działające ustawienia ręczne, zgłoś je na &lt;a href=&quot;https://github.com/qtdmm/QtDMM/issues&quot;&gt;github.com/qtdmm/QtDMM/issues&lt;/a&gt; wraz z modelem. Przyszli użytkownicy tego urządzenia skorzystają z twojej pomocy.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="601"/>
@@ -13114,8 +13114,8 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     </message>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="607"/>
-        <source>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send the to me.</source>
-        <translation>Wybierz tutaj typ komunikacji. Jeśli Twój multimetr nie jest „oficjalnie” obsługiwany, wypróbuj istniejące protokoły – przy odrobinie szczęścia któryś zadziała. Jeśli znajdziesz działające ustawienia, zgłoś je.</translation>
+        <source>Here you may select the Communication type. If you have a not &quot;officially&quot; supported multimeter, just try out the existing protocols. If you are lucky it may work. If you find working settings, send them to me.</source>
+        <translation>Wybierz tutaj typ komunikacji. Jeśli twój multimetr nie jest „oficjalnie” obsługiwany, wypróbuj istniejące protokoły – przy odrobinie szczęścia któryś zadziała. Jeśli znajdziesz działające ustawienia, zgłoś je.</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uidevicesettings.ui" line="893"/>
@@ -13358,7 +13358,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/forms/uimainwindow.ui" line="255"/>
         <source>S&amp;top</source>
-        <translation>S&amp;top</translation>
+        <translation>Za&amp;trzymaj</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uimainwindow.ui" line="258"/>
@@ -13441,12 +13441,12 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="14"/>
         <source>QtDMM: Print graph ...</source>
-        <translation>QtDMM: drukuj wykres…</translation>
+        <translation>QtDMM: drukuj wykres...</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="17"/>
         <source>Print ...</source>
-        <translation>Drukuj…</translation>
+        <translation>Drukuj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="70"/>
@@ -13471,7 +13471,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="114"/>
         <source>Configure ...</source>
-        <translation>Konfiguruj…</translation>
+        <translation>Konfiguruj...</translation>
     </message>
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="150"/>
@@ -13490,7 +13490,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     </message>
     <message>
         <location filename="../../src/ui/forms/uiprintdlg.ui" line="180"/>
-        <source>Here you may enter an comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</source>
+        <source>Here you may enter a comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</source>
         <translation>Podaj komentarz, który zostanie wydrukowany u góry strony &lt;i&gt;(opcjonalnie)&lt;/i&gt;</translation>
     </message>
     <message>
@@ -13884,7 +13884,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/device/transports/usbtmc.cpp" line="207"/>
         <source>No USB-TMC instrument %1 is plugged in.</source>
-        <translation>Instrument USB-TMC %1 nie jest podłączony.</translation>
+        <translation>Przyrząd USB-TMC %1 nie jest podłączony.</translation>
     </message>
     <message>
         <location filename="../../src/device/transports/usbtmc.cpp" line="215"/>
@@ -13913,7 +13913,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/service/valuefeed.cpp" line="101"/>
         <source>Connecting ...</source>
-        <translation>Łączenie…</translation>
+        <translation>Łączenie...</translation>
     </message>
     <message>
         <location filename="../../src/service/valuefeed.cpp" line="102"/>
@@ -14350,7 +14350,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/ui/dialogs/workspacedlg.cpp" line="17"/>
         <source>Save bench</source>
-        <translation>Zapisz stanowisko pomiarowe</translation>
+        <translation>Zapisz stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/workspacedlg.cpp" line="24"/>
@@ -14393,17 +14393,17 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     <message>
         <location filename="../../src/core/workspacefile.cpp" line="274"/>
         <source>This is no QtDMM bench file: %1.</source>
-        <translation>To nie jest plik stanowiska pomiarowego QtDMM: %1.</translation>
+        <translation>To nie jest plik stanowiska QtDMM: %1.</translation>
     </message>
     <message>
         <location filename="../../src/core/workspacefile.cpp" line="275"/>
         <source>This is no QtDMM bench file.</source>
-        <translation>To nie jest plik stanowiska pomiarowego QtDMM.</translation>
+        <translation>To nie jest plik stanowiska QtDMM.</translation>
     </message>
     <message>
         <location filename="../../src/core/workspacefile.cpp" line="281"/>
         <source>This bench needs a newer QtDMM (bench file format %1).</source>
-        <translation>To stanowisko pomiarowe wymaga nowszego QtDMM (format pliku %1).</translation>
+        <translation>To stanowisko wymaga nowszego QtDMM (format pliku %1).</translation>
     </message>
     <message>
         <location filename="../../src/core/workspacefile.cpp" line="481"/>

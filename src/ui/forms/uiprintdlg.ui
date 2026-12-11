@@ -177,7 +177,7 @@
       <item>
        <widget class="QTextEdit" name="printComment">
         <property name="whatsThis">
-         <string>Here you may enter an comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</string>
+         <string>Here you may enter a comment which will be printed on top of the page &lt;i&gt;(Optional)&lt;/i&gt;</string>
         </property>
         <property name="frameShape">
          <enum>QFrame::WinPanel</enum>
