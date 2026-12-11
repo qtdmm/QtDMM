@@ -1060,7 +1060,13 @@ void DeviceSidebar::contextMenuEvent(QContextMenuEvent *event)
   else if (chosen == remove
            && QMessageBox::question(this, tr("Remove device"), plainText(tr("Remove \"%1\" from My devices?").arg(d->name)))
                 == QMessageBox::Yes)
-    m_library->remove(id);
+  {
+    // off the bench first: no connection without an entry
+    if (isConnected(id))
+      Q_EMIT closeRequested(id);
+    if (!isConnected(id))   // kept there by Cancel: the entry stays too
+      m_library->remove(id);
+  }
 }
 
 QSize DeviceSidebar::sizeHint() const

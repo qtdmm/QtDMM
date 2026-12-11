@@ -1697,8 +1697,7 @@ void MainWindow::createSidebar()
   connect(m_sidebar, &DeviceSidebar::openBesideRequested, this, [this](const QString &id) { openBeside(id); });
   connect(m_sidebar, &DeviceSidebar::closeRequested, this, [this](const QString &id)
   {
-    if (keepRecordingOf(id, tr("Closing it discards its recording, which is not saved.")))
-      warnNotOff(closeDevice(id));
+    removeFromBench(id);
   });
   connect(m_sidebar, &DeviceSidebar::frontPanelRequested, this, [this](const QString &id)
   {
@@ -2358,6 +2357,52 @@ QStringList MainWindow::closeDevice(const QString &id, QList<int> *channels)
   }
   m_session->close(id);
   return notOff;
+}
+
+void MainWindow::removeFromBench(const QString &id)
+{
+  if (!keepRecordingOf(id, tr("Closing it discards its recording, which is not saved.")))
+    return;
+  const MeterController *ctl = m_session->controller("device:" + id);
+  if (!ctl)
+    return;
+  // one asked off already is waited for in closeDevice()
+  const QList<int> goingOff = ctl->offPendingChannels();
+  auto isOn = [&goingOff](const auto *device)
+  {
+    if (!device)
+      return false;
+    const QList<int> shown = device->shownChannels();
+    return std::any_of(shown.cbegin(), shown.cend(),
+                       [device, &goingOff](int ch) { return device->state(ch).output && !goingOff.contains(ch); });
+  };
+  QStringList notOff;
+  if (isOn(ctl->powerSupply()) || isOn(ctl->functionGenerator()))
+  {
+    QMessageBox box(QMessageBox::Question, tr("QtDMM: Remove from bench"),
+                    plainText(tr("An output of %1 is on. Left on, it goes on without QtDMM.").arg(ctl->deviceName())),
+                    QMessageBox::Cancel, this);
+    QPushButton *off = box.addButton(tr("&Switch off and remove"), QMessageBox::AcceptRole);
+    const QPushButton *leave = box.addButton(tr("&Leave on and remove"), QMessageBox::DestructiveRole);
+    box.setDefaultButton(off);
+    box.setEscapeButton(QMessageBox::Cancel);
+    box.exec();
+    const QAbstractButton *answer = box.clickedButton();
+    if (answer != off && answer != leave)
+      return;
+    // a SCPI client may have closed it meanwhile
+    MeterController *still = m_session->controller("device:" + id);
+    if (!still)
+      return;
+    if (answer == off)
+      notOff = outputsOffBeforeClose({ still });
+  }
+  // what did not confirm has had its time
+  if (notOff.isEmpty())
+    notOff = closeDevice(id);
+  else
+    m_session->close(id);
+  warnNotOff(notOff);
 }
 
 void MainWindow::endRemoteControl()

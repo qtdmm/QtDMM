@@ -171,6 +171,9 @@ protected:
   /// kOffWaitMs first. Returns its name when it did not confirm in time,
   /// the outputs in @p channels.
   QStringList closeDevice(const QString &id, QList<int> *channels = nullptr);
+  /// "Remove from bench": asks about a recording not saved and about an output
+  /// that is on, then closes device @p id. On Cancel it stays open.
+  void      removeFromBench(const QString &id);
   /// The scripts end, what they and the SCPI clients switched on goes off,
   /// before the devices close with the program.
   void      endRemoteControl();
