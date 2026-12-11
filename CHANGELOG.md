@@ -83,7 +83,7 @@
 ### Fixes
 
 - **Marks and notes in the export** — *Every reading* (the choice at first) left them out, in the QtDMM recording too.
-- **Recordings read back** — wind in km/h, mph and knots came back as another unit (0.5 mph as 500 h), a recording over the end of summer time laid one hour over the other, and one with `;` or `"` in a unit could not be loaded.
+- **Recordings read back** — wind in km/h, mph and knots lost the first letter of its unit (km/h as m/h), a recording over the end of summer time laid one hour over the other, and one with `;` or `"` in a unit could not be loaded.
 - **Bench of another computer** — formulas and alarms follow a device that is yours already; they read one that does not exist.
 - **Full disk** — a recording, bench, project export, script or spreadsheet that did not fit replaced the old file with a cut one, mostly without a message; the old file stays now and QtDMM says so.
 - **Ctrl+Pause with a dialog open** — the emergency off works there too.
