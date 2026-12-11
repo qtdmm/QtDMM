@@ -329,7 +329,7 @@
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="389"/>
         <source>into My devices and connect at once</source>
-        <translation>dans Mes appareils et connecter tout de suite</translation>
+        <translation>dans Mes appareils, connecter</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="390"/>
@@ -841,7 +841,7 @@
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="58"/>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="162"/>
         <source>No alarms yet. Add one with Add...</source>
-        <translation>Aucune alarme pour le moment. Ajoutez-en une avec Ajouter...</translation>
+        <translation>Aucune alarme. Ajoutez-en une avec Ajouter...</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="77"/>
