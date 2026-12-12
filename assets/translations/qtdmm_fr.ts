@@ -9984,36 +9984,41 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
     </message>
     <message>
         <location filename="../../src/main.cpp" line="240"/>
+        <source>shows the recording &lt;file&gt; in the graph at the start</source>
+        <translation>affiche l’enregistrement &lt;file&gt; dans le graphique au démarrage</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="241"/>
         <source>the same as --connect (its name before 26.4)</source>
         <translation>identique à --connect (son nom avant 26.4)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="241"/>
+        <location filename="../../src/main.cpp" line="242"/>
         <source>VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)</source>
         <translation>Portmapper VXI-11 pour cette exécution&#xa0;: auto, system (rpcbind) ou own (port 111)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="242"/>
+        <location filename="../../src/main.cpp" line="243"/>
         <source>for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111</source>
         <translation>pour les tests et le développement&#xa0;: VXI-11 avec un portmapper propre sur ce port au lieu du 111 (0&#xa0;: un port libre) pour cette exécution&#xa0;; VISA et lxi-tools interrogent le port 111</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="256"/>
+        <location filename="../../src/main.cpp" line="257"/>
         <source>--vxi11-rpc: auto, system or own, not &quot;%1&quot;</source>
         <translation>--vxi11-rpc&#xa0;: auto, system ou own, pas «&#xa0;%1&#xa0;»</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="270"/>
+        <location filename="../../src/main.cpp" line="271"/>
         <source>--vxi11-portmapper-port needs the own portmapper, not --vxi11-rpc system</source>
         <translation>--vxi11-portmapper-port demande le portmapper propre, pas --vxi11-rpc system</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="271"/>
+        <location filename="../../src/main.cpp" line="272"/>
         <source>--vxi11-portmapper-port: a port from 0 to 65535, not &quot;%1&quot;</source>
         <translation>--vxi11-portmapper-port&#xa0;: un port de 0 à 65535, pas «&#xa0;%1&#xa0;»</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="297"/>
+        <location filename="../../src/main.cpp" line="298"/>
         <source>QtDMM is running already with these settings (process %1).</source>
         <translation>QtDMM fonctionne déjà avec ces réglages (processus %1).</translation>
     </message>
@@ -10776,96 +10781,96 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>RecordingFile</name>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="268"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="726"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="302"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="806"/>
         <source>Cannot open file.</source>
         <translation>Impossible d’ouvrir le fichier.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="305"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="445"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="339"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="504"/>
         <source>Oops! Seems not to be a valid file</source>
         <translation>Oups&#xa0;! Ce fichier ne semble pas valide</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="333"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="367"/>
         <source>File contains only header</source>
         <translation>Le fichier ne contient que l’en-tête</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="720"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="851"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="800"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="931"/>
         <source>Nothing to export.</source>
         <translation>Rien à exporter.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="731"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="811"/>
         <source>Cannot write the file.</source>
         <translation>Impossible d’écrire le fichier.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="858"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="938"/>
         <source>%1 rows are too many for a spreadsheet: export on the grid, or as CSV.</source>
         <translation>%1 lignes sont trop nombreuses pour un tableur&#xa0;: exportez sur la grille ou en CSV.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="861"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="941"/>
         <source>Recording</source>
         <translation>Enregistrement</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="863"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="943"/>
         <source>timestamp</source>
         <translation>horodatage</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="863"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="943"/>
         <source>time (s)</source>
         <translation>temps (s)</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="863"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="943"/>
         <source>value</source>
         <translation>valeur</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="863"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="943"/>
         <source>unit</source>
         <translation>unité</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="863"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="943"/>
         <source>status</source>
         <translation>état</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="865"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="945"/>
         <source>limit</source>
         <translation>limite</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="868"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="948"/>
         <source>flags</source>
         <translation>indicateurs</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="871"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="951"/>
         <source>mark</source>
         <translation>marque</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="871"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="951"/>
         <source>note</source>
         <translation>note</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="279"/>
-        <location filename="../../src/recording/recordingfile.cpp" line="285"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="313"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="319"/>
         <source>The recording archive is too large to import.</source>
         <translation>L’archive de l’enregistrement est trop volumineuse pour être importée.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/recordingfile.cpp" line="291"/>
+        <location filename="../../src/recording/recordingfile.cpp" line="325"/>
         <source>No usable recording data found (recording.csv is missing, invalid, or too large).</source>
         <translation>Aucune donnée de mesure exploitable (recording.csv est absent, invalide ou trop volumineux).</translation>
     </message>
@@ -12854,13 +12859,13 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>SpreadsheetWriter</name>
     <message>
-        <location filename="../../src/recording/spreadsheet.cpp" line="228"/>
+        <location filename="../../src/recording/spreadsheet.cpp" line="235"/>
         <source>Nothing to export.</source>
         <translation>Rien à exporter.</translation>
     </message>
     <message>
-        <location filename="../../src/recording/spreadsheet.cpp" line="295"/>
-        <location filename="../../src/recording/spreadsheet.cpp" line="298"/>
+        <location filename="../../src/recording/spreadsheet.cpp" line="302"/>
+        <location filename="../../src/recording/spreadsheet.cpp" line="305"/>
         <source>Cannot write the archive.</source>
         <translation>Impossible d’écrire l’archive.</translation>
     </message>

@@ -96,6 +96,9 @@ public:
   /// @param parser the processed command line (--debug, --config-dir, --config-id)
   /// @param parent parent widget, normally none
   MainWindow(QCommandLineParser &parser, QWidget *parent = nullptr);
+  /// Shows the recording in @p path in the graph used last (Ctrl+I, --load);
+  /// false (and a message) when it cannot be read.
+  bool importRecording(const QString &path);
   /// The views' lookups (m_graphViews, ...) go before the windows: the
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
@@ -325,7 +328,6 @@ protected:
   /// A recording from the toolbar or the project: into the graph used last,
   /// without one into a new graph.
   void        importRecording();
-  bool        importRecording(const QString &path);
   void        newMeter(const ValueRef &value) { newView(Added::Meter, value); }
   void        removeAddedWindow(QMdiSubWindow *win);
   /// The analog meter or Poincaré plot in @p win, nullptr for another window.

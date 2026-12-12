@@ -6,6 +6,7 @@
 // scaling (µ and the older ASCII u), the legacy tab format, round trips and
 // the error paths.
 
+#include <ctime>
 #include <QtCore>
 #include <QJsonArray>
 #include <QJsonObject>
@@ -452,6 +453,68 @@ int main(int argc, char **argv)
                "2027-06-30T02:00:20,000;10;3;V;ok;;\n"), "other times: the file");
     back = RecordingFile::read(path, &why);
     check(back && back->times == QVector<qint64>({ 0, 10000, 20000 }), "other times: the timestamps count " + why);
+  }
+
+  // the time zone asked once a minute when reading and writing: each row as if
+  // asked for itself, across both clock changes, in zones with half-hour and
+  // half-hour-off changes too
+  {
+    const QByteArray oldTz = qgetenv("TZ");
+    QTemporaryDir tmp;
+    const QString path = tmp.filePath("zones.csv");
+    struct Span { const char *zone; qint64 from; };   // a clock change, UTC ms
+    const Span spans[] = { { "Europe/Berlin", 1806195600000 },      // 2027-03-28 01:00 UTC
+                           { "Europe/Berlin", 1824944400000 },      // 2027-10-31 01:00 UTC
+                           { "Australia/Lord_Howe", 1806764400000 },// 2027-04-03 15:00 UTC, back 30 min
+                           { "America/St_Johns", 1805002200000 },   // 2027-03-14 05:30 UTC
+                           { "Asia/Kolkata", 1806195600000 } };
+    for (const Span &span : spans)
+    {
+      qputenv("TZ", span.zone);
+      tzset();
+      // rows every 37.123 s from an hour before the change to an hour after
+      QByteArray rows = "timestamp;elapsed;value;unit;status\n";
+      QVector<qint64> at;
+      for (qint64 t = span.from - 3600000; t < span.from + 3600000; t += 37123)
+      {
+        at << t;
+        rows += QDateTime::fromMSecsSinceEpoch(t).toString("yyyy-MM-ddTHH:mm:ss,zzz").toLatin1() + ";0;1;V;ok\n";
+      }
+      QFile f(path);
+      check(f.open(QIODevice::WriteOnly) && f.write(rows) > 0, QString("%1: the file").arg(span.zone));
+      f.close();
+      QString why;
+      const std::optional<Recording> back = RecordingFile::read(path, &why);
+      // the old way: each timestamp's own local time
+      bool same = back.has_value() && back->times.size() == at.size();
+      const QStringList lines = QString::fromLatin1(rows).split('\n');
+      const QDateTime first = QDateTime::fromString(lines[1].section(';', 0, 0), "yyyy-MM-ddTHH:mm:ss,zzz");
+      for (int i = 0; same && i < at.size(); ++i)
+        same = back->times[i] == first.msecsTo(QDateTime::fromString(lines[i + 1].section(';', 0, 0), "yyyy-MM-ddTHH:mm:ss,zzz"));
+      check(same && back->start == first, QString("%1 at %2: read as each row on its own %3").arg(span.zone).arg(span.from).arg(why));
+      // and written: each row's own local time
+      Recording rec;
+      rec.start = QDateTime::fromMSecsSinceEpoch(at.first());
+      rec.unit = "V";
+      for (qint64 t : at)
+      {
+        rec.times << t - at.first();
+        rec.values << 1.0;
+      }
+      check(RecordingFile::write(rec, path, &why), QString("%1: written %2").arg(span.zone, why));
+      QFile in(path);
+      same = in.open(QIODevice::ReadOnly);
+      const QList<QByteArray> written = in.readAll().split('\n');
+      for (int i = 0; same && i < at.size(); ++i)
+        same = written.value(i + 1).split(';').value(0)
+               == QDateTime::fromMSecsSinceEpoch(at[i]).toString("yyyy-MM-ddTHH:mm:ss,zzz").toLatin1();
+      check(same, QString("%1 at %2: written as each row on its own").arg(span.zone).arg(span.from));
+    }
+    if (oldTz.isNull())
+      qunsetenv("TZ");
+    else
+      qputenv("TZ", oldTz);
+    tzset();
   }
 
   if (failed == 0)

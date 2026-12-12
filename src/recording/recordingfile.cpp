@@ -13,6 +13,7 @@
 #include <QTextStream>
 
 #include <cmath>
+#include <limits>
 
 #include "core/csvtext.h"
 #include "core/limittest.h"
@@ -232,9 +233,42 @@ struct Cell
 };
 
 // "1.25", "-3", "nan" (a gap or an overload), empty (not there)
+// the number as the export writes it: -?\d+(\.\d+)?([eE][-+]?\d+)?, by hand
+// as that is asked for every value of a file
+bool isPlainNumber(QStringView text)
+{
+  qsizetype i = 0;
+  const qsizetype n = text.size();
+  auto digits = [&]
+  {
+    const qsizetype from = i;
+    while (i < n && text[i] >= u'0' && text[i] <= u'9')
+      ++i;
+    return i > from;
+  };
+  if (i < n && text[i] == u'-')
+    ++i;
+  if (!digits())
+    return false;
+  if (i < n && text[i] == u'.')
+  {
+    ++i;
+    if (!digits())
+      return false;
+  }
+  if (i < n && (text[i] == u'e' || text[i] == u'E'))
+  {
+    ++i;
+    if (i < n && (text[i] == u'-' || text[i] == u'+'))
+      ++i;
+    if (!digits())
+      return false;
+  }
+  return i == n;
+}
+
 std::optional<Cell> cellFrom(const QString &value, const QString &unit, const QString *status)
 {
-  static const QRegularExpression number(R"(^-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?$)");
   Cell c;
   c.unit = unit;
   if (value.isEmpty())
@@ -244,7 +278,7 @@ std::optional<Cell> cellFrom(const QString &value, const QString &unit, const QS
     return c;
   }
   const bool nan = value.compare("nan", Qt::CaseInsensitive) == 0;
-  if (!nan && !number.match(value).hasMatch())
+  if (!nan && !isPlainNumber(value))
     return std::nullopt;
   if (status)
   {
@@ -340,7 +374,6 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
     QRegularExpression::CaseInsensitiveOption);
   static const QRegularExpression reTime(
     R"(^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})T(?<hour>\d{2}):(?<minute>\d{2}):(?<second>\d{2})[,\.](?<ms>\d{1,3})$)");
-  static const QRegularExpression reDelta(R"(^(?:-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|nan)$)", QRegularExpression::CaseInsensitiveOption);
 
   const bool isLegacy = reLegacy.match(line).hasMatch();
   // a CSV without the header: the columns say which format
@@ -380,18 +413,44 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
     }
     limitGroup << g;
   }
-  QDateTime end;
+  qint64 startMs = 0;
+  qint64 endMs = 0;
   QJsonArray marks;   // from the mark;note columns, "t" the row until all are read
   // the column "time (s)", which runs on where the local time of the
   // timestamps goes back an hour (the end of summer time, R27-05); empty
   // when it is none or does not fit them
   QVector<qint64> elapsed;
   bool runs = headerNames.value(1) == QLatin1String("time (s)");
-  auto when = [](const QRegularExpressionMatch &m)
+  // a row's local time in ms since the epoch: the time zone is asked once a
+  // minute, not for every row (the C library looks at its zone file for each
+  // question); a change of the clock always falls on a full minute
+  QDate minuteDay;
+  int minuteHour = -1;
+  int minuteMinute = -1;
+  qint64 minuteMs = 0;
+  // the groups by number: looking them up by name for every row is slow
+  const QStringList groupNames = (isLegacy ? reLegacy : reTime).namedCaptureGroups();
+  const qsizetype gYear = groupNames.indexOf("year");
+  const qsizetype gMonth = groupNames.indexOf("month");
+  const qsizetype gDay = groupNames.indexOf("day");
+  const qsizetype gHour = groupNames.indexOf("hour");
+  const qsizetype gMinute = groupNames.indexOf("minute");
+  const qsizetype gSecond = groupNames.indexOf("second");
+  const qsizetype gMs = groupNames.indexOf("ms");
+  auto when = [&](const QRegularExpressionMatch &m)
   {
-    return QDateTime(QDate(m.captured("year").toInt(), m.captured("month").toInt(), m.captured("day").toInt()),
-                     QTime(m.captured("hour").toInt(), m.captured("minute").toInt(), m.captured("second").toInt(),
-                           m.captured("ms").toInt()));
+    auto number = [&m](qsizetype group) { return m.capturedView(int(group)).toInt(); };
+    const QDate day(number(gYear), number(gMonth), number(gDay));
+    const int hour = number(gHour);
+    const int minute = number(gMinute);
+    if (day != minuteDay || hour != minuteHour || minute != minuteMinute)
+    {
+      minuteDay = day;
+      minuteHour = hour;
+      minuteMinute = minute;
+      minuteMs = QDateTime(day, QTime(hour, minute)).toMSecsSinceEpoch();
+    }
+    return minuteMs + number(gSecond) * 1000 + number(gMs);
   };
   do
   {
@@ -405,7 +464,7 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
     }
     if (!line.trimmed().isEmpty())
     {
-      QDateTime at;
+      qint64 at = 0;
       QList<Cell> cells;
       QStringList f;
       bool valid = true;
@@ -425,7 +484,7 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
       {
         f = withMarks ? csvFields(line) : line.split(';');
         const QRegularExpressionMatch match = reTime.match(f.value(0));
-        valid = match.hasMatch() && reDelta.match(f.value(1)).hasMatch()
+        valid = match.hasMatch() && (isPlainNumber(f.value(1)) || f.value(1).compare(QLatin1String("nan"), Qt::CaseInsensitive) == 0)
                 && (withStatus ? f.size() == 2 + 3 * groups + limitNames.size() + (withMarks ? 2 : 0) : f.size() >= 4);
         for (int g = 0; valid && g < groups; ++g)
         {
@@ -450,14 +509,15 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
         // the recording's unit is the first row's without its SI prefix;
         // every row is scaled to that base unit
         rec.unit = SiPrefix::split(cells[0].unit).baseUnit;
-        rec.start = at;
+        rec.start = QDateTime::fromMSecsSinceEpoch(at);
+        startMs = at;
       }
-      end = at;
+      endMs = at;
       // the old tab-separated export was always on the grid, often to the
       // second only
       if (!isLegacy)
       {
-        rec.times << rec.start.msecsTo(at);
+        rec.times << at - startMs;
         bool number = false;
         const double seconds = f.value(1).toDouble(&number);
         runs = runs && number && std::isfinite(seconds) && std::abs(seconds) < 1e12;
@@ -527,7 +587,7 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
     m["t"] = double(rec.timeAt(int(m.value("t").toDouble())));
     v = m;
   }
-  const qint64 spanMs = rec.times.isEmpty() ? rec.start.msecsTo(end) : rec.times.last();
+  const qint64 spanMs = rec.times.isEmpty() ? endMs - startMs : rec.times.last();
   rec.sampleTimeTenths = count > 1 ? qMax(1, qRound(spanMs / 100.0 / (count - 1))) : 1;
   rec.meta = meta;
   if (!marks.isEmpty() && !rec.meta.contains("marks"))
@@ -693,11 +753,31 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
     const QString value = state == CellState::Ok ? SiPrefix::format(v, unit, &prefix) : QString("nan");
     return QString("%1;%2;%3").arg(value, plainUnit(prefix + unit), QLatin1String(stateText(state)));
   };
+  // the local time asked once a minute, not for every row (the C library
+  // looks at its zone file each time); a zone off by seconds (old local mean
+  // times) asks for every row
+  const qint64 startMs = recording.start.toMSecsSinceEpoch();
+  const QTimeZone zone = recording.start.timeRepresentation();
+  qint64 minute = std::numeric_limits<qint64>::min();
+  QString minuteText;
+  auto timestamp = [&](qint64 at)
+  {
+    const qint64 m = at >= 0 ? at / 60000 : (at - 59999) / 60000;
+    if (m != minute)
+    {
+      minute = m;
+      const QDateTime dt = QDateTime::fromMSecsSinceEpoch(m * 60000, zone);
+      minuteText = dt.time().second() == 0 ? dt.toString("yyyy-MM-ddTHH:mm:") : QString();
+    }
+    if (minuteText.isEmpty())
+      return QDateTime::fromMSecsSinceEpoch(at, zone).toString("yyyy-MM-ddTHH:mm:ss,zzz");
+    const int rest = int(at - minute * 60000);
+    return minuteText + QStringLiteral("%1,%2").arg(rest / 1000, 2, 10, QChar('0')).arg(rest % 1000, 3, 10, QChar('0'));
+  };
   for (int i = 0; i < recording.values.size(); ++i)
   {
     const qint64 ms = recording.timeAt(i);
-    const QDateTime dt = recording.start.addMSecs(ms);
-    ts << dt.toString("yyyy-MM-ddTHH:mm:ss,zzz") << ';' << QString::number(ms / 1000.0, 'g', 12) << ';'
+    ts << timestamp(startMs + ms) << ';' << QString::number(ms / 1000.0, 'g', 12) << ';'
        << cell(recording.values[i], recording.stateAt(i), recording.unit);
     for (const RecordingColumn &col : recording.extra)
       ts << ';' << cell(col.values.value(i, qQNaN()), col.states.value(i, CellState::None), col.unit);
@@ -877,10 +957,22 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
     row << (state == CellState::Ok ? QVariant(v) : QVariant()) << (there ? QVariant(unit) : QVariant())
         << (there ? QVariant(QString::fromLatin1(stateText(state))) : QVariant());
   };
+  // the time of each row with the offset of its minute: a local time asks the
+  // C library for every row, which looks at its zone file each time
+  const qint64 startMs = recording.start.toMSecsSinceEpoch();
+  const QTimeZone zone = recording.start.timeRepresentation();
+  qint64 minute = std::numeric_limits<qint64>::min();
+  QTimeZone minuteZone;
   for (int i = 0; i < recording.values.size(); ++i)
   {
     const qint64 ms = recording.timeAt(i);
-    QList<QVariant> row{ recording.start.addMSecs(ms), ms / 1000.0 };
+    const qint64 at = startMs + ms;
+    if (const qint64 m = at >= 0 ? at / 60000 : (at - 59999) / 60000; m != minute)
+    {
+      minute = m;
+      minuteZone = QTimeZone::fromSecondsAheadOfUtc(QDateTime::fromMSecsSinceEpoch(m * 60000, zone).offsetFromUtc());
+    }
+    QList<QVariant> row{ QDateTime::fromMSecsSinceEpoch(at, minuteZone), ms / 1000.0 };
     cells(row, recording.values[i], recording.stateAt(i), recording.unit);
     for (const RecordingColumn &col : recording.extra)
       cells(row, col.values.value(i, qQNaN()), col.states.value(i, CellState::None), col.unit);

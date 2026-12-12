@@ -237,6 +237,7 @@ int main(int argc, char **argv)
   parser.addOption({"config-dir", QObject::tr("sets directory where config files are located"), "config-dir"});
   parser.addOption({"config-id", QObject::tr("sets <config-id>"), "config-id"});
   parser.addOption({"connect", QObject::tr("connects <id> of My devices at the start (repeatable)"), "id"});
+  parser.addOption({"load", QObject::tr("shows the recording <file> in the graph at the start"), "file"});
   parser.addOption({"also", QObject::tr("the same as --connect (its name before 26.4)"), "id"});
   parser.addOption({"vxi11-rpc", QObject::tr("VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)"), "mode"});
   parser.addOption({"vxi11-portmapper-port", QObject::tr("for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111"), "port"});
@@ -313,6 +314,23 @@ int main(int argc, char **argv)
   InstanceChannel channel;
   if (!channel.listen(configFile, [&mainWin](const QString &token) { raiseWindow(&mainWin, token); }))
     AppLog::info("app", "no instance channel: a second start cannot bring this window to the front");
+
+  if (parser.isSet("load"))
+  {
+    const QString path = parser.value("load");
+    QTimer::singleShot(0, &mainWin, [&mainWin, path]
+    {
+      QElapsedTimer timer;
+      timer.start();
+      if (mainWin.importRecording(path))
+      {
+        // on the console too: --load is also there to time the loading
+        const QString done = QStringLiteral("%1 loaded in %2 ms").arg(path).arg(timer.elapsed());
+        AppLog::info("app", done);
+        std::cout << qPrintable(done) << std::endl;
+      }
+    });
+  }
 
   if (parser.isSet(checkMnemonics))
   {
