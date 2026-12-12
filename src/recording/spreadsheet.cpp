@@ -43,9 +43,16 @@ QString columnName(int index)
 }
 
 // Excel's serial date: days since 1899-12-30, fraction = time of day (local time)
+// (a time with a fixed offset is taken as it is: the export gives each row
+// the offset it has in local time, asking the time zone once a minute)
+QDateTime wallClock(const QDateTime &dt)
+{
+  return dt.timeSpec() == Qt::OffsetFromUTC ? dt : dt.toLocalTime();
+}
+
 double excelSerial(const QDateTime &dt)
 {
-  const QDateTime local = dt.toLocalTime();
+  const QDateTime local = wallClock(dt);
   const QDate d = local.date();
   const qint64 days = QDate(1899, 12, 30).daysTo(d);
   const double frac = local.time().msecsSinceStartOfDay() / 86400000.0;
@@ -198,7 +205,7 @@ QByteArray SpreadsheetWriter::odsContent() const
     {
       if (v.typeId() == QMetaType::QDateTime)
       {
-        const QString iso = v.toDateTime().toLocalTime().toString("yyyy-MM-ddTHH:mm:ss.zzz");
+        const QString iso = wallClock(v.toDateTime()).toString("yyyy-MM-ddTHH:mm:ss.zzz");
         x += QString("<table:table-cell table:style-name=\"ceDate\" office:value-type=\"date\" office:date-value=\"%1\"><text:p>%2</text:p></table:table-cell>")
                .arg(iso, iso.left(10) + " " + iso.mid(11));
       }

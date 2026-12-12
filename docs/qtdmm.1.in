@@ -14,6 +14,8 @@ qtdmm \- read out and record digital multimeters
 .IR dir ]
 .RB [ \-\-connect
 .IR id ]...
+.RB [ \-\-load
+.IR file ]
 .RB [ \-\-vxi11\-rpc
 .IR mode ]
 .RB [ \-\-vxi11\-portmapper\-port
@@ -73,6 +75,13 @@ option for more. Its readings reach the SCPI server
 and it records with the other devices;
 .B QTDMM:DEVice:CATalog?
 lists the ids.
+.TP
+.BI \-\-load " file"
+Show the recording
+.I file
+(CSV or .qtdmm\-rec) in the graph at the start, as
+.B Import
+does, and print how long loading took.
 .TP
 .BI \-\-also " id"
 The same as
