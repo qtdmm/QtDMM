@@ -20,7 +20,9 @@ int main(int argc, char **argv)
   check(InstanceChannel::serverName(mine) == InstanceChannel::serverName(dir.path() + "/./QtDMM.conf"), "same file, same name");
   check(InstanceChannel::serverName(mine) != InstanceChannel::serverName(other), "another file, another name");
 
-  check(!InstanceChannel::requestRaise(mine, {}, 200), "nobody listening: no answer");
+  bool delivered = true;
+  check(!InstanceChannel::requestRaise(mine, {}, 200, {}, &delivered) && !delivered,
+        "nobody listening: no answer, not delivered (may be sent again)");
 
   InstanceChannel channel;
   QStringList raised;
@@ -43,11 +45,12 @@ int main(int argc, char **argv)
   check(answered && raised.size() == 2 && raised.last().isEmpty(), "no token: an empty one");
 
   const QStringList files{ "/a/b c.qtdmm-rec", "/d/project.qtdmm" };
-  QThread *withFiles = QThread::create([&] { answered = InstanceChannel::requestRaise(mine, "tok-9", 1000, files); });
+  QThread *withFiles = QThread::create([&] { answered = InstanceChannel::requestRaise(mine, "tok-9", 1000, files, &delivered); });
   withFiles->start();
   check(waitFor([&] { return withFiles->isFinished(); }), "the request with files ends");
   delete withFiles;
   check(answered && raised.size() == 3 && raised.last() == "tok-9", "files: raised with the token");
+  check(delivered, "files: delivered");
   check(opened == files, "the files arrive in order: " + opened.join(","));
   raised.removeLast();
 

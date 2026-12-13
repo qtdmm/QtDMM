@@ -6292,6 +6292,9 @@ void MainWindow::loadWorkspace()
 
 bool MainWindow::loadWorkspaceFile(const QString &path)
 {
+  // from the menu too: its waits for outputs off run the event loop, a
+  // queued file opens after it (openNextFile)
+  const QScopedValueRollback<bool> opening(m_openingFile, true);
   Settings *cfg = m_wid->settings();
   QString file = path;
   QString error;

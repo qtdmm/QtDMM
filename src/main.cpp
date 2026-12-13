@@ -313,15 +313,20 @@ int main(int argc, char **argv)
     if (const QStringList files = commandLineFiles(parser); !files.isEmpty())
     {
       // the running one may still be starting (it listens after its window
-      // is built): asked again for a few seconds (R28-05)
+      // is built): asked again for a few seconds (R28-05). Once delivered,
+      // never again, only its answer awaited: a busy one would open the files
+      // twice (R28-06)
       QElapsedTimer waited;
       waited.start();
-      do
+      bool delivered = false;
+      while (!InstanceChannel::requestRaise(configFile, activationToken, 1000, files, &delivered))
       {
-        if (InstanceChannel::requestRaise(configFile, activationToken, 1000, files))
-          return 0;
+        if (delivered || waited.elapsed() >= 5000)
+          break;
         QThread::msleep(250);
-      } while (waited.elapsed() < 5000);
+      }
+      if (delivered)
+        return 0;   // late but there: it opens them
       const QString failed = QObject::tr("The running QtDMM does not answer, the files are not opened:\n%1")
                                .arg(QDir::toNativeSeparators(files.join('\n')));
       std::cerr << qPrintable(failed) << std::endl;
