@@ -1,8 +1,22 @@
 # Command line
 
 ```
-qtdmm [options]
+qtdmm [options] [file...]
 ```
+
+A `file` opens a project (`project.qtdmm` or a packed `.qtdmm-project`), a
+bench (`.qtdmm-workspace`) or a recording (`.qtdmm-rec` or CSV), as a double
+click in the file manager does. When QtDMM runs already with these settings,
+it opens the file there instead of asking.
+
+## Opening files by a double click
+
+A package (deb, rpm, Arch, Nix, Flatpak) registers QtDMM for its files. For
+the AppImage or a program built from the sources, **Settings → General →
+Set up desktop integration** puts QtDMM into the application menu and
+registers it for recordings, benches and projects, for this user
+(`~/.local/share`); the desktop file starts the AppImage where it is now.
+After moving the AppImage, set it up once more; **Remove** takes it back.
 
 | Option | Meaning |
 |---|---|

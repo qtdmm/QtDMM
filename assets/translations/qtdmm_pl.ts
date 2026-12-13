@@ -1198,7 +1198,7 @@
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="180"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="971"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="978"/>
         <source>&amp;Add...</source>
         <translation>&amp;Dodaj...</translation>
     </message>
@@ -1289,8 +1289,8 @@
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="380"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="823"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="852"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="830"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="859"/>
         <source>Project: cannot make the folder %1</source>
         <translation>Projekt: nie można utworzyć folderu %1</translation>
     </message>
@@ -1360,91 +1360,91 @@
     </message>
     <message>
         <location filename="../../src/ui/views/basketwidget.cpp" line="719"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="746"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="768"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="753"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="775"/>
         <source>Open project</source>
         <translation>Otwórz projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="747"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="754"/>
         <source>A project “%1” is there already:
 %2</source>
         <translation>Projekt „%1” już istnieje:
 %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="749"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="756"/>
         <source>Open &amp;that one</source>
         <translation>Otwórz &amp;istniejący</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="750"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="757"/>
         <source>Unpack as &amp;copy (%1)</source>
         <translation>Rozpakuj jako &amp;kopię (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="768"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="775"/>
         <source>Open project: %1</source>
         <translation>Otwórz projekt: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="772"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="779"/>
         <source>Project unpacked to %1</source>
         <translation>Projekt rozpakowany do %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="836"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="843"/>
         <source>Project: cannot copy %1</source>
         <translation>Projekt: nie można skopiować %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="849"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="856"/>
         <source>New folder</source>
         <translation>Nowy folder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="873"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="880"/>
         <source>Project: cannot move %1</source>
         <translation>Projekt: nie można przenieść %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="880"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="972"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="887"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="979"/>
         <source>Add to the project</source>
         <translation>Dodaj do projektu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="890"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="897"/>
         <source>%1 is a Python program: QtDMM does not open it</source>
         <translation>%1 to program w Pythonie: QtDMM go nie otwiera</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="897"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="904"/>
         <source>Open with the system</source>
         <translation>Otwórz programem systemu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="898"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="905"/>
         <source>%1 is no document QtDMM knows. It may be a program, and opening it may run it: open it only if you know where it comes from.</source>
         <translation>%1 nie jest dokumentem znanym QtDMM. Może to być program, który uruchomi się przy otwarciu: otwórz tylko, jeśli wiesz, skąd pochodzi.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="933"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="940"/>
         <source>R&amp;un script</source>
         <translation>&amp;Uruchom skrypt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="947"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="954"/>
         <source>Project: cannot move %1 to the trash</source>
         <translation>Projekt: nie można przenieść %1 do kosza</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="954"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="961"/>
         <source>New &amp;folder</source>
         <translation>Nowy &amp;folder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="910"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="917"/>
         <source>No program opens %1</source>
         <translation>Żaden program nie otwiera %1</translation>
     </message>
@@ -1469,23 +1469,23 @@
         <translation>Projekt QtDMM (%1 %2 *.%3 *.zip)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="901"/>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="925"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="908"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="932"/>
         <source>&amp;Open</source>
         <translation>&amp;Otwórz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="935"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="942"/>
         <source>Open &amp;with the system</source>
         <translation>Otwórz &amp;programem systemu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="937"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="944"/>
         <source>&amp;Rename</source>
         <translation>Zmień &amp;nazwę</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/basketwidget.cpp" line="939"/>
+        <location filename="../../src/ui/views/basketwidget.cpp" line="946"/>
         <source>Move to &amp;trash</source>
         <translation>Przenieś do &amp;kosza</translation>
     </message>
@@ -4134,177 +4134,217 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GeneralPrefs</name>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="18"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="22"/>
         <source>General</source>
         <translation>Ogólne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="19"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="23"/>
         <source>Program exit and the programs QtDMM runs.</source>
         <translation>Zamykanie programu i programy uruchamiane przez QtDMM.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="31"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="35"/>
         <source>At program exit</source>
         <translation>Przy zamykaniu programu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="32"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="36"/>
         <source>&amp;Alert unsaved data</source>
         <translation>&amp;Ostrzegaj o niezapisanych danych</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="33"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="37"/>
         <source>Asks before unsaved recordings are lost: at exit, and before an import replaces them.</source>
         <translation>Pyta, zanim niezapisane nagrania zostaną utracone: przy zamykaniu i zanim import je zastąpi.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="35"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="39"/>
         <source>Save window &amp;position</source>
         <translation>Zapisz &amp;położenie okna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="36"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="40"/>
         <source>The next start opens the window where it was.</source>
         <translation>Następne uruchomienie otwiera okno tam, gdzie było.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="37"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="41"/>
         <source>Save window si&amp;ze</source>
         <translation>Zapisz &amp;rozmiar okna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="38"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="42"/>
         <source>The next start opens the window in the size it had.</source>
         <translation>Następne uruchomienie otwiera okno w rozmiarze, jaki miało.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="39"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="43"/>
         <source>Save the &amp;bench</source>
         <translation>&amp;Zapisz stanowisko</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="40"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="44"/>
         <source>The bench is saved as it stands; off: a changed bench asks, and the next start opens it as last saved.</source>
         <translation>Stanowisko jest zapisywane takie, jakie jest; wyłączone: zmienione stanowisko pyta, a następne uruchomienie otwiera je jak ostatnio zapisane.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="48"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="52"/>
         <source>Programs</source>
         <translation>Programy</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="70"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="74"/>
         <source>&amp;sigrok-cli:</source>
         <translation>&amp;sigrok-cli:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="74"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="78"/>
         <source>searched</source>
         <translation>wyszukiwany</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="75"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="79"/>
         <source>The program the export opens a recording in; empty: labplot in the PATH, the Flatpak or the usual place.</source>
         <translation>Program, w którym eksport otwiera nagranie; puste: labplot w PATH, Flatpak lub zwykłe miejsce.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="80"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="84"/>
         <source>Choose LabPlot</source>
         <translation>Wybierz LabPlot</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="83"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="87"/>
         <source>LabPlot executable</source>
         <translation>Program LabPlot</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="87"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="91"/>
         <source>&amp;LabPlot:</source>
         <translation>&amp;LabPlot:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="90"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="94"/>
         <source>Project</source>
         <translation>Projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="95"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="99"/>
         <source>New projects are made in this folder.</source>
         <translation>Nowe projekty są tworzone w tym folderze.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="99"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="103"/>
         <source>Choose the folder for new projects</source>
         <translation>Wybierz folder nowych projektów</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="102"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="106"/>
         <source>Folder for new projects</source>
         <translation>Folder nowych projektów</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="106"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="110"/>
         <source>&amp;Folder for new projects:</source>
         <translation>&amp;Folder nowych projektów:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="107"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="111"/>
         <source>Files into folders by &amp;type</source>
         <translation>Pliki do folderów według &amp;typu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="108"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="112"/>
         <source>Benches, recordings, images, analysis and documents each go into a folder of their own in the project, made with the first file. Files already there stay where they are.</source>
         <translation>Stanowiska, nagrania, obrazy, analizy i dokumenty trafiają w projekcie każde do własnego folderu, tworzonego wraz z pierwszym plikiem. Pliki, które już tam są, zostają na miejscu.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="115"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="122"/>
         <source>Updates</source>
         <translation>Aktualizacje</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="116"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="123"/>
         <source>Look for a &amp;new version at start</source>
         <translation>Szukaj &amp;nowej wersji przy starcie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="117"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="124"/>
         <source>Once a day QtDMM fetches the list of releases from qtdmm.github.io and offers a newer version; nothing else is sent.</source>
         <translation>Raz dziennie QtDMM pobiera listę wydań z qtdmm.github.io i proponuje nowszą wersję; nic innego nie jest wysyłane.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="119"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="126"/>
         <source>Also release &amp;candidates</source>
         <translation>Także wersje &amp;kandydujące</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="120"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="127"/>
         <source>Offers the release candidates (rc) of the next version too.</source>
         <translation>Proponuje też wersje kandydujące (rc) następnej wersji.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="121"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="128"/>
         <source>Show ne&amp;ws from qtdmm.de</source>
         <translation>Pokazuj &amp;wiadomości z qtdmm.de</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="122"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="129"/>
         <source>At start, once a day, the newest entry of the news on qtdmm.de that was not shown yet.</source>
         <translation>Przy starcie, raz dziennie, najnowszy jeszcze niepokazany wpis z wiadomości na qtdmm.de.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="53"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="140"/>
+        <source>Desktop</source>
+        <translation>Pulpit</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="141"/>
+        <source>Set up &amp;desktop integration</source>
+        <translation>Skonfiguruj &amp;integrację z pulpitem</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="143"/>
+        <source>Puts QtDMM into the application menu and opens recordings, benches and projects with it on a double click, for this user and at once. For an AppImage or a program built here; a package does it already.</source>
+        <translation>Dodaje QtDMM do menu aplikacji i otwiera nim nagrania, stanowiska i projekty podwójnym kliknięciem, dla tego użytkownika i od razu. Dla AppImage lub programu zbudowanego samodzielnie; pakiet robi to już sam.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="146"/>
+        <source>Re&amp;move</source>
+        <translation>&amp;Usuń</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="148"/>
+        <source>Removes what Set up desktop integration made.</source>
+        <translation>Usuwa to, co utworzyła Konfiguracja integracji z pulpitem.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="158"/>
+        <source>Desktop integration</source>
+        <translation>Integracja z pulpitem</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="173"/>
+        <source>Set up for %1.</source>
+        <translation>Skonfigurowano dla %1.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="174"/>
+        <source>Not set up for this program.</source>
+        <translation>Nieskonfigurowana dla tego programu.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="57"/>
         <source>The program QtDMM runs for the meters it reads through sigrok; a name is searched in the PATH.</source>
         <translation>Program, który QtDMM uruchamia dla mierników odczytywanych przez sigrok; nazwa jest szukana w PATH.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="58"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="62"/>
         <source>Choose sigrok-cli</source>
         <translation>Wybierz sigrok-cli</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="65"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="69"/>
         <source>Sigrok-cli executable</source>
         <translation>Program sigrok-cli</translation>
     </message>
@@ -6895,7 +6935,7 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
         <location filename="../../src/ui/mainwindow.cpp" line="1778"/>
         <location filename="../../src/ui/mainwindow.cpp" line="1784"/>
         <location filename="../../src/ui/mainwindow.cpp" line="4498"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6252"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6269"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -7314,37 +7354,42 @@ Brak uprawnień? Czujnik wymaga reguły udev dla identyfikatora USB %1:%2.</tran
         <translation>Projekt QtDMM (%1 %2)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6318"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6234"/>
+        <source>%1: no such file</source>
+        <translation>%1: nie ma takiego pliku</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/mainwindow.cpp" line="6335"/>
         <source>It was imported before: “%1”.</source>
         <translation>Zostało już wcześniej zaimportowane: „%1”.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6321"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6338"/>
         <source>&amp;Open existing</source>
         <translation>&amp;Otwórz istniejące</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6322"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6339"/>
         <source>Import &amp;again</source>
         <translation>Importuj &amp;ponownie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6401"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6418"/>
         <source>Bench loaded</source>
         <translation>Stanowisko wczytane</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6405"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6422"/>
         <source>back in My devices: %1</source>
         <translation>ponownie w Moich urządzeniach: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6407"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6424"/>
         <source>the programs of their alarms were left out, set them again in Alarms...</source>
         <translation>programy ich alarmów pominięto, ustaw je ponownie w Alarmy...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6409"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6426"/>
         <source>%1 without its key: enter it in the device settings</source>
         <translation>%1 bez klucza: wpisz go w ustawieniach urządzenia</translation>
     </message>
@@ -8164,7 +8209,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5805"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6239"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6256"/>
         <source>QtDMM bench (*.%1)</source>
         <translation>Stanowisko QtDMM (*.%1)</translation>
     </message>
@@ -8262,7 +8307,7 @@ Skonfiguruj jego wzór od nowa.</translation>
         <location filename="../../src/ui/mainwindow.cpp" line="6084"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6089"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6111"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6283"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6300"/>
         <source>Discard</source>
         <translation>Odrzuć</translation>
     </message>
@@ -8272,30 +8317,30 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>QtDMM: Projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6238"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6255"/>
         <source>Load bench</source>
         <translation>Wczytaj stanowisko</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6172"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6252"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6283"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6319"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6269"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6300"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6336"/>
         <source>QtDMM: Load bench</source>
         <translation>QtDMM: Wczytaj stanowisko</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6403"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6420"/>
         <source>a copy of it in the project</source>
         <translation>kopia w projekcie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6552"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6569"/>
         <source>Project “%1”: no bench yet</source>
         <translation>Projekt „%1”: jeszcze bez stanowiska</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6553"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6570"/>
         <source>Benches in project “%1”:</source>
         <translation>Stanowiska w projekcie „%1”:</translation>
     </message>
@@ -8306,37 +8351,37 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>Nie można zapisać %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6296"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6313"/>
         <source>The bench “%1” is imported to your benches (copied). The original stays as it is.</source>
         <translation>Stanowisko „%1” zostanie zaimportowane do twoich stanowisk (skopiowane). Oryginał pozostaje bez zmian.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6298"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6315"/>
         <source>The bench “%1” is imported into the project “%2” (copied). The original stays as it is.</source>
         <translation>Stanowisko „%1” zostanie zaimportowane do projektu „%2” (skopiowane). Oryginał pozostaje bez zmian.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6301"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6318"/>
         <source>The bench “%1” is imported from the project “%2” into “%3” (copied). The original stays as it is.</source>
         <translation>Stanowisko „%1” zostanie zaimportowane z projektu „%2” do „%3” (skopiowane). Oryginał pozostaje bez zmian.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6322"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6339"/>
         <source>&amp;Import</source>
         <translation>&amp;Importuj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6555"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6572"/>
         <source>Benches:</source>
         <translation>Stanowiska:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6577"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6594"/>
         <source>Recent projects:</source>
         <translation>Ostatnie projekty:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6679"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6696"/>
         <source>&amp;Clear list</source>
         <translation>&amp;Wyczyść listę</translation>
     </message>
@@ -9943,92 +9988,98 @@ Then log out and back in so the new group membership becomes active.</source>
 Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło działać.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="187"/>
+        <location filename="../../src/main.cpp" line="204"/>
         <source>Default</source>
         <translation>Domyślne</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="189"/>
+        <location filename="../../src/main.cpp" line="206"/>
         <source>QtDMM is running already with the profile &quot;%1&quot;.</source>
         <translation>QtDMM już działa z profilem „%1”.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="190"/>
+        <location filename="../../src/main.cpp" line="207"/>
         <source>&amp;Use the running one</source>
         <translation>&amp;Użyj działającego</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="191"/>
+        <location filename="../../src/main.cpp" line="208"/>
         <source>&amp;Other profile...</source>
         <translation>&amp;Inny profil...</translation>
     </message>
     <message>
         <location filename="../../src/main.cpp" line="200"/>
+        <location filename="../../src/main.cpp" line="217"/>
         <source>The running QtDMM does not answer.</source>
         <translation>Działający QtDMM nie odpowiada.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="235"/>
+        <location filename="../../src/main.cpp" line="252"/>
         <source>protocol debugging information</source>
         <translation>informacje diagnostyczne protokołu</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="236"/>
+        <location filename="../../src/main.cpp" line="253"/>
         <source>only the frames of &lt;id&gt; of My devices (repeatable)</source>
         <translation>tylko ramki &lt;id&gt; z Moich urządzeń (można powtarzać)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="237"/>
+        <location filename="../../src/main.cpp" line="254"/>
         <source>sets directory where config files are located</source>
         <translation>ustawia katalog plików konfiguracyjnych</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="238"/>
+        <location filename="../../src/main.cpp" line="255"/>
         <source>sets &lt;config-id&gt;</source>
         <translation>ustawia &lt;config-id&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="239"/>
+        <location filename="../../src/main.cpp" line="256"/>
         <source>connects &lt;id&gt; of My devices at the start (repeatable)</source>
         <translation>łączy &lt;id&gt; z Moich urządzeń przy starcie (można powtarzać)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="240"/>
+        <location filename="../../src/main.cpp" line="257"/>
+        <source>opens a project, bench or recording</source>
+        <translation>otwiera projekt, stanowisko lub nagranie</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="258"/>
         <source>shows the recording &lt;file&gt; in the graph at the start</source>
         <translation>pokazuje nagranie &lt;file&gt; na wykresie przy starcie</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="241"/>
+        <location filename="../../src/main.cpp" line="259"/>
         <source>the same as --connect (its name before 26.4)</source>
         <translation>to samo co --connect (nazwa sprzed 26.4)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="242"/>
+        <location filename="../../src/main.cpp" line="260"/>
         <source>VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)</source>
         <translation>Portmapper VXI-11 dla tego uruchomienia: auto, system (rpcbind) lub own (port 111)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="243"/>
+        <location filename="../../src/main.cpp" line="261"/>
         <source>for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111</source>
         <translation>do testów i rozwoju: VXI-11 z własnym portmapperem na tym porcie zamiast 111 (0: dowolny wolny) dla tego uruchomienia; VISA i lxi-tools pytają port 111</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="257"/>
+        <location filename="../../src/main.cpp" line="275"/>
         <source>--vxi11-rpc: auto, system or own, not &quot;%1&quot;</source>
         <translation>--vxi11-rpc: auto, system lub own, nie „%1”</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="271"/>
+        <location filename="../../src/main.cpp" line="289"/>
         <source>--vxi11-portmapper-port needs the own portmapper, not --vxi11-rpc system</source>
         <translation>--vxi11-portmapper-port wymaga własnego portmappera, nie --vxi11-rpc system</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="272"/>
+        <location filename="../../src/main.cpp" line="290"/>
         <source>--vxi11-portmapper-port: a port from 0 to 65535, not &quot;%1&quot;</source>
         <translation>--vxi11-portmapper-port: port od 0 do 65535, nie „%1”</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="298"/>
+        <location filename="../../src/main.cpp" line="316"/>
         <source>QtDMM is running already with these settings (process %1).</source>
         <translation>QtDMM już działa z tymi ustawieniami (proces %1).</translation>
     </message>

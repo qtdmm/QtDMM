@@ -5,7 +5,10 @@
 #include "ui/settings/settingspage.h"
 
 class QCheckBox;
+class QFormLayout;
+class QLabel;
 class QLineEdit;
+class QPushButton;
 
 /// Settings page "General": what QtDMM does at program exit (warn about
 /// unsaved data, keep the window's position and size) and the programs it
@@ -46,4 +49,8 @@ private:
   QLineEdit *ui_sigrokExe;
   QLineEdit *ui_labPlotExe;
   QLineEdit *ui_basketBase;
+  QPushButton *ui_desktopSetUp = nullptr, *ui_desktopRemove = nullptr;   ///< DesktopIntegration, at once
+  QLabel *ui_desktopState = nullptr;
+  void        addDesktopSection(QFormLayout *form);
+  void        showDesktopState();
 };

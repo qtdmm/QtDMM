@@ -719,18 +719,25 @@ void BasketWidget::openSLOT()
   const QString file = QFileDialog::getOpenFileName(this, tr("Open project"), m_folder.isEmpty() ? m_baseFolder : m_folder,
                                                     tr("QtDMM project (%1 %2 *.%3 *.zip)")
                                                       .arg(ProjectFolder::kProjectFile, ProjectFolder::kOldProjectFile, ProjectFolder::kPackedSuffix));
-  if (file.isEmpty())
-    return;
+  if (!file.isEmpty())
+    openProjectFile(file, false);   // asked above already
+}
+
+bool BasketWidget::openProjectFile(const QString &file, bool askLeave)
+{
+  if (askLeave && m_leaveCheck && !m_leaveCheck(Leave::Open))
+    return false;
   // a packed one (*.qtdmm-project, an export before 27.1 as *.zip)
   const QString suffix = QFileInfo(file).suffix();
   if (suffix.compare("zip", Qt::CaseInsensitive) == 0 || suffix == QLatin1String(ProjectFolder::kPackedSuffix))
   {
     if (!openZip(file))
-      return;
+      return false;
   }
   else
     setFolder(QFileInfo(file).absolutePath());
   Q_EMIT projectOpened();
+  return true;
 }
 
 bool BasketWidget::openZip(const QString &zipFile)

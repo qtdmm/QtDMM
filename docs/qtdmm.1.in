@@ -23,6 +23,7 @@ qtdmm \- read out and record digital multimeters
 .RB [ \-\-debug ]
 .RB [ \-\-debug\-device
 .IR id ]
+.RI [ file ]...
 .br
 .B qtdmm
 .BR \-h " | " \-\-help " | " \-v " | " \-\-version
@@ -75,6 +76,11 @@ option for more. Its readings reach the SCPI server
 and it records with the other devices;
 .B QTDMM:DEVice:CATalog?
 lists the ids.
+.TP
+.I file
+Open a project (project.qtdmm or .qtdmm\-project), a bench (.qtdmm\-workspace)
+or a recording (.qtdmm\-rec or CSV), as a double click in the file manager
+does. When QtDMM runs already with these settings, it opens the file there.
 .TP
 .BI \-\-load " file"
 Show the recording

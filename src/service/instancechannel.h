@@ -6,6 +6,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 class QLocalServer;
 
@@ -18,8 +19,9 @@ class InstanceChannel : public QObject
   Q_OBJECT
 public:
   /// What the running instance does when asked: @p token is the xdg-activation
-  /// token of the asking process (Wayland), empty elsewhere.
-  using RaiseHandler = std::function<void(const QString &token)>;
+  /// token of the asking process (Wayland), empty elsewhere; @p files are the
+  /// files it was started with (absolute paths), for this one to open.
+  using RaiseHandler = std::function<void(const QString &token, const QStringList &files)>;
 
   explicit InstanceChannel(QObject *parent = nullptr);
 
@@ -29,9 +31,10 @@ public:
   /// Listens for the settings file @p settingsFile; false when the name could not be taken.
   bool listen(const QString &settingsFile, RaiseHandler onRaise);
 
-  /// Asks the instance running with @p settingsFile to come to the front;
-  /// false when none answers within @p timeoutMs.
-  static bool requestRaise(const QString &settingsFile, const QString &token = {}, int timeoutMs = 1000);
+  /// Asks the instance running with @p settingsFile to come to the front and
+  /// to open @p files; false when none answers within @p timeoutMs.
+  static bool requestRaise(const QString &settingsFile, const QString &token = {}, int timeoutMs = 1000,
+                           const QStringList &files = {});
 
 private:
   QLocalServer *m_server = nullptr;

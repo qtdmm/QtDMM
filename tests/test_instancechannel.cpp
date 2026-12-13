@@ -24,7 +24,8 @@ int main(int argc, char **argv)
 
   InstanceChannel channel;
   QStringList raised;
-  check(channel.listen(mine, [&raised](const QString &token) { raised << token; }), "listens");
+  QStringList opened;
+  check(channel.listen(mine, [&raised, &opened](const QString &token, const QStringList &files) { raised << token; opened << files; }), "listens");
 
   // the asking side blocks, so it runs in a thread of its own
   bool answered = false;
@@ -40,6 +41,15 @@ int main(int argc, char **argv)
   check(waitFor([&] { return plain->isFinished(); }), "the second request ends");
   delete plain;
   check(answered && raised.size() == 2 && raised.last().isEmpty(), "no token: an empty one");
+
+  const QStringList files{ "/a/b c.qtdmm-rec", "/d/project.qtdmm" };
+  QThread *withFiles = QThread::create([&] { answered = InstanceChannel::requestRaise(mine, "tok-9", 1000, files); });
+  withFiles->start();
+  check(waitFor([&] { return withFiles->isFinished(); }), "the request with files ends");
+  delete withFiles;
+  check(answered && raised.size() == 3 && raised.last() == "tok-9", "files: raised with the token");
+  check(opened == files, "the files arrive in order: " + opened.join(","));
+  raised.removeLast();
 
   QThread *wrong = QThread::create([&] { answered = InstanceChannel::requestRaise(other, {}, 200); });
   wrong->start();

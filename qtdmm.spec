@@ -42,6 +42,7 @@ rm -rf %{buildroot}%{_datadir}/licenses/%{name}
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
+%{_datadir}/mime/packages/%{appid}.xml
 appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 QT_QPA_PLATFORM=offscreen %ctest
 

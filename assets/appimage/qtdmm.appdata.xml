@@ -32,6 +32,11 @@
   <launchable type="desktop-id">io.github.qtdmm.qtdmm.desktop</launchable>
   <provides>
     <binary>qtdmm</binary>
+    <!-- the file types of assets/linux/io.github.qtdmm.qtdmm.xml -->
+    <mediatype>application/x-qtdmm-recording</mediatype>
+    <mediatype>application/x-qtdmm-workspace</mediatype>
+    <mediatype>application/x-qtdmm-project</mediatype>
+    <mediatype>application/x-qtdmm-project-packed</mediatype>
     <!-- the USB cables and sensors of assets/linux/70-qtdmm.rules, so that a
          software centre suggests QtDMM when one is plugged in
          (tests/generate_docs.py compares both) -->
