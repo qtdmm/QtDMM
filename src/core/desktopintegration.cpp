@@ -22,6 +22,7 @@ QString dataHome()
 QString desktopPath() { return dataHome() + "/applications/" + kAppId + ".desktop"; }
 QString mimePath() { return dataHome() + "/mime/packages/" + kAppId + ".xml"; }
 QString iconPath() { return dataHome() + "/icons/hicolor/scalable/apps/" + kAppId + ".svg"; }
+QString documentIconPath() { return dataHome() + "/icons/hicolor/scalable/mimetypes/" + kAppId + ".document.svg"; }
 
 /// @p program as the Exec key wants it: quoted, with ", `, $ and \ escaped
 /// by a \, % doubled (a field code otherwise)
@@ -106,6 +107,7 @@ bool DesktopIntegration::isSetUp()
 bool DesktopIntegration::setUp(QString *error)
 {
   if (!write(mimePath(), resource(kAppId + ".xml"), error) || !write(iconPath(), resource(kAppId + ".svg"), error)
+      || !write(documentIconPath(), resource(kAppId + ".document.svg"), error)
       || !write(desktopPath(), desktopFile(program()).toUtf8(), error))
     return false;
   updateCaches();
@@ -114,7 +116,7 @@ bool DesktopIntegration::setUp(QString *error)
 
 void DesktopIntegration::remove()
 {
-  for (const QString &path : { desktopPath(), mimePath(), iconPath() })
+  for (const QString &path : { desktopPath(), mimePath(), iconPath(), documentIconPath() })
     QFile::remove(path);
   updateCaches();
 }
