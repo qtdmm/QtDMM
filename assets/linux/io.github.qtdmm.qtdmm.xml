@@ -9,27 +9,28 @@
     <sub-class-of type="application/zip"/>
     <comment>QtDMM recording</comment>
     <comment xml:lang="de">QtDMM-Aufnahme</comment>
-    <generic-icon name="x-office-spreadsheet"/>
+    <icon name="io.github.qtdmm.qtdmm"/>
     <glob pattern="*.qtdmm-rec"/>
   </mime-type>
   <mime-type type="application/x-qtdmm-workspace">
     <sub-class-of type="application/json"/>
     <comment>QtDMM bench</comment>
     <comment xml:lang="de">QtDMM-Messplatz</comment>
+    <icon name="io.github.qtdmm.qtdmm"/>
     <glob pattern="*.qtdmm-workspace"/>
   </mime-type>
   <mime-type type="application/x-qtdmm-project">
     <sub-class-of type="application/json"/>
     <comment>QtDMM project</comment>
     <comment xml:lang="de">QtDMM-Projekt</comment>
-    <generic-icon name="folder"/>
+    <icon name="io.github.qtdmm.qtdmm"/>
     <glob pattern="project.qtdmm" weight="60"/>
   </mime-type>
   <mime-type type="application/x-qtdmm-project-packed">
     <sub-class-of type="application/zip"/>
     <comment>QtDMM project, packed</comment>
     <comment xml:lang="de">QtDMM-Projekt, gepackt</comment>
-    <generic-icon name="package-x-generic"/>
+    <icon name="io.github.qtdmm.qtdmm"/>
     <glob pattern="*.qtdmm-project"/>
   </mime-type>
 </mime-info>
