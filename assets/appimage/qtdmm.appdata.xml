@@ -54,6 +54,11 @@
   <update_contact>hello@qtdmm.de</update_contact>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="27.1~rc1" date="2026-12-14" type="development">
+      <description>
+        <p>QtDMM 27.1 release candidate 1, "From Bench to Lab": Python scripts with editor and results window, SCPI control of supplies and generators, SCPI instruments on the network, simulated power supply and function generator, photo of the setup, web view, update notice, and the graph drawn with QCustomPlot.</p>
+      </description>
+    </release>
     <release version="26.4.1" date="2026-11-23">
       <description>
         <p>QtDMM 26.4.1: no new features. Every file now states its copyright and licence (REUSE), the source tarball leaves out the manufacturers' datasheets, and AUTHORS lists who QtDMM's developers are. Preparation for distribution packages such as Debian's.</p>
