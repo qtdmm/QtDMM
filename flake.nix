@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 {
-  description = "QtDMM - a digital multimeter front-end";
+  description = "QtDMM - read, plot and record digital multimeters, with a built-in SCPI server";
 
   # nix run github:qtdmm/QtDMM       start QtDMM
   # nix build                        build it into ./result
@@ -49,7 +49,15 @@
         '';
 
         meta = {
-          description = "Graphical front-end for digital multimeters";
+          description = "Read, plot and record digital multimeters, with a built-in SCPI server";
+          longDescription = ''
+            QtDMM is a free, open-source alternative to outdated and proprietary
+            multimeter software. It reads more than 400 digital multimeters over
+            serial and USB cables, the network and Bluetooth LE, shows and records
+            the readings, and makes them available to other programs through its
+            SCPI server. It also controls SCPI power supplies and function
+            generators and can be driven by Python scripts.
+          '';
           homepage = "https://qtdmm.de";
           license = with pkgs.lib.licenses; [ gpl3Plus lgpl3Plus ];   # QtDMM; the Breeze and Oxygen symbols
           mainProgram = "qtdmm";

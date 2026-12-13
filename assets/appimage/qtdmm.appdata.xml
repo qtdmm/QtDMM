@@ -2,20 +2,20 @@
 <component type="desktop-application">
   <id>io.github.qtdmm.qtdmm</id>
   <name>QtDMM</name>
-  <summary>Read out and record digital multimeters</summary>
+  <summary>Read, plot and record digital multimeters</summary>
   <metadata_license>CC-BY-SA-4.0</metadata_license>
   <project_license>GPL-3.0-or-later AND LGPL-3.0-or-later AND MIT AND Unlicense</project_license>
 
   <description>
     <p>
-      QtDMM reads digital multimeters (DMMs) over serial and USB cables, Bluetooth LE or the network, shows the reading as an LCD display and an analog meter, and records it with a configurable transient recorder. It is especially useful for older multimeters whose original software no longer runs on current operating systems.
+      QtDMM is a free, open-source alternative to outdated and proprietary multimeter software. It reads more than 400 digital multimeters, including multi-channel meters, over serial and USB cables, the network and Bluetooth LE.
     </p>
-    <ul>
-      <li>More than 150 meters from UNI-T, Voltcraft, Metex, PeakTech, Fluke, Brymen and others, plus bench meters through sigrok-cli</li>
-      <li>Recorder with export as CSV, Excel, OpenDocument, SVG, PDF and PNG</li>
-      <li>Readings table, alarms, calculated values across several meters</li>
-      <li>SCPI server, so other programs can read the meter over the network</li>
-    </ul>
+    <p>
+      Readings appear on an LCD panel and an analog needle instrument and can be recorded over hours or days with a configurable transient recorder. Several meters run side by side in one graph and one recording, with calculated values across them, alarms and export to CSV, Excel, OpenDocument, SVG, PDF and PNG.
+    </p>
+    <p>
+      A built-in SCPI server (TCP, HiSLIP for VISA, VXI-11) lets scripts and other lab software read the meters over the network. QtDMM also controls SCPI power supplies and function generators, reads the measured values of oscilloscopes and can be driven by Python scripts.
+    </p>
     <p>
       QtDMM runs on Linux, Windows, macOS and FreeBSD.
     </p>
