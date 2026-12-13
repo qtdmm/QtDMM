@@ -4324,12 +4324,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Desktop-Integration</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="173"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="174"/>
         <source>Set up for %1.</source>
         <translation>Eingerichtet für %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/generalprefs.cpp" line="174"/>
+        <location filename="../../src/ui/settings/generalprefs.cpp" line="175"/>
         <source>Not set up for this program.</source>
         <translation>Für dieses Programm nicht eingerichtet.</translation>
     </message>
@@ -6053,22 +6053,22 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
 <context>
     <name>InstrumentDevice</name>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="29"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="38"/>
         <source>VXI-11 and HiSLIP cannot be used yet (%1).</source>
         <translation>VXI-11 und HiSLIP können noch nicht genutzt werden (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="34"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="43"/>
         <source>Not an instrument: %1</source>
         <translation>Kein Messgerät: %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="188"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="197"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Empfangspufferlimit überschritten.</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="198"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="208"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -6931,7 +6931,7 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <location filename="../../src/ui/mainwindow.cpp" line="1778"/>
         <location filename="../../src/ui/mainwindow.cpp" line="1784"/>
         <location filename="../../src/ui/mainwindow.cpp" line="4498"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6269"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6301"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -7355,37 +7355,42 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <translation>%1: Datei nicht gefunden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6335"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6249"/>
+        <source>%1 is not opened while a recording runs. Stop the recording first.</source>
+        <translation>%1 wird nicht geöffnet, solange eine Aufnahme läuft. Beenden Sie zuerst die Aufnahme.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/mainwindow.cpp" line="6369"/>
         <source>It was imported before: “%1”.</source>
         <translation>Er wurde schon einmal importiert: „%1“.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6338"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6372"/>
         <source>&amp;Open existing</source>
         <translation>&amp;Vorhandenen öffnen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6339"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6373"/>
         <source>Import &amp;again</source>
         <translation>&amp;Erneut importieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6418"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6453"/>
         <source>Bench loaded</source>
         <translation>Messplatz geladen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6422"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6457"/>
         <source>back in My devices: %1</source>
         <translation>wieder in Meine Geräte: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6424"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6459"/>
         <source>the programs of their alarms were left out, set them again in Alarms...</source>
         <translation>die Programme ihrer Alarme wurden weggelassen, bitte unter Alarme... neu setzen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6426"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6461"/>
         <source>%1 without its key: enter it in the device settings</source>
         <translation>%1 ohne Schlüssel: bitte in den Geräte-Einstellungen eingeben</translation>
     </message>
@@ -8199,7 +8204,7 @@ Die Formel bitte neu einrichten.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="5805"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6256"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6288"/>
         <source>QtDMM bench (*.%1)</source>
         <translation>QtDMM-Messplatz (*.%1)</translation>
     </message>
@@ -8297,7 +8302,7 @@ Die Formel bitte neu einrichten.</translation>
         <location filename="../../src/ui/mainwindow.cpp" line="6084"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6089"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6111"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6300"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6334"/>
         <source>Discard</source>
         <translation>Verwerfen</translation>
     </message>
@@ -8307,30 +8312,30 @@ Die Formel bitte neu einrichten.</translation>
         <translation>QtDMM: Projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6255"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6287"/>
         <source>Load bench</source>
         <translation>Messplatz laden</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6172"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6269"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6300"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6336"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6301"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6334"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6370"/>
         <source>QtDMM: Load bench</source>
         <translation>QtDMM: Messplatz laden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6420"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6455"/>
         <source>a copy of it in the project</source>
         <translation>eine Kopie davon im Projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6569"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6604"/>
         <source>Project “%1”: no bench yet</source>
         <translation>Projekt „%1“: noch kein Messplatz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6570"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6605"/>
         <source>Benches in project “%1”:</source>
         <translation>Messplätze in Projekt „%1“:</translation>
     </message>
@@ -8341,37 +8346,37 @@ Die Formel bitte neu einrichten.</translation>
         <translation>%1 konnte nicht geschrieben werden.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6313"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6347"/>
         <source>The bench “%1” is imported to your benches (copied). The original stays as it is.</source>
         <translation>Der Messplatz „%1“ wird zu Ihren Messplätzen importiert (kopiert). Das Original bleibt unverändert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6315"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6349"/>
         <source>The bench “%1” is imported into the project “%2” (copied). The original stays as it is.</source>
         <translation>Der Messplatz „%1“ wird ins Projekt „%2“ importiert (kopiert). Das Original bleibt unverändert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6318"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6352"/>
         <source>The bench “%1” is imported from the project “%2” into “%3” (copied). The original stays as it is.</source>
         <translation>Der Messplatz „%1“ wird aus dem Projekt „%2“ in „%3“ importiert (kopiert). Das Original bleibt unverändert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6339"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6373"/>
         <source>&amp;Import</source>
         <translation>&amp;Importieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6572"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6607"/>
         <source>Benches:</source>
         <translation>Messplätze:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6594"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6629"/>
         <source>Recent projects:</source>
         <translation>Letzte Projekte:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6696"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6731"/>
         <source>&amp;Clear list</source>
         <translation>Liste &amp;leeren</translation>
     </message>
@@ -9933,100 +9938,106 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/main.cpp" line="204"/>
+        <location filename="../../src/main.cpp" line="198"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="206"/>
+        <location filename="../../src/main.cpp" line="200"/>
         <source>QtDMM is running already with the profile &quot;%1&quot;.</source>
         <translation>QtDMM läuft bereits mit dem Profil „%1“.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="207"/>
+        <location filename="../../src/main.cpp" line="201"/>
         <source>&amp;Use the running one</source>
         <translation>&amp;Laufendes verwenden</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="208"/>
+        <location filename="../../src/main.cpp" line="202"/>
         <source>&amp;Other profile...</source>
         <translation>&amp;Anderes Profil...</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="200"/>
-        <location filename="../../src/main.cpp" line="217"/>
+        <location filename="../../src/main.cpp" line="211"/>
         <source>The running QtDMM does not answer.</source>
         <translation>Das laufende QtDMM antwortet nicht.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="252"/>
+        <location filename="../../src/main.cpp" line="246"/>
         <source>protocol debugging information</source>
         <translation>Debug-Informationen zum Protokoll</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="253"/>
+        <location filename="../../src/main.cpp" line="247"/>
         <source>only the frames of &lt;id&gt; of My devices (repeatable)</source>
         <translation>nur die Frames von &lt;id&gt; aus Meine Geräte (wiederholbar)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="254"/>
+        <location filename="../../src/main.cpp" line="248"/>
         <source>sets directory where config files are located</source>
         <translation>legt das Verzeichnis der Konfigurationsdateien fest</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="255"/>
+        <location filename="../../src/main.cpp" line="249"/>
         <source>sets &lt;config-id&gt;</source>
         <translation>setzt die &lt;config-id&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="256"/>
+        <location filename="../../src/main.cpp" line="250"/>
         <source>connects &lt;id&gt; of My devices at the start (repeatable)</source>
         <translation>verbindet &lt;id&gt; aus Meine Geräte beim Start (wiederholbar)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="257"/>
+        <location filename="../../src/main.cpp" line="251"/>
         <source>opens a project, bench or recording</source>
         <translation>öffnet ein Projekt, einen Messplatz oder eine Aufnahme</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="258"/>
+        <location filename="../../src/main.cpp" line="252"/>
         <source>shows the recording &lt;file&gt; in the graph at the start</source>
         <translation>zeigt die Aufnahme &lt;file&gt; beim Start im Graphen</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="259"/>
+        <location filename="../../src/main.cpp" line="253"/>
         <source>the same as --connect (its name before 26.4)</source>
         <translation>wie --connect (sein Name vor 26.4)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="260"/>
+        <location filename="../../src/main.cpp" line="254"/>
         <source>VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)</source>
         <translation>VXI-11-Portmapper für diesen Lauf: auto, system (rpcbind) oder own (Port 111)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="261"/>
+        <location filename="../../src/main.cpp" line="255"/>
         <source>for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111</source>
         <translation>für Tests und Entwicklung: VXI-11 mit eigenem Portmapper auf diesem Port statt 111 (0: ein freier) für diesen Lauf; VISA und lxi-tools fragen Port 111</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="275"/>
+        <location filename="../../src/main.cpp" line="269"/>
         <source>--vxi11-rpc: auto, system or own, not &quot;%1&quot;</source>
         <translation>--vxi11-rpc: auto, system oder own, nicht „%1“</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="289"/>
+        <location filename="../../src/main.cpp" line="283"/>
         <source>--vxi11-portmapper-port needs the own portmapper, not --vxi11-rpc system</source>
         <translation>--vxi11-portmapper-port braucht den eigenen Portmapper, nicht --vxi11-rpc system</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="290"/>
+        <location filename="../../src/main.cpp" line="284"/>
         <source>--vxi11-portmapper-port: a port from 0 to 65535, not &quot;%1&quot;</source>
         <translation>--vxi11-portmapper-port: ein Port von 0 bis 65535, nicht „%1“</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="316"/>
+        <location filename="../../src/main.cpp" line="310"/>
         <source>QtDMM is running already with these settings (process %1).</source>
         <translation>QtDMM läuft schon mit diesen Einstellungen (Prozess %1).</translation>
+    </message>
+    <message>
+        <location filename="../../src/main.cpp" line="325"/>
+        <source>The running QtDMM does not answer, the files are not opened:
+%1</source>
+        <translation>Das laufende QtDMM antwortet nicht, die Dateien werden nicht geöffnet:
+%1</translation>
     </message>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="92"/>

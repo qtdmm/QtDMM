@@ -25,6 +25,7 @@ int main(int argc, char **argv)
   check(DesktopIntegration::available(), "Linux: available");
   check(DesktopIntegration::program() == qEnvironmentVariable("APPIMAGE"), "the AppImage is the program");
   check(!DesktopIntegration::isSetUp(), "not set up at first");
+  check(!DesktopIntegration::isPresent(), "nothing there at first");
 
   const QString text = DesktopIntegration::desktopFile("/a b/c\"d\\e");
   check(text.contains("\nExec=\"/a b/c\\\\\"d\\\\\\\\e\" %F\n"), "Exec quoted and escaped: " + text);
@@ -41,6 +42,7 @@ int main(int argc, char **argv)
 
   qputenv("APPIMAGE", "/elsewhere/QtDMM.AppImage");
   check(!DesktopIntegration::isSetUp(), "another AppImage: not set up for it");
+  check(DesktopIntegration::isPresent(), "another AppImage: present, Remove takes it back");
 
   DesktopIntegration::remove();
   check(!QFile::exists(desktop) && !QFile::exists(mime) && !QFile::exists(icon) && !QFile::exists(docIcon), "removed");

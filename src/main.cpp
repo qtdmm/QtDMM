@@ -22,7 +22,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //======================================================================
 #include <QLockFile>
+#include <QElapsedTimer>
 #include <QMessageBox>
+#include <QThread>
 #include <QtGui>
 #include <cstdlib>
 #include <iostream>
@@ -310,9 +312,22 @@ int main(int argc, char **argv)
     // files to open (a double click in the file manager) go to the running one without a question
     if (const QStringList files = commandLineFiles(parser); !files.isEmpty())
     {
-      if (InstanceChannel::requestRaise(configFile, activationToken, 1000, files))
-        return 0;
-      std::cerr << qPrintable(QObject::tr("The running QtDMM does not answer.")) << std::endl;
+      // the running one may still be starting (it listens after its window
+      // is built): asked again for a few seconds (R28-05)
+      QElapsedTimer waited;
+      waited.start();
+      do
+      {
+        if (InstanceChannel::requestRaise(configFile, activationToken, 1000, files))
+          return 0;
+        QThread::msleep(250);
+      } while (waited.elapsed() < 5000);
+      const QString failed = QObject::tr("The running QtDMM does not answer, the files are not opened:\n%1")
+                               .arg(QDir::toNativeSeparators(files.join('\n')));
+      std::cerr << qPrintable(failed) << std::endl;
+      const QString platform = QGuiApplication::platformName();
+      if (platform != "offscreen" && platform != "minimal")
+        QMessageBox::warning(nullptr, APP_NAME, failed);
       return 1;
     }
     const QString platform = QGuiApplication::platformName();
@@ -334,7 +349,7 @@ int main(int argc, char **argv)
                       {
                         raiseWindow(&mainWin, token);
                         for (const QString &file : files)
-                          mainWin.openFile(file);
+                          mainWin.openFileLater(file);
                       }))
     AppLog::info("app", "no instance channel: a second start cannot bring this window to the front");
 
@@ -342,7 +357,7 @@ int main(int argc, char **argv)
     QTimer::singleShot(0, &mainWin, [&mainWin, files]
     {
       for (const QString &file : files)
-        mainWin.openFile(file);
+        mainWin.openFileLater(file);
     });
 
   if (parser.isSet("load"))

@@ -103,6 +103,9 @@ public:
   /// (project.qtdmm, *.qtdmm-project), a bench (*.qtdmm-workspace) or a
   /// recording (*.qtdmm-rec, CSV). False (and a message) when it cannot.
   bool openFile(const QString &path);
+  /// openFile() once no dialog is open and no other file is opening (a
+  /// second start, the command line): the files keep their order (R28-02)
+  void openFileLater(const QString &path);
   /// The views' lookups (m_graphViews, ...) go before the windows: the
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
@@ -789,6 +792,9 @@ protected:
   QString     m_workspaceDescription;
   QMap<QString, QString> m_benchSaved;  ///< benchState() of the file in use; empty: none
   bool        m_benchChanged = false;   ///< updateBenchChanged()
+  void        openNextFile();          ///< openFileLater()'s queue, one file
+  QStringList m_filesToOpen;            ///< openFileLater(), in order
+  bool        m_openingFile = false;   ///< openFile() runs (its dialogs too)
   bool        m_benchLeft = false;     ///< loadWorkspaceFile(): the bench of before settled already
   bool        m_benchNew = false;       ///< newEmptyBench(), not saved yet
   bool        m_benchBaseline = false;  ///< the next updateBenchChanged() takes the state as unchanged
