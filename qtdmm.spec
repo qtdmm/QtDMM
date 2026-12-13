@@ -56,6 +56,7 @@ QT_QPA_PLATFORM=offscreen %ctest
 %{_datadir}/mime/packages/%{appid}.xml
 %{_datadir}/icons/hicolor/*/apps/%{appid}.png
 %{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
+%{_datadir}/icons/hicolor/*/mimetypes/%{appid}.document.*
 %{_mandir}/man1/%{name}.1*
 %{_prefix}/lib/udev/rules.d/70-qtdmm.rules
 %{_metainfodir}/*.xml

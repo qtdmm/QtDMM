@@ -141,6 +141,7 @@ set(RES_CONTENT "${RES_CONTENT}    <qresource prefix=\"/desktop\">\n")
 set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.desktop\">${CMAKE_SOURCE_DIR}/assets/io.github.qtdmm.qtdmm.desktop</file>\n")
 set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.xml\">${CMAKE_SOURCE_DIR}/assets/linux/io.github.qtdmm.qtdmm.xml</file>\n")
 set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.svg\">${CMAKE_SOURCE_DIR}/assets/icons/app/qtdmm.svg</file>\n")
+set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.document.svg\">${CMAKE_SOURCE_DIR}/assets/icons/mime/qtdmm-document.svg</file>\n")
 set(RES_CONTENT "${RES_CONTENT}    </qresource>\n")
 
 ## written only when the content changed, so a reconfigure doesn't rebuild the resources
@@ -530,6 +531,13 @@ if (NOT WIN32)
 	install(FILES assets/icons/app/qtdmm_64.png DESTINATION share/icons/hicolor/64x64/apps RENAME io.github.qtdmm.qtdmm.png)
 	install(FILES assets/icons/app/qtdmm_128.png DESTINATION share/icons/hicolor/128x128/apps RENAME io.github.qtdmm.qtdmm.png)
 	install(FILES assets/icons/app/qtdmm.svg DESTINATION share/icons/hicolor/scalable/apps RENAME io.github.qtdmm.qtdmm.svg)
+	# icon of the file types in io.github.qtdmm.qtdmm.xml
+	install(FILES assets/icons/mime/qtdmm-document.svg DESTINATION share/icons/hicolor/scalable/mimetypes
+		RENAME io.github.qtdmm.qtdmm.document.svg)
+	foreach(size 16 32 48 64 128 256)
+		install(FILES assets/icons/mime/qtdmm-document_${size}.png DESTINATION share/icons/hicolor/${size}x${size}/mimetypes
+			RENAME io.github.qtdmm.qtdmm.document.png)
+	endforeach()
 	install(FILES ${CMAKE_BINARY_DIR}/qtdmm.1.gz DESTINATION share/man/man1)
 
 	## the USB-HID cables and sensors of meters for the logged-in user (uaccess);

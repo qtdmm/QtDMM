@@ -1,6 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
-// DesktopIntegration: the desktop file, file types and icon under
+// DesktopIntegration: the desktop file, file types and icons under
 // $XDG_DATA_HOME (here a scratch folder), the Exec key quoted, and removed again.
 #include <QCoreApplication>
 #include <QFile>
@@ -20,6 +20,7 @@ int main(int argc, char **argv)
   const QString desktop = dir.path() + "/applications/io.github.qtdmm.qtdmm.desktop";
   const QString mime = dir.path() + "/mime/packages/io.github.qtdmm.qtdmm.xml";
   const QString icon = dir.path() + "/icons/hicolor/scalable/apps/io.github.qtdmm.qtdmm.svg";
+  const QString docIcon = dir.path() + "/icons/hicolor/scalable/mimetypes/io.github.qtdmm.qtdmm.document.svg";
 
   check(DesktopIntegration::available(), "Linux: available");
   check(DesktopIntegration::program() == qEnvironmentVariable("APPIMAGE"), "the AppImage is the program");
@@ -31,7 +32,7 @@ int main(int argc, char **argv)
 
   QString error;
   check(DesktopIntegration::setUp(&error), "set up: " + error);
-  check(QFile::exists(desktop) && QFile::exists(mime) && QFile::exists(icon), "the three files are there");
+  check(QFile::exists(desktop) && QFile::exists(mime) && QFile::exists(icon) && QFile::exists(docIcon), "the four files are there");
   check(DesktopIntegration::isSetUp(), "set up now");
   QFile file(desktop);
   check(file.open(QIODevice::ReadOnly) && file.readAll().contains("/My Apps/QtDMM-27.1\\\\$x%%.AppImage\" %F"),
@@ -42,6 +43,6 @@ int main(int argc, char **argv)
   check(!DesktopIntegration::isSetUp(), "another AppImage: not set up for it");
 
   DesktopIntegration::remove();
-  check(!QFile::exists(desktop) && !QFile::exists(mime) && !QFile::exists(icon), "removed");
+  check(!QFile::exists(desktop) && !QFile::exists(mime) && !QFile::exists(icon) && !QFile::exists(docIcon), "removed");
   return failed == 0 ? 0 : 1;
 }
