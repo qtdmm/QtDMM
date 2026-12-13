@@ -104,6 +104,11 @@ bool DesktopIntegration::isSetUp()
          && QFile::exists(mimePath());
 }
 
+bool DesktopIntegration::isPresent()
+{
+  return QFile::exists(desktopPath()) || QFile::exists(mimePath());
+}
+
 bool DesktopIntegration::setUp(QString *error)
 {
   if (!write(mimePath(), resource(kAppId + ".xml"), error) || !write(iconPath(), resource(kAppId + ".svg"), error)

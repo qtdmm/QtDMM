@@ -7,6 +7,7 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QTimer>
+#include <QVariant>
 
 namespace
 {
@@ -57,12 +58,18 @@ bool InstanceChannel::listen(const QString &settingsFile, RaiseHandler onRaise)
             continue;
           socket->write("ok\n");
           socket->flush();
-          if (m_onRaise)
-            m_onRaise(rest, files);
+          socket->setProperty("files", QVariant());
           // the asking side closes once it has the answer: on Windows closing
           // here throws away what it has not read yet. One that does not is
           // closed after a while
           QTimer::singleShot(kLingerMs, socket, &QLocalSocket::disconnectFromServer);
+          // not from here: the handler may show a dialog, and in its event
+          // loop the asking side closes and the socket is deleted (R28-01)
+          QTimer::singleShot(0, this, [this, token = rest, files]
+          {
+            if (m_onRaise)
+              m_onRaise(token, files);
+          });
         }
       });
     }
@@ -70,8 +77,11 @@ bool InstanceChannel::listen(const QString &settingsFile, RaiseHandler onRaise)
   return true;
 }
 
-bool InstanceChannel::requestRaise(const QString &settingsFile, const QString &token, int timeoutMs, const QStringList &files)
+bool InstanceChannel::requestRaise(const QString &settingsFile, const QString &token, int timeoutMs, const QStringList &files,
+                                   bool *delivered)
 {
+  if (delivered)
+    *delivered = false;
   QLocalSocket socket;
   socket.connectToServer(serverName(settingsFile));
   if (!socket.waitForConnected(timeoutMs))
@@ -82,6 +92,8 @@ bool InstanceChannel::requestRaise(const QString &settingsFile, const QString &t
   socket.write(kRaise + (token.isEmpty() ? QByteArray() : ' ' + token.toUtf8()) + '\n');
   if (!socket.waitForBytesWritten(timeoutMs))
     return false;
+  if (delivered)
+    *delivered = true;
   while (!socket.canReadLine())
     // closed by the other side: what came before that counts
     if (!socket.waitForReadyRead(timeoutMs) && !socket.canReadLine())

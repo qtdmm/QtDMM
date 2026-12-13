@@ -6236,11 +6236,43 @@ bool MainWindow::openFile(const QString &path)
   }
   const QString file = info.absoluteFilePath();
   const QString suffix = info.suffix();
-  if (ProjectFolder::isProjectFile(info.fileName()) || suffix == QLatin1String(ProjectFolder::kPackedSuffix))
+  const QScopedValueRollback<bool> opening(m_openingFile, true);
+  // file managers match the kinds without case
+  if (ProjectFolder::isProjectFile(info.fileName())
+      || suffix.compare(QLatin1String(ProjectFolder::kPackedSuffix), Qt::CaseInsensitive) == 0)
     return m_basket->openProjectFile(file);
-  if (suffix == kWorkspaceSuffix)
+  if (suffix.compare(kWorkspaceSuffix, Qt::CaseInsensitive) == 0)
     return loadWorkspaceFile(file);
+  // as File > Import: not into the graph a recording runs in (R28-03)
+  if (m_running)
+  {
+    QMessageBox::information(this, APP_NAME, tr("%1 is not opened while a recording runs. Stop the recording first.")
+                                               .arg(QDir::toNativeSeparators(file)));
+    return false;
+  }
   return importRecording(file);
+}
+
+void MainWindow::openFileLater(const QString &path)
+{
+  m_filesToOpen << path;
+  if (m_filesToOpen.size() == 1)   // else the timer runs
+    QTimer::singleShot(0, this, &MainWindow::openNextFile);
+}
+
+void MainWindow::openNextFile()
+{
+  if (m_filesToOpen.isEmpty())
+    return;
+  if (m_openingFile || QApplication::activeModalWidget())
+  {
+    QTimer::singleShot(200, this, &MainWindow::openNextFile);
+    return;
+  }
+  openFile(m_filesToOpen.first());
+  m_filesToOpen.removeFirst();
+  if (!m_filesToOpen.isEmpty())
+    QTimer::singleShot(0, this, &MainWindow::openNextFile);
 }
 
 void MainWindow::loadWorkspace()
@@ -6260,6 +6292,9 @@ void MainWindow::loadWorkspace()
 
 bool MainWindow::loadWorkspaceFile(const QString &path)
 {
+  // from the menu too: its waits for outputs off run the event loop, a
+  // queued file opens after it (openNextFile)
+  const QScopedValueRollback<bool> opening(m_openingFile, true);
   Settings *cfg = m_wid->settings();
   QString file = path;
   QString error;
@@ -6287,15 +6322,17 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   // the set-up of the file: the devices connected that it does not have
   // close (version 1 only opened its own)
   const QStringList beside = ws->keys.value("Windows/open-devices").toString().split(' ', Qt::SkipEmptyParts);
-  QList<MeterController *> closing;
-  if (ws->version >= 2)
-    for (MeterController *ctl : m_session->controllers())
-      if (!beside.contains(ctl->deviceId()) && ctl->deviceId() != ws->windowDevice)
-        closing << ctl;
+  // by id: during the questions below a device may close (R28-02)
+  QStringList closingIds;
   QStringList unsaved;
-  for (const MeterController *ctl : std::as_const(closing))
-    if (ctl->recorder()->state() == RecordingStore::View && ctl->recorder()->dirty())
-      unsaved << ctl->deviceName();
+  if (ws->version >= 2)
+    for (const MeterController *ctl : m_session->controllers())
+      if (!beside.contains(ctl->deviceId()) && ctl->deviceId() != ws->windowDevice)
+      {
+        closingIds << ctl->deviceId();
+        if (ctl->recorder()->state() == RecordingStore::View && ctl->recorder()->dirty())
+          unsaved << ctl->deviceName();
+      }
   // the bench of before first, then the one to load [E 29.11.]
   if (!m_benchLeft && !leaveBench(tr("QtDMM: Load bench"), unsaved, tr("Discard")))
     return false;
@@ -6379,9 +6416,10 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   if (lib->find(ws->windowDevice))
     m_oldDevice = ws->windowDevice;
   // their outputs off first, as with a new bench; by id, waiting may close one
-  QStringList closingIds;
-  for (const MeterController *ctl : std::as_const(closing))
-    closingIds << ctl->deviceId();
+  QList<MeterController *> closing;
+  for (MeterController *ctl : m_session->controllers())
+    if (closingIds.contains(ctl->deviceId()))
+      closing << ctl;
   const QStringList notOff = outputsOffBeforeClose(closing);
   for (const QString &id : std::as_const(closingIds))
     m_session->close(id);

@@ -33,8 +33,11 @@ public:
 
   /// Asks the instance running with @p settingsFile to come to the front and
   /// to open @p files; false when none answers within @p timeoutMs.
+  /// @p delivered: the request reached a listening instance (its answer may
+  /// still be late); one not delivered may be sent again.
   static bool requestRaise(const QString &settingsFile, const QString &token = {}, int timeoutMs = 1000,
-                           const QStringList &files = {});
+                           const QStringList &files = {},
+                           bool *delivered = nullptr);
 
 private:
   QLocalServer *m_server = nullptr;

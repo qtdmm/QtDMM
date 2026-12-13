@@ -169,7 +169,8 @@ void GeneralPrefs::addDesktopSection(QFormLayout *form)
 void GeneralPrefs::showDesktopState()
 {
   const bool done = DesktopIntegration::isSetUp();
-  ui_desktopRemove->setEnabled(done);
+  // one of another program (an AppImage moved) is taken back too (R28-04)
+  ui_desktopRemove->setEnabled(DesktopIntegration::isPresent());
   ui_desktopState->setText(done ? tr("Set up for %1.").arg(QDir::toNativeSeparators(DesktopIntegration::program()))
                                 : tr("Not set up for this program."));
 }

@@ -19,6 +19,9 @@ bool    available();
 QString program();
 /// Whether the user's desktop file is there and starts program().
 bool    isSetUp();
+/// Whether a desktop file of setUp() is there, for this or another program
+/// (an AppImage moved or renamed): remove() takes it back.
+bool    isPresent();
 /// Writes the files, then updates the caches (update-mime-database,
 /// update-desktop-database, if there). False and @p error when a file
 /// could not be written.
