@@ -666,7 +666,7 @@
     <message>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="453"/>
         <source>leave alone</source>
-        <translation>no tocar</translation>
+        <translation>no hacer nada</translation>
     </message>
     <message>
         <location filename="../../src/ui/settings/alarmprefs.cpp" line="454"/>
@@ -3792,7 +3792,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="125"/>
         <source>export</source>
-        <translation>exportación</translation>
+        <translation>exportacion</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="212"/>
