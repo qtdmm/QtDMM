@@ -30,9 +30,12 @@ BuildRequires:	pkgconfig(cups)
 Suggests:	sigrok-cli
 
 %description
-QtDMM is a graphical multimeter reader and logger based on Qt.
-It reads more than 150 digital multimeters over serial and USB cables,
-Bluetooth LE and the network.
+QtDMM is a free, open-source alternative to outdated and proprietary
+multimeter software. It reads more than 400 digital multimeters, including
+multi-channel meters, over serial and USB cables, the network and
+Bluetooth LE, shows and records the readings, and makes them available to
+other programs through its SCPI server. It also controls SCPI power
+supplies and function generators and can be driven by Python scripts.
 
 %install
 %cmake_install

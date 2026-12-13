@@ -34,7 +34,7 @@ display and an analog meter. A configurable recorder draws the readings as a
 graph. It can start by hand, at a set time or when a threshold is crossed, and
 exports to CSV, Excel (.xlsx), OpenDocument (.ods), SVG, PDF, PNG and JPEG.
 .PP
-More than 150 meters are supported, connected over:
+More than 400 meters are supported, connected over:
 .IP \(bu 2
 serial ports and USB\-serial cables;
 .IP \(bu 2
