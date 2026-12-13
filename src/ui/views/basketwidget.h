@@ -115,6 +115,10 @@ public:
   /// The symbol of a file in the project's list by its suffix ("text-csv",
   /// "image-x-generic" ...), "folder" for a folder; empty: Qt's own.
   static QString fileIconName(const QString &fileName, bool dir);
+  /// Opens the project of @p file: its project.qtdmm (or project.json), or
+  /// a packed one (*.qtdmm-project, *.zip) unpacked first. With @p askLeave
+  /// the leave check (setLeaveCheck()) comes first. False when nothing opened.
+  bool        openProjectFile(const QString &file, bool askLeave = true);
 
 Q_SIGNALS:
   /// Another basket was opened, or none (empty).

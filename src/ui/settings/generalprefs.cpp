@@ -6,10 +6,14 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QFormLayout>
+#include <QLabel>
 #include <QLineEdit>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QStandardPaths>
 #include <QToolButton>
 
+#include "core/desktopintegration.h"
 #include "core/settings.h"
 #include "core/updatecheck.h"
 
@@ -109,6 +113,9 @@ GeneralPrefs::GeneralPrefs(QWidget *parent) : SettingsPage(parent)
                        "the project, made with the first file. Files already there stay where they are."));
   form->addRow(QString(), ui_byType);
 
+  if (DesktopIntegration::available())
+    addDesktopSection(form);
+
   // a new version: the banner asks at the first start (ui/updatebar.h)
   if (UpdateCheck::enabled())
   {
@@ -125,6 +132,46 @@ GeneralPrefs::GeneralPrefs(QWidget *parent) : SettingsPage(parent)
     form->addRow(QString(), ui_news);
     connect(ui_updateCheck, &QCheckBox::toggled, ui_updateBeta, &QWidget::setEnabled);
   }
+}
+
+void GeneralPrefs::addDesktopSection(QFormLayout *form)
+{
+  // an AppImage has no installer: QtDMM in the menu and its files opened by a double click
+  addSection(form, tr("Desktop"));
+  ui_desktopSetUp = new QPushButton(QIcon::fromTheme("system-run"), tr("Set up &desktop integration"), this);
+  ui_desktopSetUp->setObjectName("ui_desktopSetUp");
+  ui_desktopSetUp->setToolTip(tr("Puts QtDMM into the application menu and opens recordings, benches and projects "
+                                 "with it on a double click, for this user and at once. For an AppImage "
+                                 "or a program built here; a package does it already."));
+  ui_desktopRemove = new QPushButton(QIcon::fromTheme("edit-delete"), tr("Re&move"), this);
+  ui_desktopRemove->setObjectName("ui_desktopRemove");
+  ui_desktopRemove->setToolTip(tr("Removes what Set up desktop integration made."));
+  ui_desktopState = new QLabel(this);
+  ui_desktopState->setObjectName("ui_desktopState");
+  ui_desktopState->setWordWrap(true);
+  form->addRow(QString(), row({ ui_desktopSetUp, ui_desktopRemove }));
+  form->addRow(QString(), ui_desktopState);
+  connect(ui_desktopSetUp, &QPushButton::clicked, this, [this]
+  {
+    QString error;
+    if (!DesktopIntegration::setUp(&error))
+      QMessageBox::warning(this, tr("Desktop integration"), error);
+    showDesktopState();
+  });
+  connect(ui_desktopRemove, &QPushButton::clicked, this, [this]
+  {
+    DesktopIntegration::remove();
+    showDesktopState();
+  });
+  showDesktopState();
+}
+
+void GeneralPrefs::showDesktopState()
+{
+  const bool done = DesktopIntegration::isSetUp();
+  ui_desktopRemove->setEnabled(done);
+  ui_desktopState->setText(done ? tr("Set up for %1.").arg(QDir::toNativeSeparators(DesktopIntegration::program()))
+                                : tr("Not set up for this program."));
 }
 
 QString GeneralPrefs::defaultBasketBase()

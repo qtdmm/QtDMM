@@ -6226,6 +6226,23 @@ void MainWindow::fillMoveBenchMenu(QMenu *menu)
   });
 }
 
+bool MainWindow::openFile(const QString &path)
+{
+  const QFileInfo info(path);
+  if (!info.isFile())
+  {
+    QMessageBox::warning(this, APP_NAME, tr("%1: no such file").arg(QDir::toNativeSeparators(path)));
+    return false;
+  }
+  const QString file = info.absoluteFilePath();
+  const QString suffix = info.suffix();
+  if (ProjectFolder::isProjectFile(info.fileName()) || suffix == QLatin1String(ProjectFolder::kPackedSuffix))
+    return m_basket->openProjectFile(file);
+  if (suffix == kWorkspaceSuffix)
+    return loadWorkspaceFile(file);
+  return importRecording(file);
+}
+
 void MainWindow::loadWorkspace()
 {
   Settings *cfg = m_wid->settings();

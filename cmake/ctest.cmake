@@ -96,6 +96,12 @@ if (BUILD_TESTING)
 	## a second start with the same settings: the running instance comes to the front (InstanceChannel)
 	qtdmm_add_test(instance_channel test_instancechannel tests/test_instancechannel.cpp)
 
+	## desktop integration of a start without a package (AppImage): desktop file, file types, icon
+	if (UNIX AND NOT APPLE)
+		qtdmm_add_test(desktop_integration test_desktopintegration tests/test_desktopintegration.cpp)
+		target_link_libraries(test_desktopintegration PRIVATE qtdmm_resources)
+	endif()
+
 	## profiles: QtDMMs with settings of their own, a new one from the default settings without the bench
 	qtdmm_add_test(profiles test_profiles tests/test_profiles.cpp)
 

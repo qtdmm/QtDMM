@@ -179,6 +179,15 @@ void raiseWindow(QWidget *window, const QString &token)
   QApplication::alert(window);
 }
 
+/// The files given on the command line (a file manager's double click), absolute.
+QStringList commandLineFiles(const QCommandLineParser &parser)
+{
+  QStringList files;
+  for (const QString &arg : parser.positionalArguments())
+    files << QFileInfo(arg).absoluteFilePath();
+  return files;
+}
+
 /// The settings of this start are in use by another QtDMM: bring that one
 /// to the front, or open another profile, or nothing. Returns the exit code.
 int askSecondStart(const QCommandLineParser &parser, const QString &configFile, const QString &token)
@@ -237,6 +246,7 @@ int main(int argc, char **argv)
   parser.addOption({"config-dir", QObject::tr("sets directory where config files are located"), "config-dir"});
   parser.addOption({"config-id", QObject::tr("sets <config-id>"), "config-id"});
   parser.addOption({"connect", QObject::tr("connects <id> of My devices at the start (repeatable)"), "id"});
+  parser.addPositionalArgument("file", QObject::tr("opens a project, bench or recording"), "[file...]");
   parser.addOption({"load", QObject::tr("shows the recording <file> in the graph at the start"), "file"});
   parser.addOption({"also", QObject::tr("the same as --connect (its name before 26.4)"), "id"});
   parser.addOption({"vxi11-rpc", QObject::tr("VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)"), "mode"});
@@ -297,6 +307,14 @@ int main(int argc, char **argv)
     lock.getLockInfo(&pid, &host, &name);
     const QString text = QObject::tr("QtDMM is running already with these settings (process %1).").arg(pid);
     std::cerr << qPrintable(text) << std::endl;   // the process number here, not in the question
+    // files to open (a double click in the file manager) go to the running one without a question
+    if (const QStringList files = commandLineFiles(parser); !files.isEmpty())
+    {
+      if (InstanceChannel::requestRaise(configFile, activationToken, 1000, files))
+        return 0;
+      std::cerr << qPrintable(QObject::tr("The running QtDMM does not answer.")) << std::endl;
+      return 1;
+    }
     const QString platform = QGuiApplication::platformName();
     if (parser.isSet(checkMnemonics) || platform == "offscreen" || platform == "minimal")
       return 1;
@@ -312,8 +330,20 @@ int main(int argc, char **argv)
 
   // a second start with these settings brings this window to the front
   InstanceChannel channel;
-  if (!channel.listen(configFile, [&mainWin](const QString &token) { raiseWindow(&mainWin, token); }))
+  if (!channel.listen(configFile, [&mainWin](const QString &token, const QStringList &files)
+                      {
+                        raiseWindow(&mainWin, token);
+                        for (const QString &file : files)
+                          mainWin.openFile(file);
+                      }))
     AppLog::info("app", "no instance channel: a second start cannot bring this window to the front");
+
+  if (const QStringList files = commandLineFiles(parser); !files.isEmpty())
+    QTimer::singleShot(0, &mainWin, [&mainWin, files]
+    {
+      for (const QString &file : files)
+        mainWin.openFile(file);
+    });
 
   if (parser.isSet("load"))
   {

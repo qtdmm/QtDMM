@@ -11,6 +11,7 @@
 namespace
 {
 const QByteArray kRaise = "raise";
+const QByteArray kOpen = "open";   // before "raise": a file to open, one per line
 constexpr int kLingerMs = 5000;   // for the asking side to read the answer
 }
 
@@ -40,33 +41,44 @@ bool InstanceChannel::listen(const QString &settingsFile, RaiseHandler onRaise)
       connect(socket, &QLocalSocket::disconnected, socket, &QObject::deleteLater);
       connect(socket, &QLocalSocket::readyRead, this, [this, socket]
       {
-        if (!socket->canReadLine())
-          return;
-        const QByteArray line = socket->readLine().trimmed();
-        const qsizetype space = line.indexOf(' ');
-        if (line.left(space < 0 ? line.size() : space) == kRaise)
+        while (socket->canReadLine())
         {
+          const QByteArray line = socket->readLine().trimmed();
+          const qsizetype space = line.indexOf(' ');
+          const QByteArray word = line.left(space < 0 ? line.size() : space);
+          const QString rest = space < 0 ? QString() : QString::fromUtf8(line.mid(space + 1));
+          QStringList files = socket->property("files").toStringList();
+          if (word == kOpen && !rest.isEmpty())
+          {
+            socket->setProperty("files", files << rest);
+            continue;
+          }
+          if (word != kRaise)
+            continue;
           socket->write("ok\n");
           socket->flush();
           if (m_onRaise)
-            m_onRaise(space < 0 ? QString() : QString::fromUtf8(line.mid(space + 1)));
+            m_onRaise(rest, files);
+          // the asking side closes once it has the answer: on Windows closing
+          // here throws away what it has not read yet. One that does not is
+          // closed after a while
+          QTimer::singleShot(kLingerMs, socket, &QLocalSocket::disconnectFromServer);
         }
-        // the asking side closes once it has the answer: on Windows closing
-        // here throws away what it has not read yet. One that does not is
-        // closed after a while
-        QTimer::singleShot(kLingerMs, socket, &QLocalSocket::disconnectFromServer);
       });
     }
   });
   return true;
 }
 
-bool InstanceChannel::requestRaise(const QString &settingsFile, const QString &token, int timeoutMs)
+bool InstanceChannel::requestRaise(const QString &settingsFile, const QString &token, int timeoutMs, const QStringList &files)
 {
   QLocalSocket socket;
   socket.connectToServer(serverName(settingsFile));
   if (!socket.waitForConnected(timeoutMs))
     return false;
+  for (const QString &file : files)
+    if (!file.contains('\n'))
+      socket.write(kOpen + ' ' + file.toUtf8() + '\n');
   socket.write(kRaise + (token.isEmpty() ? QByteArray() : ' ' + token.toUtf8()) + '\n');
   if (!socket.waitForBytesWritten(timeoutMs))
     return false;

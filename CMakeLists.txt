@@ -136,6 +136,13 @@ foreach(file_path IN LISTS SPEC_FILES)
 endforeach()
 set(RES_CONTENT "${RES_CONTENT}    </qresource>\n")
 
+## the desktop integration a start without a package sets up (core/desktopintegration.h)
+set(RES_CONTENT "${RES_CONTENT}    <qresource prefix=\"/desktop\">\n")
+set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.desktop\">${CMAKE_SOURCE_DIR}/assets/io.github.qtdmm.qtdmm.desktop</file>\n")
+set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.xml\">${CMAKE_SOURCE_DIR}/assets/linux/io.github.qtdmm.qtdmm.xml</file>\n")
+set(RES_CONTENT "${RES_CONTENT}        <file alias=\"io.github.qtdmm.qtdmm.svg\">${CMAKE_SOURCE_DIR}/assets/icons/app/qtdmm.svg</file>\n")
+set(RES_CONTENT "${RES_CONTENT}    </qresource>\n")
+
 ## written only when the content changed, so a reconfigure doesn't rebuild the resources
 file(WRITE "${CMAKE_BINARY_DIR}/resources.qrc.new" "<!-- ATTENTION this file is auto generated -->\n<RCC>\n${RES_CONTENT}</RCC>\n")
 configure_file("${CMAKE_BINARY_DIR}/resources.qrc.new" "${RESOURCES}" COPYONLY)
@@ -518,6 +525,7 @@ if (NOT WIN32)
 	## desktop file and icon are named after the application id, like the
 	## AppStream component (freedesktop recommends it, Flathub requires it)
 	install(FILES assets/io.github.qtdmm.qtdmm.desktop DESTINATION share/applications)
+	install(FILES assets/linux/io.github.qtdmm.qtdmm.xml DESTINATION share/mime/packages)
 	install(FILES assets/icons/app/qtdmm_32.png DESTINATION share/icons/hicolor/32x32/apps RENAME io.github.qtdmm.qtdmm.png)
 	install(FILES assets/icons/app/qtdmm_64.png DESTINATION share/icons/hicolor/64x64/apps RENAME io.github.qtdmm.qtdmm.png)
 	install(FILES assets/icons/app/qtdmm_128.png DESTINATION share/icons/hicolor/128x128/apps RENAME io.github.qtdmm.qtdmm.png)

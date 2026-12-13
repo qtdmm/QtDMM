@@ -99,6 +99,10 @@ public:
   /// Shows the recording in @p path in the graph used last (Ctrl+I, --load);
   /// false (and a message) when it cannot be read.
   bool importRecording(const QString &path);
+  /// Opens @p path by its kind (command line, file manager): a project
+  /// (project.qtdmm, *.qtdmm-project), a bench (*.qtdmm-workspace) or a
+  /// recording (*.qtdmm-rec, CSV). False (and a message) when it cannot.
+  bool openFile(const QString &path);
   /// The views' lookups (m_graphViews, ...) go before the windows: the
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
