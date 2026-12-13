@@ -7,6 +7,7 @@
 #include "device/transports/usbtmc.h"
 
 #include <QCoreApplication>
+#include <QHash>
 #include <QLoggingCategory>
 #include <QScopedValueRollback>
 
@@ -14,6 +15,14 @@ Q_LOGGING_CATEGORY(lcInstrument, "qtdmm.instrument", QtWarningMsg)
 
 namespace
 {
+/// The error last logged per address: reconnecting to an instrument that
+/// is off fails every few seconds, the log says it once
+QHash<QString, QString> &loggedErrors()
+{
+  static QHash<QString, QString> errors;
+  return errors;
+}
+
 /// The link the address asks for; nullptr and @p error when there is none
 std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QString *error)
 {
@@ -188,6 +197,7 @@ void InstrumentDevice::onAnswer(const QByteArray &bytes)
     onFailed(tr("Receive buffer limit exceeded."));
     return;
   }
+  loggedErrors().remove(m_address.text());   // reachable again: log the next failure
   Q_EMIT readyRead();
 }
 
@@ -196,7 +206,12 @@ void InstrumentDevice::onFailed(const QString &what)
   if (!m_isOpen)
     return;   // our own close()
   setErrorString(tr("%1: %2").arg(m_address.text(), what));
-  qCWarning(lcInstrument) << "instrument:" << errorString();
+  QString &logged = loggedErrors()[m_address.text()];
+  if (logged != errorString())
+  {
+    logged = errorString();
+    qCWarning(lcInstrument) << "instrument:" << errorString();
+  }
   close();
   Q_EMIT finished();
 }
