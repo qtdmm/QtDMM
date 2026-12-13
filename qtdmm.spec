@@ -42,7 +42,6 @@ rm -rf %{buildroot}%{_datadir}/licenses/%{name}
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
-%{_datadir}/mime/packages/%{appid}.xml
 appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 QT_QPA_PLATFORM=offscreen %ctest
 
@@ -51,6 +50,7 @@ QT_QPA_PLATFORM=offscreen %ctest
 %doc AUTHORS README.md CHANGELOG.md
 %{_bindir}/%{name}
 %{_datadir}/applications/%{appid}.desktop
+%{_datadir}/mime/packages/%{appid}.xml
 %{_datadir}/icons/hicolor/*/apps/%{appid}.png
 %{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg
 %{_mandir}/man1/%{name}.1*
@@ -58,6 +58,8 @@ QT_QPA_PLATFORM=offscreen %ctest
 %{_metainfodir}/*.xml
 %dir %{_datadir}/%{name}
 %dir %{_datadir}/%{name}/translations
+# the package qtdmm for scripts and the example scripts
+%{_datadir}/%{name}/python/
 
 %changelog
 %autochangelog
