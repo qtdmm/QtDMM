@@ -51,8 +51,8 @@ int main(int argc, char **argv)
   check(std::isnan(zero.deviation(0.005)), "nominal 0: no deviation in percent");
 
   // --- 4. words ---
-  check(pct.describe("V") == QString("4.9V to 5.1V (5V ± 2 %)"), "describe percent: " + pct.describe("V"));
-  check(rng.describe("Ohm") == QString("10Ohm to 12Ohm"), "describe range: " + rng.describe("Ohm"));
+  check(pct.describe("V") == QString("4.9 V to 5.1 V (5 V ± 2 %)"), "describe percent: " + pct.describe("V"));
+  check(rng.describe("Ohm") == QString("10 Ohm to 12 Ohm"), "describe range: " + rng.describe("Ohm"));
   check(LimitTest::verdictText(LimitTest::High) == "FAIL HI" && LimitTest::verdictText(LimitTest::NoVerdict).isEmpty(),
         "verdict texts");
 

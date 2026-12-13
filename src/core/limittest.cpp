@@ -14,7 +14,7 @@ namespace
 {
 QString eng(double v, const QString &unit)
 {
-  return EngNumberValidator::engText(v) + unit;
+  return unit.isEmpty() ? EngNumberValidator::engText(v) : EngNumberValidator::engText(v) + " " + unit;
 }
 }
 
