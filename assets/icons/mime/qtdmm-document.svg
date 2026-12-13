@@ -3,7 +3,7 @@
   <title>QtDMM file</title>
   <path d="M34,6 H172 L226,60 V242 Q226,250 218,250 H34 Q26,250 26,242 V14 Q26,6 34,6 Z" fill="#f7f7f5" stroke="#5a5a5a" stroke-width="5" stroke-linejoin="round"/>
   <path d="M172,6 V52 Q172,60 180,60 H226 Z" fill="#c9cbc8" stroke="#5a5a5a" stroke-width="5" stroke-linejoin="round"/>
-  <svg x="39.0" y="58" width="178" height="178" viewBox="25.5 22.5 1536 1536">
+  <g transform="translate(36.045,55.393) scale(0.115885)">
   
   <defs>
     <clipPath id="panel">
@@ -118,5 +118,5 @@
 
   <!-- base -->
   <rect x="192" y="1490" width="1203" height="46" fill="#2b2b2b"/>
-</svg>
+</g>
 </svg>
