@@ -14,7 +14,12 @@ namespace
 {
 constexpr quint32 kCoreProgram = 395183;
 constexpr quint32 kCoreVersion = 1;
-enum CoreProc : quint32 { CreateLink = 10, DeviceWrite = 11, DeviceRead = 12, DeviceClear = 15, DestroyLink = 23 };
+// core procedures (no typed enum: lupdate loses the tr() texts after one)
+constexpr quint32 CreateLink = 10;
+constexpr quint32 DeviceWrite = 11;
+constexpr quint32 DeviceRead = 12;
+constexpr quint32 DeviceClear = 15;
+constexpr quint32 DestroyLink = 23;
 
 constexpr quint32 kFlagEnd = 0x08;     // device_write: the message ends with this block
 constexpr quint32 kReasonEnd = 0x04;   // device_read: the message ends with this block
