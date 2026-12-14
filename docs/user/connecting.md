@@ -228,9 +228,16 @@ port is one entry, `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port
   its desktop entry `owon-vds-tiny`) and *Start when connecting* starts it
   whenever the device is connected and the software does not answer yet.
   Only for an address of this computer.
-- VXI-11 (`TCPIP0::host::inst0::INSTR`) and HiSLIP
-  (`TCPIP0::host::hislip0::INSTR`) are understood as addresses but not yet
-  usable; they will follow.
+- **VXI-11**, the older LAN protocol of VISA: choose it as *Connection*, or
+  paste the VISA name (`TCPIP0::192.168.1.20::inst0::INSTR`). The device is
+  `inst0` on nearly every instrument; a GPIB gateway has others
+  (`gpib0,22`). QtDMM asks port 111 of the instrument for the VXI-11 port,
+  so a firewall has to let both through. It has a device clear: after a
+  question without answer the instrument is cleared. Tested against other
+  programs' and QtDMM's own side of the protocol, not yet with a real
+  instrument - tell us how yours works.
+- HiSLIP (`TCPIP0::host::hislip0::INSTR`) is understood as an address but
+  not yet usable; it will follow.
 
 ### OWON SPM series (power supply with multimeter)
 

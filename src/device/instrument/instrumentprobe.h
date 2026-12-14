@@ -5,6 +5,7 @@
 #include <QObject>
 #include <QTimer>
 
+class InstrumentDevice;
 class QTcpSocket;
 
 /// Asks an instrument on the network "*IDN?" once, without blocking: for
@@ -16,7 +17,7 @@ class InstrumentProbe : public QObject
 public:
   explicit InstrumentProbe(QObject *parent = nullptr);
   /// Asks the instrument of @p entry ("TCPIP host:port", a VISA SOCKET
-  /// name); failed() at once when it is no such entry.
+  /// or VXI-11 name); failed() at once when it is no such entry.
   void ask(const QString &entry);
 
   static constexpr int kTimeoutMs = 3000;
@@ -27,9 +28,11 @@ Q_SIGNALS:
   void failed(const QString &why);
 
 private:
+  void closeAll();
   void finish(const QString &identity, const QString &why);
 
   QTcpSocket *m_socket = nullptr;
+  InstrumentDevice *m_device = nullptr;   ///< VXI-11
   QTimer      m_timer;
   QByteArray  m_buffer;
 };

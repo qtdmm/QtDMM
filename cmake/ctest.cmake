@@ -193,6 +193,9 @@ if (BUILD_TESTING)
 	## An instrument over a raw SCPI socket against one on localhost
 	qtdmm_add_test(instrument_net test_instrumentnet tests/test_instrumentnet.cpp)
 
+	## The VXI-11 client against QtDMM's own server and an awkward instrument
+	qtdmm_add_test(instrument_vxi11 test_vxi11link tests/test_vxi11link.cpp)
+
 	## USB-TMC transport against a pseudo terminal as the instrument: a question
 	## and its answer, a command without one, an instrument that goes away
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

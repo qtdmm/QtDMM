@@ -4,6 +4,7 @@
 #include "device/scpi/scpi.h"
 
 #include "device/instrument/tcprawlink.h"
+#include "device/instrument/vxi11link.h"
 #include "device/transports/usbtmc.h"
 
 #include <QCoreApplication>
@@ -34,8 +35,9 @@ std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QStri
     case InstrumentAddress::Kind::Socket:
       return std::make_unique<TcpRawLink>(address.host, address.port, InstrumentDevice::kTimeoutMs);
     case InstrumentAddress::Kind::Vxi11:
+      return std::make_unique<Vxi11Link>(address.host, address.name, InstrumentDevice::kTimeoutMs);
     case InstrumentAddress::Kind::Hislip:
-      *error = QCoreApplication::translate("InstrumentDevice", "VXI-11 and HiSLIP cannot be used yet (%1).").arg(address.text());
+      *error = QCoreApplication::translate("InstrumentDevice", "HiSLIP cannot be used yet (%1).").arg(address.text());
       return nullptr;
     case InstrumentAddress::Kind::None:
       break;
@@ -48,6 +50,11 @@ std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QStri
 // ---------------------------------------------------------------- worker
 
 InstrumentWorker::~InstrumentWorker() = default;
+
+void InstrumentWorker::closeLink()
+{
+  m_link.reset();
+}
 
 void InstrumentWorker::send(const QByteArray &message)
 {
@@ -126,6 +133,8 @@ bool InstrumentDevice::open(OpenMode mode)
   connect(this, &InstrumentDevice::sendRequested, m_worker, &InstrumentWorker::send, Qt::QueuedConnection);
   connect(m_worker, &InstrumentWorker::answer, this, &InstrumentDevice::onAnswer, Qt::QueuedConnection);
   connect(m_worker, &InstrumentWorker::failed, this, &InstrumentDevice::onFailed, Qt::QueuedConnection);
+  // the link goes in the thread it was used in: it says goodbye (Vxi11Link)
+  connect(m_thread, &QThread::finished, m_worker, &InstrumentWorker::closeLink, Qt::DirectConnection);
   m_thread->start();
   m_isOpen = true;
   return QIODevice::open(mode);
@@ -150,7 +159,7 @@ void InstrumentDevice::stopWorker()
   // a link's read ends within its timeout
   if (m_thread->wait(kTimeoutMs + 2000))
   {
-    delete m_worker;   // closes the descriptor
+    delete m_worker;
     delete m_thread;
   }
   else

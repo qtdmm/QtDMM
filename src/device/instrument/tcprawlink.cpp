@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/instrument/tcprawlink.h"
 
+#include "device/instrument/tcpconnect.h"
+
 #include <QCoreApplication>
 #include <QElapsedTimer>
-#include <QEventLoop>
 #include <QTcpSocket>
-#include <QTimer>
 
 namespace
 {
@@ -35,35 +35,12 @@ bool TcpRawLink::connected(const std::atomic<bool> &stop)
   if (m_wasConnected)
     return false;
   // made here, in the worker's thread, where it is used
-  m_socket = std::make_unique<QTcpSocket>();
-  m_socket->setSocketOption(QAbstractSocket::LowDelayOption, 1);
-  m_socket->connectToHost(m_host, m_port);
-  // waitForConnected() gives the attempt up when its time is over, so not
-  // in slices: a loop of its own ends on connected, an error, kConnectMs,
-  // or stop (looked at every kSliceMs; close() must not wait for seconds)
-  QEventLoop loop;
-  QObject::connect(m_socket.get(), &QTcpSocket::connected, &loop, &QEventLoop::quit);
-  QObject::connect(m_socket.get(), &QTcpSocket::errorOccurred, &loop, &QEventLoop::quit);
-  QTimer tick;
-  QObject::connect(&tick, &QTimer::timeout, &loop, [&loop, &stop] { if (stop.load()) loop.quit(); });
-  tick.start(kSliceMs);
-  QTimer::singleShot(kConnectMs, &loop, &QEventLoop::quit);
-  if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->state() != QAbstractSocket::UnconnectedState)
-    loop.exec();
+  m_socket = TcpConnect::open(m_host, m_port, stop, &m_error);
   if (!m_socket)
-    return false;   // the loop ran something that dropped the socket
-  if (m_socket->state() != QAbstractSocket::ConnectedState && m_socket->error() == QAbstractSocket::UnknownSocketError)
-    m_socket->abort();   // given up: kConnectMs over or stopped
-  if (m_socket->state() == QAbstractSocket::ConnectedState)
-  {
-    m_pending.clear();
-    m_wasConnected = true;
-    return true;
-  }
-  m_error = QCoreApplication::translate("InstrumentDevice", "No connection to %1:%2: %3")
-              .arg(m_host).arg(m_port).arg(m_socket->errorString());
-  m_socket.reset();
-  return false;
+    return false;
+  m_pending.clear();
+  m_wasConnected = true;
+  return true;
 }
 
 bool TcpRawLink::write(const QByteArray &line, const std::atomic<bool> &stop)
