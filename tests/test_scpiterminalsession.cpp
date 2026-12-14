@@ -1,0 +1,195 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+// ScpiTerminalSession against a small instrument on localhost (raw SCPI
+// socket): a question and its answer, a command only written, the order of
+// queued lines, a question without answer, SYST:ERR? after each line, an
+// entry that is no instrument, the instrument closing the connection.
+#include <QApplication>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QTcpServer>
+#include <QTcpSocket>
+
+#include "core/settings.h"
+#include "service/scpiterminalsession.h"
+#include "ui/scpiterminal.h"
+#include "testutil.h"
+
+namespace
+{
+/// Answers *IDN? and MEAS?, stays silent on FOO?; BAD is an unknown command,
+/// reported by the next SYST:ERR?. Remembers what it was sent.
+class FakeInstrument : public QObject
+{
+public:
+  FakeInstrument()
+  {
+    server.listen(QHostAddress::LocalHost, 0);
+    QObject::connect(&server, &QTcpServer::newConnection, this, [this]
+    {
+      client = server.nextPendingConnection();
+      QObject::connect(client, &QTcpSocket::readyRead, this, [this]
+      {
+        buffer += client->readAll();
+        for (qsizetype end; (end = buffer.indexOf('\n')) >= 0; buffer.remove(0, end + 1))
+        {
+          const QByteArray line = buffer.left(end);
+          received << line;
+          if (line == "*IDN?")
+            client->write("ACME,PSU1,42,1.0\n");
+          else if (line == "MEAS?")
+            client->write("1.234E+00\n");
+          else if (line == "BAD")
+            error = "-113,\"Undefined header\"";
+          else if (line == "SYST:ERR?")
+          {
+            client->write(error + "\n");
+            error = "0,\"No error\"";
+          }
+        }
+      });
+    });
+  }
+  QString entry() const { return QString("TCPIP 127.0.0.1:%1").arg(server.serverPort()); }
+  QTcpServer server;
+  QTcpSocket *client = nullptr;
+  QByteArray buffer;
+  QByteArrayList received;
+  QByteArray error = "0,\"No error\"";
+};
+
+struct Log
+{
+  explicit Log(ScpiTerminalSession &s)
+  {
+    QObject::connect(&s, &ScpiTerminalSession::sent, [this](const QString &l) { sent << l; });
+    QObject::connect(&s, &ScpiTerminalSession::answered, [this](const QString &l, const QByteArray &a, qint64)
+    { answers << l + " -> " + QString::fromUtf8(a); });
+    QObject::connect(&s, &ScpiTerminalSession::noAnswer, [this](const QString &l) { silent << l; });
+    QObject::connect(&s, &ScpiTerminalSession::instrumentError, [this](const QString &l, const QString &e)
+    { errors << l + ": " + e; });
+    QObject::connect(&s, &ScpiTerminalSession::failed, [this](const QString &w) { failure = w.isEmpty() ? "?" : w; });
+    QObject::connect(&s, &ScpiTerminalSession::idle, [this] { ++idles; });
+  }
+  QStringList sent, answers, silent, errors;
+  QString failure;
+  int idles = 0;
+};
+}   // namespace
+
+int main(int argc, char **argv)
+{
+  if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+  QApplication app(argc, argv);
+
+  // a question, a command, the order of what was queued
+  {
+    FakeInstrument inst;
+    ScpiTerminalSession s;
+    Log log(s);
+    check(s.open(inst.entry()), "open: " + s.error());
+    s.send("  *IDN?  ");
+    s.send("VOLT 5");
+    s.send("");
+    s.send("MEAS?");
+    check(waitFor([&] { return log.answers.size() == 2 && s.pending() == 0; }), "answers: " + log.answers.join(" | "));
+    check(log.answers == QStringList{ "*IDN? -> ACME,PSU1,42,1.0", "MEAS? -> 1.234E+00" }, "answers in order: " + log.answers.join(" | "));
+    check(log.sent == QStringList{ "*IDN?", "VOLT 5", "MEAS?" }, "sent trimmed, the empty line left out: " + log.sent.join(" | "));
+    check(waitFor([&] { return inst.received.size() == 3; }) && inst.received[1] == "VOLT 5", "the command reached the instrument");
+    check(log.idles > 0, "idle at the end");
+  }
+
+  // a question without answer: reported after the timeout, the next goes on
+  {
+    FakeInstrument inst;
+    ScpiTerminalSession s;
+    Log log(s);
+    s.open(inst.entry());
+    s.send("FOO?");
+    s.send("*IDN?");
+    check(waitFor([&] { return !log.answers.isEmpty(); }, ScpiTerminalSession::kAnswerTimeoutMs + 3000), "after the silence");
+    check(log.silent == QStringList{ "FOO?" }, "FOO? without answer: " + log.silent.join(" | "));
+    check(log.answers == QStringList{ "*IDN? -> ACME,PSU1,42,1.0" }, "*IDN? answered after it: " + log.answers.join(" | "));
+  }
+
+  // SYST:ERR? after each line: only an error is reported
+  {
+    FakeInstrument inst;
+    ScpiTerminalSession s;
+    Log log(s);
+    s.setErrorCheck(true);
+    s.open(inst.entry());
+    s.send("VOLT 5");
+    s.send("BAD");
+    s.send("MEAS?");
+    check(waitFor([&] { return !log.answers.isEmpty() && s.pending() == 0; }, 5000), "error check: done");
+    check(log.errors == QStringList{ "BAD: -113,\"Undefined header\"" }, "error check: only BAD: " + log.errors.join(" | "));
+    check(log.answers == QStringList{ "MEAS? -> 1.234E+00" }, "error check: SYST:ERR? is no answer of its own: " + log.answers.join(" | "));
+    check(inst.received.count("SYST:ERR?") == 3, "error check: asked after each line");
+  }
+
+  // no instrument entry; the instrument closes the connection
+  {
+    ScpiTerminalSession s;
+    check(!s.open("COM3") && !s.error().isEmpty() && !s.isOpen(), "COM3 is no instrument: " + s.error());
+    FakeInstrument inst;
+    Log log(s);
+    s.open(inst.entry());
+    s.send("*IDN?");
+    check(waitFor([&] { return !log.answers.isEmpty(); }), "before the close");
+    inst.client->close();
+    s.send("MEAS?");
+    check(waitFor([&] { return !log.failure.isEmpty() || !log.silent.isEmpty(); }, ScpiTerminalSession::kAnswerTimeoutMs + 3000),
+          "closed by the instrument: reported");
+  }
+
+  // the window: connect, a line typed and sent, its answer in the log, the history kept
+  {
+    FakeInstrument inst;
+    QTemporaryDir cfg;
+    Settings settings("terminal", cfg.path());
+    {
+      ScpiTerminal term(&settings);
+      term.show();
+      term.connectTo(inst.entry());
+      auto *input = term.findChild<QLineEdit *>(QString(), Qt::FindDirectChildrenOnly);
+      const auto edits = term.findChildren<QLineEdit *>();
+      for (QLineEdit *e : edits)
+        if (e->placeholderText().startsWith("*IDN?"))
+          input = e;
+      auto *log = term.findChild<QPlainTextEdit *>();
+      check(input && log, "window: input and log");
+      check(waitFor([&] { return log->toPlainText().contains("ACME,PSU1"); }), "window: *IDN? asked on connect: " + log->toPlainText());
+      check(term.windowTitle().startsWith("ACME,PSU1"), "window: title names the instrument: " + term.windowTitle());
+      input->setText("MEAS?");
+      QMetaObject::invokeMethod(input, "returnPressed");
+      check(waitFor([&] { return log->toPlainText().contains("< 1.234E+00"); }), "window: answer in the log: " + log->toPlainText());
+      check(input->text().isEmpty(), "window: input emptied");
+      if (!qEnvironmentVariableIsEmpty("QTDMM_TEST_SHOT"))
+        term.grab().save(qEnvironmentVariable("QTDMM_TEST_SHOT"));
+      term.close();
+    }
+    ScpiTerminal again(&settings);
+    QLineEdit *input = nullptr;
+    for (QLineEdit *e : again.findChildren<QLineEdit *>())
+      if (e->placeholderText().startsWith("*IDN?"))
+        input = e;
+    again.connectTo(inst.entry());
+    QKeyEvent up(QEvent::KeyPress, Qt::Key_Up, Qt::NoModifier);
+    QApplication::sendEvent(input, &up);
+    check(input->text() == "MEAS?", "window: history kept after a restart: " + input->text());
+  }
+
+  // lines that may switch an output on
+  for (const char *on : { "OUTP ON", "outp 1", "OUTPut:STATe ON", "OUTP2:STAT 1", ":SOUR1:OUTP ON", "VOLT 5;:OUTP 1", "INST CH1;OUTP ON" })
+    check(ScpiTerminalSession::switchesOutputOn(on), QString("switches on: ") + on);
+  for (const char *off : { "OUTP OFF", "OUTP 0", "OUTP?", "*RST", "VOLT 1", "OUTP:PROT:CLE", "OUTPUT2:STATE OFF" })
+    check(!ScpiTerminalSession::switchesOutputOn(off), QString("does not switch on: ") + off);
+
+  if (failed == 0)
+    qInfo() << "All SCPI terminal session tests passed.";
+  return failed == 0 ? 0 : 1;
+}

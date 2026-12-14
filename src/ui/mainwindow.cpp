@@ -38,6 +38,7 @@
 #include <cmath>
 
 #include "core/applog.h"
+#include "ui/scpiterminal.h"
 #include "ui/mainwindow.h"
 #include "core/powersupply.h"
 #include "ui/frameclock.h"
@@ -3098,6 +3099,12 @@ void MainWindow::createExtraActions()
     m_logDlg->raise();
     m_logDlg->activateWindow();
   });
+  m_scpiTerminalAction = new QAction(tr("SCPI terminal..."), this);
+  m_scpiTerminalAction->setObjectName("action_ScpiTerminal");
+  m_scpiTerminalAction->setWhatsThis(tr("<html><head/><body><p><span style=\" font-weight:600;\">SCPI terminal</span></p>"
+                                        "<p>Talks SCPI with an instrument by hand: its address, the lines to send with "
+                                        "their history, and what it answered.</p></body></html>"));
+  connect(m_scpiTerminalAction, &QAction::triggered, this, [this] { showScpiTerminal(); });
   m_fullScreen = new QAction(tr("&Full screen"), this);
   m_fullScreen->setObjectName("action_FullScreen");
   m_fullScreen->setCheckable(true);
@@ -3360,6 +3367,17 @@ void MainWindow::on_action_About_triggered()
   }
 }
 
+void MainWindow::showScpiTerminal(const QString &entry)
+{
+  if (!m_scpiTerminal)
+    m_scpiTerminal = new ScpiTerminal(m_wid->settings(), this);
+  if (!entry.isEmpty())
+    m_scpiTerminal->connectTo(entry);
+  m_scpiTerminal->show();
+  m_scpiTerminal->raise();
+  m_scpiTerminal->activateWindow();
+}
+
 void MainWindow::on_action_Menu_triggered()
 {
   if (!m_menu)
@@ -3392,6 +3410,7 @@ void MainWindow::on_action_Menu_triggered()
     m_menu->addAction(action_Help);
     m_menu->addAction(action_Direct_help);
     m_menu->addAction(m_logAction);
+    m_menu->addAction(m_scpiTerminalAction);
     m_menu->addAction(action_About);
     m_menu->addAction(m_updateAction);
     m_menu->addSeparator();

@@ -1,0 +1,57 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <QMainWindow>
+#include <QStringList>
+
+class QCheckBox;
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QPlainTextEdit;
+class QPushButton;
+class ScpiTerminalSession;
+class Settings;
+
+/// A window of its own to talk SCPI with an instrument by hand: its address
+/// (TCPIP, VXI-11, HiSLIP, USB-TMC, a VISA name), a line to type with the
+/// history of the lines sent (also after a restart), and the log of what
+/// was sent and answered. A line that may switch an output on is sent only
+/// after a question. The talk itself is ScpiTerminalSession's.
+class ScpiTerminal : public QMainWindow
+{
+  Q_OBJECT
+public:
+  explicit ScpiTerminal(Settings *settings, QWidget *parent = nullptr);
+
+  /// Puts @p entry into the address field and connects to it.
+  void connectTo(const QString &entry);
+
+protected:
+  bool eventFilter(QObject *watched, QEvent *event) override;
+  void closeEvent(QCloseEvent *event) override;
+
+private:
+  void toggleConnection();
+  void sendLine();
+  void appendLog(const QString &html);
+  void addToHistory(const QString &line);
+  void updateState();
+  void saveLog();
+
+  Settings *m_settings;
+  ScpiTerminalSession *m_session;
+  QComboBox *m_address;
+  QPushButton *m_connect;
+  QLabel *m_identity;
+  QPlainTextEdit *m_log;
+  QLineEdit *m_input;
+  QPushButton *m_send;
+  QCheckBox *m_errorCheck;
+  QStringList m_history;     ///< newest last
+  int m_historyPos = -1;     ///< -1: the line being typed
+  QString m_typed;           ///< what was typed before going through the history
+  bool m_outputsConfirmed = false;   ///< "do not ask again" in this window
+  bool m_identityAsked = false;
+};
