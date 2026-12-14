@@ -90,21 +90,24 @@ void ScpiTerminalSession::next()
   while (m_current.isEmpty() && !m_queue.isEmpty() && isOpen())
   {
     const QString line = m_queue.dequeue();
+    const bool query = Scpi::isQuery(line.toUtf8());
     m_buffer.clear();
-    m_device->write(line.toUtf8() + '\n');
+    // a command and its SYST:ERR? in one message: InstrumentDevice drops a
+    // question written while two messages are still on their way
+    const bool askErrors = !query && m_errorCheck;
+    m_device->write(line.toUtf8() + '\n' + (askErrors ? kErrorQuery.toUtf8() + '\n' : QByteArray()));
     Q_EMIT sent(line);
     m_clock.start();
-    if (Scpi::isQuery(line.toUtf8()))
+    if (query)
     {
       m_current = line;
       m_timer.start(kAnswerTimeoutMs);
     }
-    else if (m_errorCheck)
+    else if (askErrors)
     {
       // a command: its errors are the answer to wait for
       m_current = kErrorQuery;
       m_errorFor = line;
-      m_device->write(kErrorQuery.toUtf8() + '\n');
       m_timer.start(kAnswerTimeoutMs);
     }
   }
