@@ -3547,77 +3547,79 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>qtdmm-bridge auf %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="577"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="581"/>
         <source>Another QtDMM: reads the values of its meter.</source>
         <translation>Ein anderes QtDMM: liest die Werte seines Messgeräts.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="583"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="587"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="615"/>
         <source>SCPI instrument</source>
         <translation>SCPI-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="585"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="589"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="617"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
         <translation>Ein Gerät, das SCPI im Netzwerk spricht. Wählen Sie sein Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="640"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="679"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>Kein Bluetooth-Adapter gefunden (oder der Bluetooth-Dienst läuft nicht).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="644"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="683"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth ist ausgeschaltet.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="646"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="685"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Diese Version von QtDMM hat kein Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="687"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="726"/>
         <source>BTHome device</source>
         <translation>BTHome-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="693"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="732"/>
         <source>encrypted (not read yet)</source>
         <translation>verschlüsselt (wird noch nicht gelesen)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="698"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="737"/>
         <source>Sends BTHome v2.</source>
         <translation>Sendet BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="699"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="738"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Sendet BTHome v2: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="703"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="742"/>
         <source>Victron device</source>
         <translation>Victron-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="703"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="742"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="704"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="743"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>Den Geräteschlüssel finden Sie in der App VictronConnect: Produktinfo, Sofortanzeige.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="730"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="769"/>
         <source>Bluetooth meter</source>
         <translation>Bluetooth-Messgerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="731"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="770"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Schalten Sie Bluetooth am Messgerät ein.</translation>
     </message>
@@ -6053,32 +6055,32 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
 <context>
     <name>InstrumentDevice</name>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="38"/>
-        <source>VXI-11 and HiSLIP cannot be used yet (%1).</source>
-        <translation>VXI-11 und HiSLIP können noch nicht genutzt werden (%1).</translation>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="40"/>
+        <source>HiSLIP cannot be used yet (%1).</source>
+        <translation>HiSLIP kann noch nicht genutzt werden (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="43"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="45"/>
         <source>Not an instrument: %1</source>
         <translation>Kein Messgerät: %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="197"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="206"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Empfangspufferlimit überschritten.</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="208"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="217"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/tcprawlink.cpp" line="63"/>
+        <location filename="../../src/device/instrument/tcpconnect.cpp" line="32"/>
         <source>No connection to %1:%2: %3</source>
         <translation>Keine Verbindung zu %1:%2: %3</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/tcprawlink.cpp" line="117"/>
+        <location filename="../../src/device/instrument/tcprawlink.cpp" line="94"/>
         <source>The answer of %1:%2 does not end</source>
         <translation>Die Antwort von %1:%2 hört nicht auf</translation>
     </message>
@@ -6118,16 +6120,94 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <source>%1 is in use by another program.</source>
         <translation>%1 wird von einem anderen Programm benutzt.</translation>
     </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="42"/>
+        <source>the device is not accessible</source>
+        <translation>das Gerät ist nicht zugänglich</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="43"/>
+        <source>the instrument has closed the link</source>
+        <translation>das Instrument hat die Verbindung geschlossen</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="44"/>
+        <source>the instrument takes no further connection</source>
+        <translation>das Instrument nimmt keine weitere Verbindung an</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="45"/>
+        <source>locked by another program</source>
+        <translation>von einem anderen Programm gesperrt</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="46"/>
+        <source>the instrument did not take the command in time</source>
+        <translation>das Instrument hat den Befehl nicht rechtzeitig angenommen</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="47"/>
+        <source>I/O error</source>
+        <translation>E/A-Fehler</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="48"/>
+        <source>invalid device name</source>
+        <translation>ungültiger Gerätename</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="49"/>
+        <source>VXI-11 error %1</source>
+        <translation>VXI-11-Fehler %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="91"/>
+        <source>%1 offers no VXI-11</source>
+        <translation>%1 bietet kein VXI-11</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
+        <source>%1 at %2: %3</source>
+        <translation>%1 an %2: %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="159"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="188"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="230"/>
+        <source>%1 sent no VXI-11 answer</source>
+        <translation>%1 hat keine VXI-11-Antwort gesendet</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="151"/>
+        <source>stopped</source>
+        <translation>angehalten</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="153"/>
+        <source>%1 does not answer</source>
+        <translation>%1 antwortet nicht</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="156"/>
+        <source>%1 refused a VXI-11 call</source>
+        <translation>%1 hat einen VXI-11-Aufruf abgelehnt</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="239"/>
+        <source>The answer of %1 does not end</source>
+        <translation>Die Antwort von %1 endet nicht</translation>
+    </message>
 </context>
 <context>
     <name>InstrumentProbe</name>
     <message>
-        <location filename="../../src/device/instrument/instrumentprobe.cpp" line="11"/>
+        <location filename="../../src/device/instrument/instrumentprobe.cpp" line="12"/>
         <source>No answer within %1 s.</source>
         <translation>Keine Antwort innerhalb von %1 s.</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentprobe.cpp" line="19"/>
+        <location filename="../../src/device/instrument/instrumentprobe.cpp" line="35"/>
         <source>Not a network address: %1</source>
         <translation>Keine Netzwerkadresse: %1</translation>
     </message>
@@ -6931,7 +7011,7 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <location filename="../../src/ui/mainwindow.cpp" line="1778"/>
         <location filename="../../src/ui/mainwindow.cpp" line="1784"/>
         <location filename="../../src/ui/mainwindow.cpp" line="4498"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6301"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6304"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
@@ -7360,37 +7440,37 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <translation>%1 wird nicht geöffnet, solange eine Aufnahme läuft. Beenden Sie zuerst die Aufnahme.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6369"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6372"/>
         <source>It was imported before: “%1”.</source>
         <translation>Er wurde schon einmal importiert: „%1“.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6372"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6375"/>
         <source>&amp;Open existing</source>
         <translation>&amp;Vorhandenen öffnen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6373"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6376"/>
         <source>Import &amp;again</source>
         <translation>&amp;Erneut importieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6453"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6456"/>
         <source>Bench loaded</source>
         <translation>Messplatz geladen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6457"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6460"/>
         <source>back in My devices: %1</source>
         <translation>wieder in Meine Geräte: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6459"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6462"/>
         <source>the programs of their alarms were left out, set them again in Alarms...</source>
         <translation>die Programme ihrer Alarme wurden weggelassen, bitte unter Alarme... neu setzen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6461"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6464"/>
         <source>%1 without its key: enter it in the device settings</source>
         <translation>%1 ohne Schlüssel: bitte in den Geräte-Einstellungen eingeben</translation>
     </message>
@@ -8302,7 +8382,7 @@ Die Formel bitte neu einrichten.</translation>
         <location filename="../../src/ui/mainwindow.cpp" line="6084"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6089"/>
         <location filename="../../src/ui/mainwindow.cpp" line="6111"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6334"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6337"/>
         <source>Discard</source>
         <translation>Verwerfen</translation>
     </message>
@@ -8318,24 +8398,24 @@ Die Formel bitte neu einrichten.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6172"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6301"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6334"/>
-        <location filename="../../src/ui/mainwindow.cpp" line="6370"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6304"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6337"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6373"/>
         <source>QtDMM: Load bench</source>
         <translation>QtDMM: Messplatz laden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6455"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6458"/>
         <source>a copy of it in the project</source>
         <translation>eine Kopie davon im Projekt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6604"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6607"/>
         <source>Project “%1”: no bench yet</source>
         <translation>Projekt „%1“: noch kein Messplatz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6605"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6608"/>
         <source>Benches in project “%1”:</source>
         <translation>Messplätze in Projekt „%1“:</translation>
     </message>
@@ -8346,37 +8426,37 @@ Die Formel bitte neu einrichten.</translation>
         <translation>%1 konnte nicht geschrieben werden.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6347"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6350"/>
         <source>The bench “%1” is imported to your benches (copied). The original stays as it is.</source>
         <translation>Der Messplatz „%1“ wird zu Ihren Messplätzen importiert (kopiert). Das Original bleibt unverändert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6349"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6352"/>
         <source>The bench “%1” is imported into the project “%2” (copied). The original stays as it is.</source>
         <translation>Der Messplatz „%1“ wird ins Projekt „%2“ importiert (kopiert). Das Original bleibt unverändert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6352"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6355"/>
         <source>The bench “%1” is imported from the project “%2” into “%3” (copied). The original stays as it is.</source>
         <translation>Der Messplatz „%1“ wird aus dem Projekt „%2“ in „%3“ importiert (kopiert). Das Original bleibt unverändert.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6373"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6376"/>
         <source>&amp;Import</source>
         <translation>&amp;Importieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6607"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6610"/>
         <source>Benches:</source>
         <translation>Messplätze:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6629"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6632"/>
         <source>Recent projects:</source>
         <translation>Letzte Projekte:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6731"/>
+        <location filename="../../src/ui/mainwindow.cpp" line="6734"/>
         <source>&amp;Clear list</source>
         <translation>Liste &amp;leeren</translation>
     </message>
@@ -8690,37 +8770,37 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
         <translation>RFC 2217 (Server für serielle Ports)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
         <source>Not yet available</source>
         <translation>Noch nicht verfügbar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="42"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="41"/>
         <source>Conn&amp;ection:</source>
         <translation>&amp;Verbindung:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="48"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="47"/>
         <source>Host name or IP address</source>
         <translation>Hostname oder IP-Adresse</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="49"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="48"/>
         <source>A VISA name (TCPIP0::host::5025::SOCKET) or host:port pasted here fills the fields</source>
         <translation>Ein VISA-Name (TCPIP0::host::5025::SOCKET) oder host:port, hier eingefügt, füllt die Felder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="54"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="53"/>
         <source>P&amp;ort:</source>
         <translation>P&amp;ort:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="58"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
         <source>&amp;Device:</source>
         <translation>&amp;Gerät:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="66"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="65"/>
         <source>&amp;Address:</source>
         <translation>Adr&amp;esse:</translation>
     </message>
@@ -10033,7 +10113,7 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
         <translation>QtDMM läuft schon mit diesen Einstellungen (Prozess %1).</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="325"/>
+        <location filename="../../src/main.cpp" line="330"/>
         <source>The running QtDMM does not answer, the files are not opened:
 %1</source>
         <translation>Das laufende QtDMM antwortet nicht, die Dateien werden nicht geöffnet:
@@ -12095,12 +12175,12 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
 <context>
     <name>ScriptRunner</name>
     <message>
-        <location filename="../../src/service/scriptrunner.cpp" line="136"/>
+        <location filename="../../src/service/scriptrunner.cpp" line="137"/>
         <source>The script is running already.</source>
         <translation>Das Skript läuft bereits.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptrunner.cpp" line="142"/>
+        <location filename="../../src/service/scriptrunner.cpp" line="143"/>
         <source>No Python found: install Python 3 or set the interpreter in the settings.</source>
         <translation>Kein Python gefunden: Python 3 installieren oder den Interpreter in den Einstellungen angeben.</translation>
     </message>
