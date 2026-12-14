@@ -1,0 +1,21 @@
+{
+  "comment": "IEEE 488.2 and SCPI commands every instrument knows (SCPI 1999, IEEE 488.2)",
+  "sets": [ { "models": [], "commands": [
+    { "command": "*IDN?", "usage": "manufacturer, model, serial number, firmware" },
+    { "command": "*RST", "usage": "resets the instrument to its defaults" },
+    { "command": "*CLS", "usage": "clears the status registers and the error queue" },
+    { "command": "*OPC?", "usage": "answers 1 when all commands before it are done" },
+    { "command": "*OPC", "usage": "sets the operation complete bit when all commands before it are done" },
+    { "command": "*WAI", "usage": "waits until all commands before it are done" },
+    { "command": "*ESR?", "usage": "the standard event register, read and cleared" },
+    { "command": "*ESE", "usage": "<mask> - which events count in the status byte" },
+    { "command": "*STB?", "usage": "the status byte" },
+    { "command": "*SRE", "usage": "<mask> - which status bits ask for service" },
+    { "command": "*TST?", "usage": "self-test: 0 passed" },
+    { "command": "*TRG", "usage": "triggers the instrument" },
+    { "command": "SYSTem:ERRor?", "usage": "the oldest error of the queue: <code>,\"<text>\"; 0 none" },
+    { "command": "SYSTem:VERSion?", "usage": "the SCPI version it speaks" },
+    { "command": "SYSTem:REMote", "usage": "remote control: locks the front panel keys on many instruments" },
+    { "command": "SYSTem:LOCal", "usage": "back to the front panel keys" }
+  ] } ]
+}

@@ -256,6 +256,24 @@ line* shows an error the instrument reports. A line that may switch an
 output on (`OUTP ON`) is sent only after a question. *Save log...* writes
 the log into the open project.
 
+The list before the line holds the commands the instrument's model knows,
+found by its `*IDN?` answer (manufacturer and model), then those every
+instrument knows (`*RST`, `SYST:ERR?` ...). One picked goes into the line;
+under the line a short usage shows for the command being typed, in short
+or long form (`MEAS:VOLT?`, `MEASure:VOLTage?`). QtDMM brings lists for a
+few models; your own go into `scpi-commands.json` in the config directory
+and come before the shipped ones:
+
+```json
+{ "sets": [ { "models": ["OWON,SPM"],
+              "commands": [ { "command": "VOLTage", "usage": "<volts> - the voltage set" } ] } ] }
+```
+
+`models` holds the start of "manufacturer,model" as `*IDN?` answers it (an
+empty list: every instrument); a command is written with its short form in
+capitals. A usage with ` - ` (arguments, then what it does) puts a blank
+after the command when it is picked.
+
 For a device QtDMM has connected and reads over SCPI (SCPI supplies,
 OWON SPM/SDS/XDM, Rigol DG, OpenOSC, another QtDMM ...), *SCPI terminal...*
 in its menu in the sidebar talks through that connection: the lines go

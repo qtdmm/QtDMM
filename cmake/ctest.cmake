@@ -201,6 +201,11 @@ if (BUILD_TESTING)
 
 	## The SCPI terminal against an instrument on localhost: answers, order, silence, SYST:ERR?, the window and its history
 	qtdmm_add_test(scpi_terminal_session test_scpiterminalsession tests/test_scpiterminalsession.cpp)
+	target_link_libraries(test_scpiterminalsession PRIVATE qtdmm_resources)   # the command files
+
+	## The terminal's command catalog: model keys, shipped and own files, short and long forms
+	qtdmm_add_test(scpi_commands test_scpicommands tests/test_scpicommands.cpp)
+	target_link_libraries(test_scpicommands PRIVATE qtdmm_resources)
 
 	## USB-TMC transport against a pseudo terminal as the instrument: a question
 	## and its answer, a command without one, an instrument that goes away

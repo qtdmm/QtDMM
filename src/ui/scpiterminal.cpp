@@ -64,7 +64,9 @@ ScpiTerminal::ScpiTerminal(Settings *settings, QWidget *parent)
   , m_identity(new QLabel(this))
   , m_log(new QPlainTextEdit(this))
   , m_input(new QLineEdit(this))
+  , m_commandBox(new QComboBox(this))
   , m_send(new QPushButton(tr("&Send"), this))
+  , m_usage(new QLabel(this))
   , m_errorCheck(new QCheckBox(tr("Ask SYST:ERR? after each &line"), this))
 {
   setObjectName("ScpiTerminal");
@@ -93,6 +95,20 @@ ScpiTerminal::ScpiTerminal(Settings *settings, QWidget *parent)
   m_input->installEventFilter(this);
   connect(m_input, &QLineEdit::returnPressed, this, &ScpiTerminal::sendLine);
   connect(m_send, &QPushButton::clicked, this, &ScpiTerminal::sendLine);
+  connect(m_input, &QLineEdit::textChanged, this, &ScpiTerminal::showUsage);
+
+  m_commandBox->setPlaceholderText(tr("Commands"));
+  m_commandBox->setToolTip(tr("The commands of the instrument's model: one picked goes into the line"));
+  m_commandBox->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+  connect(m_commandBox, &QComboBox::activated, this, &ScpiTerminal::insertCommand);
+  m_usage->setTextInteractionFlags(Qt::TextSelectableByMouse);
+  m_usage->setTextFormat(Qt::PlainText);
+  m_usage->setFont(mono);
+  m_usage->setForegroundRole(QPalette::PlaceholderText);
+  m_usage->setMinimumHeight(m_usage->fontMetrics().height());
+  QStringList catalogErrors;
+  m_catalog.load(QDir(m_settings->configDir()).filePath(QStringLiteral("scpi-commands.json")), &catalogErrors);
+  showCommandsFor({});
 
   m_errorCheck->setChecked(m_settings->getBool(kErrorCheckKey, false));
   m_errorCheck->setToolTip(tr("Asks the instrument's error queue after each line and shows an error it reports"));
@@ -113,6 +129,7 @@ ScpiTerminal::ScpiTerminal(Settings *settings, QWidget *parent)
   top->addWidget(m_address, 1);
   top->addWidget(m_connect);
   auto *bottom = new QHBoxLayout;
+  bottom->addWidget(m_commandBox);
   bottom->addWidget(m_input, 1);
   bottom->addWidget(m_send);
   auto *options = new QHBoxLayout;
@@ -131,8 +148,11 @@ ScpiTerminal::ScpiTerminal(Settings *settings, QWidget *parent)
   layout->addWidget(m_identity);
   layout->addWidget(m_log, 1);
   layout->addLayout(bottom);
+  layout->addWidget(m_usage);
   layout->addLayout(options);
   setCentralWidget(central);
+  for (const QString &error : std::as_const(catalogErrors))
+    appendLog(QStringLiteral("<span style=\"color:#c00000\">%1</span>").arg(error.toHtmlEscaped()));
 
   connect(m_session, &ScpiTerminalSession::sent, this, [this](const QString &line)
   {
@@ -145,6 +165,7 @@ ScpiTerminal::ScpiTerminal(Settings *settings, QWidget *parent)
       m_identityAsked = false;
       m_identity->setText(QString::fromUtf8(answer).trimmed());
       setWindowTitle(tr("%1 - SCPI terminal").arg(QString::fromUtf8(answer).section(',', 0, 1).trimmed()));
+      showCommandsFor(ScpiCommands::modelKey(QString::fromUtf8(answer)));
     }
     appendLog(QStringLiteral("<span style=\"color:gray\">%1</span> &lt; %2 <span style=\"color:gray\">(%3 ms)</span>")
               .arg(stamp(), shown(answer)).arg(ms));
@@ -207,6 +228,7 @@ void ScpiTerminal::toggleConnection()
     appendLog(QStringLiteral("<span style=\"color:gray\">%1 %2</span>").arg(stamp(), tr("closed").toHtmlEscaped()));
     m_identity->clear();
     setWindowTitle(tr("SCPI terminal"));
+    showCommandsFor({});
     if (std::exchange(m_throughDevice, false))
       m_address->setCurrentIndex(m_address->count() > 0 ? 0 : -1);
     updateState();
@@ -314,12 +336,40 @@ void ScpiTerminal::appendLog(const QString &html)
   m_log->appendHtml(html);
 }
 
+void ScpiTerminal::showCommandsFor(const QString &modelKey)
+{
+  m_commands = m_catalog.commandsFor(modelKey);
+  m_commandBox->clear();
+  for (const ScpiCommands::Command &command : std::as_const(m_commands))
+    m_commandBox->addItem(command.command);
+  m_commandBox->setCurrentIndex(-1);
+  showUsage();
+}
+
+void ScpiTerminal::insertCommand(int index)
+{
+  if (index < 0 || index >= m_commands.size())
+    return;
+  const ScpiCommands::Command &command = m_commands.at(index);
+  // a command that takes something gets the space for it
+  m_input->setText(command.usage.contains(QLatin1String(" - ")) ? command.command + ' ' : command.command);
+  m_commandBox->setCurrentIndex(-1);
+  m_input->setFocus();
+}
+
+void ScpiTerminal::showUsage()
+{
+  const ScpiCommands::Command *command = ScpiCommands::find(m_commands, m_input->text());
+  m_usage->setText(command ? command->command + QLatin1String("  ") + command->usage : QString());
+}
+
 void ScpiTerminal::updateState()
 {
   const bool open = m_session->isOpen();
   m_connect->setText(open ? tr("&Disconnect") : tr("&Connect"));
   m_address->setEnabled(!open);
   m_input->setEnabled(open);
+  m_commandBox->setEnabled(open);
   m_send->setEnabled(open);
 }
 
@@ -343,6 +393,7 @@ void ScpiTerminal::closeEvent(QCloseEvent *event)
   m_settings->save();
   m_session->close();
   m_identity->clear();
+  showCommandsFor({});
   setWindowTitle(tr("SCPI terminal"));
   updateState();
   QMainWindow::closeEvent(event);
