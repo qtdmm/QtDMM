@@ -89,6 +89,9 @@ public:
   bool    queueScpiTerminal(const QByteArray &line, quint64 tag);
   /// Whether the SCPI terminal can talk through this connection.
   bool    hasScpiTerminal() const;
+  /// A tag for queueScpiTerminal() no other line has: the terminal and the
+  /// capture window may talk through the same device.
+  static quint64 nextScpiTag();
   bool    queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands);
   /// The keys of DmmDecoder::keyNames() the meter has (DmmDecoder::hasKey());
   /// empty for a meter without.

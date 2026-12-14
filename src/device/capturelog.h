@@ -28,6 +28,8 @@ public:
     qint64     wall = 0;   ///< ms since the epoch
     QByteArray bytes;
     std::optional<DmmDecoder::DmmResponse> response;
+    QByteArray query;        ///< the question it answers (ScpiCapture), or empty
+    bool       noAnswer = false;   ///< the question got none: bytes empty
   };
   /// A frame kept, with what the meter showed (typed in by the user).
   struct Kept

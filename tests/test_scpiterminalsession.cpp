@@ -16,6 +16,8 @@
 #include <QTcpSocket>
 
 #include "core/safefile.h"
+#include "device/capturelog.h"
+#include "ui/dialogs/capturedlg.h"
 #include "core/settings.h"
 #include "device/meterconnection.h"
 #include "service/scpiserver.h"
@@ -188,6 +190,46 @@ int main(int argc, char **argv)
     check(!other.attach(nullptr, "None") && !other.error().isEmpty(), "device: none is refused");
     dmm.close();
     check(waitFor([&] { return !log.failure.isEmpty(); }), "device: closed, the session hears it");
+  }
+
+  // the capture of an SCPI instrument QtDMM does not know: each answer with its question
+  {
+    FakeInstrument inst;
+    MeterConnection dmm(nullptr);
+    DmmDecoder::DMMInfo info;
+    info.vendor = "ACME";
+    info.model = "PSU1";
+    info.protocol = FrameFormat::ScpiCapture;
+    dmm.setDmmInfo(info);
+    dmm.setFormat(FrameFormat::ScpiCapture);
+    dmm.setDevice(inst.entry());
+    dmm.open(false);
+    check(waitFor([&] { return dmm.isOpen(); }, 3000), "capture: open");
+    CaptureDlg dlg(&dmm, "ACME", nullptr);
+    waitFor([] { return false; }, 1500);   // a second and a half of polling
+    check(inst.received.isEmpty(), "capture: asks nothing by itself: " + QString::fromUtf8(inst.received.join(" | ")));
+    dlg.ask({ "*IDN?", "FOO?", "MEAS?" });
+    check(waitFor([&] { return dlg.log().frames().size() == 3; }, 15000),
+          QString("capture: three frames, got %1").arg(dlg.log().frames().size()));
+    const QList<CaptureLog::Frame> &frames = dlg.log().frames();
+    check(frames.size() == 3 && frames[0].query == "*IDN?" && frames[0].bytes == "ACME,PSU1,42,1.0",
+          "capture: *IDN? with its answer");
+    check(frames.size() == 3 && frames[1].query == "FOO?" && frames[1].noAnswer, "capture: FOO? without answer");
+    check(frames.size() == 3 && frames[2].query == "MEAS?" && frames[2].bytes == "1.234E+00", "capture: MEAS? after the silent one");
+    if (!qEnvironmentVariableIsEmpty("QTDMM_TEST_SHOT_CAPTURE"))
+    {
+      dlg.show();
+      dlg.grab().save(qEnvironmentVariable("QTDMM_TEST_SHOT_CAPTURE"));
+    }
+    auto *shown = dlg.findChild<QLineEdit *>("ui_captureShown");
+    shown->setText("1.234 V");
+    QMetaObject::invokeMethod(shown, "returnPressed");
+    check(dlg.log().kept().size() == 1 && dlg.log().kept()[0].frame.query == "MEAS?", "capture: the newest kept");
+    const QString yaml = dlg.yaml();
+    check(yaml.contains("protocol: ScpiCapture") && yaml.contains("query: \"MEAS?\"")
+          && yaml.contains("does not know this SCPI instrument"), "capture: query in the export:\n" + yaml);
+    check(!CaptureDlg::standardQuestions().contains("MEAS?"), "capture: MEAS? not asked by itself (it switches the meter)");
+    dmm.close();
   }
 
   // the window: connect, a line typed and sent, its answer in the log, the history kept

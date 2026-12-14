@@ -138,8 +138,6 @@ void DecoderScpi::connectionClosed()
 
 QByteArray DecoderScpi::pollRequest() const
 {
-  if (m_plan.isEmpty())
-    return {};
   // A queued write/query (e.g. VOLT 1.00 followed by VOLT?) keeps its
   // pairing until the reply arrives: replacing m_pending would make a late
   // reply look like the next measurement. One tick is skipped before the
@@ -175,6 +173,12 @@ QByteArray DecoderScpi::pollRequest() const
     if (!queued.before.isEmpty())
       out += queued.before + m_terminator;
     return out + queued.query + m_terminator;
+  }
+  // a plan without steps (ScpiCapture): only what was queued
+  if (m_plan.isEmpty())
+  {
+    m_pending.reset();
+    return {};
   }
 
   const Asked asked = next();

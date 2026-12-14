@@ -175,9 +175,13 @@ QString CaptureLog::yaml(const Header &header, bool allFrames) const
   const ProtocolInfo *protocol = protocolInfo(header.protocol);
   const QString device = QString("%1 %2").arg(header.vendor, header.model).trimmed();
   // a meter QtDMM does not know: frames cut at a pause, nothing read
-  const bool raw = header.protocol == FrameFormat::RawCapture;
+  const bool scpi = header.protocol == FrameFormat::ScpiCapture;
+  const bool raw = header.protocol == FrameFormat::RawCapture || scpi;
   QStringList out;
-  if (raw)
+  if (scpi)
+    out << "# QtDMM does not know this SCPI instrument yet: each frame is its answer"
+        << "# to the question in 'query', nothing was read from it.";
+  else if (raw)
     out << "# QtDMM does not know the protocol of this meter yet: each frame is what"
         << QString("# came before a pause of %1 ms, nothing was read from it.").arg(DecoderRawCapture::kGapMs);
   out << "# A capture of QtDMM: frames of the meter and what it showed, in the form of"
@@ -197,7 +201,10 @@ QString CaptureLog::yaml(const Header &header, bool allFrames) const
   {
     if (!k.step.isEmpty())
       out << "  # step " + k.step + (k.unexpected ? " - QtDMM read something else than the step wants" : QString());
-    out << "  - source_line: " + quoted(k.shown) << "    bytes: " + hex(k.frame.bytes);
+    out << "  - source_line: " + quoted(k.shown);
+    if (!k.frame.query.isEmpty())
+      out << "    query: " + quoted(QString::fromUtf8(k.frame.query));
+    out << "    bytes: " + hex(k.frame.bytes) + (k.frame.noAnswer ? QString("   # no answer") : QString());
     if (k.frame.response)
       out << "    reading: " + reading(*k.frame.response) << "    expect: " + expect(*k.frame.response);
     else if (!raw)
@@ -210,8 +217,10 @@ QString CaptureLog::yaml(const Header &header, bool allFrames) const
     out << "" << "frames:";
     for (const Frame &f : m_frames)
     {
-      QString line = QString("  - {t: %1, bytes: %2}")
-                       .arg(quoted(QDateTime::fromMSecsSinceEpoch(f.wall).toString("HH:mm:ss.zzz")), hex(f.bytes));
+      const QString query = f.query.isEmpty() ? QString() : ", query: " + quoted(QString::fromUtf8(f.query));
+      QString line = QString("  - {t: %1%2, bytes: %3}")
+                       .arg(quoted(QDateTime::fromMSecsSinceEpoch(f.wall).toString("HH:mm:ss.zzz")), query, hex(f.bytes))
+                     + (f.noAnswer ? QString("   # no answer") : QString());
       const QString read = readingText(f, header.protocol);
       if (raw)
         out << line;

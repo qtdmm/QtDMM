@@ -104,7 +104,7 @@ void ValueFeed::updateTexts()
         // frames arrive, but not of this value yet - or never, from a meter
         // QtDMM does not know: its bytes are only for the capture window
         case MeterConnection::LinkState::Connected:
-          notice = m_ctl->dmm() && m_ctl->dmm()->format() == FrameFormat::RawCapture ? tr("Capture only") : tr("Waiting for data");
+          notice = m_ctl->dmm() && (m_ctl->dmm()->format() == FrameFormat::RawCapture || m_ctl->dmm()->format() == FrameFormat::ScpiCapture) ? tr("Capture only") : tr("Waiting for data");
           break;
       }
   }

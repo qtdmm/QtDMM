@@ -231,6 +231,26 @@ captured this way yet.
 - The export says `protocol: RawCapture`. These pairs of bytes and display
   are what a new decoder is written from: attach the file to an issue.
 
+#### An SCPI instrument QtDMM does not know
+
+An instrument that speaks SCPI (over LAN, VXI-11, HiSLIP, USB-TMC or a
+serial port) sends nothing by itself, so the capture above stays empty. Set
+the model to *Manual* and the protocol to *Unknown SCPI instrument:
+questions and answers, for a capture*, with the instrument's address as
+port. QtDMM asks nothing by itself then; the capture window asks:
+
+- *Question* asks one line you type (`CONF?`, `SENS:VOLT:RANG?`).
+- *Standard questions* asks `*IDN?`, `*OPT?`, `SYST:VERS?`, `SYST:ERR?`,
+  `CONF?`, `FUNC?`, `SENS:FUNC?`, `READ?`, `FETC?`, then your own from *Own
+  questions...* (kept). `MEAS?` is not among them: without a function it
+  measures the default one and so switches the meter.
+- In a guided step, *Ask CONF?, FUNC?, SENS:FUNC?, READ?* asks what the
+  instrument is set to; type what its display shows and press Enter: all
+  these answers are kept with it.
+- Each frame is an answer with its question; a question without an answer
+  is kept as such. The export says `protocol: ScpiCapture` and has a
+  `query:` above each answer.
+
 In the file, each frame kept in a step has the step's name above it
 (`# step dc_v_neg`), with a note where QtDMM read something else, and the
 skipped steps are listed at the end.
