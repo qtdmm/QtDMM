@@ -83,6 +83,12 @@ public:
   bool    queueScpiQuery(const QByteArray &query, const QByteArray &before = {});
   /// Switches an output off with @p command before all that waits, @p query
   /// reads it back (DecoderScpi::queueUrgent()). False: no port open.
+  /// Sends the SCPI terminal's @p line between the decoder's questions
+  /// (DecoderScpi::queueTerminal()); false when the decoder speaks no SCPI
+  /// or the device is not open. Its answer comes as terminalAnswer().
+  bool    queueScpiTerminal(const QByteArray &line, quint64 tag);
+  /// Whether the SCPI terminal can talk through this connection.
+  bool    hasScpiTerminal() const;
   bool    queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands);
   /// The keys of DmmDecoder::keyNames() the meter has (DmmDecoder::hasKey());
   /// empty for a meter without.
@@ -146,6 +152,10 @@ Q_SIGNALS:
   void    response(const DmmDecoder::DmmResponse &response);
   /// A SCPI query reply (paired to its queued or periodic query).
   void    scpiAnswer(const QByteArray &query, const QString &answer);
+  /// The answer to the SCPI terminal's line @p tag (queueScpiTerminal()).
+  void    terminalAnswer(quint64 tag, const QByteArray &answer);
+  /// The terminal's line @p tag got no answer, or the connection closed.
+  void    terminalNoAnswer(quint64 tag);
   /// OWON power-supply output status and CV/CC/failure mode.
   void    powerStatus(bool output, int mode);
   /// One value of a decoded reading, once per DmmDecoder::DmmChannel of the

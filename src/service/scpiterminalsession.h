@@ -9,15 +9,17 @@
 #include <QTimer>
 
 class InstrumentDevice;
+class MeterConnection;
 
 /// The SCPI terminal's talk with one instrument, without a window: the lines
 /// typed are sent one after the other, a question ("?") waits for its answer
 /// or for kAnswerTimeoutMs, a command is only written. With errorCheck on,
 /// each line is followed by "SYST:ERR?" and its answer reported apart.
 ///
-/// The instrument is reached by its port entry (InstrumentAddress: TCPIP,
-/// VXI-11, HiSLIP, USB-TMC) on a link of its own; a device QtDMM has open
-/// on the same entry is not used here.
+/// The instrument is reached either by its port entry (open(): TCPIP,
+/// VXI-11, HiSLIP, USB-TMC, on a link of its own) or through a device QtDMM
+/// has connected (attach()): the lines go between the device's own
+/// questions, a command with "*OPC?" so that it has an answer to wait for.
 class ScpiTerminalSession : public QObject
 {
   Q_OBJECT
@@ -28,6 +30,10 @@ public:
   /// Opens @p entry; false (and error()) when it is no instrument entry or
   /// cannot be opened. An open session is closed first.
   bool open(const QString &entry);
+  /// Talks through the connected device @p connection (a SCPI decoder),
+  /// named @p name in messages; false (and error()) when it speaks no SCPI
+  /// or is not connected.
+  bool attach(MeterConnection *connection, const QString &name);
   void close();
   bool isOpen() const;
   QString entry() const { return m_entry; }
@@ -48,6 +54,9 @@ public:
   /// How long a question waits for its answer; longer than the link's own
   /// wait, so that its answer cannot come for the next question.
   static constexpr int kAnswerTimeoutMs = 2500;
+  /// Through a device: its own questions go on meanwhile and the decoder
+  /// asks a line again before it gives up (terminalNoAnswer()).
+  static constexpr int kDeviceTimeoutMs = 15000;
 
 Q_SIGNALS:
   /// @p line was written to the instrument.
@@ -65,15 +74,20 @@ Q_SIGNALS:
 
 private:
   void next();
+  void transmit(const QString &line);
   void onReadyRead();
+  void onAnswer(QByteArray answer);
   void onTimeout();
 
   QPointer<InstrumentDevice> m_device;
+  QPointer<MeterConnection> m_connection;
+  quint64 m_tag = 0;          ///< the line on its way through the device
   QString m_entry;
   QString m_error;
   QQueue<QString> m_queue;
   QString m_current;          ///< the question waiting for its answer
   QString m_errorFor;         ///< the line whose SYST:ERR? is on its way
+  bool m_isCommand = false;   ///< through a device: m_current is a command, its answer "*OPC?"'s
   bool m_errorCheck = false;
   QByteArray m_buffer;
   QElapsedTimer m_clock;

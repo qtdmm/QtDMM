@@ -64,6 +64,7 @@ public:
     int        step = -1;        ///< index into the plan; -1: no question known
     int        channel = 0;      ///< 1.. for a perChannel step, else 0
     QByteArray query;            ///< as sent, `{ch}` replaced
+    quint64    terminal = 0;     ///< the SCPI terminal's tag of a line it sent; 0: none
     bool       isValid() const { return step >= 0; }
   };
 
@@ -78,6 +79,11 @@ public:
   /// Queue a one-off SCPI query, preceded by optional write-only commands.
   /// Used by controls that need an authoritative read-back.
   void queueQuery(const QByteArray &query, const QByteArray &before = {});
+  /// A line of the SCPI terminal, sent between the plan's questions like a
+  /// queued query: a question as it is, a command followed by "*OPC?", so
+  /// that it has an answer too. Its answer goes to terminalAnswer() (not
+  /// to parseAnswer(), it is no reading), its silence to terminalNoAnswer().
+  void queueTerminal(const QByteArray &line, quint64 tag);
   /// Switches something off: @p command goes out on the next tick
   /// (urgentRequest()), @p query, its read-back, before all queued. What
   /// waits for the same read-back (an "on") goes, with @p dropCommands
@@ -93,6 +99,10 @@ public:
 Q_SIGNALS:
   /// A paired SCPI response and the query that elicited it.
   void answerReceived(const QByteArray &query, const QString &answer);
+  /// The answer to the terminal's line @p tag (queueTerminal()).
+  void terminalAnswer(quint64 tag, const QByteArray &answer);
+  /// The terminal's line @p tag got no answer; it is not asked again.
+  void terminalNoAnswer(quint64 tag);
 
 protected:
   /// @p terminator ends every command sent ("\n"; the Keysight's "\n\r\n").
@@ -130,7 +140,13 @@ private:
   static constexpr int kQueuedRetries = 2;  ///< a queued query sent again at most so often
   mutable int m_queuedWaits = 0;            ///< ticks a queued query waited for its answer
   mutable QMutex m_queueMutex;
-  mutable QQueue<QPair<QByteArray, QByteArray>> m_queries;
+  struct Queued
+  {
+    QByteArray query;
+    QByteArray before;
+    quint64    terminal = 0;
+  };
+  mutable QQueue<Queued> m_queries;
   mutable QByteArrayList m_urgent;   ///< queueUrgent()'s commands not written yet
   bool m_lastQueuedAnswer = false;
 };

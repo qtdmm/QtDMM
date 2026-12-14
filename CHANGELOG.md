@@ -4,7 +4,7 @@
 
 ### GUI
 
-- **SCPI terminal** — *Menu → SCPI terminal...* talks SCPI with an instrument by hand, in a window of its own: its address (TCPIP, VXI-11, HiSLIP, USB-TMC, a VISA name), the lines sent with their history (Up/Down, kept across restarts), the log with answers and their time, `SYST:ERR?` after each line if wanted, *Save log...*. A line that may switch an output on asks first.
+- **SCPI terminal** — *Menu → SCPI terminal...* talks SCPI with an instrument by hand, in a window of its own: its address (TCPIP, VXI-11, HiSLIP, USB-TMC, a VISA name), the lines sent with their history (Up/Down, kept across restarts), the log with answers and their time, `SYST:ERR?` after each line if wanted, *Save log...*. A line that may switch an output on asks first. *SCPI terminal...* in the menu of a connected SCPI device in the sidebar talks through its connection, between QtDMM's own questions (a command followed by `*OPC?`).
 - **VXI-11 instruments** — *Add device → Network* connects instruments over VXI-11 (`TCPIP::host::inst0::INSTR`) besides raw SCPI, with *Test*, and finds those announced as `_vxi-11._tcp`. Compared on the wire with lxi-tools and PyVISA-py; not tried with a real instrument yet.
 - **HiSLIP instruments** — the same for HiSLIP 1.0 (`TCPIP::host::hislip0::INSTR`, announced as `_hislip._tcp`), synchronized mode, device clear after a question without answer. Not tried with a real instrument yet.
 

@@ -26,6 +26,8 @@
 #include <QToolBar>
 #include <QVBoxLayout>
 
+#include <utility>
+
 namespace
 {
 const QString kGeometryKey = QStringLiteral("ScpiTerminal/geometry");
@@ -159,6 +161,8 @@ ScpiTerminal::ScpiTerminal(Settings *settings, QWidget *parent)
   });
   connect(m_session, &ScpiTerminalSession::failed, this, [this](const QString &why)
   {
+    if (std::exchange(m_throughDevice, false))
+      m_address->setCurrentIndex(m_address->count() > 0 ? 0 : -1);
     appendLog(QStringLiteral("<span style=\"color:#c00000\">%1 %2</span>")
               .arg(stamp(), tr("connection lost: %1").arg(why).toHtmlEscaped()));
     updateState();
@@ -178,6 +182,23 @@ void ScpiTerminal::connectTo(const QString &entry)
   toggleConnection();
 }
 
+void ScpiTerminal::attachTo(MeterConnection *connection, const QString &name)
+{
+  if (m_session->isOpen())
+    m_session->close();
+  m_throughDevice = true;
+  m_address->setEditText(name);
+  if (!m_session->attach(connection, name))
+  {
+    m_throughDevice = false;
+    appendLog(QStringLiteral("<span style=\"color:#c00000\">%1 %2</span>")
+              .arg(stamp(), m_session->error().toHtmlEscaped()));
+    updateState();
+    return;
+  }
+  connected(tr("talking through %1, between its own questions").arg(name));
+}
+
 void ScpiTerminal::toggleConnection()
 {
   if (m_session->isOpen())
@@ -186,12 +207,15 @@ void ScpiTerminal::toggleConnection()
     appendLog(QStringLiteral("<span style=\"color:gray\">%1 %2</span>").arg(stamp(), tr("closed").toHtmlEscaped()));
     m_identity->clear();
     setWindowTitle(tr("SCPI terminal"));
+    if (std::exchange(m_throughDevice, false))
+      m_address->setCurrentIndex(m_address->count() > 0 ? 0 : -1);
     updateState();
     return;
   }
   const QString entry = m_address->currentText().trimmed();
   if (entry.isEmpty())
     return;
+  m_throughDevice = false;
   if (!m_session->open(entry))
   {
     appendLog(QStringLiteral("<span style=\"color:#c00000\">%1 %2</span>")
@@ -199,8 +223,6 @@ void ScpiTerminal::toggleConnection()
     updateState();
     return;
   }
-  appendLog(QStringLiteral("<span style=\"color:gray\">%1 %2</span>")
-            .arg(stamp(), tr("connected to %1").arg(entry).toHtmlEscaped()));
   // the address goes first in the list of the last ones
   QStringList addresses;
   addresses << entry;
@@ -212,6 +234,12 @@ void ScpiTerminal::toggleConnection()
   m_address->setCurrentIndex(0);
   m_settings->setString(kAddressesKey, addresses.join('\n'));
   m_settings->save();
+  connected(tr("connected to %1").arg(entry));
+}
+
+void ScpiTerminal::connected(const QString &what)
+{
+  appendLog(QStringLiteral("<span style=\"color:gray\">%1 %2</span>").arg(stamp(), what.toHtmlEscaped()));
   m_identityAsked = true;
   m_session->send(QStringLiteral("*IDN?"));
   updateState();

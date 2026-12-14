@@ -256,9 +256,18 @@ line* shows an error the instrument reports. A line that may switch an
 output on (`OUTP ON`) is sent only after a question. *Save log...* writes
 the log into the open project.
 
-The terminal opens a connection of its own: an instrument that QtDMM has
-open as a device and that takes only one connection (USB-TMC, many on the
-network) is not reachable from it while the device is connected.
+For a device QtDMM has connected and reads over SCPI (SCPI supplies,
+OWON SPM/SDS/XDM, Rigol DG, OpenOSC, another QtDMM ...), *SCPI terminal...*
+in its menu in the sidebar talks through that connection: the lines go
+between QtDMM's own questions, which go on meanwhile. A command is followed
+by `*OPC?` there, so the terminal knows when the instrument took it. Its
+answers are not readings and change nothing on the front panel; a setpoint
+or an output switched here shows there with the device's next read-back.
+Binary blocks do not fit between the device's lines: ask those on a
+connection of the terminal's own. With an address typed in, the terminal
+opens a connection of its own; an instrument that takes only one
+connection (USB-TMC, many on the network) is not reachable that way while
+QtDMM has it connected as a device - use its menu then.
 
 ### OWON SPM series (power supply with multimeter)
 

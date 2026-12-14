@@ -11,14 +11,16 @@ class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
+class MeterConnection;
 class ScpiTerminalSession;
 class Settings;
 
 /// A window of its own to talk SCPI with an instrument by hand: its address
 /// (TCPIP, VXI-11, HiSLIP, USB-TMC, a VISA name), a line to type with the
 /// history of the lines sent (also after a restart), and the log of what
-/// was sent and answered. A line that may switch an output on is sent only
-/// after a question. The talk itself is ScpiTerminalSession's.
+/// was sent and answered. Or through a device QtDMM has connected, between
+/// its own questions (attachTo()). A line that may switch an output on is
+/// sent only after a question. The talk itself is ScpiTerminalSession's.
 class ScpiTerminal : public QMainWindow
 {
   Q_OBJECT
@@ -27,6 +29,9 @@ public:
 
   /// Puts @p entry into the address field and connects to it.
   void connectTo(const QString &entry);
+  /// Talks through the connected device @p connection, named @p name: its
+  /// own questions go on, the lines typed go between them.
+  void attachTo(MeterConnection *connection, const QString &name);
 
 protected:
   bool eventFilter(QObject *watched, QEvent *event) override;
@@ -34,6 +39,7 @@ protected:
 
 private:
   void toggleConnection();
+  void connected(const QString &what);
   void sendLine();
   void appendLog(const QString &html);
   void addToHistory(const QString &line);
@@ -54,4 +60,5 @@ private:
   QString m_typed;           ///< what was typed before going through the history
   bool m_outputsConfirmed = false;   ///< "do not ask again" in this window
   bool m_identityAsked = false;
+  bool m_throughDevice = false;   ///< attached to a device, not on a link of its own
 };

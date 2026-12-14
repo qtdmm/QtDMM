@@ -163,7 +163,11 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
     m_decoder = DmmDecoder::getInstance(df);
     m_readerThread->setDecoder(m_decoder);
     if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
+    {
       connect(scpi, &DecoderScpi::answerReceived, this, &MeterConnection::scpiAnswer);
+      connect(scpi, &DecoderScpi::terminalAnswer, this, &MeterConnection::terminalAnswer);
+      connect(scpi, &DecoderScpi::terminalNoAnswer, this, &MeterConnection::terminalNoAnswer);
+    }
     if (auto *owon = qobject_cast<DecoderOwonSPM *>(m_decoder.get()))
       connect(owon, &DecoderOwonSPM::powerStatus, this, &MeterConnection::powerStatus);
     if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
@@ -195,6 +199,20 @@ bool MeterConnection::queueScpiQuery(const QByteArray &query, const QByteArray &
   else
     return false;
   return true;
+}
+
+bool MeterConnection::queueScpiTerminal(const QByteArray &line, quint64 tag)
+{
+  auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get());
+  if (!scpi || !isOpen())
+    return false;
+  scpi->queueTerminal(line, tag);
+  return true;
+}
+
+bool MeterConnection::hasScpiTerminal() const
+{
+  return qobject_cast<DecoderScpi *>(m_decoder.get()) != nullptr;
 }
 
 bool MeterConnection::queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands)

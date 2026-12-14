@@ -25,6 +25,7 @@
 #include "device/dmmdecoder.h"
 #include "device/instrument/instrumentaddress.h"
 #include "device/metersetup.h"
+#include "device/scpi/decoderscpi.h"
 #include "logic/integralnode.h"
 #include "logic/legacynodes.h"
 #include "ui/devicesymbol.h"
@@ -946,6 +947,18 @@ void DeviceSidebar::openMenu(QTreeWidgetItem *item, const QPoint &pos)
   menu.addSeparator();
   // its frames with what it showed, for a report of what is read wrong
   QAction *capture = addCaptureAction(menu, id);
+  // SCPI by hand, between its own questions
+  QAction *terminal = nullptr;
+  if (const std::optional<MyDevice> d = m_library->find(id); d && !d->isNode())
+  {
+    const MeterSetup setup = MeterSetup::fromKeys(d->keys);
+    const auto decoder = setup.knownModel ? DmmDecoder::getInstance(setup.format) : nullptr;
+    if (qobject_cast<DecoderScpi *>(decoder.get()))
+    {
+      terminal = menu.addAction(tr("SCPI te&rminal..."));
+      terminal->setEnabled(connected);
+    }
+  }
   // an integral back to 0 by hand
   QAction *zero = nullptr;
   if (const std::optional<MyDevice> d = m_library->find(id); d && d->isNode())
@@ -973,6 +986,8 @@ void DeviceSidebar::openMenu(QTreeWidgetItem *item, const QPoint &pos)
     Q_EMIT limitsRequested(id);
   else if (capture && chosen == capture)
     Q_EMIT captureRequested(id);
+  else if (terminal && chosen == terminal)
+    Q_EMIT scpiTerminalRequested(id);
   else if (zero && chosen == zero)
     Q_EMIT nodeResetRequested(id);
   else if (chosen && chosen == close)

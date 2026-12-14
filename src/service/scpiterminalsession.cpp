@@ -4,9 +4,12 @@
 
 #include "device/instrument/instrumentaddress.h"
 #include "device/instrument/instrumentdevice.h"
+#include "device/meterconnection.h"
 #include "device/scpi/scpi.h"
 
 #include <QRegularExpression>
+
+#include <utility>
 
 namespace
 {
@@ -54,12 +57,59 @@ bool ScpiTerminalSession::open(const QString &entry)
   return true;
 }
 
+bool ScpiTerminalSession::attach(MeterConnection *connection, const QString &name)
+{
+  close();
+  m_error.clear();
+  if (!connection || !connection->hasScpiTerminal())
+  {
+    m_error = tr("%1 speaks no SCPI").arg(name);
+    return false;
+  }
+  if (!connection->isOpen())
+  {
+    m_error = tr("%1 is not connected").arg(name);
+    return false;
+  }
+  m_connection = connection;
+  m_entry = name;
+  connect(connection, &MeterConnection::terminalAnswer, this, [this](quint64 tag, const QByteArray &answer)
+  {
+    if (tag == m_tag && !m_current.isEmpty())
+      onAnswer(answer);
+  });
+  connect(connection, &MeterConnection::terminalNoAnswer, this, [this](quint64 tag)
+  {
+    if (tag == m_tag && !m_current.isEmpty())
+      onTimeout();
+  });
+  connect(connection, &MeterConnection::linkStateChanged, this, [this](MeterConnection::LinkState state)
+  {
+    if (state == MeterConnection::LinkState::Connected || !m_connection || m_connection->isOpen())
+      return;
+    const QString why = tr("%1 was disconnected").arg(m_entry);
+    close();
+    m_error = why;
+    Q_EMIT failed(why);
+  });
+  connect(connection, &QObject::destroyed, this, [this]
+  {
+    const QString why = tr("%1 was closed").arg(m_entry);
+    m_connection = nullptr;
+    close();
+    m_error = why;
+    Q_EMIT failed(why);
+  });
+  return true;
+}
+
 void ScpiTerminalSession::close()
 {
   m_timer.stop();
   m_queue.clear();
   m_current.clear();
   m_errorFor.clear();
+  m_isCommand = false;
   m_buffer.clear();
   if (m_device)
   {
@@ -68,11 +118,16 @@ void ScpiTerminalSession::close()
     m_device->deleteLater();
     m_device = nullptr;
   }
+  if (m_connection)
+  {
+    m_connection->disconnect(this);
+    m_connection = nullptr;
+  }
 }
 
 bool ScpiTerminalSession::isOpen() const
 {
-  return m_device && m_device->isOpen();
+  return (m_device && m_device->isOpen()) || (m_connection && m_connection->isOpen());
 }
 
 void ScpiTerminalSession::send(const QString &line)
@@ -85,31 +140,47 @@ void ScpiTerminalSession::send(const QString &line)
     next();
 }
 
+void ScpiTerminalSession::transmit(const QString &line)
+{
+  m_buffer.clear();
+  if (m_connection)
+  {
+    // between the device's own questions; a command gets "*OPC?" for an answer
+    m_connection->queueScpiTerminal(line.toUtf8(), ++m_tag);
+    m_timer.start(kDeviceTimeoutMs);
+  }
+  else
+  {
+    m_device->write(line.toUtf8() + '\n');
+    m_timer.start(kAnswerTimeoutMs);
+  }
+}
+
 void ScpiTerminalSession::next()
 {
   while (m_current.isEmpty() && !m_queue.isEmpty() && isOpen())
   {
     const QString line = m_queue.dequeue();
     const bool query = Scpi::isQuery(line.toUtf8());
-    m_buffer.clear();
-    // a command and its SYST:ERR? in one message: InstrumentDevice drops a
-    // question written while two messages are still on their way
-    const bool askErrors = !query && m_errorCheck;
-    m_device->write(line.toUtf8() + '\n' + (askErrors ? kErrorQuery.toUtf8() + '\n' : QByteArray()));
+    // on a link of its own a command and its SYST:ERR? go in one message:
+    // InstrumentDevice drops a question written while two are on their way
+    const bool askErrors = !query && !m_connection && m_errorCheck;
+    transmit(askErrors ? line + QLatin1Char('\n') + kErrorQuery : line);
     Q_EMIT sent(line);
     m_clock.start();
-    if (query)
+    if (query || m_connection)
     {
       m_current = line;
-      m_timer.start(kAnswerTimeoutMs);
+      m_isCommand = !query;
     }
     else if (askErrors)
     {
       // a command: its errors are the answer to wait for
       m_current = kErrorQuery;
       m_errorFor = line;
-      m_timer.start(kAnswerTimeoutMs);
     }
+    else
+      m_timer.stop();
   }
   if (m_current.isEmpty() && m_queue.isEmpty())
     Q_EMIT idle();
@@ -121,30 +192,35 @@ void ScpiTerminalSession::onReadyRead()
   // InstrumentDevice hands over one answer at a time, ending with LF
   if (!m_buffer.endsWith('\n') || m_current.isEmpty())
     return;
-  QByteArray answer = m_buffer;
+  const QByteArray answer = m_buffer;
   m_buffer.clear();
+  onAnswer(answer);
+}
+
+void ScpiTerminalSession::onAnswer(QByteArray answer)
+{
   while (answer.endsWith('\n') || answer.endsWith('\r'))
     answer.chop(1);
   m_timer.stop();
   const QString line = m_current;
+  const bool command = std::exchange(m_isCommand, false);
   m_current.clear();
   if (!m_errorFor.isEmpty())
   {
-    const QString errorLine = m_errorFor;
-    m_errorFor.clear();
+    const QString errorLine = std::exchange(m_errorFor, QString());
     const QString text = QString::fromUtf8(answer).trimmed();
     if (!text.startsWith(QLatin1Char('0')) && !text.startsWith(QLatin1String("+0")))
       Q_EMIT instrumentError(errorLine, text);
   }
   else
   {
-    Q_EMIT answered(line, answer, m_clock.elapsed());
+    if (!command)   // a command's answer is its "*OPC?"
+      Q_EMIT answered(line, answer, m_clock.elapsed());
     if (m_errorCheck && isOpen())
     {
       m_current = kErrorQuery;
       m_errorFor = line;
-      m_device->write(kErrorQuery.toUtf8() + '\n');
-      m_timer.start(kAnswerTimeoutMs);
+      transmit(kErrorQuery);
       return;
     }
   }
@@ -153,9 +229,11 @@ void ScpiTerminalSession::onReadyRead()
 
 void ScpiTerminalSession::onTimeout()
 {
-  const QString line = m_current;
+  m_timer.stop();
+  const QString line = m_isCommand ? m_current + QStringLiteral(" (*OPC?)") : m_current;
   m_current.clear();
   m_errorFor.clear();
+  m_isCommand = false;
   m_buffer.clear();
   Q_EMIT noAnswer(line);
   next();

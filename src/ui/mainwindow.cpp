@@ -1768,6 +1768,14 @@ void MainWindow::createSidebar()
     dlg->raise();
     dlg->activateWindow();
   });
+  connect(m_sidebar, &DeviceSidebar::scpiTerminalRequested, this, [this, openController](const QString &id)
+  {
+    MeterController *ctl = openController(id);
+    if (!ctl || !ctl->dmm())
+      return;
+    showScpiTerminal();
+    m_scpiTerminal->attachTo(ctl->dmm(), ctl->deviceName().isEmpty() ? ctl->sourceInfo().name : ctl->deviceName());
+  });
   // an alarm of a meter marks the graph while it shows a value of it
   connect(m_session, &DeviceSession::opened, this, [this](MeterController *ctl)
   {

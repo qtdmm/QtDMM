@@ -867,6 +867,38 @@ int main(int argc, char **argv)
         if (polls != QByteArrayList { "VOLT 1.00\nVOLT?\n", "", "VOLT?\n", "", "VOLT?\n", "" } || after.isEmpty() || after == "VOLT?\n")
           bad("a queued query without answer must not stop the plan");
       }
+      if (auto *q = qobject_cast<DecoderScpi *>(spm.get()))
+      {
+        // the SCPI terminal: a question as it is, a command with *OPC?, the
+        // answers to it and not to parseAnswer(), silence and a close told
+        QList<QPair<quint64, QByteArray>> answers;
+        QList<quint64> silent;
+        QObject::connect(q, &DecoderScpi::terminalAnswer, [&](quint64 tag, const QByteArray &a) { answers << qMakePair(tag, a); });
+        QObject::connect(q, &DecoderScpi::terminalNoAnswer, [&](quint64 tag) { silent << tag; });
+        spm->decode("0\n", 0);   // whatever was pending
+        q->queueTerminal(" SYST:VERS? ", 7);
+        if (spm->pollRequest() != "SYST:VERS?\n")
+          bad("terminal: a question goes out as it is");
+        if (spm->decode("1999.0\n", 0) || !q->lastWasQueuedAnswer() || answers != QList{ qMakePair(quint64(7), QByteArray("1999.0")) })
+          bad("terminal: the answer is the terminal's, no reading");
+        q->queueTerminal("VOLT 3", 8);
+        if (spm->pollRequest() != "VOLT 3\n*OPC?\n")
+          bad("terminal: a command is followed by *OPC?");
+        spm->decode("1\n", 0);
+        if (answers.size() != 2 || answers.last().first != 8)
+          bad("terminal: the command's *OPC? answers it");
+        q->queueTerminal("FOO?", 9);
+        for (int k = 0; k < 7; ++k)
+          spm->pollRequest();
+        if (silent != QList<quint64>{ 9 })
+          bad("terminal: a question without answer is told once");
+        q->queueTerminal("BAR?", 10);
+        q->queueQuery("OUTP?");
+        q->queueUrgent("OUTP?", "OUTP OFF", true);   // an off does not drop the terminal's line
+        q->connectionClosed();
+        if (silent != QList<quint64>{ 9, 10 })
+          bad("terminal: its lines dropped by a close are told");
+      }
     }
     // UT117C (synthetic frames, ut117c.md): the poll and the keys as the
     // app sends them, keys greyed out by function, NCV, µF and low
