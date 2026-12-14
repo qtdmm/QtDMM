@@ -1,0 +1,151 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <QColor>
+#include <QJsonObject>
+#include <QList>
+#include <QObject>
+#include <QString>
+
+#include <limits>
+
+class OffKeeper;
+class RequestDeadlines;
+
+/// What a device with switchable outputs has, whatever it puts out: the
+/// base of PowerSupply and FunctionGenerator.
+///
+/// - **Channels:** a subclass keeps its channel states and settings (which
+///   extend ChannelCommon and SettingsCommon) and says how many it has with
+///   channelsResized(); valid() and the rest go by that count.
+/// - **Outputs:** requestOutput() switches one on (onRequested() first, for
+///   the arming); off goes through the OffKeeper, which repeats the command
+///   until confirmOutput() reports it, also for allOff(), the emergency off
+///   (OutputRegistry), which works even while control is not allowed.
+/// - **Requests:** a request is sendable() while the channel is shown,
+///   connected and controlAllowed(); one waiting for its read-back fails
+///   after confirmTimeout() (deadlines(), the subclass's expired()).
+/// - **Settings:** the channel settings as JSON (settingsJson()), the part
+///   every device has written by SettingsCommon.
+///
+/// Hooks for what differs: outputsDisarmed() (allOff, disconnected),
+/// outputConfirmed(), blocksExternal(), confirmTimeoutChanged().
+class OutputDevice : public QObject
+{
+  Q_OBJECT
+public:
+  static constexpr double kNone = std::numeric_limits<double>::quiet_NaN();
+  static constexpr int kDefaultConfirmTimeout = 2000;   ///< ms
+
+  /// Where a request stands.
+  enum class SetState
+  {
+    Idle,       ///< nothing asked yet
+    Pending,    ///< sent, not read back yet
+    Confirmed,  ///< read back
+    Failed      ///< refused or no answer: error says why
+  };
+  /// What every channel's state has.
+  struct ChannelCommon
+  {
+    bool    output = false;      ///< confirmed by the device
+    bool    external = false;    ///< set from outside (a logic node): the knobs are locked
+    bool    connected = true;
+    QString error;               ///< why the last request failed
+  };
+  /// What every channel's settings have.
+  struct SettingsCommon
+  {
+    bool    shown = true;
+    QColor  color;               ///< invalid: the device's default colour
+    /// "shown" and "color" into @p o.
+    void    putJson(QJsonObject &o) const;
+    /// The same read back from @p o.
+    void    readJson(const QJsonObject &o);
+  };
+
+  explicit OutputDevice(QObject *parent = nullptr);
+  ~OutputDevice() override;
+
+  virtual int channelCount() const = 0;
+  /// The settings of all channels, for the workspace.
+  QJsonObject settingsJson() const;
+  /// Every channel's settings from @p o; a channel not in it gets the defaults.
+  void    setSettingsJson(const QJsonObject &o);
+  /// The channels the user did not hide.
+  QList<int> shownChannels() const;
+  /// The channel's colour: the user's, or the device's default.
+  QColor  color(int ch) const;
+
+  /// Switches the output of @p ch; false when it may not be sent.
+  bool    requestOutput(int ch, bool on);
+  /// Every shown output off, also while control is not allowed.
+  void    allOff();
+  /// The output of @p ch off, repeated until confirmed.
+  void    switchOff(int ch);
+  /// Whether an off waits for its confirmation.
+  bool    offPending() const;
+  QList<int> offPendingChannels() const;
+  /// How long a request waits for its read-back (ms).
+  int     confirmTimeout() const;
+  void    setConfirmTimeout(int ms);
+  /// Whether QtDMM may set this device (the SCPI server's permission).
+  virtual bool controlAllowed() const { return true; }
+
+Q_SIGNALS:
+  void    stateChanged(int ch);
+  void    settingsChanged(int ch);
+  void    offPendingChanged();
+  /// An output is about to be switched on (arming, scripts).
+  void    onRequested(int ch);
+  /// What the device puts out changed (a set value, the generator's output).
+  void    setpointChanged(int ch);
+
+protected:
+  virtual void sendOutput(int ch, bool on) = 0;
+  /// The off command; @p dropOthers: allOff() runs, commands waiting may go.
+  virtual void sendOff(int ch, bool dropOthers) { Q_UNUSED(dropOthers); sendOutput(ch, false); }
+
+  /// The device reported the output of @p ch.
+  void    confirmOutput(int ch, bool on);
+  void    setExternal(int ch, bool external);
+  void    setConnected(bool connected);
+  /// The subclass has @p n channels now (its lists resized): the deadlines
+  /// follow, settingsChanged() for each.
+  void    channelsResized(int n);
+  bool    valid(int ch) const { return ch >= 0 && ch < m_channels; }
+  bool    sendable(int ch) const;
+  /// The deadlines of the requests, one per channel; the subclass connects
+  /// their expiry.
+  RequestDeadlines *deadlines() const { return m_deadlines; }
+
+  virtual ChannelCommon &common(int ch) = 0;
+  virtual const ChannelCommon &common(int ch) const = 0;
+  virtual const SettingsCommon &commonSettings(int ch) const = 0;
+  virtual QJsonObject channelSettingsJson(int ch) const = 0;
+  /// The settings of @p ch from @p o (empty: the defaults).
+  virtual void setChannelSettingsJson(int ch, const QJsonObject &o) = 0;
+  virtual QColor defaultColorOf(int ch) const = 0;
+
+  /// allOff() or the connection lost (the supply drops its arming).
+  virtual void outputsDisarmed() {}
+  /// The output of @p ch changed, after stateChanged().
+  virtual void outputConfirmed(int ch) { Q_UNUSED(ch); }
+  /// Whether a channel set from outside takes no requests at all.
+  virtual bool blocksExternal() const { return false; }
+  /// setConfirmTimeout() for the subclass's other deadlines.
+  virtual void confirmTimeoutChanged(int ms) { Q_UNUSED(ms); }
+
+  /// NaN as no entry: JSON has no NaN.
+  static void   putNumber(QJsonObject &o, const char *key, double v);
+  static double number(const QJsonObject &o, const char *key, double fallback);
+  /// Equal, NaN equal to NaN.
+  static bool   same(double a, double b);
+
+private:
+  OffKeeper *m_off;
+  RequestDeadlines *m_deadlines;
+  bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
+  int     m_channels = 0;
+};

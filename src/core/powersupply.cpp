@@ -1,33 +1,9 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/powersupply.h"
-#include "core/offkeeper.h"
 #include "core/requestdeadlines.h"
 
-#include <QJsonArray>
-#include <QScopedValueRollback>
-
 #include <cmath>
-
-namespace
-{
-// NaN as no entry: JSON has no NaN
-void putNumber(QJsonObject &o, const char *key, double v)
-{
-  if (!std::isnan(v))
-    o.insert(key, v);
-}
-
-double number(const QJsonObject &o, const char *key, double fallback)
-{
-  return o.contains(key) ? o.value(key).toDouble(fallback) : fallback;
-}
-
-bool same(double a, double b)
-{
-  return (std::isnan(a) && std::isnan(b)) || a == b;
-}
-}
 
 // ---------------------------------------------------------------- settings
 
@@ -40,9 +16,7 @@ bool PowerSupply::ChannelSettings::operator==(const ChannelSettings &o) const
 QJsonObject PowerSupply::ChannelSettings::toJson() const
 {
   QJsonObject o;
-  o.insert("shown", shown);
-  if (color.isValid())
-    o.insert("color", color.name());
+  putJson(o);
   putNumber(o, "uMin", uMin);
   putNumber(o, "uMax", uMax);
   o.insert("stepCoarse", stepCoarse);
@@ -53,8 +27,7 @@ QJsonObject PowerSupply::ChannelSettings::toJson() const
 PowerSupply::ChannelSettings PowerSupply::ChannelSettings::fromJson(const QJsonObject &o)
 {
   ChannelSettings s;
-  s.shown = o.value("shown").toBool(true);
-  s.color = o.contains("color") ? QColor(o.value("color").toString()) : QColor();
+  s.readJson(o);
   s.uMin = number(o, "uMin", kNone);
   s.uMax = number(o, "uMax", kNone);
   s.stepCoarse = qMax(1e-6, number(o, "stepCoarse", s.stepCoarse));
@@ -65,27 +38,17 @@ PowerSupply::ChannelSettings PowerSupply::ChannelSettings::fromJson(const QJsonO
 // ---------------------------------------------------------------- the supply
 
 PowerSupply::PowerSupply(QObject *parent)
-  : QObject(parent), m_deadlines(new RequestDeadlines(this)), m_currentDeadlines(new RequestDeadlines(this))
-  , m_protectionDeadlines(new RequestDeadlines(this))
+  : OutputDevice(parent), m_currentDeadlines(new RequestDeadlines(this)), m_protectionDeadlines(new RequestDeadlines(this))
 {
-  m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
-  connect(m_off, &OffKeeper::pendingChanged, this, &PowerSupply::offPendingChanged);
-  m_deadlines->setTimeout(kDefaultConfirmTimeout);
-  connect(m_deadlines, &RequestDeadlines::expired, this, &PowerSupply::expired);
+  connect(deadlines(), &RequestDeadlines::expired, this, &PowerSupply::expired);
   m_currentDeadlines->setTimeout(kDefaultConfirmTimeout);
   connect(m_currentDeadlines, &RequestDeadlines::expired, this, &PowerSupply::currentExpired);
   m_protectionDeadlines->setTimeout(kDefaultConfirmTimeout);
   connect(m_protectionDeadlines, &RequestDeadlines::expired, this, &PowerSupply::protectionExpired);
 }
 
-int PowerSupply::confirmTimeout() const
+void PowerSupply::confirmTimeoutChanged(int ms)
 {
-  return m_deadlines->timeout();
-}
-
-void PowerSupply::setConfirmTimeout(int ms)
-{
-  m_deadlines->setTimeout(ms);
   m_currentDeadlines->setTimeout(ms);
   m_protectionDeadlines->setTimeout(ms);
 }
@@ -110,28 +73,9 @@ void PowerSupply::setSettings(int ch, const ChannelSettings &settings)
   Q_EMIT settingsChanged(ch);
 }
 
-QJsonObject PowerSupply::settingsJson() const
+void PowerSupply::setChannelSettingsJson(int ch, const QJsonObject &o)
 {
-  QJsonArray channels;
-  for (const ChannelSettings &s : m_settings)
-    channels.append(s.toJson());
-  return QJsonObject{ { "channels", channels } };
-}
-
-void PowerSupply::setSettingsJson(const QJsonObject &o)
-{
-  const QJsonArray channels = o.value("channels").toArray();
-  for (int ch = 0; ch < int(m_settings.size()); ++ch)
-    setSettings(ch, ch < channels.size() ? ChannelSettings::fromJson(channels[ch].toObject()) : ChannelSettings());
-}
-
-QList<int> PowerSupply::shownChannels() const
-{
-  QList<int> list;
-  for (int ch = 0; ch < int(m_settings.size()); ++ch)
-    if (m_settings[ch].shown)
-      list << ch;
-  return list;
+  setSettings(ch, o.isEmpty() ? ChannelSettings() : ChannelSettings::fromJson(o));
 }
 
 double PowerSupply::minVoltage(int ch) const
@@ -155,18 +99,7 @@ QColor PowerSupply::defaultColor(int ch)
   return colors[qBound(0, ch, kMaxChannels - 1)];
 }
 
-QColor PowerSupply::color(int ch) const
-{
-  const QColor chosen = settings(ch).color;
-  return chosen.isValid() ? chosen : defaultColor(ch);
-}
-
 // ---------------------------------------------------------------- requests
-
-bool PowerSupply::sendable(int ch) const
-{
-  return valid(ch) && m_settings[ch].shown && m_states[ch].connected && controlAllowed();
-}
 
 bool PowerSupply::requestVoltage(int ch, double u)
 {
@@ -179,7 +112,7 @@ bool PowerSupply::requestVoltage(int ch, double u)
   s.requested = v;
   s.setState = SetState::Pending;
   s.error.clear();
-  m_deadlines->start(ch);
+  deadlines()->start(ch);
   Q_EMIT stateChanged(ch);
   sendVoltage(ch, v);
   return true;
@@ -266,53 +199,12 @@ void PowerSupply::protectionExpired(int ch)
     failProtection(ch, tr("No answer"));
 }
 
-bool PowerSupply::requestOutput(int ch, bool on)
-{
-  if (!sendable(ch))
-    return false;
-  if (!on)
-    switchOff(ch);
-  else
-  {
-    Q_EMIT onRequested(ch);
-    m_off->forget(ch);
-    sendOutput(ch, true);
-  }
-  return true;
-}
-
 void PowerSupply::setArmed(bool armed)
 {
   if (m_armed == armed)
     return;
   m_armed = armed;
   Q_EMIT armedChanged(armed);
-}
-
-void PowerSupply::allOff()
-{
-  setArmed(false);
-  // off is always safe: also while set from outside or not released for
-  // control (the emergency off, OutputRegistry)
-  const QScopedValueRollback<bool> drop(m_dropOthers, true);
-  for (int ch : shownChannels())
-    switchOff(ch);
-}
-
-void PowerSupply::switchOff(int ch)
-{
-  if (valid(ch) && m_settings[ch].shown)
-    m_off->want(ch);
-}
-
-bool PowerSupply::offPending() const
-{
-  return m_off->pending();
-}
-
-QList<int> PowerSupply::offPendingChannels() const
-{
-  return m_off->channels();
 }
 
 void PowerSupply::expired(int ch)
@@ -338,7 +230,7 @@ void PowerSupply::confirmVoltage(int ch, double u)
   s.setpoint = u;
   s.setState = SetState::Confirmed;
   s.error.clear();
-  m_deadlines->clear(ch);
+  deadlines()->clear(ch);
   Q_EMIT stateChanged(ch);
   if (changed)
     Q_EMIT setpointChanged(ch);
@@ -350,17 +242,7 @@ void PowerSupply::failVoltage(int ch, const QString &error)
     return;
   m_states[ch].setState = SetState::Failed;
   m_states[ch].error = error;
-  m_deadlines->clear(ch);
-  Q_EMIT stateChanged(ch);
-}
-
-void PowerSupply::confirmOutput(int ch, bool on)
-{
-  if (!on)
-    m_off->confirmed(ch);
-  if (!valid(ch) || m_states[ch].output == on)
-    return;
-  m_states[ch].output = on;
+  deadlines()->clear(ch);
   Q_EMIT stateChanged(ch);
 }
 
@@ -382,14 +264,6 @@ void PowerSupply::setMode(int ch, Mode mode)
   Q_EMIT stateChanged(ch);
 }
 
-void PowerSupply::setExternal(int ch, bool external)
-{
-  if (!valid(ch) || m_states[ch].external == external)
-    return;
-  m_states[ch].external = external;
-  Q_EMIT stateChanged(ch);
-}
-
 void PowerSupply::setFault(int ch, const QString &fault)
 {
   if (!valid(ch) || m_states[ch].fault == fault)
@@ -398,26 +272,12 @@ void PowerSupply::setFault(int ch, const QString &fault)
   Q_EMIT stateChanged(ch);
 }
 
-void PowerSupply::setConnected(bool connected)
-{
-  if (!connected)
-    setArmed(false);
-  for (int ch = 0; ch < int(m_states.size()); ++ch)
-    if (m_states[ch].connected != connected)
-    {
-      m_states[ch].connected = connected;
-      Q_EMIT stateChanged(ch);
-    }
-}
-
 void PowerSupply::channelsChanged()
 {
   const int n = qBound(0, channelCount(), kMaxChannels);
   m_states.resize(n);
   m_settings.resize(n);
-  m_deadlines->resize(n);
   m_currentDeadlines->resize(n);
   m_protectionDeadlines->resize(n);
-  for (int ch = 0; ch < n; ++ch)
-    Q_EMIT settingsChanged(ch);
+  channelsResized(n);
 }

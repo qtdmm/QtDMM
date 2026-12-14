@@ -2,35 +2,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/functiongenerator.h"
 
-#include <QJsonArray>
-#include <QScopedValueRollback>
-
 #include <cmath>
 
-#include "core/offkeeper.h"
 #include "core/requestdeadlines.h"
 
 namespace
 {
 using Shape = FunctionGenerator::Shape;
 using Value = FunctionGenerator::Value;
-
-// NaN as no entry: JSON has no NaN
-void putNumber(QJsonObject &o, const char *key, double v)
-{
-  if (!std::isnan(v))
-    o.insert(key, v);
-}
-
-double number(const QJsonObject &o, const char *key, double fallback)
-{
-  return o.contains(key) ? o.value(key).toDouble(fallback) : fallback;
-}
-
-bool same(double a, double b)
-{
-  return (std::isnan(a) && std::isnan(b)) || a == b;
-}
 
 // rounded by division: 3.3 stays 3.3, not 3.3000000000000003
 double roundTo(double v, int decimals)
@@ -68,9 +47,7 @@ bool FunctionGenerator::ChannelSettings::operator==(const ChannelSettings &o) co
 QJsonObject FunctionGenerator::ChannelSettings::toJson() const
 {
   QJsonObject o;
-  o.insert("shown", shown);
-  if (color.isValid())
-    o.insert("color", color.name());
+  putJson(o);
   putNumber(o, "ampMax", ampMax);
   putNumber(o, "offsetMax", offsetMax);
   o.insert("ampStepCoarse", ampStepCoarse);
@@ -83,8 +60,7 @@ QJsonObject FunctionGenerator::ChannelSettings::toJson() const
 FunctionGenerator::ChannelSettings FunctionGenerator::ChannelSettings::fromJson(const QJsonObject &o)
 {
   ChannelSettings s;
-  s.shown = o.value("shown").toBool(true);
-  s.color = o.contains("color") ? QColor(o.value("color").toString()) : QColor();
+  s.readJson(o);
   s.ampMax = number(o, "ampMax", kNone);
   s.offsetMax = number(o, "offsetMax", kNone);
   s.ampStepCoarse = qMax(1e-6, number(o, "ampStepCoarse", s.ampStepCoarse));
@@ -96,12 +72,9 @@ FunctionGenerator::ChannelSettings FunctionGenerator::ChannelSettings::fromJson(
 
 // ---------------------------------------------------------------- the generator
 
-FunctionGenerator::FunctionGenerator(QObject *parent) : QObject(parent), m_deadlines(new RequestDeadlines(this))
+FunctionGenerator::FunctionGenerator(QObject *parent) : OutputDevice(parent)
 {
-  m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
-  connect(m_off, &OffKeeper::pendingChanged, this, &FunctionGenerator::offPendingChanged);
-  m_deadlines->setTimeout(kDefaultConfirmTimeout);
-  connect(m_deadlines, &RequestDeadlines::expired, this, &FunctionGenerator::expired);
+  connect(deadlines(), &RequestDeadlines::expired, this, &FunctionGenerator::expired);
 }
 
 FunctionGenerator::~FunctionGenerator() = default;
@@ -124,28 +97,9 @@ void FunctionGenerator::setSettings(int ch, const ChannelSettings &settings)
   Q_EMIT settingsChanged(ch);
 }
 
-QJsonObject FunctionGenerator::settingsJson() const
+void FunctionGenerator::setChannelSettingsJson(int ch, const QJsonObject &o)
 {
-  QJsonArray channels;
-  for (const ChannelSettings &s : m_settings)
-    channels.append(s.toJson());
-  return QJsonObject{ { "channels", channels } };
-}
-
-void FunctionGenerator::setSettingsJson(const QJsonObject &o)
-{
-  const QJsonArray channels = o.value("channels").toArray();
-  for (int ch = 0; ch < int(m_settings.size()); ++ch)
-    setSettings(ch, ch < channels.size() ? ChannelSettings::fromJson(channels[ch].toObject()) : ChannelSettings());
-}
-
-QList<int> FunctionGenerator::shownChannels() const
-{
-  QList<int> list;
-  for (int ch = 0; ch < int(m_settings.size()); ++ch)
-    if (m_settings[ch].shown)
-      list << ch;
-  return list;
+  setSettings(ch, o.isEmpty() ? ChannelSettings() : ChannelSettings::fromJson(o));
 }
 
 double FunctionGenerator::maxFrequency(int ch, Shape shape) const
@@ -244,12 +198,6 @@ QColor FunctionGenerator::defaultColor(int ch)
   return colors[qBound(0, ch, kMaxChannels - 1)];
 }
 
-QColor FunctionGenerator::color(int ch) const
-{
-  const QColor chosen = settings(ch).color;
-  return chosen.isValid() ? chosen : defaultColor(ch);
-}
-
 QString FunctionGenerator::shapeName(Shape shape)
 {
   switch (shape)
@@ -273,27 +221,12 @@ FunctionGenerator::Shape FunctionGenerator::shapeOf(const QString &name)
 
 // ---------------------------------------------------------------- requests
 
-int FunctionGenerator::confirmTimeout() const
-{
-  return m_deadlines->timeout();
-}
-
-void FunctionGenerator::setConfirmTimeout(int ms)
-{
-  m_deadlines->setTimeout(ms);
-}
-
-bool FunctionGenerator::sendable(int ch) const
-{
-  return valid(ch) && m_settings[ch].shown && m_states[ch].connected && !m_states[ch].external && controlAllowed();
-}
-
 void FunctionGenerator::pending(int ch)
 {
   ChannelState &s = m_states[ch];
   s.setState = SetState::Pending;
   s.error.clear();
-  m_deadlines->start(ch);
+  deadlines()->start(ch);
   Q_EMIT stateChanged(ch);
 }
 
@@ -320,46 +253,6 @@ bool FunctionGenerator::requestValue(int ch, Value v, double value)
   return true;
 }
 
-bool FunctionGenerator::requestOutput(int ch, bool on)
-{
-  if (!sendable(ch))
-    return false;
-  if (!on)
-    switchOff(ch);
-  else
-  {
-    Q_EMIT onRequested(ch);
-    m_off->forget(ch);
-    sendOutput(ch, true);
-  }
-  return true;
-}
-
-void FunctionGenerator::allOff()
-{
-  // off is always safe: also while set from outside or not released for
-  // control (the emergency off, OutputRegistry)
-  const QScopedValueRollback<bool> drop(m_dropOthers, true);
-  for (int ch : shownChannels())
-    switchOff(ch);
-}
-
-void FunctionGenerator::switchOff(int ch)
-{
-  if (valid(ch) && m_settings[ch].shown)
-    m_off->want(ch);
-}
-
-bool FunctionGenerator::offPending() const
-{
-  return m_off->pending();
-}
-
-QList<int> FunctionGenerator::offPendingChannels() const
-{
-  return m_off->channels();
-}
-
 void FunctionGenerator::expired(int ch)
 {
   if (valid(ch) && m_states[ch].setState == SetState::Pending)
@@ -378,7 +271,7 @@ void FunctionGenerator::confirmShape(int ch, Shape shape, const QString &arbitra
   s.arbitrary = shape == Shape::Arbitrary ? arbitrary : QString();
   s.setState = SetState::Confirmed;
   s.error.clear();
-  m_deadlines->clear(ch);
+  deadlines()->clear(ch);
   Q_EMIT stateChanged(ch);
   if (changed)
     Q_EMIT setpointChanged(ch);
@@ -393,7 +286,7 @@ void FunctionGenerator::confirmValue(int ch, Value v, double value)
   s.value[size_t(v)] = value;
   s.setState = SetState::Confirmed;
   s.error.clear();
-  m_deadlines->clear(ch);
+  deadlines()->clear(ch);
   Q_EMIT stateChanged(ch);
   if (changed)
     Q_EMIT setpointChanged(ch);
@@ -405,37 +298,8 @@ void FunctionGenerator::failRequest(int ch, const QString &error)
     return;
   m_states[ch].setState = SetState::Failed;
   m_states[ch].error = error;
-  m_deadlines->clear(ch);
+  deadlines()->clear(ch);
   Q_EMIT stateChanged(ch);
-}
-
-void FunctionGenerator::confirmOutput(int ch, bool on)
-{
-  if (!on)
-    m_off->confirmed(ch);
-  if (!valid(ch) || m_states[ch].output == on)
-    return;
-  m_states[ch].output = on;
-  Q_EMIT stateChanged(ch);
-  Q_EMIT setpointChanged(ch);
-}
-
-void FunctionGenerator::setExternal(int ch, bool external)
-{
-  if (!valid(ch) || m_states[ch].external == external)
-    return;
-  m_states[ch].external = external;
-  Q_EMIT stateChanged(ch);
-}
-
-void FunctionGenerator::setConnected(bool connected)
-{
-  for (int ch = 0; ch < int(m_states.size()); ++ch)
-    if (m_states[ch].connected != connected)
-    {
-      m_states[ch].connected = connected;
-      Q_EMIT stateChanged(ch);
-    }
 }
 
 void FunctionGenerator::channelsChanged()
@@ -443,7 +307,5 @@ void FunctionGenerator::channelsChanged()
   const int n = qBound(0, channelCount(), kMaxChannels);
   m_states.resize(n);
   m_settings.resize(n);
-  m_deadlines->resize(n);
-  for (int ch = 0; ch < n; ++ch)
-    Q_EMIT settingsChanged(ch);
+  channelsResized(n);
 }
