@@ -153,6 +153,8 @@ meter working, please report it on the
 | Agilent | 34405A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 100000 |
 | Agilent | 34410A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
 | Agilent | 34460A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| Agilent | N5763A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Agilent | N5767A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | Agilent | U1231A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 6000 |
 | Agilent | U1232A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 6000 |
 | Agilent | U1233A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 6000 |
@@ -275,6 +277,17 @@ meter working, please report it on the
 | HoldPeak | HP-570C-APP | Clamp meter | FS9721 LP3 | `VC820BLE` | Bluetooth LE | - | 4000 |
 | HoldPeak | HP-90EPC | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | HP | 34401A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| HP | 6611C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6612C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6613C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6614C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 66312A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6631B ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6632B ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 66332A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6633B ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| HP | 6634B ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
+| Iso-Tech | IDM 103N ¹ | Handheld multimeter | ES51962 | `CyrustekES51962` | 2400 7O1 | DTR | 4000 |
 | Iso-Tech | IDM 503 ¹ | Handheld multimeter | - | `Appa500` | 9600 8N1 | - | 50000 |
 | Iso-Tech | IDM 505 ¹ | Handheld multimeter | - | `Appa500` | 9600 8N1 | - | 50000 |
 | Iso-Tech | IDM 73 | Handheld multimeter | ES51986 | `CyrustekES51986` | 19200 7O1 | DTR | 6000 |
@@ -333,11 +346,13 @@ meter working, please report it on the
 | Metex | M-3840D | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
 | Metex | M-3850D | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
 | Metex | M-3850M | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 4000 |
+| Metex | M-3860M ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 4000 |
 | Metex | M-3870D | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N1 | DTR | 4000 |
 | Metex | M-4650C | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 20000 |
 | Metex | ME-11 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Metex | ME-21 ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 2400 7N2 | DTR | 4000 |
 | Metex | ME-22 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 2400 7N2 | DTR | 4000 |
+| Metex | ME-31 ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Metex | ME-32 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Metex | ME-42 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | Metex | Universal System 9140 ¹ | Bench multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
@@ -386,12 +401,15 @@ meter working, please report it on the
 | PeakTech | 2025 ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 4000 |
 | PeakTech | 3315 | Handheld multimeter | ES51962 | `CyrustekES51962` | 2400 7N1 | DTR | 4000 |
 | PeakTech | 3330 | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
+| PeakTech | 3410 ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | PeakTech | 3415 ¹ | Handheld multimeter | DTM0660 | `DTM0660` | 2400 8N1 | DTR | 6000 |
 | PeakTech | 3430 | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 19200 7N2 | DTR | 4000 |
 | PeakTech | 4010 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 4000 |
 | PeakTech | 4015A | Bench multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 100000 |
 | PeakTech | 4360 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
+| PeakTech | 4370 ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
 | PeakTech | 4390 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 4000 |
+| PeakTech | 4390A ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 4000 |
 | PeakTech | 451 | Handheld multimeter | - | `PeakTech10` | 600 7N2 | DTR | 4000 |
 | Pro'sKit | MT-1820 ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 6000 |
 | QtDMM | Remote instance | Virtual meter | - | `QtDMMRemote` | network | - | 1000000 |
@@ -474,6 +492,7 @@ meter working, please report it on the
 | Tenma | 72-7730 ¹ | Handheld multimeter | - | `VC940Continuous` | 2400 7O1 | DTR | 20000 |
 | Tenma | 72-7732 | Handheld multimeter | - | `VC940Continuous` | 2400 7O1 | DTR | 40000 |
 | Tenma | 72-7745 | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
+| Tenma | 72-7750 ¹ | Handheld multimeter | ES51986 | `CyrustekES51986` | 19200 7O1 | DTR | 6000 |
 | Tenma | 72-9380A ¹ | Handheld multimeter | - | `VC940Continuous` | 2400 7O1 | DTR | 40000 |
 | TFA Dostmann | AIRCO2NTROL Coach | Air quality meter | Holtek | `TfaAirControl` | USB-HID (Holtek) | - | 5000 |
 | TFA Dostmann | AIRCO2NTROL Mini | Air quality meter | Holtek | `TfaAirControl` | USB-HID (Holtek) | - | 5000 |
@@ -513,6 +532,7 @@ meter working, please report it on the
 | Uni-Trend | UT60BT | Handheld multimeter | - | `UniTiDMM` | Bluetooth LE | - | 10000 |
 | Uni-Trend | UT60D ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 6000 |
 | Uni-Trend | UT60E | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
+| Uni-Trend | UT60G ¹ | Handheld multimeter | ES51986 | `CyrustekES51986` | 19200 7O1 | DTR | 6000 |
 | Uni-Trend | UT61A ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 6000 |
 | Uni-Trend | UT61B | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 4000 |
 | Uni-Trend | UT61B+ (UT-D07B Bluetooth) ¹ | Handheld multimeter | - | `UniTUT61Plus` | Bluetooth LE | - | 6000 |
@@ -552,6 +572,7 @@ meter working, please report it on the
 | Voltcraft | GDM 704 ¹ | Bench multimeter | WENS98A | `GDM703Continuous` | 9600 8N1 | DTR | 4000 |
 | Voltcraft | GDM 705 ¹ | Bench multimeter | WENS98A | `GDM703Continuous` | 9600 8N1 | DTR | 4000 |
 | Voltcraft | M-3610D | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
+| Voltcraft | M-3650CR ¹ | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
 | Voltcraft | M-3650D | Handheld multimeter | Metex KS57C2016 | `Metex14` | 1200 7N2 | DTR | 4000 |
 | Voltcraft | M-3860 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 9600 7N2 | DTR | 20000 |
 | Voltcraft | M-4650CR | Handheld multimeter | - | `Voltcraft14Continuous` | 1200 7N2 | DTR | 20000 |
@@ -603,9 +624,9 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-444 devices across 71 vendors.
+465 devices across 71 vendors.
 
-By type: Handheld multimeter 249, Power supply 85, Bench multimeter 36, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 258, Power supply 97, Bench multimeter 36, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
 
 ## Command line
 

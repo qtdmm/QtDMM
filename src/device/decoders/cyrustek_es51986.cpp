@@ -15,6 +15,9 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"APPA", "71 *", "", 19200, FrameFormat::CyrustekES51986, 7, 1, 1, 2, 6000, 0, 0, 1});
   DmmDecoder::addConfig({"APPA", "73 *", "", 19200, FrameFormat::CyrustekES51986, 7, 1, 1, 2, 6000, 0, 0, 1});
   DmmDecoder::addConfig({"Tenma", "72-1016"  , "", 19200, FrameFormat::CyrustekES51986, 7, 1, 1, 2, 6000, 0, 0, 1});
+  // the UT60G and its rebadge, per libsigrok (es519xx, 19200 baud, 11 bytes); not confirmed either
+  DmmDecoder::addConfig({"Tenma", "72-7750 *", "", 19200, FrameFormat::CyrustekES51986, 7, 1, 1, 2, 6000, 0, 0, 1});
+  DmmDecoder::addConfig({"Uni-Trend", "UT60G *", "", 19200, FrameFormat::CyrustekES51986, 7, 1, 1, 2, 6000, 0, 0, 1});
   DmmDecoder::addConfig({"Uni-Trend","UT803" , "", 19200, FrameFormat::CyrustekES51986, 7, 1, 1, 2, 6000, 0, 0, 1});
   return true;
 }();

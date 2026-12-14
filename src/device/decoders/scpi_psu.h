@@ -32,7 +32,7 @@ public:
   /// The model's family and channels set the plan.
   void setModel(const QString &model) override;
 
-  enum class Family { Rigol, Keysight, RohdeSchwarz };
+  enum class Family { Rigol, Keysight /* and Agilent, HP */, RohdeSchwarz };
   /// What a channel can set (libsigrok's channel_spec).
   struct Rating
   {

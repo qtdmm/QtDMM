@@ -248,7 +248,7 @@ sets the voltage, the current limit, OVP/OCP and the output.
 Made from OWON's programming manual; the SPM6103 has been tried on a device,
 the other models not yet (the `*` in the model list).
 
-### SCPI bench supplies (Rigol DP, Keysight E36300, R&S)
+### SCPI bench supplies (Rigol DP, Keysight, Agilent, HP, R&S)
 
 Rigol DP711/712 and DP821A/831A/832(A), Keysight E36311A/12A/13A and Rohde &
 Schwarz HMC804x, NGE102B/103B and HMP2020-4040 connect over USB as
@@ -260,6 +260,10 @@ or ARM), the OVP threshold (Rigol also OCP) and shows CV/CC on a Rigol;
 every setting is read back from the supply. ALL OFF and Ctrl+Pause switch
 their outputs off too. QtDMM sends no remote command, the keys on the
 supply stay usable.
+
+With one channel, over USB or the network: Agilent N5763A and N5767A. Also
+HP 6611C to 6614C, 6631B to 6634B, 66312A and 66332A; these have GPIB and
+need an adapter that passes SCPI on over the network.
 
 Made from libsigrok's scpi-pps profiles; no supply has been tried yet (the
 `*` in the model list).

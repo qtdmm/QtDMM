@@ -7,6 +7,8 @@
 
 static const bool registered = []()
 {
+  // per libsigrok (es519xx, 2400 baud, 7O1); not confirmed on hardware
+  DmmDecoder::addConfig({"Iso-Tech", "IDM 103N *", "", 2400, FrameFormat::CyrustekES51962, 7, 1, 1, 2, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"PeakTech", "3315", "",  2400,  FrameFormat::CyrustekES51962, 7, 1, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Uni-Trend", "UT70B", "",  2400,  FrameFormat::CyrustekES51962, 7, 1, 1, 0, 4000, 0, 0, 1});
   return true;
