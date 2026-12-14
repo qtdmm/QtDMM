@@ -59,6 +59,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::UniTUT8802:
     case FrameFormat::UniTUT8803:
     case FrameFormat::OwonXDM:
+    case FrameFormat::ScpiDmm:
     case FrameFormat::ScpiCapture:   // not known yet: mostly a bench meter, and its capture gets the multimeter steps
       return BenchDmm;
     case FrameFormat::UniTUT32x:

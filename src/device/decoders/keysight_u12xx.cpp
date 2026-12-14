@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/decoders/keysight_u12xx.h"
 
-#include "core/siprefix.h"
 #include "device/scpi/scpi.h"
 
 // The models libsigrok's agilent-dmm knows; no meter at hand, so "*", but
@@ -47,112 +46,44 @@ bool DecoderKeysightU12xx::isFrame(QByteArrayView line) const
   // Not every line: a frame ends with the line of a FETC? answer, an NR3
   // number. Other lines (the CONF? answer, a switch message "*3", an error
   // "*E") stay in the buffer and come with the next value.
-  if (line.size() < 6 || (line[0] != '+' && line[0] != '-'))
-    return false;
-  bool exponent = false;
-  for (const char c : line.sliced(1))
-  {
-    if (c == 'E')
-      exponent = true;
-    else if (!(c >= '0' && c <= '9') && c != '.' && c != '+' && c != '-')
-      return false;
-  }
-  return exponent;
+  return Scpi::isNr3(line);
 }
 
 bool DecoderKeysightU12xx::parseConf(const QString &conf, Function *f)
 {
   *f = Function();
-  // U123x/U127x: "V,0,DC" - function, resolution, coupling
-  if (!conf.contains(' ') && conf.contains(','))
-  {
-    const QStringList p = conf.split(',');
-    const QString name = p[0];
-    const QString coupling = p.size() > 2 ? p[2] : QString();
-    struct Row { const char *name; const char *unit; double scale; };
-    static const Row rows[] = {
-      { "V", "V", 1 }, { "MV", "V", 1e-3 }, { "A", "A", 1 }, { "MA", "A", 1e-3 }, { "UA", "A", 1e-6 },
-      { "FREQ", "Hz", 1 }, { "RES", "Ohm", 1 }, { "CAP", "F", 1 },
-    };
-    for (const Row &r : rows)
-      if (name == QLatin1String(r.name))
-      {
-        f->unit = r.unit;
-        f->scale = r.scale;
-      }
-    if (f->unit.isEmpty())
-      return false;
-    if (f->unit == "Ohm")
-      f->special = "OH";
-    else if (f->unit == "F")
-      f->special = "CA";
-    else if (f->unit == "Hz")
-      f->special = "FR";
-    else
-      f->special = coupling == "AC" ? "AC" : coupling == "ACDC" ? "ACDC" : "DC";
-    return true;
-  }
-
   // U124x/U125x/U128x: "VOLT:AC +6.000000E+00,+1.000000E-03", "TEMP:K CEL"
-  const QString name = conf.section(' ', 0, 0);
-  const QString arg = conf.section(' ', 1);
-  const QString sub = name.section(':', 1);
-  auto coupling = [&](const QString &s) { return s == "AC" ? "AC" : s.startsWith("ACDC") ? "ACDC" : "DC"; };
-  if (name == "DIOD")
+  if (conf.contains(' ') || !conf.contains(','))
   {
-    f->unit = "V";
-    f->special = "DI";
+    f->what = Scpi::function(conf);
+    return f->what.isValid();   // square wave out, switch counter, NCV: no reading
   }
-  else if (name.startsWith("VOLT") && sub != "HRAT")
-  {
-    f->unit = "V";
-    f->special = coupling(sub);
-  }
-  else if (name.startsWith("CURR"))
-  {
-    f->unit = "A";
-    f->special = coupling(sub);
-  }
-  else if (name == "RES")
-  {
-    f->unit = "Ohm";
-    f->special = "OH";
-  }
-  else if (name == "CONT")
-  {
-    f->unit = "Ohm";
-    f->special = "BUZ";
-  }
-  else if (name == "COND")
-  {
-    f->unit = "S";
-  }
-  else if (name == "CAP")
-  {
-    f->unit = "F";
-    f->special = "CA";
-  }
-  else if (name.startsWith("FREQ") || name == "FC1" || name == "FC100")
-  {
-    f->unit = "Hz";
-    f->special = "FR";
-  }
-  else if (name.startsWith("PULS:PWID"))
-  {
-    f->unit = "s";
-    f->special = "FR";   // a time in the frequency position: the pulse width
-  }
-  else if (name == "PULS:PDUT" || name == "PULS:NDUT" || name.startsWith("CPER") || name == "VOLT:HRAT")
-  {
-    f->unit = "%";
-  }
-  else if (name.startsWith("TEMP") || name.startsWith("T1") || name.startsWith("T2"))
-  {
-    f->unit = arg == "FAR" ? "dF" : "C";
-    f->special = "TE";
-  }
+  // U123x/U127x: "V,0,DC" - function, resolution, coupling
+  const QStringList p = conf.split(',');
+  const QString name = p[0];
+  const QString coupling = p.size() > 2 ? p[2] : QString();
+  struct Row { const char *name; const char *unit; double scale; };
+  static const Row rows[] = {
+    { "V", "V", 1 }, { "MV", "V", 1e-3 }, { "A", "A", 1 }, { "MA", "A", 1e-3 }, { "UA", "A", 1e-6 },
+    { "FREQ", "Hz", 1 }, { "RES", "Ohm", 1 }, { "CAP", "F", 1 },
+  };
+  for (const Row &r : rows)
+    if (name == QLatin1String(r.name))
+    {
+      f->what.unit = r.unit;
+      f->scale = r.scale;
+    }
+  const QString &unit = f->what.unit;
+  if (unit.isEmpty())
+    return false;
+  if (unit == "Ohm")
+    f->what.special = "OH";
+  else if (unit == "F")
+    f->what.special = "CA";
+  else if (unit == "Hz")
+    f->what.special = "FR";
   else
-    return false;   // square wave out, switch counter, NCV: no reading
+    f->what.special = coupling == "AC" ? "AC" : coupling == "ACDC" ? "ACDC" : "DC";
   return true;
 }
 
@@ -180,37 +111,15 @@ std::optional<DmmDecoder::DmmResponse> DecoderKeysightU12xx::parseAnswer(const A
       parseConf(conf, &m_function);
     return std::nullopt;
   }
-  if (m_function.unit.isEmpty())
+  if (!m_function.what.isValid())
     return std::nullopt;
   // FETC?: an NR3 number alone, ±9.9E37 for overload
-  const Scpi::Number n = Scpi::number(line);
+  Scpi::Number n = Scpi::number(line);
   if ((n.kind != Scpi::Number::Kind::Value && n.kind != Scpi::Number::Kind::Overload) || !n.suffix.isEmpty())
     return std::nullopt;
-
-  m_result = {};
-  m_result.main().id = id;
+  if (n.kind == Scpi::Number::Kind::Value)
+    n.value *= m_function.scale;
+  m_result = reading(n, m_function.what, id);
   m_result.showBar = true;
-  m_result.main().special = m_function.special;
-
-  if (n.kind == Scpi::Number::Kind::Overload)
-  {
-    m_result.main().val = n.negative() ? "-OL" : "OL";
-    m_result.main().unit = m_function.unit;
-    m_result.main().dval = 0;
-    return m_result;
-  }
-  const double v = n.value * m_function.scale;
-  m_result.main().dval = v;
-  // temperatures and percentages without a prefix, a diode in volts as
-  // the meter shows it
-  if (m_function.unit == "C" || m_function.unit == "dF" || m_function.unit == "%" || m_function.special == "DI")
-  {
-    m_result.main().val = QString::number(v, 'f', m_function.special == "DI" ? 3 : 2);
-    m_result.main().unit = m_function.unit;
-    return m_result;
-  }
-  QString prefix;
-  m_result.main().val = SiPrefix::format(v, &prefix);
-  m_result.main().unit = prefix + m_function.unit;
   return m_result;
 }

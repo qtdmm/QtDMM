@@ -34,6 +34,7 @@
 #include "device/decoders/brymen_bm78xbt.h"
 #include "device/decoders/uni_t_ut181a.h"
 #include "core/readingadapter.h"
+#include "device/scpi/scpi.h"
 
 // The second value of a frame, as the golden data names it (dval2, val2,
 // unit2, id2): a default one (id 0) when the frame has none.
@@ -622,6 +623,61 @@ int main(int argc, char **argv)
       r = xdm->decode("1E+9\n", 0);
       if (!r || r->main().val != "OL")
         bad("1E+9 is the overload");
+    }
+    // SCPI bench multimeters (34401A family): CONF? every 10th round, READ?
+    // the value; a CONF? answer without a frame of its own
+    {
+      auto dmm = DmmDecoder::getInstance(FrameFormat::ScpiDmm);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "ScpiDmm:" << what;
+        ++problems;
+      };
+      if (dmm->pollRequest() != "CONF?\n" || dmm->pollRequest() != "READ?\n" || dmm->pollRequest() != "READ?\n")
+        bad("the plan: CONF?, then READ?");
+      dmm = DmmDecoder::getInstance(FrameFormat::ScpiDmm);   // the plan from the start
+      const QByteArray conf = "\"CURR:AC +1.000000E+00,+1.000000E-06\"\n";
+      char ring[FIFO_LENGTH] = {};
+      for (int i = 0; i < conf.size(); ++i)
+      {
+        ring[i] = conf[i];
+        if (dmm->checkFormat(ring, i))
+          bad("the CONF? answer ends no frame");
+      }
+      dmm->pollRequest();
+      dmm->pollRequest();
+      auto r = dmm->decode(conf + "+2.50000000E-02\n", 0);
+      if (!r || r->main().special != "AC" || std::abs(r->main().dval - 0.025) > 1e-12 || r->main().unit != "mA")
+        bad("READ? after CURR:AC: 25 mA AC");
+      dmm->pollRequest();
+      r = dmm->decode("-9.90000000E+37\n", 0);
+      if (!r || r->main().val != "-OL")
+        bad("-9.9E37 is the negative overload");
+    }
+    // the SCPI function names the multimeters share (Scpi::function())
+    {
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "Scpi::function:" << what;
+        ++problems;
+      };
+      struct Case { const char *answer; const char *unit; const char *special; };
+      static const Case cases[] = {
+        { "VOLT +1.0E+01,+3.0E-06", "V", "DC" }, { "\"VOLT AC\"", "V", "AC" }, { "VOLT:ACDC", "V", "ACDC" },
+        { "CURR", "A", "DC" }, { "FRES +1.0E+02,+1.0E-06", "Ohm", "OH" }, { "CONT", "Ohm", "BUZ" },
+        { "DIOD", "V", "DI" }, { "CAP", "F", "CA" }, { "FREQ +1.0E+01,+3.0E-06", "Hz", "FR" }, { "PER", "s", "" },
+        { "TEMP:K CEL", "C", "TE" }, { "TEMP:K FAR", "dF", "TE" }, { "PULS:PDUT", "%", "" },
+      };
+      for (const Case &c : cases)
+      {
+        const Scpi::Function f = Scpi::function(QString::fromLatin1(c.answer));
+        if (f.unit != QLatin1String(c.unit) || f.special != QLatin1String(c.special))
+          bad(c.answer);
+      }
+      if (Scpi::function(u"+1.23450000E+00").isValid() || Scpi::function(u"SQU").isValid() || Scpi::function(u"VOLT:RAT").isValid())
+        bad("a number, a square wave out, a ratio are no function");
+      if (!Scpi::isNr3("+1.2345E+00") || !Scpi::isNr3("-9.9E+37") || Scpi::isNr3("\"DIOD\"") || Scpi::isNr3("1.5") || Scpi::isNr3("*3"))
+        bad("isNr3");
     }
     // Manson HCS (libsigrok manson-hcs-3xxx): GETD -> VVVVCCCCM, then OK
     {

@@ -9,6 +9,7 @@
 #include <optional>
 
 #include "device/dmmdecoder.h"
+#include "device/scpi/scpi.h"
 
 /// The base of the decoders that poll an instrument with SCPI, one line per
 /// answer (OWON SPM, Keysight U12xx, OpenOSC). A subclass gives its plan of
@@ -123,6 +124,11 @@ protected:
   /// starts at its first step; a question still pending answers none.
   void setPlan(const QList<Step> &plan);
   const QList<Step> &plan() const { return m_plan; }
+  /// A multimeter's reading: @p n (base units) measured as @p f. An
+  /// overload shows "OL" ("-OL"); temperatures and percentages come with 2
+  /// decimals and no prefix, a diode in volts with 3, the rest with an SI
+  /// prefix (SiPrefix). Shared by the SCPI multimeters.
+  static DmmResponse reading(const Scpi::Number &n, const Scpi::Function &f, int id);
 
 private:
   /// The next question of the plan, and the plan moved on past it.

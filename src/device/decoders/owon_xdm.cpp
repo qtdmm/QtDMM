@@ -4,7 +4,6 @@
 
 #include <cmath>
 
-#include "core/siprefix.h"
 #include "device/scpi/scpi.h"
 
 // From libsigrok scpi-dmm (OWON XDM1041/2041) and HKJ's TestController
@@ -28,47 +27,21 @@ DecoderOwonXDM::DecoderOwonXDM(FrameFormat::DataFormat df)
   m_name = "OWON XDM";
 }
 
-const DecoderOwonXDM::Function *DecoderOwonXDM::function(const QString &answer)
-{
-  static const Function functions[] = {
-    { "VOLT", "V", "DC" },    { "VOLT AC", "V", "AC" }, { "CURR", "A", "DC" }, { "CURR AC", "A", "AC" },
-    { "RES", "Ohm", "OH" },   { "FRES", "Ohm", "OH" },  { "CONT", "Ohm", "BUZ" }, { "DIOD", "V", "DI" },
-    { "CAP", "F", "CA" },     { "FREQ", "Hz", "FR" },   { "PER", "s", "" },      { "TEMP", "C", "TE" },
-  };
-  const QString name = Scpi::unquote(answer).trimmed().toUpper();
-  for (const Function &f : functions)
-    if (name == QLatin1String(f.name))
-      return &f;
-  return nullptr;
-}
-
 std::optional<DmmDecoder::DmmResponse> DecoderOwonXDM::parseAnswer(const Asked &asked, const QString &line, int id)
 {
-  // FUNC? tells by its words, also without a question
-  if (const Function *f = function(line))
+  // FUNC? tells by its words ("VOLT AC", quoted or not), also without a question
+  if (const Scpi::Function f = Scpi::function(line); f.isValid())
   {
     m_function = f;
     return std::nullopt;
   }
   if (asked.isValid() && asked.query != "MEAS1?")
     return std::nullopt;
-  const Scpi::Number n = Scpi::number(line);
-  if (!m_function || (n.kind != Scpi::Number::Kind::Value && n.kind != Scpi::Number::Kind::Overload))
+  Scpi::Number n = Scpi::number(line);
+  if (!m_function.isValid() || (n.kind != Scpi::Number::Kind::Value && n.kind != Scpi::Number::Kind::Overload))
     return std::nullopt;
-
-  DmmResponse result;
-  DmmChannel &main = result.main();
-  main.id = id;
-  main.special = QString::fromLatin1(m_function->special);
-  if (n.kind == Scpi::Number::Kind::Overload || std::abs(n.value) >= kOverload)
-  {
-    main.val = n.negative() ? QStringLiteral("-OL") : QStringLiteral("OL");
-    main.unit = QString::fromLatin1(m_function->unit);
-    return result;
-  }
-  QString prefix;
-  main.dval = n.value;
-  main.val = SiPrefix::format(n.value, &prefix);
-  main.unit = prefix + QString::fromLatin1(m_function->unit);
-  return result;
+  // 1E+9 and more: the overload, as libsigrok reads it
+  if (std::abs(n.value) >= kOverload)
+    n.kind = Scpi::Number::Kind::Overload;
+  return reading(n, m_function, id);
 }

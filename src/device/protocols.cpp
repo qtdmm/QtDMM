@@ -98,6 +98,7 @@ const std::vector<ProtocolInfo> &protocols()
     { FrameFormat::BrymenBM78xBT,         "BrymenBM78xBT",         QT_TRANSLATE_NOOP("Protocols", "32-byte reading packets with CRC-16 after a password login (Brymen BM788BT, BM787BT, Bluetooth LE)"), "", "Bluetooth LE", make<DecoderBM78xBT> },
     { FrameFormat::RawCapture,            "RawCapture",            QT_TRANSLATE_NOOP("Protocols", "Unknown meter: bytes only, for a capture (Capture...)"),  "",                      "",                         make<DecoderRawCapture> },
     { FrameFormat::ScpiCapture,           "ScpiCapture",           QT_TRANSLATE_NOOP("Protocols", "Unknown SCPI instrument: questions and answers, for a capture (Capture...)"), "", "", make<DecoderScpiCapture> },
+    { FrameFormat::ScpiDmm,               "ScpiDmm",               QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, SCPI polled with CONF?/READ?, bench multimeter (HP/Agilent/Keysight 344xx, Siglent SDM3055)"), "", "USBTMC", make<DecoderScpiDmm> },
   };
   return table;
 }

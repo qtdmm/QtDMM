@@ -5,8 +5,9 @@
 // ASCII decoder parses sigrok-cli's output lines, see device/transports/sigrok.cpp).
 // The last field names the libsigrok driver; the settings page then builds
 // the sigrok-cli driver string from it and the connection the user enters.
-// The models are the ones libsigrok's scpi-dmm driver knows by *IDN?; more
-// (OWON XDM, GW Instek GDM, HP 3457A, Agilent U12xx) can follow on request.
+// The models are the ones libsigrok's scpi-dmm driver knows by *IDN?. QtDMM
+// reads them itself now (protocol ScpiDmm, decoders/scpi_dmm.cpp); these
+// entries stay as a fallback for now.
 // Serial parameters are meaningless here (sigrok-cli talks to the meter),
 // baud 0 marks that in the device table. Nothing verified on hardware.
 

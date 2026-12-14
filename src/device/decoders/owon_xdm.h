@@ -25,13 +25,5 @@ protected:
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:
-  struct Function
-  {
-    const char *name;     ///< FUNC?'s answer
-    const char *unit;
-    const char *special;
-  };
-  static const Function *function(const QString &answer);
-
-  const Function *m_function = nullptr;
+  Scpi::Function m_function;   ///< FUNC?'s last answer; not valid: unknown
 };
