@@ -1,0 +1,180 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/outputdevice.h"
+
+#include <QJsonArray>
+#include <QScopedValueRollback>
+
+#include <cmath>
+
+#include "core/offkeeper.h"
+#include "core/requestdeadlines.h"
+
+// ---------------------------------------------------------------- helpers
+
+void OutputDevice::putNumber(QJsonObject &o, const char *key, double v)
+{
+  if (!std::isnan(v))
+    o.insert(key, v);
+}
+
+double OutputDevice::number(const QJsonObject &o, const char *key, double fallback)
+{
+  return o.contains(key) ? o.value(key).toDouble(fallback) : fallback;
+}
+
+bool OutputDevice::same(double a, double b)
+{
+  return (std::isnan(a) && std::isnan(b)) || a == b;
+}
+
+void OutputDevice::SettingsCommon::putJson(QJsonObject &o) const
+{
+  o.insert("shown", shown);
+  if (color.isValid())
+    o.insert("color", color.name());
+}
+
+void OutputDevice::SettingsCommon::readJson(const QJsonObject &o)
+{
+  shown = o.value("shown").toBool(true);
+  color = o.contains("color") ? QColor(o.value("color").toString()) : QColor();
+}
+
+// ---------------------------------------------------------------- the device
+
+OutputDevice::OutputDevice(QObject *parent) : QObject(parent), m_deadlines(new RequestDeadlines(this))
+{
+  m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
+  connect(m_off, &OffKeeper::pendingChanged, this, &OutputDevice::offPendingChanged);
+  m_deadlines->setTimeout(kDefaultConfirmTimeout);
+}
+
+OutputDevice::~OutputDevice() = default;
+
+QJsonObject OutputDevice::settingsJson() const
+{
+  QJsonArray channels;
+  for (int ch = 0; ch < m_channels; ++ch)
+    channels.append(channelSettingsJson(ch));
+  return QJsonObject{ { "channels", channels } };
+}
+
+void OutputDevice::setSettingsJson(const QJsonObject &o)
+{
+  const QJsonArray channels = o.value("channels").toArray();
+  for (int ch = 0; ch < m_channels; ++ch)
+    setChannelSettingsJson(ch, ch < channels.size() ? channels[ch].toObject() : QJsonObject());
+}
+
+QList<int> OutputDevice::shownChannels() const
+{
+  QList<int> list;
+  for (int ch = 0; ch < m_channels; ++ch)
+    if (commonSettings(ch).shown)
+      list << ch;
+  return list;
+}
+
+QColor OutputDevice::color(int ch) const
+{
+  const QColor chosen = valid(ch) ? commonSettings(ch).color : QColor();
+  return chosen.isValid() ? chosen : defaultColorOf(ch);
+}
+
+int OutputDevice::confirmTimeout() const
+{
+  return m_deadlines->timeout();
+}
+
+void OutputDevice::setConfirmTimeout(int ms)
+{
+  m_deadlines->setTimeout(ms);
+  confirmTimeoutChanged(ms);
+}
+
+bool OutputDevice::sendable(int ch) const
+{
+  return valid(ch) && commonSettings(ch).shown && common(ch).connected && !(blocksExternal() && common(ch).external)
+         && controlAllowed();
+}
+
+bool OutputDevice::requestOutput(int ch, bool on)
+{
+  if (!sendable(ch))
+    return false;
+  if (!on)
+    switchOff(ch);
+  else
+  {
+    Q_EMIT onRequested(ch);
+    m_off->forget(ch);
+    sendOutput(ch, true);
+  }
+  return true;
+}
+
+void OutputDevice::allOff()
+{
+  outputsDisarmed();
+  // off is always safe: also while set from outside or not released for
+  // control (the emergency off, OutputRegistry)
+  const QScopedValueRollback<bool> drop(m_dropOthers, true);
+  for (int ch : shownChannels())
+    switchOff(ch);
+}
+
+void OutputDevice::switchOff(int ch)
+{
+  if (valid(ch) && commonSettings(ch).shown)
+    m_off->want(ch);
+}
+
+bool OutputDevice::offPending() const
+{
+  return m_off->pending();
+}
+
+QList<int> OutputDevice::offPendingChannels() const
+{
+  return m_off->channels();
+}
+
+void OutputDevice::confirmOutput(int ch, bool on)
+{
+  if (!on)
+    m_off->confirmed(ch);
+  if (!valid(ch) || common(ch).output == on)
+    return;
+  common(ch).output = on;
+  Q_EMIT stateChanged(ch);
+  outputConfirmed(ch);
+}
+
+void OutputDevice::setExternal(int ch, bool external)
+{
+  if (!valid(ch) || common(ch).external == external)
+    return;
+  common(ch).external = external;
+  Q_EMIT stateChanged(ch);
+}
+
+void OutputDevice::setConnected(bool connected)
+{
+  if (!connected)
+    outputsDisarmed();
+  for (int ch = 0; ch < m_channels; ++ch)
+    if (common(ch).connected != connected)
+    {
+      common(ch).connected = connected;
+      Q_EMIT stateChanged(ch);
+    }
+}
+
+void OutputDevice::channelsResized(int n)
+{
+  m_channels = n;
+  m_deadlines->resize(n);
+  for (int ch = 0; ch < n; ++ch)
+    Q_EMIT settingsChanged(ch);
+}
