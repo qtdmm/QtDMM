@@ -199,6 +199,9 @@ if (BUILD_TESTING)
 	## The HiSLIP client against QtDMM's own server and an awkward instrument
 	qtdmm_add_test(instrument_hislip test_hisliplink tests/test_hisliplink.cpp)
 
+	## The SCPI terminal against an instrument on localhost: answers, order, silence, SYST:ERR?, the window and its history
+	qtdmm_add_test(scpi_terminal_session test_scpiterminalsession tests/test_scpiterminalsession.cpp)
+
 	## USB-TMC transport against a pseudo terminal as the instrument: a question
 	## and its answer, a command without one, an instrument that goes away
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

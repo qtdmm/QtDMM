@@ -242,6 +242,24 @@ port is one entry, `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port
   QtDMM speaks version 1.0, without encryption. Not yet tested with a real
   instrument either.
 
+#### SCPI terminal
+
+*Menu → SCPI terminal...* talks SCPI with an instrument by hand, in a window
+of its own. Type its address as in *Add device* (`TCPIP host:5025`, a VISA
+name for VXI-11, HiSLIP or USB, `USBTMC /dev/usbtmc0`) and press
+*Connect*: the terminal asks `*IDN?` and names the instrument. A line with
+`?` waits for its answer (2.5 s at most), a command is only written; the
+log shows both with the time and how long the answer took, a binary block
+only with its size. Up and Down go through the lines sent before, also
+after a restart; the last ten addresses are kept. *Ask SYST:ERR? after each
+line* shows an error the instrument reports. A line that may switch an
+output on (`OUTP ON`) is sent only after a question. *Save log...* writes
+the log into the open project.
+
+The terminal opens a connection of its own: an instrument that QtDMM has
+open as a device and that takes only one connection (USB-TMC, many on the
+network) is not reachable from it while the device is connected.
+
 ### OWON SPM series (power supply with multimeter)
 
 The SPM3051, SPM6053, SPM3103 and SPM6103 are a one-channel power supply

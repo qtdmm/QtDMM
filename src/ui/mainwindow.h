@@ -55,6 +55,7 @@ class LcdWidget;
 class HelpDlg;
 class CaptureDlg;
 class LogDlg;
+class ScpiTerminal;
 class AnalogMeter;
 class MeterView;
 class PoincareView;
@@ -106,6 +107,8 @@ public:
   /// openFile() once no dialog is open and no other file is opening (a
   /// second start, the command line): the files keep their order (R28-02)
   void openFileLater(const QString &path);
+  /// Shows the SCPI terminal; connects it to @p entry when one is given.
+  void showScpiTerminal(const QString &entry = QString());
   /// The views' lookups (m_graphViews, ...) go before the windows: the
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
@@ -567,6 +570,8 @@ protected:
   QAction    *m_logAction = nullptr;
   QAction    *m_updateAction = nullptr;   ///< Check for updates (not in package builds)
   LogDlg     *m_logDlg = nullptr;   ///< made when first opened
+  QAction    *m_scpiTerminalAction = nullptr;
+  ScpiTerminal *m_scpiTerminal = nullptr;   ///< made when first opened
   /// The capture windows of the open devices by their sidebar id, made when
   /// first opened, gone with the device.
   QHash<QString, QPointer<CaptureDlg>> m_captureDlgs;
