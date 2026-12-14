@@ -14,6 +14,7 @@ ScriptRunner::ScriptRunner(QObject *parent)
   , m_killTimer(new QTimer(this))
 {
   m_killTimer->setSingleShot(true);
+  m_killTimer->setTimerType(Qt::PreciseTimer); // a coarse timer may fire up to 5 % early
   m_killTimer->setInterval(kStopGraceMs);
   connect(m_killTimer, &QTimer::timeout, m_process, &QProcess::kill);
   connect(m_process, &QProcess::readyReadStandardOutput, this,
