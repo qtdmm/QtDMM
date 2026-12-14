@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/scpi/decoderscpi.h"
 
+#include "device/scpi/scpi.h"
+
 #include <QtGlobal>
 
 #include <algorithm>
@@ -57,6 +59,13 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
     {
       asked = m_pending.value_or(Asked());
       m_pending.reset();
+      if (asked.terminal != 0)
+      {
+        // the terminal's: no reading, not for the controls
+        m_lastQueuedAnswer = true;
+        Q_EMIT terminalAnswer(asked.terminal, lines[i].toLatin1());
+        continue;
+      }
       if (asked.isValid())
       {
         m_lastQueuedAnswer = asked.step >= m_plan.size() || m_plan[asked.step].control;
@@ -74,14 +83,26 @@ void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before)
   if (query.isEmpty())
     return;
   QMutexLocker lock(&m_queueMutex);
-  m_queries.enqueue(qMakePair(query, before));
+  m_queries.enqueue({ query, before });
+}
+
+void DecoderScpi::queueTerminal(const QByteArray &line, quint64 tag)
+{
+  const QByteArray text = line.trimmed();
+  if (text.isEmpty() || tag == 0)
+    return;
+  QMutexLocker lock(&m_queueMutex);
+  if (Scpi::isQuery(text))
+    m_queries.enqueue({ text, QByteArray(), tag });
+  else
+    m_queries.enqueue({ QByteArrayLiteral("*OPC?"), text, tag });
 }
 
 void DecoderScpi::queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands)
 {
   QMutexLocker lock(&m_queueMutex);
-  m_queries.removeIf([&](const QPair<QByteArray, QByteArray> &q) { return q.first == query || (dropCommands && !q.second.isEmpty()); });
-  m_queries.prepend(qMakePair(query, QByteArray()));
+  m_queries.removeIf([&](const Queued &q) { return q.terminal == 0 && (q.query == query || (dropCommands && !q.before.isEmpty())); });
+  m_queries.prepend({ query, QByteArray() });
   if (!m_urgent.contains(command))
     m_urgent << command;
 }
@@ -99,10 +120,20 @@ QByteArray DecoderScpi::urgentRequest() const
 void DecoderScpi::connectionClosed()
 {
   QMutexLocker lock(&m_queueMutex);
+  // the terminal's lines go too, and it hears so
+  QList<quint64> lost;
+  if (m_pending && m_pending->terminal)
+    lost << m_pending->terminal;
+  for (const Queued &q : std::as_const(m_queries))
+    if (q.terminal)
+      lost << q.terminal;
   m_queries.clear();
   m_urgent.clear();
   m_pending.reset();
   m_queuedWaits = 0;
+  lock.unlock();
+  for (quint64 tag : std::as_const(lost))
+    Q_EMIT terminalNoAnswer(tag);
 }
 
 QByteArray DecoderScpi::pollRequest() const
@@ -122,25 +153,28 @@ QByteArray DecoderScpi::pollRequest() const
       return {};
     if (m_queuedWaits / 2 <= kQueuedRetries)
       return m_pending->query + m_terminator;
+    // pollRequest() is const for FrameReader; the signal changes nothing here
+    if (const quint64 tag = m_pending->terminal)
+      Q_EMIT const_cast<DecoderScpi *>(this)->terminalNoAnswer(tag);
     m_pending.reset();
   }
   if (m_pending)
     ++m_missed;
 
-  QPair<QByteArray, QByteArray> queued;
+  Queued queued;
   {
     QMutexLocker lock(&m_queueMutex);
     if (!m_queries.isEmpty())
       queued = m_queries.dequeue();
   }
-  if (!queued.first.isEmpty())
+  if (!queued.query.isEmpty())
   {
-    m_pending = Asked { int(m_plan.size()), 0, queued.first };
+    m_pending = Asked { int(m_plan.size()), 0, queued.query, queued.terminal };
     m_queuedWaits = 0;
     QByteArray out;
-    if (!queued.second.isEmpty())
-      out += queued.second + m_terminator;
-    return out + queued.first + m_terminator;
+    if (!queued.before.isEmpty())
+      out += queued.before + m_terminator;
+    return out + queued.query + m_terminator;
   }
 
   const Asked asked = next();

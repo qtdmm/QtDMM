@@ -13,6 +13,8 @@
 #include <QTcpSocket>
 
 #include "core/settings.h"
+#include "device/meterconnection.h"
+#include "service/scpiserver.h"
 #include "service/scpiterminalsession.h"
 #include "ui/scpiterminal.h"
 #include "testutil.h"
@@ -144,6 +146,44 @@ int main(int argc, char **argv)
     s.send("MEAS?");
     check(waitFor([&] { return !log.failure.isEmpty() || !log.silent.isEmpty(); }, ScpiTerminalSession::kAnswerTimeoutMs + 3000),
           "closed by the instrument: reported");
+  }
+
+  // through a connected device (another QtDMM as a device, its SCPI server):
+  // the lines between the decoder's own questions, a command waits for *OPC?
+  {
+    ScpiServer server;
+    ScpiDevice meter;
+    server.addDevice(&meter);
+    meter.setModel("UNI-T UT61E");
+    meter.setConnected(true);
+    check(server.start(QHostAddress::LocalHost, 0), "device: the other QtDMM listens");
+    MeterConnection dmm(nullptr);
+    DmmDecoder::DMMInfo info;
+    info.vendor = "QtDMM";
+    info.model = "Remote instance";
+    info.protocol = FrameFormat::QtDMMRemote;
+    dmm.setDmmInfo(info);
+    dmm.setFormat(FrameFormat::QtDMMRemote);
+    dmm.setDevice(QString("TCPIP 127.0.0.1:%1").arg(server.port()));
+    dmm.open(false);
+    check(waitFor([&] { return dmm.isOpen(); }, 3000), "device: open");
+    ScpiTerminalSession s;
+    Log log(s);
+    s.setErrorCheck(true);
+    check(s.attach(&dmm, "Remote"), "device: attached " + s.error());
+    s.send("*IDN?");
+    s.send("*CLS");
+    s.send("NOPE:NOTHING");
+    s.send("*IDN?");
+    check(waitFor([&] { return log.answers.size() == 2 && s.pending() == 0; }, 15000),
+          "device: answered through the device: " + log.answers.join(" | ") + " / " + log.silent.join(" | "));
+    check(log.answers.value(0).startsWith("*IDN? -> QtDMM,"), "device: *IDN? of the other QtDMM: " + log.answers.value(0));
+    check(log.errors.size() == 1 && log.errors[0].startsWith("NOPE:NOTHING: -113"), "device: the unknown command's error: " + log.errors.join(" | "));
+    check(log.silent.isEmpty(), "device: nothing silent: " + log.silent.join(" | "));
+    ScpiTerminalSession other;
+    check(!other.attach(nullptr, "None") && !other.error().isEmpty(), "device: none is refused");
+    dmm.close();
+    check(waitFor([&] { return !log.failure.isEmpty(); }), "device: closed, the session hears it");
   }
 
   // the window: connect, a line typed and sent, its answer in the log, the history kept
