@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased — 27.2 (not released yet)
+
 ## v27.1-rc1 — From Bench to Lab (2026-12-14)
 
 ### GUI
