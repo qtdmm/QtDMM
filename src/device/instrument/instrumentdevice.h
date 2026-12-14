@@ -49,7 +49,7 @@ private:
 /// supplies and generators on USB-TMC or the network (what VISA calls an
 /// INSTR or SOCKET resource). The port entry (InstrumentAddress) says the
 /// way, a link (InstrumentLink) goes it: the usbtmc kernel driver, libusb,
-/// a raw socket, VXI-11.
+/// a raw socket, VXI-11, HiSLIP.
 ///
 /// FrameReader writes the decoder's poll requests; an InstrumentWorker in
 /// its own thread writes each line and reads the answer when the line is a

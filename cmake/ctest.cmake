@@ -196,6 +196,9 @@ if (BUILD_TESTING)
 	## The VXI-11 client against QtDMM's own server and an awkward instrument
 	qtdmm_add_test(instrument_vxi11 test_vxi11link tests/test_vxi11link.cpp)
 
+	## The HiSLIP client against QtDMM's own server and an awkward instrument
+	qtdmm_add_test(instrument_hislip test_hisliplink tests/test_hisliplink.cpp)
+
 	## USB-TMC transport against a pseudo terminal as the instrument: a question
 	## and its answer, a command without one, an instrument that goes away
 	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

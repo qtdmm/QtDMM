@@ -236,8 +236,11 @@ port is one entry, `TCPIP 192.168.1.20:5025` (`TCPIP host` alone means port
   question without answer the instrument is cleared. Tested against other
   programs' and QtDMM's own side of the protocol, not yet with a real
   instrument - tell us how yours works.
-- HiSLIP (`TCPIP0::host::hislip0::INSTR`) is understood as an address but
-  not yet usable; it will follow.
+- **HiSLIP**, the newer LAN protocol of VISA: the same way, as *Connection*
+  or by the VISA name (`TCPIP0::192.168.1.20::hislip0::INSTR`; another port
+  than 4880 as `hislip0,4881`). One port, and a device clear as VXI-11 has.
+  QtDMM speaks version 1.0, without encryption. Not yet tested with a real
+  instrument either.
 
 ### OWON SPM series (power supply with multimeter)
 

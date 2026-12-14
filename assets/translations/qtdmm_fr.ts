@@ -133,7 +133,7 @@
         <translation>P&amp;ort&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1070"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1071"/>
         <source>Asking %1 ...</source>
         <translation>Interrogation de %1 ...</translation>
     </message>
@@ -242,47 +242,47 @@
         <translation>Rien trouvé pour «&#xa0;%1&#xa0;».</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1189"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1190"/>
         <source>What is to be calculated?</source>
         <translation>Que faut-il calculer&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1189"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1190"/>
         <source>What is to be simulated?</source>
         <translation>Que faut-il simuler&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1193"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1194"/>
         <source>Connect it now?</source>
         <translation>Le connecter maintenant&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1195"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1196"/>
         <source>Which values to simulate?</source>
         <translation>Quelles valeurs simuler&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1196"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1197"/>
         <source>Which power supply?</source>
         <translation>Quelle alimentation&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1197"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1198"/>
         <source>Which function generator?</source>
         <translation>Quel générateur de fonctions&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1198"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1199"/>
         <source>Which value to integrate?</source>
         <translation>Quelle valeur intégrer&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1199"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1200"/>
         <source>What to calculate?</source>
         <translation>Que calculer&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1235"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1236"/>
         <source>Simulated meter</source>
         <translation>Appareil simulé</translation>
     </message>
@@ -433,22 +433,22 @@
         <translation>Choisissez où se trouve le multimètre, ou saisissez le port.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1186"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1187"/>
         <source>How is the meter connected?</source>
         <translation>Comment le multimètre est-il connecté&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1191"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1192"/>
         <source>Where is it connected?</source>
         <translation>Où est-il connecté&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1192"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1193"/>
         <source>Which meter is it?</source>
         <translation>Quel multimètre est-ce&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1234"/>
+        <location filename="../../src/ui/dialogs/adddevicedlg.cpp" line="1235"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
@@ -3553,73 +3553,73 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/device/discovery/discovery.cpp" line="587"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="615"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="622"/>
         <source>SCPI instrument</source>
         <translation>Instrument SCPI</translation>
     </message>
     <message>
         <location filename="../../src/device/discovery/discovery.cpp" line="589"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="617"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="624"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
         <translation>Un instrument qui parle SCPI sur le réseau. Choisissez son modèle.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="679"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="687"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>Aucun adaptateur Bluetooth trouvé (ou le service Bluetooth ne fonctionne pas).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="683"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="691"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth est désactivé.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="685"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="693"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Cette version de QtDMM n’a pas de Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="726"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="734"/>
         <source>BTHome device</source>
         <translation>Appareil BTHome</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="732"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="740"/>
         <source>encrypted (not read yet)</source>
         <translation>chiffré (pas encore lu)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="737"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="745"/>
         <source>Sends BTHome v2.</source>
         <translation>Envoie BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="738"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="746"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Envoie BTHome v2&#xa0;: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="742"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="750"/>
         <source>Victron device</source>
         <translation>Appareil Victron</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="742"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="750"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="743"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="751"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>La clé de l’appareil est dans l’app VictronConnect&#xa0;: Infos produit, Instant readout.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="769"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="777"/>
         <source>Bluetooth meter</source>
         <translation>Multimètre Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="770"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="778"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Activez le Bluetooth sur le multimètre.</translation>
     </message>
@@ -6055,11 +6055,6 @@ Pas de permission&#xa0;? Le capteur a besoin d’une règle udev pour l’ID USB
 <context>
     <name>InstrumentDevice</name>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="40"/>
-        <source>HiSLIP cannot be used yet (%1).</source>
-        <translation>HiSLIP n&apos;est pas encore utilisable (%1).</translation>
-    </message>
-    <message>
         <location filename="../../src/device/instrument/instrumentdevice.cpp" line="45"/>
         <source>Not an instrument: %1</source>
         <translation>Pas un instrument&#xa0;: %1</translation>
@@ -6184,6 +6179,23 @@ Pas de permission&#xa0;? Le capteur a besoin d’une règle udev pour l’ID USB
         <translation>arrêté</translation>
     </message>
     <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="70"/>
+        <source>The answer of %1 is too long</source>
+        <translation>La réponse de %1 est trop longue</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="70"/>
+        <source>%1 does not speak HiSLIP</source>
+        <translation>%1 ne parle pas HiSLIP</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="80"/>
+        <source>%1 ended the session: %2</source>
+        <translation>%1 a terminé la session : %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="110"/>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="117"/>
         <location filename="../../src/device/instrument/vxi11link.cpp" line="153"/>
         <source>%1 does not answer</source>
         <translation>%1 ne répond pas</translation>
@@ -6194,6 +6206,7 @@ Pas de permission&#xa0;? Le capteur a besoin d’une règle udev pour l’ID USB
         <translation>%1 a refusé un appel VXI-11</translation>
     </message>
     <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="239"/>
         <location filename="../../src/device/instrument/vxi11link.cpp" line="239"/>
         <source>The answer of %1 does not end</source>
         <translation>La réponse de %1 ne se termine pas</translation>
@@ -8745,62 +8758,57 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>NetAddressEdit</name>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="29"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="28"/>
         <source>SCPI over TCP (socket)</source>
         <translation>SCPI sur TCP (socket)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="30"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="29"/>
         <source>VXI-11</source>
         <translation>VXI-11</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="31"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="30"/>
         <source>HiSLIP</source>
         <translation>HiSLIP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="32"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="31"/>
         <source>qtdmm-bridge</source>
         <translation>qtdmm-bridge</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="33"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="32"/>
         <source>RFC 2217 (serial port server)</source>
         <translation>RFC 2217 (serveur de port série)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
-        <source>Not yet available</source>
-        <translation>Pas encore disponible</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="41"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="33"/>
         <source>Conn&amp;ection:</source>
         <translation>Conne&amp;xion&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="47"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
         <source>Host name or IP address</source>
         <translation>Nom d’hôte ou adresse IP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="48"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
         <source>A VISA name (TCPIP0::host::5025::SOCKET) or host:port pasted here fills the fields</source>
         <translation>Un nom VISA (TCPIP0::host::5025::SOCKET) ou hôte:port collé ici remplit les champs</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="53"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="45"/>
         <source>P&amp;ort:</source>
         <translation>P&amp;ort&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="49"/>
         <source>&amp;Device:</source>
         <translation>Appa&amp;reil&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="65"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
         <source>&amp;Address:</source>
         <translation>Adr&amp;esse&#xa0;:</translation>
     </message>

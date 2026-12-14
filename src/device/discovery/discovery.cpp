@@ -548,7 +548,7 @@ void InstrumentNetDiscoverer::start()
   const std::pair<const char *, bool> services[] = { { "_scpi-raw._tcp.local", true }, { "_lxi._tcp.local", false } };
   m_seen.clear();
   m_rawHosts.clear();
-  m_vxi11.clear();
+  m_visa.clear();
   for (const auto &[service, ownPort] : services)
   {
     auto *browser = new MdnsBrowser(this);
@@ -594,33 +594,41 @@ void InstrumentNetDiscoverer::start()
     connect(browser, &MdnsBrowser::finished, this, &InstrumentNetDiscoverer::browserDone);
     browser->browse(QString::fromLatin1(service), 3000);
   }
-  browseVxi11();
+  browseVisa(QStringLiteral("_hislip._tcp"), true);
+  browseVisa(QStringLiteral("_vxi-11._tcp"), false);
 }
 
-void InstrumentNetDiscoverer::browseVxi11()
+void InstrumentNetDiscoverer::browseVisa(const QString &type, bool hislip)
 {
   auto *browser = new MdnsBrowser(this);
   m_browsers << browser;
   ++m_running;
-  connect(browser, &MdnsBrowser::found, this, [this](const MdnsBrowser::Service &s)
+  connect(browser, &MdnsBrowser::found, this, [this, type, hislip](const MdnsBrowser::Service &s)
   {
     QString name = s.instance;
-    name.remove(QRegularExpression(QStringLiteral("\\.?_vxi-11\\._tcp.*$")));
+    if (const qsizetype end = name.indexOf(type); end >= 0)
+      name.truncate(end);
+    if (name.endsWith('.'))
+      name.chop(1);
     if (name.startsWith(QLatin1String("QtDMM ")))
       return;   // offered by its SCPI port
     const QString where = s.address.isNull() ? s.host : s.address.toString();
+    const QString device = !hislip ? QStringLiteral("inst0")
+                           : s.port == InstrumentAddress::kHislipPort ? QStringLiteral("hislip0")
+                                                                      : QStringLiteral("hislip0,%1").arg(s.port);
     Candidate c;
     c.kind = Candidate::Network;
-    c.key = QStringLiteral("TCPIP0::%1::inst0::INSTR").arg(where);
+    c.key = QStringLiteral("TCPIP0::%1::%2::INSTR").arg(where, device);
     c.title = name.isEmpty() ? QCoreApplication::translate("Discovery", "SCPI instrument") : name;
-    c.detail = QString("VXI-11 · %1").arg(where);
+    c.detail = QString("%1 · %2").arg(hislip ? QStringLiteral("HiSLIP") : QStringLiteral("VXI-11"), where);
     c.hint = QCoreApplication::translate("Discovery", "An instrument that speaks SCPI on the network. Choose its model.");
     c.models = Families::preferByName(Families::scpiModels(), name);
     c.keys.insert("Port settings/device", c.key);
-    m_vxi11.insert(where, c);
+    if (hislip || !m_visa.contains(where))
+      m_visa.insert(where, c);
   });
   connect(browser, &MdnsBrowser::finished, this, &InstrumentNetDiscoverer::browserDone);
-  browser->browse(QStringLiteral("_vxi-11._tcp.local"), 3000);
+  browser->browse(type + QStringLiteral(".local"), 3000);
 }
 
 void InstrumentNetDiscoverer::browserDone()
@@ -628,8 +636,8 @@ void InstrumentNetDiscoverer::browserDone()
   if (--m_running > 0)
     return;
   // the SCPI port is the simpler way to the same instrument
-  const QMap<QString, Candidate> vxi11 = std::exchange(m_vxi11, {});
-  for (auto it = vxi11.cbegin(); it != vxi11.cend(); ++it)
+  const QMap<QString, Candidate> visa = std::exchange(m_visa, {});
+  for (auto it = visa.cbegin(); it != visa.cend(); ++it)
     if (!m_rawHosts.contains(it.key()))
       Q_EMIT found(it.value());
   Q_EMIT finished();

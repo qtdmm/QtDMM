@@ -1043,8 +1043,9 @@ AddDeviceDlg::Page AddDeviceDlg::page() const
 
 bool AddDeviceDlg::isNetInstrument() const
 {
-  const InstrumentAddress::Kind kind = InstrumentAddress::parse(m_port->text()).kind;
-  return m_connection == Network && (kind == InstrumentAddress::Kind::Socket || kind == InstrumentAddress::Kind::Vxi11);
+  using Kind = InstrumentAddress::Kind;
+  const Kind kind = InstrumentAddress::parse(m_port->text()).kind;
+  return m_connection == Network && (kind == Kind::Socket || kind == Kind::Vxi11 || kind == Kind::Hislip);
 }
 
 void AddDeviceDlg::focusPort()

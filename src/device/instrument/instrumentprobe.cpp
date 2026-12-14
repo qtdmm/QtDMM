@@ -16,7 +16,7 @@ void InstrumentProbe::ask(const QString &entry)
 {
   const InstrumentAddress a = InstrumentAddress::parse(entry);
   closeAll();
-  if (a.kind == InstrumentAddress::Kind::Vxi11)
+  if (a.kind == InstrumentAddress::Kind::Vxi11 || a.kind == InstrumentAddress::Kind::Hislip)
   {
     // its own thread waits; an attempt to connect takes the link's time
     m_device = new InstrumentDevice(entry, this);
