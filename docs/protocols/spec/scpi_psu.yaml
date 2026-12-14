@@ -1,12 +1,14 @@
 protocol: ScpiPsu
 decoder: src/device/decoders/scpi_psu.cpp
-devices: [Rigol DP711 *, Rigol DP712 *, Rigol DP821A *, Rigol DP831A *, Rigol DP832 *, Rigol DP832A *, Keysight E36311A *, Keysight E36312A *, Keysight E36313A *, Rohde & Schwarz HMC8041 *, Rohde & Schwarz HMC8042 *, Rohde & Schwarz HMC8043 *, Rohde & Schwarz NGE102B *, Rohde & Schwarz NGE103B *, Rohde & Schwarz HMP2020 *, Rohde & Schwarz HMP2030 *, Rohde & Schwarz HMP4030 *, Rohde & Schwarz HMP4040 *]
+devices: [Rigol DP711 *, Rigol DP712 *, Rigol DP821A *, Rigol DP831A *, Rigol DP832 *, Rigol DP832A *, Keysight E36311A *, Keysight E36312A *, Keysight E36313A *, Agilent N5763A *, Agilent N5767A *, HP 6611C *, HP 6612C *, HP 6613C *, HP 6614C *, HP 6631B *, HP 6632B *, HP 6633B *, HP 6634B *, HP 66312A *, HP 66332A *, Rohde & Schwarz HMC8041 *, Rohde & Schwarz HMC8042 *, Rohde & Schwarz HMC8043 *, Rohde & Schwarz NGE102B *, Rohde & Schwarz NGE103B *, Rohde & Schwarz HMP2020 *, Rohde & Schwarz HMP2030 *, Rohde & Schwarz HMP4030 *, Rohde & Schwarz HMP4040 *]
 frames_per_reading: 1
 sources:
-  - "libsigrok src/hardware/scpi-pps (profiles.c: models, channels, command sets of Rigol DP700/DP800, Keysight E36300, R&S HMC804x/HMP/NGE)"
+  - "libsigrok src/hardware/scpi-pps (profiles.c: models, channels, command sets of Rigol DP700/DP800, Keysight E36300, Agilent N5700, HP 663xB/661xC/66312A/66332A, R&S HMC804x/HMP/NGE)"
 
 # SCPI bench supplies over USBTMC, LF-ended. QtDMM sends no SYST:REM (the
 # keys stay usable). Each round, for every output channel n:
+#
+# Agilent N5700 and HP 66xx: as Keysight.
 #
 #   Rigol, Keysight  :INST:NSEL n, then :MEAS:VOLT? / :MEAS:CURR?
 #   R&S HMC/NGE/HMP  INST:NSEL n, then MEAS:VOLT? / MEAS:CURR?

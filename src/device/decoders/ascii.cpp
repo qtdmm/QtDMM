@@ -22,23 +22,29 @@ static const bool registered = []() {
   DmmDecoder::addConfig({"Metex", "M-3840D", "", 1200, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "M-3850D", "", 1200, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "M-3850M", "", 9600, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"Metex", "M-3860M *", "", 9600, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});   // libsigrok metex14; unconfirmed, counts as the M-3850M
   DmmDecoder::addConfig({"Metex", "M-3870D", "", 1200, FrameFormat::Metex14, 7, 1, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "M-4650C", "", 1200, FrameFormat::Metex14, 7, 2, 4, 0, 20000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "ME-11", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "ME-22", "", 2400, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"Metex", "ME-31 *", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});   // libsigrok metex14; unconfirmed
   DmmDecoder::addConfig({"Metex", "ME-32", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "ME-21 *", "", 2400, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});   // libsigrok-master metex14; unconfirmed
   DmmDecoder::addConfig({"Metex", "ME-42", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Metex", "universal system 9160", "", 1200, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"PeakTech", "3410 *", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});   // libsigrok metex14; unconfirmed
   DmmDecoder::addConfig({"PeakTech", "4010", "", 9600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"PeakTech", "4015A", "", 9600, FrameFormat::Metex14, 7, 2, 4, 0, 100000, 0, 0, 1});
   DmmDecoder::addConfig({"PeakTech", "4360", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"PeakTech", "4370 *", "", 1200, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});   // libsigrok metex14; unconfirmed
   DmmDecoder::addConfig({"PeakTech", "4390", "", 9600, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"PeakTech", "4390A *", "", 9600, FrameFormat::Metex14, 7, 2, 4, 0, 4000, 0, 0, 1});   // libsigrok metex14; unconfirmed
   DmmDecoder::addConfig({"Radioshack", "22-805 DMM", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Radioshack", "RS22-168A", "", 1200, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Sinometer", "MAS-343", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Voltcraft", "M-3610D", "", 1200, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
   DmmDecoder::addConfig({"Voltcraft", "M-3650D", "", 1200, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
+  DmmDecoder::addConfig({"Voltcraft", "M-3650CR *", "", 1200, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});   // libsigrok metex14; unconfirmed
   DmmDecoder::addConfig({"Voltcraft", "M-3860", "", 9600, FrameFormat::Metex14, 7, 2, 4, 0, 20000, 0, 0, 1});
   DmmDecoder::addConfig({"Voltcraft", "M-4660", "", 1200, FrameFormat::Metex14, 7, 2, 4, 0, 50000, 0, 0, 1});
   DmmDecoder::addConfig({"Voltcraft", "ME-11", "", 600, FrameFormat::Metex14, 7, 2, 1, 0, 4000, 0, 0, 1});
