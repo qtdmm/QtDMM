@@ -5,6 +5,9 @@
 // queued lines, a question without answer, SYST:ERR? after each line, an
 // entry that is no instrument, the instrument closing the connection.
 #include <QApplication>
+#include <QComboBox>
+#include <QDir>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -12,6 +15,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 
+#include "core/safefile.h"
 #include "core/settings.h"
 #include "device/meterconnection.h"
 #include "service/scpiserver.h"
@@ -191,6 +195,9 @@ int main(int argc, char **argv)
     FakeInstrument inst;
     QTemporaryDir cfg;
     Settings settings("terminal", cfg.path());
+    check(SafeFile::write(QDir(settings.configDir()).filePath("scpi-commands.json"),
+                          R"({"sets":[{"models":["ACME,PSU"],"commands":[{"command":"MEASure?","usage":"the value"}]}]})"),
+          "window: own command file");
     {
       ScpiTerminal term(&settings);
       term.show();
@@ -204,6 +211,20 @@ int main(int argc, char **argv)
       check(input && log, "window: input and log");
       check(waitFor([&] { return log->toPlainText().contains("ACME,PSU1"); }), "window: *IDN? asked on connect: " + log->toPlainText());
       check(term.windowTitle().startsWith("ACME,PSU1"), "window: title names the instrument: " + term.windowTitle());
+      QComboBox *commands = nullptr;
+      for (QComboBox *c : term.findChildren<QComboBox *>())
+        if (c->placeholderText() == "Commands")
+          commands = c;
+      check(commands && waitFor([&] { return commands->count() > 0 && commands->itemText(0) == "MEASure?"; }),
+            "window: the model's own command first");
+      const int errIndex = commands->findText("SYSTem:ERRor?");
+      check(errIndex > 0, "window: the common commands too");
+      commands->activated(errIndex);
+      check(input->text() == "SYSTem:ERRor?", "window: a picked command goes into the line: " + input->text());
+      bool usageShown = false;
+      for (QLabel *l : term.findChildren<QLabel *>())
+        usageShown = usageShown || l->text().startsWith("SYSTem:ERRor?  the oldest error");
+      check(usageShown, "window: its usage under the line");
       input->setText("MEAS?");
       QMetaObject::invokeMethod(input, "returnPressed");
       check(waitFor([&] { return log->toPlainText().contains("< 1.234E+00"); }), "window: answer in the log: " + log->toPlainText());

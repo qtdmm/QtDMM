@@ -1,0 +1,19 @@
+{
+  "comment": "Rigol DP700/DP800 power supplies (libsigrok scpi-pps profiles, Rigol programming guide)",
+  "sets": [ { "models": ["RIGOL TECHNOLOGIES,DP7", "RIGOL TECHNOLOGIES,DP8"], "commands": [
+    { "command": "INSTrument:NSELect", "usage": "<channel> - the channel the next commands are for" },
+    { "command": "INSTrument:NSELect?", "usage": "the channel selected" },
+    { "command": "MEASure:VOLTage?", "usage": "[CH<n>] - the output voltage in V" },
+    { "command": "MEASure:CURRent?", "usage": "[CH<n>] - the output current in A" },
+    { "command": "MEASure:ALL?", "usage": "[CH<n>] - voltage, current, power" },
+    { "command": "SOURce:VOLTage", "usage": "<volts> - the voltage set" },
+    { "command": "SOURce:VOLTage?", "usage": "the voltage set" },
+    { "command": "SOURce:CURRent", "usage": "<amperes> - the current set" },
+    { "command": "SOURce:CURRent?", "usage": "the current set" },
+    { "command": "OUTPut", "usage": "[CH<n>,]ON|OFF - switches the output" },
+    { "command": "OUTPut?", "usage": "[CH<n>] - the output: ON or OFF" },
+    { "command": "OUTPut:MODE?", "usage": "[CH<n>] - CV, CC or UR" },
+    { "command": "OUTPut:OVP:VALue", "usage": "<volts> - over-voltage protection" },
+    { "command": "OUTPut:OCP:VALue", "usage": "<amperes> - over-current protection" }
+  ] } ]
+}

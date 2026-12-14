@@ -11340,125 +11340,135 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="67"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="68"/>
         <source>&amp;Send</source>
         <translation>&amp;Wyślij</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="68"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="70"/>
         <source>Ask SYST:ERR? after each &amp;line</source>
         <translation>Pytaj SYST:ERR? po każdej &amp;linii</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="71"/>
-        <location filename="../../src/ui/scpiterminal.cpp" line="209"/>
-        <location filename="../../src/ui/scpiterminal.cpp" line="346"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="73"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="230"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="397"/>
         <source>SCPI terminal</source>
         <translation>Terminal SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="78"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="80"/>
         <source>TCPIP host:5025, a VISA name (TCPIP0::host::inst0::INSTR, TCPIP0::host::hislip0::INSTR, USB0::0x1AB1::0x0E11::INSTR) or USBTMC /dev/usbtmc0</source>
         <translation>TCPIP host:5025, nazwa VISA (TCPIP0::host::inst0::INSTR, TCPIP0::host::hislip0::INSTR, USB0::0x1AB1::0x0E11::INSTR) lub USBTMC /dev/usbtmc0</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="92"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="94"/>
         <source>*IDN?  -  Up and Down go through the lines sent</source>
         <translation>*IDN?  -  Strzałki w górę i w dół przechodzą przez wysłane wiersze</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="98"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="100"/>
+        <source>Commands</source>
+        <translation>Polecenia</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scpiterminal.cpp" line="101"/>
+        <source>The commands of the instrument&apos;s model: one picked goes into the line</source>
+        <translation>Polecenia modelu przyrządu: wybrane trafia do wiersza</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/scpiterminal.cpp" line="114"/>
         <source>Asks the instrument&apos;s error queue after each line and shows an error it reports</source>
         <translation>Po każdym wierszu odpytuje kolejkę błędów przyrządu i pokazuje zgłoszony błąd</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="110"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="126"/>
         <source>&amp;Instrument:</source>
         <translation>Prz&amp;yrząd:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="121"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="138"/>
         <source>Cl&amp;ear</source>
         <translation>Wy&amp;czyść</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="122"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="139"/>
         <source>Save l&amp;og...</source>
         <translation>Zapisz &amp;dziennik...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="147"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="167"/>
         <source>%1 - SCPI terminal</source>
         <translation>%1 - Terminal SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="155"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="176"/>
         <source>no answer to %1</source>
         <translation>brak odpowiedzi na %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="160"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="181"/>
         <source>error after %1: %2</source>
         <translation>błąd po %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="167"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="188"/>
         <source>connection lost: %1</source>
         <translation>utracono połączenie: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="199"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="220"/>
         <source>talking through %1, between its own questions</source>
         <translation>przez %1, między jego własnymi zapytaniami</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="207"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="228"/>
         <source>closed</source>
         <translation>zamknięto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="237"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="259"/>
         <source>connected to %1</source>
         <translation>połączono z %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="256"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="278"/>
         <source>Switch an output on?</source>
         <translation>Włączyć wyjście?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="257"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="279"/>
         <source>&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;may switch an output of the instrument on. Send it?&lt;/p&gt;</source>
         <translation>&lt;p&gt;%1&lt;/p&gt;&lt;p&gt;może włączyć wyjście przyrządu. Wysłać?&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="260"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="282"/>
         <source>Do not ask again in this window</source>
         <translation>Nie pytaj ponownie w tym oknie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="320"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="369"/>
         <source>&amp;Disconnect</source>
         <translation>&amp;Rozłącz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="320"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="369"/>
         <source>&amp;Connect</source>
         <translation>&amp;Połącz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="332"/>
-        <location filename="../../src/ui/scpiterminal.cpp" line="337"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="382"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="387"/>
         <source>Save log</source>
         <translation>Zapisz dziennik</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="332"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="382"/>
         <source>Text files (*.txt)</source>
         <translation>Pliki tekstowe (*.txt)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scpiterminal.cpp" line="337"/>
+        <location filename="../../src/ui/scpiterminal.cpp" line="387"/>
         <source>Could not write %1: %2</source>
         <translation>Nie można zapisać %1: %2</translation>
     </message>

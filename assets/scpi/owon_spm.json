@@ -1,0 +1,19 @@
+{
+  "comment": "OWON SPM series (power supply with multimeter): the commands QtDMM uses, from the SPM programming manual",
+  "sets": [ { "models": ["OWON,SPM"], "commands": [
+    { "command": "MEASure:ALL:INFO?", "usage": "U I P OVP OCP OTP mode (0 standby, 1 CV, 2 CC, 3 failure)" },
+    { "command": "MEASure:VOLTage?", "usage": "the output voltage in V" },
+    { "command": "MEASure:CURRent?", "usage": "the output current in A" },
+    { "command": "CONFigure:ALL?", "usage": "the multimeter: function,value,AUTO|Manual,range" },
+    { "command": "VOLTage", "usage": "<volts> - the voltage set" },
+    { "command": "VOLTage?", "usage": "the voltage set" },
+    { "command": "CURRent", "usage": "<amperes> - the current set" },
+    { "command": "CURRent?", "usage": "the current set" },
+    { "command": "VOLTage:LIMit", "usage": "<volts> - over-voltage protection" },
+    { "command": "VOLTage:LIMit?", "usage": "over-voltage protection" },
+    { "command": "CURRent:LIMit", "usage": "<amperes> - over-current protection" },
+    { "command": "CURRent:LIMit?", "usage": "over-current protection" },
+    { "command": "OUTPut", "usage": "ON|OFF - switches the output" },
+    { "command": "OUTPut?", "usage": "the output: ON or OFF" }
+  ] } ]
+}
