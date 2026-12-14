@@ -162,7 +162,10 @@ void ScpiTerminalSession::next()
   {
     const QString line = m_queue.dequeue();
     const bool query = Scpi::isQuery(line.toUtf8());
-    transmit(line);
+    // on a link of its own a command and its SYST:ERR? go in one message:
+    // InstrumentDevice drops a question written while two are on their way
+    const bool askErrors = !query && !m_connection && m_errorCheck;
+    transmit(askErrors ? line + QLatin1Char('\n') + kErrorQuery : line);
     Q_EMIT sent(line);
     m_clock.start();
     if (query || m_connection)
@@ -170,12 +173,11 @@ void ScpiTerminalSession::next()
       m_current = line;
       m_isCommand = !query;
     }
-    else if (m_errorCheck)
+    else if (askErrors)
     {
-      // a command on a link of its own: its errors are the answer to wait for
+      // a command: its errors are the answer to wait for
       m_current = kErrorQuery;
       m_errorFor = line;
-      transmit(kErrorQuery);
     }
     else
       m_timer.stop();
