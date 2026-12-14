@@ -65,7 +65,8 @@
       },
       "types": [
         "handheld_dmm",
-        "bench_dmm"
+        "bench_dmm",
+        "power_supply"
       ]
     },
     "metex": {
@@ -544,7 +545,8 @@
         "secondary": "#454B52"
       },
       "types": [
-        "bench_dmm"
+        "bench_dmm",
+        "power_supply"
       ]
     },
     "kps": {

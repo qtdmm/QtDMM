@@ -34,6 +34,19 @@ const QList<DecoderScpiPsu::Profile> &DecoderScpiPsu::profiles()
     { "Keysight", "E36311A", F::Keysight, 3, { { 0, 6.18, 5.15 }, { 0, 25.75, 1.03 }, { -25.75, 0, 1.03 } } },
     { "Keysight", "E36312A", F::Keysight, 3, { { 0, 6.18, 5.15 }, { 0, 25.75, 1.03 }, { 0, 25.75, 1.03 } } },
     { "Keysight", "E36313A", F::Keysight, 3, { { 0, 6.18, 10.3 }, { 0, 25.75, 2.06 }, { 0, 25.75, 2.06 } } },
+    // the commands of the E36300 in libsigrok too (agilent_n5700a_cmd, hp_6630b_cmd)
+    { "Agilent", "N5763A", F::Keysight, 1, { { 0, 12.5, 120 } } },
+    { "Agilent", "N5767A", F::Keysight, 1, { { 0, 60, 25 } } },
+    { "HP", "6611C", F::Keysight, 1, { { 0, 8.19, 5.1188 } } },
+    { "HP", "6612C", F::Keysight, 1, { { 0, 20.475, 2.0475 } } },
+    { "HP", "6613C", F::Keysight, 1, { { 0, 51.188, 1.0238 } } },
+    { "HP", "6614C", F::Keysight, 1, { { 0, 102.38, 0.5118 } } },
+    { "HP", "6631B", F::Keysight, 1, { { 0, 8.19, 10.237 } } },
+    { "HP", "6632B", F::Keysight, 1, { { 0, 20.475, 5.1188 } } },
+    { "HP", "6633B", F::Keysight, 1, { { 0, 51.188, 2.0475 } } },
+    { "HP", "6634B", F::Keysight, 1, { { 0, 102.38, 1.0238 } } },
+    { "HP", "66312A", F::Keysight, 1, { { 0, 20.475, 2.0475 } } },
+    { "HP", "66332A", F::Keysight, 1, { { 0, 20.475, 5.1188 } } },
     { "Rohde & Schwarz", "HMC8041", F::RohdeSchwarz, 1, { { 0, 32.05, 10 } } },
     { "Rohde & Schwarz", "HMC8042", F::RohdeSchwarz, 2, { { 0, 32.05, 5 }, { 0, 32.05, 5 } } },
     { "Rohde & Schwarz", "HMC8043", F::RohdeSchwarz, 3, { { 0, 32.05, 3 }, { 0, 32.05, 3 }, { 0, 32.05, 3 } } },
@@ -50,7 +63,7 @@ const QList<DecoderScpiPsu::Profile> &DecoderScpiPsu::profiles()
 
 const DecoderScpiPsu::Commands &DecoderScpiPsu::commands(Family family)
 {
-  // libsigrok profiles.c: rigol_dp700/dp800_cmd, keysight_e36300a_cmd,
+  // libsigrok profiles.c: rigol_dp700/dp800_cmd, keysight_e36300a/agilent_n5700a/hp_6630b_cmd,
   // rs_hmc8043/nge100b/hmp4040_cmd
   static const Commands rigol { ":INST:NSEL", ":SOUR:VOLT", ":SOUR:CURR", ":OUTP?", ":OUTP ON", ":OUTP OFF",
                                 ":OUTP:OVP:VAL", ":OUTP:OCP:VAL", ":OUTP:MODE?" };
