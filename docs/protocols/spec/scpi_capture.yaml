@@ -1,0 +1,23 @@
+protocol: ScpiCapture
+decoder: src/device/decoders/scpi_capture.h
+devices: []
+frames_per_reading: 1
+sources:
+  - "SCPI 1999 and IEEE 488.2 (the questions every instrument knows)"
+
+# An SCPI instrument QtDMM does not know yet. Nothing is asked by itself
+# and no value is read: the capture window asks, one question at a time,
+# LF-ended, and keeps each answer with its question (query: in the export).
+# Its standard questions, then the user's own:
+#
+#   *IDN?  *OPT?  SYST:VERS?  SYST:ERR?  CONF?  FUNC?  SENS:FUNC?  READ?  FETC?
+#
+# MEAS? is left out: without a function it measures the default one (V DC
+# on most meters) and so switches the meter. In a guided step the window
+# asks CONF?, FUNC?, SENS:FUNC? and READ? and keeps all answers with what the
+# meter shows.
+#
+# A question without an answer (2 retries) is kept as such; an error the
+# instrument reports shows with the next SYST:ERR?. A command (no "?") is
+# followed by *OPC? so that it has an answer too.
+vectors: []

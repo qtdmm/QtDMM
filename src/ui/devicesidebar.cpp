@@ -900,8 +900,9 @@ QAction *DeviceSidebar::addCaptureAction(QMenu &menu, const QString &id) const
     return nullptr;
   QAction *capture = menu.addAction(tr("&Capture..."));
   // a meter whose protocol QtDMM does not know: the capture is all it is for
+  const auto format = [&](const MyDevice &d) { return MeterSetup::formatFromSetting(d.keys.value("DMM/data-format")); };
   if (const std::optional<MyDevice> d = m_library->find(id);
-      d && MeterSetup::formatFromSetting(d->keys.value("DMM/data-format")) == FrameFormat::RawCapture)
+      d && (format(*d) == FrameFormat::RawCapture || format(*d) == FrameFormat::ScpiCapture))
   {
     QFont bold = capture->font();
     bold.setBold(true);

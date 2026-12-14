@@ -122,6 +122,7 @@ public:
     ScpiPsu,
     OwonVDS,
     QtDMMRemote,
+    ScpiCapture,           ///< no decoder: questions and answers of an SCPI instrument, only for the capture window
     EndOfList              // new stuff always before!
   };
 

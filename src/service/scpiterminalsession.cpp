@@ -146,7 +146,8 @@ void ScpiTerminalSession::transmit(const QString &line)
   if (m_connection)
   {
     // between the device's own questions; a command gets "*OPC?" for an answer
-    m_connection->queueScpiTerminal(line.toUtf8(), ++m_tag);
+    m_tag = MeterConnection::nextScpiTag();
+    m_connection->queueScpiTerminal(line.toUtf8(), m_tag);
     m_timer.start(kDeviceTimeoutMs);
   }
   else

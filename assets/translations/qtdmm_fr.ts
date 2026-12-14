@@ -1658,199 +1658,282 @@
 <context>
     <name>CaptureDlg</name>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="42"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="378"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="40"/>
+        <source>no answer</source>
+        <translation>pas de réponse</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="43"/>
+        <source>[block of %n bytes]</source>
+        <translation>
+            <numerusform>[bloc de %n octet]</numerusform>
+            <numerusform>[bloc de %n octets]</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="55"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="558"/>
         <source>not understood</source>
         <translation>non compris</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="70"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="83"/>
         <source>Capture - %1</source>
         <translation>Capture – %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="83"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="96"/>
+        <source>QtDMM does not know this SCPI instrument: ask it questions, the standard ones or your own, and keep the answers with what its display shows. A new decoder is built from them. The export holds only questions, answers and what you entered, no port or address.</source>
+        <translation>QtDMM ne connaît pas cet instrument SCPI : posez-lui des questions, les standard ou les vôtres, et gardez les réponses avec ce qu’affiche son écran. Un nouveau décodeur en est construit. L’export ne contient que les questions, les réponses et ce que vous avez saisi, ni port ni adresse.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="100"/>
         <source>QtDMM does not know the protocol of this meter: for each frame you keep, enter what the meter&apos;s display shows. A new decoder is built from these pairs. The export holds only the frames and what you entered, no port or address.</source>
         <translation>QtDMM ne connaît pas le protocole de cet appareil&#xa0;: pour chaque trame gardée, saisissez ce qu’affiche l’écran de l’appareil. Un nouveau décodeur se construit à partir de ces paires. L’export ne contient que les trames et vos saisies, ni port ni adresse.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="86"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="103"/>
         <source>Set the meter to what it reads wrong, enter what its display shows and keep the frame. The export holds only the frames and what you entered, no port or address.</source>
         <translation>Réglez l’appareil sur ce qui est mal lu, saisissez ce qu’affiche son écran et gardez la trame. L’export ne contient que les trames et votre saisie, ni port ni adresse.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="96"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="113"/>
         <source>&amp;Guided steps</source>
         <translation>Étapes gui&amp;dées</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="99"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="116"/>
         <source>Off: keep frames by hand, without steps</source>
         <translation>Désactivé&#xa0;: garder les trames à la main, sans étapes</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="119"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="136"/>
         <source>&amp;Back</source>
         <translation>Reto&amp;ur</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="120"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="137"/>
         <source>Sk&amp;ip</source>
         <translation>&amp;Sauter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="122"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="139"/>
         <source>The meter has no such function, or you cannot measure it now</source>
         <translation>L’appareil n’a pas cette fonction, ou vous ne pouvez pas la mesurer maintenant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="147"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="144"/>
+        <source>Asks the instrument what it is set to; Keep then keeps all answers with what it shows</source>
+        <translation>Demande à l’instrument sur quoi il est réglé ; Garder garde ensuite toutes les réponses avec ce qu’il affiche</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="176"/>
+        <source>&amp;Question:</source>
+        <translation>&amp;Question :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="179"/>
+        <source>e.g. CONF? or SENS:VOLT:RANG?</source>
+        <translation>p. ex. CONF? ou SENS:VOLT:RANG?</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="182"/>
+        <source>S&amp;tandard questions</source>
+        <translation>Questi&amp;ons standard</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="142"/>
+        <source>&amp;Ask %1</source>
+        <translation>&amp;Interroger %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="181"/>
+        <source>Ask</source>
+        <translation>Demander</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="184"/>
+        <source>&amp;Own questions...</source>
+        <translation>&amp;Mes questions...</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="223"/>
         <source>Last frames (up to %1):</source>
         <translation>Dernières trames (jusqu’à %1)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="148"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="156"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="224"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="232"/>
         <source>&amp;Pause</source>
         <translation>&amp;Pause</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="152"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="157"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="228"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="233"/>
         <source>Stop adding frames, to keep one of the list</source>
         <translation>Ne plus ajouter de trames, pour en garder une de la liste</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="156"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="232"/>
         <source>&amp;Continue</source>
         <translation>Re&amp;prendre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="157"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="233"/>
         <source>Add the frames again</source>
         <translation>Ajouter de nouveau les trames</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="159"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="235"/>
         <source>C&amp;lear</source>
         <translation>Effa&amp;cer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="163"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="239"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="246"/>
         <source>Time</source>
         <translation>Heure</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="163"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="187"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="239"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="268"/>
         <source>Bytes</source>
         <translation>Octets</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="163"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="187"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="239"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="268"/>
         <source>QtDMM reads</source>
         <translation>QtDMM lit</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="175"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="246"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="274"/>
+        <source>Answer</source>
+        <translation>Réponse</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="246"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="274"/>
+        <source>Question</source>
+        <translation>Question</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="256"/>
         <source>The meter &amp;shows:</source>
         <translation>L’appareil &amp;affiche&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="178"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="259"/>
         <source>as on its display, e.g. -1.234 V DC AUTO HOLD</source>
         <translation>comme sur son écran, p. ex. -1.234 V DC AUTO HOLD</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="180"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="261"/>
         <source>&amp;Keep</source>
         <translation>&amp;Garder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="183"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="264"/>
         <source>Keeps the frame selected, else the newest, with what the meter shows</source>
         <translation>Garde la trame sélectionnée, sinon la plus récente, avec ce qu’affiche l’appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="187"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="268"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="274"/>
         <source>The meter shows</source>
         <translation>L’appareil affiche</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="187"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="268"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="274"/>
         <source>Step</source>
         <translation>Étape</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="198"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="281"/>
         <source>&amp;Remove</source>
         <translation>&amp;Retirer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="201"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="284"/>
         <source>Export also all &amp;frames of the list</source>
         <translation>Exporter aussi toutes les &amp;trames de la liste</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="203"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="286"/>
         <source>&amp;Export...</source>
         <translation>&amp;Exporter...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="265"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="388"/>
+        <source>Own questions</source>
+        <translation>Mes questions</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="389"/>
+        <source>Asked after the standard ones (%1), one per line:</source>
+        <translation>Posées après les questions standard (%1), une par ligne :</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="415"/>
         <source>All steps done</source>
         <translation>Toutes les étapes faites</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="266"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="416"/>
         <source>Export the capture with Export... - it holds the frames kept, with what the meter showed.</source>
         <translation>Exportez la capture avec Exporter...&#xa0;: elle contient les trames gardées, avec ce que l’appareil affichait.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="271"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="421"/>
         <source>Step %1 of %2</source>
         <translation>Étape %1 sur %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="274"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="424"/>
+        <source>Then ask what it is set to, enter what the meter shows and keep: all answers go with it.</source>
+        <translation>Puis demandez sur quoi il est réglé, saisissez ce qu’affiche l’appareil et gardez : toutes les réponses vont avec.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="426"/>
         <source>Then enter what the meter shows and keep the newest frame.</source>
         <translation>Saisissez ensuite ce qu’affiche l’appareil et gardez la trame la plus récente.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="281"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="433"/>
         <source>Se&amp;nd %1</source>
         <translation>E&amp;nvoyer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="282"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="434"/>
         <source>Presses %1 on the meter</source>
         <translation>Appuie sur %1 sur l’appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="320"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="472"/>
         <source>QtDMM does not read what this step wants (%1). If the meter shows it, keep the frame anyway: that is what the capture is for.</source>
         <translation>QtDMM ne lit pas ce que cette étape attend (%1). Si l’appareil l’affiche, gardez la trame quand même&#xa0;: c’est à cela que sert la capture.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="409"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="420"/>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="426"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="587"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="598"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="604"/>
         <source>Export capture</source>
         <translation>Exporter la capture</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="410"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="588"/>
         <source>No frame is kept with what the meter showed. Export anyway?</source>
         <translation>Aucune trame n’est gardée avec ce qu’affichait l’appareil. Exporter quand même&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="420"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="598"/>
         <source>Capture (*.yaml)</source>
         <translation>Capture (*.yaml)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="427"/>
+        <location filename="../../src/ui/dialogs/capturedlg.cpp" line="605"/>
         <source>Could not write %1: %2</source>
         <translation>Impossible d’écrire %1&#xa0;: %2</translation>
     </message>
@@ -2968,27 +3051,27 @@
         <translation>Double-clic&#xa0;: connecter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="946"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="947"/>
         <source>Li&amp;mits...</source>
         <translation>Li&amp;mites...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="958"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="959"/>
         <source>SCPI te&amp;rminal...</source>
         <translation>&amp;Terminal SCPI...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="967"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="968"/>
         <source>Set integral to &amp;0</source>
         <translation>Remettre l’intégrale à &amp;0</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="981"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="982"/>
         <source>Program not started</source>
         <translation>Programme non démarré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1051"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1052"/>
         <source>&amp;Rename</source>
         <translation>Re&amp;nommer</translation>
     </message>
@@ -3116,27 +3199,27 @@
         <translation>Configurer un autre multimètre (l’assistant).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="922"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="923"/>
         <source>Show &amp;front panel</source>
         <translation>Afficher la face &amp;avant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="926"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="927"/>
         <source>&amp;Disconnect</source>
         <translation>&amp;Déconnecter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="926"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="927"/>
         <source>Co&amp;nnect</source>
         <translation>Co&amp;nnecter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="939"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="940"/>
         <source>S&amp;tart %1</source>
         <translation>Dé&amp;marrer %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="945"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="946"/>
         <source>&amp;Alarms...</source>
         <translation>A&amp;larmes...</translation>
     </message>
@@ -3146,18 +3229,18 @@
         <translation>&amp;Capture...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="969"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="970"/>
         <source>&amp;Remove from bench</source>
         <translation>&amp;Retirer du banc</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1052"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1053"/>
         <source>&amp;Use</source>
         <translation>&amp;Utiliser</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="925"/>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1050"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="926"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1051"/>
         <source>&amp;Info and settings...</source>
         <translation>&amp;Infos et réglages...</translation>
     </message>
@@ -3167,22 +3250,22 @@
         <translation>Bancs récents</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1053"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1054"/>
         <source>Reads it with the other devices connected: recorded with them, in formulas and over SCPI</source>
         <translation>Le lit avec les autres appareils connectés&#xa0;: enregistré avec eux, dans les formules et via SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1059"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1060"/>
         <source>Re&amp;move from My devices</source>
         <translation>Re&amp;tirer de Mes appareils</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1076"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1077"/>
         <source>Remove device</source>
         <translation>Retirer l’appareil</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesidebar.cpp" line="1076"/>
+        <location filename="../../src/ui/devicesidebar.cpp" line="1077"/>
         <source>Remove &quot;%1&quot; from My devices?</source>
         <translation>Retirer «&#xa0;%1&#xa0;» de Mes appareils&#xa0;?</translation>
     </message>
@@ -3315,97 +3398,97 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="217"/>
+        <location filename="../../src/device/devicetype.cpp" line="218"/>
         <source>Handheld multimeter</source>
         <translation>Multimètre portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="218"/>
+        <location filename="../../src/device/devicetype.cpp" line="219"/>
         <source>Bench multimeter</source>
         <translation>Multimètre de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="219"/>
+        <location filename="../../src/device/devicetype.cpp" line="220"/>
         <source>Clamp meter</source>
         <translation>Pince ampèremétrique</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="220"/>
+        <location filename="../../src/device/devicetype.cpp" line="221"/>
         <source>Thermometer</source>
         <translation>Thermomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="221"/>
+        <location filename="../../src/device/devicetype.cpp" line="222"/>
         <source>Luxmeter</source>
         <translation>Luxmètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="222"/>
+        <location filename="../../src/device/devicetype.cpp" line="223"/>
         <source>Air quality meter</source>
         <translation>Mesureur de qualité de l’air</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="223"/>
+        <location filename="../../src/device/devicetype.cpp" line="224"/>
         <source>Sound level meter</source>
         <translation>Sonomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="224"/>
+        <location filename="../../src/device/devicetype.cpp" line="225"/>
         <source>Anemometer</source>
         <translation>Anémomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="225"/>
+        <location filename="../../src/device/devicetype.cpp" line="226"/>
         <source>Tachometer</source>
         <translation>Tachymètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="226"/>
+        <location filename="../../src/device/devicetype.cpp" line="227"/>
         <source>Microcontroller</source>
         <translation>Microcontrôleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="227"/>
+        <location filename="../../src/device/devicetype.cpp" line="228"/>
         <source>Battery monitor</source>
         <translation>Contrôleur de batterie</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="228"/>
+        <location filename="../../src/device/devicetype.cpp" line="229"/>
         <source>Solar charge controller</source>
         <translation>Régulateur de charge solaire</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="229"/>
+        <location filename="../../src/device/devicetype.cpp" line="230"/>
         <source>Inverter</source>
         <translation>Onduleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="230"/>
+        <location filename="../../src/device/devicetype.cpp" line="231"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="231"/>
+        <location filename="../../src/device/devicetype.cpp" line="232"/>
         <source>Bench oscilloscope</source>
         <translation>Oscilloscope de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="232"/>
+        <location filename="../../src/device/devicetype.cpp" line="233"/>
         <source>Handheld oscilloscope</source>
         <translation>Oscilloscope portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="233"/>
+        <location filename="../../src/device/devicetype.cpp" line="234"/>
         <source>Function generator</source>
         <translation>Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="234"/>
+        <location filename="../../src/device/devicetype.cpp" line="235"/>
         <source>Virtual meter</source>
         <translation>Appareil virtuel</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="235"/>
+        <location filename="../../src/device/devicetype.cpp" line="236"/>
         <source>Generic</source>
         <translation>Générique</translation>
     </message>
@@ -8519,144 +8602,144 @@ Configurez à nouveau sa formule.</translation>
 <context>
     <name>MeterConnection</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="321"/>
+        <location filename="../../src/device/meterconnection.cpp" line="328"/>
         <source>Error creating port %1.</source>
         <translation>Erreur à la création du port %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="347"/>
+        <location filename="../../src/device/meterconnection.cpp" line="354"/>
         <source>Missing Permission</source>
         <translation>Permission manquante</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="353"/>
+        <location filename="../../src/device/meterconnection.cpp" line="360"/>
         <source>No such device %1.</source>
         <translation>Périphérique %1 introuvable.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="356"/>
+        <location filename="../../src/device/meterconnection.cpp" line="363"/>
         <source>Error opening %1.
 DMM connected and switched on?</source>
         <translation>Erreur à l’ouverture de %1.
 Le multimètre est-il branché et allumé&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="368"/>
+        <location filename="../../src/device/meterconnection.cpp" line="375"/>
         <source>Error configuring serial port %1.</source>
         <translation>Erreur de configuration du port série %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="416"/>
+        <location filename="../../src/device/meterconnection.cpp" line="423"/>
         <source>Connecting ...</source>
         <translation>Connexion...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="436"/>
+        <location filename="../../src/device/meterconnection.cpp" line="443"/>
         <source>Waiting for %1 to start ...</source>
         <translation>En attente du démarrage de %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="452"/>
+        <location filename="../../src/device/meterconnection.cpp" line="459"/>
         <source>not connected</source>
         <translation>non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="453"/>
+        <location filename="../../src/device/meterconnection.cpp" line="460"/>
         <source>connecting ...</source>
         <translation>connexion...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="455"/>
+        <location filename="../../src/device/meterconnection.cpp" line="462"/>
         <source>no data</source>
         <translation>pas de données</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="456"/>
+        <location filename="../../src/device/meterconnection.cpp" line="463"/>
         <source>no connection</source>
         <translation>pas de connexion</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="456"/>
+        <location filename="../../src/device/meterconnection.cpp" line="463"/>
         <source>starting program ...</source>
         <translation>démarrage du programme ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="489"/>
+        <location filename="../../src/device/meterconnection.cpp" line="496"/>
         <source>Lost connection to %1.</source>
         <translation>Connexion à %1 perdue.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="271"/>
-        <location filename="../../src/device/meterconnection.cpp" line="493"/>
-        <location filename="../../src/device/meterconnection.cpp" line="585"/>
+        <location filename="../../src/device/meterconnection.cpp" line="278"/>
+        <location filename="../../src/device/meterconnection.cpp" line="500"/>
+        <location filename="../../src/device/meterconnection.cpp" line="592"/>
         <source>Retrying every %1 s.</source>
         <translation>Nouvel essai toutes les %1 s.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="516"/>
+        <location filename="../../src/device/meterconnection.cpp" line="523"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="519"/>
-        <location filename="../../src/device/meterconnection.cpp" line="528"/>
+        <location filename="../../src/device/meterconnection.cpp" line="526"/>
+        <location filename="../../src/device/meterconnection.cpp" line="535"/>
         <source>network</source>
         <translation>réseau</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="534"/>
+        <location filename="../../src/device/meterconnection.cpp" line="541"/>
         <source>serial port</source>
         <translation>port série</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="542"/>
+        <location filename="../../src/device/meterconnection.cpp" line="549"/>
         <source>connected (%1)</source>
         <translation>connecté (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="552"/>
+        <location filename="../../src/device/meterconnection.cpp" line="559"/>
         <source>Access denied for %1.</source>
         <translation>Accès refusé pour %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="564"/>
+        <location filename="../../src/device/meterconnection.cpp" line="571"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="320"/>
+        <location filename="../../src/device/meterconnection.cpp" line="327"/>
         <source>This QtDMM was built without Bluetooth support.</source>
         <translation>Ce QtDMM a été compilé sans prise en charge du Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="601"/>
+        <location filename="../../src/device/meterconnection.cpp" line="608"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Connexion à %1 par Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="663"/>
+        <location filename="../../src/device/meterconnection.cpp" line="670"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envoie les données d’un %2&#xa0;: choisir ce modèle dans ses réglages</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="669"/>
+        <location filename="../../src/device/meterconnection.cpp" line="676"/>
         <source>Capture only %1</source>
         <translation>Capture seule %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="677"/>
+        <location filename="../../src/device/meterconnection.cpp" line="684"/>
         <source>Error %1</source>
         <translation>Erreur %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="467"/>
+        <location filename="../../src/device/meterconnection.cpp" line="474"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>Le câble USB répond, mais le multimètre n’envoie rien.
 Activez la sortie série du multimètre (sur les UNI-T&#xa0;: maintenez la touche RS232/USB).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="469"/>
+        <location filename="../../src/device/meterconnection.cpp" line="476"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Délai dépassé sur %1.
@@ -9881,6 +9964,11 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <source>Unknown meter: bytes only, for a capture (Capture...)</source>
         <translation>Appareil inconnu&#xa0;: octets seuls, pour une capture (Capture...)</translation>
     </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="100"/>
+        <source>Unknown SCPI instrument: questions and answers, for a capture (Capture...)</source>
+        <translation>Instrument SCPI inconnu : questions et réponses, pour une capture (Capture...)</translation>
+    </message>
 </context>
 <context>
     <name>PsuChannelsEditor</name>
@@ -10041,12 +10129,12 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="92"/>
+        <location filename="../../src/device/meterconnection.cpp" line="93"/>
         <source>No permission to access %1.</source>
         <translation>Pas de permission d’accès à %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="96"/>
+        <location filename="../../src/device/meterconnection.cpp" line="97"/>
         <source>
 
 On this system the device is typically accessible via group &apos;%1&apos;.</source>
@@ -10055,7 +10143,7 @@ On this system the device is typically accessible via group &apos;%1&apos;.</sou
 Sur ce système, le périphérique est généralement accessible via le groupe «&#xa0;%1&#xa0;».</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="99"/>
+        <location filename="../../src/device/meterconnection.cpp" line="100"/>
         <source>
 Add your user with:
 
@@ -10066,7 +10154,7 @@ Ajoutez votre utilisateur avec&#xa0;:
 sudo pw groupmod %1 -m $USER</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="102"/>
+        <location filename="../../src/device/meterconnection.cpp" line="103"/>
         <source>
 Add your user with:
 
@@ -10077,7 +10165,7 @@ Ajoutez votre utilisateur avec&#xa0;:
 sudo usermod -aG %1 $USER</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="105"/>
+        <location filename="../../src/device/meterconnection.cpp" line="106"/>
         <source>
 
 Then log out and back in so the new group membership becomes active.</source>

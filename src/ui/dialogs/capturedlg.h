@@ -3,6 +3,7 @@
 #pragma once
 
 #include <QDialog>
+#include <QHash>
 
 #include "device/capturelog.h"
 #include "device/capturesteps.h"
@@ -26,6 +27,11 @@ class Settings;
 /// through them: each says what to set the meter to, and once the meter
 /// shows a new state for a second (CaptureWatcher) it proposes what QtDMM
 /// reads as what the meter shows; Keep takes it and goes to the next step.
+///
+/// For an SCPI instrument QtDMM does not know (FrameFormat::ScpiCapture)
+/// the window asks: a question typed, the standard ones (standardQuestions()
+/// and the user's own, Capture/scpi-questions), in a guided step those of
+/// the step (CONF?, FUNC? ...). Each answer is a frame with its question.
 class CaptureDlg : public QDialog
 {
   Q_OBJECT
@@ -41,6 +47,12 @@ public:
   /// all are done.
   int         step() const { return m_step; }
   const QList<CaptureSteps::Step> &steps() const { return m_steps; }
+  /// The questions "Standard questions" asks before the user's own.
+  static QStringList standardQuestions();
+  /// Those a guided step asks for an SCPI instrument.
+  static QStringList stepQuestions();
+  /// Asks @p questions of an SCPI instrument (ScpiCapture), one after the other.
+  void        ask(const QStringList &questions);
   /// Writes yaml() to @p file; false with @p error on failure.
   bool        write(const QString &file, QString *error) const;
 
@@ -52,6 +64,11 @@ private:
   /// The meter's protocol is not known (FrameFormat::RawCapture): no
   /// reading, no proposal, only what the user enters.
   bool        raw() const;
+  /// An SCPI instrument QtDMM does not know (FrameFormat::ScpiCapture).
+  bool        scpi() const;
+  void        answered(quint64 tag, const QByteArray &answer, bool none);
+  void        editQuestions();
+  void        addKeptRow(const CaptureLog::Kept &k);
   void        showStep();
   void        skipStep();
   void        stepBack();
@@ -66,6 +83,10 @@ private:
   QPushButton *m_keep;
   QPushButton *m_pause;
   QCheckBox   *m_allFrames;
+  QLineEdit   *m_query = nullptr;          ///< a question to ask (scpi())
+  QPushButton *m_askStep = nullptr;        ///< the step's questions (scpi())
+  QHash<quint64, QByteArray> m_asked;      ///< the questions on their way, by tag
+  QList<CaptureLog::Frame> m_batch;        ///< the answers to the step's questions
 
   QList<CaptureSteps::Step> m_steps;
   int          m_step = 0;

@@ -22,6 +22,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //======================================================================
 
+#include <atomic>
 #include <QtGui>
 #include <QFile>
 #include <QFileInfo>
@@ -208,6 +209,12 @@ bool MeterConnection::queueScpiTerminal(const QByteArray &line, quint64 tag)
     return false;
   scpi->queueTerminal(line, tag);
   return true;
+}
+
+quint64 MeterConnection::nextScpiTag()
+{
+  static std::atomic<quint64> tag { 0 };
+  return ++tag;
 }
 
 bool MeterConnection::hasScpiTerminal() const
@@ -664,7 +671,7 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
                                          .arg(deviceName(), m_otherModels.join(QLatin1String(" / ")))
                                      : connectedMessage());
   }
-  else if (m_decoder->getType() == FrameFormat::RawCapture)
+  else if (m_decoder->getType() == FrameFormat::RawCapture || m_decoder->getType() == FrameFormat::ScpiCapture)
     // no value by design: the bytes are only for the capture window
     setState(LinkState::Connected, tr("Capture only %1").arg(deviceName()));
   else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()); korad && korad->lastWasQueuedAnswer())

@@ -11,6 +11,7 @@
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
@@ -30,6 +31,18 @@
 namespace
 {
 const char *kFolderKey = "Capture/folder";
+const char *kQuestionsKey = "Capture/scpi-questions";
+
+/// An answer as text, for the list: a block or other bytes no text by their size.
+QString answerText(const CaptureLog::Frame &frame)
+{
+  if (frame.noAnswer)
+    return CaptureDlg::tr("no answer");
+  const QByteArray &b = frame.bytes;
+  if (b.startsWith('#') && b.size() > 2 && b.at(1) >= '1' && b.at(1) <= '9')
+    return CaptureDlg::tr("[block of %n bytes]", nullptr, int(b.size()));
+  return QString::fromUtf8(b).trimmed();
+}
 
 QTreeWidgetItem *frameItem(const CaptureLog::Frame &frame, FrameFormat::DataFormat format)
 {
@@ -80,7 +93,11 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
                           this);
   head->setTextInteractionFlags(Qt::TextSelectableByMouse);
   top->addWidget(head);
-  auto *hint = new QLabel(raw() ? tr("QtDMM does not know the protocol of this meter: for each frame you keep, enter "
+  auto *hint = new QLabel(scpi() ? tr("QtDMM does not know this SCPI instrument: ask it questions, the standard ones "
+                                      "or your own, and keep the answers with what its display shows. A new decoder "
+                                      "is built from them. The export holds only questions, answers and what you "
+                                      "entered, no port or address.")
+                          : raw() ? tr("QtDMM does not know the protocol of this meter: for each frame you keep, enter "
                                      "what the meter's display shows. A new decoder is built from these pairs. "
                                      "The export holds only the frames and what you entered, no port or address.")
                                 : tr("Set the meter to what it reads wrong, enter what its display shows and keep the frame. "
@@ -122,9 +139,14 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
     m_skip->setToolTip(tr("The meter has no such function, or you cannot measure it now"));
     m_sendKey = new QPushButton(m_guided);
     m_sendKey->setObjectName("ui_captureSendKey");
-    for (QPushButton *b : { m_back, m_skip, m_sendKey })
+    m_askStep = new QPushButton(tr("&Ask %1").arg(stepQuestions().join(QLatin1String(", "))), m_guided);
+    m_askStep->setObjectName("ui_captureAskStep");
+    m_askStep->setToolTip(tr("Asks the instrument what it is set to; Keep then keeps all answers with what it shows"));
+    m_askStep->setVisible(scpi());
+    for (QPushButton *b : { m_back, m_skip, m_sendKey, m_askStep })
       b->setAutoDefault(false);
     stepBar->addWidget(m_stepTitle, 1);
+    stepBar->addWidget(m_askStep);
     stepBar->addWidget(m_sendKey);
     stepBar->addWidget(m_back);
     stepBar->addWidget(m_skip);
@@ -134,10 +156,64 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
     top->addWidget(m_guided);
     connect(m_back, &QPushButton::clicked, this, &CaptureDlg::stepBack);
     connect(m_skip, &QPushButton::clicked, this, &CaptureDlg::skipStep);
+    connect(m_askStep, &QPushButton::clicked, this, [this]
+    {
+      m_batch.clear();
+      ask(stepQuestions());
+    });
     connect(m_sendKey, &QPushButton::clicked, this, [this]
     {
       if (m_step < m_steps.size())
         m_dmm->sendKey(m_steps.at(m_step).key);
+    });
+  }
+
+  // the questions to an SCPI instrument
+  if (scpi())
+  {
+    auto *askBar = new QHBoxLayout;
+    top->addLayout(askBar);
+    auto *queryLabel = new QLabel(tr("&Question:"), this);
+    m_query = new QLineEdit(this);
+    m_query->setObjectName("ui_captureQuery");
+    m_query->setPlaceholderText(tr("e.g. CONF? or SENS:VOLT:RANG?"));
+    queryLabel->setBuddy(m_query);
+    auto *askOne = new QPushButton(tr("Ask"), this);
+    auto *askStandard = new QPushButton(tr("S&tandard questions"), this);
+    askStandard->setObjectName("ui_captureAskStandard");
+    auto *editOwn = new QPushButton(tr("&Own questions..."), this);
+    for (QPushButton *b : { askOne, askStandard, editOwn })
+      b->setAutoDefault(false);
+    askBar->addWidget(queryLabel);
+    askBar->addWidget(m_query, 1);
+    askBar->addWidget(askOne);
+    askBar->addWidget(askStandard);
+    askBar->addWidget(editOwn);
+    const auto askTyped = [this]
+    {
+      const QString q = m_query->text().trimmed();
+      if (q.isEmpty())
+        return;
+      ask({ q });
+      m_query->clear();
+    };
+    connect(m_query, &QLineEdit::returnPressed, this, askTyped);
+    connect(askOne, &QPushButton::clicked, this, askTyped);
+    connect(askStandard, &QPushButton::clicked, this, [this]
+    {
+      QStringList questions = standardQuestions();
+      if (m_settings)
+        questions += m_settings->getString(kQuestionsKey).split('\n', Qt::SkipEmptyParts);
+      ask(questions);
+    });
+    connect(editOwn, &QPushButton::clicked, this, &CaptureDlg::editQuestions);
+    connect(dmm, &MeterConnection::terminalAnswer, this, [this](quint64 tag, const QByteArray &answer)
+    {
+      answered(tag, answer, false);
+    });
+    connect(dmm, &MeterConnection::terminalNoAnswer, this, [this](quint64 tag)
+    {
+      answered(tag, {}, true);
     });
   }
 
@@ -165,7 +241,12 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
   const int em = fontMetrics().averageCharWidth();
   m_frames->setColumnWidth(0, 14 * em);
   m_frames->setColumnWidth(1, 60 * em);
-  if (raw())
+  if (scpi())
+  {
+    m_frames->setHeaderLabels({ tr("Time"), tr("Answer"), tr("Question") });
+    m_frames->setColumnWidth(1, 50 * em);
+  }
+  else if (raw())
     m_frames->hideColumn(2);   // nothing is read
   top->addWidget(m_frames, 3);
 
@@ -189,7 +270,9 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
   m_kept->setColumnWidth(0, 30 * em);
   m_kept->setColumnWidth(1, 30 * em);
   m_kept->setColumnWidth(2, 12 * em);
-  if (raw())
+  if (scpi())
+    m_kept->setHeaderLabels({ tr("The meter shows"), tr("Question"), tr("Step"), tr("Answer") });
+  else if (raw())
     m_kept->hideColumn(1);
   top->addWidget(m_kept, 2);
 
@@ -210,7 +293,9 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
   bottom->addWidget(save);
   bottom->addWidget(buttons);
 
-  connect(dmm, &MeterConnection::frame, this, &CaptureDlg::addFrame);
+  // an SCPI instrument's frames come with their questions (answered())
+  if (!scpi())
+    connect(dmm, &MeterConnection::frame, this, &CaptureDlg::addFrame);
   // the device removed: nothing left to capture
   connect(dmm, &QObject::destroyed, this, [this]
   {
@@ -245,7 +330,72 @@ CaptureDlg::CaptureDlg(MeterConnection *dmm, const QString &name, Settings *sett
 
 bool CaptureDlg::raw() const
 {
-  return m_dmm->format() == FrameFormat::RawCapture;
+  return m_dmm->format() == FrameFormat::RawCapture || scpi();
+}
+
+bool CaptureDlg::scpi() const
+{
+  return m_dmm->format() == FrameFormat::ScpiCapture;
+}
+
+QStringList CaptureDlg::standardQuestions()
+{
+  // no MEAS?: without a function it measures the default one and so switches the meter
+  return { "*IDN?", "*OPT?", "SYST:VERS?", "SYST:ERR?", "CONF?", "FUNC?", "SENS:FUNC?", "READ?", "FETC?" };
+}
+
+QStringList CaptureDlg::stepQuestions()
+{
+  return { "CONF?", "FUNC?", "SENS:FUNC?", "READ?" };
+}
+
+void CaptureDlg::ask(const QStringList &questions)
+{
+  for (const QString &q : questions)
+  {
+    const quint64 tag = MeterConnection::nextScpiTag();
+    if (!m_dmm->queueScpiTerminal(q.trimmed().toUtf8(), tag))
+      return;
+    m_asked.insert(tag, q.trimmed().toUtf8());
+  }
+}
+
+void CaptureDlg::answered(quint64 tag, const QByteArray &answer, bool none)
+{
+  const auto it = m_asked.constFind(tag);
+  if (it == m_asked.constEnd())
+    return;   // the terminal's
+  CaptureLog::Frame frame{ QDateTime::currentMSecsSinceEpoch(), answer.trimmed(), std::nullopt };
+  frame.query = it.value();
+  frame.noAnswer = none;
+  m_asked.erase(it);
+  if (stepQuestions().contains(QString::fromUtf8(frame.query)))
+    m_batch.append(frame);
+  m_log.add(frame);
+  auto *item = new QTreeWidgetItem({ QDateTime::fromMSecsSinceEpoch(frame.wall).toString("HH:mm:ss.zzz"),
+                                     answerText(frame), QString::fromUtf8(frame.query) });
+  item->setToolTip(1, QString::fromLatin1(frame.bytes.toHex(' ').toUpper()));
+  m_frames->addTopLevelItem(item);
+  while (m_frames->topLevelItemCount() > m_log.frames().size())
+    delete m_frames->takeTopLevelItem(0);
+  m_frames->scrollToBottom();
+}
+
+void CaptureDlg::editQuestions()
+{
+  bool ok = false;
+  const QString text = QInputDialog::getMultiLineText(
+    this, tr("Own questions"),
+    tr("Asked after the standard ones (%1), one per line:").arg(standardQuestions().join(QLatin1String(" "))),
+    m_settings ? m_settings->getString(kQuestionsKey) : QString(), &ok);
+  if (!ok || !m_settings)
+    return;
+  QStringList lines;
+  for (const QString &line : text.split('\n'))
+    if (!line.trimmed().isEmpty())
+      lines << line.trimmed();
+  m_settings->setString(kQuestionsKey, lines.join('\n'));
+  m_settings->save();
 }
 
 bool CaptureDlg::guided() const
@@ -270,7 +420,9 @@ void CaptureDlg::showStep()
   const CaptureSteps::Step &step = m_steps.at(m_step);
   m_stepTitle->setText(tr("Step %1 of %2").arg(m_step + 1).arg(m_steps.size()));
   m_stepText->setText(CaptureSteps::instruction(step));
-  if (raw())
+  if (scpi())
+    m_stepHint->setText(tr("Then ask what it is set to, enter what the meter shows and keep: all answers go with it."));
+  else if (raw())
     m_stepHint->setText(tr("Then enter what the meter shows and keep the newest frame."));
   // a key QtDMM can press on the meter itself
   const bool remote = !step.key.isEmpty() && m_dmm->keys().contains(step.key);
@@ -357,6 +509,22 @@ void CaptureDlg::keep()
     return;
   const QList<QTreeWidgetItem *> selected = m_frames->selectedItems();
   const int row = selected.isEmpty() ? -1 : m_frames->indexOfTopLevelItem(selected.first());
+  // an SCPI instrument in a step: all answers to the step's questions
+  if (scpi() && guided() && row < 0 && !m_batch.isEmpty())
+  {
+    const QString stepId = m_steps.at(m_step).id;
+    for (const CaptureLog::Frame &f : std::as_const(m_batch))
+    {
+      m_log.keep(f, shown);
+      m_log.setKeptStep(stepId, false);
+      addKeptRow(m_log.kept().last());
+    }
+    m_batch.clear();
+    ++m_step;
+    showStep();
+    m_shown->clear();
+    return;
+  }
   // in a step the frame proposed, not a newer one: the value may have moved on
   if (guided() && row < 0 && m_proposedFrame)
     m_log.keep(*m_proposedFrame, shown);
@@ -372,16 +540,26 @@ void CaptureDlg::keep()
     ++m_step;
     showStep();
   }
-  const CaptureLog::Kept &k = m_log.kept().last();
-  const QString read = CaptureLog::readingText(k.frame, m_dmm->format());
-  const QString bytes = QString::fromLatin1(k.frame.bytes.toHex(' ').toUpper());
-  auto *item = new QTreeWidgetItem({ k.shown, read.isEmpty() ? tr("not understood") : read, k.step, bytes });
-  item->setToolTip(3, bytes);
-  m_kept->addTopLevelItem(item);
-  m_kept->scrollToBottom();
+  addKeptRow(m_log.kept().last());
   m_shown->clear();
   m_proposed.clear();
   m_proposedFrame.reset();
+}
+
+void CaptureDlg::addKeptRow(const CaptureLog::Kept &k)
+{
+  const QString bytes = QString::fromLatin1(k.frame.bytes.toHex(' ').toUpper());
+  QTreeWidgetItem *item;
+  if (scpi())
+    item = new QTreeWidgetItem({ k.shown, QString::fromUtf8(k.frame.query), k.step, answerText(k.frame) });
+  else
+  {
+    const QString read = CaptureLog::readingText(k.frame, m_dmm->format());
+    item = new QTreeWidgetItem({ k.shown, read.isEmpty() ? tr("not understood") : read, k.step, bytes });
+  }
+  item->setToolTip(3, bytes);
+  m_kept->addTopLevelItem(item);
+  m_kept->scrollToBottom();
 }
 
 QString CaptureDlg::yaml() const
