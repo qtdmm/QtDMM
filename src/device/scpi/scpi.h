@@ -46,6 +46,23 @@ namespace Scpi
   /// quoted comes back trimmed.
   QString unquote(QStringView text);
 
+  /// Whether @p line is an NR3 number alone ("+1.23450000E+00",
+  /// "-9.9E+37"): a signed mantissa and an exponent, nothing else.
+  bool isNr3(QByteArrayView line);
+
+  /// What a multimeter measures, by its SCPI function.
+  struct Function
+  {
+    QString unit;      ///< base unit ("V", "A", "Ohm", "C", "dF", "%", ...); empty: unknown
+    QString special;   ///< "DC", "AC", "ACDC", "OH", "BUZ", "DI", "CA", "FR", "TE" or empty
+    bool    isValid() const { return !unit.isEmpty(); }
+  };
+  /// The function of a CONF? answer ("VOLT:AC +6.0E+00,+1.0E-03", "VOLT
+  /// +1.0E+01,...", "TEMP:K CEL") or a FUNC? answer ("VOLT AC", "FRES"),
+  /// quoted or not. VOLT and CURR without AC are DC. Not valid when unknown
+  /// (a square wave out, an NCV mode).
+  Function function(QStringView answer);
+
   /// The answer to *IDN?.
   struct Identity
   {

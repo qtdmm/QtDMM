@@ -48,12 +48,11 @@ protected:
   bool isUnasked(const QString &line) const override { return line.startsWith('*'); }
 
 private:
-  /// What `CONF?` said; empty unit: not known (yet), no value is shown.
+  /// What `CONF?` said; not valid: not known (yet), no value is shown.
   struct Function
   {
-    QString unit;      ///< base unit ("V", "A", "Ohm", "C", ...)
-    QString special;   ///< "DC", "AC", "ACDC", "OH", "BUZ", "DI", "TE", ...
-    double  scale = 1; ///< FETC? counts in mV, mA, µA on the U123x/U127x
+    Scpi::Function what;
+    double scale = 1;  ///< FETC? counts in mV, mA, µA on the U123x/U127x
   };
   /// Reads one `CONF?` answer (without the quotes); false when unknown.
   static bool parseConf(const QString &conf, Function *f);

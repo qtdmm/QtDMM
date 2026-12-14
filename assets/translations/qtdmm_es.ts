@@ -3398,97 +3398,97 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="218"/>
+        <location filename="../../src/device/devicetype.cpp" line="219"/>
         <source>Handheld multimeter</source>
         <translation>Multímetro portátil</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="219"/>
+        <location filename="../../src/device/devicetype.cpp" line="220"/>
         <source>Bench multimeter</source>
         <translation>Multímetro de banco</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="220"/>
+        <location filename="../../src/device/devicetype.cpp" line="221"/>
         <source>Clamp meter</source>
         <translation>Pinza amperimétrica</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="221"/>
+        <location filename="../../src/device/devicetype.cpp" line="222"/>
         <source>Thermometer</source>
         <translation>Termómetro</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="222"/>
+        <location filename="../../src/device/devicetype.cpp" line="223"/>
         <source>Luxmeter</source>
         <translation>Luxómetro</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="223"/>
+        <location filename="../../src/device/devicetype.cpp" line="224"/>
         <source>Air quality meter</source>
         <translation>Medidor de calidad del aire</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="224"/>
+        <location filename="../../src/device/devicetype.cpp" line="225"/>
         <source>Sound level meter</source>
         <translation>Sonómetro</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="225"/>
+        <location filename="../../src/device/devicetype.cpp" line="226"/>
         <source>Anemometer</source>
         <translation>Anemómetro</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="226"/>
+        <location filename="../../src/device/devicetype.cpp" line="227"/>
         <source>Tachometer</source>
         <translation>Tacómetro</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="227"/>
+        <location filename="../../src/device/devicetype.cpp" line="228"/>
         <source>Microcontroller</source>
         <translation>Microcontrolador</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="228"/>
+        <location filename="../../src/device/devicetype.cpp" line="229"/>
         <source>Battery monitor</source>
         <translation>Monitor de batería</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="229"/>
+        <location filename="../../src/device/devicetype.cpp" line="230"/>
         <source>Solar charge controller</source>
         <translation>Regulador de carga solar</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="230"/>
+        <location filename="../../src/device/devicetype.cpp" line="231"/>
         <source>Inverter</source>
         <translation>Inversor</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="231"/>
+        <location filename="../../src/device/devicetype.cpp" line="232"/>
         <source>Power supply</source>
         <translation>Fuente de alimentación</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="232"/>
+        <location filename="../../src/device/devicetype.cpp" line="233"/>
         <source>Bench oscilloscope</source>
         <translation>Osciloscopio de banco</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="233"/>
+        <location filename="../../src/device/devicetype.cpp" line="234"/>
         <source>Handheld oscilloscope</source>
         <translation>Osciloscopio portátil</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="234"/>
+        <location filename="../../src/device/devicetype.cpp" line="235"/>
         <source>Function generator</source>
         <translation>Generador de funciones</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="235"/>
+        <location filename="../../src/device/devicetype.cpp" line="236"/>
         <source>Virtual meter</source>
         <translation>Medidor virtual</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="236"/>
+        <location filename="../../src/device/devicetype.cpp" line="237"/>
         <source>Generic</source>
         <translation>Genérico</translation>
     </message>
@@ -3589,125 +3589,125 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Cable %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="442"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="444"/>
         <source>USB-TMC instrument</source>
         <translation>Instrumento USB-TMC</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="445"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="447"/>
         <source>An instrument that speaks SCPI over USB. Choose its model.</source>
         <translation>Un instrumento que habla SCPI por USB. Elija su modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="490"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="492"/>
         <source>Microcontroller board (%1)</source>
         <translation>Placa de microcontrolador (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="491"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="493"/>
         <source>If it prints its values as text lines (Serial Plotter, Teleplot), choose the microcontroller.</source>
         <translation>Si envía sus valores como líneas de texto (Serial Plotter, Teleplot), elija el microcontrolador.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="502"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="504"/>
         <source>A meter&apos;s cable or a microcontroller board, QtDMM cannot tell yet: choose the model.</source>
         <translation>Un cable de multímetro o una placa de microcontrolador, QtDMM aún no lo distingue: elija el modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="507"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="509"/>
         <source>Serial port</source>
         <translation>Puerto serie</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="501"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="503"/>
         <source>USB-serial adapter (%1)</source>
         <translation>Adaptador USB-serie (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="508"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="537"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="510"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="539"/>
         <source>Which meter is on it, QtDMM cannot tell yet: choose the model.</source>
         <translation>QtDMM aún no sabe qué medidor está conectado: elija el modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="535"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="537"/>
         <source>qtdmm-bridge on %1</source>
         <translation>qtdmm-bridge en %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="581"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="583"/>
         <source>Another QtDMM: reads the values of its meter.</source>
         <translation>Otro QtDMM: lee los valores de su medidor.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="587"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="622"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="589"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="624"/>
         <source>SCPI instrument</source>
         <translation>Instrumento SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="589"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="624"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="591"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="626"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
         <translation>Un instrumento que habla SCPI en la red. Elija su modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="687"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="689"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>No se ha encontrado ningún adaptador Bluetooth (o el servicio Bluetooth no está en marcha).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="691"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="693"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth está apagado.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="693"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="695"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Esta versión de QtDMM no tiene Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="734"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="736"/>
         <source>BTHome device</source>
         <translation>Dispositivo BTHome</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="740"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="742"/>
         <source>encrypted (not read yet)</source>
         <translation>cifrado (aún no se lee)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="745"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="747"/>
         <source>Sends BTHome v2.</source>
         <translation>Envía BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="746"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="748"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Envía BTHome v2: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="750"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="752"/>
         <source>Victron device</source>
         <translation>Dispositivo Victron</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="750"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="752"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="751"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="753"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>La clave del dispositivo está en la app VictronConnect: Información del producto, Instant readout.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="777"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="779"/>
         <source>Bluetooth meter</source>
         <translation>Medidor Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="778"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="780"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Active el Bluetooth en el medidor.</translation>
     </message>
@@ -9968,6 +9968,11 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
         <location filename="../../src/device/protocols.cpp" line="100"/>
         <source>Unknown SCPI instrument: questions and answers, for a capture (Capture...)</source>
         <translation>Instrumento SCPI desconocido: preguntas y respuestas, para una captura (Captura...)</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="101"/>
+        <source>variable bytes ASCII, SCPI polled with CONF?/READ?, bench multimeter (HP/Agilent/Keysight 344xx, Siglent SDM3055)</source>
+        <translation>bytes variables ASCII, SCPI consultado con CONF?/READ?, multímetro de banco (HP/Agilent/Keysight 344xx, Siglent SDM3055)</translation>
     </message>
 </context>
 <context>

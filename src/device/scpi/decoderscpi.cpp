@@ -3,6 +3,7 @@
 #include "device/scpi/decoderscpi.h"
 
 #include "device/scpi/scpi.h"
+#include "core/siprefix.h"
 
 #include <QtGlobal>
 
@@ -234,4 +235,32 @@ QByteArray DecoderScpi::withChannel(const QByteArray &text, int ch)
     return text;
   QByteArray out = text;
   return out.replace("{ch}", QByteArray::number(ch));
+}
+
+DmmDecoder::DmmResponse DecoderScpi::reading(const Scpi::Number &n, const Scpi::Function &f, int id)
+{
+  DmmResponse result;
+  DmmChannel &main = result.main();
+  main.id = id;
+  main.special = f.special;
+  if (n.kind == Scpi::Number::Kind::Overload)
+  {
+    main.val = n.negative() ? QStringLiteral("-OL") : QStringLiteral("OL");
+    main.unit = f.unit;
+    main.dval = 0;
+    return result;
+  }
+  main.dval = n.value;
+  // temperatures and percentages without a prefix, a diode in volts as
+  // the meter shows it
+  if (f.unit == "C" || f.unit == "dF" || f.unit == "%" || f.special == "DI")
+  {
+    main.val = QString::number(n.value, 'f', f.special == "DI" ? 3 : 2);
+    main.unit = f.unit;
+    return result;
+  }
+  QString prefix;
+  main.val = SiPrefix::format(n.value, &prefix);
+  main.unit = prefix + f.unit;
+  return result;
 }

@@ -25,8 +25,11 @@ meter working, please report it on the
 | Vendor | Model | Type | Chip | Protocol | Serial | Lines | Counts |
 |---|---|---|---|---|---|---|---|
 | Agilent | 34405A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 100000 |
+| Agilent | 34405A ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 100000 |
 | Agilent | 34410A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| Agilent | 34410A ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 1000000 |
 | Agilent | 34460A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| Agilent | 34460A ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 1000000 |
 | Agilent | N5763A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | Agilent | N5767A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | Agilent | U1231A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 6000 |
@@ -137,6 +140,7 @@ meter working, please report it on the
 | Generic | DTM0660 6000 count ² | Generic | DTM0660 | `DTM0660` | 2400 8N1 | DTR | 6000 |
 | Generic | DTM0660 8000 count ² | Generic | DTM0660 | `DTM0660` | 2400 8N1 | DTR | 8000 |
 | Generic | Microcontroller (text lines: Serial Plotter, Teleplot) | Microcontroller | - | `TextLines` | 115200 8N1 | - | 0 |
+| Generic | SCPI multimeter (CONF?, READ?) ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 1000000 |
 | Greenlee | DM-210A ¹ | Handheld multimeter | Brymen BM25x | `BrymenBM25x` | 9600 8N1 | DTR RTS | 6000 |
 | Greenlee | DM-810A ¹ | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |
 | Greenlee | DM-820A ¹ | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |
@@ -151,6 +155,7 @@ meter working, please report it on the
 | HoldPeak | HP-570C-APP | Clamp meter | FS9721 LP3 | `VC820BLE` | Bluetooth LE | - | 4000 |
 | HoldPeak | HP-90EPC | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | HP | 34401A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| HP | 34401A ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N2 | - | 1000000 |
 | HP | 6611C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | HP | 6612C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | HP | 6613C ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
@@ -167,6 +172,7 @@ meter working, please report it on the
 | Iso-Tech | IDM 73 | Handheld multimeter | ES51986 | `CyrustekES51986` | 19200 7O1 | DTR | 6000 |
 | Juntek | JDS6600 ¹ | Function generator | - | `JDS6600` | 115200 8N1 | - | 10000 |
 | Keysight | 34465A (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 1000000 |
+| Keysight | 34465A ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 1000000 |
 | Keysight | E36311A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | Keysight | E36312A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
 | Keysight | E36313A ¹ | Power supply | - | `ScpiPsu` | USB-TMC, network | - | 10000 |
@@ -348,6 +354,7 @@ meter working, please report it on the
 | Sefram | MW3526BF ¹ | Clamp meter | - | `AppaDmm` | Bluetooth LE | - | 6000 |
 | Sefram | MW3536BF ¹ | Clamp meter | - | `AppaDmm` | Bluetooth LE | - | 6000 |
 | Siglent | SDM3055 (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 200000 |
+| Siglent | SDM3055 ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 200000 |
 | sigrok | SCPI DMM (any scpi-dmm model) ¹ | Generic | - | `Sigrok` | sigrok-cli | - | 100000 |
 | Sinometer | MAS-343 | Handheld multimeter | Metex KS57C2016 | `Metex14` | 600 7N2 | DTR | 4000 |
 | SparkFun | 70C ¹ | Handheld multimeter | FS9922-DMM4 | `QM1537Continuous` | 2400 8N1 | DTR | 4000 |
@@ -498,6 +505,6 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-465 devices across 71 vendors.
+472 devices across 71 vendors.
 
-By type: Handheld multimeter 258, Power supply 97, Bench multimeter 36, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 13, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.

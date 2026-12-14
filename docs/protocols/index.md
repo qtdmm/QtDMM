@@ -51,6 +51,7 @@ regression tests.
 | `unit_idmm.cpp` | `UniTUT61Plus` | UNI-T UT61B+/D+/E+ over the UT-D09 USB-HID cable or the UT-D07B Bluetooth adapter, UT161B/D/E over Bluetooth (unconfirmed) | — (synthetic vectors from UNI-T's app range tables via [unit_ut61eplus](https://github.com/ljakob/unit_ut61eplus), matching [ut61xpy](https://github.com/olegv142/ut61xpy)) | yes, synthetic |
 | `vc940.cpp` | `VC940Continuous` | Tenma 72-7732, Uni-Trend UT71B/UT71CDE/UT804, Voltcraft VC 920/940/960 | `UT71BCDE.log`, `UT804.log` | yes |
 | `raw_capture.h` | `RawCapture` | none: a meter QtDMM does not know yet, frames cut at a pause of 50 ms for the capture window | — | no, it reads nothing |
+| `scpi_dmm.cpp` | `ScpiDmm` | HP 34401A, Agilent 34405A/34410A/34460A, Keysight 34465A, Siglent SDM3055, generic SCPI multimeter (`CONF?`/`READ?` over USB-TMC, LAN or RS-232; unconfirmed) | — (commands from libsigrok's `scpi-dmm`, GPL) | synthetic |
 | `scpi_capture.h` | `ScpiCapture` | none: an SCPI instrument QtDMM does not know yet, its answers to the capture window's questions | — | no, it reads nothing |
 
 `FlukeQM` and `Fluke45` are polled protocols with variable-length frames:

@@ -104,6 +104,64 @@ QString unquote(QStringView text)
   return out;
 }
 
+bool isNr3(QByteArrayView line)
+{
+  if (line.size() < 6 || (line[0] != '+' && line[0] != '-'))
+    return false;
+  bool exponent = false;
+  for (const char c : line.sliced(1))
+  {
+    if (c == 'E')
+      exponent = true;
+    else if (!(c >= '0' && c <= '9') && c != '.' && c != '+' && c != '-')
+      return false;
+  }
+  return exponent;
+}
+
+Function function(QStringView answer)
+{
+  const QString text = unquote(answer).simplified().toUpper();
+  QString name = text.section(' ', 0, 0);
+  QString arg = text.section(' ', 1);
+  // FUNC?'s "VOLT AC": the coupling as a word of its own
+  if (arg == "AC" || arg == "DC")
+  {
+    name += ':' + arg;
+    arg.clear();
+  }
+  const QString sub = name.section(':', 1);
+  const auto coupling = [&] { return sub == "AC" ? "AC" : sub.startsWith("ACDC") ? "ACDC" : "DC"; };
+  const auto is = [&](const char *word) { return name == QLatin1String(word); };
+
+  Function f;
+  if (is("DIOD"))
+    f = { "V", "DI" };
+  else if (name.startsWith("VOLT") && sub != "HRAT" && sub != "RAT")
+    f = { "V", coupling() };
+  else if (name.startsWith("CURR"))
+    f = { "A", coupling() };
+  else if (is("RES") || is("FRES"))
+    f = { "Ohm", "OH" };
+  else if (is("CONT"))
+    f = { "Ohm", "BUZ" };
+  else if (is("COND"))
+    f = { "S", {} };
+  else if (is("CAP"))
+    f = { "F", "CA" };
+  else if (name.startsWith("FREQ") || is("FC1") || is("FC100"))
+    f = { "Hz", "FR" };
+  else if (is("PER"))
+    f = { "s", {} };
+  else if (name.startsWith("PULS:PWID"))
+    f = { "s", "FR" };   // a time in the frequency position: the pulse width
+  else if (is("PULS:PDUT") || is("PULS:NDUT") || name.startsWith("CPER") || is("VOLT:HRAT"))
+    f = { "%", {} };
+  else if (name.startsWith("TEMP") || name.startsWith("T1") || name.startsWith("T2"))
+    f = { arg.endsWith("FAR") ? "dF" : "C", "TE" };
+  return f;
+}
+
 Identity identity(QStringView response)
 {
   const QStringList f = list(response);

@@ -1,0 +1,54 @@
+protocol: ScpiDmm
+decoder: src/device/decoders/scpi_dmm.cpp
+devices: [HP 34401A, Agilent 34405A/34410A/34460A, Keysight 34465A, Siglent SDM3055, generic SCPI multimeter]
+frames_per_reading: 1
+sources:
+  - docs/protocols/spec/scpi_dmm.yaml   # synthetic, see note below
+
+# SCPI over USB-TMC, LAN or RS-232 (34401A: 9600 8N2). QtDMM asks, read only:
+#   CONF?  -> "VOLT +1.000000E+01,+3.000000E-06"  function, range, resolution;
+#             "VOLT:AC ...", "CURR ...", "RES ...", "FRES ...", "FREQ ...",
+#             "PER ...", "CAP ...", "CONT", "DIOD", "TEMP RTD,..."; VOLT and
+#             CURR without :AC are DC. Every 10th round (the front panel can
+#             change it).
+#   READ?  -> "+1.23450000E+00"  triggers, waits, answers in base units;
+#             +-9.9E37 is the overload.
+# The commands as libsigrok's scpi-dmm sends them (api.c: cmdset_hp; the
+# 34405A/34460A/34465A cmdset_agilent with INIT + FETCH?, READ? does both).
+#
+# SYNTHETIC vectors from the manuals' answer formats; no capture from a real
+# meter yet - replace when one arrives. A vector is the CONF? answer and the
+# value, as the decoder gets them in turn.
+vectors:
+  - source_line: '34401A "VOLT" is DC, 1.2345 V'
+    bytes: 22 56 4F 4C 54 20 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 0A 2B 31 2E 32 33 34 35 30 30 30 30 45 2B 30 30 0A
+    reading: {value: "1.2345", unit: "V", coupling: "DC"}
+    expect: {special: "DC"}
+  - source_line: '34465A "VOLT:AC" 230.12 V'
+    bytes: 22 56 4F 4C 54 3A 41 43 20 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 34 22 0A 2B 32 2E 33 30 31 32 30 30 30 30 45 2B 30 32 0A
+    reading: {value: "230.12", unit: "V", coupling: "AC"}
+    expect: {special: "AC"}
+  - source_line: '34410A "CURR" -12.34 mA'
+    bytes: 22 43 55 52 52 20 2B 31 2E 30 30 30 30 30 30 45 2D 30 31 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 37 22 0A 2D 31 2E 32 33 34 30 30 30 30 30 45 2D 30 32 0A
+    reading: {value: "-12.34", unit: "mA", coupling: "DC"}
+    expect: {special: "DC"}
+  - source_line: 'SDM3055 "RES" 4.7 kOhm'
+    bytes: 22 52 45 53 20 2B 31 2E 30 30 30 30 30 30 45 2B 30 34 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 32 22 0A 2B 34 2E 37 30 30 30 30 30 30 30 45 2B 30 33 0A
+    reading: {value: "4.7", unit: "kOhm"}
+    expect: {special: "OH"}
+  - source_line: '34465A "FRES" overload'
+    bytes: 22 46 52 45 53 20 2B 31 2E 30 30 30 30 30 30 45 2B 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 36 22 0A 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 0A
+    reading: {value: "OL", unit: "Ohm"}
+    expect: {special: "OH", val: "OL"}
+  - source_line: '34401A "DIOD"'
+    bytes: 22 44 49 4F 44 22 0A 2B 36 2E 35 32 30 30 30 30 30 30 45 2D 30 31 0A
+    reading: {value: "0.652", unit: "V"}
+    expect: {special: "DI"}
+  - source_line: '34460A "FREQ" 50 Hz'
+    bytes: 22 46 52 45 51 20 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 2C 2B 33 2E 30 30 30 30 30 30 45 2D 30 36 22 0A 2B 35 2E 30 30 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "50", unit: "Hz"}
+    expect: {special: "FR"}
+  - source_line: '34465A "TEMP" 23.5 C'
+    bytes: 22 54 45 4D 50 20 52 54 44 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 33 22 0A 2B 32 2E 33 35 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "23.50", unit: "C"}
+    expect: {special: "TE"}
