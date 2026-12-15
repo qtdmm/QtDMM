@@ -93,9 +93,11 @@ public:
   /// capture window may talk through the same device.
   static quint64 nextScpiTag();
   bool    queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands);
-  /// The keys of DmmDecoder::keyNames() the meter has (DmmDecoder::hasKey());
+  /// The keys the meter has (DmmDecoder::keysOf());
   /// empty for a meter without.
   QStringList keys() const;
+  /// The text of those that are this meter's alone (DmmDecoder::ownKeys()).
+  QList<DmmDecoder::OwnKey> ownKeys() const;
   void    setName(const QString &name)  {  m_name = name; }
   /// The meter description; passed on to the port device and the reader.
   /// With DMMInfo::externalSetup the port is used as is and left open on

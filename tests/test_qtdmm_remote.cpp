@@ -44,7 +44,7 @@ int main(int argc, char **argv)
   meter.setConnected(true);
   QStringList pressed;
   ScpiDevice::Sources sources;
-  sources.keys = [] { return QStringList { "range", "hold" }; };
+  sources.keys = [] { return QStringList { "range", "hold", "own:zero" }; };
   sources.pressKey = [&pressed](const QString &key) { pressed << key; return key != "range"; };
   meter.setSources(sources);
   check(server.start(QHostAddress::LocalHost, 0), "the other QtDMM's server listens");
@@ -85,10 +85,12 @@ int main(int argc, char **argv)
   check(got[1].dval == 50.0, "the frequency");
 
   // the keys of the other QtDMM's meter: told after connecting, pressed there
-  check(waitFor([&] { return dmm.keys() == QStringList({ "range", "hold" }); }, 8000), "its meter's keys: " + dmm.keys().join(' '));
+  check(waitFor([&] { return dmm.keys() == QStringList({ "range", "hold", "own:zero" }); }, 8000), "its meter's keys: " + dmm.keys().join(' '));
   check(dmm.sendKey("hold") && waitFor([&] { return pressed == QStringList("hold"); }, 4000), "HOLD pressed there");
   check(refused.isEmpty(), "taken: no message");
   check(dmm.sendKey("range") && waitFor([&] { return refused.contains("not sent"); }, 4000), "RANGE not taken there: told, " + refused);
+  check(dmm.ownKeys().size() == 1 && dmm.ownKeys()[0].label == "ZERO", "a key of the other meter alone: its label");
+  check(dmm.sendKey("own:zero") && waitFor([&] { return pressed.contains("own:zero"); }, 4000), "and pressed there");
   check(!dmm.sendKey("peak"), "a key it has not: not sent");
   got.clear();
   check(waitFor([&] { return got.contains(1); }, 4000), "the readings go on");

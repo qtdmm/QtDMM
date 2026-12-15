@@ -44,7 +44,7 @@ protected:
   bool asksErrors() const override { return true; }
   QByteArray keyReadBack() const override { return QByteArrayLiteral("CONF?"); }
   /// The 34401A over RS-232 needs half a second after a command (TestController).
-  int keySettleMs() const override { return m_slow ? 500 : 0; }
+  int keySettleMs(const QString &key) const override { Q_UNUSED(key); return m_slow ? 500 : 0; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

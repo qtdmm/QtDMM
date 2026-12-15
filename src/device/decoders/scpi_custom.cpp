@@ -41,6 +41,34 @@ void DecoderScpiCustom::setModel(const QString &model)
   setPlan(plan);
 }
 
+QByteArray DecoderScpiCustom::keyRequest(const QString &key) const
+{
+  const ScpiDescription::Key *k = m_description.key(key);
+  return k ? k->command : QByteArray();
+}
+
+int DecoderScpiCustom::keySettleMs(const QString &key) const
+{
+  const ScpiDescription::Key *k = m_description.key(key);
+  return k ? k->settleMs : 0;
+}
+
+bool DecoderScpiCustom::hasKey(const QString &key, const QString &model) const
+{
+  const ScpiDescription *d = ScpiDescription::of(model);
+  return d && d->key(key);
+}
+
+QList<DmmDecoder::OwnKey> DecoderScpiCustom::ownKeys(const QString &model) const
+{
+  QList<OwnKey> own;
+  if (const ScpiDescription *d = ScpiDescription::of(model))
+    for (const ScpiDescription::Key &k : d->keys)
+      if (!k.label.isEmpty())
+        own.append({ k.name, k.label, QString::fromLatin1(k.command) });
+  return own;
+}
+
 bool DecoderScpiCustom::fill(DmmChannel &c, int id, const ScpiDescription::Value &v, const QStringList &fields) const
 {
   const Scpi::Function f = v.function.isEmpty() ? Scpi::Function { v.unit, v.special } : m_functions.value(v.function);
@@ -73,8 +101,17 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpiCustom::parseAnswer(const Aske
 {
   Q_UNUSED(id);
   // a bare number cannot tell what it is: only with its question
-  if (!asked.isValid() || asked.step >= plan().size())
+  if (!asked.isValid())
     return std::nullopt;
+  if (asked.step >= plan().size())
+  {
+    // behind a key: the function may be another one now
+    if (m_functionQueries.contains(asked.query))
+      m_functions[asked.query] = Scpi::function(line);
+    else if (!m_functionQueries.isEmpty())
+      askSoon(0);
+    return std::nullopt;
+  }
   if (asked.step < m_functionQueries.size())
   {
     m_functions[m_functionQueries[asked.step]] = Scpi::function(line);

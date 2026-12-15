@@ -186,6 +186,14 @@ ControlBar::ControlBar(QWidget *parent) :
     }
     m_groups << group;
   }
+  // the keys of this device alone (showOwnKeys())
+  m_ownGroup = new QFrame(this);
+  auto *ownRow = new QHBoxLayout(m_ownGroup);
+  ownRow->setContentsMargins(0, 0, 0, 0);
+  ownRow->setSpacing(2);
+  m_ownGroup->hide();
+  m_groups << m_ownGroup;
+
   auto *group = new QFrame(this);
   auto *row = new QHBoxLayout(group);
   row->setContentsMargins(0, 0, 0, 0);
@@ -218,8 +226,7 @@ QString ControlBar::terminalTip()
 bool ControlBar::supported(const DmmDecoder::DMMInfo &info)
 {
   const std::shared_ptr<DmmDecoder> decoder = DmmDecoder::getInstance(info.protocol);
-  const QStringList names = DmmDecoder::keyNames();
-  return decoder && std::any_of(names.cbegin(), names.cend(), [&](const QString &key) { return decoder->hasKey(key, info.model); });
+  return decoder && !decoder->keysOf(info.model).isEmpty();
 }
 
 void ControlBar::setConnected(bool connected)
@@ -235,15 +242,43 @@ void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &mode
   const std::shared_ptr<DmmDecoder> decoder = DmmDecoder::getInstance(format);
   m_decoder = decoder;
   m_model = model;
-  QStringList keys;
-  for (const QString &name : DmmDecoder::keyNames())
-    if (decoder && decoder->hasKey(name, model))
-      keys << name;
-  setKeys(keys);
+  if (decoder)
+    setKeys(decoder->keysOf(model), decoder->ownKeys(model));
+  else
+    setKeys({});
 }
 
-void ControlBar::setKeys(const QStringList &keys)
+void ControlBar::showOwnKeys(const QList<DmmDecoder::OwnKey> &own)
 {
+  const bool same = std::equal(own.cbegin(), own.cend(), m_own.cbegin(), m_own.cend(), [](const auto &a, const auto &b)
+                               { return a.name == b.name && a.label == b.label && a.tip == b.tip; });
+  if (same)
+    return;
+  m_own = own;
+  for (QToolButton *b : m_ownGroup->findChildren<QToolButton *>())
+  {
+    m_keys.removeAll(b);
+    m_ownGroup->layout()->removeWidget(b);
+    b->setParent(nullptr);
+    b->deleteLater();   // its click may be what brought the new keys
+  }
+  for (const DmmDecoder::OwnKey &k : own)
+  {
+    auto *b = new QToolButton(m_ownGroup);
+    b->setText(QString(k.label).replace('&', QLatin1String("&&")));
+    b->setToolTip(k.tip);
+    b->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    b->setProperty("key", k.name);
+    b->setEnabled(m_connected);
+    connect(b, &QToolButton::clicked, this, [this, name = k.name] { Q_EMIT keyPressed(name); });
+    m_ownGroup->layout()->addWidget(b);
+    m_keys << b;
+  }
+}
+
+void ControlBar::setKeys(const QStringList &keys, const QList<DmmDecoder::OwnKey> &own)
+{
+  showOwnKeys(own);
   for (QToolButton *b : std::as_const(m_keys))
     b->setVisible(keys.contains(b->property("key").toString()));
   // a key held sends its long key only where the meter has one; NCV held

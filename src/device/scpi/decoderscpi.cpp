@@ -109,7 +109,7 @@ bool DecoderScpi::pressKey(const QString &key)
   const QByteArray command = keyRequest(key);
   if (command.isEmpty())
     return false;
-  queueQuery(keyReadBack(), command, keySettleMs());
+  queueQuery(keyReadBack(), command, keySettleMs(key));
   return true;
 }
 

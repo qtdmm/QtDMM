@@ -17,6 +17,9 @@ sources:
 #   "before"                   commands before the question, "settle" ms
 #                              between the two
 #
+# A key ("keys") sends its command, then "confirm" (the first "function",
+# else *OPC?) after "settle" ms, then SYST:ERR? with "errors".
+#
 # 9.9E37 is the overload, 9.91E37 no value. Without its file nothing is asked
 # and the port stays closed. No vectors here: an answer means nothing without
 # a file; tests/test_scpidescription.cpp has both.

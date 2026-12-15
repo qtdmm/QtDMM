@@ -40,6 +40,17 @@ QString DmmDecoder::canonicalModel(const QString &name)
   return name;
 }
 
+QStringList DmmDecoder::keysOf(const QString &model) const
+{
+  QStringList keys;
+  for (const QString &name : keyNames())
+    if (hasKey(name, model))
+      keys << name;
+  for (const OwnKey &own : ownKeys(model))
+    keys << own.name;
+  return keys;
+}
+
 std::vector<DmmDecoder::DMMInfo> DmmDecoder::getDeviceConfigurations()
 {
   return configurations();

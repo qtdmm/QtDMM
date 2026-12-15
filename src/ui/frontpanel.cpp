@@ -372,7 +372,7 @@ void FrontPanel::updateKeys()
   {
     m_controls->setProtocol(m_ctl->dmm()->format(), m_ctl->sourceInfo().model);
     if (terminal)
-      m_controls->setKeys(scpiKeys);
+      m_controls->setKeys(scpiKeys, m_ctl->dmm()->ownKeys());
     m_controls->setTerminal(terminal);
   }
   if (!m_foldChosen)

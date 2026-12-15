@@ -262,12 +262,12 @@ bool MeterConnection::sendOnce(const QByteArray &frame, const QByteArray &what)
 
 QStringList MeterConnection::keys() const
 {
-  QStringList keys;
-  if (m_decoder)
-    for (const QString &k : DmmDecoder::keyNames())
-      if (m_decoder->hasKey(k, m_dmmInfo.model))
-        keys << k;
-  return keys;
+  return m_decoder ? m_decoder->keysOf(m_dmmInfo.model) : QStringList();
+}
+
+QList<DmmDecoder::OwnKey> MeterConnection::ownKeys() const
+{
+  return m_decoder ? m_decoder->ownKeys(m_dmmInfo.model) : QList<DmmDecoder::OwnKey>();
 }
 
 bool MeterConnection::open(bool waitForDevice)

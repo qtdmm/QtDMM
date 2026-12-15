@@ -19,6 +19,9 @@
 
 namespace
 {
+constexpr int kOwnKeysAtMost = 12;
+constexpr int kLabelAtMost = 12;
+
 /// Reads the fields of one JSON object; the first wrong one is the error,
 /// the ones nobody asked for are unknown().
 class Fields
@@ -52,6 +55,12 @@ public:
       return fallback;
     }
     return int(n);
+  }
+  bool flag(const char *key)
+  {
+    if (has(key) && !value(key).isBool())
+      fail(key, QStringLiteral("true or false is expected"));
+    return value(key).toBool();
   }
   /// A line for the instrument: printable ASCII, so nothing in it ends the
   /// line early.
@@ -185,6 +194,55 @@ void readValue(const QJsonValue &json, ScpiDescription &d, QString *error, QStri
   (same == d.queries.end() ? d.queries.emplace_back(q) : *same).values << id;
   d.values << v;
 }
+
+void readKey(const QJsonValue &json, int number, ScpiDescription &d, QString *error, QStringList &unknown)
+{
+  Fields f(json.toObject(), QStringLiteral("key %1 ").arg(number), error);
+  ScpiDescription::Key k;
+  k.name = f.text("key");
+  k.label = QString::fromLatin1(f.line("label"));
+  k.command = f.line("command");
+  k.settleMs = f.number("settle", 0, 0, 10000);
+  if (k.name.isEmpty() == k.label.isEmpty())
+    f.fail("key", QStringLiteral("either this or a \"label\" is expected"));
+  else if (!k.label.isEmpty())
+  {
+    // the label is in QTDMM:KEY's list too
+    if (k.label.size() > kLabelAtMost || std::any_of(k.label.cbegin(), k.label.cend(), [](QChar c) { return QStringLiteral("\"',;").contains(c); }))
+      f.fail("label", QStringLiteral("up to %1 characters without quotes, comma and semicolon are possible").arg(kLabelAtMost));
+    k.name = DmmDecoder::kOwnKey + k.label.toLower();
+  }
+  else if (!DmmDecoder::keyNames().contains(k.name))
+    f.fail("key", QStringLiteral("no key QtDMM knows, use \"label\" for one of its own: ") + k.name);
+  if (d.key(k.name))
+    f.fail(k.label.isEmpty() ? "key" : "label", QStringLiteral("it is there twice"));
+  if (k.command.isEmpty() || Scpi::isQuery(k.command))
+    f.fail("command", QStringLiteral("a command without an answer is expected"));
+  unknown << f.unknown();
+  d.keys << k;
+}
+
+void readKeys(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
+{
+  d.errors = root.flag("errors");
+  d.confirm = root.line("confirm");
+  if (!d.confirm.isEmpty() && !Scpi::isQuery(d.confirm))
+    root.fail("confirm", QStringLiteral("a question ending in ? is expected"));
+  if (d.confirm.isEmpty())
+  {
+    const auto f = std::find_if(d.values.cbegin(), d.values.cend(), [](const ScpiDescription::Value &v) { return !v.function.isEmpty(); });
+    d.confirm = f == d.values.cend() ? QByteArrayLiteral("*OPC?") : f->function;
+  }
+  if (!root.has("keys"))
+    return;
+  if (!root.value("keys").isArray())
+    root.fail("keys", QStringLiteral("a list is expected"));
+  int number = 0;
+  for (const QJsonValue &key : root.value("keys").toArray())
+    readKey(key, ++number, d, error, unknown);
+  if (std::count_if(d.keys.cbegin(), d.keys.cend(), [](const ScpiDescription::Key &k) { return !k.label.isEmpty(); }) > kOwnKeysAtMost)
+    root.fail("keys", QStringLiteral("at most %1 with a label are possible").arg(kOwnKeysAtMost));
+}
 }   // namespace
 
 std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json, QString *error, QStringList *unknown)
@@ -223,6 +281,7 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
         readValue(value, d, &why, left);
     if (std::none_of(d.queries.cbegin(), d.queries.cend(), [](const Query &q) { return q.every == 1; }))
       root.fail("values", QStringLiteral("one of them has to be asked in every round"));
+    readKeys(root, d, &why, left);
     left << root.unknown();
   }
   if (unknown)
@@ -230,6 +289,12 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
   if (error)
     *error = why;
   return why.isEmpty() ? std::optional<ScpiDescription>(d) : std::nullopt;
+}
+
+const ScpiDescription::Key *ScpiDescription::key(const QString &name) const
+{
+  const auto it = std::find_if(keys.cbegin(), keys.cend(), [&](const Key &k) { return k.name == name; });
+  return it == keys.cend() ? nullptr : &*it;
 }
 
 DmmDecoder::DMMInfo ScpiDescription::info() const

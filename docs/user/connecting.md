@@ -333,6 +333,31 @@ Each of the up to 16 values has a `query`, a question ending in `?`, and:
   `settle`: the milliseconds to wait between the two. QtDMM sends what the
   file says, each time: nothing that switches an output belongs here.
 
+Keys under the display come from a list `keys`, next to `values`:
+
+```json
+  "errors": true,
+  "keys": [
+    { "key": "dcv", "command": "CONF:VOLT:DC" },
+    { "key": "ohm", "command": "CONF:RES" },
+    { "label": "Zero", "command": "CAL:ZERO", "settle": 500 } ]
+```
+
+- `key`: one of QtDMM's own buttons: `dcv`, `acv`, `dca`, `aca`, `ohm`,
+  `cont`, `diode`, `cap`, `freq` and `temp` light up for the function
+  measured; `hold`, `range`, `auto`, `rel` and the others of
+  [`QTDMM:KEY`](scpi-server.md) work too. Or `label`: a button with this
+  text, up to 12 characters, at most 12 of them.
+- `command`: what the key sends, a command without an answer.
+- `settle`: the milliseconds the instrument needs after it.
+
+After a key QtDMM asks what is measured now (the first `function`), or
+`*OPC?` without one; `confirm` names another question, for an instrument
+that does not know `*OPC?`. With `"errors": true` it asks `SYST:ERR?` then
+and shows why the instrument refused. A key is also pressed by
+`QTDMM:KEY "own:zero"` over SCPI, so think twice before giving one to an
+output.
+
 A file with a mistake is left out; the log says which file and which field.
 A device whose file is missing is not connected and says so; it works again
 once the file is back and QtDMM is started again.
