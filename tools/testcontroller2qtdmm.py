@@ -94,9 +94,9 @@ def parse(text):
         line = raw.strip()
         if not line or line.startswith(";"):
             continue
-        match = re.match(r"#([A-Za-z]\w*)\s*(.*)$", line)
+        match = re.match(r"#([A-Za-z]\w*)", line)
         if match:
-            out.append(Line(number, match.group(1).lower(), match.group(2).strip()))
+            out.append(Line(number, match.group(1).lower(), line[match.end():].strip()))
         elif out:
             out[-1].body.append(line)
     return out
@@ -216,7 +216,7 @@ class Converter:
             return None, 1
         factor = 1
         for step in script.body:
-            match = re.match(r":readmath:\s*value\s*([*/])\s*([0-9.eE+-]+)\s*;?\s*$", step)
+            match = re.fullmatch(r":readmath:value([*/])(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?);?", "".join(step.split()))
             number = float(match.group(2)) if match else 0
             if not number:
                 self.note(line, "%r calculates with the answer (line %d)" % (word, script.number))
@@ -519,7 +519,9 @@ def split_commands(text):
 
 def is_question(text):
     """One question, as QtDMM sends it: a header ending in "?"."""
-    return bool(re.match(r"[:*]?[A-Za-z][\w:.*]*\?(\s+[^?;]*)?$", text)) and text.isascii() and text.isprintable()
+    header, mark, rest = text.partition("?")
+    return (bool(mark) and bool(re.fullmatch(r"[:*]?[A-Za-z][\w:.*]*", header)) and (not rest or rest[0] == " ")
+            and "?" not in rest and ";" not in rest and text.isascii() and text.isprintable())
 
 
 def file_name(model):
