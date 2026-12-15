@@ -123,27 +123,11 @@ public:
   }
 
 protected:
-  void sendVoltage(int ch, double u) override
+  void sendValue(int ch, Value v, double value) override
   {
     m_sent.start();
-    if (ch != 0 || !m_connection->queueScpiQuery(m_commands.voltageQuery,
-                                                 m_commands.voltageSet + number(u, 2, m_commands.voltageWidth)))
-      failVoltage(ch, tr("Not connected"));
-  }
-  void sendCurrent(int ch, double i) override
-  {
-    m_sent.start();
-    if (ch != 0 || !m_connection->queueScpiQuery(m_commands.currentQuery,
-                                                 m_commands.currentSet + number(i, 3, m_commands.currentWidth)))
-      failCurrent(ch, tr("Not connected"));
-  }
-  void sendProtection(int ch, Limit which, double value) override
-  {
-    m_sent.start();
-    const bool ovp = which == Limit::Ovp;
-    const QByteArray what = ovp ? QByteArrayLiteral("VOLT:LIM") : QByteArrayLiteral("CURR:LIM");
-    if (ch != 0 || !m_commands.protection || !m_connection->queueScpiQuery(what + '?', what + ' ' + QByteArray::number(value, 'f', ovp ? 2 : 3)))
-      failProtection(ch, tr("Not connected"));
+    if (ch != 0 || !m_connection->queueScpiQuery(query(v), command(v, value)))
+      failValue(ch, v, tr("Not connected"));
   }
   void sendOutput(int ch, bool on) override
   {
@@ -159,6 +143,32 @@ protected:
   }
 
 private:
+  /// The question that reads @p v back.
+  QByteArray query(Value v) const
+  {
+    switch (v)
+    {
+      case Value::Current: return m_commands.currentQuery;
+      case Value::Ovp:     return QByteArrayLiteral("VOLT:LIM?");
+      case Value::Ocp:     return QByteArrayLiteral("CURR:LIM?");
+      case Value::Voltage: break;
+    }
+    return m_commands.voltageQuery;
+  }
+
+  /// The command that sets @p v to @p value.
+  QByteArray command(Value v, double value) const
+  {
+    switch (v)
+    {
+      case Value::Current: return m_commands.currentSet + number(value, 3, m_commands.currentWidth);
+      case Value::Ovp:     return "VOLT:LIM " + QByteArray::number(value, 'f', 2);
+      case Value::Ocp:     return "CURR:LIM " + QByteArray::number(value, 'f', 3);
+      case Value::Voltage: break;
+    }
+    return m_commands.voltageSet + number(value, 2, m_commands.voltageWidth);
+  }
+
   /// @p value with @p decimals, zeros in front up to @p width characters
   static QByteArray number(double value, int decimals, int width)
   {
@@ -177,14 +187,14 @@ private:
     setConnected(state == MeterConnection::LinkState::Connected || settling);
   }
 
-  void gotAnswer(const QByteArray &query, const QString &answer)
+  void gotAnswer(const QByteArray &asked, const QString &answer)
   {
     bool ok = false;
     const QString reply = answer.trimmed();
     const double value = reply.toDouble(&ok);
-    if (Scpi::sameCommand(query, "STATUS?"))   // Korad: the output comes as powerStatus
+    if (Scpi::sameCommand(asked, "STATUS?"))   // Korad: the output comes as powerStatus
       return;
-    if (Scpi::sameCommand(query, QByteArrayLiteral("OUTP?")))
+    if (Scpi::sameCommand(asked, QByteArrayLiteral("OUTP?")))
     {
       // only these words: "0.000" is the late answer to another question (R26-16)
       if (reply == QLatin1String("1") || reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0)
@@ -194,10 +204,12 @@ private:
       return;
     }
     if (!ok || !std::isfinite(value)) return;
-    if (Scpi::sameCommand(query, m_commands.voltageQuery)) confirmVoltage(0, value);
-    else if (Scpi::sameCommand(query, m_commands.currentQuery)) confirmCurrent(0, value);
-    else if (Scpi::sameCommand(query, QByteArrayLiteral("VOLT:LIM?"))) confirmProtection(0, Limit::Ovp, value);
-    else if (Scpi::sameCommand(query, QByteArrayLiteral("CURR:LIM?"))) confirmProtection(0, Limit::Ocp, value);
+    for (const Value v : kAllValues)
+      if (Scpi::sameCommand(asked, query(v)))
+      {
+        confirmValue(0, v, value);
+        return;
+      }
   }
 
   static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet

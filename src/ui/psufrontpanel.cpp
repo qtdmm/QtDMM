@@ -176,7 +176,7 @@ void PsuFrontPanel::rebuild()
                                 " font-weight: bold; }")
                           .arg(color.name(), PsuLcdWidget::segmentsOn(color).name()));
     s.knob = new RotaryKnob(s.box);
-    s.knob->setRange(m_supply->minVoltage(ch), m_supply->maxVoltage(ch));
+    s.knob->setRange(m_supply->minimum(ch, PowerSupply::Value::Voltage), m_supply->maximum(ch, PowerSupply::Value::Voltage));
     s.knob->setSteps(set.stepCoarse, set.stepFine);
     s.knob->setDecimals(info.uDecimals);
     s.knob->setColor(color);
@@ -232,9 +232,9 @@ void PsuFrontPanel::rebuild()
       s.protection->hide();
       column->addWidget(s.protection);
       connect(s.ovp, &QDoubleSpinBox::valueChanged, this, [this, ch](double v)
-      { if (m_supply) m_supply->requestProtection(ch, PowerSupply::Limit::Ovp, v); });
+      { if (m_supply) m_supply->requestValue(ch, PowerSupply::Value::Ovp, v); });
       connect(s.ocp, &QDoubleSpinBox::valueChanged, this, [this, ch](double v)
-      { if (m_supply) m_supply->requestProtection(ch, PowerSupply::Limit::Ocp, v); });
+      { if (m_supply) m_supply->requestValue(ch, PowerSupply::Value::Ocp, v); });
     }
     m_grid->addWidget(s.box, k / columns, k % columns);
     connect(s.knob, &RotaryKnob::turned, this, [this, ch](double v) { turned(ch, v); });
@@ -356,51 +356,53 @@ void PsuFrontPanel::showState(int ch)
     return;
   Strip &s = m_strips[k];
   const PowerSupply::ChannelState st = m_supply->state(ch);
+  const PowerSupply::Setting &voltage = st.at(PowerSupply::Value::Voltage);
+  const PowerSupply::Setting &current = st.at(PowerSupply::Value::Current);
   const bool settable = st.connected && !st.external && (m_supply->channel(ch).caps & PowerSupply::SetVoltage);
 
   m_display->setValues(k, st.u, st.i, st.p);
-  m_display->setSetpoints(k, st.setpoint,
-                           (m_supply->channel(ch).caps & PowerSupply::SetCurrent) ? st.currentSetpoint : PsuLcdWidget::kNone);
+  m_display->setSetpoints(k, voltage.value,
+                           (m_supply->channel(ch).caps & PowerSupply::SetCurrent) ? current.value : PsuLcdWidget::kNone);
   m_display->setOutput(k, st.output);
   m_display->setMode(k, lcdMode(st.mode));
   m_display->setExternal(k, st.external);
   m_display->setChannelStale(k, !st.connected);
   // what tripped (OVP ...) first: it says why the output went off
   m_display->setChannelError(k, !st.fault.isEmpty() ? st.fault
-                                : st.setState == PowerSupply::SetState::Failed ? st.error : QString());
+                                : voltage.state == PowerSupply::SetState::Failed ? voltage.error : QString());
   // the device's setpoint once after connecting: what turning starts from
   if (!st.connected)
     s.startShown = false;
-  else if (!s.startShown && !std::isnan(st.setpoint) && !s.turning)
+  else if (!s.startShown && !std::isnan(voltage.value) && !s.turning)
   {
     s.startShown = true;
-    m_display->showSetpoint(k, st.setpoint);
+    m_display->showSetpoint(k, voltage.value);
   }
   // settling on a value sent: SET shows it until the device answers
-  if (st.setState == PowerSupply::SetState::Pending && !std::isnan(st.requested))
-    m_display->showSetpoint(k, st.requested);
+  if (voltage.state == PowerSupply::SetState::Pending && !std::isnan(voltage.requested))
+    m_display->showSetpoint(k, voltage.requested);
   m_display->setToolTip(!st.fault.isEmpty()
                           ? tr("%1: the device switched the output off: %2. OUT switches it on again.")
                               .arg(m_supply->channel(ch).name, st.fault)
-                          : st.setState == PowerSupply::SetState::Failed
-                          ? tr("%1: the voltage was not set: %2").arg(m_supply->channel(ch).name, st.error)
+                          : voltage.state == PowerSupply::SetState::Failed
+                          ? tr("%1: the voltage was not set: %2").arg(m_supply->channel(ch).name, voltage.error)
                           : QString());
 
   s.knob->setEnabled(settable);
   s.out->setEnabled(st.connected);
   s.out->setIcon(led(st.output));
   // the knob follows the device once what was sent came back and nobody turns it
-  if (st.setState == PowerSupply::SetState::Confirmed && !s.hasPending && !s.knob->isEditing())
+  if (voltage.state == PowerSupply::SetState::Confirmed && !s.hasPending && !s.knob->isEditing())
   {
     if (!m_send->isActive())
       s.turning = false;
     if (!s.turning)
-      s.knob->setValue(st.setpoint);
+      s.knob->setValue(voltage.value);
   }
-  else if (st.setState == PowerSupply::SetState::Idle && !s.turning)
-    s.knob->setValue(st.setpoint);
-  if (s.current && st.currentSetState == PowerSupply::SetState::Confirmed && !s.current->isEditing())
-    s.current->setValue(st.currentSetpoint);
+  else if (voltage.state == PowerSupply::SetState::Idle && !s.turning)
+    s.knob->setValue(voltage.value);
+  if (s.current && current.state == PowerSupply::SetState::Confirmed && !s.current->isEditing())
+    s.current->setValue(current.value);
   // the thresholds as the device has them, unless one is being typed
   auto follow = [&](QDoubleSpinBox *box, double value)
   {
@@ -413,8 +415,8 @@ void PsuFrontPanel::showState(int ch)
       box->setValue(value);
     }
   };
-  follow(s.ovp, st.ovp);
-  follow(s.ocp, st.ocp);
+  follow(s.ovp, st.at(PowerSupply::Value::Ovp).value);
+  follow(s.ocp, st.at(PowerSupply::Value::Ocp).value);
 }
 
 void PsuFrontPanel::turned(int ch, double value)
@@ -456,20 +458,22 @@ void PsuFrontPanel::sendPending()
     if (!m_supply)
       break;
     const PowerSupply::ChannelState st = m_supply->state(s.ch);
-    if (s.hasPending && st.setState == PowerSupply::SetState::Pending)
+    const PowerSupply::Setting &voltage = st.at(PowerSupply::Value::Voltage);
+    const PowerSupply::Setting &current = st.at(PowerSupply::Value::Current);
+    if (s.hasPending && voltage.state == PowerSupply::SetState::Pending)
       waiting = true;
     else if (s.hasPending)
     {
       s.hasPending = false;
-      m_supply->requestVoltage(s.ch, s.pending);
+      m_supply->requestValue(s.ch, PowerSupply::Value::Voltage, s.pending);
       waiting = true;
     }
-    if (s.hasPendingCurrent && st.currentSetState == PowerSupply::SetState::Pending)
+    if (s.hasPendingCurrent && current.state == PowerSupply::SetState::Pending)
       waiting = true;
     else if (s.hasPendingCurrent)
     {
       s.hasPendingCurrent = false;
-      m_supply->requestCurrent(s.ch, s.pendingCurrent);
+      m_supply->requestValue(s.ch, PowerSupply::Value::Current, s.pendingCurrent);
       waiting = true;
     }
   }
@@ -496,12 +500,14 @@ void PsuFrontPanel::turnOn(int ch)
   }
   // what goes on: the setpoint and the current limit as the device has them
   const PowerSupply::ChannelState st = m_supply->state(ch);
+  const PowerSupply::Setting &voltage = st.at(PowerSupply::Value::Voltage);
+  const PowerSupply::Setting &current = st.at(PowerSupply::Value::Current);
   const PowerSupply::ChannelInfo info = m_supply->channel(ch);
   QString values;
-  if (!std::isnan(st.setpoint))
-    values = QString::number(st.setpoint, 'f', info.uDecimals) + " V";
-  if (!std::isnan(st.currentSetpoint))
-    values = tr("%1, limit %2 A").arg(values, QString::number(st.currentSetpoint, 'f', info.iDecimals));
+  if (!std::isnan(voltage.value))
+    values = QString::number(voltage.value, 'f', info.uDecimals) + " V";
+  if (!std::isnan(current.value))
+    values = tr("%1, limit %2 A").arg(values, QString::number(current.value, 'f', info.iDecimals));
   const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
                                         : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
   // of the window, not of the panel: a client may close the device meanwhile

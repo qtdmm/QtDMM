@@ -10,6 +10,8 @@
 // what it reads and writes, one channel stays shown.
 // TEST_DISPLAY_DUMP=<dir> writes the fronts as PNGs.
 
+#include <limits>
+
 #include <QMessageBox>
 #include <QApplication>
 #include <QCheckBox>
@@ -29,6 +31,9 @@
 
 namespace
 {
+using Value = PowerSupply::Value;
+using SetState = PowerSupply::SetState;
+
 /// A supply that answers as told.
 class FakeSupply : public PowerSupply
 {
@@ -52,26 +57,25 @@ public:
   bool asks = false;   ///< confirmOutputOn()
   QList<std::pair<int, double>> voltages;   ///< what was sent
   QList<std::pair<int, bool>> outputs;
-  QList<std::pair<int, double>> limits;   ///< (Limit, value) sent
-  using PowerSupply::confirmVoltage;
+  QList<std::pair<int, double>> limits;   ///< (Value, value) sent: all but the voltage
+  using PowerSupply::confirmValue;
+  using PowerSupply::failValue;
   using PowerSupply::setConnected;
   using PowerSupply::setExternal;
   using PowerSupply::setMeasured;
   using PowerSupply::setFault;
 
 protected:
-  void sendVoltage(int ch, double u) override
+  void sendValue(int ch, Value v, double value) override
   {
-    voltages << std::make_pair(ch, u);
+    if (v == Value::Voltage)
+      voltages << std::make_pair(ch, value);
+    else
+      limits << std::make_pair(int(v), value);
     if (answer == Answer::Now)
-      confirmVoltage(ch, u);
+      confirmValue(ch, v, value);
     else if (answer == Answer::Refuse)
-      failVoltage(ch, "Out of range");
-  }
-  void sendProtection(int ch, Limit which, double value) override
-  {
-    limits << std::make_pair(int(which), value);
-    confirmProtection(ch, which, value);
+      failValue(ch, v, "Out of range");
   }
   void sendOutput(int ch, bool on) override
   {
@@ -148,29 +152,32 @@ int main(int argc, char **argv)
     s.uMin = 1;
     s.uMax = 12;
     f.setSettings(0, s);
-    check(f.minVoltage(0) == 1 && f.maxVoltage(0) == 12 && f.maxVoltage(1) == 30, "limits: the settings' within the device's");
+    check(f.minimum(0, Value::Voltage) == 1 && f.maximum(0, Value::Voltage) == 12 && f.maximum(1, Value::Voltage) == 30,
+          "limits: the settings' within the device's");
     s.uMax = 99;
     f.setSettings(2, s);
-    check(f.maxVoltage(2) == 30, "a limit beyond the device's: the device's");
+    check(f.maximum(2, Value::Voltage) == 30, "a limit beyond the device's: the device's");
     QSignalSpy states(&f, &PowerSupply::stateChanged);
-    check(f.requestVoltage(0, 20) && f.voltages.last().second == 12, "clamped to the highest: 12");
-    check(f.requestVoltage(0, 3.456) && qFuzzyCompare(f.voltages.last().second, 3.46), "rounded to the resolution: 3.46");
-    check(f.state(0).setState == PowerSupply::SetState::Confirmed && qFuzzyCompare(f.state(0).setpoint, 3.46)
+    check(f.requestValue(0, Value::Voltage, 20) && f.voltages.last().second == 12, "clamped to the highest: 12");
+    check(f.requestValue(0, Value::Voltage, 3.456) && qFuzzyCompare(f.voltages.last().second, 3.46),
+          "rounded to the resolution: 3.46");
+    check(f.state(0).at(Value::Voltage).state == SetState::Confirmed && qFuzzyCompare(f.state(0).at(Value::Voltage).value, 3.46)
             && states.count() >= 2,
           "confirmed when read back");
 
     f.answer = FakeSupply::Answer::Refuse;
-    f.requestVoltage(1, 5);
-    check(f.state(1).setState == PowerSupply::SetState::Failed && f.state(1).error == "Out of range",
+    f.requestValue(1, Value::Voltage, 5);
+    check(f.state(1).at(Value::Voltage).state == SetState::Failed && f.state(1).at(Value::Voltage).error == "Out of range",
           "refused: failed, with the device's reason");
     f.answer = FakeSupply::Answer::Never;
     f.setConfirmTimeout(80);
-    f.requestVoltage(1, 6);
-    check(f.state(1).setState == PowerSupply::SetState::Pending && f.state(1).requested == 6 && f.state(1).error.isEmpty(),
+    f.requestValue(1, Value::Voltage, 6);
+    check(f.state(1).at(Value::Voltage).state == SetState::Pending && f.state(1).at(Value::Voltage).requested == 6
+            && f.state(1).at(Value::Voltage).error.isEmpty(),
           "sent: pending, the value asked for");
     wait(200);
-    check(f.state(1).setState == PowerSupply::SetState::Failed && f.state(1).error == "No answer",
-          "no answer: failed after the timeout, " + f.state(1).error);
+    check(f.state(1).at(Value::Voltage).state == SetState::Failed && f.state(1).at(Value::Voltage).error == "No answer",
+          "no answer: failed after the timeout, " + f.state(1).at(Value::Voltage).error);
 
     // left alone: not shown, external, disconnected
     f.answer = FakeSupply::Answer::Now;
@@ -178,7 +185,7 @@ int main(int argc, char **argv)
     hidden.shown = false;
     f.setSettings(2, hidden);
     const int sent = int(f.voltages.size());
-    check(!f.requestVoltage(2, 5) && !f.requestOutput(2, true) && f.voltages.size() == sent,
+    check(!f.requestValue(2, Value::Voltage, 5) && !f.requestOutput(2, true) && f.voltages.size() == sent,
           "a channel not shown: nothing sent");
     f.requestOutput(0, true);
     f.requestOutput(1, true);
@@ -187,12 +194,42 @@ int main(int argc, char **argv)
     check(f.outputs == QList<std::pair<int, bool>>({ { 0, false }, { 1, false } }) && !f.state(0).output,
           "all off: the channels shown, not the hidden one");
     f.setExternal(1, true);
-    check(!f.requestVoltage(1, 4), "external: the knob's request refused");
+    check(!f.requestValue(1, Value::Voltage, 4), "external: the knob's request refused");
     f.setExternal(1, false);
     f.setConnected(false);
-    check(!f.requestVoltage(0, 4) && !f.requestOutput(0, true), "not connected: nothing sent");
+    check(!f.requestValue(0, Value::Voltage, 4) && !f.requestOutput(0, true), "not connected: nothing sent");
     FakeSupply readOnly(1, PowerSupply::MeasureCurrent);
-    check(!readOnly.requestVoltage(0, 4), "a channel that cannot set: nothing sent");
+    check(!readOnly.requestValue(0, Value::Voltage, 4), "a channel that cannot set: nothing sent");
+  }
+
+  // ---- each value stands for itself
+  {
+    FakeSupply f(2, PowerSupply::SetVoltage | PowerSupply::SetCurrent | PowerSupply::Protection);
+    check(f.requestValue(0, Value::Current, 9) && f.limits.last().second == 5, "current: up to the rating");
+    check(f.requestValue(0, Value::Ovp, 99) && qFuzzyCompare(f.limits.last().second, 33.0)
+            && f.requestValue(0, Value::Ocp, 99) && qFuzzyCompare(f.limits.last().second, 5.5),
+          "OVP, OCP: up to a tenth above the rating");
+    const int sent = int(f.voltages.size() + f.limits.size());
+    bool refused = true;
+    for (const Value v : PowerSupply::kAllValues)
+      refused = refused && !f.requestValue(0, v, std::numeric_limits<double>::infinity()) && !f.requestValue(0, v, std::nan(""));
+    check(refused && f.voltages.size() + f.limits.size() == sent, "infinity and NaN: nothing sent, also as a voltage");
+
+    f.answer = FakeSupply::Answer::Never;
+    f.setConfirmTimeout(80);
+    f.requestValue(1, Value::Ovp, 12);
+    f.requestValue(1, Value::Ocp, 2);
+    f.confirmValue(1, Value::Ocp, 2);
+    check(f.state(1).at(Value::Ovp).state == SetState::Pending, "OCP confirmed: OVP still waits");
+    wait(200);
+    check(f.state(1).at(Value::Ovp).state == SetState::Failed && f.state(1).at(Value::Ovp).error == "No answer"
+            && f.state(1).at(Value::Ocp).state == SetState::Confirmed && f.state(0).at(Value::Ovp).state == SetState::Confirmed,
+          "OVP not answered: failed, OCP and the other channel not");
+
+    f.failValue(1, Value::Voltage, "Out of range");
+    f.confirmValue(1, Value::Current, 1);
+    check(f.state(1).at(Value::Voltage).state == SetState::Failed && f.state(1).at(Value::Voltage).error == "Out of range",
+          "a current confirmed keeps the reason the voltage failed");
   }
 
   // ---- the front: layout
@@ -219,7 +256,7 @@ int main(int argc, char **argv)
       panel.setCaption(QString("Simulated power supply (%1 ch)").arg(n));
       f.setMeasured(0, 12.0);
       f.requestOutput(0, true);
-      f.requestVoltage(0, 12.0);
+      f.requestValue(0, Value::Voltage, 12.0);
       panel.resize(panel.sizeHint().expandedTo(QSize(n == 1 ? 360 : 600, n > 2 ? 520 : 330)));
       QCoreApplication::processEvents();
       panel.grab().save(qEnvironmentVariable("TEST_DISPLAY_DUMP") + QString("/psu_front_%1.png").arg(n));
@@ -279,7 +316,7 @@ int main(int argc, char **argv)
     wait(PsuFrontPanel::kSendInterval * 3);
     check(!knob->isEditing() && f.voltages.size() == sent && qFuzzyCompare(knob->value(), 7.25), "Esc: nothing sent");
     // the knob follows the device
-    f.confirmVoltage(0, 4.5);
+    f.confirmValue(0, Value::Voltage, 4.5);
     check(qFuzzyCompare(knob->value(), 4.5), "the setpoint read back: the knob follows, " + QString::number(knob->value()));
 
     // too low a window folds the controls itself, with room they come back;
@@ -359,7 +396,7 @@ int main(int argc, char **argv)
       wheel(slowPanel.knob(0), 1);
       wait(PsuFrontPanel::kSendInterval * 2);
       check(slow.voltages.size() == 1, "settling: nothing more sent before the answer");
-      slow.confirmVoltage(0, slow.voltages.last().second);
+      slow.confirmValue(0, Value::Voltage, slow.voltages.last().second);
       wait(PsuFrontPanel::kSendInterval * 2);
       check(slow.voltages.size() == 2, "answered: the last value sent");
       slow.setFault(0, "OVP");
@@ -373,9 +410,9 @@ int main(int argc, char **argv)
             "OVP/OCP: the key, the fields hidden at first");
       protPanel.protectionKey()->click();
       protPanel.ovpBox(0)->setValue(12.5);
-      check(prot.state(0).ovp == 12.5 && prot.limits == QList<std::pair<int, double>>({ { 0, 12.5 } }),
+      check(prot.state(0).at(Value::Ovp).value == 12.5 && prot.limits == QList<std::pair<int, double>>({ { int(Value::Ovp), 12.5 } }),
             "OVP sent and read back");
-      check(!prot.requestProtection(0, PowerSupply::Limit::Ocp, std::nan("")), "no threshold: nothing sent");
+      check(!prot.requestValue(0, Value::Ocp, std::nan("")), "no threshold: nothing sent");
     }
 
     // locked, failed, measured
@@ -408,7 +445,7 @@ int main(int argc, char **argv)
     QList<QDoubleSpinBox *> spins = editor.findChildren<QDoubleSpinBox *>();
     spins[1]->setValue(12);   // channel 1's highest
     editor.apply(&f);
-    check(f.shownChannels() == QList<int>({ 2 }) && f.maxVoltage(0) == 12 && std::isnan(f.settings(0).uMin),
+    check(f.shownChannels() == QList<int>({ 2 }) && f.maximum(0, Value::Voltage) == 12 && std::isnan(f.settings(0).uMin),
           "apply: shown, the highest set, the lowest still the device's");
   }
 

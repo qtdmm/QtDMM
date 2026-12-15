@@ -47,36 +47,34 @@ PowerSupply::ChannelInfo ScpiPowerSupply::channel(int ch) const
   return info;
 }
 
-bool ScpiPowerSupply::send(int ch, const QByteArray &command, double value, int decimals)
+const QByteArray &ScpiPowerSupply::command(Value v) const
 {
+  switch (v)
+  {
+    case Value::Current: return m_commands.current;
+    case Value::Ovp:     return m_commands.ovp;
+    case Value::Ocp:     return m_commands.ocp;
+    case Value::Voltage: break;
+  }
+  return m_commands.voltage;
+}
+
+void ScpiPowerSupply::sendValue(int ch, Value v, double value)
+{
+  const QByteArray &set = command(v);
+  if (set.isEmpty())
+  {
+    failValue(ch, v, tr("Not supported by this supply"));
+    return;
+  }
   m_sent.start();
-  if (ch < 0 || ch >= m_channels || command.isEmpty())
-    return false;
+  // the command on its channel (1-based), then its question
   const int n = ch + 1;
-  return m_connection->queueScpiQuery(DecoderScpiPsu::onChannel(m_family, m_channels, n, command + '?'),
-                                      DecoderScpiPsu::onChannel(m_family, m_channels, n,
-                                                                command + ' ' + QByteArray::number(value, 'f', decimals)));
-}
-
-void ScpiPowerSupply::sendVoltage(int ch, double u)
-{
-  if (!send(ch, m_commands.voltage, u, 3))
-    failVoltage(ch, tr("Not connected"));
-}
-
-void ScpiPowerSupply::sendCurrent(int ch, double i)
-{
-  if (!send(ch, m_commands.current, i, 3))
-    failCurrent(ch, tr("Not connected"));
-}
-
-void ScpiPowerSupply::sendProtection(int ch, Limit which, double value)
-{
-  const QByteArray &command = which == Limit::Ovp ? m_commands.ovp : m_commands.ocp;
-  if (command.isEmpty())
-    failProtection(ch, tr("Not supported by this supply"));
-  else if (!send(ch, command, value, 3))
-    failProtection(ch, tr("Not connected"));
+  if (ch < 0 || ch >= m_channels
+      || !m_connection->queueScpiQuery(DecoderScpiPsu::onChannel(m_family, m_channels, n, set + '?'),
+                                       DecoderScpiPsu::onChannel(m_family, m_channels, n,
+                                                                 set + ' ' + QByteArray::number(value, 'f', 3))))
+    failValue(ch, v, tr("Not connected"));
 }
 
 void ScpiPowerSupply::sendOutput(int ch, bool on)
@@ -135,14 +133,12 @@ void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
   const double value = reply.toDouble(&ok);
   if (!ok || !std::isfinite(value))
     return;
-  if (is(m_commands.voltage + '?'))
-    confirmVoltage(ch, value);
-  else if (is(m_commands.current + '?'))
-    confirmCurrent(ch, value);
-  else if (is(m_commands.ovp + '?'))
-    confirmProtection(ch, Limit::Ovp, value);
-  else if (is(m_commands.ocp + '?'))
-    confirmProtection(ch, Limit::Ocp, value);
+  for (const Value v : kAllValues)
+    if (is(command(v) + '?'))
+    {
+      confirmValue(ch, v, value);
+      return;
+    }
 }
 
 void ScpiPowerSupply::gotReading(const DmmDecoder::DmmResponse &r)

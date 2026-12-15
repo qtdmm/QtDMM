@@ -34,16 +34,13 @@ public:
   void gotReading(const DmmDecoder::DmmResponse &r);
 
 protected:
-  void sendVoltage(int ch, double u) override;
-  void sendCurrent(int ch, double i) override;
-  void sendProtection(int ch, Limit which, double value) override;
+  void sendValue(int ch, Value v, double value) override;
   void sendOutput(int ch, bool on) override;
   void sendOff(int ch, bool dropOthers) override;
 
 private:
-  /// @p command with value @p value on channel @p ch (0-based), then its
-  /// question; false when not sent
-  bool send(int ch, const QByteArray &command, double value, int decimals);
+  /// The command that sets @p v, empty when the family has none.
+  const QByteArray &command(Value v) const;
   void followLink(int state);
 
   static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet

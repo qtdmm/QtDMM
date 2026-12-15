@@ -43,7 +43,8 @@ void OutputDevice::SettingsCommon::readJson(const QJsonObject &o)
 
 // ---------------------------------------------------------------- the device
 
-OutputDevice::OutputDevice(QObject *parent) : QObject(parent), m_deadlines(new RequestDeadlines(this))
+OutputDevice::OutputDevice(QObject *parent, int requestsPerChannel)
+  : QObject(parent), m_deadlines(new RequestDeadlines(this)), m_requests(requestsPerChannel)
 {
   m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
   connect(m_off, &OffKeeper::pendingChanged, this, &OutputDevice::offPendingChanged);
@@ -90,7 +91,6 @@ int OutputDevice::confirmTimeout() const
 void OutputDevice::setConfirmTimeout(int ms)
 {
   m_deadlines->setTimeout(ms);
-  confirmTimeoutChanged(ms);
 }
 
 bool OutputDevice::sendable(int ch) const
@@ -174,7 +174,7 @@ void OutputDevice::setConnected(bool connected)
 void OutputDevice::channelsResized(int n)
 {
   m_channels = n;
-  m_deadlines->resize(n);
+  m_deadlines->resize(n * m_requests);
   for (int ch = 0; ch < n; ++ch)
     Q_EMIT settingsChanged(ch);
 }

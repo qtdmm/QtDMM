@@ -58,21 +58,21 @@ int main(int argc, char **argv)
   {
     SimPsuNode node;
     PowerSupply *psu = node.powerSupply();
-    psu->requestVoltage(0, 5);
-    check(node.setpoint(0) == 5 && psu->state(0).setState == PowerSupply::SetState::Confirmed
-            && psu->state(0).setpoint == 5,
+    psu->requestValue(0, PowerSupply::Value::Voltage, 5);
+    check(node.setpoint(0) == 5 && psu->state(0).at(PowerSupply::Value::Voltage).state == PowerSupply::SetState::Confirmed
+            && psu->state(0).at(PowerSupply::Value::Voltage).value == 5,
           "set: taken and read back at once");
     check(first(node, Sample::now()) == 0, "output off: 0 V");
     psu->requestOutput(0, true);
     check(psu->state(0).output && first(node, Sample::now()) == 5, "output on: the setpoint, exactly");
     check(psu->state(0).mode == PowerSupply::Mode::CV, "output on, no load: CV");
     check(psu->state(0).u == 5, "the front gets the measured value");
-    psu->requestVoltage(0, 50);
+    psu->requestValue(0, PowerSupply::Value::Voltage, 50);
     check(node.setpoint(0) == SimPsuNode::kMaxVoltage, "above the device's 30 V: 30 V");
     PowerSupply::ChannelSettings limits;
     limits.uMax = 12;
     psu->setSettings(0, limits);
-    psu->requestVoltage(0, 20);
+    psu->requestValue(0, PowerSupply::Value::Voltage, 20);
     check(node.setpoint(0) == 12, "above the channel's highest: 12 V");
   }
 
@@ -84,7 +84,7 @@ int main(int argc, char **argv)
     f.fallMs = 400;
     node.setFaults(f);
     PowerSupply *psu = node.powerSupply();
-    psu->requestVoltage(0, 10);
+    psu->requestValue(0, PowerSupply::Value::Voltage, 10);
     const qint64 t0 = Sample::now();
     psu->requestOutput(0, true);
     check(near(first(node, t0 + 500), 5, 0.3), "rise: half way after half the rise time");
@@ -105,7 +105,7 @@ int main(int argc, char **argv)
     f.riseMs = 1000;
     f.overshoot = 10;
     node.setFaults(f);
-    node.powerSupply()->requestVoltage(0, 10);
+    node.powerSupply()->requestValue(0, PowerSupply::Value::Voltage, 10);
     const qint64 t0 = Sample::now();
     node.powerSupply()->requestOutput(0, true);
     check(near(first(node, t0 + 1000), 11, 0.15), "overshoot: 10 % above at the end of the rise");
@@ -118,7 +118,7 @@ int main(int argc, char **argv)
     SimPsuNode::Faults f;
     f.rippleMvpp = 100;
     node.setFaults(f);
-    node.powerSupply()->requestVoltage(0, 5);
+    node.powerSupply()->requestValue(0, PowerSupply::Value::Voltage, 5);
     node.powerSupply()->requestOutput(0, true);
     double lo = 99, hi = -99;
     const qint64 t = Sample::now();
@@ -138,7 +138,7 @@ int main(int argc, char **argv)
     SimPsuNode::Faults f;
     f.driftMvPerMin = 60;
     node.setFaults(f);
-    node.powerSupply()->requestVoltage(0, 5);
+    node.powerSupply()->requestValue(0, PowerSupply::Value::Voltage, 5);
     const qint64 t0 = Sample::now();
     node.powerSupply()->requestOutput(0, true);
     check(near(first(node, t0 + 60000), 5.06, 0.001), "drift: 60 mV after a minute on");
@@ -154,7 +154,7 @@ int main(int argc, char **argv)
     psu->setSettings(1, hidden);
     const QList<LogicNode::Output> out = node.outputs();
     check(out.size() == 2 && out[0].name == "CH1 U" && out[1].name == "CH3 U", "a channel not shown: no value of it");
-    psu->requestVoltage(2, 7);
+    psu->requestValue(2, PowerSupply::Value::Voltage, 7);
     psu->requestOutput(2, true);
     const LogicNode::Values v = at(node, Sample::now());
     check(v.size() == 2 && v[1] && *v[1] == 7, "the values of the channels shown, in order");
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
   {
     SimPsuNode node;
     const QString setUp = node.setUpText();
-    node.powerSupply()->requestVoltage(0, 7);
+    node.powerSupply()->requestValue(0, PowerSupply::Value::Voltage, 7);
     node.setOn(!node.isOn());
     check(node.setUpText() == setUp, "set-up: a setpoint turned is no change");
     node.setChannels(2);
@@ -182,8 +182,8 @@ int main(int argc, char **argv)
     f.driftMvPerMin = -3;
     node.setFaults(f);
     PowerSupply *psu = node.powerSupply();
-    psu->requestVoltage(0, 3.3);
-    psu->requestVoltage(1, 12);
+    psu->requestValue(0, PowerSupply::Value::Voltage, 3.3);
+    psu->requestValue(1, PowerSupply::Value::Voltage, 12);
     psu->requestOutput(1, true);
     PowerSupply::ChannelSettings s;
     s.color = QColor(0x11, 0x22, 0x33);
@@ -195,7 +195,7 @@ int main(int argc, char **argv)
             && loaded->faults() == f && loaded->powerSupply()->settings(1) == s,
           "stored: channels, setpoints, faults, the channels' settings");
     check(loaded && !loaded->output(1) && !loaded->powerSupply()->state(1).output
-            && loaded->powerSupply()->state(1).setpoint == 12,
+            && loaded->powerSupply()->state(1).at(PowerSupply::Value::Voltage).value == 12,
           "loaded: the outputs off, the setpoint on the front");
   }
 
@@ -203,7 +203,7 @@ int main(int argc, char **argv)
   {
     SimPsuNode node;
     node.setChannels(2);
-    node.powerSupply()->requestVoltage(1, 9);
+    node.powerSupply()->requestValue(1, PowerSupply::Value::Voltage, 9);
     SimPsuNode::Faults f;
     f.noiseMv = 5;
     node.setFaults(f);

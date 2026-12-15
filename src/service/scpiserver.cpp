@@ -1839,36 +1839,34 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
   const int ch = supplyChannel(cmd, isQuery, supply);
   if (ch < 0)
     return {};
-  const PowerSupply::ChannelState st = supply->state(ch);
+  const PowerSupply::Value what = voltage ? PowerSupply::Value::Voltage : PowerSupply::Value::Current;
   if (cmd.query && !cmd.args.trimmed().isEmpty())
   {
     // VOLT? MIN|MAX: the limits a setpoint may have
     const QString arg = cmd.args.trimmed();
     if (matches(arg, "MINimum"))
-      return number(voltage ? supply->minVoltage(ch) : 0.0);
+      return number(supply->minimum(ch, what));
     if (matches(arg, "MAXimum"))
-      return number(voltage ? supply->maxVoltage(ch) : supply->channel(ch).iMax);
+      return number(supply->maximum(ch, what));
     return refuse(isQuery, -224, "Illegal parameter value");
   }
   if (cmd.query)
   {
     // what the device read back, else what was sent last
-    const double set = voltage ? st.setpoint : st.currentSetpoint;
-    const double sent = voltage ? st.requested : st.currentRequested;
-    return number(std::isnan(set) ? sent : set);
+    const PowerSupply::Setting s = supply->state(ch).at(what);
+    return number(std::isnan(s.value) ? s.requested : s.value);
   }
   if (!outputsAllowed())
     return refuseOutputs(isQuery);
-  const PowerSupply::ChannelInfo info = supply->channel(ch);
-  if (!(info.caps & (voltage ? PowerSupply::SetVoltage : PowerSupply::SetCurrent)))
+  if (!supply->canSet(ch, what))
     return refuse(isQuery, -241, "Hardware missing; the channel cannot set it");
   const QString arg = cmd.args.trimmed().toUpper();
   if (arg.isEmpty())
     return refuse(isQuery, -109, "Missing parameter");
   // MINimum / MAXimum, else a number; the device's limits and those of the
   // channel's settings hold, beyond them it is refused (not clamped)
-  const double lo = voltage ? supply->minVoltage(ch) : 0.0;
-  const double hi = voltage ? supply->maxVoltage(ch) : info.iMax;
+  const double lo = supply->minimum(ch, what);
+  const double hi = supply->maximum(ch, what);
   double value = 0;
   if (matches(arg, "MINimum"))
     value = lo;
@@ -1886,8 +1884,7 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
   }
   if (value < lo - 1e-9 || value > hi + 1e-9)
     return refuse(isQuery, -222, "Data out of range");
-  const bool sent = voltage ? supply->requestVoltage(ch, value) : supply->requestCurrent(ch, value);
-  if (!sent)
+  if (!supply->requestValue(ch, what, value))
     return refuse(isQuery, -240, "Hardware error; the channel takes no setpoint now (hidden, external or not connected)");
   remember(supply, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
@@ -1960,11 +1957,18 @@ void ScpiServer::waitForOutputs()
     if (supply)
     {
       const PowerSupply::ChannelState st = supply->state(ch);
-      c.pending = st.setState == PowerSupply::SetState::Pending || st.currentSetState == PowerSupply::SetState::Pending;
-      c.failed = st.setState == PowerSupply::SetState::Failed || st.currentSetState == PowerSupply::SetState::Failed;
+      for (const PowerSupply::Value v : { PowerSupply::Value::Voltage, PowerSupply::Value::Current })
+      {
+        const PowerSupply::Setting &s = st.at(v);
+        c.pending = c.pending || s.state == PowerSupply::SetState::Pending;
+        if (s.state == PowerSupply::SetState::Failed && !c.failed)
+        {
+          c.failed = true;
+          c.error = s.error;
+        }
+      }
       c.output = st.output;
       c.connected = st.connected;
-      c.error = st.error;
       c.name = supply->channel(ch).name;
     }
     else if (generator)
