@@ -26,7 +26,7 @@ public:
   void connected(bool on) { setConnected(on); }
 
 protected:
-  void sendVoltage(int ch, double u) override { confirmVoltage(ch, u); }
+  void sendValue(int ch, Value v, double value) override { confirmValue(ch, v, value); }
   void sendOutput(int ch, bool on) override { confirmOutput(ch, on); }
 };
 
@@ -61,7 +61,7 @@ int main(int argc, char **argv)
     psu.connected(true);
     psu.external(0, true);
     check(psu.requestOutput(0, true) && psu.state(0).output, "supply: output switches while external");
-    check(!psu.requestVoltage(0, 5), "supply: no voltage while external");
+    check(!psu.requestValue(0, PowerSupply::Value::Voltage, 5), "supply: no voltage while external");
   }
 
   // the generator: the output is a setpoint, external blocks

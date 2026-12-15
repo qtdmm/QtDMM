@@ -43,15 +43,10 @@ public:
   QList<QString> sent;
 
 protected:
-  void sendVoltage(int ch, double u) override
+  void sendValue(int ch, Value v, double value) override
   {
-    sent << QString("U%1=%2").arg(ch + 1).arg(u);
-    answer([=, this] { confirmVoltage(ch, u); });
-  }
-  void sendCurrent(int ch, double i) override
-  {
-    sent << QString("I%1=%2").arg(ch + 1).arg(i);
-    answer([=, this] { confirmCurrent(ch, i); });
+    sent << QString("%1%2=%3").arg(v == Value::Voltage ? "U" : "I").arg(ch + 1).arg(value);
+    answer([=, this] { confirmValue(ch, v, value); });
   }
   void sendOutput(int ch, bool on) override
   {

@@ -147,7 +147,7 @@ int main(int argc, char **argv)
   check(waitFor(connected, 6000) && on(), "queue: on first");
   fake.settings = 0;
   for (int i = 0; i < 100; ++i)
-    psu->requestVoltage(0, 1 + i * 0.01);
+    psu->requestValue(0, PowerSupply::Value::Voltage, 1 + i * 0.01);
   QElapsedTimer t;
   t.start();
   reg.allOff();
@@ -157,7 +157,7 @@ int main(int argc, char **argv)
 
   // an "on" that waits is not sent after the off
   fake.outputs.clear();
-  psu->requestVoltage(0, 2);
+  psu->requestValue(0, PowerSupply::Value::Voltage, 2);
   psu->requestOutput(0, true);
   reg.allOff();
   waitFor([] { return false; }, 1500);

@@ -70,8 +70,8 @@ void PsuChannelsEditor::load(const PowerSupply *supply)
       box->setValue(value);
       return box;
     };
-    r.uMin = volts(supply->minVoltage(ch), r.info.uMin, r.info.uMax);
-    r.uMax = volts(supply->maxVoltage(ch), r.info.uMin, r.info.uMax);
+    r.uMin = volts(supply->minimum(ch, PowerSupply::Value::Voltage), r.info.uMin, r.info.uMax);
+    r.uMax = volts(supply->maximum(ch, PowerSupply::Value::Voltage), r.info.uMin, r.info.uMax);
     const double resolution = std::pow(10.0, -r.info.uDecimals);
     r.coarse = volts(s.stepCoarse, resolution, r.info.uMax);
     r.fine = volts(s.stepFine, resolution, r.info.uMax);

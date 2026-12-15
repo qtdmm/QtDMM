@@ -25,12 +25,14 @@ class RequestDeadlines;
 ///   (OutputRegistry), which works even while control is not allowed.
 /// - **Requests:** a request is sendable() while the channel is shown,
 ///   connected and controlAllowed(); one waiting for its read-back fails
-///   after confirmTimeout() (deadlines(), the subclass's expired()).
+///   after confirmTimeout() (deadlines(), the subclass's expired()). A
+///   subclass whose channels have several requests under way at once says
+///   how many (the constructor).
 /// - **Settings:** the channel settings as JSON (settingsJson()), the part
 ///   every device has written by SettingsCommon.
 ///
 /// Hooks for what differs: outputsDisarmed() (allOff, disconnected),
-/// outputConfirmed(), blocksExternal(), confirmTimeoutChanged().
+/// outputConfirmed(), blocksExternal().
 class OutputDevice : public QObject
 {
   Q_OBJECT
@@ -52,7 +54,6 @@ public:
     bool    output = false;      ///< confirmed by the device
     bool    external = false;    ///< set from outside (a logic node): the knobs are locked
     bool    connected = true;
-    QString error;               ///< why the last request failed
   };
   /// What every channel's settings have.
   struct SettingsCommon
@@ -65,7 +66,8 @@ public:
     void    readJson(const QJsonObject &o);
   };
 
-  explicit OutputDevice(QObject *parent = nullptr);
+  /// @p requestsPerChannel: how many requests of a channel wait on their own
+  explicit OutputDevice(QObject *parent = nullptr, int requestsPerChannel = 1);
   ~OutputDevice() override;
 
   virtual int channelCount() const = 0;
@@ -116,7 +118,8 @@ protected:
   void    channelsResized(int n);
   bool    valid(int ch) const { return ch >= 0 && ch < m_channels; }
   bool    sendable(int ch) const;
-  /// The deadlines of the requests, one per channel; the subclass connects
+  /// The deadlines of the requests, requestsPerChannel for each channel in
+  /// turn (channel * requestsPerChannel + request); the subclass connects
   /// their expiry.
   RequestDeadlines *deadlines() const { return m_deadlines; }
 
@@ -134,8 +137,6 @@ protected:
   virtual void outputConfirmed(int ch) { Q_UNUSED(ch); }
   /// Whether a channel set from outside takes no requests at all.
   virtual bool blocksExternal() const { return false; }
-  /// setConfirmTimeout() for the subclass's other deadlines.
-  virtual void confirmTimeoutChanged(int ms) { Q_UNUSED(ms); }
 
   /// NaN as no entry: JSON has no NaN.
   static void   putNumber(QJsonObject &o, const char *key, double v);
@@ -148,4 +149,5 @@ private:
   RequestDeadlines *m_deadlines;
   bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
   int     m_channels = 0;
+  const int m_requests;           ///< per channel
 };

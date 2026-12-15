@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include "core/outputdevice.h"
+#include <array>
 
-class RequestDeadlines;
+#include "core/outputdevice.h"
 
 /// A power supply QtDMM operates: the simulated one (SimPsuNode), later
 /// real ones (OWON SPM6103, SCPI-client supplies). Without UI; the front
@@ -14,12 +14,14 @@ class RequestDeadlines;
 ///   can (ChannelInfo). The measured values stay ordinary values of the
 ///   source (graph, table, limit test, logic nodes as usual); the backend
 ///   also hands them to setMeasured() for the front panel.
-/// - **Setting is asynchronous:** requestVoltage() sends, the backend
-///   answers with confirmVoltage() when it read the value back, or
-///   failVoltage(). Without an answer within confirmTimeout() the request
-///   fails ("No answer"). Until then the channel's state says Pending and
-///   the front shows the value sent; a failed one shows its error. The
-///   simulation confirms at once.
+/// - **Setting is asynchronous:** requestValue() sends a voltage, a current
+///   limit or a protection threshold (Value), the backend answers with
+///   confirmValue() when it read the value back, or failValue(). Without an
+///   answer within confirmTimeout() the request fails ("No answer"). Until
+///   then the value's Setting says Pending and the front shows the value
+///   sent; a failed one has its error. Each value stands for itself: one
+///   confirmed leaves the others waiting or failed. The simulation confirms
+///   at once.
 /// - **Output:** on or off per channel (requestOutput(), confirmOutput()),
 ///   allOff() for every channel shown.
 /// - **Settings per channel** (ChannelSettings, stored by the backend with
@@ -48,6 +50,12 @@ public:
   };
   Q_DECLARE_FLAGS(Capabilities, Capability)
 
+  /// What requestValue() sets: the voltage, the current limit, the
+  /// thresholds of the over-voltage and over-current protection.
+  enum class Value { Voltage, Current, Ovp, Ocp };
+  static constexpr int kValues = 4;
+  static constexpr std::array<Value, kValues> kAllValues { Value::Voltage, Value::Current, Value::Ovp, Value::Ocp };
+
   /// A channel as the device has it.
   struct ChannelInfo
   {
@@ -61,20 +69,24 @@ public:
 
   enum class Mode { None, CV, CC };
 
+  /// One value that can be set, and where its last request stands.
+  struct Setting
+  {
+    double  value = kNone;       ///< as read back
+    double  requested = kNone;   ///< sent last
+    SetState state = SetState::Idle;
+    QString error;               ///< why the last request failed
+  };
+
   /// What a channel is doing.
-  struct ChannelState : ChannelCommon   // output, external (the knob locked), connected, error
+  struct ChannelState : ChannelCommon   // output, external (the knob locked), connected
   {
     Mode    mode = Mode::None;
-    double  setpoint = kNone;    ///< the voltage set, as read back
-    double  requested = kNone;   ///< the voltage sent last
-    double  currentSetpoint = kNone;
-    double  currentRequested = kNone;
-    SetState currentSetState = SetState::Idle;
-    SetState setState = SetState::Idle;
-    double  ovp = kNone, ocp = kNone;   ///< the protection thresholds, as read back
-    SetState protectionSetState = SetState::Idle;
+    std::array<Setting, kValues> settings;   ///< per Value, see at()
     QString fault;               ///< what the device reports tripped (OVP, OCP ...), empty: none
     double  u = kNone, i = kNone, p = kNone;   ///< measured
+    Setting &at(Value v) { return settings[size_t(v)]; }
+    const Setting &at(Value v) const { return settings[size_t(v)]; }
   };
 
   /// The user's choices for a channel.
@@ -99,9 +111,15 @@ public:
   /// @{
   ChannelSettings settings(int ch) const;
   void    setSettings(int ch, const ChannelSettings &settings);
-  /// The range the knob may set: the settings' limits within the device's.
-  double  minVoltage(int ch) const;
-  double  maxVoltage(int ch) const;
+  /// The range of @p v on channel @p ch: the voltage's is the settings'
+  /// limits within the device's; a protection threshold goes a tenth above
+  /// the rating, just over the highest setting.
+  double  minimum(int ch, Value v) const;
+  double  maximum(int ch, Value v) const;
+  /// @p value of @p v as channel @p ch would set it (clamped, rounded).
+  double  limited(int ch, Value v, double value) const;
+  /// Whether channel @p ch can set @p v (its Capabilities).
+  bool    canSet(int ch, Value v) const;
   /// The colour of channel @p ch (0-based) when none is chosen: amber,
   /// blue, magenta, green - one for each of four, readable on every LCD.
   static QColor defaultColor(int ch);
@@ -109,17 +127,10 @@ public:
 
   /// @name Asking the device
   /// @{
-  /// Sends voltage @p u (clamped to minVoltage()..maxVoltage(), rounded
-  /// to the channel's resolution); false when not sent (a channel not
-  /// shown or external, no SetVoltage, not connected).
-  bool    requestVoltage(int ch, double u);
-  /// Sets the current limit, bounded by the channel's rated maximum.
-  bool    requestCurrent(int ch, double i);
-  /// Over-voltage / over-current protection: the thresholds.
-  enum class Limit { Ovp, Ocp };
-  /// Sets threshold @p which (Limit), bounded by the channel's
-  /// rating; false when not sent (as requestVoltage()).
-  bool    requestProtection(int ch, Limit which, double value);
+  /// Sends @p value clamped to minimum()..maximum() and rounded to the
+  /// channel's resolution; false when not sent (a channel not shown or
+  /// external, not connected, not canSet(), no finite number).
+  bool    requestValue(int ch, Value v, double value);
   /// The output (requestOutput()), allOff(), switchOff() and the timeout
   /// of a request (confirmTimeout()) are OutputDevice's; allOff() and a
   /// lost connection drop ARM too.
@@ -144,18 +155,12 @@ Q_SIGNALS:
 protected:
   /// @name The backend
   /// @{
-  /// Send the voltage / the output to the device; answer with confirm...()
-  /// or fail...() (at once or later).
-  virtual void sendVoltage(int ch, double u) = 0;
-  virtual void sendCurrent(int ch, double i) { Q_UNUSED(ch); Q_UNUSED(i); }
-  virtual void sendProtection(int ch, Limit which, double value) { Q_UNUSED(ch); Q_UNUSED(which); Q_UNUSED(value); }
+  /// Send to the device, only what the channel canSet(); answer with
+  /// confirmValue() or failValue() (at once or later).
+  virtual void sendValue(int ch, Value v, double value) = 0;
   // sendOutput(), sendOff(), confirmOutput(), setExternal(), setConnected(): OutputDevice
-  void    confirmVoltage(int ch, double u);
-  void    failVoltage(int ch, const QString &error);
-  void    confirmCurrent(int ch, double i);
-  void    failCurrent(int ch, const QString &error);
-  void    confirmProtection(int ch, Limit which, double value);
-  void    failProtection(int ch, const QString &error);
+  void    confirmValue(int ch, Value v, double value);
+  void    failValue(int ch, Value v, const QString &error);
   /// The measured values of channel @p ch (kNone: none).
   void    setMeasured(int ch, double u, double i = kNone, double p = kNone);
   void    setMode(int ch, Mode mode);
@@ -173,17 +178,14 @@ protected:
   void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   void    outputsDisarmed() override { setArmed(false); }
-  void    confirmTimeoutChanged(int ms) override;
 
 private:
-  void    expired(int ch);
-  void    currentExpired(int ch);
-  void    protectionExpired(int ch);
+  /// The place of @p v's request among the deadlines, and its expiry.
+  static int slot(int ch, Value v) { return ch * kValues + int(v); }
+  void    expired(int slot);
 
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
-  RequestDeadlines *m_currentDeadlines;   ///< the same for the current limit
-  RequestDeadlines *m_protectionDeadlines;   ///< and for OVP/OCP
   bool    m_armed = false;                ///< armed()
 };
 

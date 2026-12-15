@@ -60,13 +60,14 @@ public:
   };
 
   /// What a channel is doing, as read back.
-  struct ChannelState : ChannelCommon   // output, external (the knobs locked), connected, error
+  struct ChannelState : ChannelCommon   // output, external (the knobs locked), connected
   {
     Shape   shape = Shape::Sine;
     QString arbitrary;            ///< the shape's name when Arbitrary
     std::array<double, kValues> value { kNone, kNone, kNone, kNone, kNone };       ///< read back
     std::array<double, kValues> requested { kNone, kNone, kNone, kNone, kNone };   ///< sent last
     SetState setState = SetState::Idle;
+    QString error;                ///< why the last request failed
     double  get(Value v) const { return value[size_t(v)]; }
   };
 

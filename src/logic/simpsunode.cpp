@@ -35,17 +35,18 @@ public:
     channelsChanged();
     for (int ch = 0; ch < channelCount(); ++ch)
     {
-      confirmVoltage(ch, m_node->setpoint(ch));
+      confirmValue(ch, Value::Voltage, m_node->setpoint(ch));
       outputAsIs(ch);
     }
   }
   void measured(int ch, double u) { setMeasured(ch, u); }
 
 protected:
-  void sendVoltage(int ch, double u) override
+  void sendValue(int ch, Value v, double value) override
   {
-    m_node->setSetpoint(ch, u);
-    confirmVoltage(ch, m_node->setpoint(ch));
+    // the voltage is all it can set (channel().caps)
+    m_node->setSetpoint(ch, value);
+    confirmValue(ch, v, m_node->setpoint(ch));
   }
   void sendOutput(int ch, bool on) override
   {

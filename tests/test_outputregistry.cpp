@@ -41,7 +41,7 @@ public:
   void force(int ch, bool on) { confirmOutput(ch, on); }
 
 protected:
-  void sendVoltage(int ch, double u) override { confirmVoltage(ch, u); }
+  void sendValue(int ch, Value v, double value) override { confirmValue(ch, v, value); }
   void sendOutput(int ch, bool on) override { confirmOutput(ch, on); }
   void sendOff(int ch, bool dropOthers) override
   {
@@ -236,9 +236,11 @@ int main(int argc, char **argv)
       psu->gotAnswer(":INST:NSEL 3;:OUTP?", "ON");
       psu->gotAnswer(":INST:NSEL 1;:OUTP:MODE?", "CC");
       psu->gotAnswer(":INST:NSEL 1;:OUTP:OVP:VAL?", "12.500");
-      check(psu->state(1).setpoint == 5.0 && std::isnan(psu->state(0).setpoint), "CH2's setpoint read back, CH1's not");
+      check(psu->state(1).at(PowerSupply::Value::Voltage).value == 5.0
+              && std::isnan(psu->state(0).at(PowerSupply::Value::Voltage).value),
+            "CH2's setpoint read back, CH1's not");
       check(psu->state(2).output && !psu->state(0).output, "CH3's output on");
-      check(psu->state(0).mode == PowerSupply::Mode::CC && psu->state(0).ovp == 12.5, "CH1 in CC, OVP 12.5 V");
+      check(psu->state(0).mode == PowerSupply::Mode::CC && psu->state(0).at(PowerSupply::Value::Ovp).value == 12.5, "CH1 in CC, OVP 12.5 V");
       DmmDecoder::DmmResponse r;
       r.main() = { 3, 5.0, "5.000", "V", "DC", 0 };
       psu->gotReading(r);
@@ -264,8 +266,8 @@ int main(int argc, char **argv)
       psu->gotAnswer(":OUTP?", "ON");
       psu->gotAnswer(":OUTP:MODE?", "CC");
       psu->gotAnswer(":OUTP:OVP:VAL?", "12.500");
-      check(psu->state(0).setpoint == 5.0 && psu->state(0).output && psu->state(0).mode == PowerSupply::Mode::CC
-              && psu->state(0).ovp == 12.5,
+      check(psu->state(0).at(PowerSupply::Value::Voltage).value == 5.0 && psu->state(0).output && psu->state(0).mode == PowerSupply::Mode::CC
+              && psu->state(0).at(PowerSupply::Value::Ovp).value == 12.5,
             "the DP711 confirms setpoint, output, CC and OVP");
     }
   }
@@ -280,7 +282,7 @@ int main(int argc, char **argv)
     {
       psu->gotAnswer(":INST:NSEL 4;:VOLT?", "12.000");
       psu->gotAnswer(":INST:NSEL 4;:OUTP?", "1");
-      check(psu->state(3).setpoint == 12.0 && psu->state(3).output, "CH4: VOLT? and OUTP? 1");
+      check(psu->state(3).at(PowerSupply::Value::Voltage).value == 12.0 && psu->state(3).output, "CH4: VOLT? and OUTP? 1");
     }
     check(DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::RohdeSchwarz, 4, 2, "VOLT 5.000") == ":INST:NSEL 2;:VOLT 5.000"
             && DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::Rigol, 1, 1, ":SOUR:VOLT?") == ":SOUR:VOLT?",
