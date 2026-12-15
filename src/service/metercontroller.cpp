@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/metercontroller.h"
+#include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
 #include "service/noderunner.h"
 
@@ -468,7 +469,7 @@ void MeterController::setupPowerSupply()
   else if (m_dmm && m_dmm->format() == FrameFormat::ScpiPsu)
   {
     // a SCPI bench supply, all its channels (Rigol DP, Keysight E36300, R&S)
-    m_powerSupply = new ScpiPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
+    m_powerSupply = new ScpiPowerSupply(m_dmm, DecoderScpiPsu::supplyOf(m_dmm->dmmInfo().model), this);
   }
   m_scpiDevice->setPowerSupply(m_powerSupply);   // SOURce, OUTPut
   delete m_generator;
