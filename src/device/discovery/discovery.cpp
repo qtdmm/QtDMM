@@ -3,6 +3,7 @@
 #include "device/instrument/instrumentaddress.h"
 #include "device/discovery/discovery.h"
 #include "device/scpi/scpi.h"
+#include "device/scpi/scpidescription.h"
 
 #include <QSet>
 #include <QCoreApplication>
@@ -416,12 +417,13 @@ QStringList Families::modelsForIdn(const QString &response)
   // another QtDMM (vendor "QtDMM", whatever its model field): read as a QtDMM
   if (idn.vendor.compare(QLatin1String("QtDMM"), Qt::CaseInsensitive) == 0)
     return models(FrameFormat::QtDMMRemote, true);
-  // the models its model field names, as for a USB product
+  // the user's own descriptions say which answer is theirs: before the models
+  // the model field names, as for a USB product
+  QStringList named = ScpiDescription::modelsForIdn(response);
   const QStringList ordered = preferForUsbTmc(Families::scpiModels(), QString(), idn.model);
   const QStringList words = idn.model.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
-  QStringList named;
   for (const QString &m : ordered)
-    if (words.contains(QString(m).remove(QLatin1String(" *")).trimmed().section(' ', -1).toUpper()))
+    if (!named.contains(m) && words.contains(QString(m).remove(QLatin1String(" *")).trimmed().section(' ', -1).toUpper()))
       named << m;
   return named;
 }

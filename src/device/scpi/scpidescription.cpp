@@ -128,6 +128,31 @@ QString bareModel(QString model)
   return model.trimmed();
 }
 
+/// An *IDN? answer, or the start of one, without the blanks around its commas.
+QString plainIdn(const QString &text)
+{
+  QStringList fields = text.split(',');
+  for (QString &field : fields)
+    field = field.simplified();
+  return fields.join(',');
+}
+
+void readIdn(Fields &root, ScpiDescription &d)
+{
+  if (!root.has("idn"))
+    return;
+  const QJsonValue value = root.value("idn");
+  const QJsonArray list = value.isArray() ? value.toArray() : QJsonArray { value };
+  for (const QJsonValue &item : list)
+  {
+    const QString idn = plainIdn(item.toString());
+    // a maker alone would claim every instrument of its
+    if (idn.section(',', 0, 0).isEmpty() || idn.section(',', 1, 1).isEmpty())
+      root.fail("idn", QStringLiteral("the start of the *IDN? answer is expected, maker and model: \"ACME,DMM100,\""));
+    d.idn << idn;
+  }
+}
+
 void readSerial(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
 {
   if (!root.has("serial"))
@@ -270,6 +295,7 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
       else
         root.fail("type", QStringLiteral("no kind of device: ") + type);
     }
+    readIdn(root, d);
     d.interval = root.number("interval", d.interval, 50, 60000);
     readSerial(root, d, &why, left);
     root.has("values");
@@ -366,4 +392,24 @@ const ScpiDescription *ScpiDescription::of(const QString &model)
     if (d->model == bare)
       return d.get();
   return nullptr;
+}
+
+QStringList ScpiDescription::modelsForIdn(const QString &response)
+{
+  const QString answer = plainIdn(response);
+  QList<std::pair<qsizetype, QString>> matches;
+  for (const auto &d : loaded())
+  {
+    qsizetype longest = 0;
+    for (const QString &idn : d->idn)
+      if (answer.startsWith(idn, Qt::CaseInsensitive))
+        longest = qMax(longest, idn.size());
+    if (longest > 0)
+      matches.append({ longest, d->vendor + ' ' + d->model });
+  }
+  std::stable_sort(matches.begin(), matches.end(), [](const auto &a, const auto &b) { return a.first > b.first; });
+  QStringList names;
+  for (const auto &match : std::as_const(matches))
+    names << match.second;
+  return names;
 }

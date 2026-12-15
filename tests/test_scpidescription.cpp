@@ -10,6 +10,7 @@
 #include <QtNetwork>
 
 #include "device/decoders/scpi_custom.h"
+#include "device/discovery/discovery.h"
 #include "device/meterconnection.h"
 #include "device/metersetup.h"
 #include "device/scpi/scpidescription.h"
@@ -115,6 +116,8 @@ int main(int argc, char **argv)
   refused(keys(R"({ "label": "Zero", "command": "X" }, { "label": "ZERO", "command": "Y" })"), "key 2 \"label\"");
   refused(keys(R"({ "key": "dcv", "command": "X?" })"), "command");
   refused(keys(R"({ "key": "dcv" })"), "command");
+  refused(file(volt, R"("idn": "ACME", )"), "idn");
+  refused(file(volt, R"("idn": [ "ACME,T1", 5 ], )"), "idn");
   refused(file(volt, R"("errors": 1, )"), "errors");
   refused(file(volt, R"("confirm": "X", )"), "confirm");
 
@@ -187,6 +190,29 @@ int main(int argc, char **argv)
     d.decode("\"RES +1.0E+04,+1.0E-02\"\n", 0);
     ask(d, "SYST:ERR?", "-221,\"Settings conflict\"");
     check(refusals == QStringList("Settings conflict"), "refused: " + refusals.join(" | "));
+  }
+
+  // 4c. the files QtDMM brings as examples, and the model an *IDN? answer names
+  {
+    const QString examples = QString::fromLocal8Bit(argc > 1 ? argv[1] : "");
+    check(QDir(examples).entryList({ "*.json" }).size() >= 2, "the examples are there: " + examples);
+    const QStringList wrong = ScpiDescription::loadDir(examples);
+    check(wrong.isEmpty(), "the examples have no mistake: " + wrong.join(" | "));
+    check(Families::modelsForIdn("KEITHLEY INSTRUMENTS INC., MODEL 2010 ,0612345,A09 /A02").value(0) == "Keithley 2010", "the Keithley by its answer");
+    check(Families::modelsForIdn("Siglent Technologies,SDL1020X-E,SDL13,1.1").value(0) == "Siglent SDL1020X", "the second of two answers");
+    check(Families::modelsForIdn("KEITHLEY INSTRUMENTS INC.,MODEL 20100,1,1").isEmpty(), "another model with the same start is not it");
+    for (const char *idn : { "ACME,X", "ACME,X1," })
+    {
+      const auto d = ScpiDescription::fromJson(QString(R"({ "vendor": "Acme", "model": "by %1", "idn": "%1", "values": [ { "query": "V?" } ] })").arg(idn).toUtf8());
+      check(d && ScpiDescription::add(*d), "added");
+    }
+    check(Families::modelsForIdn("Acme,x1,7,2") == QStringList({ "Acme by ACME,X1,", "Acme by ACME,X" }), "the closer match first, any case");
+    check(Families::modelsForIdn("OWON,SPM6103,1,1").value(0).startsWith("OWON SPM6103"), "QtDMM's own models as before");
+    DecoderScpiCustom d(FrameFormat::ScpiCustom);
+    d.setModel("2010");
+    ask(d, "FUNC?", "\"VOLT:AC\"");
+    const auto r = ask(d, "FETC?", "+2.30120000E+02");
+    check(r && r->main().unit == "V" && r->main().special == "AC" && d.keyRequest("ohm") == ":FUNC \"RES\"", "the Keithley's reading and keys");
   }
 
   // 5. an instrument on a socket, read by its file

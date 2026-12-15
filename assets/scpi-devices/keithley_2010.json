@@ -1,0 +1,22 @@
+{
+  "comment": "Keithley 2010 bench multimeter. Not tried with QtDMM yet; the commands as TestController sends them. FETC? reads the latest measurement, so the meter has to measure continuously (as after switching on).",
+  "vendor": "Keithley",
+  "model": "2010",
+  "type": "bench_dmm",
+  "idn": "KEITHLEY INSTRUMENTS INC.,MODEL 2010,",
+  "interval": 500,
+  "values": [
+    { "query": "FETC?", "function": "FUNC?" }
+  ],
+  "keys": [
+    { "key": "dcv", "command": ":FUNC \"VOLT:DC\"", "settle": 200 },
+    { "key": "acv", "command": ":FUNC \"VOLT:AC\"", "settle": 200 },
+    { "key": "dca", "command": ":FUNC \"CURR:DC\"", "settle": 200 },
+    { "key": "aca", "command": ":FUNC \"CURR:AC\"", "settle": 200 },
+    { "key": "ohm", "command": ":FUNC \"RES\"", "settle": 200 },
+    { "key": "cont", "command": ":FUNC \"CONT\"", "settle": 200 },
+    { "key": "diode", "command": ":FUNC \"DIOD\"", "settle": 200 },
+    { "key": "freq", "command": ":FUNC \"FREQ\"", "settle": 200 },
+    { "key": "temp", "command": ":FUNC \"TEMP\"", "settle": 200 }
+  ]
+}

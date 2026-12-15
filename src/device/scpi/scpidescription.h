@@ -19,7 +19,7 @@
 /// DecoderScpiCustom reads the instrument by its description.
 ///
 ///     { "vendor": "Acme", "model": "DMM100", "type": "bench_dmm",
-///       "interval": 500, "serial": { "baud": 9600, "stopBits": 1 },
+///       "idn": "ACME,DMM100,", "interval": 500, "serial": { "baud": 9600, "stopBits": 1 },
 ///       "values": [
 ///         { "query": "MEAS:VOLT?", "unit": "V", "mode": "DC", "name": "Input" },
 ///         { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ],
@@ -65,6 +65,7 @@ struct ScpiDescription
   QString vendor;
   QString model;
   DeviceType::Type type = DeviceType::BenchDmm;
+  QStringList idn;               ///< how its *IDN? answer may start ("ACME,DMM100,")
   int interval = 500;            ///< ms between two questions
   int baud = 9600;
   int bits = 8;
@@ -98,4 +99,7 @@ struct ScpiDescription
   static bool add(const ScpiDescription &description, QString *error = nullptr);
   /// The description of the model @p model (DMMInfo::model); nullptr: none.
   static const ScpiDescription *of(const QString &model);
+  /// The models (DMMInfo::name) whose `idn` the *IDN? answer @p response
+  /// starts with, any case; the longest match first.
+  static QStringList modelsForIdn(const QString &response);
 };
