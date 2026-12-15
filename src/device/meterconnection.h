@@ -155,6 +155,9 @@ Q_SIGNALS:
   void    response(const DmmDecoder::DmmResponse &response);
   /// A SCPI query reply (paired to its queued or periodic query).
   void    scpiAnswer(const QByteArray &query, const QString &answer);
+  /// The device did not take the command @p query reads back, for the reason
+  /// @p message (DecoderScpi::commandRefused()); error() tells it as well.
+  void    scpiRefused(const QByteArray &query, const QString &message);
   /// The answer to the SCPI terminal's line @p tag (queueScpiTerminal()).
   void    terminalAnswer(quint64 tag, const QByteArray &answer);
   /// The terminal's line @p tag got no answer, or the connection closed.

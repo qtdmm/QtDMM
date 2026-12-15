@@ -283,6 +283,19 @@ int main(int argc, char **argv)
       psu->gotAnswer(":INST:NSEL 4;:VOLT?", "12.000");
       psu->gotAnswer(":INST:NSEL 4;:OUTP?", "1");
       check(psu->state(3).at(PowerSupply::Value::Voltage).value == 12.0 && psu->state(3).output, "CH4: VOLT? and OUTP? 1");
+      // refused (SYST:ERR?): the value fails, the old one read back does not
+      // clear it, another one or a new connection does
+      auto voltage = [psu] { return psu->state(3).at(PowerSupply::Value::Voltage); };
+      auto *connection = ctl->findChild<MeterConnection *>();
+      psu->requestValue(3, PowerSupply::Value::Voltage, 20);
+      psu->gotAnswer(":INST:NSEL 4;:VOLT?", "12.000");
+      Q_EMIT connection->scpiRefused(":INST:NSEL 4;:VOLT?", "Data out of range");
+      psu->gotAnswer(":INST:NSEL 4;:VOLT?", "12.000");
+      check(voltage().state == PowerSupply::SetState::Failed && voltage().error == "Data out of range" && voltage().value == 12.0
+              && psu->state(2).at(PowerSupply::Value::Voltage).state != PowerSupply::SetState::Failed,
+            "CH4's voltage refused: failed with the supply's reason, also after the next read-back");
+      psu->gotAnswer(":INST:NSEL 4;:VOLT?", "11.000");
+      check(voltage().state == PowerSupply::SetState::Confirmed && voltage().error.isEmpty(), "set at the supply: no error any more");
     }
     check(DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::RohdeSchwarz, 4, 2, "VOLT 5.000") == ":INST:NSEL 2;:VOLT 5.000"
             && DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::Rigol, 1, 1, ":SOUR:VOLT?") == ":SOUR:VOLT?",

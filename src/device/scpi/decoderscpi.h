@@ -39,6 +39,14 @@
 ///   when the next is due (FrameReader asks again after two ticks) counts
 ///   in missedAnswers(), the plan goes on; an answer that comes that late
 ///   is taken for the next question.
+/// - **Errors:** where asksErrors(), SYST:ERR? follows each command QtDMM
+///   sent itself (a setpoint, a key) and its read-back, until the queue is
+///   empty; the first entry is the reason in commandRefused(). Not polled:
+///   reading the queue empties it, another program's errors too. What was
+///   in it before is none of QtDMM's: it is emptied once after connecting,
+///   and before a command when the terminal was used or a question of the
+///   plan got no answer. No answer to SYST:ERR?: not asked again until the
+///   next connection.
 /// - **Without a question** (a test vector, an answer after a reconnect)
 ///   parseAnswer() gets an Asked that is not valid: a decoder whose answers
 ///   tell what they are reads them by their content.
@@ -66,6 +74,7 @@ public:
     int        channel = 0;      ///< 1.. for a perChannel step, else 0
     QByteArray query;            ///< as sent, `{ch}` replaced
     quint64    terminal = 0;     ///< the SCPI terminal's tag of a line it sent; 0: none
+    QByteArray command = {};     ///< QtDMM's own command it reads back; empty: none
     bool       isValid() const { return step >= 0; }
   };
 
@@ -113,8 +122,9 @@ Q_SIGNALS:
   void terminalNoAnswer(quint64 tag);
   /// The keys hasKey() knows changed (another QtDMM's meter).
   void keysChanged();
-  /// The device did not take a key; @p message for the status bar.
-  void keyRefused(const QString &message);
+  /// The device did not take the command that @p query reads back (a key, a
+  /// setpoint); @p message is its own, from SYST:ERR?.
+  void commandRefused(const QByteArray &query, const QString &message);
 
 protected:
   /// @p terminator ends every command sent ("\n"; the Keysight's "\n\r\n").
@@ -131,6 +141,8 @@ protected:
   /// The question sent behind a key's command: its answer goes to
   /// parseAnswer() like the plan's.
   virtual QByteArray keyReadBack() const { return QByteArrayLiteral("*OPC?"); }
+  /// Whether the device knows SYST:ERR? (documented for it).
+  virtual bool asksErrors() const { return false; }
   /// The wait between a key's command and keyReadBack().
   virtual int keySettleMs() const { return 0; }
   /// The command of a bench multimeter's function key ("dcv": CONF:VOLT:DC);
@@ -183,8 +195,30 @@ private:
     QByteArray before;
     quint64    terminal = 0;
     int        settleMs = 0;
+    QByteArray command = {};   ///< `before`, or what queueUrgent() wrote: SYST:ERR? after it
   };
   mutable QQueue<Queued> m_queries;
   mutable QByteArrayList m_urgent;   ///< queueUrgent()'s commands not written yet
   bool m_lastQueuedAnswer = false;
+
+  static constexpr int kErrorsAtMost = 10;   ///< entries read after one command
+  /// SYST:ERR? goes next, until the queue is empty.
+  struct ErrorCheck
+  {
+    QByteArray query;          ///< the command's read-back; empty: only emptied
+    int        left = kErrorsAtMost;
+  };
+  mutable std::optional<ErrorCheck> m_errorCheck;
+  /// When the error queue has to be emptied of what is none of QtDMM's.
+  enum class Drain { None, WhenIdle, BeforeCommand };
+  mutable Drain m_drain = Drain::WhenIdle;
+  mutable bool m_errorsSilent = false;       ///< SYST:ERR? got no answer on this connection
+  bool errorsAsked() const { return asksErrors() && !m_errorsSilent; }
+  /// The step of SYST:ERR?, behind the plan's and the queued ones'.
+  int  errorStep() const { return int(m_plan.size()) + 1; }
+  QByteArray askError() const;
+  /// Reads the answer to SYST:ERR?; false when @p line is none (a late reading).
+  bool readError(const QString &line);
+  /// @p asked was answered, or given up: SYST:ERR? next when it had a command.
+  void checkCommand(const Asked &asked) const;
 };

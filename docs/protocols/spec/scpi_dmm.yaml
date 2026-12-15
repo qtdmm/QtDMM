@@ -19,6 +19,8 @@ sources:
 # Agilent 3441XA.txt); the 34401A has no CAP and no TEMP, and gets CONF?
 # 500 ms after the command (RS-232, as TestController waits). No range is set.
 #
+# SYST:ERR? after each function key, until 0,"No error"; never polled.
+#
 # The commands as libsigrok's scpi-dmm sends them (api.c: cmdset_hp; the
 # 34405A/34460A/34465A cmdset_agilent with INIT + FETCH?, READ? does both).
 #

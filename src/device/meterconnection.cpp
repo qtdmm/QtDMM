@@ -169,7 +169,11 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
       connect(scpi, &DecoderScpi::terminalAnswer, this, &MeterConnection::terminalAnswer);
       connect(scpi, &DecoderScpi::terminalNoAnswer, this, &MeterConnection::terminalNoAnswer);
       connect(scpi, &DecoderScpi::keysChanged, this, &MeterConnection::keysChanged);
-      connect(scpi, &DecoderScpi::keyRefused, this, &MeterConnection::error);
+      connect(scpi, &DecoderScpi::commandRefused, this, [this](const QByteArray &query, const QString &message)
+      {
+        Q_EMIT error(tr("The device did not take a command: %1").arg(message));
+        Q_EMIT scpiRefused(query, message);
+      });
     }
     if (auto *owon = qobject_cast<DecoderOwonSPM *>(m_decoder.get()))
       connect(owon, &DecoderOwonSPM::powerStatus, this, &MeterConnection::powerStatus);

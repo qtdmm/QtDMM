@@ -159,6 +159,9 @@ void PowerSupply::confirmValue(int ch, Value v, double value)
     return;
   Setting &s = m_states[ch].at(v);
   const bool changed = !same(s.value, value);
+  // the old value read back after a refusal: still not set, the reason stays
+  if (s.state == SetState::Failed && !changed && !same(s.requested, value))
+    return;
   s.value = value;
   s.state = SetState::Confirmed;
   s.error.clear();
@@ -166,6 +169,17 @@ void PowerSupply::confirmValue(int ch, Value v, double value)
   Q_EMIT stateChanged(ch);
   if (changed && v == Value::Voltage)
     Q_EMIT setpointChanged(ch);
+}
+
+void PowerSupply::connectionLost()
+{
+  for (ChannelState &state : m_states)
+    for (Value v : kAllValues)
+      if (Setting &s = state.at(v); s.state == SetState::Failed)
+      {
+        s.state = SetState::Idle;
+        s.error.clear();
+      }
 }
 
 void PowerSupply::failValue(int ch, Value v, const QString &error)

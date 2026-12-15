@@ -364,7 +364,17 @@ int main(int argc, char **argv)
     reader.startRead();
     auto tick = [&] { QMetaObject::invokeMethod(&reader, "timer"); };
     auto sent = [&] { return QString::fromLatin1(port.data()).simplified(); };
+    // the error queue first (SYST:ERR?), answered here by hand
+    auto empty = [&]
+    {
+      tick();
+      decoder->decode("0,\"No error\"\n", 0);
+      reader.startRead();
+      port.buffer().clear();
+      port.seek(0);
+    };
     check(scpi->pressKey("ohm"), "34401A: the key");
+    empty();
     QElapsedTimer since;
     since.start();
     tick();
@@ -383,6 +393,7 @@ int main(int argc, char **argv)
     scpi->connectionClosed();
     reader.startRead();
     check(scpi->pressKey("dcv"), "the key again");
+    empty();
     tick();
     const QString before = sent();
     check(before.endsWith("CONF:VOLT:DC"), "its command, sent " + before);

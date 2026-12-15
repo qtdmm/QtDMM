@@ -73,6 +73,8 @@ public:
 
 protected:
   int planChannels() const override { return m_channels; }
+  /// Keysight and Rohde & Schwarz; not found documented for the Rigol DP.
+  bool asksErrors() const override { return m_family != Family::Rigol; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

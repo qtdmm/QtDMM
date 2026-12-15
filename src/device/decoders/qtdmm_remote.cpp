@@ -62,16 +62,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderQtDMMRemote::parseAnswer(const Ask
   Q_UNUSED(id);
   const QString text = line.trimmed();
   int step = asked.isValid() ? asked.step : -1;
-  // behind a key: 0,"No error" when it was taken
-  if (asked.isValid() && asked.query == keyReadBack())
-  {
-    const QStringList error = Scpi::list(text);
-    if (error.size() > 1 && error.first().toInt() != 0)
-      Q_EMIT keyRefused(tr("the key was not taken: %1").arg(Scpi::unquote(error[1])));
-    return std::nullopt;
-  }
   if (step > Keys)
-    return std::nullopt;
+    return std::nullopt;   // *OPC? behind a key
   // without a question (a test vector) the answer tells what it is
   if (step < 0)
     step = text.startsWith(QLatin1String("QtDMM,"), Qt::CaseInsensitive) ? Identify

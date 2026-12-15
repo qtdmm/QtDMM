@@ -15,7 +15,7 @@ sources:
 #   *IDN?                     -> "QtDMM,UT61E,0,27.1"   every 40th round
 #
 #   QTDMM:KEY:CATalog?        -> "SELECT1","HOLD" or ""   every 40th round: its meter's keys
-#   QTDMM:KEY "hold", SYST:ERR? behind it -> 0,"No error" when it was taken
+#   QTDMM:KEY "hold", *OPC?   then SYST:ERR? -> 0,"No error" when it was taken
 #
 # The catalog says how many values the other meter has, what each measures
 # (the port key, "voltage.ac") and its base unit in ASCII ("Ohm", "C", "F"
