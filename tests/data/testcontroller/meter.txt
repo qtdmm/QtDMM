@@ -1,0 +1,35 @@
+; Written for QtDMM's test of tools/testcontroller2qtdmm.py, no real instrument
+#metadef
+#idString ACME, TM10,
+#name Acme TM10
+#remove #cmdMode Temp
+#metadef
+#idString ACME,TM20,
+#name Acme TM20
+#meta
+#idString ACME,TMxx,
+#name Acme TMxx
+#port com
+#baudrate 19200E72DR
+#author Nobody
+#value VoltageDC V SI DC_Voltage
+#value VoltageAC V SI AC_Voltage
+#value Resistance ohm SI Ohms
+#value Temperature °C D1 Temp
+#value Ratio - D3 Ratio
+#askValues READ?;[*OPC]
+#askMode mode?
+#scpiCmd mode? txrx? CONF?
+#initCmd *RST;SYST:REM
+#scpiCmd Delay #pgm#
+sleep(500);
+#cmdMode DC_Voltage VOLT
+*CLS;CONF:VOLT:DC;[300];VOLT:DC:NPLC 1;[200]
+#cmdMode AC_Voltage VOLT:AC
+CONF:VOLT:AC;Delay
+#cmdMode Ohms RES CONF:RES;
+#cmdMode Temp TEMP
+CONF:TEMP #
+#cmdMode Ratio VOLT:RAT
+CONF:VOLT:RAT
+#cmdSetup radio Range

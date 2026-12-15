@@ -1,0 +1,12 @@
+{
+  "comment": "Draft made by testcontroller2qtdmm.py from fields.txt; not tried",
+  "vendor": "Acme",
+  "model": "PM3",
+  "type": "generic",
+  "idn": "ACME,PM3,",
+  "values": [
+    {"query": "MEAS:ALL? 1", "unit": "W", "name": "Power"},
+    {"query": "MEAS:ALL? 1", "field": 3, "unit": "%RH", "name": "Level"},
+    {"query": "MEAS:ALL? 1", "field": 4, "unit": "widgets", "name": "Other"}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "comment": "Draft made by testcontroller2qtdmm.py from meter.txt by Nobody; not tried",
+  "vendor": "Acme",
+  "model": "TM20",
+  "type": "generic",
+  "idn": "ACME,TM20,",
+  "serial": {"baud": 19200, "bits": 7, "stopBits": 2, "parity": "even"},
+  "values": [
+    {"query": "READ?", "function": "CONF?"}
+  ],
+  "keys": [
+    {"key": "dcv", "command": "CONF:VOLT:DC;:VOLT:DC:NPLC 1", "settle": 500},
+    {"key": "acv", "command": "CONF:VOLT:AC"},
+    {"key": "ohm", "command": "CONF:RES"}
+  ]
+}
