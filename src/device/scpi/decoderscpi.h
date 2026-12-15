@@ -86,6 +86,8 @@ public:
   std::optional<DmmResponse> decode(const QByteArray &data, int id) final;
   /// The next step of the plan, `before` and query each with the terminator.
   QByteArray pollRequest() const override;
+  /// Something queued, or what follows it, and no answer awaited.
+  bool requestWaits() const override;
   /// Queue a one-off SCPI query, preceded by optional write-only commands.
   /// Used by controls that need an authoritative read-back.
   /// @p settleMs: the wait between the two.

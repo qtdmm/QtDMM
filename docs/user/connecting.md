@@ -320,7 +320,7 @@ optional:
   `"ACME,DMM100,"` (with the last comma `DMM1000` is not meant), or a list
   of such texts. *Add device → Network* chooses the model by it. The
   [SCPI terminal](#scpi-terminal) shows the answer.
-- `interval`: milliseconds between two questions, 50 to 60000, 500 without
+- `interval`: milliseconds between two questions, 50 to 10000, 500 without
   it (a supply: see below). An instrument that needs longer than twice this for an answer needs a
   larger one, or its answers are taken for the wrong question.
 - `serial`: `baud`, `bits`, `stopBits` and `parity` (`none`, `even`, `odd`),

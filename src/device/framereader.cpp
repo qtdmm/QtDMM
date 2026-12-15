@@ -63,6 +63,7 @@ void FrameReader::setHandle(QIODevice *handle)
   m_followTimer->stop();
 
   m_readValue = false;
+  m_ticksLeft = 0;
   m_gapFrame.clear();
   if (m_gapTimer)
     m_gapTimer->stop();
@@ -80,7 +81,8 @@ void FrameReader::setDecoder(std::shared_ptr<DmmDecoder> decoder)
   m_decoder = decoder;
   m_followTimer->stop();
   if (m_pollTimer)
-    m_pollTimer->setInterval(pollInterval());
+    m_pollTimer->setInterval(pollInterval() / ticksPerRequest());
+  m_ticksLeft = 0;
   m_gapFrame.clear();
   if (m_gapTimer)
     m_gapTimer->stop();
@@ -139,12 +141,17 @@ void FrameReader::start()
 {
   m_pollTimer = new QTimer(this);
   connect(m_pollTimer, &QTimer::timeout, this, &FrameReader::timer);
-  m_pollTimer->start(pollInterval());
+  m_pollTimer->start(pollInterval() / ticksPerRequest());
 }
 
 int FrameReader::pollInterval() const
 {
-  return m_decoder ? qBound(50, m_decoder->pollInterval(), 1000) : 1000;
+  return m_decoder ? qMax(50, m_decoder->pollInterval()) : 1000;
+}
+
+int FrameReader::ticksPerRequest() const
+{
+  return (pollInterval() + 999) / 1000;
 }
 
 void FrameReader::timer()
@@ -160,6 +167,16 @@ void FrameReader::timer()
   // a command settles: its question comes next, on its own timer
   if (!m_readValue || m_followTimer->isActive())
     return;
+  // slower than once a second: at its own pace, not on MeterConnection's second
+  if (const int ticks = ticksPerRequest(); ticks > 1)
+  {
+    if (--m_ticksLeft > 0 && !m_decoder->requestWaits())
+      return;
+    m_ticksLeft = ticks;
+    m_sendRequest = true;
+    sendReadRequest();
+    return;
+  }
   // a meter polled faster than once a second is asked again as soon as it
   // has answered (m_sendRequest). A request without a frame for an answer
   // (Keysight's CONF?) or a lost one: asked again after two ticks, not only

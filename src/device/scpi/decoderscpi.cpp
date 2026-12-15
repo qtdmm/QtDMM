@@ -181,6 +181,16 @@ void DecoderScpi::connectionClosed()
     Q_EMIT terminalNoAnswer(tag);
 }
 
+bool DecoderScpi::requestWaits() const
+{
+  if (m_held || m_pending)
+    return false;
+  if (m_errorCheck || m_soon >= 0)
+    return true;
+  QMutexLocker lock(&m_queueMutex);
+  return !m_queries.isEmpty();
+}
+
 QByteArray DecoderScpi::pollRequest() const
 {
   if (m_held)
