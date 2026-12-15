@@ -290,7 +290,7 @@ void GenFrontPanel::showState(int ch)
   m_display->setExternal(k, st.external);
   m_display->setStale(!st.connected);
   m_display->setChannelError(k, failed ? st.error : QString());
-  m_display->setToolTip(failed ? plainText(tr("%1: not set: %2").arg(m_generator->channel(ch).name, st.error)) : QString());
+  showProblems();
   if (st.setState == FunctionGenerator::SetState::Pending)
     m_display->markSet(k);
 
@@ -318,6 +318,18 @@ void GenFrontPanel::showState(int ch)
     if (!s.turning[at(v)] && !std::isnan(st.get(v)))
       knob->setValue(st.get(v));
   }
+}
+
+void GenFrontPanel::showProblems()
+{
+  QStringList lines;
+  for (const Strip &s : std::as_const(m_strips))
+  {
+    const FunctionGenerator::ChannelState st = m_generator->state(s.ch);
+    if (st.setState == FunctionGenerator::SetState::Failed)
+      lines << tr("%1: not set: %2").arg(m_generator->channel(s.ch).name, st.error);
+  }
+  m_display->setToolTip(plainText(lines.join('\n')));
 }
 
 void GenFrontPanel::turned(int ch, Value v, double value)

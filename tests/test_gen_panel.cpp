@@ -193,6 +193,20 @@ int main(int argc, char **argv)
     }
   }
 
+  // the reason of one channel stays when another one is updated
+  {
+    TestGen g(2);
+    GenFrontPanel front(&g);
+    g.refuse = QStringLiteral("Out of range");
+    g.requestValue(0, Value::Amplitude, 2);
+    g.refuse.clear();
+    g.requestValue(1, Value::Amplitude, 2);
+    const QString tip = front.display()->toolTip();
+    check(tip.contains("CH1") && tip.contains("Out of range") && !tip.contains("CH2"), "CH1 refused, CH2 set: the reason stays, " + tip);
+    g.requestValue(0, Value::Amplitude, 2);
+    check(front.display()->toolTip().isEmpty(), "set after all: no reason left");
+  }
+
   // the channels editor
   {
     TestGen g(2);
