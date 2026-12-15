@@ -37,7 +37,7 @@ class ControlBar : public QWidget
 public:
   explicit ControlBar(QWidget *parent = nullptr);
 
-  /// A meter with keys QtDMM can press.
+  /// A meter with keys QtDMM can press: its decoder knows one (DmmDecoder::hasKey()).
   static bool supported(const DmmDecoder::DMMInfo &info);
 
   void setConnected(bool connected);

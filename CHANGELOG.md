@@ -14,6 +14,8 @@
 
 ### Fixes
 
+- **UNI-T UT171: its keys** — HOLD, RANGE, AUTO, REL, MIN/MAX, PEAK and Hz/% were known, but the row under the display was missing.
+- **SCPI terminal through a Keysight U12xx** — an answer that is no number (`*IDN?`) was taken for none.
 - **Power supply: what was not set** — the front showed ERR and the reason for a refused voltage only; now for the current limit, OVP and OCP as well, and the LCD's tooltip keeps the reasons of all channels.
 - **Power supply: the current knob** — a measurement coming in while it was turned put it back to the old value; it is locked while the channel is set by a logic node or not connected, and *EMERGENCY STOP* drops a current not sent yet.
 
