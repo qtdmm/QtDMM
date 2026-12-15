@@ -2,17 +2,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QList>
+#include <QPointer>
 #include <QWidget>
+
+#include "core/outputdevice.h"
 
 class FoldButton;
 class LcdPanel;
 class PanelGear;
+class QLabel;
+class QTimer;
+class QToolButton;
 
 /// What the fronts of devices with outputs share (PsuFrontPanel,
 /// GenFrontPanel): their LCD on top with the gear in its name plate, the
 /// controls below it, the handle that folds the controls away (as on the
-/// meters' fronts, FrontPanel), and the LED of an OUT key. A subclass
-/// creates its LCD, hands it to setDisplay() and fills controls().
+/// meters' fronts, FrontPanel), a channel's name tag, its OUT key with the
+/// LED and ALL OUT, and when a turned knob is sent: the first turn at once,
+/// the next at most every sendInterval ms, the last one always.
+///
+/// A subclass creates its LCD, hands it to setDisplay(), fills controls()
+/// in rebuild() (called by its own constructor, then whenever the settings
+/// change) and shows a channel's state in showState(). Its knobs note what
+/// is to be sent and call sendSoon().
 class OutputFront : public QWidget
 {
   Q_OBJECT
@@ -31,6 +44,8 @@ public:
   static QIcon led(bool on);
   /// The LCD on top (the subclass's, as an LcdPanel).
   LcdPanel *lcd() const { return m_lcd; }
+  /// ALL OUT; nullptr with one channel shown.
+  QToolButton *allOffKey() const { return m_allOff; }
 
 Q_SIGNALS:
   /// The gear: the device's settings.
@@ -40,23 +55,63 @@ Q_SIGNALS:
   void    controlsShownChanged();
 
 protected:
-  explicit OutputFront(QWidget *parent = nullptr);
+  OutputFront(OutputDevice *device, int sendInterval, QWidget *parent = nullptr);
   /// The LCD on top (a child of this front); once, in the constructor.
   void    setDisplay(LcdPanel *display);
   /// The widget the controls go into, below the LCD.
   QWidget *controls() const { return m_controls; }
+
+  /// The LCD's channels and the controls anew (channels shown, colours, limits).
+  virtual void rebuild() = 0;
+  /// Channel @p ch's state on the LCD, its knobs and keys.
+  virtual void showState(int ch) = 0;
+  /// Sends what was turned; true while something went or still waits.
+  virtual bool sendPending() = 0;
+  /// Nothing more to send: the knobs follow the device again.
+  virtual void releaseKnobs() = 0;
+
+  /// A knob was turned: sendPending() now, or when the interval is over.
+  void    sendSoon();
+  /// Whether the interval after the last send still runs.
+  bool    isSending() const;
+  void    stopSending();
+
+  /// The style of the dark keys.
+  static QString keyStyle();
+  /// A channel's name on its colour, as on the LCD.
+  static QLabel *nameTag(const QString &name, const QColor &color, QWidget *parent);
+  /// The OUT key of the channel @p name; the subclass connects it.
+  static QToolButton *makeOutKey(const QString &name, QWidget *parent);
+  /// ALL OUT, connected; the subclass places it.
+  QToolButton *makeAllOffKey();
+  void    removeAllOffKey();
+
+  /// Where the strip of device channel @p ch is in @p strips; -1 without one.
+  template <typename Strip>
+  static int indexOf(const QList<Strip> &strips, int ch)
+  {
+    for (int k = 0; k < int(strips.size()); ++k)
+      if (strips[k].ch == ch)
+        return k;
+    return -1;
+  }
+
   bool    eventFilter(QObject *watched, QEvent *event) override;
   void    resizeEvent(QResizeEvent *event) override;
   /// The LCD at its smallest and the handle: lower, the controls fold.
   QSize   minimumSizeHint() const override;
 
 private:
+  void    sendNow();
   void    placeCorner();
   /// The controls and the handle as controlsShown() says.
   void    showControls();
   /// Folded by itself while the LCD would get less than its smallest size.
   void    fitControls();
 
+  QPointer<OutputDevice> m_device;
+  QTimer     *m_send;
+  QToolButton *m_allOff = nullptr;
   LcdPanel   *m_lcd = nullptr;
   QWidget    *m_controls;
   FoldButton *m_fold;

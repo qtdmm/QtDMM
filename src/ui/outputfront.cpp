@@ -4,14 +4,31 @@
 
 #include <QEvent>
 #include <QIcon>
+#include <QLabel>
 #include <QPainter>
+#include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include "ui/controlbar.h"
+#include "ui/plaintext.h"
 #include "ui/views/lcdpanel.h"
 
-OutputFront::OutputFront(QWidget *parent) : QWidget(parent), m_controls(new QWidget(this)), m_fold(new FoldButton(this))
+OutputFront::OutputFront(OutputDevice *device, int sendInterval, QWidget *parent)
+  : QWidget(parent)
+  , m_device(device)
+  , m_send(new QTimer(this))
+  , m_controls(new QWidget(this))
+  , m_fold(new FoldButton(this))
 {
+  m_send->setSingleShot(true);
+  m_send->setInterval(sendInterval);
+  connect(m_send, &QTimer::timeout, this, &OutputFront::sendNow);
+  if (device)
+  {
+    connect(device, &OutputDevice::stateChanged, this, &OutputFront::showState);
+    connect(device, &OutputDevice::settingsChanged, this, &OutputFront::rebuild);
+  }
   connect(m_fold, &FoldButton::toggled, this, [this](bool folded)
   {
     // the handle wants them shown: also while folded for lack of room
@@ -106,6 +123,88 @@ QIcon OutputFront::led(bool on)
   p.setBrush(on ? QColor(0x30, 0xe0, 0x40) : QColor(0x3a, 0x40, 0x3a));
   p.drawEllipse(QRectF(1, 1, 10, 10));
   return QIcon(pm);
+}
+
+// ---------------------------------------------------------------- sending
+
+void OutputFront::sendSoon()
+{
+  if (!m_send->isActive())
+    sendNow();
+}
+
+void OutputFront::sendNow()
+{
+  if (sendPending())
+  {
+    m_send->start();
+    return;
+  }
+  releaseKnobs();
+  if (!m_device)
+    return;
+  const QList<int> shown = m_device->shownChannels();
+  for (int ch : shown)
+    showState(ch);
+}
+
+bool OutputFront::isSending() const
+{
+  return m_send->isActive();
+}
+
+void OutputFront::stopSending()
+{
+  m_send->stop();
+}
+
+// ---------------------------------------------------------------- keys
+
+QString OutputFront::keyStyle()
+{
+  return ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee));
+}
+
+QLabel *OutputFront::nameTag(const QString &name, const QColor &color, QWidget *parent)
+{
+  auto *tag = new QLabel(name, parent);
+  tag->setTextFormat(Qt::PlainText);
+  tag->setStyleSheet(QString("QLabel { background: %1; color: %2; border-radius: 3px; padding: 1px 5px;"
+                             " font-weight: bold; }")
+                       .arg(color.name(), LcdPanel::segmentsOn(color).name()));
+  return tag;
+}
+
+QToolButton *OutputFront::makeOutKey(const QString &name, QWidget *parent)
+{
+  auto *key = new QToolButton(parent);
+  key->setText(QStringLiteral("OUT"));
+  key->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  key->setStyleSheet(keyStyle());
+  key->setToolTip(plainText(tr("%1: output on or off").arg(name)));
+  return key;
+}
+
+QToolButton *OutputFront::makeAllOffKey()
+{
+  removeAllOffKey();
+  m_allOff = new QToolButton(m_controls);
+  // not red: that is the emergency off of all devices in the status bar
+  m_allOff->setText(tr("All OUT off"));
+  m_allOff->setToolTip(tr("Every output of this device shown off"));
+  m_allOff->setStyleSheet(keyStyle());
+  connect(m_allOff, &QToolButton::clicked, this, [this]
+  {
+    if (m_device)
+      m_device->allOff();
+  });
+  return m_allOff;
+}
+
+void OutputFront::removeAllOffKey()
+{
+  delete m_allOff;
+  m_allOff = nullptr;
 }
 
 bool OutputFront::eventFilter(QObject *watched, QEvent *event)

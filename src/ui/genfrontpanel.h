@@ -12,8 +12,6 @@
 
 class GenLcdWidget;
 class QHBoxLayout;
-class QLabel;
-class QTimer;
 class QToolButton;
 class RotaryKnob;
 
@@ -25,8 +23,8 @@ class RotaryKnob;
 /// - the knobs: frequency (1-2-5 steps, fine with Shift, a double click
 ///   reads "1kHz"), amplitude (Vpp), offset (V), and the duty cycle of a
 ///   pulse or the symmetry of a ramp; a knob a shape has not is hidden.
-/// With more than one channel, ALL OUT below them at the right. Gear and
-/// handle come from OutputFront.
+/// With more than one channel, ALL OUT below them at the right. Gear,
+/// handle, name tag, OUT, ALL OUT and the sending come from OutputFront.
 ///
 /// As on the power supply's front: turning shows the value on the LCD at
 /// once (SET blinks) and sends it at most every kSendInterval ms (the
@@ -52,8 +50,12 @@ public:
   RotaryKnob   *knob(int ch, Value v) const;
   QToolButton  *shapeKey(int ch, Shape shape) const;
   QToolButton  *outputKey(int ch) const;
-  /// ALL OUT; nullptr with one channel shown.
-  QToolButton  *allOffKey() const { return m_allOff; }
+
+protected:
+  void          rebuild() override;
+  void          showState(int ch) override;
+  bool          sendPending() override;
+  void          releaseKnobs() override;
 
 private:
   struct Strip
@@ -69,20 +71,14 @@ private:
     std::array<bool, FunctionGenerator::kValues> hasPending {};
   };
 
-  void          rebuild();
   /// The controls of @p s, in column @p column under its block.
   void          buildStrip(Strip &s, int column);
-  void          showState(int ch);
-  Strip        *strip(int ch);
   const Strip  *strip(int ch) const;
   /// The knob of @p v turned: on the LCD now, to the device soon.
   void          turned(int ch, Value v, double value);
-  void          sendPending();
 
   QPointer<FunctionGenerator> m_generator;
   GenLcdWidget *m_display;
   QHBoxLayout  *m_row;
-  QToolButton  *m_allOff = nullptr;
-  QTimer       *m_send;
   QList<Strip>  m_strips;
 };

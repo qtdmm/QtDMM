@@ -2129,6 +2129,39 @@
     </message>
 </context>
 <context>
+    <name>ChannelsEditor</name>
+    <message>
+        <location filename="../../src/ui/channelseditor.cpp" line="24"/>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/channelseditor.cpp" line="24"/>
+        <source>Shown on the front, recorded; a channel not shown is never switched by QtDMM</source>
+        <translation>Affiché sur la face avant, enregistré ; QtDMM ne commute jamais un canal non affiché</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/channelseditor.cpp" line="25"/>
+        <source>Colour</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/channelseditor.cpp" line="37"/>
+        <source>Per wheel step or drag step</source>
+        <translation>Par cran de molette ou pas de glissement</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/channelseditor.cpp" line="42"/>
+        <source>Fine step</source>
+        <translation>Pas fin</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/channelseditor.cpp" line="42"/>
+        <source>Per step with Shift held</source>
+        <translation>Par pas avec Maj enfoncée</translation>
+    </message>
+</context>
+<context>
     <name>ColorMap</name>
     <message>
         <location filename="../../src/ui/views/colormap.cpp" line="124"/>
@@ -4048,7 +4081,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>FunctionGenerator</name>
     <message>
-        <location filename="../../src/core/functiongenerator.cpp" line="366"/>
+        <location filename="../../src/core/functiongenerator.cpp" line="259"/>
         <source>No answer</source>
         <translation>Pas de réponse</translation>
     </message>
@@ -4056,167 +4089,120 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GenChannelsEditor</name>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="22"/>
-        <source>Channel</source>
-        <translation>Canal</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="22"/>
-        <source>Colour</source>
-        <translation>Couleur</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="22"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="16"/>
         <source>Highest amplitude</source>
         <translation>Amplitude maximale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="22"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="18"/>
         <source>Highest offset</source>
         <translation>Offset maximal</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="23"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="20"/>
         <source>Amplitude step</source>
         <translation>Pas d’amplitude</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="23"/>
-        <source>Fine step</source>
-        <translation>Pas fin</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="23"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="22"/>
         <source>Offset step</source>
         <translation>Pas d’offset</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="25"/>
-        <source>Shown on the front, recorded; a channel not shown is never switched by QtDMM</source>
-        <translation>Affiché sur la face avant, enregistré&#xa0;; QtDMM ne commute jamais un canal non affiché</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="26"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="15"/>
         <source>On the LCD, the knobs and the keys</source>
         <translation>Sur l’écran LCD, les boutons et les touches</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="27"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="17"/>
         <source>The highest amplitude (peak to peak) the knob sets: protects what is connected</source>
         <translation>L’amplitude maximale (crête à crête) que règle le bouton&#xa0;: protège ce qui est branché</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="28"/>
+        <location filename="../../src/ui/genchannelseditor.cpp" line="19"/>
         <source>The highest offset the knob sets, either way; offset and half the amplitude stay within it</source>
         <translation>L’offset maximal que règle le bouton, dans les deux sens&#xa0;; l’offset et la moitié de l’amplitude y restent</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="29"/>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="31"/>
-        <source>Per wheel step or drag step</source>
-        <translation>Par cran de molette ou pas de glissement</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="30"/>
-        <location filename="../../src/ui/genchannelseditor.cpp" line="32"/>
-        <source>Per step with Shift held</source>
-        <translation>Par pas avec Maj enfoncée</translation>
     </message>
 </context>
 <context>
     <name>GenFrontPanel</name>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="44"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="42"/>
         <source>Sine</source>
         <translation>Sinus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="45"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="43"/>
         <source>Square</source>
         <translation>Carré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="46"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="44"/>
         <source>Ramp (triangle; its symmetry on the last knob)</source>
         <translation>Rampe (triangle&#xa0;; sa symétrie sur le dernier bouton)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="47"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="45"/>
         <source>Pulse (its duty cycle on the last knob)</source>
         <translation>Impulsion (son rapport cyclique sur le dernier bouton)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="48"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="46"/>
         <source>The generator&apos;s other shapes</source>
         <translation>Les autres formes du générateur</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="162"/>
-        <source>All OUT off</source>
-        <translation>Couper OUT</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="163"/>
-        <source>Every output of this device shown off</source>
-        <translation>Couper toutes les sorties affichées de cet appareil</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="243"/>
-        <source>%1: output on or off</source>
-        <translation>%1&#xa0;: sortie activée ou désactivée</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="264"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="220"/>
         <source>Frequency</source>
         <translation>Fréquence</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="264"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="220"/>
         <source>1-2-5 a step, with Shift by 1 in the third digit; double click: type it (&quot;1kHz&quot;)</source>
         <translation>1-2-5 par pas, avec Maj de 1 sur le troisième chiffre&#xa0;; double-clic&#xa0;: la saisir («&#xa0;1kHz&#xa0;»)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="266"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="222"/>
         <source>Amplitude</source>
         <translation>Amplitude</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="266"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="222"/>
         <source>Peak to peak. Wheel or drag: %1 V a step, with Shift %2 V</source>
         <translation>Crête à crête. Molette ou glisser&#xa0;: %1 V par pas, avec Maj %2 V</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="268"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="224"/>
         <source>Offset</source>
         <translation>Offset</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="268"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="224"/>
         <source>Wheel or drag: %1 V a step, with Shift %2 V</source>
         <translation>Molette ou glisser&#xa0;: %1 V par pas, avec Maj %2 V</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="270"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="226"/>
         <source>Duty cycle</source>
         <translation>Rapport cyclique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="270"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="226"/>
         <source>Of the pulse: 1 % a step, with Shift 0.1 %</source>
         <translation>De l’impulsion&#xa0;: 1 % par pas, avec Maj 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="272"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="228"/>
         <source>Symmetry</source>
         <translation>Symétrie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="272"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="228"/>
         <source>Of the ramp, rising part: 1 % a step, with Shift 0.1 %</source>
         <translation>De la rampe, partie montante&#xa0;: 1 % par pas, avec Maj 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="339"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="293"/>
         <source>%1: not set: %2</source>
         <translation>%1&#xa0;: non réglé&#xa0;: %2</translation>
     </message>
@@ -8749,106 +8735,106 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>MeterController</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="261"/>
+        <location filename="../../src/service/metercontroller.cpp" line="259"/>
         <source>Recording stopped: the meter measures %2 now, not %1</source>
         <translation>Enregistrement arrêté&#xa0;: l’appareil mesure maintenant %2, et non plus %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="262"/>
+        <location filename="../../src/service/metercontroller.cpp" line="260"/>
         <source>Function changed</source>
         <translation>Fonction changée</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="268"/>
+        <location filename="../../src/service/metercontroller.cpp" line="266"/>
         <source>%1 cleared</source>
         <translation>%1 effacée</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="282"/>
+        <location filename="../../src/service/metercontroller.cpp" line="280"/>
         <source>already starting, the recording goes on</source>
         <translation>l’enregistrement démarre déjà, il continue</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="296"/>
-        <location filename="../../src/service/metercontroller.cpp" line="304"/>
+        <location filename="../../src/service/metercontroller.cpp" line="294"/>
+        <location filename="../../src/service/metercontroller.cpp" line="302"/>
         <source>SCPI: %1</source>
         <translation>SCPI&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="338"/>
+        <location filename="../../src/service/metercontroller.cpp" line="336"/>
         <source>%1 ended with exit code %2</source>
         <translation>%1 s’est terminé avec le code de sortie %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="422"/>
-        <location filename="../../src/service/metercontroller.cpp" line="425"/>
+        <location filename="../../src/service/metercontroller.cpp" line="420"/>
+        <location filename="../../src/service/metercontroller.cpp" line="423"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="427"/>
+        <location filename="../../src/service/metercontroller.cpp" line="425"/>
         <source>Multimeter</source>
         <translation>Multimètre</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="431"/>
-        <location filename="../../src/service/metercontroller.cpp" line="436"/>
+        <location filename="../../src/service/metercontroller.cpp" line="429"/>
+        <location filename="../../src/service/metercontroller.cpp" line="434"/>
         <source>Generator</source>
         <translation>Générateur</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="432"/>
+        <location filename="../../src/service/metercontroller.cpp" line="430"/>
         <source>Oscilloscope</source>
         <translation>Oscilloscope</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="542"/>
+        <location filename="../../src/service/metercontroller.cpp" line="538"/>
         <source>off</source>
         <translation>arrêté</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="543"/>
+        <location filename="../../src/service/metercontroller.cpp" line="539"/>
         <source>waiting</source>
         <translation>en attente</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="704"/>
+        <location filename="../../src/service/metercontroller.cpp" line="700"/>
         <source>The meter shows %1</source>
         <translation>L’appareil affiche %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="755"/>
+        <location filename="../../src/service/metercontroller.cpp" line="751"/>
         <source>already recording, the recording goes on</source>
         <translation>enregistrement déjà en cours, il continue</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="757"/>
+        <location filename="../../src/service/metercontroller.cpp" line="753"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>démarrage ignoré, l’enregistrement affiché n’est pas encore sauvegardé</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="798"/>
+        <location filename="../../src/service/metercontroller.cpp" line="794"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI&#xa0;: enregistrement sauvegardé sous %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="970"/>
+        <location filename="../../src/service/metercontroller.cpp" line="966"/>
         <source>%1: %2 (%3)</source>
         <translation>%1&#xa0;: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="976"/>
+        <location filename="../../src/service/metercontroller.cpp" line="972"/>
         <source>%1: %2</source>
         <translation>%1&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="992"/>
-        <location filename="../../src/service/metercontroller.cpp" line="1017"/>
+        <location filename="../../src/service/metercontroller.cpp" line="988"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1013"/>
         <source>%1: could not run %2</source>
         <translation>%1&#xa0;: impossible de lancer %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="995"/>
+        <location filename="../../src/service/metercontroller.cpp" line="991"/>
         <source>%1: %2 is still running</source>
         <translation>%1&#xa0;: %2 est toujours en cours</translation>
     </message>
@@ -8991,6 +8977,24 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
     </message>
 </context>
 <context>
+    <name>OutputFront</name>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="184"/>
+        <source>%1: output on or off</source>
+        <translation>%1 : sortie activée ou désactivée</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="193"/>
+        <source>All OUT off</source>
+        <translation>Couper OUT</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="194"/>
+        <source>Every output of this device shown off</source>
+        <translation>Couper toutes les sorties affichées de cet appareil</translation>
+    </message>
+</context>
+<context>
     <name>Owon</name>
     <message>
         <location filename="../../src/device/decoders/owon_ble.cpp" line="219"/>
@@ -9036,7 +9040,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>OwonSdsGenerator</name>
     <message>
-        <location filename="../../src/service/owonsdsgenerator.cpp" line="58"/>
+        <location filename="../../src/service/owonsdsgenerator.cpp" line="55"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
@@ -9367,9 +9371,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>PolledPowerSupply</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="131"/>
-        <location filename="../../src/service/metercontroller.cpp" line="138"/>
-        <location filename="../../src/service/metercontroller.cpp" line="146"/>
+        <location filename="../../src/service/metercontroller.cpp" line="129"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
@@ -9377,9 +9379,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>PowerSupply</name>
     <message>
-        <location filename="../../src/core/powersupply.cpp" line="266"/>
-        <location filename="../../src/core/powersupply.cpp" line="321"/>
-        <location filename="../../src/core/powersupply.cpp" line="327"/>
+        <location filename="../../src/core/powersupply.cpp" line="151"/>
         <source>No answer</source>
         <translation>Pas de réponse</translation>
     </message>
@@ -9978,155 +9978,110 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
 <context>
     <name>PsuChannelsEditor</name>
     <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="22"/>
-        <source>Channel</source>
-        <translation>Canal</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="22"/>
-        <source>Colour</source>
-        <translation>Couleur</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="22"/>
+        <location filename="../../src/ui/psuchannelseditor.cpp" line="16"/>
         <source>Lowest</source>
         <translation>Minimale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="22"/>
+        <location filename="../../src/ui/psuchannelseditor.cpp" line="17"/>
         <source>Highest</source>
         <translation>Maximale</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="22"/>
+        <location filename="../../src/ui/psuchannelseditor.cpp" line="18"/>
         <source>Step</source>
         <translation>Pas</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="22"/>
-        <source>Fine step</source>
-        <translation>Pas fin</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="24"/>
-        <source>Shown on the front, recorded; a channel not shown is never switched by QtDMM</source>
-        <translation>Affiché sur la face avant, enregistré&#xa0;; QtDMM ne commute jamais un canal non affiché</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="25"/>
+        <location filename="../../src/ui/psuchannelseditor.cpp" line="15"/>
         <source>On the LCD, the knob and the key</source>
         <translation>Sur l’écran LCD, le bouton et la touche</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="26"/>
+        <location filename="../../src/ui/psuchannelseditor.cpp" line="16"/>
         <source>The lowest voltage the knob sets</source>
         <translation>La tension la plus basse que règle le bouton</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="27"/>
+        <location filename="../../src/ui/psuchannelseditor.cpp" line="17"/>
         <source>The highest voltage the knob sets</source>
         <translation>La tension la plus haute que règle le bouton</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="28"/>
-        <source>Per wheel step or drag step</source>
-        <translation>Par cran de molette ou pas de glissement</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psuchannelseditor.cpp" line="29"/>
-        <source>Per step with Shift held</source>
-        <translation>Par pas avec Maj enfoncée</translation>
     </message>
 </context>
 <context>
     <name>PsuFrontPanel</name>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="184"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="164"/>
         <source>%1: the voltage. Wheel or drag: %2 V a step, with Shift %3 V; double click: type it.</source>
         <translation>%1&#xa0;: la tension. Molette ou glisser&#xa0;: %2 V par pas, avec Maj %3 V&#xa0;; double-clic&#xa0;: la saisir.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="194"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="174"/>
         <source>%1: current limit</source>
         <translation>%1&#xa0;: limite de courant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="200"/>
-        <source>%1: output on or off</source>
-        <translation>%1&#xa0;: sortie activée ou désactivée</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="228"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="204"/>
         <source>%1: over-voltage protection, the output goes off above it</source>
         <translation>%1&#xa0;: protection contre les surtensions, au-delà la sortie se coupe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="230"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="206"/>
         <source>%1: over-current protection, the output goes off above it</source>
         <translation>%1&#xa0;: protection contre les surintensités, au-delà la sortie se coupe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="259"/>
-        <source>All OUT off</source>
-        <translation>Couper OUT</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="260"/>
-        <source>Every output of this device shown off</source>
-        <translation>Couper toutes les sorties affichées de cet appareil</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="274"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="240"/>
         <source>EMERGENCY STOP</source>
         <translation>ARRÊT D’URGENCE</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="275"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="241"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Coupe la sortie immédiatement, sans confirmation</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="300"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="266"/>
         <source>OVP/OCP</source>
         <translation>OVP/OCP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="303"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="269"/>
         <source>Shows the protection thresholds: above them the device switches the output off</source>
         <translation>Affiche les seuils de protection&#xa0;: au-delà l’appareil coupe la sortie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="320"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="286"/>
         <source>ARM: OUT switches the output on without asking. Not kept: off again after disconnecting, the emergency off or another bench.</source>
         <translation>ARM&#xa0;: OUT active la sortie sans confirmation. Non enregistré&#xa0;: désactivé après déconnexion, arrêt d’urgence ou autre banc.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="383"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="349"/>
         <source>%1: the device switched the output off: %2. OUT switches it on again.</source>
         <translation>%1&#xa0;: l’appareil a coupé la sortie&#xa0;: %2. OUT la rallume.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="386"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="352"/>
         <source>%1: the voltage was not set: %2</source>
         <translation>%1&#xa0;: la tension n’a pas été réglée&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="504"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="466"/>
         <source>%1, limit %2 A</source>
         <translation>%1, limite %2 A</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="506"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="468"/>
         <source>Switch the output on (%1)? The voltage reaches what is connected.</source>
         <translation>Activer la sortie (%1)&#xa0;? La tension arrive à ce qui est branché.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="508"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="470"/>
         <source>Output on</source>
         <translation>Sortie activée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="505"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="467"/>
         <source>Switch the output on? The voltage reaches what is connected.</source>
         <translation>Activer la sortie&#xa0;? La tension arrive à ce qui est branché.</translation>
     </message>
@@ -11216,7 +11171,7 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>RigolDgGenerator</name>
     <message>
-        <location filename="../../src/service/rigoldggenerator.cpp" line="68"/>
+        <location filename="../../src/service/rigoldggenerator.cpp" line="65"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
@@ -11232,14 +11187,12 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>ScpiPowerSupply</name>
     <message>
-        <location filename="../../src/service/scpipowersupply.cpp" line="64"/>
-        <location filename="../../src/service/scpipowersupply.cpp" line="70"/>
-        <location filename="../../src/service/scpipowersupply.cpp" line="79"/>
+        <location filename="../../src/service/scpipowersupply.cpp" line="75"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/service/scpipowersupply.cpp" line="77"/>
+        <location filename="../../src/service/scpipowersupply.cpp" line="65"/>
         <source>Not supported by this supply</source>
         <translation>Non pris en charge par cette alimentation</translation>
     </message>

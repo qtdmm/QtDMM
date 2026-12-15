@@ -10,8 +10,6 @@
 class PowerSupply;
 class PsuLcdWidget;
 class QGridLayout;
-class QLabel;
-class QTimer;
 class QDoubleSpinBox;
 class QToolButton;
 class RotaryKnob;
@@ -20,9 +18,8 @@ class RotaryKnob;
 /// block per channel shown, below it per channel a knob for the voltage and
 /// the OUT key with its LED, both behind the channel's coloured name. One
 /// or two channels sit in a row under their blocks, three or four as 2×2,
-/// as on the LCD; with more than one, ALL OUT below them at the right. The gear
-/// in the LCD's name plate and the handle that folds the controls away come
-/// from OutputFront.
+/// as on the LCD; with more than one, ALL OUT below them at the right. Gear,
+/// handle, name tag, OUT, ALL OUT and the sending come from OutputFront.
 ///
 /// Turning shows the setpoint on the LCD at once; the first turn goes at
 /// once, then the turns are collected and only the last value goes, once
@@ -46,8 +43,6 @@ public:
   /// The knob, the OUT key of device channel @p ch; nullptr when not shown.
   RotaryKnob   *knob(int ch) const;
   QToolButton  *outputKey(int ch) const;
-  /// ALL OUT; nullptr with one channel shown.
-  QToolButton  *allOffKey() const { return m_allOff; }
   QToolButton  *emergencyStopKey() const { return m_emergencyStop; }
   /// ARM (PowerSupply::armed()); nullptr when the supply does not ask.
   QToolButton  *armKey() const { return m_arm; }
@@ -56,14 +51,15 @@ public:
   QDoubleSpinBox *ovpBox(int ch) const;
   QDoubleSpinBox *ocpBox(int ch) const;
 
+protected:
+  void          rebuild() override;
+  void          showState(int ch) override;
+  bool          sendPending() override;
+  void          releaseKnobs() override;
+
 private:
-  /// The LCD's channels and the controls anew (channels shown, colours, limits).
-  void          rebuild();
-  /// Channel @p ch's state on the LCD, knob and key.
-  void          showState(int ch);
   /// The knob turned: on the LCD now, to the device soon.
   void          turned(int ch, double value);
-  void          sendPending();
   void          turnedCurrent(int ch, double value);
 
   struct Strip
@@ -84,10 +80,11 @@ private:
     bool         startShown = false;   ///< the device's setpoint was shown once after connecting
   };
 
+  const Strip  *strip(int ch) const;
+
   QPointer<PowerSupply> m_supply;
   PsuLcdWidget *m_display;
   QGridLayout  *m_grid;
-  QToolButton  *m_allOff = nullptr;
   QToolButton  *m_emergencyStop = nullptr;
   QToolButton  *m_arm = nullptr;
   /// Asks before channel @p ch's output goes on (confirmOutputOn(), not ARMed).
@@ -98,6 +95,5 @@ private:
   QWidget      *m_bottomLeft = nullptr;   ///< ARM and m_protection
   /// ARM's look and the OUT keys' frame for @p armed.
   void          showArmed(bool armed);
-  QTimer       *m_send;
   QList<Strip>  m_strips;
 };
