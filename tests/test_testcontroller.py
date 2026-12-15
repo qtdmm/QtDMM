@@ -24,7 +24,7 @@ sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("testcontroller2qtdmm", os.path.join(HERE, "..", "tools", "testcontroller2qtdmm.py"))
 tool = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tool)
-SOURCES = [os.path.join(DATA, n) for n in ("meter.txt", "supply.txt", "fields.txt")]
+SOURCES = [os.path.join(DATA, n) for n in ("meter.txt", "supply.txt", "fields.txt", "outputs.txt")]
 
 
 def run(*args):
@@ -50,6 +50,26 @@ def convert(text, *args):
 
 
 HEAD = "#idString ACME,X1,\n#name Acme X1\n"
+SUPPLY = HEAD + """#interfaceType PS
+#value U V D3
+#value I A D3
+#askValues MEAS:VOLT?;MEAS:CURR?
+#interface readVoltage 0
+#interface readCurrent 1
+#interface setVoltage VOLT (value)
+#interface getVoltage VOLT?
+#interface setCurrent CURR (value)
+#interface getCurrent CURR?
+#interface setOn OUTP (value)
+#interface getOn OUTP?
+#cmdSetup number Voltage Main
+:read: VOLT?
+:write: VOLT
+Volt 0 30
+#cmdSetup number Current Main
+:write: CURR #
+Amps 0 2.5
+"""
 
 
 class Converter(unittest.TestCase):
@@ -87,6 +107,53 @@ class Converter(unittest.TestCase):
             report, made = convert(HEAD + text)
             self.assertEqual(made, {}, text)
             self.assertIn(why, report, text)
+
+    def test_supply(self):
+        report, made = convert(SUPPLY)
+        self.assertEqual(made["acme_x1.json"]["supply"], {
+            "channels": [{"name": "CH1", "uMax": 30, "iMax": 2.5}], "measure": {"voltage": "MEAS:VOLT?", "current": "MEAS:CURR?"},
+            "voltage": "VOLT", "current": "CURR", "output": {"query": "OUTP?", "on": "OUTP 1", "off": "OUTP 0"}})
+        self.assertIn("check limits", report)
+        # the channel's number in the commands
+        two = SUPPLY.replace("PS\n", "PS PS:2\n").replace("#value I A D3\n", "#value I A D3\n#value U2 V D3\n#value I2 A D3\n")
+        two = two.replace("MEAS:VOLT?;MEAS:CURR?", "V1O?;I1O?;V2O?;I2O?").replace("readVoltage 0", "readVoltage 0 2").replace("readCurrent 1", "readCurrent 1 3")
+        for word in ("VOLT", "CURR", "OUTP"):
+            two = two.replace("t%s %s" % ({"VOLT": "Voltage", "CURR": "Current", "OUTP": "On"}[word], word), "t%s %s(channel)" % ({"VOLT": "Voltage", "CURR": "Current", "OUTP": "On"}[word], word))
+        _, made = convert(two)
+        supply = made["acme_x1.json"]["supply"]
+        self.assertEqual((supply["measure"]["voltage"], supply["voltage"], supply["output"]["off"]), ("V{ch}O?", "VOLT{ch}", "OUTP{ch} 0"))
+        self.assertEqual(supply["channels"], [{"name": "CH1"}, {"name": "CH2"}])   # the pages write VOLT, not VOLT1
+
+    def test_supply_not_guessed(self):
+        """What is not clear leaves the supply as it was: only read."""
+        for old, new, why in (
+            ("#interface readVoltage 0\n", "", "no readVoltage"),
+            ("readVoltage 0", "readVoltage 1", "no answer of its own in V"),
+            ("setVoltage VOLT (value)", "setVoltage VSET:(value)", "not behind the command"),
+            ("setVoltage VOLT (value)", "setVoltage A;B;VOLT (value)", "no plain command"),
+            ("getVoltage VOLT?", "getVoltage MEAS:VOLT?", "does not read back"),
+            ("#interface getCurrent CURR?\n", "", "no getCurrent"),
+            ("#interface getOn OUTP?\n", "", "no getOn"),
+            ("getOn OUTP?", "getOn get(value)", "no plain question"),
+            ("setOn OUTP (value)", "setOn (value) ? x : y", "no plain command"),
+            (":read: VOLT?\n", ":read: VOLT?\n:readformat: xf\n", "more than a number"),
+            ("setVoltage VOLT (value)", "setVoltage INST (channel);VOLT (value)", "does not read back"),
+            ("#interface setOn", "#interface setVoltage OTHER (value)\n#interface setOn", "more than one setVoltage"),
+        ):
+            self.assertIn(old, SUPPLY)
+            report, made = convert(SUPPLY.replace(old, new, 1))
+            self.assertEqual([v["query"] for v in made["acme_x1.json"].get("values", [])], ["MEAS:VOLT?", "MEAS:CURR?"], why)
+            self.assertNotIn("supply", made["acme_x1.json"], why)
+            self.assertIn("only read, not set: ", report)
+            self.assertIn(why, report)
+
+    def test_supply_without_limit(self):
+        for old, new in (("Volt 0 30\n", ""), ("Volt 0 30", "Volt 0 MaxVoltage"), ("Volt 0 30", "Percent 0 100"),
+                         ("#cmdSetup number Current", "#cmdSetup number Voltage Other\n:write: VOLT\nVolt 0 60\n#cmdSetup number Current")):
+            report, made = convert(SUPPLY.replace(old, new, 1))
+            self.assertEqual(made["acme_x1.json"]["supply"]["channels"], [{"name": "CH1", "iMax": 2.5}], new)
+            self.assertIn('add "uMax"', report)
+            self.assertNotIn("a supply that QtDMM sets", report)
 
     def test_function_by_hand(self):
         text = HEAD + "#value U V D3 M1\n#value I A D3 M2\n#askValues A?\n#cmdMode M1 VOLT\n#cmdMode M2 CURR\n"

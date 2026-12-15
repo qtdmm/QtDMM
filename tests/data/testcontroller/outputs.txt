@@ -1,0 +1,52 @@
+; Written for QtDMM's test of tools/testcontroller2qtdmm.py, no real instrument
+#metadef
+#idString ACME,PS30,
+#name Acme PS30
+#replaceText MaxV 30.5
+#replaceText MaxA 2
+#metadef
+#idString ACME,PS60,
+#name Acme PS60
+#replaceText MaxV 61
+#meta
+#idString ACME,PSxx,
+#name Acme PSxx
+#interfaceType PS PS:2
+#value CH1_I A D3
+#value CH1_V V D3
+#value CH1_P W D3
+#value CH2_I A D3
+#value CH2_V V D3
+#value CH2_P W D3
+#askValues INST OUT1;MEAS:CURR?;MEAS:VOLT?;MEAS:POW?;INST OUT2;MEAS:CURR?;MEAS:VOLT?;MEAS:POW?
+#initCmd SYST:REM
+#outputOff OUTP:GEN 0
+#interface setVoltage INST OUT(channel);VOLT (value)
+#interface getVoltage INST OUT(channel);VOLT?
+#interface setCurrent INST OUT(channel)[|]CURR (value)
+#interface getCurrent INST OUT(channel)[|]CURR?
+#interface setOVP INST OUT(channel);VOLT:PROT (value)
+#interface getOVP INST OUT(channel);VOLT:PROT?
+#interface setOCP INST OUT(channel);FUSE (value)
+#interface getOCP INST OUT(channel);CURR:PROT?
+#interface setOn INST OUT(channel);OUTP (value?"ON":"OFF");[*OPC]
+#interface getOn INST OUT(channel);OUTP?
+#interface setAllOn OUTP:GEN (value)
+#interface readVoltage 1 4
+#interface readCurrent 0 3
+#cmdSetup number Voltage Out_1
+:read: INST OUT1;VOLT?
+:write: INST OUT1;VOLT #
+Volt 0 MaxV
+#cmdSetup number Current Out_1
+:write: INST OUT1;CURR
+Amps 0 MaxA
+#cmdSetup number Voltage Out_2
+:write: INST OUT2;VOLT #
+Volt -5 0.5
+#cmdSetup number Current Out_2
+:write: INST OUT2;CURR
+Amps 0 1
+#cmdSetup number Power Out_2
+:write: INST OUT2;POW
+W 0 99

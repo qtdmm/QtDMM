@@ -1,0 +1,16 @@
+{
+  "comment": "Draft made by testcontroller2qtdmm.py from outputs.txt; not tried",
+  "vendor": "Acme",
+  "model": "PS30",
+  "type": "power_supply",
+  "idn": "ACME,PS30,",
+  "supply": {
+    "select": "INST OUT{ch}",
+    "channels": [{"name": "CH1", "uMax": 30.5, "iMax": 2}, {"name": "CH2", "uMin": -5, "uMax": 0.5, "iMax": 1}],
+    "measure": {"voltage": "MEAS:VOLT?", "current": "MEAS:CURR?"},
+    "voltage": "VOLT",
+    "current": "CURR",
+    "ovp": "VOLT:PROT",
+    "output": {"query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF"}
+  }
+}
