@@ -118,6 +118,14 @@ int main(int argc, char **argv)
   refused(keys(R"({ "key": "dcv" })"), "command");
   refused(file(volt, R"("idn": "ACME", )"), "idn");
   refused(file(volt, R"("idn": [ "ACME,T1", 5 ], )"), "idn");
+  for (const char *bad : { "*RST", "*rst;CONF:VOLT", "*RCL 1", ":SYST:PRES", "OUTP ON", "OUTP2:STAT 0", ":SOUR1:OUTP 1", "INST CH1;:OUTPut ON", "OP1 1",
+                           "INP ON", ":SOUR:INP:STAT 1", "LOAD ON", "VOLT 5", ":SOUR2:CURR:LEV:IMM 1", "APPL 5,1" })
+    refused(file(volt, QByteArray(R"("init": [ "TRIG:COUN INF", ")") + bad + R"(" ], )"), "each connecting");
+  for (const char *good : { "TRIG:COUN INF", "INIT", "VOLT:DC:NPLC 10", "INP:IMP:AUTO ON", ":SENS:VOLT:RANG:AUTO ON", "SYST:REM", "STAT:PRES", "*CLS" })
+    check(ScpiDescription::notAtStart(good).isEmpty(), QString("may be sent at the start: ") + good);
+  refused(file(volt, R"("init": "INIT", )"), "init");
+  refused(file(volt, R"("init": [ "INIT?" ], )"), "init");
+  refused(file(volt, R"("init": [ 5 ], )"), "init");
   refused(file(volt, R"("errors": 1, )"), "errors");
   refused(file(volt, R"("confirm": "X", )"), "confirm");
 
@@ -190,6 +198,41 @@ int main(int argc, char **argv)
     d.decode("\"RES +1.0E+04,+1.0E-02\"\n", 0);
     ask(d, "SYST:ERR?", "-221,\"Settings conflict\"");
     check(refusals == QStringList("Settings conflict"), "refused: " + refusals.join(" | "));
+  }
+
+  // 4b2. commands at the start: once, and again after the instrument was off
+  {
+    const auto started = ScpiDescription::fromJson(R"({ "vendor": "Acme", "model": "Start", "init": [ "TRIG:COUN INF", "INIT" ], "initSettle": 40,
+      "values": [ { "query": "V?" } ] })");
+    check(started && ScpiDescription::add(*started), "a description with a start");
+    DecoderScpiCustom d(FrameFormat::ScpiCustom);
+    d.setModel("Start");
+    auto start = [&](const QString &when)
+    {
+      const QByteArray sent = d.pollRequest();
+      check(sent == "TRIG:COUN INF\nINIT\n" && d.followUpMs() == 40 && d.followUp() == "*OPC?\n", when + ": sent " + sent);
+      check(!d.decode("1\n", 0) && d.lastWasQueuedAnswer(), when + ": no reading");
+    };
+    start("connected");
+    check(ask(d, "V?", "1").has_value() && ask(d, "V?", "2").has_value(), "then the plan, once only");
+    for (int i = 0; i < 6; ++i)
+      check(d.pollRequest() == "V?\n", "switched off: asked on, nothing else");
+    check(d.decode("3\n", 0).has_value(), "on again: its answer");
+    start("switched on again");
+    check(ask(d, "V?", "4").has_value(), "and on with the plan");
+    d.pollRequest();
+    d.connectionClosed();
+    start("connected again");
+    // no answer to what follows the start: given up, not sent over and over
+    d.connectionClosed();
+    QByteArrayList sent;
+    for (int i = 0; i < 12; ++i)
+    {
+      sent << d.pollRequest();
+      if (d.followUpMs() > 0)
+        d.followUp();
+    }
+    check(sent.count("TRIG:COUN INF\nINIT\n") == 1 && sent.last() == "V?\n", "an instrument without *OPC?: " + QString(sent.join('|')));
   }
 
   // 4c. the files QtDMM brings as examples, and the model an *IDN? answer names

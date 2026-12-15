@@ -67,7 +67,7 @@ class Converter(unittest.TestCase):
 
     def test_left_out_is_told(self):
         _, report = run("--list", *SOURCES)
-        for part in ("line 23: QtDMM does not send what is sent when connecting: *RST;SYST:REM", "'Delay' is a script (line 24)", "the key is made without it",
+        for part in ("line 23: not sent when connecting: *RST; SYST:REM; OUTP ON", "'Delay' is a script (line 24)", "the key is made without it",
                      "does not know the function 'VOLT:RAT'", "'CONF:TEMP #' cannot be sent", "1 setup controls", "not even off: OUTP OFF",
                      "unit 'widgets' kept"):
             self.assertIn(part, report)

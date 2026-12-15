@@ -17,6 +17,9 @@ sources:
 #   "before"                   commands before the question, "settle" ms
 #                              between the two
 #
+# "init" goes out once after connecting, a line each, "initSettle" ms, then
+# "confirm"; again when an answer comes after five questions without one.
+#
 # A key ("keys") sends its command, then "confirm" (the first "function",
 # else *OPC?) after "settle" ms, then SYST:ERR? with "errors".
 #
