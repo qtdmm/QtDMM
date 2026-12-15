@@ -3,22 +3,14 @@
 #pragma once
 
 #include <QList>
-#include <QWidget>
 
 #include "core/powersupply.h"
+#include "ui/channelseditor.h"
 
-class ColorButton;
-class QCheckBox;
-class QDoubleSpinBox;
-class QGridLayout;
-
-/// The channels of a power supply in its settings, one row each: shown on
-/// the front or not, its colour, the voltage the knob may set (within the
-/// device's limits) and the knob's steps, coarse and fine (Shift). At
-/// least one channel stays shown. A value left at the device's limit, a
-/// colour left at the channel's own, stays "the device's" (NaN, invalid
-/// in ChannelSettings), so they follow the device.
-class PsuChannelsEditor : public QWidget
+/// The channels of a power supply in its settings (ChannelsEditor): the
+/// voltage the knob may set (within the device's limits) and the knob's
+/// steps, coarse and fine (Shift).
+class PsuChannelsEditor : public ChannelsEditor
 {
   Q_OBJECT
 public:
@@ -31,21 +23,6 @@ public:
   /// settings() into @p supply.
   void    apply(PowerSupply *supply) const;
 
-Q_SIGNALS:
-  void    changed();
-
 private:
-  struct Row
-  {
-    PowerSupply::ChannelInfo info;
-    int            ch = 0;
-    QCheckBox     *shown = nullptr;
-    ColorButton   *color = nullptr;
-    QDoubleSpinBox *uMin = nullptr, *uMax = nullptr, *coarse = nullptr, *fine = nullptr;
-  };
-  /// The last channel shown cannot be unticked.
-  void    keepOneShown();
-
-  QGridLayout *m_grid;
-  QList<Row>   m_rows;
+  QList<PowerSupply::ChannelInfo> m_infos;   ///< of the channels loaded
 };

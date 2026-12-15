@@ -6,13 +6,11 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPainter>
-#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
 #include <cmath>
 
-#include "ui/controlbar.h"
 #include "ui/rotaryknob.h"
 #include "ui/plaintext.h"
 #include "ui/views/genlcdwidget.h"
@@ -57,11 +55,10 @@ size_t at(Value v)
 }
 
 GenFrontPanel::GenFrontPanel(FunctionGenerator *generator, QWidget *parent)
-  : OutputFront(parent)
+  : OutputFront(generator, kSendInterval, parent)
   , m_generator(generator)
   , m_display(new GenLcdWidget(this))
   , m_row(new QHBoxLayout)
-  , m_send(new QTimer(this))
 {
   setDisplay(m_display);
   auto *controlsLayout = new QVBoxLayout(controls());
@@ -70,33 +67,13 @@ GenFrontPanel::GenFrontPanel(FunctionGenerator *generator, QWidget *parent)
   m_row->setSpacing(12);
   controlsLayout->addLayout(m_row);
 
-  // the first turn goes at once, the next at most every kSendInterval
-  m_send->setSingleShot(true);
-  m_send->setInterval(kSendInterval);
-  connect(m_send, &QTimer::timeout, this, &GenFrontPanel::sendPending);
-
-  if (m_generator)
-  {
-    connect(m_generator, &FunctionGenerator::stateChanged, this, &GenFrontPanel::showState);
-    connect(m_generator, &FunctionGenerator::settingsChanged, this, &GenFrontPanel::rebuild);
-  }
   rebuild();
-}
-
-GenFrontPanel::Strip *GenFrontPanel::strip(int ch)
-{
-  for (Strip &s : m_strips)
-    if (s.ch == ch)
-      return &s;
-  return nullptr;
 }
 
 const GenFrontPanel::Strip *GenFrontPanel::strip(int ch) const
 {
-  for (const Strip &s : m_strips)
-    if (s.ch == ch)
-      return &s;
-  return nullptr;
+  const int k = indexOf(m_strips, ch);
+  return k < 0 ? nullptr : &m_strips[k];
 }
 
 RotaryKnob *GenFrontPanel::knob(int ch, Value v) const
@@ -124,8 +101,7 @@ void GenFrontPanel::rebuild()
   for (const Strip &s : std::as_const(m_strips))
     delete s.box;
   m_strips.clear();
-  delete m_allOff;
-  m_allOff = nullptr;
+  removeAllOffKey();
   if (!m_generator)
     return;
 
@@ -157,17 +133,7 @@ void GenFrontPanel::rebuild()
     showState(s.ch);
   if (shown.size() > 1)
   {
-    m_allOff = new QToolButton(controls());
-    // not red: that is the emergency off of all devices in the status bar
-    m_allOff->setText(tr("All OUT off"));
-    m_allOff->setToolTip(tr("Every output of this device shown off"));
-    m_allOff->setStyleSheet(ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee)));
-    static_cast<QVBoxLayout *>(controls()->layout())->addWidget(m_allOff, 0, Qt::AlignRight);
-    connect(m_allOff, &QToolButton::clicked, this, [this]
-    {
-      if (m_generator)
-        m_generator->allOff();
-    });
+    static_cast<QVBoxLayout *>(controls()->layout())->addWidget(makeAllOffKey(), 0, Qt::AlignRight);
   }
 }
 
@@ -177,10 +143,9 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
   const FunctionGenerator::ChannelInfo info = m_generator->channel(ch);
   const FunctionGenerator::ChannelSettings set = m_generator->settings(ch);
   const QColor color = m_generator->color(ch);
-  const QString key = ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee));
   // the shape on: the key in the channel's colour
   const QString shapeKeyStyle =
-    key + QString(" QToolButton:checked { background: %1; color: %2; }").arg(color.name(), GenLcdWidget::segmentsOn(color).name());
+    keyStyle() + QString(" QToolButton:checked { background: %1; color: %2; }").arg(color.name(), GenLcdWidget::segmentsOn(color).name());
 
   s.box = new QWidget(controls());
   auto *box = new QVBoxLayout(s.box);
@@ -190,12 +155,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
   // the name, the shapes, OUT
   auto *keys = new QHBoxLayout;
   keys->setSpacing(4);
-  auto *name = new QLabel(info.name, s.box);
-  name->setTextFormat(Qt::PlainText);
-  name->setStyleSheet(QString("QLabel { background: %1; color: %2; border-radius: 3px; padding: 1px 5px;"
-                              " font-weight: bold; }")
-                        .arg(color.name(), GenLcdWidget::segmentsOn(color).name()));
-  keys->addWidget(name, 0, Qt::AlignVCenter);
+  keys->addWidget(nameTag(info.name, color, s.box), 0, Qt::AlignVCenter);
   for (Shape shape : kBasic)
   {
     if (!info.shapes.contains(shape))
@@ -236,11 +196,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
     keys->addWidget(more);
   }
   keys->addStretch(1);
-  s.out = new QToolButton(s.box);
-  s.out->setText(QStringLiteral("OUT"));
-  s.out->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-  s.out->setStyleSheet(key);
-  s.out->setToolTip(plainText(tr("%1: output on or off").arg(info.name)));
+  s.out = makeOutKey(info.name, s.box);
   connect(s.out, &QToolButton::clicked, this, [this, ch]
   {
     if (m_generator)
@@ -311,10 +267,8 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
 
 void GenFrontPanel::showState(int ch)
 {
-  int k = 0;
-  while (k < int(m_strips.size()) && m_strips[k].ch != ch)
-    ++k;
-  if (k == int(m_strips.size()) || !m_generator)
+  const int k = indexOf(m_strips, ch);
+  if (k < 0 || !m_generator)
     return;
   Strip &s = m_strips[k];
   const FunctionGenerator::ChannelState st = m_generator->state(ch);
@@ -347,7 +301,7 @@ void GenFrontPanel::showState(int ch)
       s.shape[i]->setChecked(st.shape == Shape(i));
     }
   s.out->setEnabled(settable);
-  s.out->setIcon(OutputFront::led(st.output));
+  s.out->setIcon(led(st.output));
 
   for (Value v : kAll)
   {
@@ -359,7 +313,7 @@ void GenFrontPanel::showState(int ch)
     // the knob follows the device once what was sent came back and nobody turns it
     if (s.hasPending[at(v)] || knob->isEditing())
       continue;
-    if (st.setState != FunctionGenerator::SetState::Pending && !m_send->isActive())
+    if (st.setState != FunctionGenerator::SetState::Pending && !isSending())
       s.turning[at(v)] = false;
     if (!s.turning[at(v)] && !std::isnan(st.get(v)))
       knob->setValue(st.get(v));
@@ -368,22 +322,19 @@ void GenFrontPanel::showState(int ch)
 
 void GenFrontPanel::turned(int ch, Value v, double value)
 {
-  for (int k = 0; k < int(m_strips.size()); ++k)
-  {
-    Strip &s = m_strips[k];
-    if (s.ch != ch)
-      continue;
-    s.turning[at(v)] = true;
-    s.pending[at(v)] = value;
-    s.hasPending[at(v)] = true;
-    m_display->markSet(k);
-  }
+  const int k = indexOf(m_strips, ch);
+  if (k < 0)
+    return;
+  Strip &s = m_strips[k];
+  s.turning[at(v)] = true;
+  s.pending[at(v)] = value;
+  s.hasPending[at(v)] = true;
+  m_display->markSet(k);
   showState(ch);
-  if (!m_send->isActive())
-    sendPending();
+  sendSoon();
 }
 
-void GenFrontPanel::sendPending()
+bool GenFrontPanel::sendPending()
 {
   bool sent = false;
   for (Strip &s : m_strips)
@@ -394,14 +345,11 @@ void GenFrontPanel::sendPending()
         m_generator->requestValue(s.ch, v, s.pending[at(v)]);
         sent = true;
       }
-  if (sent)
-  {
-    m_send->start();
-    return;
-  }
-  // nothing more turned: the knobs follow the device again
+  return sent;
+}
+
+void GenFrontPanel::releaseKnobs()
+{
   for (Strip &s : m_strips)
     s.turning = {};
-  for (const Strip &st : std::as_const(m_strips))
-    showState(st.ch);
 }

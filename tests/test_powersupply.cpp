@@ -436,6 +436,8 @@ int main(int argc, char **argv)
     FakeSupply f(3);
     PsuChannelsEditor editor;
     editor.load(&f);
+    if (!qEnvironmentVariableIsEmpty("TEST_DISPLAY_DUMP"))
+      editor.grab().save(qEnvironmentVariable("TEST_DISPLAY_DUMP") + "/psu_editor.png");
     QList<PowerSupply::ChannelSettings> s = editor.settings();
     check(s.size() == 3 && s[0] == PowerSupply::ChannelSettings(), "editor: unchanged settings stay the device's");
     const QList<QCheckBox *> boxes = editor.findChildren<QCheckBox *>();

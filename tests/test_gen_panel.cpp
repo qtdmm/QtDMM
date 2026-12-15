@@ -9,7 +9,10 @@
 // EXT locking, ERR on a refused request, OUT; the channels editor there
 // and back. TEST_DISPLAY_DUMP=<dir> writes a PNG for visual review.
 
+#include <cmath>
+
 #include <QApplication>
+#include <QCheckBox>
 #include <QDir>
 #include <QDoubleSpinBox>
 #include <QLineEdit>
@@ -200,8 +203,27 @@ int main(int argc, char **argv)
     g.setSettings(1, s);
     GenChannelsEditor editor;
     editor.load(&g);
+    if (!qEnvironmentVariableIsEmpty("TEST_DISPLAY_DUMP"))
+      editor.grab().save(qEnvironmentVariable("TEST_DISPLAY_DUMP") + "/gen_editor.png");
     const QList<FG::ChannelSettings> back = editor.settings();
     check(back.size() == 2 && back[1] == s && back[0] == FG::ChannelSettings(), "editor: there and back, defaults stay");
+
+    // what comes from ChannelsEditor: one channel stays shown, a colour of
+    // its own, a limit back at the device's follows the device again
+    const QList<QCheckBox *> shown = editor.findChildren<QCheckBox *>();
+    int changes = 0;
+    QObject::connect(&editor, &GenChannelsEditor::changed, [&] { ++changes; });
+    shown[0]->setChecked(false);
+    check(changes == 1 && !shown[1]->isEnabled(), "the last channel shown cannot be unticked");
+    const QList<QDoubleSpinBox *> boxes = editor.findChildren<QDoubleSpinBox *>();
+    const double highest = boxes[0]->maximum();
+    boxes[0]->setValue(highest / 2);
+    check(editor.settings()[0].ampMax == highest / 2, "the highest amplitude set");
+    boxes[0]->setValue(highest);
+    check(std::isnan(editor.settings()[0].ampMax) && changes == 3, "back at the device's: the device's");
+    editor.load(&g);
+    check(editor.findChildren<QDoubleSpinBox *>().size() == boxes.size() && editor.settings()[0].shown,
+          "loaded again: the rows anew, not twice");
   }
 
   if (failed == 0)

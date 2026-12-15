@@ -10,7 +10,6 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
-#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -59,61 +58,49 @@ QIcon toggleSwitch(bool on, qreal dpr)
 }
 
 PsuFrontPanel::PsuFrontPanel(PowerSupply *supply, QWidget *parent)
-  : OutputFront(parent)
+  : OutputFront(supply, kSendInterval, parent)
   , m_supply(supply)
   , m_display(new PsuLcdWidget(this))
   , m_grid(new QGridLayout(controls()))
-  , m_send(new QTimer(this))
 {
   setDisplay(m_display);
   m_grid->setContentsMargins(4, 0, 4, 0);
   m_grid->setHorizontalSpacing(8);
   m_grid->setVerticalSpacing(4);
 
-  // the first turn goes at once, the next at most every kSendInterval
-  m_send->setSingleShot(true);
-  m_send->setInterval(kSendInterval);
-  connect(m_send, &QTimer::timeout, this, &PsuFrontPanel::sendPending);
-
   if (m_supply)
-  {
-    connect(m_supply, &PowerSupply::stateChanged, this, &PsuFrontPanel::showState);
-    connect(m_supply, &PowerSupply::settingsChanged, this, &PsuFrontPanel::rebuild);
     connect(m_supply, &PowerSupply::armedChanged, this, &PsuFrontPanel::showArmed);
-  }
   rebuild();
+}
+
+const PsuFrontPanel::Strip *PsuFrontPanel::strip(int ch) const
+{
+  const int k = indexOf(m_strips, ch);
+  return k < 0 ? nullptr : &m_strips[k];
 }
 
 QDoubleSpinBox *PsuFrontPanel::ovpBox(int ch) const
 {
-  for (const Strip &s : m_strips)
-    if (s.ch == ch)
-      return s.ovp;
-  return nullptr;
+  const Strip *s = strip(ch);
+  return s ? s->ovp : nullptr;
 }
 
 QDoubleSpinBox *PsuFrontPanel::ocpBox(int ch) const
 {
-  for (const Strip &s : m_strips)
-    if (s.ch == ch)
-      return s.ocp;
-  return nullptr;
+  const Strip *s = strip(ch);
+  return s ? s->ocp : nullptr;
 }
 
 RotaryKnob *PsuFrontPanel::knob(int ch) const
 {
-  for (const Strip &s : m_strips)
-    if (s.ch == ch)
-      return s.knob;
-  return nullptr;
+  const Strip *s = strip(ch);
+  return s ? s->knob : nullptr;
 }
 
 QToolButton *PsuFrontPanel::outputKey(int ch) const
 {
-  for (const Strip &s : m_strips)
-    if (s.ch == ch)
-      return s.out;
-  return nullptr;
+  const Strip *s = strip(ch);
+  return s ? s->out : nullptr;
 }
 
 // ---------------------------------------------------------------- building
@@ -123,8 +110,7 @@ void PsuFrontPanel::rebuild()
   for (const Strip &s : std::as_const(m_strips))
     delete s.box;
   m_strips.clear();
-  delete m_allOff;
-  m_allOff = nullptr;
+  removeAllOffKey();
   delete m_emergencyStop;
   m_emergencyStop = nullptr;
   delete m_bottomLeft;   // ARM and the protection key with it
@@ -152,7 +138,6 @@ void PsuFrontPanel::rebuild()
   m_display->setChannels(lcd);
 
   // the controls as the blocks: one row for one or two, else 2×2
-  const QString key = ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee));
   const int columns = shown.size() <= 2 ? qMax(1, int(shown.size())) : 2;
   for (int k = 0; k < int(shown.size()); ++k)
   {
@@ -168,13 +153,8 @@ void PsuFrontPanel::rebuild()
     auto *row = new QHBoxLayout;
     row->setSpacing(6);
     column->addLayout(row);
-    // the channel's name on its colour, as on the LCD, for knob and key
-    auto *name = new QLabel(info.name, s.box);
-    name->setTextFormat(Qt::PlainText);
     const QColor color = m_supply->color(ch);
-    name->setStyleSheet(QString("QLabel { background: %1; color: %2; border-radius: 3px; padding: 1px 5px;"
-                                " font-weight: bold; }")
-                          .arg(color.name(), PsuLcdWidget::segmentsOn(color).name()));
+    QLabel *name = nameTag(info.name, color, s.box);
     s.knob = new RotaryKnob(s.box);
     s.knob->setRange(m_supply->minimum(ch, PowerSupply::Value::Voltage), m_supply->maximum(ch, PowerSupply::Value::Voltage));
     s.knob->setSteps(set.stepCoarse, set.stepFine);
@@ -193,11 +173,7 @@ void PsuFrontPanel::rebuild()
       s.current->setColor(color);
       s.current->setToolTip(plainText(tr("%1: current limit").arg(info.name)));
     }
-    s.out = new QToolButton(s.box);
-    s.out->setText(QStringLiteral("OUT"));
-    s.out->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    s.out->setStyleSheet(key);
-    s.out->setToolTip(plainText(tr("%1: output on or off").arg(info.name)));
+    s.out = makeOutKey(info.name, s.box);
     row->addStretch(1);
     row->addWidget(name, 0, Qt::AlignVCenter);
     row->addWidget(s.knob, 0, Qt::AlignVCenter);
@@ -254,18 +230,8 @@ void PsuFrontPanel::rebuild()
   }
   if (shown.size() > 1)
   {
-    m_allOff = new QToolButton(controls());
-    // not red: that is the emergency off of all devices in the status bar
-    m_allOff->setText(tr("All OUT off"));
-    m_allOff->setToolTip(tr("Every output of this device shown off"));
-    m_allOff->setStyleSheet(ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee)));
     // below the channels, at the right: the controls stay under their blocks
-    m_grid->addWidget(m_allOff, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignRight);
-    connect(m_allOff, &QToolButton::clicked, this, [this]
-    {
-      if (m_supply)
-        m_supply->allOff();
-    });
+    m_grid->addWidget(makeAllOffKey(), (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignRight);
   }
   else if (shown.size() == 1)
   {
@@ -281,7 +247,7 @@ void PsuFrontPanel::rebuild()
         return;
       for (Strip &strip : m_strips)
         strip.hasPending = false;
-      m_send->stop();
+      stopSending();
       m_supply->allOff();
     });
   }
@@ -299,7 +265,7 @@ void PsuFrontPanel::rebuild()
     m_protection = new QToolButton(m_bottomLeft);
     m_protection->setText(tr("OVP/OCP"));
     m_protection->setCheckable(true);
-    m_protection->setStyleSheet(ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee)));
+    m_protection->setStyleSheet(keyStyle());
     m_protection->setToolTip(tr("Shows the protection thresholds: above them the device switches the output off"));
     m_bottomLeft->layout()->addWidget(m_protection);
     connect(m_protection, &QToolButton::toggled, this, [this](bool on)
@@ -340,7 +306,7 @@ void PsuFrontPanel::showArmed(bool armed)
     m_arm->setIcon(toggleSwitch(armed, devicePixelRatioF()));
   }
   // armed: the OUT keys framed red, a click switches at once
-  const QString key = ControlBar::keyColour(QColor(0x4a, 0x4d, 0x52), QColor(0xee, 0xee, 0xee));
+  const QString key = keyStyle();
   for (const Strip &s : std::as_const(m_strips))
     s.out->setStyleSheet(armed ? key + QStringLiteral(" QToolButton { border: 2px solid #d82626; }") : key);
 }
@@ -349,10 +315,8 @@ void PsuFrontPanel::showArmed(bool armed)
 
 void PsuFrontPanel::showState(int ch)
 {
-  int k = 0;
-  while (k < int(m_strips.size()) && m_strips[k].ch != ch)
-    ++k;
-  if (k == int(m_strips.size()) || !m_supply)
+  const int k = indexOf(m_strips, ch);
+  if (k < 0 || !m_supply)
     return;
   Strip &s = m_strips[k];
   const PowerSupply::ChannelState st = m_supply->state(ch);
@@ -394,7 +358,7 @@ void PsuFrontPanel::showState(int ch)
   // the knob follows the device once what was sent came back and nobody turns it
   if (voltage.state == PowerSupply::SetState::Confirmed && !s.hasPending && !s.knob->isEditing())
   {
-    if (!m_send->isActive())
+    if (!isSending())
       s.turning = false;
     if (!s.turning)
       s.knob->setValue(voltage.value);
@@ -421,33 +385,28 @@ void PsuFrontPanel::showState(int ch)
 
 void PsuFrontPanel::turned(int ch, double value)
 {
-  for (int k = 0; k < int(m_strips.size()); ++k)
-  {
-    Strip &s = m_strips[k];
-    if (s.ch != ch)
-      continue;
-    m_display->showSetpoint(k, value);
-    s.turning = true;
-    s.pending = value;
-    s.hasPending = true;
-  }
-  if (!m_send->isActive())
-    sendPending();
+  const int k = indexOf(m_strips, ch);
+  if (k < 0)
+    return;
+  m_display->showSetpoint(k, value);
+  Strip &s = m_strips[k];
+  s.turning = true;
+  s.pending = value;
+  s.hasPending = true;
+  sendSoon();
 }
 
 void PsuFrontPanel::turnedCurrent(int ch, double value)
 {
-  for (Strip &s : m_strips)
-    if (s.ch == ch)
-    {
-      s.pendingCurrent = value;
-      s.hasPendingCurrent = true;
-    }
-  if (!m_send->isActive())
-    sendPending();
+  const int k = indexOf(m_strips, ch);
+  if (k < 0)
+    return;
+  m_strips[k].pendingCurrent = value;
+  m_strips[k].hasPendingCurrent = true;
+  sendSoon();
 }
 
-void PsuFrontPanel::sendPending()
+bool PsuFrontPanel::sendPending()
 {
   // what was turned goes once the device answered what went before: a
   // supply settling on a new value does not answer, steps sent meanwhile
@@ -477,16 +436,13 @@ void PsuFrontPanel::sendPending()
       waiting = true;
     }
   }
-  if (waiting)
-  {
-    m_send->start();
-    return;
-  }
-  // nothing more turned: the knobs follow the device again
-  for (int k = 0; k < int(m_strips.size()); ++k)
-    m_strips[k].turning = false;
-  for (const Strip &st : std::as_const(m_strips))
-    showState(st.ch);
+  return waiting;
+}
+
+void PsuFrontPanel::releaseKnobs()
+{
+  for (Strip &s : m_strips)
+    s.turning = false;
 }
 
 void PsuFrontPanel::turnOn(int ch)
