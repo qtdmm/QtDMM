@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/outputregistry.h"
 
-#include "core/functiongenerator.h"
-#include "core/powersupply.h"
+#include "core/outputdevice.h"
 
 #include <QTimer>
 
@@ -20,25 +19,14 @@ OutputRegistry &OutputRegistry::instance()
   return registry;
 }
 
-void OutputRegistry::add(PowerSupply *supply)
+void OutputRegistry::add(OutputDevice *device)
 {
-  if (!supply || m_supplies.contains(supply))
+  if (!device || m_devices.contains(device))
     return;
-  m_supplies << supply;
-  connect(supply, &QObject::destroyed, this, &OutputRegistry::forget);
-  connect(supply, &PowerSupply::offPendingChanged, this, &OutputRegistry::check);
-  connect(supply, &PowerSupply::onRequested, this, [this] { m_allOff = false; });
-  Q_EMIT changed();
-}
-
-void OutputRegistry::add(FunctionGenerator *generator)
-{
-  if (!generator || m_generators.contains(generator))
-    return;
-  m_generators << generator;
-  connect(generator, &QObject::destroyed, this, &OutputRegistry::forget);
-  connect(generator, &FunctionGenerator::offPendingChanged, this, &OutputRegistry::check);
-  connect(generator, &FunctionGenerator::onRequested, this, [this] { m_allOff = false; });
+  m_devices << device;
+  connect(device, &QObject::destroyed, this, &OutputRegistry::forget);
+  connect(device, &OutputDevice::offPendingChanged, this, &OutputRegistry::check);
+  connect(device, &OutputDevice::onRequested, this, [this] { m_allOff = false; });
   Q_EMIT changed();
 }
 
@@ -52,10 +40,7 @@ void OutputRegistry::remove(QObject *device)
 void OutputRegistry::forget(QObject *device)
 {
   // a destroyed device's QPointer is null already: those go too
-  const qsizetype before = m_supplies.size() + m_generators.size();
-  m_supplies.removeIf([device](const QPointer<PowerSupply> &p) { return !p || p == device; });
-  m_generators.removeIf([device](const QPointer<FunctionGenerator> &p) { return !p || p == device; });
-  if (m_supplies.size() + m_generators.size() == before)
+  if (m_devices.removeIf([device](const QPointer<OutputDevice> &p) { return !p || p == device; }) == 0)
     return;
   // closed while it is awaited: nobody can say any more that all are off,
   // the others are waited for all the same (R26-15)
@@ -68,9 +53,7 @@ void OutputRegistry::forget(QObject *device)
 int OutputRegistry::count() const
 {
   int n = 0;
-  for (const auto &p : m_supplies)
-    n += !p.isNull();
-  for (const auto &p : m_generators)
+  for (const auto &p : m_devices)
     n += !p.isNull();
   return n;
 }
@@ -78,10 +61,7 @@ int OutputRegistry::count() const
 QList<QObject *> OutputRegistry::offPending() const
 {
   QList<QObject *> out;
-  for (const auto &p : m_supplies)
-    if (p && p->offPending())
-      out << p.data();
-  for (const auto &p : m_generators)
+  for (const auto &p : m_devices)
     if (p && p->offPending())
       out << p.data();
   return out;
@@ -108,13 +88,7 @@ int OutputRegistry::allOff()
 {
   int n = 0;
   m_asked = 0;   // check() waits until all are asked
-  for (const auto &p : m_supplies)
-    if (p)
-    {
-      p->allOff();
-      ++n;
-    }
-  for (const auto &p : m_generators)
+  for (const auto &p : m_devices)
     if (p)
     {
       p->allOff();

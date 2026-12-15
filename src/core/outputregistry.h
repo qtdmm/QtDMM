@@ -7,8 +7,7 @@
 #include <QPointer>
 #include <QSet>
 
-class FunctionGenerator;
-class PowerSupply;
+class OutputDevice;
 class QTimer;
 
 /// The devices with outputs that are open now - power supplies and
@@ -25,8 +24,7 @@ public:
   /// The one of the process.
   static OutputRegistry &instance();
 
-  void    add(PowerSupply *supply);
-  void    add(FunctionGenerator *generator);
+  void    add(OutputDevice *device);
   void    remove(QObject *device);
   /// Devices with outputs open now.
   int     count() const;
@@ -62,6 +60,5 @@ private:
   QSet<const QObject *> m_unconfirmed;   ///< of them, to compare only: they may be gone
   QTimer *m_late = nullptr;
 
-  QList<QPointer<PowerSupply>> m_supplies;
-  QList<QPointer<FunctionGenerator>> m_generators;
+  QList<QPointer<OutputDevice>> m_devices;   ///< in the order they were added
 };
