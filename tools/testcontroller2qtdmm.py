@@ -61,7 +61,7 @@ MAKERS = ["Rohde & Schwarz", "Rohde&Schwarz", "GW Instek", "East Tester", "Chauv
 # commands taken over from #initCmd: how the instrument triggers and averages.
 # QtDMM sends them at every connecting, so nothing else (QtDMM would refuse
 # *RST, outputs and setpoints anyway)
-START = re.compile(r":?(TRIG\w*\b|INIT\w*\b|ABOR\w*\b|SAMP\w*\b|([A-Z]+:)+NPLC\b)[\w:]*(\s+[\w.+-]+)?$", re.I)
+START = re.compile(r"(TRIG|INIT|ABOR|SAMP)[\w:]*|[A-Z:]+:NPLC", re.I)
 
 
 class Problem(Exception):
@@ -436,7 +436,7 @@ class Converter:
                 settle += int(delay.group(1)) if commands else 0
             elif part and not part.startswith("["):
                 real = None if part.split()[0].lower() in self.scripts else part
-                if real and START.match(real):
+                if real and len(real.split()) <= 2 and START.fullmatch(real.split()[0].lstrip(":")):
                     commands.append(real)
                 elif part.upper() != "*CLS" and not is_question(part):
                     left.append(part)
