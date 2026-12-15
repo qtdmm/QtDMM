@@ -299,17 +299,26 @@ SCPI model.
 
 ```json
 { "vendor": "Acme", "model": "DMM100", "type": "bench_dmm",
-  "interval": 500,
+  "idn": "ACME,DMM100,", "interval": 500,
   "serial": { "baud": 9600, "stopBits": 1 },
   "values": [
     { "query": "MEAS:VOLT?", "unit": "V", "mode": "DC", "name": "Input" },
     { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ] }
 ```
 
+Two complete files, a multimeter with function keys and an electronic load
+with four values, are in
+[assets/scpi-devices](https://github.com/qtdmm/QtDMM/tree/master/assets/scpi-devices)
+of the sources; copy one and change it.
+
 `vendor`, `model` and `values` are needed, the rest is optional:
 
 - `type`: `bench_dmm` (the default), `handheld_dmm`, `thermometer`,
   `environment`, `power_supply`, `generic` ...; it chooses the picture.
+- `idn`: how the instrument's `*IDN?` answer starts, maker and model:
+  `"ACME,DMM100,"` (with the last comma `DMM1000` is not meant), or a list
+  of such texts. *Add device → Network* chooses the model by it. The
+  [SCPI terminal](#scpi-terminal) shows the answer.
 - `interval`: milliseconds between two questions, 50 to 60000, 500 without
   it. An instrument that needs longer than twice this for an answer needs a
   larger one, or its answers are taken for the wrong question.
