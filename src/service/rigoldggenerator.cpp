@@ -7,6 +7,7 @@
 #include "device/scpi/scpi.h"
 #include "device/decoders/rigol_dg.h"
 #include "device/meterconnection.h"
+#include "service/devicelink.h"
 
 namespace
 {
@@ -48,11 +49,7 @@ RigolDgGenerator::RigolDgGenerator(MeterConnection *connection, const QString &m
       m_info.fMax = m.fMax;
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &RigolDgGenerator::gotAnswer);
-  auto follow = [this](MeterConnection::LinkState state)
-  { setConnected(state == MeterConnection::LinkState::Connected); };
-  connect(connection, &MeterConnection::linkStateChanged, this,
-          [follow](MeterConnection::LinkState state, const QString &) { follow(state); });
-  follow(connection->linkState());
+  new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
 }
 
 FunctionGenerator::ChannelInfo RigolDgGenerator::channel(int ch) const

@@ -7,6 +7,7 @@
 
 #include "device/scpi/scpi.h"
 #include "device/meterconnection.h"
+#include "service/devicelink.h"
 
 namespace
 {
@@ -34,11 +35,7 @@ OwonSdsGenerator::OwonSdsGenerator(MeterConnection *connection, QObject *parent)
 {
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &OwonSdsGenerator::gotAnswer);
-  auto follow = [this](MeterConnection::LinkState state)
-  { setConnected(state == MeterConnection::LinkState::Connected); };
-  connect(connection, &MeterConnection::linkStateChanged, this,
-          [follow](MeterConnection::LinkState state, const QString &) { follow(state); });
-  follow(connection->linkState());
+  new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
 }
 
 FunctionGenerator::ChannelInfo OwonSdsGenerator::channel(int ch) const
