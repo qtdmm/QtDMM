@@ -31,6 +31,7 @@
 #include "device/decoders/korad.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
+#include "service/devicelink.h"
 #include "service/scpipowersupply.h"
 #include "device/decoders/owon_sds.h"
 #include "service/owonsdsgenerator.h"
@@ -99,9 +100,7 @@ public:
         setFault(0, r.error);   // OVP, OCP, OTP, Failure: until it clears
       }
     });
-    connect(connection, &MeterConnection::linkStateChanged, this,
-            [this](MeterConnection::LinkState state, const QString &) { followLink(state); });
-    followLink(connection->linkState());
+    m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
   }
 
   bool confirmOutputOn() const override { return true; }
@@ -125,13 +124,13 @@ public:
 protected:
   void sendValue(int ch, Value v, double value) override
   {
-    m_sent.start();
+    m_link->sent();
     if (ch != 0 || !m_connection->queueScpiQuery(query(v), command(v, value)))
       failValue(ch, v, tr("Not connected"));
   }
   void sendOutput(int ch, bool on) override
   {
-    m_sent.start();
+    m_link->sent();
     if (ch == 0)
       m_connection->queueScpiQuery(m_commands.outputQuery, on ? m_commands.outputOn : m_commands.outputOff);
   }
@@ -175,18 +174,6 @@ private:
     return QString::number(value, 'f', decimals).rightJustified(width, QLatin1Char('0')).toLatin1();
   }
 
-  /// While the supply settles on a new setpoint it does not answer: a
-  /// timeout then is no lost link, the front stays live (redesign 29.11.).
-  void followLink(MeterConnection::LinkState state)
-  {
-    const bool settling = state == MeterConnection::LinkState::Timeout && m_sent.isValid()
-                          && m_sent.elapsed() < kSettleMs;
-    // the link says only when it changes: looked again once the time is over (R26-14)
-    if (settling)
-      QTimer::singleShot(int(kSettleMs - m_sent.elapsed()) + 50, this, [this] { followLink(m_connection->linkState()); });
-    setConnected(state == MeterConnection::LinkState::Connected || settling);
-  }
-
   void gotAnswer(const QByteArray &asked, const QString &answer)
   {
     bool ok = false;
@@ -212,10 +199,9 @@ private:
       }
   }
 
-  static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet
   MeterConnection *m_connection;
+  DeviceLink *m_link = nullptr;
   SupplyCommands m_commands;
-  QElapsedTimer m_sent;   ///< since the last request
   double m_voltageMax = 60;
   double m_currentMax = 10;
 };

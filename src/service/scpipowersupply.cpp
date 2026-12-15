@@ -3,12 +3,12 @@
 #include "service/scpipowersupply.h"
 
 #include <QRegularExpression>
-#include <QTimer>
 
 #include <cmath>
 
 #include "device/scpi/scpi.h"
 #include "device/meterconnection.h"
+#include "service/devicelink.h"
 
 ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const QString &model, QObject *parent)
   : PowerSupply(parent), m_connection(connection)
@@ -24,9 +24,7 @@ ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const QString &mod
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiPowerSupply::gotAnswer);
   connect(connection, &MeterConnection::response, this, &ScpiPowerSupply::gotReading);
-  connect(connection, &MeterConnection::linkStateChanged, this,
-          [this](MeterConnection::LinkState state, const QString &) { followLink(int(state)); });
-  followLink(int(connection->linkState()));
+  m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
 }
 
 PowerSupply::ChannelInfo ScpiPowerSupply::channel(int ch) const
@@ -67,7 +65,7 @@ void ScpiPowerSupply::sendValue(int ch, Value v, double value)
     failValue(ch, v, tr("Not supported by this supply"));
     return;
   }
-  m_sent.start();
+  m_link->sent();
   // the command on its channel (1-based), then its question
   const int n = ch + 1;
   if (ch < 0 || ch >= m_channels
@@ -79,7 +77,7 @@ void ScpiPowerSupply::sendValue(int ch, Value v, double value)
 
 void ScpiPowerSupply::sendOutput(int ch, bool on)
 {
-  m_sent.start();
+  m_link->sent();
   if (ch < 0 || ch >= m_channels)
     return;
   const int n = ch + 1;
@@ -159,16 +157,4 @@ void ScpiPowerSupply::gotReading(const DmmDecoder::DmmResponse &r)
       default: break;
     }
   }
-}
-
-void ScpiPowerSupply::followLink(int state)
-{
-  // while a supply settles on a new setpoint it may not answer: a timeout
-  // then is no lost link, the front stays live (as PolledPowerSupply)
-  const auto link = MeterConnection::LinkState(state);
-  const bool settling = link == MeterConnection::LinkState::Timeout && m_sent.isValid() && m_sent.elapsed() < kSettleMs;
-  // the link says only when it changes: looked again once the time is over (R26-14)
-  if (settling)
-    QTimer::singleShot(int(kSettleMs - m_sent.elapsed()) + 50, this, [this] { followLink(int(m_connection->linkState())); });
-  setConnected(link == MeterConnection::LinkState::Connected || settling);
 }

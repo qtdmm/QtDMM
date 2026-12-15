@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include <QElapsedTimer>
-
 #include "core/powersupply.h"
 #include "device/decoders/scpi_psu.h"
 
+class DeviceLink;
 class MeterConnection;
 
 /// A SCPI bench supply (DecoderScpiPsu: Rigol DP700/DP800, Keysight
@@ -41,14 +40,12 @@ protected:
 private:
   /// The command that sets @p v, empty when the family has none.
   const QByteArray &command(Value v) const;
-  void followLink(int state);
 
-  static constexpr int kSettleMs = 5000;   ///< no answer this long after a request: no link lost yet
   MeterConnection *m_connection;
+  DeviceLink *m_link = nullptr;
   DecoderScpiPsu::Family m_family = DecoderScpiPsu::Family::Rigol;
   DecoderScpiPsu::Commands m_commands;
   DecoderScpiPsu::Rating m_ratings[kMaxChannels] {};
   int m_channels = 1;
   double m_u[kMaxChannels] {}, m_i[kMaxChannels] {};
-  QElapsedTimer m_sent;   ///< since the last request
 };
