@@ -2,25 +2,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/scpipowersupply.h"
 
-#include <QRegularExpression>
-
 #include <cmath>
 
+#include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
 #include "device/meterconnection.h"
 #include "service/devicelink.h"
 
-ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const QString &model, QObject *parent)
-  : PowerSupply(parent), m_connection(connection)
+ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const ScpiSupply &supply, QObject *parent)
+  : PowerSupply(parent), m_connection(connection), m_supply(supply)
 {
-  if (const DecoderScpiPsu::Profile *p = DecoderScpiPsu::profileOf(model))
-  {
-    m_family = p->family;
-    m_channels = qBound(1, p->channels, int(kMaxChannels));
-    for (int ch = 0; ch < m_channels; ++ch)
-      m_ratings[ch] = p->ratings[ch];
-  }
-  m_commands = DecoderScpiPsu::commands(m_family);
+  if (m_supply.channelCount() > kMaxChannels)
+    m_supply.channels.resize(kMaxChannels);
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiPowerSupply::gotAnswer);
   connect(connection, &MeterConnection::scpiRefused, this, &ScpiPowerSupply::gotRefusal);
@@ -30,18 +23,18 @@ ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const QString &mod
 
 PowerSupply::ChannelInfo ScpiPowerSupply::channel(int ch) const
 {
-  const DecoderScpiPsu::Rating &r = m_ratings[qBound(0, ch, kMaxChannels - 1)];
+  const ScpiSupply::Channel r = m_supply.channels.value(ch);
   ChannelInfo info;
-  info.name = QStringLiteral("CH%1").arg(ch + 1);
+  info.name = r.name;
   info.uMin = r.uMin;
   info.uMax = r.uMax;
   info.iMax = r.iMax;
   info.uDecimals = 3;
   info.iDecimals = 3;
   info.caps = SetVoltage | SetCurrent | MeasureCurrent;
-  if (!m_commands.mode.isEmpty())
+  if (!m_supply.mode.isEmpty())
     info.caps |= Regulation;
-  if (!m_commands.ovp.isEmpty())
+  if (!m_supply.ovp.isEmpty())
     info.caps |= Protection;
   return info;
 }
@@ -50,12 +43,12 @@ const QByteArray &ScpiPowerSupply::command(Value v) const
 {
   switch (v)
   {
-    case Value::Current: return m_commands.current;
-    case Value::Ovp:     return m_commands.ovp;
-    case Value::Ocp:     return m_commands.ocp;
+    case Value::Current: return m_supply.current;
+    case Value::Ovp:     return m_supply.ovp;
+    case Value::Ocp:     return m_supply.ocp;
     case Value::Voltage: break;
   }
-  return m_commands.voltage;
+  return m_supply.voltage;
 }
 
 void ScpiPowerSupply::sendValue(int ch, Value v, double value)
@@ -69,54 +62,35 @@ void ScpiPowerSupply::sendValue(int ch, Value v, double value)
   m_link->sent();
   // the command on its channel (1-based), then its question
   const int n = ch + 1;
-  if (ch < 0 || ch >= m_channels
-      || !m_connection->queueScpiQuery(DecoderScpiPsu::onChannel(m_family, m_channels, n, set + '?'),
-                                       DecoderScpiPsu::onChannel(m_family, m_channels, n,
-                                                                 set + ' ' + QByteArray::number(value, 'f', 3))))
+  if (ch < 0 || ch >= channelCount()
+      || !m_connection->queueScpiQuery(m_supply.onChannel(n, set + '?'),
+                                       m_supply.onChannel(n, set + ' ' + QByteArray::number(value, 'f', 3))))
     failValue(ch, v, tr("Not connected"));
 }
 
 void ScpiPowerSupply::sendOutput(int ch, bool on)
 {
   m_link->sent();
-  if (ch < 0 || ch >= m_channels)
+  if (ch < 0 || ch >= channelCount())
     return;
   const int n = ch + 1;
-  m_connection->queueScpiQuery(DecoderScpiPsu::onChannel(m_family, m_channels, n, m_commands.outputQuery),
-                               DecoderScpiPsu::onChannel(m_family, m_channels, n, on ? m_commands.outputOn : m_commands.outputOff));
+  m_connection->queueScpiQuery(m_supply.onChannel(n, m_supply.outputQuery),
+                               m_supply.onChannel(n, on ? m_supply.outputOn : m_supply.outputOff));
 }
 
 void ScpiPowerSupply::sendOff(int ch, bool dropOthers)
 {
-  if (ch < 0 || ch >= m_channels)
+  if (ch < 0 || ch >= channelCount())
     return;
   const int n = ch + 1;
-  m_connection->queueScpiOff(DecoderScpiPsu::onChannel(m_family, m_channels, n, m_commands.outputQuery),
-                             DecoderScpiPsu::onChannel(m_family, m_channels, n, m_commands.outputOff), dropOthers);
-}
-
-int ScpiPowerSupply::channelOf(const QByteArray &query, QByteArray *asked) const
-{
-  // ":INST:NSEL 2;:SOUR:VOLT?" -> channel 1 (0-based), "SOUR:VOLT?"
-  static const QRegularExpression selected(QStringLiteral("^:?INST:NSEL (\\d);:(.+)$"), QRegularExpression::CaseInsensitiveOption);
-  QString rest = QString::fromLatin1(query).trimmed();
-  int ch = 0;
-  if (const QRegularExpressionMatch m = selected.match(rest); m.hasMatch())
-  {
-    ch = m.captured(1).toInt() - 1;
-    rest = m.captured(2);
-  }
-  // one channel: the command as it went, ":SOUR:VOLT?" (Rigol DP711)
-  *asked = rest.toLatin1();
-  return ch < m_channels ? ch : -1;
+  m_connection->queueScpiOff(m_supply.onChannel(n, m_supply.outputQuery),
+                             m_supply.onChannel(n, m_supply.outputOff), dropOthers);
 }
 
 void ScpiPowerSupply::gotRefusal(const QByteArray &query, const QString &message)
 {
   QByteArray asked;
-  const int ch = channelOf(query, &asked);
-  if (ch < 0)
-    return;
+  const int ch = m_supply.channelOf(query, &asked) - 1;
   for (const Value v : kAllValues)
     if (!command(v).isEmpty() && Scpi::sameCommand(asked, command(v) + '?'))
     {
@@ -128,12 +102,10 @@ void ScpiPowerSupply::gotRefusal(const QByteArray &query, const QString &message
 void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
 {
   QByteArray asked;
-  const int ch = channelOf(query, &asked);
-  if (ch < 0)
-    return;
+  const int ch = m_supply.channelOf(query, &asked) - 1;
   auto is = [&asked](const QByteArray &command) { return Scpi::sameCommand(asked, command); };
   const QString reply = answer.trimmed();
-  if (is(m_commands.outputQuery))
+  if (is(m_supply.outputQuery))
   {
     // ON/OFF (Rigol) or 1/0
     if (reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0 || reply == QLatin1String("1"))
@@ -142,7 +114,7 @@ void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
       confirmOutput(ch, false);
     return;
   }
-  if (is(m_commands.mode))
+  if (is(m_supply.mode))
   {
     // Rigol: CV, CC, UR (unregulated)
     const QString mode = reply.toUpper();
@@ -167,7 +139,7 @@ void ScpiPowerSupply::gotReading(const DmmDecoder::DmmResponse &r)
   for (const DmmDecoder::DmmChannel &c : r.channels)
   {
     const int ch = c.id / DecoderScpiPsu::kValuesPerChannel;
-    if (ch < 0 || ch >= m_channels || c.val.isEmpty())
+    if (ch < 0 || ch >= channelCount() || c.val.isEmpty())
       continue;
     switch (c.id % DecoderScpiPsu::kValuesPerChannel)
     {

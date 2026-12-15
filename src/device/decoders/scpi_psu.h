@@ -3,6 +3,7 @@
 #pragma once
 
 #include "device/scpi/decoderscpi.h"
+#include "device/scpi/scpisupply.h"
 
 /// Bench supplies that speak SCPI over USB (USBTMC): Rigol DP700/DP800,
 /// Keysight E36311A/12A/13A, Rohde & Schwarz HMC804x, NGE100B and
@@ -16,7 +17,8 @@
 /// each round, the channel chosen with `INST:NSEL 2` before them in the
 /// same write (libsigrok's way for all three families; Rigol and Keysight
 /// with a colon in front, `:INST:NSEL 2`; a one-channel model without).
-/// The family tells the setting commands apart (control, ScpiPowerSupply).
+/// The family tells the commands apart; supplyOf() gives channels and
+/// commands as one ScpiSupply, for this decoder and for ScpiPowerSupply.
 /// Answers are plain numbers ("12.000", "+1.20000000E+01").
 ///
 /// Values per channel U, I and P = U·I: ids 0 1 2 for channel 1, 3 4 5 for
@@ -29,7 +31,7 @@ public:
   explicit DecoderScpiPsu(FrameFormat::DataFormat df);
 
   int pollInterval() const override { return 100; }
-  /// The model's family and channels set the plan.
+  /// The model's supplyOf() sets the plan.
   void setModel(const QString &model) override;
 
   enum class Family { Rigol, Keysight /* and Agilent, HP */, RohdeSchwarz };
@@ -48,39 +50,24 @@ public:
     int channels;
     Rating ratings[4];
   };
-  /// A family's commands (libsigrok profiles.c), without channel and value.
-  struct Commands
-  {
-    QByteArray select;                          ///< "INST:NSEL"
-    QByteArray voltage, current;                ///< setpoints; "?" reads back
-    QByteArray outputQuery, outputOn, outputOff;
-    QByteArray ovp, ocp;                        ///< thresholds; empty: none
-    QByteArray mode;                            ///< CV/CC query; empty: none
-  };
-  static const Commands &commands(Family family);
-  /// @p command for channel @p ch (1..) of a model with @p channels: as it
-  /// is with one channel, else "INST:NSEL 2;:VOLT 5.000" - one line, so its
-  /// read-back names the channel too.
-  static QByteArray onChannel(Family family, int channels, int ch, const QByteArray &command);
   static const QList<Profile> &profiles();
   /// The profile of @p model ("DP832 *", "Rigol DP832"); nullptr if none.
   static const Profile *profileOf(const QString &model);
-  /// The questions for @p family with @p channels.
-  static QList<Step> planOf(Family family, int channels);
+  /// Channels, ratings and commands of @p model; one without a profile is a
+  /// Rigol with one channel that has no ratings.
+  static ScpiSupply supplyOf(const QString &model);
 
   /// Values per channel: U, I, P.
   static constexpr int kValuesPerChannel = 3;
 
 protected:
-  int planChannels() const override { return m_channels; }
-  /// Keysight and Rohde & Schwarz; not found documented for the Rigol DP.
-  bool asksErrors() const override { return m_family != Family::Rigol; }
+  int planChannels() const override { return m_supply.channelCount(); }
+  bool asksErrors() const override { return m_supply.errors; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:
   static void fill(DmmChannel &c, int id, double value, const QString &unit, const QString &name);
 
-  int m_channels = 1;
-  Family m_family = Family::Rigol;
+  ScpiSupply m_supply;
   double m_voltage[4] = {};   ///< the last voltage of each channel, for P
 };

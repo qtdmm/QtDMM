@@ -15,6 +15,7 @@
 #include "core/functiongenerator.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
+#include "device/decoders/scpi_psu.h"
 #include "device/meterconnection.h"
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
@@ -297,8 +298,8 @@ int main(int argc, char **argv)
       psu->gotAnswer(":INST:NSEL 4;:VOLT?", "11.000");
       check(voltage().state == PowerSupply::SetState::Confirmed && voltage().error.isEmpty(), "set at the supply: no error any more");
     }
-    check(DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::RohdeSchwarz, 4, 2, "VOLT 5.000") == ":INST:NSEL 2;:VOLT 5.000"
-            && DecoderScpiPsu::onChannel(DecoderScpiPsu::Family::Rigol, 1, 1, ":SOUR:VOLT?") == ":SOUR:VOLT?",
+    check(DecoderScpiPsu::supplyOf("HMP4040").onChannel(2, "VOLT 5.000") == ":INST:NSEL 2;:VOLT 5.000"
+            && DecoderScpiPsu::supplyOf("DP711").onChannel(1, ":SOUR:VOLT?") == ":SOUR:VOLT?",
           "a channel's line: INST:NSEL;: before; one channel: as it is");
   }
 

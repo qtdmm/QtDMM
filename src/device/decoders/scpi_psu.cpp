@@ -14,11 +14,6 @@ static const bool registered = []() {
   return true;
 }();
 
-namespace
-{
-enum StepIndex { kVoltage = 0, kCurrent = 1 };
-}   // namespace
-
 const QList<DecoderScpiPsu::Profile> &DecoderScpiPsu::profiles()
 {
   // the ratings from libsigrok's channel_spec (the HMC8041/8042 and
@@ -61,39 +56,64 @@ const QList<DecoderScpiPsu::Profile> &DecoderScpiPsu::profiles()
   return list;
 }
 
-const DecoderScpiPsu::Commands &DecoderScpiPsu::commands(Family family)
-{
-  // libsigrok profiles.c: rigol_dp700/dp800_cmd, keysight_e36300a/agilent_n5700a/hp_6630b_cmd,
-  // rs_hmc8043/nge100b/hmp4040_cmd
-  static const Commands rigol { ":INST:NSEL", ":SOUR:VOLT", ":SOUR:CURR", ":OUTP?", ":OUTP ON", ":OUTP OFF",
-                                ":OUTP:OVP:VAL", ":OUTP:OCP:VAL", ":OUTP:MODE?" };
-  static const Commands keysight { ":INST:NSEL", ":SOUR:VOLT", ":SOUR:CURR", "OUTP:STAT?", "OUTP:STAT ON", "OUTP:STAT OFF",
-                                   ":VOLT:PROT", {}, {} };
-  static const Commands rs { "INST:NSEL", "VOLT", "CURR", "OUTP?", "OUTP ON", "OUTP OFF", "VOLT:PROT:LEV", {}, {} };
-  switch (family)
-  {
-    case Family::Keysight: return keysight;
-    case Family::RohdeSchwarz: return rs;
-    case Family::Rigol: break;
-  }
-  return rigol;
-}
-
 namespace
 {
-// @p command after the channel's choice in one line, the channel @p ch as
-// text ("2", the plan's "{ch}"): the second header from the root again
-// (";:"), so an R&S "VOLT" is not taken as INST:VOLT
-QByteArray selected(const QByteArray &select, const QByteArray &ch, const QByteArray &command)
+/// The commands of @p family, without channels: libsigrok profiles.c,
+/// rigol_dp700/dp800_cmd, keysight_e36300a/agilent_n5700a/hp_6630b_cmd,
+/// rs_hmc8043/nge100b/hmp4040_cmd. All choose the channel with INST:NSEL.
+ScpiSupply familySupply(DecoderScpiPsu::Family family)
 {
-  auto rooted = [](const QByteArray &c) { return c.startsWith(':') ? c.mid(1) : c; };
-  return ':' + rooted(select) + ' ' + ch + ";:" + rooted(command);
+  ScpiSupply s;
+  s.select = ":INST:NSEL {ch}";
+  s.measureVoltage = ":MEAS:VOLT?";
+  s.measureCurrent = ":MEAS:CURR?";
+  s.voltage = ":SOUR:VOLT";
+  s.current = ":SOUR:CURR";
+  switch (family)
+  {
+    case DecoderScpiPsu::Family::Rigol:
+      s.ovp = ":OUTP:OVP:VAL";
+      s.ocp = ":OUTP:OCP:VAL";
+      s.outputQuery = ":OUTP?";
+      s.outputOn = ":OUTP ON";
+      s.outputOff = ":OUTP OFF";
+      s.mode = ":OUTP:MODE?";
+      break;   // SYST:ERR? not found documented for the DP
+    case DecoderScpiPsu::Family::Keysight:
+      s.ovp = ":VOLT:PROT";
+      s.outputQuery = "OUTP:STAT?";
+      s.outputOn = "OUTP:STAT ON";
+      s.outputOff = "OUTP:STAT OFF";
+      s.errors = true;
+      break;
+    case DecoderScpiPsu::Family::RohdeSchwarz:
+      s.select = "INST:NSEL {ch}";
+      s.measureVoltage = "MEAS:VOLT?";
+      s.measureCurrent = "MEAS:CURR?";
+      s.voltage = "VOLT";
+      s.current = "CURR";
+      s.ovp = "VOLT:PROT:LEV";
+      s.outputQuery = "OUTP?";
+      s.outputOn = "OUTP ON";
+      s.outputOff = "OUTP OFF";
+      s.errors = true;
+      break;
+  }
+  return s;
 }
 }   // namespace
 
-QByteArray DecoderScpiPsu::onChannel(Family family, int channels, int ch, const QByteArray &command)
+ScpiSupply DecoderScpiPsu::supplyOf(const QString &model)
 {
-  return channels <= 1 ? command : selected(commands(family).select, QByteArray::number(ch), command);
+  const Profile *p = profileOf(model);
+  ScpiSupply s = familySupply(p ? p->family : Family::Rigol);
+  const int channels = p ? qBound(1, p->channels, 4) : 1;
+  for (int ch = 0; ch < channels; ++ch)
+  {
+    const Rating r = p ? p->ratings[ch] : Rating();
+    s.channels << ScpiSupply::Channel { QStringLiteral("CH%1").arg(ch + 1), r.uMin, r.uMax, r.iMax };
+  }
+  return s;
 }
 
 const DecoderScpiPsu::Profile *DecoderScpiPsu::profileOf(const QString &model)
@@ -111,39 +131,16 @@ const DecoderScpiPsu::Profile *DecoderScpiPsu::profileOf(const QString &model)
   return nullptr;
 }
 
-QList<DecoderScpi::Step> DecoderScpiPsu::planOf(Family family, int channels)
-{
-  // every family chooses the channel with INST:NSEL, as libsigrok does
-  // (Rigol and Keysight with a colon in front); one channel: no choice
-  const QByteArray colon = family == Family::RohdeSchwarz ? QByteArray() : QByteArrayLiteral(":");
-  const bool many = channels > 1;
-  const QByteArray select = many ? colon + "INST:NSEL {ch}" : QByteArray();
-  QList<Step> plan { { colon + "MEAS:VOLT?", select, 0, 1, many }, { colon + "MEAS:CURR?", select, 0, 1, many } };
-  // read back now and then, for the front panel (ScpiPowerSupply): the
-  // output and the mode every 4th round, the setpoints every 8th; one line
-  // with the channel, so the answer names it
-  const Commands &cmd = commands(family);
-  auto control = [&](const QByteArray &query, int every)
-  { plan << Step { many ? selected(cmd.select, "{ch}", query) : query, {}, 0, every, many, true }; };
-  control(cmd.outputQuery, 4);
-  if (!cmd.mode.isEmpty())
-    control(cmd.mode, 4);
-  control(cmd.voltage + '?', 8);
-  control(cmd.current + '?', 8);
-  return plan;
-}
-
-DecoderScpiPsu::DecoderScpiPsu(FrameFormat::DataFormat df) : DecoderScpi(df, planOf(Family::Rigol, 1))
+DecoderScpiPsu::DecoderScpiPsu(FrameFormat::DataFormat df) : DecoderScpi(df, {}), m_supply(supplyOf({}))
 {
   m_name = "ScpiPsu";
+  setPlan(m_supply.plan());
 }
 
 void DecoderScpiPsu::setModel(const QString &model)
 {
-  const Profile *p = profileOf(model);
-  m_channels = p ? qBound(1, p->channels, 4) : 1;
-  m_family = p ? p->family : Family::Rigol;
-  setPlan(planOf(m_family, m_channels));
+  m_supply = supplyOf(model);
+  setPlan(m_supply.plan());
   for (double &u : m_voltage)
     u = 0;
 }
@@ -163,17 +160,17 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::parseAnswer(const Asked &
 {
   Q_UNUSED(id);
   // a bare number cannot tell what it is: only with its question
-  if (!asked.isValid() || asked.step > kCurrent)
+  if (!asked.isValid() || asked.step > ScpiSupply::MeasureCurrent)
     return std::nullopt;
   const Scpi::Number n = Scpi::number(line);
   if (!n.isValue())
     return std::nullopt;
-  const int ch = qBound(1, asked.channel > 0 ? asked.channel : 1, m_channels);
+  const int ch = qBound(1, asked.channel > 0 ? asked.channel : 1, m_supply.channelCount());
   const int base = (ch - 1) * kValuesPerChannel;
-  const QString suffix = m_channels > 1 ? QStringLiteral(" %1").arg(ch) : QString();
+  const QString suffix = m_supply.channelCount() > 1 ? QStringLiteral(" %1").arg(ch) : QString();
 
   m_result = {};
-  if (asked.step == kVoltage)
+  if (asked.step == ScpiSupply::MeasureVoltage)
   {
     m_voltage[ch - 1] = n.value;
     fill(m_result.main(), base, n.value, QStringLiteral("V"), tr("Voltage") + suffix);
