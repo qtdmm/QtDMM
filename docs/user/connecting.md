@@ -439,9 +439,15 @@ testcontroller2qtdmm.py -o scpi-devices "Siglent SDL10xxXxx.txt"
 the script guesses nothing, so it lists what it left out (setup pages, scripts,
 commands sent when connecting other than those for the trigger) and makes no file for a model whose values
 are not clear. A multimeter whose file has a script for the function needs
-`--function "CONF?"` or `"FUNC?"`. Power supplies are read, not set. Device
-files belong to their authors; look after the licence before you pass a
-converted one on.
+`--function "CONF?"` or `"FUNC?"`. Device files belong to their authors; look
+after the licence before you pass a converted one on.
+
+A power supply becomes a `supply` where the file says plainly how it is set,
+read back and switched. The limits come from the setup page's field for the
+same command; where there is none, add `uMax` and `iMax` from the data sheet,
+QtDMM only measures until then. All others are read, not set, and the report
+says why. Compare limits and commands with the manual before you connect
+anything to the supply.
 
 A file with a mistake is left out; the log says which file and which field.
 A device whose file is missing is not connected and says so; it works again

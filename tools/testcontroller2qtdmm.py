@@ -7,7 +7,7 @@ TestController (https://lygte-info.dk/project/TestControllerIntro%20UK.html)
 describes instruments in text files (its folder Devices). This reads those of
 SCPI instruments and writes one JSON file per model for QtDMM's folder
 scpi-devices: what to ask, units, the keys for the functions, the *IDN?
-answer. See "Your own SCPI instrument" in the handbook.
+answer, and for a power supply its channels, limits and commands. See "Your own SCPI instrument" in the handbook.
 
     testcontroller2qtdmm.py -o scpi-devices "Siglent SDL10xxXxx.txt"
     testcontroller2qtdmm.py --list Devices/*.txt
@@ -29,6 +29,7 @@ import re
 import sys
 
 MAX_VALUES = 16
+MAX_CHANNELS = 4   # of a supply
 
 # what QtDMM makes of the answer to CONF? or FUNC? (Scpi::function()), and the
 # key under the display for it; no key: None
@@ -422,6 +423,188 @@ class Converter:
         text = ";".join([commands[0]] + [c if c[0] in ":*" else ":" + c for c in commands[1:]])
         return [("command", text)] + ([("settle", min(settle, 10000))] if settle else [])
 
+    # -- a power supply
+
+    def interface(self, *names):
+        """The command of "#interface name ...", the first of @p names there is."""
+        for name in names:
+            found = [l for l in self.lines if l.tag == "interface" and l.args.split(None, 1)[:1] == [name] and len(l.args.split(None, 1)) > 1]
+            if len({l.args.split(None, 1)[1].strip() for l in found}) > 1:
+                raise Problem("line %d: more than one %s" % (found[1].number, name))
+            if found:
+                return found[0].args.split(None, 1)[1].strip()
+        return None
+
+    def columns(self, name):
+        text = self.interface(name) or ""
+        if not re.fullmatch(r"\d+(\s+\d+)*", text):
+            raise Problem("no %s that names the values" % name)
+        return [int(c) for c in text.split()]
+
+    @staticmethod
+    def channel_command(text, what):
+        """(what chooses the channel, the command) of an #interface text,
+        "{ch}" for "(channel)"."""
+        parts = [p.strip() for p in re.split(r";|\[\|\]", text)]
+        parts = [p.replace("(channel)", "{ch}") for p in parts if p and not re.fullmatch(r"\[[^\]]*\]", p)]
+        if not 1 <= len(parts) <= 2 or (len(parts) == 2 and not re.fullmatch(r":?[A-Za-z][\w:]*(?: \w*)?\{ch\}", parts[0])):
+            raise Problem("%s is no plain command: %s" % (what, text))
+        return (parts[0] if len(parts) == 2 else ""), parts[-1]
+
+    def setpoint(self, what):
+        """(select, command without its value) of what the interface calls
+        setVoltage ...; None when there is none. QtDMM reads it back with
+        "?" behind the command, so the file has to do the same."""
+        names = {"Voltage": ("Voltage", "CHVoltage"), "Current": ("Current", "CHCurrent")}.get(what, (what,))
+        text = self.interface(*["set" + n for n in names])
+        if not text:
+            return None
+        select, command = self.channel_command(text, "set" + what)
+        match = re.fullmatch(r"(:?[A-Za-z][\w:{}]*) \(value\)", command)
+        if not match or re.search(r"[{}]", match.group(1).replace("{ch}", "")):
+            raise Problem("set%s has its value not behind the command: %s" % (what, text))
+        command = match.group(1)
+        back = self.interface(*["get" + n for n in names])
+        if not back:
+            raise Problem("no get%s: whether it was set cannot be read back" % what)
+        if not self.same(self.channel_command(back, "get" + what), (select, command + "?")):
+            raise Problem("get%s does not read back what set%s sets: %s" % (what, what, back))
+        for line in self.lines:
+            reads = [b.split(":read:", 1)[1].strip() for b in line.body if b.lower().startswith(":read:")]
+            # TTi: "V1 12.000"; QtDMM needs the number alone
+            if line.tag == "cmdsetup" and any(b.lower().startswith(":readformat:") for b in line.body) and any(
+                    self.bare(r) == self.bare(command.replace("{ch}", str(ch)) + "?") for r in reads for ch in range(1, MAX_CHANNELS + 1)):
+                raise Problem("line %d: the answer to %s? is more than a number" % (line.number, command))
+        return select, command
+
+    @staticmethod
+    def bare(command):
+        return re.sub(r"\s+", " ", command.strip()).lstrip(":").lower()
+
+    def same(self, a, b):
+        return (self.bare(a[0]), self.bare(a[1])) == (self.bare(b[0]), self.bare(b[1]))
+
+    def output(self):
+        """(select, {"query", "on", "off"})."""
+        text, query = self.interface("setOn"), self.interface("getOn")
+        if not text or not query:
+            raise Problem("no %s: an output that cannot be switched and read back" % ("setOn" if not text else "getOn"))
+        words = re.search(r'\(value\s*\?\s*"([\w ]+)"\s*:\s*"([\w ]+)"\)', text)
+        select, command = self.channel_command(text.replace(words.group(0), "(value)") if words else text, "setOn")
+        on, off = words.groups() if words else ("1", "0")
+        if command.count("(value)") != 1 or not re.fullmatch(r":?[\w:{} ,]*", command.replace("(value)", "")):
+            raise Problem("setOn is no plain command: %s" % text)
+        asked = self.channel_command(query, "getOn")
+        if not is_question(asked[1].replace("{ch}", "1")):
+            raise Problem("getOn is no plain question: %s" % query)
+        if self.bare(asked[0]) != self.bare(select):
+            raise Problem("setOn and getOn choose the channel differently")
+        return select, {"query": asked[1], "on": command.replace("(value)", on), "off": command.replace("(value)", off)}
+
+    @staticmethod
+    def template(texts):
+        """One text for those of channel 1, 2 ...: "MEAS:VOLT? CH{ch}";
+        None when the channel's number is not all that differs."""
+        if len(set(texts)) == 1:
+            return texts[0]
+        for match in re.finditer("1", texts[0]):
+            made = texts[0][:match.start()] + "{ch}" + texts[0][match.end():]
+            if all(made.replace("{ch}", str(ch)) == text for ch, text in enumerate(texts, 1)):
+                return made
+        return None
+
+    def limit(self, select, command, ch):
+        """(lowest, highest, unit) a setup page allows for @p command on
+        channel @p ch: the field that writes this very command. None without
+        one or when several differ."""
+        wanted = [self.bare(p.replace("{ch}", str(ch))) for p in (select, command) if p]
+        found = set()
+        for line in self.lines:
+            if line.tag != "cmdsetup" or line.args.split()[:1] != ["number"]:
+                continue
+            writes = [b.split(":write:", 1)[1] for b in line.body if b.lower().startswith(":write:")]
+            if len(writes) != 1:
+                continue
+            parts = [self.bare(p.strip().rstrip("#")) for p in re.split(r";|\[\|\]", writes[0]) if p.strip()]
+            if parts != wanted:
+                continue
+            number = r"[-+]?\d+(?:\.\d*)?"
+            for text in line.body:
+                match = re.fullmatch(r"(\S+)\s+(%s)\s+(%s)" % (number, number), text)
+                if match and not text.startswith(":"):
+                    found.add((float(match.group(2)), float(match.group(3)), match.group(1)))
+        return found.pop() if len(found) == 1 else None
+
+    def supply(self, values):
+        """"supply" for a power supply whose commands are clear; Problem says
+        why not, it is only read then."""
+        volts, amps = self.columns("readVoltage"), self.columns("readCurrent")
+        if len(volts) != len(amps) or len(volts) > MAX_CHANNELS:
+            raise Problem("%d voltages and %d currents" % (len(volts), len(amps)))
+        voltage, current = self.setpoint("Voltage"), self.setpoint("Current")
+        if not voltage or not current:
+            raise Problem("no setVoltage and setCurrent")
+        select, output = self.output()
+        if len({self.bare(s) for s in (voltage[0], current[0], select)}) != 1:
+            raise Problem("the channel is chosen for some commands only, the output may be that of all channels")
+        out, befores = {}, []
+        for key, columns, unit in (("voltage", volts, "V"), ("current", amps, "A")):
+            if max(columns) >= len(values):
+                raise Problem("no value %d for the %s" % (max(columns), key))
+            asked = [values[c] for c in columns]
+            if any(v.get("unit") != unit or "factor" in v or "field" in v for v in asked):
+                raise Problem("the %s is no answer of its own in %s" % (key, unit))
+            out[key] = self.template([v["query"] for v in asked])
+            befores += [(ch, v.get("before", "")) for ch, v in enumerate(asked, 1)]
+            if not out[key]:
+                raise Problem("the questions for the %s differ by more than the channel" % key)
+        if any(self.bare(before) != self.bare(select.replace("{ch}", str(ch))) for ch, before in befores):
+            raise Problem("the channel is chosen differently for measuring and setting")
+        commands = [out["voltage"], out["current"], voltage[1], current[1]] + list(output.values())
+        if len(volts) > 1 and not select and not all("{ch}" in c for c in commands):
+            raise Problem("a command does not say which channel it is for")
+
+        channels = []
+        for ch in range(1, len(volts) + 1):
+            channel = {"name": "CH%d" % ch}
+            for (_, command), key in ((voltage, "u"), (current, "i")):
+                limit = self.limit(select, command, ch)
+                if limit and limit[1] > max(limit[0], 0) and limit[2].lower()[:1] == ("v" if key == "u" else "a"):
+                    low, high = (int(n) if n == int(n) else n for n in limit[:2])
+                    if key == "u" and low:
+                        channel["uMin"] = low
+                    channel[key + "Max"] = high
+                else:
+                    self.note(None, "%s: no clear limit for %s, so QtDMM only measures: add \"%sMax\" from its data sheet" % (channel["name"], command, key))
+            channels.append(channel)
+        made = {"channels": channels, "measure": out, "voltage": voltage[1], "current": current[1]}
+        if select:
+            made = dict([("select", select)], **made)
+        for what in ("OVP", "OCP"):
+            try:
+                setting = self.setpoint(what)
+                if setting and self.bare(setting[0]) != self.bare(select):
+                    raise Problem("set%s chooses the channel differently" % what)
+                if setting and len(volts) > 1 and not select and "{ch}" not in setting[1]:
+                    raise Problem("set%s does not say which channel it is for" % what)
+            except Problem as e:
+                self.note(None, "%s left out: %s" % (what, e))
+                continue
+            if setting:
+                made[what.lower()] = setting[1]
+        made["output"] = output
+        used = set(volts + amps)
+        for i, value in enumerate(values):
+            if i not in used and value.get("unit") != "W":
+                self.note(None, "value %r left out, a supply has voltage, current and power" % value["name"])
+        if self.interface("setAllOn"):
+            self.note(None, "QtDMM does not switch the output of all channels: %s" % self.interface("setAllOn"))
+        if any(re.search(r"SYST\w*:(REM|RWL)", l.args, re.I) for l in self.lines if l.tag == "initcmd"):
+            self.note(None, "TestController switches it to remote first; if it takes no settings, try \"init\": [ \"SYST:REM\" ]")
+        if all("uMax" in c and "iMax" in c for c in channels):
+            self.note(None, "a supply that QtDMM sets: check limits and commands before something is connected")
+        return made
+
     # -- the start
 
     def start(self):
@@ -483,13 +666,22 @@ class Converter:
         serial = self.serial()
         if serial:
             out["serial"] = serial
-        out["values"] = self.values()
+        values = self.values()
+        if out["type"] == "power_supply":
+            kept = list(self.notes)
+            try:
+                out["supply"] = self.supply(values)
+            except Problem as e:
+                self.notes = kept
+                self.note(None, "only read, not set: %s" % e)
+        if "supply" not in out:
+            out["values"] = values
         out.update(self.start())
-        if any("function" in v for v in out["values"]):
+        if any("function" in v for v in values) and "values" in out:
             keys = self.keys()
             if keys:
                 out["keys"] = keys
-        self.left_out()
+        self.left_out("supply" in out)
         return out
 
     def comment(self):
@@ -497,12 +689,12 @@ class Converter:
         return "Draft made by testcontroller2qtdmm.py from %s%s; not tried" % (
             os.path.basename(self.path), " by " + author.args if author else "")
 
-    def left_out(self):
+    def left_out(self, switched):
         line = first(self.lines, "finalcmd")
         if line:
             self.note(line, "not sent when disconnecting: %s" % line.args)
         line = first(self.lines, "outputoff")
-        if line:
+        if line and not switched:
             self.note(line, "QtDMM does not switch its output, not even off: %s" % line.args)
         eol = first(self.lines, "eol")
         if eol and "\\n" not in eol.args:
@@ -535,7 +727,10 @@ def to_json(description):
 
     rows = []
     for key, value in description.items():
-        if key in ("values", "keys"):
+        if key == "supply":
+            inner = ['    "%s": %s' % (k, short(v)) for k, v in value.items()]
+            rows.append('  "supply": {\n%s\n  }' % ",\n".join(inner))
+        elif key in ("values", "keys"):
             rows.append('  "%s": [\n%s\n  ]' % (key, ",\n".join("    " + short(v) for v in value)))
         else:
             rows.append('  "%s": %s' % (key, short(value)))
@@ -596,7 +791,11 @@ def main(argv=None):
                 with open(full, "w", encoding="utf-8") as f:
                     f.write(to_json(description))
             made += 1
-            print("  %s: %s, %d value(s), %d key(s)" % (title, target, len(description["values"]), len(description.get("keys", []))))
+            if "supply" in description:
+                what = "supply with %d channel(s)" % len(description["supply"]["channels"])
+            else:
+                what = "%d value(s), %d key(s)" % (len(description["values"]), len(description.get("keys", [])))
+            print("  %s: %s, %s" % (title, target, what))
             for note in notes:
                 print("    - " + note)
     print("%d file(s) %s" % (made, "possible" if options.list else "written"))
