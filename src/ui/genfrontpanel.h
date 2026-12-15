@@ -74,6 +74,8 @@ private:
   /// The controls of @p s, in column @p column under its block.
   void          buildStrip(Strip &s, int column);
   const Strip  *strip(int ch) const;
+  /// Why a request failed, of every channel shown: the LCD has one tooltip for all.
+  void          showProblems();
   /// The knob of @p v turned: on the LCD now, to the device soon.
   void          turned(int ch, Value v, double value);
 
