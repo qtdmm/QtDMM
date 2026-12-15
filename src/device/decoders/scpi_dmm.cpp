@@ -27,6 +27,13 @@ DecoderScpiDmm::DecoderScpiDmm(FrameFormat::DataFormat df)
   m_name = "ScpiDmm";
 }
 
+bool DecoderScpiDmm::hasKey(const QString &key, const QString &model) const
+{
+  if (model.startsWith(QLatin1String("34401A")) && (key == QLatin1String("cap") || key == QLatin1String("temp")))
+    return false;
+  return DecoderScpi::hasKey(key, model);
+}
+
 std::optional<DmmDecoder::DmmResponse> DecoderScpiDmm::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(asked);   // the answers tell what they are

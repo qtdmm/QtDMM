@@ -5,7 +5,7 @@ frames_per_reading: 1
 sources:
   - docs/protocols/spec/scpi_dmm.yaml   # synthetic, see note below
 
-# SCPI over USB-TMC, LAN or RS-232 (34401A: 9600 8N2). QtDMM asks, read only:
+# SCPI over USB-TMC, LAN or RS-232 (34401A: 9600 8N2). QtDMM asks:
 #   CONF?  -> "VOLT +1.000000E+01,+3.000000E-06"  function, range, resolution;
 #             "VOLT:AC ...", "CURR ...", "RES ...", "FRES ...", "FREQ ...",
 #             "PER ...", "CAP ...", "CONT", "DIOD", "TEMP RTD,..."; VOLT and
@@ -13,6 +13,11 @@ sources:
 #             change it).
 #   READ?  -> "+1.23450000E+00"  triggers, waits, answers in base units;
 #             +-9.9E37 is the overload.
+# Function keys: CONF:VOLT:DC, CONF:VOLT:AC, CONF:CURR:DC, CONF:CURR:AC,
+# CONF:RES, CONF:CONT, CONF:DIOD, CONF:CAP, CONF:FREQ, CONF:TEMP, each with
+# CONF? behind it in one write (TestController, AgilentHP34401A.txt and
+# Agilent 3441XA.txt); the 34401A has no CAP and no TEMP. No range is set.
+#
 # The commands as libsigrok's scpi-dmm sends them (api.c: cmdset_hp; the
 # 34405A/34460A/34465A cmdset_agilent with INIT + FETCH?, READ? does both).
 #

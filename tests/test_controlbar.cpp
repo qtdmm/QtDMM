@@ -183,6 +183,46 @@ int main(int argc, char **argv)
     check(apart, QString("another meter at the same size: %1 groups apart").arg(shown.size()));
   }
 
+  // --- 3c. a bench multimeter over SCPI: a key per function, lit for the
+  //         one read, not for the one clicked ---
+  {
+    ControlBar scpi;
+    scpi.setConnected(true);
+    scpi.setProtocol(FrameFormat::ScpiDmm, "34465A *");
+    check(!key(scpi, "dcv")->isHidden() && !key(scpi, "temp")->isHidden() && key(scpi, "hold")->isHidden(), "34465A: its function keys");
+    scpi.setProtocol(FrameFormat::ScpiDmm, "34401A *");
+    check(!key(scpi, "ohm")->isHidden() && key(scpi, "cap")->isHidden() && key(scpi, "temp")->isHidden(),
+          "34401A: no capacitance, no temperature");
+    Reading r;
+    r.port.quantity = Quantity::Voltage;
+    r.port.defining = SampleFlag::DC;
+    scpi.showReading(r);
+    QSignalSpy pressed(&scpi, &ControlBar::keyPressed);
+    key(scpi, "acv")->click();
+    check(pressed.size() == 1 && pressed[0][0].toString() == "acv" && key(scpi, "dcv")->isChecked() && !key(scpi, "acv")->isChecked(),
+          "ACV clicked: sent, DCV lit until the meter measures it");
+    r.port.defining = SampleFlag::AC;
+    scpi.showReading(r);
+    check(key(scpi, "acv")->isChecked() && !key(scpi, "dcv")->isChecked(), "AC volts read: ACV lit");
+    r.port.defining = SampleFlag::Diode;
+    scpi.showReading(r);
+    check(key(scpi, "diode")->isChecked() && !key(scpi, "acv")->isChecked() && !key(scpi, "dcv")->isChecked(), "the diode test: its key alone");
+    // another QtDMM: the keys its meter has
+    scpi.setProtocol(FrameFormat::QtDMMRemote, "Remote instance");
+    check(key(scpi, "hold")->isHidden() && key(scpi, "dcv")->isHidden(), "another QtDMM: none known yet");
+    scpi.setKeys({ "select1", "hold" });
+    check(!key(scpi, "hold")->isHidden() && !key(scpi, "select1")->isHidden() && key(scpi, "range")->isHidden(), "then its meter's");
+    if (qEnvironmentVariableIsSet("QTDMM_SHOT"))
+    {
+      scpi.setProtocol(FrameFormat::ScpiDmm, "34465A *");
+      scpi.setTerminal(true);
+      scpi.resize(scpi.sizeHint());
+      scpi.show();
+      QTest::qWait(50);
+      scpi.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/controlbar_scpi.png");
+    }
+  }
+
   // a picture to look at: QTDMM_SHOT=<dir> writes the bar per meter
   if (qEnvironmentVariableIsSet("QTDMM_SHOT"))
   {

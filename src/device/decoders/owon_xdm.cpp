@@ -27,6 +27,12 @@ DecoderOwonXDM::DecoderOwonXDM(FrameFormat::DataFormat df)
   m_name = "OWON XDM";
 }
 
+QByteArray DecoderOwonXDM::keyRequest(const QString &key) const
+{
+  // the XDM wants the sensor named
+  return key == QLatin1String("temp") ? QByteArrayLiteral("CONF:TEMP:RTD PT100") : functionCommand(key);
+}
+
 std::optional<DmmDecoder::DmmResponse> DecoderOwonXDM::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   // FUNC? tells by its words ("VOLT AC", quoted or not), also without a question

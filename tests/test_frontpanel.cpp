@@ -130,7 +130,7 @@ int main(int argc, char **argv)
   {
     QTcpServer instrument;   // takes the connection, answers nothing
     instrument.listen(QHostAddress::LocalHost);
-    const QString scpi = lib.add("Bench SCPI", { { "DMM/model", "Generic SCPI multimeter (CONF?, READ?) *" },
+    const QString scpi = lib.add("Bench SCPI", { { "DMM/model", "Keysight U1241C *" },
                                                  { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(instrument.serverPort()) } });
     QString why;
     MeterController *sctl = session.open(scpi, &why);
@@ -159,6 +159,17 @@ int main(int argc, char **argv)
     }
     check(!function.keysSupported(), "a further function's panel: no second terminal key");
     session.close(scpi);
+
+    // a multimeter with function keys: the row shown
+    const QString bench = lib.add("Bench DMM", { { "DMM/model", "Generic SCPI multimeter (CONF?, READ?) *" },
+                                                 { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(instrument.serverPort()) } });
+    FrontPanel bpanel(&session);
+    bpanel.show();
+    check(session.open(bench), "the bench multimeter opens");
+    bpanel.setValue(ValueRef(0, "device:" + bench));
+    check(bpanel.keysShown() && !bpanel.foldChosen() && bpanel.findChild<QToolButton *>("ui_scpiTerminalKey")->isVisibleTo(&bpanel),
+          "SCPI with function keys: the row shown");
+    session.close(bench);
   }
   check(!panel.findChild<ControlBar *>()->findChild<QToolButton *>("ui_scpiTerminalKey")->isVisibleTo(&panel),
         "no SCPI: no terminal key");
