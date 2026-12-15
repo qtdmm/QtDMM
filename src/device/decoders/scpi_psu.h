@@ -57,6 +57,11 @@ public:
   /// Rigol with one channel that has no ratings.
   static ScpiSupply supplyOf(const QString &model);
 
+  /// The reading in @p line, the answer to @p asked of @p supply's plan():
+  /// ids and names as above. @p voltages keeps each channel's last voltage,
+  /// for P. Also for a supply from a device description (DecoderScpiCustom).
+  static std::optional<DmmResponse> reading(const ScpiSupply &supply, QList<double> &voltages, const Asked &asked, const QString &line);
+
   /// Values per channel: U, I, P.
   static constexpr int kValuesPerChannel = 3;
 
@@ -69,5 +74,5 @@ private:
   static void fill(DmmChannel &c, int id, double value, const QString &unit, const QString &name);
 
   ScpiSupply m_supply;
-  double m_voltage[4] = {};   ///< the last voltage of each channel, for P
+  QList<double> m_voltages;   ///< the last voltage of each channel, for P
 };

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/scpi/scpisupply.h"
 
+#include "device/scpi/scpi.h"
+
 namespace
 {
 /// The channel's choice @p select and @p command in one line, the second
@@ -9,6 +11,8 @@ namespace
 /// INST:VOLT.
 QByteArray selected(const QByteArray &select, const QByteArray &command)
 {
+  if (select.isEmpty())
+    return command;
   auto rooted = [](const QByteArray &c) { return c.startsWith(':') ? c.mid(1) : c; };
   return ':' + rooted(select) + ";:" + rooted(command);
 }
@@ -16,42 +20,33 @@ QByteArray selected(const QByteArray &select, const QByteArray &command)
 
 QByteArray ScpiSupply::onChannel(int ch, const QByteArray &command) const
 {
-  if (channelCount() <= 1)
-    return command;
   return selected(select, command).replace("{ch}", QByteArray::number(ch));
 }
 
-int ScpiSupply::channelOf(const QByteArray &query, QByteArray *asked) const
+int ScpiSupply::channelAsked(const QByteArray &query, const QByteArray &question) const
 {
-  const QByteArray line = query.trimmed();
-  if (channelCount() > 1)
-    for (int ch = 1; ch <= channelCount(); ++ch)
-    {
-      const QByteArray choice = onChannel(ch, {});
-      if (line.size() > choice.size() && qstrnicmp(line.constData(), choice.constData(), size_t(choice.size())) == 0)
-      {
-        *asked = line.mid(choice.size());
-        return ch;
-      }
-    }
-  // one channel: the command as it went, ":SOUR:VOLT?" (Rigol DP711)
-  *asked = line;
-  return 1;
+  if (question.isEmpty())
+    return 0;
+  for (int ch = 1; ch <= channelCount(); ++ch)
+    if (Scpi::sameCommand(query, onChannel(ch, question)))
+      return ch;
+  return 0;
 }
 
 QList<DecoderScpi::Step> ScpiSupply::plan() const
 {
-  const bool many = channelCount() > 1;
-  const QByteArray before = many ? select : QByteArray();
-  QList<DecoderScpi::Step> plan { { measureVoltage, before, 0, 1, many }, { measureCurrent, before, 0, 1, many } };
+  // per channel with one channel too: "{ch}" is replaced
+  QList<DecoderScpi::Step> plan { { measureVoltage, select, 0, 1, true }, { measureCurrent, select, 0, 1, true } };
   // read back now and then, for the front panel (ScpiPowerSupply); one line
   // with the channel, so the answer names it
   auto control = [&](const QByteArray &query, int every)
-  { plan << DecoderScpi::Step { many ? selected(select, query) : query, {}, 0, every, many, true }; };
+  {
+    if (!query.isEmpty())
+      plan << DecoderScpi::Step { selected(select, query), {}, 0, every, true, true };
+  };
   control(outputQuery, 4);
-  if (!mode.isEmpty())
-    control(mode, 4);
-  control(voltage + '?', 8);
-  control(current + '?', 8);
+  control(mode, 4);
+  control(readBack(voltage), 8);
+  control(readBack(current), 8);
   return plan;
 }

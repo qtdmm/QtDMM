@@ -306,12 +306,13 @@ SCPI model.
     { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ] }
 ```
 
-Two complete files, a multimeter with function keys and an electronic load
-with four values, are in
+Complete files, a multimeter with function keys, an electronic load with
+four values and a power supply, are in
 [assets/scpi-devices](https://github.com/qtdmm/QtDMM/tree/master/assets/scpi-devices)
 of the sources; copy one and change it.
 
-`vendor`, `model` and `values` are needed, the rest is optional:
+`vendor`, `model` and `values` (or `supply`, below) are needed, the rest is
+optional:
 
 - `type`: `bench_dmm` (the default), `handheld_dmm`, `thermometer`,
   `environment`, `power_supply`, `generic` ...; it chooses the picture.
@@ -320,7 +321,7 @@ of the sources; copy one and change it.
   of such texts. *Add device → Network* chooses the model by it. The
   [SCPI terminal](#scpi-terminal) shows the answer.
 - `interval`: milliseconds between two questions, 50 to 60000, 500 without
-  it. An instrument that needs longer than twice this for an answer needs a
+  it (a supply: see below). An instrument that needs longer than twice this for an answer needs a
   larger one, or its answers are taken for the wrong question.
 - `serial`: `baud`, `bits`, `stopBits` and `parity` (`none`, `even`, `odd`),
   for an instrument on a serial port; 9600 8N1 without it.
@@ -385,6 +386,45 @@ that does not know `*OPC?`. With `"errors": true` it asks `SYST:ERR?` then
 and shows why the instrument refused. A key is also pressed by
 `QTDMM:KEY "own:zero"` over SCPI, so think twice before giving one to an
 output.
+
+**A power supply** has `supply` instead of `values`. QtDMM gives it the same
+front panel as the [supplies it knows](#scpi-bench-supplies-rigol-dp-keysight-agilent-hp-rs):
+it measures voltage, current and power of each channel and sets what the
+file has a command for.
+
+```json
+{ "vendor": "Acme", "model": "PSU302", "idn": "ACME,PSU302,", "errors": true,
+  "supply": {
+    "select": "INST:NSEL {ch}",
+    "channels": [ { "name": "CH1", "uMax": 30, "iMax": 2 },
+                  { "name": "CH2", "uMax": 6, "iMax": 5 } ],
+    "measure": { "voltage": "MEAS:VOLT?", "current": "MEAS:CURR?" },
+    "voltage": "VOLT", "current": "CURR", "ovp": "VOLT:PROT",
+    "output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" } } }
+```
+
+- `channels`: 1 to 4, with what each can set: `uMax`, `iMax` and, where it
+  is not 0 V, `uMin`. QtDMM never asks for more than that.
+- `select`: the command that chooses a channel; `{ch}` is its number, from 1.
+  It goes out in one line with each command. An instrument with the channel
+  in its commands has `{ch}` there instead: `"voltage": "CH{ch}:VOLT"`. With
+  one channel neither is needed.
+- `measure`: the questions for the output's voltage and current.
+- `voltage`, `current`, `ovp`, `ocp`: the commands for the setpoints and the
+  protection, without a value. QtDMM sends `VOLT 5.000` and asks `VOLT?`
+  behind it; a setpoint counts only when the supply gives it back.
+- `output`: `query` has to answer `ON` or `1`, `OFF` or `0`.
+- `mode`: a question that answers `CV` or `CC`.
+- `interval`: 50 to 300, 200 without it.
+
+Setting needs `uMax` and `iMax` of every channel, `voltage` and all three of
+`output`. Without one of them the supply is only measured, and the log says
+which one is missing. Switching an output on asks first, or ARM; ALL OFF and
+Ctrl+Pause switch it off.
+
+Try a new file with nothing connected to the supply, and compare its display
+with QtDMM's: limits that are too high or an `off` that does something else
+are mistakes QtDMM cannot see.
 
 **From TestController:** its device files (folder `Devices`) describe many
 SCPI instruments too. The Python script

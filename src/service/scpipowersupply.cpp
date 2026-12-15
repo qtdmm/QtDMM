@@ -5,7 +5,6 @@
 #include <cmath>
 
 #include "device/decoders/scpi_psu.h"
-#include "device/scpi/scpi.h"
 #include "device/meterconnection.h"
 #include "service/devicelink.h"
 
@@ -31,7 +30,9 @@ PowerSupply::ChannelInfo ScpiPowerSupply::channel(int ch) const
   info.iMax = r.iMax;
   info.uDecimals = 3;
   info.iDecimals = 3;
-  info.caps = SetVoltage | SetCurrent | MeasureCurrent;
+  info.caps = SetVoltage | MeasureCurrent;
+  if (!m_supply.current.isEmpty())
+    info.caps |= SetCurrent;
   if (!m_supply.mode.isEmpty())
     info.caps |= Regulation;
   if (!m_supply.ovp.isEmpty())
@@ -63,7 +64,7 @@ void ScpiPowerSupply::sendValue(int ch, Value v, double value)
   // the command on its channel (1-based), then its question
   const int n = ch + 1;
   if (ch < 0 || ch >= channelCount()
-      || !m_connection->queueScpiQuery(m_supply.onChannel(n, set + '?'),
+      || !m_connection->queueScpiQuery(m_supply.onChannel(n, ScpiSupply::readBack(set)),
                                        m_supply.onChannel(n, set + ' ' + QByteArray::number(value, 'f', 3))))
     failValue(ch, v, tr("Not connected"));
 }
@@ -89,36 +90,31 @@ void ScpiPowerSupply::sendOff(int ch, bool dropOthers)
 
 void ScpiPowerSupply::gotRefusal(const QByteArray &query, const QString &message)
 {
-  QByteArray asked;
-  const int ch = m_supply.channelOf(query, &asked) - 1;
   for (const Value v : kAllValues)
-    if (!command(v).isEmpty() && Scpi::sameCommand(asked, command(v) + '?'))
+    if (const int ch = m_supply.channelAsked(query, ScpiSupply::readBack(command(v))); ch > 0)
     {
-      failValue(ch, v, message);
+      failValue(ch - 1, v, message);
       return;
     }
 }
 
 void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
 {
-  QByteArray asked;
-  const int ch = m_supply.channelOf(query, &asked) - 1;
-  auto is = [&asked](const QByteArray &command) { return Scpi::sameCommand(asked, command); };
   const QString reply = answer.trimmed();
-  if (is(m_supply.outputQuery))
+  if (const int ch = m_supply.channelAsked(query, m_supply.outputQuery); ch > 0)
   {
     // ON/OFF (Rigol) or 1/0
     if (reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0 || reply == QLatin1String("1"))
-      confirmOutput(ch, true);
+      confirmOutput(ch - 1, true);
     else if (reply.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0 || reply == QLatin1String("0"))
-      confirmOutput(ch, false);
+      confirmOutput(ch - 1, false);
     return;
   }
-  if (is(m_supply.mode))
+  if (const int ch = m_supply.channelAsked(query, m_supply.mode); ch > 0)
   {
     // Rigol: CV, CC, UR (unregulated)
     const QString mode = reply.toUpper();
-    setMode(ch, mode == QLatin1String("CV") ? Mode::CV : mode == QLatin1String("CC") ? Mode::CC : Mode::None);
+    setMode(ch - 1, mode == QLatin1String("CV") ? Mode::CV : mode == QLatin1String("CC") ? Mode::CC : Mode::None);
     return;
   }
   bool ok = false;
@@ -126,9 +122,9 @@ void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
   if (!ok || !std::isfinite(value))
     return;
   for (const Value v : kAllValues)
-    if (is(command(v) + '?'))
+    if (const int ch = m_supply.channelAsked(query, ScpiSupply::readBack(command(v))); ch > 0)
     {
-      confirmValue(ch, v, value);
+      confirmValue(ch - 1, v, value);
       return;
     }
 }

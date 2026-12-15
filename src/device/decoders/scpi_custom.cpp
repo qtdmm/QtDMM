@@ -3,6 +3,7 @@
 #include "device/decoders/scpi_custom.h"
 
 #include "core/siprefix.h"
+#include "device/decoders/scpi_psu.h"
 
 namespace
 {
@@ -29,6 +30,12 @@ void DecoderScpiCustom::setModel(const QString &model)
   m_description = d ? *d : ScpiDescription();
   m_functionQueries.clear();
   m_functions.clear();
+  m_voltages.clear();
+  if (m_description.supply)
+  {
+    setPlan(m_description.supply->plan());
+    return;
+  }
   QList<Step> plan;
   for (const ScpiDescription::Value &v : std::as_const(m_description.values))
     if (!v.function.isEmpty() && !m_functionQueries.contains(v.function))
@@ -100,6 +107,8 @@ bool DecoderScpiCustom::fill(DmmChannel &c, int id, const ScpiDescription::Value
 std::optional<DmmDecoder::DmmResponse> DecoderScpiCustom::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);
+  if (m_description.supply)
+    return DecoderScpiPsu::reading(*m_description.supply, m_voltages, asked, line);
   // a bare number cannot tell what it is: only with its question
   if (!asked.isValid())
     return std::nullopt;

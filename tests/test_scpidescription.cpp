@@ -129,6 +129,72 @@ int main(int argc, char **argv)
   refused(file(volt, R"("errors": 1, )"), "errors");
   refused(file(volt, R"("confirm": "X", )"), "confirm");
 
+  // 2b. a supply: what it needs to be set, else only measured
+  {
+    const QByteArray limits = R"({ "uMax": 30, "iMax": 3 })";
+    const QByteArray measure = R"("measure": { "voltage": "MEAS:VOLT?", "current": "MEAS:CURR?" })";
+    const QByteArray output = R"("output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" })";
+    auto supply = [&](const QByteArray &channels, const QByteArray &more, const QByteArray &root = {})
+    {
+      return R"({ "vendor": "Acme", "model": "PSU", )" + root + R"("supply": { "channels": [ )" + channels + " ], " + measure
+             + (more.isEmpty() ? "" : ", ") + more + " } }";
+    };
+    const QByteArray sets = R"("voltage": "VOLT", "current": "CURR", )" + output;
+    QString error;
+    const auto d = ScpiDescription::fromJson(supply(limits + R"(, { "name": "Aux", "uMin": -5, "uMax": 0, "iMax": 1 })",
+                                                    R"("select": "INST:NSEL {ch}", "ovp": "VOLT:PROT", "mode": "OUTP:MODE?", )" + sets, R"("errors": true, )"), &error);
+    check(d && d->supply && d->supply->settable() && d->readOnly.isEmpty() && d->supply->errors, "a supply that is set: " + error);
+    if (d && d->supply)
+    {
+      check(d->type == DeviceType::PowerSupply && d->interval == 200 && d->info().valueCount() == 6, "its kind, interval and U, I, P per channel");
+      check(d->supply->channels[0].name == "CH1" && d->supply->channels[1].name == "Aux" && d->supply->channels[1].uMin == -5, "its channels");
+      check(d->supply->onChannel(2, "VOLT -3") == ":INST:NSEL 2;:VOLT -3", "a command for a channel");
+    }
+    const auto numbered = ScpiDescription::fromJson(
+      R"({ "vendor": "Acme", "model": "PSU", "supply": { "channels": [ {"uMax": 30, "iMax": 3}, {"uMax": 30, "iMax": 3} ],
+         "measure": { "voltage": "MEAS:VOLT? CH{ch}", "current": "MEAS:CURR? CH{ch}" }, "voltage": "CH{ch}:VOLT",
+         "output": { "query": "OUTP? CH{ch}", "on": "OUTP CH{ch},ON", "off": "OUTP CH{ch},OFF" } } })", &error);
+    check(numbered && numbered->supply->settable() && numbered->supply->onChannel(2, "CH{ch}:VOLT 5") == "CH2:VOLT 5"
+            && numbered->supply->channelAsked("CH2:VOLT?", "CH{ch}:VOLT?") == 2, "the channel in the command: " + error);
+    // only measured, and why
+    auto readOnly = [&](const QByteArray &json, const QString &why)
+    {
+      const auto r = ScpiDescription::fromJson(json, &error);
+      const bool nothing = r && r->supply && !r->supply->settable() && r->supply->plan().size() == 2
+                           && (r->supply->voltage + r->supply->ovp + r->supply->outputOn).isEmpty();
+      check(nothing && r->readOnly.contains(why) && r->readOnly.isEmpty() == why.isEmpty(), "only measured, \"" + why + "\": " + (r ? r->readOnly : error));
+    };
+    readOnly(supply(limits, ""), "");
+    readOnly(supply("{}", ""), "");
+    readOnly(supply(R"({ "iMax": 3 })", sets), "uMax");
+    readOnly(supply(R"({ "uMax": 30 })", sets), "iMax");
+    readOnly(supply(limits, R"("voltage": "VOLT")"), "query");
+    readOnly(supply(limits, R"("voltage": "VOLT", "output": { "query": "OUTP?", "on": "OUTP ON" })"), "off");
+    readOnly(supply(limits, R"("current": "CURR", )" + output), "voltage");
+    // mistakes
+    refused(supply("", sets), "channels");
+    refused(supply((limits + ",").repeated(4) + limits, sets), "channels");
+    refused(supply(R"({ "uMax": "30", "iMax": 3 })", sets), "uMax");
+    refused(supply(R"({ "uMin": 5, "uMax": 5, "iMax": 3 })", sets), "uMax");
+    refused(supply(R"({ "uMax": 30, "iMax": 0 })", sets), "iMax");
+    refused(supply(limits + "," + limits, sets), "{ch}");
+    refused(supply(limits, R"("select": "INST:NSEL 1")"), "select");
+    refused(supply(limits, R"("select": "OUTP{ch} ON")"), "select");
+    refused(supply(limits, R"("voltage": "VOLT 5")"), "voltage");
+    refused(supply(limits, R"("voltage": "VOLT?")"), "voltage");
+    refused(supply(limits, R"("mode": "OUTP:MODE")"), "mode");
+    refused(supply(limits, R"("voltage": "VOLT", "output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP ON" })"), "off");
+    refused(supply(limits, sets, R"("values": [ { "query": "V?" } ], )"), "values");
+    refused(supply(limits, sets, R"("interval": 1000, )"), "interval");
+    refused(R"({ "vendor": "Acme", "model": "PSU", "supply": { "channels": [ {} ] } })", "measure");
+    refused(R"({ "vendor": "Acme", "model": "PSU", "supply": 5 })", "supply");
+    // the log names what a file lacks, the supply is there all the same
+    QTemporaryDir folder;
+    write(folder.filePath("psu.json"), supply(R"({ "uMax": 30 })", sets));
+    const QStringList said = ScpiDescription::loadDir(folder.path());
+    check(said.size() == 1 && said[0].contains("only measured") && said[0].contains("iMax") && ScpiDescription::of("PSU"), "told: " + said.join(" | "));
+  }
+
   // 3. the folder: good files in the device table, a message for the others
   QTemporaryDir dir;
   const size_t before = DmmDecoder::getDeviceConfigurations().size();

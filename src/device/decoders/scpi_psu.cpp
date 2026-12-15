@@ -108,6 +108,8 @@ ScpiSupply DecoderScpiPsu::supplyOf(const QString &model)
   const Profile *p = profileOf(model);
   ScpiSupply s = familySupply(p ? p->family : Family::Rigol);
   const int channels = p ? qBound(1, p->channels, 4) : 1;
+  if (channels == 1)
+    s.select.clear();
   for (int ch = 0; ch < channels; ++ch)
   {
     const Rating r = p ? p->ratings[ch] : Rating();
@@ -141,8 +143,7 @@ void DecoderScpiPsu::setModel(const QString &model)
 {
   m_supply = supplyOf(model);
   setPlan(m_supply.plan());
-  for (double &u : m_voltage)
-    u = 0;
+  m_voltages.clear();
 }
 
 void DecoderScpiPsu::fill(DmmChannel &c, int id, double value, const QString &unit, const QString &name)
@@ -159,24 +160,34 @@ void DecoderScpiPsu::fill(DmmChannel &c, int id, double value, const QString &un
 std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);
+  const auto result = reading(m_supply, m_voltages, asked, line);
+  if (result)
+    m_result = *result;
+  return result;
+}
+
+std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::reading(const ScpiSupply &supply, QList<double> &voltages, const Asked &asked,
+                                                               const QString &line)
+{
   // a bare number cannot tell what it is: only with its question
   if (!asked.isValid() || asked.step > ScpiSupply::MeasureCurrent)
     return std::nullopt;
   const Scpi::Number n = Scpi::number(line);
   if (!n.isValue())
     return std::nullopt;
-  const int ch = qBound(1, asked.channel > 0 ? asked.channel : 1, m_supply.channelCount());
+  voltages.resize(supply.channelCount());
+  const int ch = qBound(1, asked.channel, supply.channelCount());
   const int base = (ch - 1) * kValuesPerChannel;
-  const QString suffix = m_supply.channelCount() > 1 ? QStringLiteral(" %1").arg(ch) : QString();
+  const QString suffix = supply.channelCount() > 1 ? QStringLiteral(" %1").arg(ch) : QString();
 
-  m_result = {};
+  DmmResponse result;
   if (asked.step == ScpiSupply::MeasureVoltage)
   {
-    m_voltage[ch - 1] = n.value;
-    fill(m_result.main(), base, n.value, QStringLiteral("V"), tr("Voltage") + suffix);
-    return m_result;
+    voltages[ch - 1] = n.value;
+    fill(result.main(), base, n.value, QStringLiteral("V"), tr("Voltage") + suffix);
+    return result;
   }
-  fill(m_result.main(), base + 1, n.value, QStringLiteral("A"), tr("Current") + suffix);
-  fill(m_result.addChannel(base + 2), base + 2, m_voltage[ch - 1] * n.value, QStringLiteral("W"), tr("Power") + suffix);
-  return m_result;
+  fill(result.main(), base + 1, n.value, QStringLiteral("A"), tr("Current") + suffix);
+  fill(result.addChannel(base + 2), base + 2, voltages[ch - 1] * n.value, QStringLiteral("W"), tr("Power") + suffix);
+  return result;
 }
