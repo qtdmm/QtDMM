@@ -155,9 +155,33 @@ ControlBar::ControlBar(QWidget *parent) :
     }
     m_groups << group;
   }
+  auto *group = new QFrame(this);
+  auto *row = new QHBoxLayout(group);
+  row->setContentsMargins(0, 0, 0, 0);
+  m_terminal = new QToolButton(group);
+  m_terminal->setObjectName("ui_scpiTerminalKey");
+  m_terminal->setText(QStringLiteral("SCPI"));
+  m_terminal->setToolTip(terminalTip());
+  m_terminal->setToolButtonStyle(Qt::ToolButtonTextOnly);
+  row->addWidget(m_terminal);
+  group->hide();
+  m_groups << group;
+  connect(m_terminal, &QToolButton::clicked, this, &ControlBar::terminalRequested);
+
   setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
   setConnected(false);
+}
+
+void ControlBar::setTerminal(bool available)
+{
+  m_terminal->parentWidget()->setVisible(available);
+  relayout();
+}
+
+QString ControlBar::terminalTip()
+{
+  return tr("SCPI terminal: talk with the instrument by hand, between QtDMM's own questions");
 }
 
 bool ControlBar::supported(const DmmDecoder::DMMInfo &info)
@@ -178,6 +202,7 @@ void ControlBar::setConnected(bool connected)
   m_connected = connected;
   for (QToolButton *b : std::as_const(m_keys))
     b->setEnabled(connected);
+  m_terminal->setEnabled(connected);
 }
 
 void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &model)
@@ -203,6 +228,8 @@ void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &mode
   // a group without a key of this meter takes no place
   for (QWidget *g : std::as_const(m_groups))
   {
+    if (g == m_terminal->parentWidget())   // setTerminal()
+      continue;
     bool any = false;
     for (QToolButton *b : g->findChildren<QToolButton *>())
       any = any || !b->isHidden();

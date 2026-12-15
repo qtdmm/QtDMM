@@ -10,6 +10,8 @@
 #include <QDebug>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QHostAddress>
+#include <QTcpServer>
 #include <QToolButton>
 
 #include "core/devicelibrary.h"
@@ -122,6 +124,44 @@ int main(int argc, char **argv)
     check(octl && !octl->isWanted() && NodeRunner::of(octl)->node()->isOn(), "an old formula off: disconnected, on");
     session.close(old);
   }
+
+  // 3d. an SCPI multimeter without keys: its terminal's key alone, folded
+  // until the user wants it; what was chosen is told, the default is not
+  {
+    QTcpServer instrument;   // takes the connection, answers nothing
+    instrument.listen(QHostAddress::LocalHost);
+    const QString scpi = lib.add("Bench SCPI", { { "DMM/model", "Generic SCPI multimeter (CONF?, READ?) *" },
+                                                 { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(instrument.serverPort()) } });
+    QString why;
+    MeterController *sctl = session.open(scpi, &why);
+    FrontPanel spanel(&session);
+    spanel.show();
+    spanel.setValue(ValueRef(0, "device:" + scpi));
+    auto *key = spanel.findChild<ControlBar *>()->findChild<QToolButton *>("ui_scpiTerminalKey");
+    check(sctl && spanel.keysSupported() && spanel.isFolded() && !spanel.foldChosen() && !key->isVisibleTo(&spanel),
+          "SCPI, no keys: the row folded by default " + why);
+    spanel.setFolded(false);
+    check(key->isVisibleTo(&spanel) && spanel.foldChosen() == std::optional<bool>(false), "unfolded: the SCPI key, chosen");
+    spanel.updateKeys();
+    check(!spanel.isFolded(), "the choice stays");
+    QSignalSpy terminal(&spanel, &FrontPanel::terminalRequested);
+    key->setEnabled(true);
+    key->click();
+    check(terminal.size() == 1 && terminal.first().first().toString() == scpi, "the key asks for its terminal");
+    FrontPanel function(&session);
+    function.setMeasurementOnly(true);
+    function.setValue(ValueRef(0, "device:" + scpi));
+    if (qEnvironmentVariableIsSet("QTDMM_SHOT"))
+    {
+      spanel.resize(360, 240);
+      QCoreApplication::processEvents();
+      spanel.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/scpi_panel.png");
+    }
+    check(!function.keysSupported(), "a further function's panel: no second terminal key");
+    session.close(scpi);
+  }
+  check(!panel.findChild<ControlBar *>()->findChild<QToolButton *>("ui_scpiTerminalKey")->isVisibleTo(&panel),
+        "no SCPI: no terminal key");
 
   // 4. closed: no value again, the value kept
   session.close(sim);

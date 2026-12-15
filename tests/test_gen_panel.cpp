@@ -193,6 +193,30 @@ int main(int argc, char **argv)
     }
   }
 
+  // the SCPI terminal's key, also with one channel
+  for (int channels : { 1, 2 })
+  {
+    TestGen g(channels);
+    GenFrontPanel front(&g);
+    check(!front.findChild<QToolButton *>("ui_scpiTerminalKey"), "no SCPI: no terminal key");
+    front.setTerminal(true);
+    front.setTerminalEnabled(false);
+    g.setSettings(0, FG::ChannelSettings());   // built anew
+    const QList<QToolButton *> keys = front.findChildren<QToolButton *>("ui_scpiTerminalKey");
+    check(keys.size() == 1 && !keys.first()->isEnabled() && (front.allOffKey() != nullptr) == (channels == 2),
+          "SCPI: one terminal key, not connected: grey");
+    int asked = 0;
+    QObject::connect(&front, &OutputFront::terminalRequested, [&] { ++asked; });
+    front.setTerminalEnabled(true);
+    keys.first()->click();
+    check(asked == 1, "its click asks for the terminal");
+    if (!qEnvironmentVariableIsEmpty("TEST_DISPLAY_DUMP"))
+    {
+      front.resize(560, 380);
+      front.grab().save(qEnvironmentVariable("TEST_DISPLAY_DUMP") + QString("/gen_scpi_%1.png").arg(channels));
+    }
+  }
+
   // the channels editor
   {
     TestGen g(2);

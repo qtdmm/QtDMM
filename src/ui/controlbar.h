@@ -24,6 +24,9 @@ class QToolButton;
 /// another key (inrush, peak capture: "fn_a_long", "fn_ncv_long"). The keys are enabled while the meter is
 /// connected; setProtocol() hides those the meter does not have (PEAK on
 /// the UT60BT). MainWindow sends them (MeterController::pressKey()).
+///
+/// A device that speaks SCPI has the key "SCPI" at the right end
+/// (setTerminal()): its SCPI terminal, no key of the meter.
 class ControlBar : public QWidget
 {
   Q_OBJECT
@@ -37,6 +40,10 @@ public:
   /// Shows the keys the meter @p model has, read by the decoder of @p format
   /// (DmmDecoder::hasKey()).
   void setProtocol(FrameFormat::DataFormat format, const QString &model);
+  /// The key of the SCPI terminal shown; after setProtocol().
+  void setTerminal(bool available);
+  /// What the key of the SCPI terminal does, here and on OutputFront.
+  static QString terminalTip();
   /// A key in a colour of its own (a style sheet): darker while pressed or
   /// on, faded while off. HOLD is blue, as on the meters (and a node's HOLD).
   static QString keyColour(const QColor &face, const QColor &text);
@@ -57,6 +64,8 @@ public Q_SLOTS:
 Q_SIGNALS:
   /// One of DmmDecoder::keyNames() (DmmDecoder::keyRequest()).
   void keyPressed(const QString &key);
+  /// The SCPI terminal for this device.
+  void terminalRequested();
 
 protected:
   void resizeEvent(QResizeEvent *event) override;
@@ -65,6 +74,7 @@ protected:
 private:
   QList<QWidget *> m_groups;
   QList<QToolButton *> m_keys;
+  QToolButton *m_terminal = nullptr;   ///< not in m_keys: no key of the meter
   QToolButton *m_hold = nullptr;
   QToolButton *m_auto = nullptr;
   QToolButton *m_rel = nullptr;

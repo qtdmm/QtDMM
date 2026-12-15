@@ -276,7 +276,8 @@ after the command when it is picked.
 
 For a device QtDMM has connected and reads over SCPI (SCPI supplies,
 OWON SPM/SDS/XDM, Rigol DG, OpenOSC, another QtDMM ...), *SCPI terminal...*
-in its menu in the sidebar talks through that connection: the lines go
+in its menu in the sidebar, or the key **SCPI** on its front panel, talks
+through that connection: the lines go
 between QtDMM's own questions, which go on meanwhile. A command is followed
 by `*OPC?` there, so the terminal knows when the instrument took it. Its
 answers are not readings and change nothing on the front panel; a setpoint
@@ -428,7 +429,9 @@ HOLD, as each model has them; the CM2100B SELECT, ZERO, LIGHT and HOLD
 ([Bluetooth](bluetooth.md#owon)).
 
 The small handle at the panel's lower edge, or **Hide controls** in its
-right-click menu, folds the row away; the handle brings it back.
+right-click menu, folds the row away; the handle brings it back. A device
+whose only key is **SCPI** (its [terminal](#scpi-terminal)) starts with the
+row folded.
 
 ## Window layout
 

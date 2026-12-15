@@ -63,7 +63,11 @@ public:
   /// The keys folded away (the fold button, "Hide controls").
   void        setFolded(bool folded);
   bool        isFolded() const;
-  /// The meter has keys QtDMM can press (ControlBar::supported()).
+  /// isFolded() when the user chose it (setFolded()), else nothing: then
+  /// keys are shown, the SCPI terminal's alone is folded away.
+  std::optional<bool> foldChosen() const;
+  /// The meter has keys QtDMM can press (ControlBar::supported()) or an
+  /// SCPI terminal.
   bool        keysSupported() const { return m_keysSupported; }
   /// The keys are shown: the meter has some and they are not folded.
   bool        keysShown() const;
@@ -93,6 +97,8 @@ Q_SIGNALS:
   void        keyFailed();
   /// The gear: the settings of the meter shown (its id in My devices).
   void        settingsRequested(const QString &id);
+  /// The SCPI terminal of the meter shown (its id in My devices).
+  void        terminalRequested(const QString &id);
   /// The LCD's context menu, at @p global (the supply's LCD's as well).
   void        menuRequested(const QPoint &global);
 
@@ -129,6 +135,8 @@ private:
   /// The gear at the right end of the LCD's name plate.
   void        placeCorner();
   bool        m_keysSupported = false;
+  std::optional<bool> m_foldChosen;   ///< foldChosen() of the meter's keys
+  void        requestTerminal();
   bool        m_secondariesChosen = false;
   QPointer<MeterController> m_ctl;
   bool        m_measurementOnly = false;   ///< setMeasurementOnly()
