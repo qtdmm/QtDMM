@@ -220,7 +220,9 @@ QToolButton *OutputFront::makeTerminalKey(QWidget *parent)
 {
   m_terminal = new QToolButton(parent);
   m_terminal->setObjectName("ui_scpiTerminalKey");
-  m_terminal->setText(QStringLiteral("SCPI"));
+  m_terminal->setAccessibleName(QStringLiteral("SCPI"));
+  m_terminal->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  m_terminal->setIcon(ControlBar::terminalIcon(QColor(0xee, 0xee, 0xee)));
   m_terminal->setToolTip(ControlBar::terminalTip());
   m_terminal->setStyleSheet(keyStyle());
   m_terminal->setEnabled(m_terminalEnabled);

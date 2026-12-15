@@ -7,6 +7,7 @@
 
 #include <QFrame>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -199,12 +200,13 @@ ControlBar::ControlBar(QWidget *parent) :
   row->setContentsMargins(0, 0, 0, 0);
   m_terminal = new QToolButton(group);
   m_terminal->setObjectName("ui_scpiTerminalKey");
-  m_terminal->setText(QStringLiteral("SCPI"));
+  m_terminal->setAccessibleName(QStringLiteral("SCPI"));
   m_terminal->setToolTip(terminalTip());
-  m_terminal->setToolButtonStyle(Qt::ToolButtonTextOnly);
+  m_terminal->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  m_terminal->setIcon(terminalIcon(palette().color(QPalette::ButtonText)));
   row->addWidget(m_terminal);
   group->hide();
-  m_groups << group;
+  m_groups.prepend(group);   // always at the left end, whatever keys follow
   connect(m_terminal, &QToolButton::clicked, this, &ControlBar::terminalRequested);
 
   setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
@@ -221,6 +223,27 @@ void ControlBar::setTerminal(bool available)
 QString ControlBar::terminalTip()
 {
   return tr("SCPI terminal: talk with the instrument by hand, between QtDMM's own questions");
+}
+
+QIcon ControlBar::terminalIcon(const QColor &ink)
+{
+  QIcon icon;
+  for (const int scale : { 1, 2, 3 })
+  {
+    QPixmap pm(16 * scale, 16 * scale);
+    pm.setDevicePixelRatio(scale);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(ink, 1.3, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    p.drawRoundedRect(QRectF(1, 2, 14, 12), 2, 2);
+    // the prompt: >_
+    p.drawPolyline(QPolygonF({ QPointF(4, 5.5), QPointF(6.8, 8), QPointF(4, 10.5) }));
+    p.drawLine(QPointF(8.5, 10.8), QPointF(12, 10.8));
+    p.end();
+    icon.addPixmap(pm);
+  }
+  return icon;
 }
 
 bool ControlBar::supported(const DmmDecoder::DMMInfo &info)
@@ -407,6 +430,13 @@ void ControlBar::showEvent(QShowEvent *event)
 {
   QWidget::showEvent(event);
   relayout();   // set up while hidden
+}
+
+void ControlBar::changeEvent(QEvent *event)
+{
+  QWidget::changeEvent(event);
+  if (event->type() == QEvent::PaletteChange && m_terminal)
+    m_terminal->setIcon(terminalIcon(palette().color(QPalette::ButtonText)));
 }
 
 void ControlBar::relayout()

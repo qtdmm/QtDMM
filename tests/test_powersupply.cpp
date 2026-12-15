@@ -10,6 +10,7 @@
 // what it reads and writes, one channel stays shown.
 // TEST_DISPLAY_DUMP=<dir> writes the fronts as PNGs.
 
+#include <algorithm>
 #include <limits>
 
 #include <QMessageBox>
@@ -482,11 +483,24 @@ int main(int argc, char **argv)
 
     // the SCPI terminal's key beside the others
     {
-      FakeSupply scpi(1);
+      FakeSupply scpi(1, PowerSupply::SetVoltage | PowerSupply::SetCurrent | PowerSupply::Protection);
+      scpi.asks = true;   // ARM
       PsuFrontPanel scpiPanel(&scpi);
       check(!scpiPanel.findChild<QToolButton *>("ui_scpiTerminalKey"), "no SCPI: no terminal key");
       scpiPanel.setTerminal(true);
       check(scpiPanel.findChild<QToolButton *>("ui_scpiTerminalKey") && scpiPanel.emergencyStopKey(), "SCPI: the terminal key");
+      // at its narrowest the row below the channel has room for every key
+      scpiPanel.show();
+      scpiPanel.resize(static_cast<QWidget &>(scpiPanel).minimumSizeHint().width(), 330);
+      QCoreApplication::processEvents();
+      QList<QToolButton *> row = scpiPanel.emergencyStopKey()->parentWidget()->findChildren<QToolButton *>(Qt::FindDirectChildrenOnly);
+      std::sort(row.begin(), row.end(), [](const QToolButton *a, const QToolButton *b) { return a->x() < b->x(); });
+      bool apart = row.size() == 4 && row.first()->objectName() == "ui_scpiTerminalKey" && row.last() == scpiPanel.emergencyStopKey();
+      for (int k = 1; k < row.size(); ++k)
+        apart = apart && row[k - 1]->geometry().right() < row[k]->x();
+      check(apart, QString("narrow: %1 keys side by side, the terminal at the left, %2 px").arg(row.size()).arg(scpiPanel.width()));
+      if (!qEnvironmentVariableIsEmpty("TEST_DISPLAY_DUMP"))
+        scpiPanel.grab().save(qEnvironmentVariable("TEST_DISPLAY_DUMP") + "/psu_scpi_narrow.png");
       if (!qEnvironmentVariableIsEmpty("TEST_DISPLAY_DUMP"))
       {
         scpiPanel.resize(360, 330);

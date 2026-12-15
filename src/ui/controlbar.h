@@ -32,7 +32,7 @@ class QToolButton;
 /// A device described in a file (ScpiDescription) may have keys of its own,
 /// with the text the file gives them (DmmDecoder::ownKeys()).
 ///
-/// A device that speaks SCPI has the key "SCPI" at the right end
+/// A device that speaks SCPI has a key with a terminal at the left end
 /// (setTerminal()): its SCPI terminal, no key of the meter.
 class ControlBar : public QWidget
 {
@@ -55,6 +55,8 @@ public:
   void setTerminal(bool available);
   /// What the key of the SCPI terminal does, here and on OutputFront.
   static QString terminalTip();
+  /// The picture of that key, a terminal with its prompt, in @p ink.
+  static QIcon terminalIcon(const QColor &ink);
   /// A key in a colour of its own (a style sheet): darker while pressed or
   /// on, faded while off. HOLD is blue, as on the meters (and a node's HOLD).
   static QString keyColour(const QColor &face, const QColor &text);
@@ -81,6 +83,7 @@ Q_SIGNALS:
 protected:
   void resizeEvent(QResizeEvent *event) override;
   void showEvent(QShowEvent *event) override;
+  void changeEvent(QEvent *event) override;
 
 private:
   QList<QWidget *> m_groups;
