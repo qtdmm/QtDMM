@@ -5,6 +5,7 @@
 #include <QList>
 #include <QString>
 
+#include <optional>
 #include <utility>
 
 #include "device/dmmdecoder.h"
@@ -40,8 +41,8 @@ enum Type
   Generic          ///< not one model: any sigrok SCPI meter, bare DTM0660 boards
 };
 
-/// The kind of @p info: its model's entry in the exceptions, else its
-/// protocol's.
+/// The kind of @p info: what its description says (ScpiDescription), its
+/// model's entry in the exceptions, else its protocol's.
 Type of(const DmmDecoder::DMMInfo &info);
 /// The kind a protocol's meters are unless listed otherwise.
 Type ofProtocol(FrameFormat::DataFormat protocol);
@@ -50,6 +51,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol);
 QList<std::pair<QString, QString>> exceptions();
 /// "handheld_dmm" - stable, for files, symbols and the website.
 QString id(Type type);
+/// The kind with the id() @p name; nothing when there is none.
+std::optional<Type> fromId(const QString &name);
 /// "Handheld multimeter", translated.
 QString displayName(Type type);
 }

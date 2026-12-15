@@ -42,6 +42,7 @@
 #include <QSerialPort>
 #include "decoders.h"
 #include "device/scpi/decoderscpi.h"
+#include "device/scpi/scpidescription.h"
 #include "device/decoders/korad.h"
 #include "device/decoders/oksupply.h"
 #include "device/decoders/owon_spm.h"
@@ -328,6 +329,13 @@ void MeterConnection::startCompanionIfAbsent()
 
 bool MeterConnection::openPort()
 {
+  if (m_decoder && m_decoder->getType() == FrameFormat::ScpiCustom && !ScpiDescription::of(m_dmmInfo.model))
+  {
+    m_error = tr("No device description for \"%1\" in the folder scpi-devices.").arg(m_dmmInfo.model);
+    openFailed();
+    return false;
+  }
+
   startCompanionIfAbsent();
 
   if (!m_portHandler->create(m_dmmInfo, m_portType, m_device))

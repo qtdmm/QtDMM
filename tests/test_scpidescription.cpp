@@ -1,0 +1,205 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// SCPI instruments described in a JSON file (ScpiDescription): what a file
+// may say and how a wrong one is refused, the folder's files in the device
+// table, the questions and readings of DecoderScpiCustom, and an instrument
+// on a local socket read by its file - also one whose file is gone.
+
+#include <QtCore>
+#include <QtNetwork>
+
+#include "device/decoders/scpi_custom.h"
+#include "device/meterconnection.h"
+#include "device/metersetup.h"
+#include "device/scpi/scpidescription.h"
+#include "testutil.h"
+
+namespace
+{
+QByteArray file(const QByteArray &values, const QByteArray &more = {})
+{
+  return R"({ "vendor": "Acme", "model": "T1", )" + more + R"("values": [)" + values + "] }";
+}
+
+/// What fromJson() says is wrong with @p json; empty: nothing.
+QString problem(const QByteArray &json)
+{
+  QString error;
+  const bool ok = ScpiDescription::fromJson(json, &error).has_value();
+  check(ok == error.isEmpty(), "a description or an error: " + error);
+  return error;
+}
+
+void refused(const QByteArray &json, const QString &part)
+{
+  const QString error = problem(json);
+  check(error.contains(part), QString("\"%1\" in the error, got \"%2\"").arg(part, error));
+}
+
+void write(const QString &path, const QByteArray &data)
+{
+  QFile f(path);
+  check(f.open(QIODevice::WriteOnly) && f.write(data) == data.size(), path + " written");
+}
+
+/// The next question of @p d, answered with @p answer.
+std::optional<DmmDecoder::DmmResponse> ask(DecoderScpiCustom &d, const QByteArray &question, const QByteArray &answer)
+{
+  const QByteArray sent = d.pollRequest();
+  check(sent == question + '\n', "asked " + question + ", got " + sent.trimmed());
+  return d.decode(answer + '\n', 0);
+}
+}   // namespace
+
+int main(int argc, char **argv)
+{
+  QCoreApplication app(argc, argv);
+
+  // 1. what a file says
+  {
+    QString error;
+    QStringList unknown;
+    const auto d = ScpiDescription::fromJson(R"({ "comment": "x", "vendor": "Acme", "model": "DMM100 *", "type": "thermometer",
+      "interval": 200, "serial": { "baud": 19200, "bits": 7, "stopBits": 2, "parity": "odd", "flow": "rts" }, "colour": "red",
+      "values": [ { "query": "MEAS:VOLT?", "unit": "V", "mode": "DC", "name": "Input" },
+                  { "query": "MEAS:ALL?", "unit": "Ω", "field": 2, "factor": 1000 },
+                  { "query": "MEAS:ALL?", "unit": "°C", "field": 3 },
+                  { "query": "READ?", "function": "CONF?", "before": "INST:SEL 2", "settle": 50, "every": 4 } ] })", &error, &unknown);
+    check(d.has_value(), "the example is read: " + error);
+    if (d)
+    {
+      const DmmDecoder::DMMInfo info = d->info();
+      check(info.vendor == "Acme" && info.model == "DMM100" && info.protocol == FrameFormat::ScpiCustom && info.baud == 19200
+              && info.bits == 7 && info.stopBits == 2 && info.parity == 2 && info.valueCount() == 4,
+            "its row of the device table");
+      check(d->type == DeviceType::Thermometer && d->interval == 200, "type and interval");
+      check(d->queries.size() == 3 && d->queries[1].values == QList<int>({ 1, 2 }), "the same question is asked once");
+      check(d->values[1].unit == "Ohm" && d->values[1].special == "OH" && d->values[2].unit == "C" && d->values[2].special == "TE",
+            "units as the decoders spell them");
+      check(d->queries[2].before == "INST:SEL 2" && d->queries[2].settleMs == 50 && d->queries[2].every == 4, "before, settle, every");
+    }
+    check(unknown == QStringList({ "\"serial\" \"flow\"", "\"colour\"" }), "fields not known: " + unknown.join(", "));
+  }
+
+  // 2. what is refused, and the field named
+  const QByteArray volt = R"({ "query": "V?", "unit": "V" })";
+  check(problem(file(volt)).isEmpty(), "the shortest one");
+  check(!problem("{ broken").isEmpty(), "no JSON");
+  refused("[]", "object");
+  refused(R"({ "model": "T1", "values": [ { "query": "V?" } ] })", "vendor");
+  refused(R"({ "vendor": "Acme", "values": [ { "query": "V?" } ] })", "model");
+  refused(file(""), "values");
+  refused(file((volt + ",").repeated(16) + volt), "values");
+  refused(file(volt, R"("type": "toaster", )"), "toaster");
+  refused(file(volt, R"("interval": 1, )"), "interval");
+  refused(file(volt, R"("serial": { "parity": "mark" }, )"), "parity");
+  refused(file(volt, R"("serial": 9600, )"), "serial");
+  refused(file(R"({ "unit": "V" })"), "query");
+  refused(file(R"({ "query": "VOLT 5" })"), "query");
+  refused(file(volt + R"(, { "query": "A?\nOUTP ON;B?" })"), "value 2 \"query\"");
+  refused(file(R"({ "query": "V?", "before": "X?" })"), "before");
+  refused(file(R"({ "query": "V?", "mode": "XY" })"), "mode");
+  refused(file(R"({ "query": "V?", "factor": 0 })"), "factor");
+  refused(file(R"({ "query": "V?", "factor": "2" })"), "factor");
+  refused(file(R"({ "query": "V?", "field": 1.5 })"), "field");
+  refused(file(R"({ "query": "V?", "function": "CONF?", "unit": "V" })"), "function");
+  refused(file(R"({ "query": "V?", "every": 2 })"), "every round");
+
+  // 3. the folder: good files in the device table, a message for the others
+  QTemporaryDir dir;
+  const size_t before = DmmDecoder::getDeviceConfigurations().size();
+  check(ScpiDescription::loadDir(dir.filePath("none")).isEmpty(), "no folder: nothing to say");
+  write(dir.filePath("a.json"), R"({ "vendor": "Acme", "model": "Multi", "type": "power_supply", "interval": 50, "values": [
+    { "query": "MEAS:ALL?", "unit": "V", "mode": "DC", "name": "Out" },
+    { "query": "MEAS:ALL?", "unit": "A", "mode": "DC", "field": 2, "factor": 0.001 },
+    { "query": "MEAS:HUM?", "unit": "%RH", "every": 2 },
+    { "query": "READ?", "function": "CONF?" } ] })");
+  write(dir.filePath("b.json"), "{ broken");
+  write(dir.filePath("c.json"), R"({ "vendor": "Other", "model": "Multi", "values": [ { "query": "V?" } ] })");
+  write(dir.filePath("d.json"), R"({ "vendor": "HP", "model": "34401A", "values": [ { "query": "V?" } ] })");
+  write(dir.filePath("e.json"), R"({ "vendor": "Acme", "model": "Odd", "colour": 1, "values": [ { "query": "V?" } ] })");
+  const QStringList problems = ScpiDescription::loadDir(dir.path());
+  check(problems.size() == 4 && problems[0].contains("b.json") && problems[1].contains("c.json") && problems[1].contains("exists")
+          && problems[2].contains("d.json") && problems[2].contains("exists") && problems[3].contains("colour"),
+        "one line per problem: " + problems.join(" | "));
+  check(DmmDecoder::getDeviceConfigurations().size() == before + 2, "the good ones are in the table");
+  const MeterSetup setup = MeterSetup::fromKeys({ { "DMM/model", "Acme Multi" } });
+  check(setup.knownModel && setup.format == FrameFormat::ScpiCustom && setup.valueCount == 4, "opened from its keys");
+  check(DeviceType::of(setup.info) == DeviceType::PowerSupply, "the kind its file says");
+
+  // 4. the decoder: questions in order, values with their ids
+  {
+    DecoderScpiCustom d(FrameFormat::ScpiCustom);
+    check(d.pollRequest().isEmpty(), "without a model nothing is asked");
+    d.setModel("Multi");
+    check(d.pollInterval() == 50, "the file's interval");
+    check(!ask(d, "CONF?", "\"VOLT:AC +1.0E+01,+3.0E-06\"") && d.lastWasQueuedAnswer(), "the function is no reading, and no error");
+    auto r = ask(d, "MEAS:ALL?", "12.5,250");
+    check(r && r->channels.size() == 2 && r->main().id == 0 && r->main().val == "12.5" && r->main().unit == "V"
+            && r->main().special == "DC" && r->main().name == "Out",
+          "the first element");
+    check(r && r->channels[1].id == 1 && r->channels[1].unit == "mA" && qFuzzyCompare(r->channels[1].dval, 0.25), "the second, times its factor");
+    r = ask(d, "MEAS:HUM?", "0.5");
+    check(r && r->main().id == 2 && r->main().val == "0.5" && r->main().unit == "%RH", "no prefix for %RH");
+    r = ask(d, "READ?", "+2.30120000E+02");
+    check(r && r->main().id == 3 && r->main().val == "230.12" && r->main().unit == "V" && r->main().special == "AC", "unit and mode by CONF?");
+    r = ask(d, "MEAS:ALL?", "9.9E37;9.91E37");
+    check(r && r->main().val == "OL" && r->channels.size() == 2 && r->channels[1].noValue, "overload and no value, split at ; too");
+    check(!ask(d, "READ?", "what?"), "every 2nd round only; text is no reading");
+    check(!d.decode("1.5\n", 0), "a number nobody asked for is none");
+  }
+
+  // 5. an instrument on a socket, read by its file
+  {
+    QTcpServer server;
+    check(server.listen(QHostAddress::LocalHost, 0), "the server listens");
+    QByteArrayList asked;
+    QObject::connect(&server, &QTcpServer::newConnection, [&]
+    {
+      QTcpSocket *client = server.nextPendingConnection();
+      QObject::connect(client, &QTcpSocket::readyRead, client, [&asked, client]
+      {
+        while (client->canReadLine())
+        {
+          asked << client->readLine().trimmed();
+          static const QHash<QByteArray, QByteArray> answers { { "CONF?", "\"RES +1.0E+04,+1.0E-02\"\n" },
+                                                                { "MEAS:ALL?", "5.0,100\n" }, { "MEAS:HUM?", "45\n" },
+                                                                { "READ?", "+4.70000000E+03\n" } };
+          client->write(answers.value(asked.last()));
+        }
+      });
+    });
+    const QString port = QString("TCPIP 127.0.0.1:%1").arg(server.serverPort());
+    auto configure = [&](MeterConnection &meter, const QString &model)
+    {
+      const MeterSetup s = MeterSetup::fromKeys({ { "DMM/model", model }, { "DMM/data-format", "ScpiCustom" },
+                                                  { "Port settings/device", port } });
+      meter.setDmmInfo(s.info);
+      meter.setFormat(s.format);
+      meter.setDevice(s.device);
+    };
+    MeterConnection meter(nullptr);
+    configure(meter, "Acme Multi");
+    int readings = 0;
+    QObject::connect(&meter, &MeterConnection::value, [&] { ++readings; });
+    QStringList errors;
+    QObject::connect(&meter, &MeterConnection::error, [&](const QString &text) { errors << text; });
+    check(meter.open(), "the instrument opens: " + errors.join(" | "));
+    check(waitFor([&] { return readings >= 6; }, 5000), QString("readings: %1, asked %2").arg(readings).arg(QString(asked.join(' '))));
+    check(errors.filter("Error").isEmpty(), "no errors, also not by the answer to CONF?: " + errors.join(" | "));
+    meter.close();
+
+    // its file is gone: not read with whatever the keys say, but told
+    asked.clear();
+    MeterConnection lost(nullptr);
+    QStringList said;
+    QObject::connect(&lost, &MeterConnection::error, [&](const QString &text) { said << text; });
+    configure(lost, "Acme Gone");
+    check(!lost.open() && said.join(' ').contains("Acme Gone"), "a missing description is named: " + said.join(" | "));
+    waitFor([] { return false; }, 200);
+    check(asked.isEmpty(), "and nothing is sent");
+  }
+
+  return failed == 0 ? 0 : 1;
+}

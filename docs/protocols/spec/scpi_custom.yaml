@@ -1,0 +1,23 @@
+protocol: ScpiCustom
+decoder: src/device/decoders/scpi_custom.cpp
+devices: []
+frames_per_reading: 1
+sources:
+  - "the user's JSON file (src/device/scpi/scpidescription.h, docs/user/connecting.md)"
+
+# An SCPI instrument by its device description, a JSON file of the user's in
+# the folder scpi-devices of the config directory. The questions, their order
+# and what each element of an answer means come from that file; a line each,
+# LF-ended, asked one at a time by DecoderScpi.
+#
+#   "function" (CONF?, FUNC?)  first, then every 10th round: unit and mode
+#   "query"                    every round, or every n-th ("every"); values
+#                              with the same question share its answer,
+#                              split at "," and ";" ("field")
+#   "before"                   commands before the question, "settle" ms
+#                              between the two
+#
+# 9.9E37 is the overload, 9.91E37 no value. Without its file nothing is asked
+# and the port stays closed. No vectors here: an answer means nothing without
+# a file; tests/test_scpidescription.cpp has both.
+vectors: []

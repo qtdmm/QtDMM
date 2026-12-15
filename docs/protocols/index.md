@@ -52,6 +52,7 @@ regression tests.
 | `vc940.cpp` | `VC940Continuous` | Tenma 72-7732, Uni-Trend UT71B/UT71CDE/UT804, Voltcraft VC 920/940/960 | `UT71BCDE.log`, `UT804.log` | yes |
 | `raw_capture.h` | `RawCapture` | none: a meter QtDMM does not know yet, frames cut at a pause of 50 ms for the capture window | — | no, it reads nothing |
 | `scpi_dmm.cpp` | `ScpiDmm` | HP 34401A, Agilent 34405A/34410A/34460A, Keysight 34465A, Siglent SDM3055, generic SCPI multimeter (`CONF?`/`READ?` over USB-TMC, LAN or RS-232; unconfirmed) | — (commands from libsigrok's `scpi-dmm`, GPL) | synthetic |
+| `scpi_custom.cpp` | `ScpiCustom` | none: any SCPI instrument the user describes in a JSON file | — | no, an answer means nothing without its file; `test_scpidescription` |
 | `scpi_capture.h` | `ScpiCapture` | none: an SCPI instrument QtDMM does not know yet, its answers to the capture window's questions | — | no, it reads nothing |
 
 `FlukeQM` and `Fluke45` are polled protocols with variable-length frames:

@@ -392,6 +392,7 @@ bool Families::isScpi(FrameFormat::DataFormat format)
     case FrameFormat::QtDMMRemote:
     case FrameFormat::ScpiCapture:
     case FrameFormat::ScpiDmm:
+    case FrameFormat::ScpiCustom:
       return true;
     default:
       return false;

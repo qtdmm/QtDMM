@@ -124,6 +124,7 @@ public:
     QtDMMRemote,
     ScpiCapture,           ///< no decoder: questions and answers of an SCPI instrument, only for the capture window
     ScpiDmm,
+    ScpiCustom,            ///< an SCPI instrument described in a JSON file of the user's (ScpiDescription)
     EndOfList              // new stuff always before!
   };
 

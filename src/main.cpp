@@ -42,6 +42,7 @@
 #include "core/applog.h"
 #include "core/settings.h"
 #include "ui/views/qcpgraphcommon.h"
+#include "device/scpi/scpidescription.h"
 #include "service/instancechannel.h"
 #include "service/metercontroller.h"
 
@@ -343,6 +344,10 @@ int main(int argc, char **argv)
 
   Settings graphSettings(parser.value("config-id"), parser.value("config-dir"));
   QcpGraphCommon::setOpenGlEnabledDefault(graphSettings.getBool("Graph/openGl", false));
+
+  // the user's own SCPI instruments: in the device table before anything reads it
+  for (const QString &problem : ScpiDescription::loadDir(ScpiDescription::folder(graphSettings.configDir())))
+    AppLog::warning("scpi-devices", problem);
 
   MainWindow mainWin(parser);
   mainWin.show();

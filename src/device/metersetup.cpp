@@ -93,6 +93,8 @@ MeterSetup MeterSetup::fromKeys(const QVariantMap &keys, const QString &sigrokEx
     s.info.name = "custom";
     s.info.baud = cfgInt("Port settings/baud");
     s.info.protocol = formatFromSetting(cfgString("DMM/data-format", "Metex14"));
+    if (s.info.protocol == FrameFormat::ScpiCustom)
+      s.info.model = model;   // its description is gone (ScpiDescription): the message names it
     s.info.bits = cfgInt("Port settings/bits", 7);
     s.info.stopBits = cfgInt("Port settings/stop-bits", 1);
     s.info.parity = cfgInt("Port settings/parity");   // stored as index
