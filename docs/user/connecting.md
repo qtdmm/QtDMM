@@ -412,6 +412,10 @@ work once the link is up, about five seconds after connecting (see
 not reach the meter. Tried on the UT60BT; the UT61B+/D+/E+ and UT161 use
 the same commands.
 
+The UT171A/B/C have HOLD, RANGE, AUTO, REL, MIN/MAX, PEAK and Hz/%, as
+UNI-T's software sends them; RANGE and REL work once a reading came. Not
+tried on a meter yet.
+
 The UNI-T iENV meters (UT333BT, UT353BT, UT363BT, UT383BT) have HOLD, MAX
 and MIN (the UT363BT AVG instead of MIN), as UNI-T's app offers them. The
 UT363BT and UT383BT have UNIT for the next unit of the main value (m/s,

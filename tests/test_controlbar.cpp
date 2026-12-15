@@ -183,6 +183,20 @@ int main(int argc, char **argv)
     check(apart, QString("another meter at the same size: %1 groups apart").arg(shown.size()));
   }
 
+  // --- 3b2. the row is there when the decoder knows a key of the model ---
+  {
+    auto supported = [](FrameFormat::DataFormat format, const char *model)
+    {
+      DmmDecoder::DMMInfo info;
+      info.protocol = format;
+      info.model = model;
+      return ControlBar::supported(info);
+    };
+    check(supported(FrameFormat::UniTUT171, "UT171C *") && supported(FrameFormat::UniTiDMM, "UT60BT"), "UT171C, UT60BT: keys");
+    check(!supported(FrameFormat::Metex14, "M-3650D") && !supported(FrameFormat::KeysightU12xx, "U1242C *"), "Metex, Keysight U12xx: none");
+    check(!supported(FrameFormat::ZotekBLE, "AD900 *"), "a model without keys of a protocol with some: none");
+  }
+
   // --- 3c. a bench multimeter over SCPI: a key per function, lit for the
   //         one read, not for the one clicked ---
   {
