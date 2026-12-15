@@ -102,7 +102,7 @@ private:
   /// question does not block: the panel may go while it is open.
   void          turnOn(int ch);
   QToolButton  *m_protection = nullptr;   ///< shows the OVP/OCP fields
-  QWidget      *m_bottomLeft = nullptr;   ///< ARM and m_protection
+  QWidget      *m_bottomLeft = nullptr;   ///< ARM, m_protection, the SCPI terminal
   /// ARM's look and the OUT keys' frame for @p armed.
   void          showArmed(bool armed);
   QList<Strip>  m_strips;

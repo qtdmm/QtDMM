@@ -150,6 +150,13 @@ static const char *kBasketKey = "Windows/basket";
 
 namespace
 {
+/// What the workspace keeps of @p panel's keys folded away; invalid: not chosen.
+QVariant foldedKey(const FrontPanel *panel)
+{
+  const std::optional<bool> folded = panel->foldChosen();
+  return folded ? QVariant(*folded) : QVariant();
+}
+
 // An icon drawn by its paint(): the pixmap is the same drawing.
 class PaintedIconEngine : public QIconEngine
 {
@@ -966,6 +973,7 @@ QMdiSubWindow *MainWindow::makePanel(MeterController *ctl, const QString &name, 
   applyLcdLook(win);
   connect(panel, &FrontPanel::foldToggled, this, [this] { updateControls(); });
   connect(panel, &FrontPanel::settingsRequested, this, [this](const QString &id) { deviceSettings(id); });
+  connect(panel, &FrontPanel::terminalRequested, this, &MainWindow::showDeviceTerminal);
   connect(panel, &FrontPanel::keysChanged, this, [this] { updateControls(); });
   connect(panel, &FrontPanel::keyFailed, this, [this, panel]
   {
@@ -998,7 +1006,8 @@ void MainWindow::applyPanelState(QMdiSubWindow *win, const PanelState &state)
   }
   if (ctl)
     setPanelLcdVariant(lcdKey(win), state.lcdVariant);
-  panel->setFolded(state.folded);
+  if (state.folded)
+    panel->setFolded(*state.folded);
   if (state.secondaries)
     panel->setSecondaries(state.secondaries);
   const QStringList g = state.geometry.split(' ');
@@ -1768,14 +1777,7 @@ void MainWindow::createSidebar()
     dlg->raise();
     dlg->activateWindow();
   });
-  connect(m_sidebar, &DeviceSidebar::scpiTerminalRequested, this, [this, openController](const QString &id)
-  {
-    MeterController *ctl = openController(id);
-    if (!ctl || !ctl->dmm())
-      return;
-    showScpiTerminal();
-    m_scpiTerminal->attachTo(ctl->dmm(), ctl->deviceName().isEmpty() ? ctl->sourceInfo().name : ctl->deviceName());
-  });
+  connect(m_sidebar, &DeviceSidebar::scpiTerminalRequested, this, &MainWindow::showDeviceTerminal);
   // an alarm of a meter marks the graph while it shows a value of it
   connect(m_session, &DeviceSession::opened, this, [this](MeterController *ctl)
   {
@@ -3375,6 +3377,15 @@ void MainWindow::on_action_About_triggered()
   }
 }
 
+void MainWindow::showDeviceTerminal(const QString &id)
+{
+  MeterController *ctl = m_session->controller("device:" + id);
+  if (!ctl || !ctl->dmm())
+    return;
+  showScpiTerminal();
+  m_scpiTerminal->attachTo(ctl->dmm(), ctl->deviceName().isEmpty() ? ctl->sourceInfo().name : ctl->deviceName());
+}
+
 void MainWindow::showScpiTerminal(const QString &entry)
 {
   if (!m_scpiTerminal)
@@ -4833,7 +4844,7 @@ void MainWindow::applyEntryKeys(const QString &id, const QVariantMap &keys)
       FrontPanel *panel = panelOf(win);
       PanelState state;
       state.value = panel->value();
-      state.folded = panel->isFolded();
+      state.folded = panel->foldChosen();
       if (panel->secondariesChosen())
         state.secondaries = panel->secondaries();
       state.shown = !win->isHidden();
@@ -5085,7 +5096,9 @@ void MainWindow::saveWindows(bool always)
     return;
   storeWorkspace([cfg](const QString &key, const QVariant &value)
   {
-    if (value.typeId() == QMetaType::Bool)
+    if (!value.isValid())
+      cfg->remove(key);   // not chosen: none from before either
+    else if (value.typeId() == QMetaType::Bool)
       cfg->setBool(key, value.toBool());
     else
       cfg->setString(key, value.toString());
@@ -5140,7 +5153,8 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
     const QString key = "Windows/panel-" + id;
     PanelState state;
     state.value = ValueRef::fromString(get(key + "-value", QString("0")).toString());
-    state.folded = get(key + "-folded", false).toBool();
+    if (const QString folded = get(key + "-folded", QString()).toString(); !folded.isEmpty())
+      state.folded = QVariant(folded).toBool();
     const QString small = get(key + "-secondary-values", QStringLiteral("-")).toString();
     if (small != QLatin1String("-"))
     {
@@ -5162,7 +5176,8 @@ void MainWindow::applyWorkspace(const WorkspaceGet &get)
       const QString fkey = key + '.' + fn;
       PanelState f;
       f.value = ValueRef::fromString(get(fkey + "-value", QString("0")).toString());
-      f.folded = get(fkey + "-folded", false).toBool();
+      if (const QString folded = get(fkey + "-folded", QString()).toString(); !folded.isEmpty())
+        f.folded = QVariant(folded).toBool();
       f.shown = get(fkey + "-shown", true).toBool();
       if (const QString lcd = get(fkey + "-lcd", QString()).toString(); !lcd.isEmpty())
         f.lcdVariant = LcdWidget::lcdVariantFromName(lcd);
@@ -5407,7 +5422,7 @@ void MainWindow::storeWorkspace(const WorkspaceSet &set)
     const QString key = "Windows/panel-" + id;
     open << id;
     set(key + "-value", ValueRef(panelOf(win)->value().id).toString());
-    set(key + "-folded", panelOf(win)->isFolded());
+    set(key + "-folded", foldedKey(panelOf(win)));
     if (panelOf(win)->secondariesChosen())
     {
       QStringList small;
@@ -5429,7 +5444,7 @@ void MainWindow::storeWorkspace(const WorkspaceSet &set)
       const QString fkey = key + '.' + fn;
       functions.prepend(fn);
       set(fkey + "-value", ValueRef(panelOf(f)->value().id).toString());
-      set(fkey + "-folded", panelOf(f)->isFolded());
+      set(fkey + "-folded", foldedKey(panelOf(f)));
       set(fkey + "-shown", !f->isHidden());
       const QString lcd = lcdKey(f);
       set(fkey + "-lcd", m_panelLcd.contains(lcd)
@@ -5872,7 +5887,7 @@ bool MainWindow::writeWorkspace(const QString &file, const QString &name, const 
   if (QFileInfo::exists(file))
     if (const std::optional<WorkspaceFile> old = WorkspaceFile::read(file))
       ws.importedFrom = old->importedFrom;
-  storeWorkspace([&ws](const QString &key, const QVariant &value) { ws.keys.insert(key, value); });
+  storeWorkspace([&ws](const QString &key, const QVariant &value) { if (value.isValid()) ws.keys.insert(key, value); });
   ws.keys.remove(kBasketKey);   // the project's window: the window's, not the bench's
   // the devices as My devices has them: a copy goes with the file
   const DeviceLibrary *lib = m_wid->devices();
@@ -5938,7 +5953,7 @@ void MainWindow::updateBenchChanged()
   if (!m_benchSaved.isEmpty() || m_benchBaseline)
   {
     QVariantMap keys;
-    storeWorkspace([&keys](const QString &key, const QVariant &value) { keys.insert(key, value); });
+    storeWorkspace([&keys](const QString &key, const QVariant &value) { if (value.isValid()) keys.insert(key, value); });
     QList<MyDevice> devices;
     for (const QString &id : keys.value("Windows/open-devices").toString().split(' ', Qt::SkipEmptyParts))
       if (const std::optional<MyDevice> d = m_wid->devices()->find(id))

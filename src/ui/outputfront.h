@@ -4,6 +4,7 @@
 
 #include <QList>
 #include <QPointer>
+#include <QToolButton>
 #include <QWidget>
 
 #include "core/outputdevice.h"
@@ -13,7 +14,6 @@ class LcdPanel;
 class PanelGear;
 class QLabel;
 class QTimer;
-class QToolButton;
 
 /// What the fronts of devices with outputs share (PsuFrontPanel,
 /// GenFrontPanel): their LCD on top with the gear in its name plate, the
@@ -46,11 +46,17 @@ public:
   LcdPanel *lcd() const { return m_lcd; }
   /// ALL OUT; nullptr with one channel shown.
   QToolButton *allOffKey() const { return m_allOff; }
+  /// The device speaks SCPI: the key of its SCPI terminal among the controls.
+  void    setTerminal(bool available);
+  /// The key of the SCPI terminal only while the device is connected.
+  void    setTerminalEnabled(bool enabled);
 
 Q_SIGNALS:
   /// The gear: the device's settings.
   void    settingsRequested();
   void    foldToggled(bool folded);
+  /// The SCPI terminal for this device.
+  void    terminalRequested();
   /// controlsShown() changed by the room the window has.
   void    controlsShownChanged();
 
@@ -85,6 +91,9 @@ protected:
   /// ALL OUT, connected; the subclass places it.
   QToolButton *makeAllOffKey();
   void    removeAllOffKey();
+  bool    hasTerminal() const { return m_hasTerminal; }
+  /// The key of the SCPI terminal, connected; the subclass places it (hasTerminal()).
+  QToolButton *makeTerminalKey(QWidget *parent);
 
   /// Where the strip of device channel @p ch is in @p strips; -1 without one.
   template <typename Strip>
@@ -112,6 +121,9 @@ private:
   QPointer<OutputDevice> m_device;
   QTimer     *m_send;
   QToolButton *m_allOff = nullptr;
+  QPointer<QToolButton> m_terminal;   ///< gone with the subclass's controls
+  bool        m_hasTerminal = false;
+  bool        m_terminalEnabled = true;
   LcdPanel   *m_lcd = nullptr;
   QWidget    *m_controls;
   FoldButton *m_fold;

@@ -201,6 +201,33 @@ QToolButton *OutputFront::makeAllOffKey()
   return m_allOff;
 }
 
+void OutputFront::setTerminal(bool available)
+{
+  if (available == m_hasTerminal)
+    return;
+  m_hasTerminal = available;
+  rebuild();
+}
+
+void OutputFront::setTerminalEnabled(bool enabled)
+{
+  m_terminalEnabled = enabled;
+  if (m_terminal)
+    m_terminal->setEnabled(enabled);
+}
+
+QToolButton *OutputFront::makeTerminalKey(QWidget *parent)
+{
+  m_terminal = new QToolButton(parent);
+  m_terminal->setObjectName("ui_scpiTerminalKey");
+  m_terminal->setText(QStringLiteral("SCPI"));
+  m_terminal->setToolTip(ControlBar::terminalTip());
+  m_terminal->setStyleSheet(keyStyle());
+  m_terminal->setEnabled(m_terminalEnabled);
+  connect(m_terminal, &QToolButton::clicked, this, &OutputFront::terminalRequested);
+  return m_terminal;
+}
+
 void OutputFront::removeAllOffKey()
 {
   delete m_allOff;
