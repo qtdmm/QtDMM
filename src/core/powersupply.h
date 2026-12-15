@@ -178,6 +178,8 @@ protected:
   void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   void    outputsDisarmed() override { setArmed(false); }
+  /// What failed before says nothing of the next connection.
+  void    connectionLost() override;
 
 private:
   /// The place of @p v's request among the deadlines, and its expiry.

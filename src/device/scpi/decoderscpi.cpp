@@ -73,6 +73,17 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
         Q_EMIT terminalAnswer(asked.terminal, lines[i].toLatin1());
         continue;
       }
+      if (asked.step == errorStep())
+      {
+        if (readError(lines[i]))
+        {
+          m_lastQueuedAnswer = true;
+          continue;
+        }
+        // a reading that came late: the answer is still to come
+        m_pending = std::exchange(asked, Asked());
+      }
+      checkCommand(asked);
       if (asked.isValid())
       {
         m_lastQueuedAnswer = asked.step >= m_plan.size() || m_plan[asked.step].control;
@@ -90,7 +101,7 @@ void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before, 
   if (query.isEmpty())
     return;
   QMutexLocker lock(&m_queueMutex);
-  m_queries.enqueue({ query, before, 0, settleMs });
+  m_queries.enqueue({ query, before, 0, settleMs, before });
 }
 
 bool DecoderScpi::pressKey(const QString &key)
@@ -128,7 +139,7 @@ void DecoderScpi::queueUrgent(const QByteArray &query, const QByteArray &command
 {
   QMutexLocker lock(&m_queueMutex);
   m_queries.removeIf([&](const Queued &q) { return q.terminal == 0 && (q.query == query || (dropCommands && !q.before.isEmpty())); });
-  m_queries.prepend({ query, QByteArray() });
+  m_queries.prepend({ query, QByteArray(), 0, 0, command });
   if (!m_urgent.contains(command))
     m_urgent << command;
 }
@@ -157,6 +168,9 @@ void DecoderScpi::connectionClosed()
   m_urgent.clear();
   m_pending.reset();
   m_held.reset();
+  m_errorCheck.reset();
+  m_drain = Drain::WhenIdle;
+  m_errorsSilent = false;
   m_queuedWaits = 0;
   lock.unlock();
   for (quint64 tag : std::as_const(lost))
@@ -183,21 +197,45 @@ QByteArray DecoderScpi::pollRequest() const
     // pollRequest() is const for FrameReader; the signal changes nothing here
     if (const quint64 tag = m_pending->terminal)
       Q_EMIT const_cast<DecoderScpi *>(this)->terminalNoAnswer(tag);
+    if (m_pending->step == errorStep())
+    {
+      m_errorsSilent = true;
+      m_errorCheck.reset();
+    }
+    else
+      checkCommand(*m_pending);
     m_pending.reset();
   }
   if (m_pending)
+  {
     ++m_missed;
+    // a question the device does not know leaves an entry of its own
+    if (m_drain == Drain::None)
+      m_drain = Drain::BeforeCommand;
+  }
+
+  if (m_errorCheck)
+    return askError();
 
   Queued queued;
   {
     QMutexLocker lock(&m_queueMutex);
-    if (!m_queries.isEmpty())
+    if (!m_queries.isEmpty() && !(errorsAsked() && m_drain != Drain::None && !m_queries.head().command.isEmpty()))
       queued = m_queries.dequeue();
+    else if (errorsAsked() && (!m_queries.isEmpty() || (m_drain == Drain::WhenIdle && !m_plan.isEmpty() && m_step >= m_plan.size())))
+      m_errorCheck = ErrorCheck();
+  }
+  if (m_errorCheck)
+  {
+    m_drain = Drain::None;
+    return askError();
   }
   if (!queued.query.isEmpty())
   {
     m_queuedWaits = 0;
-    return ask({ int(m_plan.size()), 0, queued.query, queued.terminal }, queued.before, queued.settleMs);
+    if (queued.terminal != 0)
+      m_drain = Drain::BeforeCommand;   // its errors are the terminal's
+    return ask({ int(m_plan.size()), 0, queued.query, queued.terminal, queued.command }, queued.before, queued.settleMs);
   }
   // a plan without steps (ScpiCapture): only what was queued
   if (m_plan.isEmpty())
@@ -209,6 +247,39 @@ QByteArray DecoderScpi::pollRequest() const
   const Asked asked = next();
   const Step &s = m_plan[asked.step];
   return ask(asked, withChannel(s.before, asked.channel), s.settleMs);
+}
+
+void DecoderScpi::checkCommand(const Asked &asked) const
+{
+  if (!asked.command.isEmpty() && errorsAsked())
+    m_errorCheck = ErrorCheck { asked.query };
+}
+
+QByteArray DecoderScpi::askError() const
+{
+  m_queuedWaits = 0;
+  return ask({ errorStep(), 0, QByteArrayLiteral("SYST:ERR?") }, {}, 0);
+}
+
+bool DecoderScpi::readError(const QString &line)
+{
+  // -113,"Undefined header"; a number first, so a reading or a function
+  // ("RES +1.0E+03,+1.0E-03") is none
+  bool isCode = false;
+  const QStringList items = Scpi::list(line);
+  if (items.size() > 1)
+    items.first().trimmed().toInt(&isCode);
+  if (!isCode)
+    return false;
+  if (!m_errorCheck)
+    return true;
+  const Scpi::Error error = Scpi::error(line);
+  if (error.isError() && !m_errorCheck->query.isEmpty())
+    // the first entry is the reason, the rest only read
+    Q_EMIT commandRefused(std::exchange(m_errorCheck->query, QByteArray()), error.message);
+  if (!error.isError() || --m_errorCheck->left <= 0)
+    m_errorCheck.reset();
+  return true;
 }
 
 QByteArray DecoderScpi::ask(const Asked &asked, const QByteArray &before, int settleMs) const

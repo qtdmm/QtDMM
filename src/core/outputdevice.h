@@ -133,6 +133,8 @@ protected:
 
   /// allOff() or the connection lost (the supply drops its arming).
   virtual void outputsDisarmed() {}
+  /// The connection was lost, before stateChanged().
+  virtual void connectionLost() {}
   /// The output of @p ch changed, after stateChanged().
   virtual void outputConfirmed(int ch) { Q_UNUSED(ch); }
   /// Whether a channel set from outside takes no requests at all.

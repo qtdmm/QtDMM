@@ -49,7 +49,7 @@ public:
   static std::pair<QString, QString> unitAndMode(const QString &port, const QString &unit);
 
 protected:
-  QByteArray keyReadBack() const override { return QByteArrayLiteral("SYST:ERR?"); }
+  bool asksErrors() const override { return true; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

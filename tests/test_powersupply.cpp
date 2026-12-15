@@ -466,6 +466,20 @@ int main(int argc, char **argv)
       check(one.limits.size() == sent, "emergency stop: the waiting current not sent");
     }
 
+    // a lost connection takes the reason with it
+    {
+      FakeSupply lost(1);
+      lost.confirmValue(0, Value::Voltage, 5);
+      lost.answer = FakeSupply::Answer::Refuse;
+      lost.requestValue(0, Value::Voltage, 6);
+      lost.confirmValue(0, Value::Voltage, 5);
+      check(lost.state(0).at(Value::Voltage).state == PowerSupply::SetState::Failed, "the old value read back: still refused");
+      lost.setConnected(false);
+      lost.setConnected(true);
+      check(lost.state(0).at(Value::Voltage).state == PowerSupply::SetState::Idle && lost.state(0).at(Value::Voltage).error.isEmpty(),
+            "connected anew: nothing refused");
+    }
+
     // the SCPI terminal's key beside the others
     {
       FakeSupply scpi(1);

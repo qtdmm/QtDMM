@@ -162,7 +162,10 @@ void OutputDevice::setExternal(int ch, bool external)
 void OutputDevice::setConnected(bool connected)
 {
   if (!connected)
+  {
     outputsDisarmed();
+    connectionLost();
+  }
   for (int ch = 0; ch < m_channels; ++ch)
     if (common(ch).connected != connected)
     {

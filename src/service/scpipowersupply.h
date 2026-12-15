@@ -29,6 +29,10 @@ public:
   /// The answer @p answer to @p query, if it is one of the supply's: the
   /// channel from its INST:NSEL, the setting from the rest.
   void gotAnswer(const QByteArray &query, const QString &answer);
+  /// The supply did not take a command: the value it set failed (ERR).
+  void gotRefusal(const QByteArray &query, const QString &message);
+  /// The channel (0-based) @p query is for, -1: none, and the question itself.
+  int channelOf(const QByteArray &query, QByteArray *asked) const;
   /// The measured values of a reading (ids U, I, P per channel).
   void gotReading(const DmmDecoder::DmmResponse &r);
 

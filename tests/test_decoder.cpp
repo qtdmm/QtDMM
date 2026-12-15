@@ -517,6 +517,24 @@ int main(int argc, char **argv)
         bad("CH1 current id 1 and power 6 W id 2");
       if (base->decode("12.000\n", 0))   // no question pending: a bare number is nothing
         bad("an answer without its question");
+      // SYST:ERR? after QtDMM's own commands: Keysight, not the Rigol
+      for (const auto &[model, asks] : { std::pair{ "E36313A *", true }, { "DP832 *", false } })
+      {
+        base->setModel(model);
+        auto *scpi = qobject_cast<DecoderScpi *>(base.get());
+        scpi->connectionClosed();
+        scpi->queueQuery("X?", "X 1");
+        bool asked = false;
+        for (int i = 0; i < 3; ++i)
+        {
+          const QByteArray q = base->pollRequest();
+          asked = asked || q == "SYST:ERR?\n";
+          base->decode(q == "SYST:ERR?\n" ? "0,\"No error\"\n" : "1\n", 0);
+        }
+        if (asked != asks)
+          bad(QString("%1: SYST:ERR?").arg(model));
+      }
+      base->setModel("DP832 *");
       const DecoderScpiPsu::Profile *hmp = DecoderScpiPsu::profileOf("Rohde & Schwarz HMP4040 *");
       if (!hmp || hmp->channels != 4 || DecoderScpiPsu::profileOf("DP999") != nullptr)
         bad("profiles by model");
@@ -635,8 +653,9 @@ int main(int argc, char **argv)
         qWarning() << "ScpiDmm:" << what;
         ++problems;
       };
-      if (dmm->pollRequest() != "CONF?\n" || dmm->pollRequest() != "READ?\n" || dmm->pollRequest() != "READ?\n")
-        bad("the plan: CONF?, then READ?");
+      if (dmm->pollRequest() != "CONF?\n" || dmm->pollRequest() != "READ?\n" || dmm->pollRequest() != "SYST:ERR?\n"
+          || dmm->decode("0,\"No error\"\n", 0) || dmm->pollRequest() != "READ?\n")
+        bad("the plan: CONF?, READ?, the error queue emptied once, READ?");
       dmm = DmmDecoder::getInstance(FrameFormat::ScpiDmm);   // the plan from the start
       const QByteArray conf = "\"CURR:AC +1.000000E+00,+1.000000E-06\"\n";
       char ring[FIFO_LENGTH] = {};
@@ -651,6 +670,8 @@ int main(int argc, char **argv)
       auto r = dmm->decode(conf + "+2.50000000E-02\n", 0);
       if (!r || r->main().special != "AC" || std::abs(r->main().dval - 0.025) > 1e-12 || r->main().unit != "mA")
         bad("READ? after CURR:AC: 25 mA AC");
+      dmm->pollRequest();   // SYST:ERR?, once after the first round
+      dmm->decode("0,\"No error\"\n", 0);
       dmm->pollRequest();
       r = dmm->decode("-9.90000000E+37\n", 0);
       if (!r || r->main().val != "-OL")
@@ -658,8 +679,17 @@ int main(int argc, char **argv)
       // a function key: its command and CONF? in one write, between the plan's
       // questions; the answer alone is a frame then and turns the function
       auto *scpi = qobject_cast<DecoderScpi *>(dmm.get());
+      if (scpi)
+        scpi->connectionClosed();   // a new connection: its queue not emptied yet
       if (!scpi || !scpi->pressKey("ohm") || scpi->pressKey("hold"))
         bad("keys: ohm, no hold");
+      // before it what the error queue holds from others, "" when unanswered
+      QByteArrayList refused;
+      QObject::connect(scpi, &DecoderScpi::commandRefused,
+                       [&refused](const QByteArray &query, const QString &message) { refused << query + ' ' + message.toUtf8(); });
+      if (dmm->pollRequest() != "SYST:ERR?\n" || dmm->decode("-113,\"Undefined header\"\n", 0) || dmm->pollRequest() != "SYST:ERR?\n"
+          || dmm->decode("+2.50000000E-02\n", 0)->main().unit != "mA" || dmm->decode("+0,\"No error\"\n", 0) || !refused.isEmpty())
+        bad("the queue emptied first, a late reading between, nobody blamed");
       if (dmm->pollRequest() != "CONF:RES\nCONF?\n")
         bad("the key goes with its read-back");
       const QByteArray res = "\"RES +1.0E+03,+1.0E-03\"\n";
@@ -667,12 +697,37 @@ int main(int argc, char **argv)
         ring[i] = res[i];
       if (!dmm->checkFormat(ring, res.size() - 1) || dmm->decode(res, 0))
         bad("the read-back is a frame, no reading");
+      // refused: the first entry is the reason, the rest only read
+      if (dmm->pollRequest() != "SYST:ERR?\n" || dmm->decode("-221,\"Settings conflict\"\n", 0) || dmm->pollRequest() != "SYST:ERR?\n"
+          || dmm->decode("-350,\"Queue overflow\"\n", 0) || dmm->pollRequest() != "SYST:ERR?\n" || dmm->decode("0,\"No error\"\n", 0)
+          || refused != QByteArrayList { "CONF? Settings conflict" })
+        bad("the refusal told once, the queue read to its end");
       dmm->pollRequest();
       if (dmm->checkFormat(ring, res.size() - 1))
         bad("READ? asked again: a CONF? answer ends no frame");
       r = dmm->decode("+4.70000000E+03\n", 0);
       if (!r || r->main().unit != "kOhm")
         bad("after the key: 4.7 kOhm");
+      // a meter that does not know SYST:ERR?: asked for one command, then not again
+      auto mute = DmmDecoder::getInstance(FrameFormat::ScpiDmm);
+      auto *muteScpi = qobject_cast<DecoderScpi *>(mute.get());
+      muteScpi->pressKey("ohm");
+      int ticks = 0;
+      while (mute->pollRequest() != "CONF:RES\nCONF?\n" && ++ticks < 20)
+        ;
+      mute->decode(res, 0);
+      if (ticks >= 20 || mute->pollRequest() == "SYST:ERR?\n")
+        bad("no answer to SYST:ERR?: the command goes, no more questions");
+      mute->decode("+1.0E+00\n", 0);
+      muteScpi->pressKey("dcv");
+      if (mute->pollRequest() != "CONF:VOLT:DC\nCONF?\n")
+        bad("the next command at once");
+      // the terminal's errors are not the next key's: emptied before it
+      muteScpi->connectionClosed();
+      muteScpi->queueTerminal("FOO", 9);
+      muteScpi->pressKey("ohm");
+      if (mute->pollRequest() != "FOO\n*OPC?\n" || mute->decode("1\n", 0) || mute->pollRequest() != "SYST:ERR?\n")
+        bad("after a line of the terminal: emptied before the key");
     }
     // the SCPI function names the multimeters share (Scpi::function())
     {

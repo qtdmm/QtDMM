@@ -41,6 +41,7 @@ protected:
   bool isFrame(QByteArrayView line) const override { return Scpi::isNr3(line); }
   /// A question of the terminal or CONF? behind a key: any line answers it.
   bool isQueuedAnswer(QByteArrayView line) const override { Q_UNUSED(line); return true; }
+  bool asksErrors() const override { return true; }
   QByteArray keyReadBack() const override { return QByteArrayLiteral("CONF?"); }
   /// The 34401A over RS-232 needs half a second after a command (TestController).
   int keySettleMs() const override { return m_slow ? 500 : 0; }

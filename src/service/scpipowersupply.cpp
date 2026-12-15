@@ -23,6 +23,7 @@ ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const QString &mod
   m_commands = DecoderScpiPsu::commands(m_family);
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiPowerSupply::gotAnswer);
+  connect(connection, &MeterConnection::scpiRefused, this, &ScpiPowerSupply::gotRefusal);
   connect(connection, &MeterConnection::response, this, &ScpiPowerSupply::gotReading);
   m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
 }
@@ -94,7 +95,7 @@ void ScpiPowerSupply::sendOff(int ch, bool dropOthers)
                              DecoderScpiPsu::onChannel(m_family, m_channels, n, m_commands.outputOff), dropOthers);
 }
 
-void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
+int ScpiPowerSupply::channelOf(const QByteArray &query, QByteArray *asked) const
 {
   // ":INST:NSEL 2;:SOUR:VOLT?" -> channel 1 (0-based), "SOUR:VOLT?"
   static const QRegularExpression selected(QStringLiteral("^:?INST:NSEL (\\d);:(.+)$"), QRegularExpression::CaseInsensitiveOption);
@@ -105,10 +106,31 @@ void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
     ch = m.captured(1).toInt() - 1;
     rest = m.captured(2);
   }
-  if (ch < 0 || ch >= m_channels)
-    return;
   // one channel: the command as it went, ":SOUR:VOLT?" (Rigol DP711)
-  const QByteArray asked = rest.toLatin1();
+  *asked = rest.toLatin1();
+  return ch < m_channels ? ch : -1;
+}
+
+void ScpiPowerSupply::gotRefusal(const QByteArray &query, const QString &message)
+{
+  QByteArray asked;
+  const int ch = channelOf(query, &asked);
+  if (ch < 0)
+    return;
+  for (const Value v : kAllValues)
+    if (!command(v).isEmpty() && Scpi::sameCommand(asked, command(v) + '?'))
+    {
+      failValue(ch, v, message);
+      return;
+    }
+}
+
+void ScpiPowerSupply::gotAnswer(const QByteArray &query, const QString &answer)
+{
+  QByteArray asked;
+  const int ch = channelOf(query, &asked);
+  if (ch < 0)
+    return;
   auto is = [&asked](const QByteArray &command) { return Scpi::sameCommand(asked, command); };
   const QString reply = answer.trimmed();
   if (is(m_commands.outputQuery))

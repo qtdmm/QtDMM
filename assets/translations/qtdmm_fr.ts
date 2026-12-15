@@ -2210,366 +2210,366 @@
 <context>
     <name>ControlBar</name>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="83"/>
+        <location filename="../../src/ui/controlbar.cpp" line="84"/>
         <source>SELECT</source>
         <translation>SELECT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="83"/>
+        <location filename="../../src/ui/controlbar.cpp" line="84"/>
         <source>The meter&apos;s SELECT key (the orange one): the next function on this switch position</source>
         <translation>La touche SELECT du multimètre (l’orange)&#xa0;: la fonction suivante de cette position du commutateur</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="84"/>
+        <location filename="../../src/ui/controlbar.cpp" line="85"/>
         <source>Hz/%</source>
         <translation>Hz/%</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="84"/>
+        <location filename="../../src/ui/controlbar.cpp" line="85"/>
         <source>Frequency and duty cycle</source>
         <translation>Fréquence et rapport cyclique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="86"/>
+        <location filename="../../src/ui/controlbar.cpp" line="87"/>
         <source>RANGE</source>
         <translation>RANGE</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="86"/>
+        <location filename="../../src/ui/controlbar.cpp" line="87"/>
         <source>The next range (switches to manual ranging)</source>
         <translation>La gamme suivante (passe en gamme manuelle)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="68"/>
-        <location filename="../../src/ui/controlbar.cpp" line="87"/>
+        <location filename="../../src/ui/controlbar.cpp" line="69"/>
+        <location filename="../../src/ui/controlbar.cpp" line="88"/>
         <source>AUTO</source>
         <translation>AUTO</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="87"/>
+        <location filename="../../src/ui/controlbar.cpp" line="88"/>
         <source>Automatic ranging</source>
         <translation>Gamme automatique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="102"/>
+        <location filename="../../src/ui/controlbar.cpp" line="103"/>
         <source>HOLD</source>
         <translation>HOLD</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="102"/>
+        <location filename="../../src/ui/controlbar.cpp" line="103"/>
         <source>Freeze the display</source>
         <translation>Figer l’affichage</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="88"/>
+        <location filename="../../src/ui/controlbar.cpp" line="89"/>
         <source>REL</source>
         <translation>REL</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="63"/>
+        <location filename="../../src/ui/controlbar.cpp" line="64"/>
         <source>V~</source>
         <translation>V~</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="63"/>
+        <location filename="../../src/ui/controlbar.cpp" line="64"/>
         <source>The V key (red): AC V, AC V LPF and DC V in turn</source>
         <translation>La touche V (rouge)&#xa0;: AC V, AC V LPF et DC V tour à tour</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="62"/>
+        <location filename="../../src/ui/controlbar.cpp" line="63"/>
         <source>A~</source>
         <translation>A~</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="62"/>
+        <location filename="../../src/ui/controlbar.cpp" line="63"/>
         <source>The A key (yellow): AC A and AC A LPF in turn; held, inrush current</source>
         <translation>La touche A (jaune)&#xa0;: AC A et AC A LPF tour à tour&#xa0;; maintenue, courant d’appel</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="64"/>
-        <location filename="../../src/ui/controlbar.cpp" line="77"/>
+        <location filename="../../src/ui/controlbar.cpp" line="65"/>
+        <location filename="../../src/ui/controlbar.cpp" line="78"/>
         <source>Ω</source>
         <translation>Ω</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="64"/>
+        <location filename="../../src/ui/controlbar.cpp" line="65"/>
         <source>The Ω key (blue): resistance, continuity, capacitance and temperature in turn</source>
         <translation>La touche Ω (bleue)&#xa0;: résistance, continuité, capacité et température tour à tour</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="65"/>
-        <location filename="../../src/ui/controlbar.cpp" line="263"/>
+        <location filename="../../src/ui/controlbar.cpp" line="66"/>
+        <location filename="../../src/ui/controlbar.cpp" line="258"/>
         <source>NCV/PEAK</source>
         <translation>NCV/PEAK</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="65"/>
-        <location filename="../../src/ui/controlbar.cpp" line="264"/>
+        <location filename="../../src/ui/controlbar.cpp" line="66"/>
+        <location filename="../../src/ui/controlbar.cpp" line="259"/>
         <source>Non-contact voltage; held, peak capture (AC V and AC A)</source>
         <translation>Tension sans contact&#xa0;; maintenue, capture de crête (AC V et AC A)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="68"/>
+        <location filename="../../src/ui/controlbar.cpp" line="69"/>
         <source>Automatic function: the meter picks V, Ω or A by itself</source>
         <translation>Fonction automatique&#xa0;: le multimètre choisit lui-même V, Ω ou A</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="69"/>
-        <location filename="../../src/ui/controlbar.cpp" line="80"/>
+        <location filename="../../src/ui/controlbar.cpp" line="70"/>
+        <location filename="../../src/ui/controlbar.cpp" line="81"/>
         <source>CAP</source>
         <translation>CAP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="69"/>
-        <location filename="../../src/ui/controlbar.cpp" line="80"/>
+        <location filename="../../src/ui/controlbar.cpp" line="70"/>
+        <location filename="../../src/ui/controlbar.cpp" line="81"/>
         <source>Capacitance</source>
         <translation>Capacité</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="70"/>
-        <location filename="../../src/ui/controlbar.cpp" line="79"/>
+        <location filename="../../src/ui/controlbar.cpp" line="71"/>
+        <location filename="../../src/ui/controlbar.cpp" line="80"/>
         <source>Diode</source>
         <translation>Diode</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="70"/>
+        <location filename="../../src/ui/controlbar.cpp" line="71"/>
         <source>Diode and continuity</source>
         <translation>Diode et continuité</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="71"/>
-        <location filename="../../src/ui/controlbar.cpp" line="81"/>
+        <location filename="../../src/ui/controlbar.cpp" line="72"/>
+        <location filename="../../src/ui/controlbar.cpp" line="82"/>
         <source>Hz</source>
         <translation>Hz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="71"/>
-        <location filename="../../src/ui/controlbar.cpp" line="81"/>
+        <location filename="../../src/ui/controlbar.cpp" line="72"/>
+        <location filename="../../src/ui/controlbar.cpp" line="82"/>
         <source>Frequency</source>
         <translation>Fréquence</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="73"/>
+        <location filename="../../src/ui/controlbar.cpp" line="74"/>
         <source>DCV</source>
         <translation>DCV</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="73"/>
+        <location filename="../../src/ui/controlbar.cpp" line="74"/>
         <source>DC voltage</source>
         <translation>Tension continue</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="74"/>
+        <location filename="../../src/ui/controlbar.cpp" line="75"/>
         <source>ACV</source>
         <translation>ACV</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="74"/>
+        <location filename="../../src/ui/controlbar.cpp" line="75"/>
         <source>AC voltage</source>
         <translation>Tension alternative</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="75"/>
+        <location filename="../../src/ui/controlbar.cpp" line="76"/>
         <source>DCA</source>
         <translation>DCA</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="75"/>
+        <location filename="../../src/ui/controlbar.cpp" line="76"/>
         <source>DC current: the leads belong in the current sockets</source>
         <translation>Courant continu&#xa0;: les cordons vont dans les bornes de courant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="76"/>
+        <location filename="../../src/ui/controlbar.cpp" line="77"/>
         <source>ACA</source>
         <translation>ACA</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="76"/>
+        <location filename="../../src/ui/controlbar.cpp" line="77"/>
         <source>AC current: the leads belong in the current sockets</source>
         <translation>Courant alternatif&#xa0;: les cordons vont dans les bornes de courant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="77"/>
+        <location filename="../../src/ui/controlbar.cpp" line="78"/>
         <source>Resistance</source>
         <translation>Résistance</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="78"/>
+        <location filename="../../src/ui/controlbar.cpp" line="79"/>
         <source>CONT</source>
         <translation>CONT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="78"/>
+        <location filename="../../src/ui/controlbar.cpp" line="79"/>
         <source>Continuity</source>
         <translation>Continuité</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="79"/>
+        <location filename="../../src/ui/controlbar.cpp" line="80"/>
         <source>Diode test</source>
         <translation>Test de diode</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="82"/>
+        <location filename="../../src/ui/controlbar.cpp" line="83"/>
         <source>TEMP</source>
         <translation>TEMP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="82"/>
+        <location filename="../../src/ui/controlbar.cpp" line="83"/>
         <source>Temperature</source>
         <translation>Température</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="85"/>
+        <location filename="../../src/ui/controlbar.cpp" line="86"/>
         <source>LPF</source>
         <translation>LPF</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="85"/>
+        <location filename="../../src/ui/controlbar.cpp" line="86"/>
         <source>Low-pass filter: AC voltage of a motor drive without its switching noise</source>
         <translation>Filtre passe-bas&#xa0;: tension alternative d’un variateur sans ses parasites de commutation</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="88"/>
+        <location filename="../../src/ui/controlbar.cpp" line="89"/>
         <source>Relative reading: the current value becomes zero</source>
         <translation>Mesure relative&#xa0;: la valeur actuelle devient zéro</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="89"/>
+        <location filename="../../src/ui/controlbar.cpp" line="90"/>
         <source>ZERO</source>
         <translation>ZERO</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="89"/>
+        <location filename="../../src/ui/controlbar.cpp" line="90"/>
         <source>Zero the capacitance reading, with the leads open</source>
         <translation>Mettre à zéro la mesure de capacité, cordons ouverts</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="90"/>
+        <location filename="../../src/ui/controlbar.cpp" line="91"/>
         <source>MIN/MAX</source>
         <translation>MIN/MAX</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="90"/>
+        <location filename="../../src/ui/controlbar.cpp" line="91"/>
         <source>The meter&apos;s own minimum and maximum</source>
         <translation>Minimum et maximum du multimètre lui-même</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="91"/>
+        <location filename="../../src/ui/controlbar.cpp" line="92"/>
         <source>PEAK</source>
         <translation>PEAK</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="91"/>
+        <location filename="../../src/ui/controlbar.cpp" line="92"/>
         <source>Peak minimum and maximum</source>
         <translation>Minimum et maximum de crête</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="92"/>
+        <location filename="../../src/ui/controlbar.cpp" line="93"/>
         <source>INRUSH</source>
         <translation>INRUSH</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="92"/>
+        <location filename="../../src/ui/controlbar.cpp" line="93"/>
         <source>Inrush current: the peak when a motor starts</source>
         <translation>Courant d’appel&#xa0;: la pointe au démarrage d’un moteur</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="94"/>
+        <location filename="../../src/ui/controlbar.cpp" line="95"/>
         <source>MAX</source>
         <translation>MAX</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="94"/>
+        <location filename="../../src/ui/controlbar.cpp" line="95"/>
         <source>The meter shows its maximum</source>
         <translation>L’appareil affiche son maximum</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="95"/>
+        <location filename="../../src/ui/controlbar.cpp" line="96"/>
         <source>MIN</source>
         <translation>MIN</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="95"/>
+        <location filename="../../src/ui/controlbar.cpp" line="96"/>
         <source>The meter shows its minimum</source>
         <translation>L’appareil affiche son minimum</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="96"/>
+        <location filename="../../src/ui/controlbar.cpp" line="97"/>
         <source>AVG</source>
         <translation>AVG</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="96"/>
+        <location filename="../../src/ui/controlbar.cpp" line="97"/>
         <source>The meter shows its average</source>
         <translation>L’appareil affiche sa moyenne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="97"/>
+        <location filename="../../src/ui/controlbar.cpp" line="98"/>
         <source>UNIT</source>
         <translation>UNIT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="97"/>
+        <location filename="../../src/ui/controlbar.cpp" line="98"/>
         <source>The next unit of the main value (lx/fc, dBA/dBC, %RH/%, m/s ... mph)</source>
         <translation>L’unité suivante de la valeur principale (lx/fc, dBA/dBC, %RH/%, m/s ... mph)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="98"/>
+        <location filename="../../src/ui/controlbar.cpp" line="99"/>
         <source>°C/°F</source>
         <translation>°C/°F</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="98"/>
+        <location filename="../../src/ui/controlbar.cpp" line="99"/>
         <source>The unit of the temperature</source>
         <translation>L’unité de la température</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="99"/>
+        <location filename="../../src/ui/controlbar.cpp" line="100"/>
         <source>FAST/SLOW</source>
         <translation>FAST/SLOW</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="99"/>
+        <location filename="../../src/ui/controlbar.cpp" line="100"/>
         <source>Fast or slow time weighting</source>
         <translation>Pondération temporelle rapide ou lente</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="101"/>
+        <location filename="../../src/ui/controlbar.cpp" line="102"/>
         <source>LIGHT</source>
         <translation>LIGHT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="101"/>
+        <location filename="../../src/ui/controlbar.cpp" line="102"/>
         <source>The display backlight</source>
         <translation>Le rétroéclairage de l’afficheur</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="103"/>
+        <location filename="../../src/ui/controlbar.cpp" line="104"/>
         <source>A-HOLD</source>
         <translation>A-HOLD</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="103"/>
+        <location filename="../../src/ui/controlbar.cpp" line="104"/>
         <source>Auto hold: the display freezes once the reading is steady</source>
         <translation>Maintien automatique&#xa0;: l’affichage se fige dès que la mesure est stable</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="124"/>
+        <location filename="../../src/ui/controlbar.cpp" line="125"/>
         <source>Hold the key to leave it, as on the meter.</source>
         <translation>Maintenez la touche enfoncée pour en sortir, comme sur l’appareil.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="214"/>
+        <location filename="../../src/ui/controlbar.cpp" line="215"/>
         <source>SCPI terminal: talk with the instrument by hand, between QtDMM&apos;s own questions</source>
         <translation>Terminal SCPI&#xa0;: dialoguer à la main avec l’instrument, entre les questions de QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="263"/>
+        <location filename="../../src/ui/controlbar.cpp" line="258"/>
         <source>NCV</source>
         <translation>NCV</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="264"/>
+        <location filename="../../src/ui/controlbar.cpp" line="259"/>
         <source>Non-contact voltage</source>
         <translation>Tension sans contact</translation>
     </message>
@@ -2766,12 +2766,7 @@
 <context>
     <name>DecoderQtDMMRemote</name>
     <message>
-        <location filename="../../src/device/decoders/qtdmm_remote.cpp" line="70"/>
-        <source>the key was not taken: %1</source>
-        <translation>la touche n’a pas été acceptée&#xa0;: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/decoders/qtdmm_remote.cpp" line="179"/>
+        <location filename="../../src/device/decoders/qtdmm_remote.cpp" line="171"/>
         <source>not a QtDMM (%1)</source>
         <translation>pas un QtDMM (%1)</translation>
     </message>
@@ -4012,12 +4007,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>FoldButton</name>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="407"/>
+        <location filename="../../src/ui/controlbar.cpp" line="402"/>
         <source>Show controls</source>
         <translation>Afficher les commandes</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="407"/>
+        <location filename="../../src/ui/controlbar.cpp" line="402"/>
         <source>Hide controls</source>
         <translation>Masquer les commandes</translation>
     </message>
@@ -4288,7 +4283,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>De la rampe, partie montante&#xa0;: 1 % par pas, avec Maj 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="302"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="339"/>
         <source>%1: not set: %2</source>
         <translation>%1&#xa0;: non réglé&#xa0;: %2</translation>
     </message>
@@ -8674,144 +8669,149 @@ Configurez à nouveau sa formule.</translation>
 <context>
     <name>MeterConnection</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="333"/>
+        <location filename="../../src/device/meterconnection.cpp" line="337"/>
         <source>Error creating port %1.</source>
         <translation>Erreur à la création du port %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="359"/>
+        <location filename="../../src/device/meterconnection.cpp" line="363"/>
         <source>Missing Permission</source>
         <translation>Permission manquante</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="365"/>
+        <location filename="../../src/device/meterconnection.cpp" line="369"/>
         <source>No such device %1.</source>
         <translation>Périphérique %1 introuvable.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="368"/>
+        <location filename="../../src/device/meterconnection.cpp" line="372"/>
         <source>Error opening %1.
 DMM connected and switched on?</source>
         <translation>Erreur à l’ouverture de %1.
 Le multimètre est-il branché et allumé&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="380"/>
+        <location filename="../../src/device/meterconnection.cpp" line="384"/>
         <source>Error configuring serial port %1.</source>
         <translation>Erreur de configuration du port série %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="428"/>
+        <location filename="../../src/device/meterconnection.cpp" line="432"/>
         <source>Connecting ...</source>
         <translation>Connexion...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="448"/>
+        <location filename="../../src/device/meterconnection.cpp" line="452"/>
         <source>Waiting for %1 to start ...</source>
         <translation>En attente du démarrage de %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="464"/>
+        <location filename="../../src/device/meterconnection.cpp" line="468"/>
         <source>not connected</source>
         <translation>non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="465"/>
+        <location filename="../../src/device/meterconnection.cpp" line="469"/>
         <source>connecting ...</source>
         <translation>connexion...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="467"/>
+        <location filename="../../src/device/meterconnection.cpp" line="471"/>
         <source>no data</source>
         <translation>pas de données</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="468"/>
+        <location filename="../../src/device/meterconnection.cpp" line="472"/>
         <source>no connection</source>
         <translation>pas de connexion</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="468"/>
+        <location filename="../../src/device/meterconnection.cpp" line="472"/>
         <source>starting program ...</source>
         <translation>démarrage du programme ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="501"/>
+        <location filename="../../src/device/meterconnection.cpp" line="505"/>
         <source>Lost connection to %1.</source>
         <translation>Connexion à %1 perdue.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="283"/>
-        <location filename="../../src/device/meterconnection.cpp" line="505"/>
-        <location filename="../../src/device/meterconnection.cpp" line="597"/>
+        <location filename="../../src/device/meterconnection.cpp" line="287"/>
+        <location filename="../../src/device/meterconnection.cpp" line="509"/>
+        <location filename="../../src/device/meterconnection.cpp" line="601"/>
         <source>Retrying every %1 s.</source>
         <translation>Nouvel essai toutes les %1 s.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="528"/>
+        <location filename="../../src/device/meterconnection.cpp" line="174"/>
+        <source>The device did not take a command: %1</source>
+        <translation>L’appareil n’a pas accepté une commande&#xa0;: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/meterconnection.cpp" line="532"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="531"/>
-        <location filename="../../src/device/meterconnection.cpp" line="540"/>
+        <location filename="../../src/device/meterconnection.cpp" line="535"/>
+        <location filename="../../src/device/meterconnection.cpp" line="544"/>
         <source>network</source>
         <translation>réseau</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="546"/>
+        <location filename="../../src/device/meterconnection.cpp" line="550"/>
         <source>serial port</source>
         <translation>port série</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="554"/>
+        <location filename="../../src/device/meterconnection.cpp" line="558"/>
         <source>connected (%1)</source>
         <translation>connecté (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="564"/>
+        <location filename="../../src/device/meterconnection.cpp" line="568"/>
         <source>Access denied for %1.</source>
         <translation>Accès refusé pour %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="580"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="332"/>
+        <location filename="../../src/device/meterconnection.cpp" line="336"/>
         <source>This QtDMM was built without Bluetooth support.</source>
         <translation>Ce QtDMM a été compilé sans prise en charge du Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="613"/>
+        <location filename="../../src/device/meterconnection.cpp" line="617"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Connexion à %1 par Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="675"/>
+        <location filename="../../src/device/meterconnection.cpp" line="679"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envoie les données d’un %2&#xa0;: choisir ce modèle dans ses réglages</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="681"/>
+        <location filename="../../src/device/meterconnection.cpp" line="685"/>
         <source>Capture only %1</source>
         <translation>Capture seule %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="689"/>
+        <location filename="../../src/device/meterconnection.cpp" line="693"/>
         <source>Error %1</source>
         <translation>Erreur %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="479"/>
+        <location filename="../../src/device/meterconnection.cpp" line="483"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>Le câble USB répond, mais le multimètre n’envoie rien.
 Activez la sortie série du multimètre (sur les UNI-T&#xa0;: maintenez la touche RS232/USB).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="481"/>
+        <location filename="../../src/device/meterconnection.cpp" line="485"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Délai dépassé sur %1.
@@ -9134,7 +9134,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>PanelGear</name>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="466"/>
+        <location filename="../../src/ui/controlbar.cpp" line="461"/>
         <source>Info and settings</source>
         <translation>Infos et réglages</translation>
     </message>
@@ -11288,12 +11288,12 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>ScpiPowerSupply</name>
     <message>
-        <location filename="../../src/service/scpipowersupply.cpp" line="75"/>
+        <location filename="../../src/service/scpipowersupply.cpp" line="76"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/service/scpipowersupply.cpp" line="65"/>
+        <location filename="../../src/service/scpipowersupply.cpp" line="66"/>
         <source>Not supported by this supply</source>
         <translation>Non pris en charge par cette alimentation</translation>
     </message>
