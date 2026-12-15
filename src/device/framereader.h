@@ -105,7 +105,9 @@ private:
   qint64     m_gapWall = 0;
   void       readByGap();
   void       emitGapFrame();
-  int        pollInterval() const;   ///< the decoder's, 50 ms to a second
+  int        pollInterval() const;   ///< the decoder's, at least 50 ms
+  int        ticksPerRequest() const;   ///< above a second: several ticks, so that an urgentRequest() goes soon
+  int        m_ticksLeft = 0;        ///< ticksPerRequest(): until the next request
 
 private Q_SLOTS:
   void timer();

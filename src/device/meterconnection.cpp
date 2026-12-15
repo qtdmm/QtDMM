@@ -630,8 +630,11 @@ void MeterConnection::timerEvent(QTimerEvent *)
   // dmm-tools fe8fb3a1): the held value stands, the link is fine. The
   // price: a meter that goes away while in HOLD (a BLE one out of range)
   // stays "connected" with its held value until a frame comes again
+  // asked less than once a second (a device description): one answer may be missing
+  const int interval = m_decoder ? m_decoder->pollInterval() : 0;
+  const int silence = interval > 1000 ? qMax(m_timeoutMs, 2 * interval + 1000) : m_timeoutMs;
   if ((m_state == LinkState::Connecting || m_state == LinkState::Connected || m_state == LinkState::Timeout)
-      && m_lastFrame.elapsed() > m_timeoutMs && !m_held)
+      && m_lastFrame.elapsed() > silence && !m_held)
     setState(LinkState::Timeout, timeoutMessage());
 }
 

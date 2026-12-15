@@ -94,6 +94,7 @@ int main(int argc, char **argv)
   refused(file((volt + ",").repeated(16) + volt), "values");
   refused(file(volt, R"("type": "toaster", )"), "toaster");
   refused(file(volt, R"("interval": 1, )"), "interval");
+  refused(file(volt, R"("interval": 10001, )"), "interval");
   refused(file(volt, R"("serial": { "parity": "mark" }, )"), "parity");
   refused(file(volt, R"("serial": 9600, )"), "serial");
   refused(file(R"({ "unit": "V" })"), "query");
@@ -343,7 +344,7 @@ int main(int argc, char **argv)
           asked << client->readLine().trimmed();
           static const QHash<QByteArray, QByteArray> answers { { "CONF?", "\"RES +1.0E+04,+1.0E-02\"\n" },
                                                                 { "MEAS:ALL?", "5.0,100\n" }, { "MEAS:HUM?", "45\n" },
-                                                                { "READ?", "+4.70000000E+03\n" },
+                                                                { "READ?", "+4.70000000E+03\n" }, { "*OPC?", "1\n" },
                                                                 { "SYST:ERR?", "0,\"No error\"\n" } };
           client->write(answers.value(asked.last()));
         }
@@ -368,6 +369,27 @@ int main(int argc, char **argv)
     check(waitFor([&] { return readings >= 6; }, 5000), QString("readings: %1, asked %2").arg(readings).arg(QString(asked.join(' '))));
     check(errors.filter("Error").isEmpty(), "no errors, also not by the answer to CONF?: " + errors.join(" | "));
     meter.close();
+
+    // asked every 2.5 s: at that pace, no "no data" between, a key at once
+    const auto slow = ScpiDescription::fromJson(R"({ "vendor": "Acme", "model": "Slow", "interval": 2500, "values": [ { "query": "MEAS:HUM?" } ],
+      "keys": [ { "label": "Zero", "command": "ZERO" } ] })");
+    check(slow && ScpiDescription::add(*slow), "a slow one");
+    asked.clear();
+    MeterConnection lazy(nullptr);
+    lazy.setTimeout(1000);
+    configure(lazy, "Acme Slow");
+    bool silent = false;
+    QObject::connect(&lazy, &MeterConnection::linkStateChanged, [&](MeterConnection::LinkState state) { silent |= state == MeterConnection::LinkState::Timeout; });
+    QElapsedTimer since;
+    check(lazy.open() && waitFor([&] { return asked.count("MEAS:HUM?") == 1; }, 2000), "2.5 s: asked soon after connecting");
+    since.start();
+    check(waitFor([&] { return asked.count("MEAS:HUM?") == 2; }, 5000) && since.elapsed() > 2000, QString("2.5 s: again after %1 ms").arg(since.elapsed()));
+    waitFor([] { return false; }, 100);   // its answer
+    since.start();
+    check(lazy.sendKey("own:zero") && waitFor([&] { return asked.contains("ZERO"); }, 3000) && since.elapsed() < 1500,
+          QString("2.5 s: a key after %1 ms").arg(since.elapsed()));
+    check(waitFor([&] { return asked.count("MEAS:HUM?") == 3; }, 5000) && !silent, "2.5 s: never without data");
+    lazy.close();
 
     // its file is gone: not read with whatever the keys say, but told
     asked.clear();

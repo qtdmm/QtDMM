@@ -198,8 +198,13 @@ public:
   /// How often pollRequest() is sent, in ms. Below a second the next request
   /// goes out at this pace once the meter has answered (OpenOSC: 3 readings
   /// a second); a request without a frame for an answer, or a lost one, is
-  /// asked again after two such ticks.
+  /// asked again after two such ticks. Above a second it is the pause
+  /// between two requests, but for one that waits (requestWaits()).
   virtual int                        pollInterval() const { return 1000; }
+  /// Whether the next pollRequest() is one somebody waits for (a key
+  /// pressed, the SCPI terminal) and the device owes no answer: FrameReader
+  /// does not let a pollInterval() above a second hold it back.
+  virtual bool                       requestWaits() const { return false; }
   /// Bytes that press the meter's key @p key once (ControlBar's names,
   /// keyNames()); empty when the meter has no such key, cannot be
   /// remote-controlled or the key needs a reading first.

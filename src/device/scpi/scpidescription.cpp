@@ -23,6 +23,7 @@ namespace
 constexpr int kOwnKeysAtMost = 12;
 constexpr int kLabelAtMost = 12;
 constexpr int kInitAtMost = 20;
+constexpr int kIntervalAtMost = 10000;      // StaleRule: a value is stale after 30 s at the latest
 constexpr int kSupplyChannels = 4;         // PowerSupply::kMaxChannels
 constexpr int kSupplyInterval = 200;
 // "off" waits for the next tick and is repeated every OffKeeper::kRetryMs
@@ -477,7 +478,7 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
         root.fail("type", QStringLiteral("no kind of device: ") + type);
     }
     readIdn(root, d);
-    d.interval = supply ? root.number("interval", kSupplyInterval, 50, kSupplyIntervalAtMost) : root.number("interval", d.interval, 50, 60000);
+    d.interval = supply ? root.number("interval", kSupplyInterval, 50, kSupplyIntervalAtMost) : root.number("interval", d.interval, 50, kIntervalAtMost);
     readSerial(root, d, &why, left);
     if (root.has("values") && supply)
       root.fail("supply", QStringLiteral("\"values\" cannot be given too"));
