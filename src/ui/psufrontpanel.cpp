@@ -16,7 +16,6 @@
 #include <algorithm>
 #include <cmath>
 
-#include "core/powersupply.h"
 #include "ui/controlbar.h"
 #include "ui/rotaryknob.h"
 #include "ui/plaintext.h"
@@ -95,6 +94,12 @@ RotaryKnob *PsuFrontPanel::knob(int ch) const
 {
   const Strip *s = strip(ch);
   return s ? s->knob : nullptr;
+}
+
+RotaryKnob *PsuFrontPanel::currentKnob(int ch) const
+{
+  const Strip *s = strip(ch);
+  return s ? s->current : nullptr;
 }
 
 QToolButton *PsuFrontPanel::outputKey(int ch) const
@@ -246,7 +251,7 @@ void PsuFrontPanel::rebuild()
       if (!m_supply)
         return;
       for (Strip &strip : m_strips)
-        strip.hasPending = false;
+        strip.hasPending = strip.hasPendingCurrent = false;
       stopSending();
       m_supply->allOff();
     });
@@ -332,8 +337,11 @@ void PsuFrontPanel::showState(int ch)
   m_display->setExternal(k, st.external);
   m_display->setChannelStale(k, !st.connected);
   // what tripped (OVP ...) first: it says why the output went off
-  m_display->setChannelError(k, !st.fault.isEmpty() ? st.fault
-                                : voltage.state == PowerSupply::SetState::Failed ? voltage.error : QString());
+  QString error = st.fault;
+  for (PowerSupply::Value v : PowerSupply::kAllValues)
+    if (error.isEmpty() && st.at(v).state == PowerSupply::SetState::Failed)
+      error = st.at(v).error;
+  m_display->setChannelError(k, error);
   // the device's setpoint once after connecting: what turning starts from
   if (!st.connected)
     s.startShown = false;
@@ -345,30 +353,19 @@ void PsuFrontPanel::showState(int ch)
   // settling on a value sent: SET shows it until the device answers
   if (voltage.state == PowerSupply::SetState::Pending && !std::isnan(voltage.requested))
     m_display->showSetpoint(k, voltage.requested);
-  m_display->setToolTip(!st.fault.isEmpty()
-                          ? tr("%1: the device switched the output off: %2. OUT switches it on again.")
-                              .arg(m_supply->channel(ch).name, st.fault)
-                          : voltage.state == PowerSupply::SetState::Failed
-                          ? tr("%1: the voltage was not set: %2").arg(m_supply->channel(ch).name, voltage.error)
-                          : QString());
+  showProblems();
 
   s.knob->setEnabled(settable);
   s.out->setEnabled(st.connected);
   s.out->setIcon(led(st.output));
-  // the knob follows the device once what was sent came back and nobody turns it
-  if (voltage.state == PowerSupply::SetState::Confirmed && !s.hasPending && !s.knob->isEditing())
+  follow(s.knob, voltage, s.hasPending, s.turning);
+  if (s.current)
   {
-    if (!isSending())
-      s.turning = false;
-    if (!s.turning)
-      s.knob->setValue(voltage.value);
+    s.current->setEnabled(st.connected && !st.external);
+    follow(s.current, current, s.hasPendingCurrent, s.turningCurrent);
   }
-  else if (voltage.state == PowerSupply::SetState::Idle && !s.turning)
-    s.knob->setValue(voltage.value);
-  if (s.current && current.state == PowerSupply::SetState::Confirmed && !s.current->isEditing())
-    s.current->setValue(current.value);
   // the thresholds as the device has them, unless one is being typed
-  auto follow = [&](QDoubleSpinBox *box, double value)
+  auto followBox = [&](QDoubleSpinBox *box, double value)
   {
     if (!box)
       return;
@@ -379,8 +376,61 @@ void PsuFrontPanel::showState(int ch)
       box->setValue(value);
     }
   };
-  follow(s.ovp, st.at(PowerSupply::Value::Ovp).value);
-  follow(s.ocp, st.at(PowerSupply::Value::Ocp).value);
+  followBox(s.ovp, st.at(PowerSupply::Value::Ovp).value);
+  followBox(s.ocp, st.at(PowerSupply::Value::Ocp).value);
+}
+
+void PsuFrontPanel::follow(RotaryKnob *knob, const PowerSupply::Setting &setting, bool hasPending, bool &turning) const
+{
+  // once what was sent came back and nobody turns it
+  if (setting.state == PowerSupply::SetState::Confirmed && !hasPending && !knob->isEditing())
+  {
+    if (!isSending())
+      turning = false;
+    if (!turning)
+      knob->setValue(setting.value);
+  }
+  else if (setting.state == PowerSupply::SetState::Idle && !turning)
+    knob->setValue(setting.value);
+}
+
+QStringList PsuFrontPanel::problems(int ch) const
+{
+  const PowerSupply::ChannelState st = m_supply->state(ch);
+  const QString name = m_supply->channel(ch).name;
+  QStringList lines;
+  if (!st.fault.isEmpty())
+    lines << tr("%1: the device switched the output off: %2. OUT switches it on again.").arg(name, st.fault);
+  for (PowerSupply::Value v : PowerSupply::kAllValues)
+  {
+    const PowerSupply::Setting &setting = st.at(v);
+    if (setting.state != PowerSupply::SetState::Failed)
+      continue;
+    switch (v)
+    {
+      case PowerSupply::Value::Voltage:
+        lines << tr("%1: the voltage was not set: %2").arg(name, setting.error);
+        break;
+      case PowerSupply::Value::Current:
+        lines << tr("%1: the current limit was not set: %2").arg(name, setting.error);
+        break;
+      case PowerSupply::Value::Ovp:
+        lines << tr("%1: the over-voltage protection was not set: %2").arg(name, setting.error);
+        break;
+      case PowerSupply::Value::Ocp:
+        lines << tr("%1: the over-current protection was not set: %2").arg(name, setting.error);
+        break;
+    }
+  }
+  return lines;
+}
+
+void PsuFrontPanel::showProblems()
+{
+  QStringList lines;
+  for (const Strip &s : std::as_const(m_strips))
+    lines << problems(s.ch);
+  m_display->setToolTip(plainText(lines.join('\n')));
 }
 
 void PsuFrontPanel::turned(int ch, double value)
@@ -401,8 +451,10 @@ void PsuFrontPanel::turnedCurrent(int ch, double value)
   const int k = indexOf(m_strips, ch);
   if (k < 0)
     return;
-  m_strips[k].pendingCurrent = value;
-  m_strips[k].hasPendingCurrent = true;
+  Strip &s = m_strips[k];
+  s.turningCurrent = true;
+  s.pendingCurrent = value;
+  s.hasPendingCurrent = true;
   sendSoon();
 }
 
@@ -442,7 +494,7 @@ bool PsuFrontPanel::sendPending()
 void PsuFrontPanel::releaseKnobs()
 {
   for (Strip &s : m_strips)
-    s.turning = false;
+    s.turning = s.turningCurrent = false;
 }
 
 void PsuFrontPanel::turnOn(int ch)

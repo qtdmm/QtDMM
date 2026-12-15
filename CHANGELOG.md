@@ -9,6 +9,11 @@
 - **VXI-11 instruments** — *Add device → Network* connects instruments over VXI-11 (`TCPIP::host::inst0::INSTR`) besides raw SCPI, with *Test*, and finds those announced as `_vxi-11._tcp`. Compared on the wire with lxi-tools and PyVISA-py; not tried with a real instrument yet.
 - **HiSLIP instruments** — the same for HiSLIP 1.0 (`TCPIP::host::hislip0::INSTR`, announced as `_hislip._tcp`), synchronized mode, device clear after a question without answer. Not tried with a real instrument yet.
 
+### Fixes
+
+- **Power supply: what was not set** — the front showed ERR and the reason for a refused voltage only; now for the current limit, OVP and OCP as well, and the LCD's tooltip keeps the reasons of all channels.
+- **Power supply: the current knob** — a measurement coming in while it was turned put it back to the old value; it is locked while the channel is set by a logic node or not connected, and *EMERGENCY STOP* drops a current not sent yet.
+
 ### Meters
 
 - **SCPI bench multimeters without sigrok-cli** (`*`, untried) — HP 34401A, Agilent 34405A/34410A/34460A, Keysight 34465A, Siglent SDM3055 and *Generic SCPI multimeter* are read by QtDMM itself (`CONF?`, `READ?`) over USB-TMC, LAN or RS-232. The *(sigrok)* entries stay as a fallback for now.

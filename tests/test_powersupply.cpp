@@ -415,6 +415,57 @@ int main(int argc, char **argv)
       check(!prot.requestValue(0, Value::Ocp, std::nan("")), "no threshold: nothing sent");
     }
 
+    // the current knob as the voltage's: not back while turned, locked, its
+    // error shown; OVP and OCP too, the reasons of all channels together
+    {
+      FakeSupply cc(2, PowerSupply::SetVoltage | PowerSupply::SetCurrent | PowerSupply::Protection);
+      PsuFrontPanel ccPanel(&cc);
+      ccPanel.show();
+      cc.confirmValue(0, Value::Current, 1.0);
+      RotaryKnob *current = ccPanel.currentKnob(0);
+      check(current && qFuzzyCompare(current->value(), 1.0), "the current knob at what the device has");
+      wheel(current, 1);
+      wheel(current, 1);
+      cc.setMeasured(0, 5.0);   // an answer of the polling before the second step went
+      check(qFuzzyCompare(current->value(), 1.2), "turning: a measurement leaves the knob, " + QString::number(current->value()));
+      wait(PsuFrontPanel::kSendInterval * 3);
+      check(qFuzzyCompare(cc.limits.last().second, 1.2) && qFuzzyCompare(current->value(), 1.2), "the last current sent");
+      cc.confirmValue(0, Value::Current, 0.5);
+      check(qFuzzyCompare(current->value(), 0.5), "read back: the knob follows");
+
+      cc.setExternal(0, true);
+      check(!current->isEnabled(), "external: the current knob locked");
+      cc.setExternal(0, false);
+      cc.answer = FakeSupply::Answer::Refuse;
+      cc.requestValue(0, Value::Current, 2);
+      check(ccPanel.display()->channelError(0) == "Out of range" && ccPanel.display()->toolTip().count('\n') == 0
+              && ccPanel.display()->toolTip().contains("current limit"),
+            "the current refused: ERR and why, " + ccPanel.display()->toolTip());
+      cc.requestValue(0, Value::Ovp, 12);
+      cc.requestValue(1, Value::Ocp, 1);
+      cc.setMeasured(1, 3.0);
+      const QString tip = ccPanel.display()->toolTip();
+      check(tip.count('\n') == 2 && tip.contains("CH1: the over-voltage") && tip.contains("CH2: the over-current"),
+            "OVP and OCP refused: every reason, of both channels, " + tip);
+      check(ccPanel.display()->channelError(1) == "Out of range", "ERR on the second block");
+      cc.setFault(0, "OVP");
+      check(ccPanel.display()->channelError(0) == "OVP", "what tripped comes first");
+      cc.setConnected(false);
+      check(!current->isEnabled(), "not connected: the current knob locked");
+    }
+    // the emergency stop drops a current not sent yet
+    {
+      FakeSupply one(1, PowerSupply::SetVoltage | PowerSupply::SetCurrent);
+      PsuFrontPanel onePanel(&one);
+      onePanel.show();
+      wheel(onePanel.currentKnob(0), 1);
+      wheel(onePanel.currentKnob(0), 1);
+      const int sent = int(one.limits.size());
+      onePanel.emergencyStopKey()->click();
+      wait(PsuFrontPanel::kSendInterval * 3);
+      check(one.limits.size() == sent, "emergency stop: the waiting current not sent");
+    }
+
     // locked, failed, measured
     f.setExternal(1, true);
     check(!panel.knob(1)->isEnabled(), "external: the knob locked");
