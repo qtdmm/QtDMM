@@ -116,10 +116,9 @@ void PsuFrontPanel::rebuild()
     delete s.box;
   m_strips.clear();
   removeAllOffKey();
-  delete m_emergencyStop;
+  delete m_bottom;   // the emergency stop, ARM and the protection key with it
+  m_bottom = nullptr;
   m_emergencyStop = nullptr;
-  delete m_bottomLeft;   // ARM and the protection key with it
-  m_bottomLeft = nullptr;
   m_arm = nullptr;
   m_protection = nullptr;
   if (!m_supply)
@@ -233,19 +232,63 @@ void PsuFrontPanel::rebuild()
     m_strips << s;
     showState(ch);
   }
+  if (shown.isEmpty())
+    return;
+  // one row below the channels: the terminal, OVP/OCP and ARM at the left, what
+  // switches off at the right. In one layout, so the panel is never too narrow for all
+  m_bottom = new QWidget(controls());
+  auto *bottom = new QHBoxLayout(m_bottom);
+  bottom->setContentsMargins(0, 0, 0, 0);
+  bottom->setSpacing(8);
+  m_grid->addWidget(m_bottom, (int(shown.size()) + columns - 1) / columns, 0, 1, columns);
+  if (hasTerminal())
+    bottom->addWidget(makeTerminalKey(m_bottom));
+  const bool protection = std::any_of(m_strips.cbegin(), m_strips.cend(), [](const Strip &s) { return s.protection; });
+  if (protection)
+  {
+    m_protection = new QToolButton(m_bottom);
+    m_protection->setText(tr("OVP/OCP"));
+    m_protection->setCheckable(true);
+    m_protection->setStyleSheet(keyStyle());
+    m_protection->setToolTip(tr("Shows the protection thresholds: above them the device switches the output off"));
+    bottom->addWidget(m_protection);
+    connect(m_protection, &QToolButton::toggled, this, [this](bool on)
+    {
+      for (const Strip &s : std::as_const(m_strips))
+        if (s.protection)
+          s.protection->setVisible(on);
+    });
+  }
+  if (m_supply->confirmOutputOn())
+  {
+    m_arm = new QToolButton(m_bottom);
+    m_arm->setText(QStringLiteral("ARM"));
+    m_arm->setCheckable(true);
+    m_arm->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_arm->setIconSize(QSize(16, 22));
+    m_arm->setStyleSheet(QStringLiteral("QToolButton { border: none; background: transparent; font-weight: bold; }"));
+    m_arm->setToolTip(tr("ARM: OUT switches the output on without asking. Not kept: off again after "
+                         "disconnecting, the emergency off or another bench."));
+    bottom->addWidget(m_arm);
+    connect(m_arm, &QToolButton::toggled, this, [this](bool on)
+    {
+      if (m_supply)
+        m_supply->setArmed(on);
+    });
+  }
+  bottom->addStretch(1);
   if (shown.size() > 1)
   {
-    // below the channels, at the right: the controls stay under their blocks
-    m_grid->addWidget(makeAllOffKey(), (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignRight);
+    bottom->addWidget(makeAllOffKey());
   }
-  else if (shown.size() == 1)
+  else
   {
     // one channel: no All OUT off, an emergency stop instead
-    m_emergencyStop = new QToolButton(controls());
+    m_emergencyStop = new QToolButton(m_bottom);
     m_emergencyStop->setText(tr("EMERGENCY STOP"));
     m_emergencyStop->setToolTip(tr("Switch the output off at once, without confirmation"));
     m_emergencyStop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
-    m_grid->addWidget(m_emergencyStop, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignRight);
+    bottom->addWidget(m_emergencyStop);
     connect(m_emergencyStop, &QToolButton::clicked, this, [this]
     {
       if (!m_supply)
@@ -256,49 +299,6 @@ void PsuFrontPanel::rebuild()
       m_supply->allOff();
     });
   }
-  const bool protection = std::any_of(m_strips.cbegin(), m_strips.cend(), [](const Strip &s) { return s.protection; });
-  if ((m_supply->confirmOutputOn() || protection || hasTerminal()) && !shown.isEmpty())
-  {
-    m_bottomLeft = new QWidget(controls());
-    auto *left = new QHBoxLayout(m_bottomLeft);
-    left->setContentsMargins(0, 0, 0, 0);
-    left->setSpacing(8);
-    m_grid->addWidget(m_bottomLeft, (int(shown.size()) + columns - 1) / columns, 0, 1, columns, Qt::AlignLeft);
-  }
-  if (protection && m_bottomLeft)
-  {
-    m_protection = new QToolButton(m_bottomLeft);
-    m_protection->setText(tr("OVP/OCP"));
-    m_protection->setCheckable(true);
-    m_protection->setStyleSheet(keyStyle());
-    m_protection->setToolTip(tr("Shows the protection thresholds: above them the device switches the output off"));
-    m_bottomLeft->layout()->addWidget(m_protection);
-    connect(m_protection, &QToolButton::toggled, this, [this](bool on)
-    {
-      for (const Strip &s : std::as_const(m_strips))
-        if (s.protection)
-          s.protection->setVisible(on);
-    });
-  }
-  if (m_supply->confirmOutputOn() && m_bottomLeft)
-  {
-    m_arm = new QToolButton(m_bottomLeft);
-    m_arm->setText(QStringLiteral("ARM"));
-    m_arm->setCheckable(true);
-    m_arm->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_arm->setIconSize(QSize(16, 22));
-    m_arm->setStyleSheet(QStringLiteral("QToolButton { border: none; background: transparent; font-weight: bold; }"));
-    m_arm->setToolTip(tr("ARM: OUT switches the output on without asking. Not kept: off again after "
-                         "disconnecting, the emergency off or another bench."));
-    m_bottomLeft->layout()->addWidget(m_arm);
-    connect(m_arm, &QToolButton::toggled, this, [this](bool on)
-    {
-      if (m_supply)
-        m_supply->setArmed(on);
-    });
-  }
-  if (hasTerminal() && m_bottomLeft)
-    m_bottomLeft->layout()->addWidget(makeTerminalKey(m_bottomLeft));
   showArmed(m_supply->armed());
   for (int c = 0; c < 2; ++c)
     m_grid->setColumnStretch(c, c < columns ? 1 : 0);

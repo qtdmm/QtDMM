@@ -276,7 +276,7 @@ after the command when it is picked.
 
 For a device QtDMM has connected and reads over SCPI (SCPI supplies,
 OWON SPM/SDS/XDM, Rigol DG, OpenOSC, another QtDMM ...), *SCPI terminal...*
-in its menu in the sidebar, or the key **SCPI** on its front panel, talks
+in its menu in the sidebar, or the key with the terminal (`>_`) at the left of its front panel, talks
 through that connection: the lines go
 between QtDMM's own questions, which go on meanwhile. A command is followed
 by `*OPC?` there, so the terminal knows when the instrument took it. Its
@@ -561,7 +561,7 @@ device](scpi-server.md#another-qtdmm-as-a-device) has the keys of its meter.
 
 The small handle at the panel's lower edge, or **Hide controls** in its
 right-click menu, folds the row away; the handle brings it back. A device
-whose only key is **SCPI** (its [terminal](#scpi-terminal)) starts with the
+whose only key is the one of its [SCPI terminal](#scpi-terminal) starts with the
 row folded.
 
 ## Window layout
