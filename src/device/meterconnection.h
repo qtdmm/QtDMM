@@ -159,6 +159,8 @@ Q_SIGNALS:
   void    terminalAnswer(quint64 tag, const QByteArray &answer);
   /// The terminal's line @p tag got no answer, or the connection closed.
   void    terminalNoAnswer(quint64 tag);
+  /// keys() changed while connected (another QtDMM's meter).
+  void    keysChanged();
   /// OWON power-supply output status and CV/CC/failure mode.
   void    powerStatus(bool output, int mode);
   /// One value of a decoded reading, once per DmmDecoder::DmmChannel of the

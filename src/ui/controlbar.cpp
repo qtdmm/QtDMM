@@ -18,6 +18,25 @@ namespace
 {
 constexpr int kGap = 6;   // between groups and rows
 constexpr int kBottomMargin = 6;  // below the last row
+
+/// The function key @p reading belongs to; empty: none.
+QString functionKey(const Reading &reading)
+{
+  const bool ac = reading.port.defining & SampleFlag::AC;
+  if (reading.port.defining & SampleFlag::Diode)
+    return QStringLiteral("diode");
+  switch (reading.port.quantity)
+  {
+    case Quantity::Voltage: return ac ? QStringLiteral("acv") : QStringLiteral("dcv");
+    case Quantity::Current: return ac ? QStringLiteral("aca") : QStringLiteral("dca");
+    case Quantity::Resistance: return QStringLiteral("ohm");
+    case Quantity::Continuity: return QStringLiteral("cont");
+    case Quantity::Capacitance: return QStringLiteral("cap");
+    case Quantity::Frequency: return QStringLiteral("freq");
+    case Quantity::Temperature: return QStringLiteral("temp");
+    default: return QString();
+  }
+}
 }
 
 QString ControlBar::keyColour(const QColor &face, const QColor &text)
@@ -50,6 +69,17 @@ ControlBar::ControlBar(QWidget *parent) :
       { "fn_cap", QT_TR_NOOP("CAP"), QT_TR_NOOP("Capacitance"), false },
       { "fn_diode", QT_TR_NOOP("Diode"), QT_TR_NOOP("Diode and continuity"), false },
       { "fn_hz", QT_TR_NOOP("Hz"), QT_TR_NOOP("Frequency"), false } },
+    // bench multimeters over SCPI
+    { { "dcv", QT_TR_NOOP("DCV"), QT_TR_NOOP("DC voltage"), true },
+      { "acv", QT_TR_NOOP("ACV"), QT_TR_NOOP("AC voltage"), true },
+      { "dca", QT_TR_NOOP("DCA"), QT_TR_NOOP("DC current: the leads belong in the current sockets"), true },
+      { "aca", QT_TR_NOOP("ACA"), QT_TR_NOOP("AC current: the leads belong in the current sockets"), true } },
+    { { "ohm", QT_TR_NOOP("Ω"), QT_TR_NOOP("Resistance"), true },
+      { "cont", QT_TR_NOOP("CONT"), QT_TR_NOOP("Continuity"), true },
+      { "diode", QT_TR_NOOP("Diode"), QT_TR_NOOP("Diode test"), true },
+      { "cap", QT_TR_NOOP("CAP"), QT_TR_NOOP("Capacitance"), true },
+      { "freq", QT_TR_NOOP("Hz"), QT_TR_NOOP("Frequency"), true },
+      { "temp", QT_TR_NOOP("TEMP"), QT_TR_NOOP("Temperature"), true } },
     { { "select1", QT_TR_NOOP("SELECT"), QT_TR_NOOP("The meter's SELECT key (the orange one): the next function on this switch position"), false },
       { "select2", QT_TR_NOOP("Hz/%"), QT_TR_NOOP("Frequency and duty cycle"), false },
       { "lpf", QT_TR_NOOP("LPF"), QT_TR_NOOP("Low-pass filter: AC voltage of a motor drive without its switching noise"), false } },
@@ -210,14 +240,23 @@ void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &mode
   const std::shared_ptr<DmmDecoder> decoder = DmmDecoder::getInstance(format);
   m_decoder = decoder;
   m_model = model;
+  QStringList keys;
+  for (const QString &name : DmmDecoder::keyNames())
+    if (decoder && decoder->hasKey(name, model))
+      keys << name;
+  setKeys(keys);
+}
+
+void ControlBar::setKeys(const QStringList &keys)
+{
   for (QToolButton *b : std::as_const(m_keys))
-    b->setVisible(decoder && decoder->hasKey(b->property("key").toString(), model));
+    b->setVisible(keys.contains(b->property("key").toString()));
   // a key held sends its long key only where the meter has one; NCV held
   // is the UT202BT's PEAK, a ZOTEK meter's NCV key is NCV alone
   for (QToolButton *b : std::as_const(m_keys))
   {
     const QString longKey = b->property("longKey").toString();
-    const bool longOn = decoder && !longKey.isEmpty() && decoder->hasKey(longKey, model);
+    const bool longOn = !longKey.isEmpty() && keys.contains(longKey);
     b->setProperty("longOn", longOn);
     if (b->property("key").toString() == QLatin1String("fn_ncv"))
     {
@@ -252,6 +291,11 @@ void ControlBar::showReading(const Reading &reading)
   m_max->setChecked(reading.flags & SampleFlag::Max);
   m_min->setChecked(reading.flags & SampleFlag::Min);
   m_avg->setChecked(reading.flags & SampleFlag::Avg);
+  const QString function = functionKey(reading);
+  static const QStringList functions { "dcv", "acv", "dca", "aca", "ohm", "cont", "diode", "cap", "freq", "temp" };
+  for (QToolButton *b : std::as_const(m_keys))
+    if (const QString key = b->property("key").toString(); functions.contains(key))
+      b->setChecked(key == function);
   // a key the meter ignores in this mode: grey, so a press is not lost
   if (m_decoder)
     for (QToolButton *b : { m_hold, m_rel, m_minmax })

@@ -623,6 +623,8 @@ int main(int argc, char **argv)
       r = xdm->decode("1E+9\n", 0);
       if (!r || r->main().val != "OL")
         bad("1E+9 is the overload");
+      if (xdm->keyRequest("temp") != "CONF:TEMP:RTD PT100" || xdm->keyRequest("dcv") != "CONF:VOLT:DC" || xdm->hasKey("hold", "XDM1041 *"))
+        bad("the function keys");
     }
     // SCPI bench multimeters (34401A family): CONF? every 10th round, READ?
     // the value; a CONF? answer without a frame of its own
@@ -653,6 +655,24 @@ int main(int argc, char **argv)
       r = dmm->decode("-9.90000000E+37\n", 0);
       if (!r || r->main().val != "-OL")
         bad("-9.9E37 is the negative overload");
+      // a function key: its command and CONF? in one write, between the plan's
+      // questions; the answer alone is a frame then and turns the function
+      auto *scpi = qobject_cast<DecoderScpi *>(dmm.get());
+      if (!scpi || !scpi->pressKey("ohm") || scpi->pressKey("hold"))
+        bad("keys: ohm, no hold");
+      if (dmm->pollRequest() != "CONF:RES\nCONF?\n")
+        bad("the key goes with its read-back");
+      const QByteArray res = "\"RES +1.0E+03,+1.0E-03\"\n";
+      for (int i = 0; i < res.size(); ++i)
+        ring[i] = res[i];
+      if (!dmm->checkFormat(ring, res.size() - 1) || dmm->decode(res, 0))
+        bad("the read-back is a frame, no reading");
+      dmm->pollRequest();
+      if (dmm->checkFormat(ring, res.size() - 1))
+        bad("READ? asked again: a CONF? answer ends no frame");
+      r = dmm->decode("+4.70000000E+03\n", 0);
+      if (!r || r->main().unit != "kOhm")
+        bad("after the key: 4.7 kOhm");
     }
     // the SCPI function names the multimeters share (Scpi::function())
     {

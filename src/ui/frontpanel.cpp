@@ -151,6 +151,8 @@ void FrontPanel::attach(MeterController *ctl)
   if (ctl)
   {
     m_link = connect(ctl, &MeterController::linkStateChanged, this, &FrontPanel::updateConnected);
+    if (ctl->dmm())
+      m_rules << connect(ctl->dmm(), &MeterConnection::keysChanged, this, &FrontPanel::updateKeys);
     m_rules << connect(ctl, &MeterController::alertColorChanged, this, [this](const QColor &color)
     {
       m_alertColor = color;
@@ -360,13 +362,17 @@ void FrontPanel::updateKeys()
   }
   // a meter with keys QtDMM can press, or a logic node with its bar
   const bool node = m_ctl && m_ctl->isNode();
-  const bool keys = node || (m_ctl && m_ctl->dmm() && ControlBar::supported(m_ctl->sourceInfo()));
   // a measuring function's panel: the terminal is on the device's main one
   const bool terminal = !node && !m_measurementOnly && m_ctl && m_ctl->dmm() && m_ctl->dmm()->hasScpiTerminal();
+  // over SCPI the connected device tells its keys: another QtDMM's are its meter's
+  const QStringList scpiKeys = terminal ? m_ctl->dmm()->keys() : QStringList();
+  const bool keys = node || !scpiKeys.isEmpty() || (m_ctl && m_ctl->dmm() && ControlBar::supported(m_ctl->sourceInfo()));
   m_keysSupported = keys || terminal;
   if (m_ctl && m_ctl->dmm())
   {
     m_controls->setProtocol(m_ctl->dmm()->format(), m_ctl->sourceInfo().model);
+    if (terminal)
+      m_controls->setKeys(scpiKeys);
     m_controls->setTerminal(terminal);
   }
   if (!m_foldChosen)

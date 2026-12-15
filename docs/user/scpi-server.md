@@ -249,7 +249,8 @@ Raspberry Pi). The search for devices finds the QtDMMs in the network that
 announce themselves (*Announce by mDNS*) and leaves out its own.
 
 It reads all values of the other QtDMM's meter, with their units and what
-they measure, and changes nothing there. Every value comes once in a round
+they measure. The keys of that meter, when it has some, are under the display
+here too and press the key there; QtDMM changes nothing else. Every value comes once in a round
 (`READ? (@1:n)`), the list of values now and then
 (`QTDMM:CHANnel:CATalog?`): a value the other meter gets later comes
 along by itself.

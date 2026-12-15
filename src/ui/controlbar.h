@@ -25,6 +25,10 @@ class QToolButton;
 /// connected; setProtocol() hides those the meter does not have (PEAK on
 /// the UT60BT). MainWindow sends them (MeterController::pressKey()).
 ///
+/// Bench multimeters read over SCPI have a key for each function (DCV, ACV,
+/// ...), lit for the function the reading has. Another QtDMM as a device has
+/// the keys of its meter.
+///
 /// A device that speaks SCPI has the key "SCPI" at the right end
 /// (setTerminal()): its SCPI terminal, no key of the meter.
 class ControlBar : public QWidget
@@ -40,6 +44,9 @@ public:
   /// Shows the keys the meter @p model has, read by the decoder of @p format
   /// (DmmDecoder::hasKey()).
   void setProtocol(FrameFormat::DataFormat format, const QString &model);
+  /// Shows the keys @p keys (MeterConnection::keys()) instead: they are
+  /// the connected device's, not its protocol's.
+  void setKeys(const QStringList &keys);
   /// The key of the SCPI terminal shown; after setProtocol().
   void setTerminal(bool available);
   /// What the key of the SCPI terminal does, here and on OutputFront.
