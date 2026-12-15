@@ -44,6 +44,10 @@ FrameReader::FrameReader(QObject *receiver) :
   m_decoder(nullptr)
 {
   m_port = nullptr;
+  m_followTimer = new QTimer(this);
+  m_followTimer->setSingleShot(true);
+  m_followTimer->setTimerType(Qt::PreciseTimer);
+  connect(m_followTimer, &QTimer::timeout, this, &FrameReader::sendFollowUp);
 }
 
 
@@ -56,6 +60,7 @@ void FrameReader::setHandle(QIODevice *handle)
     disconnect(m_port, nullptr, this, nullptr);
 
   m_port = handle;
+  m_followTimer->stop();
 
   m_readValue = false;
   m_gapFrame.clear();
@@ -73,6 +78,7 @@ void FrameReader::setHandle(QIODevice *handle)
 void FrameReader::setDecoder(std::shared_ptr<DmmDecoder> decoder)
 {
   m_decoder = decoder;
+  m_followTimer->stop();
   if (m_pollTimer)
     m_pollTimer->setInterval(pollInterval());
   m_gapFrame.clear();
@@ -82,6 +88,7 @@ void FrameReader::setDecoder(std::shared_ptr<DmmDecoder> decoder)
 
 void FrameReader::socketClose()
 {
+  m_followTimer->stop();
   m_id = 0;
   m_gapFrame.clear();
   if (m_gapTimer)
@@ -150,7 +157,8 @@ void FrameReader::timer()
       m_port->write(urgent);
       return;
     }
-  if (!m_readValue)
+  // a command settles: its question comes next, on its own timer
+  if (!m_readValue || m_followTimer->isActive())
     return;
   // a meter polled faster than once a second is asked again as soon as it
   // has answered (m_sendRequest). A request without a frame for an answer
@@ -240,6 +248,18 @@ void FrameReader::sendReadRequest()
   if (request.isEmpty())
     return;
   m_port->write(request);
+  m_sendRequest = false;
+  m_waitTicks = 0;
+  if (const int settle = m_decoder->followUpMs(); settle > 0)
+    m_followTimer->start(settle);
+}
+
+void FrameReader::sendFollowUp()
+{
+  if (!m_decoder || !m_port || !m_port->isOpen())
+    return;
+  m_port->write(m_decoder->followUp());
+  // the ticks count from the question, not from its command
   m_sendRequest = false;
   m_waitTicks = 0;
 }

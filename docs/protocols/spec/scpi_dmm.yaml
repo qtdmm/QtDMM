@@ -16,7 +16,8 @@ sources:
 # Function keys: CONF:VOLT:DC, CONF:VOLT:AC, CONF:CURR:DC, CONF:CURR:AC,
 # CONF:RES, CONF:CONT, CONF:DIOD, CONF:CAP, CONF:FREQ, CONF:TEMP, each with
 # CONF? behind it in one write (TestController, AgilentHP34401A.txt and
-# Agilent 3441XA.txt); the 34401A has no CAP and no TEMP. No range is set.
+# Agilent 3441XA.txt); the 34401A has no CAP and no TEMP, and gets CONF?
+# 500 ms after the command (RS-232, as TestController waits). No range is set.
 #
 # The commands as libsigrok's scpi-dmm sends them (api.c: cmdset_hp; the
 # 34405A/34460A/34465A cmdset_agilent with INIT + FETCH?, READ? does both).

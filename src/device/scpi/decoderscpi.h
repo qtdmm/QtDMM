@@ -25,7 +25,7 @@
 /// - **Plan:** the steps are asked one at a time, in order, round after
 ///   round. A step can
 ///   - send commands without an answer before its question (`before`,
-///     "INST:SEL CH{ch}"), in the same write;
+///     "INST:SEL CH{ch}"), in the same write, or `settleMs` before it;
 ///   - be asked only every n-th round (`every`: status, SYST:ERR?);
 ///   - stand for all channels (`perChannel`: asked once for each of
 ///     planChannels(), `{ch}` replaced by 1, 2, ...).
@@ -54,7 +54,7 @@ public:
   {
     QByteArray query;            ///< "MEAS:VOLT? (@{ch})", without the terminator
     QByteArray before;           ///< commands without an answer sent first ("INST:SEL CH{ch}"); empty: none
-    int        settleMs = 0;     ///< the wait after `before`; not kept yet (one write), for the SCPI client
+    int        settleMs = 0;     ///< the wait after `before`; 0: the question in the same write
     int        every = 1;        ///< asked in every n-th round only
     bool       perChannel = false;   ///< once for each channel, `{ch}` replaced
     bool       control = false;      ///< read-back/control query, not a measurement
@@ -79,7 +79,8 @@ public:
   QByteArray pollRequest() const override;
   /// Queue a one-off SCPI query, preceded by optional write-only commands.
   /// Used by controls that need an authoritative read-back.
-  void queueQuery(const QByteArray &query, const QByteArray &before = {});
+  /// @p settleMs: the wait between the two.
+  void queueQuery(const QByteArray &query, const QByteArray &before = {}, int settleMs = 0);
   /// A line of the SCPI terminal, sent between the plan's questions like a
   /// queued query: a question as it is, a command followed by "*OPC?", so
   /// that it has an answer too. Its answer goes to terminalAnswer() (not
@@ -95,6 +96,8 @@ public:
   /// keyReadBack() behind it. False when it has no such key.
   bool pressKey(const QString &key);
   QByteArray urgentRequest() const override;
+  int followUpMs() const override { return m_held ? m_held->settleMs : 0; }
+  QByteArray followUp() const override;
   void connectionClosed() override;
   /// The last decoded line was the reply to a queued control query, not a meter reading.
   bool lastWasQueuedAnswer() const { return m_lastQueuedAnswer; }
@@ -128,6 +131,8 @@ protected:
   /// The question sent behind a key's command: its answer goes to
   /// parseAnswer() like the plan's.
   virtual QByteArray keyReadBack() const { return QByteArrayLiteral("*OPC?"); }
+  /// The wait between a key's command and keyReadBack().
+  virtual int keySettleMs() const { return 0; }
   /// The command of a bench multimeter's function key ("dcv": CONF:VOLT:DC);
   /// empty for another key. ControlBar lights the key of the function read.
   static QByteArray functionCommand(const QString &key);
@@ -150,6 +155,9 @@ protected:
 private:
   /// The next question of the plan, and the plan moved on past it.
   Asked next() const;
+  /// What to write for @p asked: @p before and the question, or @p before
+  /// alone with the question held for @p settleMs.
+  QByteArray ask(const Asked &asked, const QByteArray &before, int settleMs) const;
   static QByteArray withChannel(const QByteArray &text, int ch);
 
   QList<Step> m_plan;
@@ -160,6 +168,12 @@ private:
   mutable int m_soon = -1;     ///< askSoon()'s step, -1: none
   mutable int m_missed = 0;
   mutable std::optional<Asked> m_pending;   ///< sent, not answered yet
+  struct Held
+  {
+    Asked asked;
+    int   settleMs = 0;
+  };
+  mutable std::optional<Held> m_held;       ///< its command went, the question waits (followUp())
   static constexpr int kQueuedRetries = 2;  ///< a queued query sent again at most so often
   mutable int m_queuedWaits = 0;            ///< ticks a queued query waited for its answer
   mutable QMutex m_queueMutex;
@@ -168,6 +182,7 @@ private:
     QByteArray query;
     QByteArray before;
     quint64    terminal = 0;
+    int        settleMs = 0;
   };
   mutable QQueue<Queued> m_queries;
   mutable QByteArrayList m_urgent;   ///< queueUrgent()'s commands not written yet

@@ -29,6 +29,7 @@ class DecoderScpiDmm : public DecoderScpi
 public:
   explicit DecoderScpiDmm(FrameFormat::DataFormat df);
   int pollInterval() const override { return 500; }
+  void setModel(const QString &model) override { m_slow = model.contains(QLatin1String("34401A")); }
   QByteArray keyRequest(const QString &key) const override { return functionCommand(key); }
   /// Every function but what the model has not: the 34401A no capacitance
   /// and no temperature.
@@ -41,8 +42,11 @@ protected:
   /// A question of the terminal or CONF? behind a key: any line answers it.
   bool isQueuedAnswer(QByteArrayView line) const override { Q_UNUSED(line); return true; }
   QByteArray keyReadBack() const override { return QByteArrayLiteral("CONF?"); }
+  /// The 34401A over RS-232 needs half a second after a command (TestController).
+  int keySettleMs() const override { return m_slow ? 500 : 0; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:
+  bool           m_slow = false;   ///< keySettleMs()
   Scpi::Function m_function;   ///< CONF?'s last answer; not valid: unknown
 };
