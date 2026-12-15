@@ -466,15 +466,11 @@ void MeterController::setupPowerSupply()
   {
     m_powerSupply = new PolledPowerSupply(m_dmm, m_dmm->dmmInfo().model,
                                           m_dmm->format() == FrameFormat::Korad ? kKoradCommands : kOwonCommands, this);
-    // for the emergency off (ALL OFF, Ctrl+Pause, closing the bench); it
-    // leaves the registry on its own when deleted (R21-01)
-    OutputRegistry::instance().add(m_powerSupply);
   }
   else if (m_dmm && m_dmm->format() == FrameFormat::ScpiPsu)
   {
     // a SCPI bench supply, all its channels (Rigol DP, Keysight E36300, R&S)
     m_powerSupply = new ScpiPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
-    OutputRegistry::instance().add(m_powerSupply);
   }
   m_scpiDevice->setPowerSupply(m_powerSupply);   // SOURce, OUTPut
   delete m_generator;
@@ -482,14 +478,16 @@ void MeterController::setupPowerSupply()
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSDS)
   {
     m_generator = new OwonSdsGenerator(m_dmm, this);
-    OutputRegistry::instance().add(m_generator);   // the emergency off, as the supply
   }
   else if (m_dmm && m_dmm->format() == FrameFormat::RigolDG)
   {
     m_generator = new RigolDgGenerator(m_dmm, m_dmm->dmmInfo().model, this);
-    OutputRegistry::instance().add(m_generator);
   }
   m_scpiDevice->setFunctionGenerator(m_generator);   // SOURce, OUTPut
+  // whichever it is: for the emergency off (ALL OFF, Ctrl+Pause, closing
+  // the bench); it leaves the registry on its own when deleted (R21-01)
+  OutputRegistry::instance().add(m_powerSupply);
+  OutputRegistry::instance().add(m_generator);
 }
 
 bool MeterController::connectMeter(bool on, bool waitForDevice)
