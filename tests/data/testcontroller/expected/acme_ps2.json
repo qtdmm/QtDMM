@@ -1,0 +1,13 @@
+{
+  "comment": "Draft made by testcontroller2qtdmm.py from supply.txt; not tried",
+  "vendor": "Acme",
+  "model": "PS2",
+  "type": "power_supply",
+  "idn": "ACME,PS2,",
+  "values": [
+    {"query": "MEAS:VOLT?", "before": "INST OUT1", "unit": "V", "name": "Voltage 1"},
+    {"query": "MEAS:CURR?", "before": "INST OUT1", "unit": "A", "factor": 0.001, "name": "Current 1"},
+    {"query": "MEAS:VOLT?", "before": "INST OUT2", "unit": "V", "mode": "DC", "name": "Voltage 2"},
+    {"query": "MEAS:CHAR?", "before": "INST OUT2", "unit": "Ah", "factor": 2.77777777778e-07, "name": "Charge"}
+  ]
+}

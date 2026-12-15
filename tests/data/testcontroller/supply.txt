@@ -1,0 +1,13 @@
+; Written for QtDMM's test of tools/testcontroller2qtdmm.py, no real instrument
+#idString ACME,PS2,
+#name Acme PS2
+#driver SCPIx
+#interfaceType PS PS:2
+#value Voltage_1 V D3
+#value Current_1 mA D3
+#value Voltage_2 Vdc D3
+#value Charge mAh D3
+#scpiCmd charge? txrx? MEAS:CHAR?
+:readmath: value/3600
+#askValues INST OUT1;MEAS:VOLT?;[20];MEAS:CURR?;INST OUT2;MEAS:VOLT?;charge?
+#outputOff OUTP OFF

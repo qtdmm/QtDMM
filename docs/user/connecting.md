@@ -367,6 +367,23 @@ and shows why the instrument refused. A key is also pressed by
 `QTDMM:KEY "own:zero"` over SCPI, so think twice before giving one to an
 output.
 
+**From TestController:** its device files (folder `Devices`) describe many
+SCPI instruments too. The Python script
+[testcontroller2qtdmm.py](https://github.com/qtdmm/QtDMM/blob/master/tools/testcontroller2qtdmm.py)
+of QtDMM's sources makes descriptions of them:
+
+```
+testcontroller2qtdmm.py -o scpi-devices "Siglent SDL10xxXxx.txt"
+```
+
+`--list` writes nothing and only says what is possible. The files are drafts:
+the script guesses nothing, so it lists what it left out (commands sent when
+connecting, setup pages, scripts) and makes no file for a model whose values
+are not clear. A multimeter whose file has a script for the function needs
+`--function "CONF?"` or `"FUNC?"`. Power supplies are read, not set. Device
+files belong to their authors; look after the licence before you pass a
+converted one on.
+
 A file with a mistake is left out; the log says which file and which field.
 A device whose file is missing is not connected and says so; it works again
 once the file is back and QtDMM is started again.

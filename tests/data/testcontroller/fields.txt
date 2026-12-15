@@ -1,0 +1,9 @@
+; Written for QtDMM's test of tools/testcontroller2qtdmm.py, no real instrument
+#idString ACME,PM3,
+#name Acme PM3
+#driver SCPI
+#value Power W D3
+#value Level %RH D3
+#value Other widgets D3
+#askValues MEAS:ALL? 1
+#askValuesReadFormat fxff

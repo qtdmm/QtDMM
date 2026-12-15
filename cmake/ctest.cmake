@@ -83,7 +83,7 @@ if (BUILD_TESTING)
 	qtdmm_add_test(safe_file test_safefile tests/test_safefile.cpp)
 	qtdmm_add_test(graph_autofill test_graphautofill tests/test_graphautofill.cpp)
 	qtdmm_add_test(scpi_text test_scpitext tests/test_scpitext.cpp)
-	qtdmm_add_test(scpi_description test_scpidescription tests/test_scpidescription.cpp "${CMAKE_SOURCE_DIR}/assets/scpi-devices")
+	qtdmm_add_test(scpi_description test_scpidescription tests/test_scpidescription.cpp "${CMAKE_SOURCE_DIR}/assets/scpi-devices" "${TEST_DATA}/testcontroller/expected")
 	qtdmm_add_test(sim_psu test_simpsu tests/test_simpsu.cpp)
 	qtdmm_add_test(sim_gen test_simgen tests/test_simgen.cpp)
 
@@ -353,6 +353,8 @@ if (BUILD_TESTING)
 		else()
 			message(STATUS "PyYAML not found - test fixtures_generated left out")
 		endif()
+		## the converter for TestController's device files (tools/testcontroller2qtdmm.py); scpi_description reads what it makes
+		add_test(NAME testcontroller_converter COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tests/test_testcontroller.py")
 		## latest.json for the update check, from GitHub's release list (tools/make-update-feed.py)
 		add_test(NAME update_feed COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tests/test_update_feed.py")
 

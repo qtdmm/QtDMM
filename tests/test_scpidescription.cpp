@@ -198,6 +198,10 @@ int main(int argc, char **argv)
     check(QDir(examples).entryList({ "*.json" }).size() >= 2, "the examples are there: " + examples);
     const QStringList wrong = ScpiDescription::loadDir(examples);
     check(wrong.isEmpty(), "the examples have no mistake: " + wrong.join(" | "));
+    // what tools/testcontroller2qtdmm.py makes (tests/test_testcontroller.py)
+    const QString converted = QString::fromLocal8Bit(argc > 2 ? argv[2] : "");
+    const QStringList notRead = ScpiDescription::loadDir(converted);
+    check(QDir(converted).entryList({ "*.json" }).size() == 4 && notRead.isEmpty(), "the converted files are read: " + notRead.join(" | "));
     check(Families::modelsForIdn("KEITHLEY INSTRUMENTS INC., MODEL 2010 ,0612345,A09 /A02").value(0) == "Keithley 2010", "the Keithley by its answer");
     check(Families::modelsForIdn("Siglent Technologies,SDL1020X-E,SDL13,1.1").value(0) == "Siglent SDL1020X", "the second of two answers");
     check(Families::modelsForIdn("KEITHLEY INSTRUMENTS INC.,MODEL 20100,1,1").isEmpty(), "another model with the same start is not it");
