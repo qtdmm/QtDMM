@@ -4,8 +4,9 @@ Keysight, Agilent, HP and Siglent bench multimeters speak SCPI over USB or
 LAN. QtDMM reads them itself now: **Add device**, *USB-TMC* or *Network*
 (the 34401A also over RS-232, 9600 8N2), the model without *(sigrok)* or
 **Generic SCPI multimeter (CONF?, READ?)** for another meter with these
-commands. QtDMM asks `CONF?` for the function and `READ?` for the value and
-sets nothing. The *(sigrok)* models below stay as a fallback for now.
+commands. QtDMM asks `CONF?` for the function and `READ?` for the value; the
+[function keys](connecting.md) under the display choose the function, the
+range stays as set on the meter. The *(sigrok)* models below stay as a fallback for now.
 
 Through sigrok-cli QtDMM lets
 [sigrok-cli](https://sigrok.org/wiki/Sigrok-cli) talk to the meter and reads

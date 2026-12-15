@@ -14,6 +14,9 @@ sources:
 #   MEAS1?  -> "+1.23456E+00"  the main display in base units; 1E+9 and up:
 #              overload (OL)
 #
+# Function keys: CONF:VOLT:DC ... as scpi_dmm.yaml, CONF:TEMP:RTD PT100 for the
+# temperature, with FUNC? behind.
+#
 # TestController notes that firmware 3.3.1 swaps CONT and DIOD in FUNC?'s
 # answer. The XDM3041/3051 ask SENS:FUNC? instead; not listed yet.
 #

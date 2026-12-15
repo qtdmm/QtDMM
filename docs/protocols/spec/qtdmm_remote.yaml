@@ -7,11 +7,15 @@ sources:
 
 # Another QtDMM - a second profile on this computer or a QtDMM on another -
 # read through its SCPI server, a raw socket (TCPIP host:5025 by default).
-# QtDMM asks, one question at a time, and sets nothing:
+# QtDMM asks, one question at a time, and sets nothing
+# but the keys pressed:
 #
 #   READ? (@1:3)              -> "+1.234560E-01,+5.000000E+01,9.91E+37"  every round
 #   QTDMM:CHANnel:CATalog?    -> 1,"voltage.ac","V",2,"frequency","Hz",3,"",""   every 8th round
 #   *IDN?                     -> "QtDMM,UT61E,0,27.1"   every 40th round
+#
+#   QTDMM:KEY:CATalog?        -> "SELECT1","HOLD" or ""   every 40th round: its meter's keys
+#   QTDMM:KEY "hold", SYST:ERR? behind it -> 0,"No error" when it was taken
 #
 # The catalog says how many values the other meter has, what each measures
 # (the port key, "voltage.ac") and its base unit in ASCII ("Ohm", "C", "F"

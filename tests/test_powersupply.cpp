@@ -466,6 +466,20 @@ int main(int argc, char **argv)
       check(one.limits.size() == sent, "emergency stop: the waiting current not sent");
     }
 
+    // the SCPI terminal's key beside the others
+    {
+      FakeSupply scpi(1);
+      PsuFrontPanel scpiPanel(&scpi);
+      check(!scpiPanel.findChild<QToolButton *>("ui_scpiTerminalKey"), "no SCPI: no terminal key");
+      scpiPanel.setTerminal(true);
+      check(scpiPanel.findChild<QToolButton *>("ui_scpiTerminalKey") && scpiPanel.emergencyStopKey(), "SCPI: the terminal key");
+      if (!qEnvironmentVariableIsEmpty("TEST_DISPLAY_DUMP"))
+      {
+        scpiPanel.resize(360, 330);
+        scpiPanel.grab().save(qEnvironmentVariable("TEST_DISPLAY_DUMP") + "/psu_scpi.png");
+      }
+    }
+
     // locked, failed, measured
     f.setExternal(1, true);
     check(!panel.knob(1)->isEnabled(), "external: the knob locked");

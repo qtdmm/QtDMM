@@ -43,6 +43,8 @@ public:
 
 protected:
   bool isFrame(QByteArrayView line) const override;
+  /// The terminal's questions: any line but an unasked one answers them.
+  bool isQueuedAnswer(QByteArrayView line) const override { return !line.startsWith('*'); }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
   /// "*3", the rotary switch turned; "*E", an error.
   bool isUnasked(const QString &line) const override { return line.startsWith('*'); }

@@ -168,6 +168,8 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
       connect(scpi, &DecoderScpi::answerReceived, this, &MeterConnection::scpiAnswer);
       connect(scpi, &DecoderScpi::terminalAnswer, this, &MeterConnection::terminalAnswer);
       connect(scpi, &DecoderScpi::terminalNoAnswer, this, &MeterConnection::terminalNoAnswer);
+      connect(scpi, &DecoderScpi::keysChanged, this, &MeterConnection::keysChanged);
+      connect(scpi, &DecoderScpi::keyRefused, this, &MeterConnection::error);
     }
     if (auto *owon = qobject_cast<DecoderOwonSPM *>(m_decoder.get()))
       connect(owon, &DecoderOwonSPM::powerStatus, this, &MeterConnection::powerStatus);
@@ -186,6 +188,9 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
 
 bool MeterConnection::sendKey(const QString &key)
 {
+  // between SCPI questions and their answers, not into them
+  if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
+    return isOpen() && scpi->pressKey(key);
   return sendOnce(m_decoder ? m_decoder->keyRequest(key) : QByteArray(), "key " + key.toUtf8());
 }
 

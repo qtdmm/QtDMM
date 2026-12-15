@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/scpi/decoderscpi.h"
 
+#include <QHash>
+
 #include "device/scpi/scpi.h"
 #include "core/siprefix.h"
 
@@ -37,7 +39,10 @@ bool DecoderScpi::checkFormat(const char *data, size_t idx)
   while (start > 0 && data[start - 1] != '\n')
     --start;
   const QByteArrayView line = QByteArrayView(data + start, qsizetype(idx - start)).trimmed();
-  return !line.isEmpty() && isFrame(line);
+  if (line.isEmpty())
+    return false;
+  const bool queued = m_pending && m_pending->step >= m_plan.size();
+  return queued ? isQueuedAnswer(line) : isFrame(line);
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &data, int id)
@@ -85,6 +90,25 @@ void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before)
     return;
   QMutexLocker lock(&m_queueMutex);
   m_queries.enqueue({ query, before });
+}
+
+bool DecoderScpi::pressKey(const QString &key)
+{
+  const QByteArray command = keyRequest(key);
+  if (command.isEmpty())
+    return false;
+  queueQuery(keyReadBack(), command);
+  return true;
+}
+
+QByteArray DecoderScpi::functionCommand(const QString &key)
+{
+  static const QHash<QString, QByteArray> commands = {
+    { "dcv", "CONF:VOLT:DC" }, { "acv", "CONF:VOLT:AC" }, { "dca", "CONF:CURR:DC" }, { "aca", "CONF:CURR:AC" },
+    { "ohm", "CONF:RES" },     { "cont", "CONF:CONT" },   { "diode", "CONF:DIOD" },  { "cap", "CONF:CAP" },
+    { "freq", "CONF:FREQ" },   { "temp", "CONF:TEMP" },
+  };
+  return commands.value(key);
 }
 
 void DecoderScpi::queueTerminal(const QByteArray &line, quint64 tag)

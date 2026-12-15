@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/controlbar.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include <QFrame>
@@ -18,6 +19,25 @@ namespace
 {
 constexpr int kGap = 6;   // between groups and rows
 constexpr int kBottomMargin = 6;  // below the last row
+
+/// The function key @p reading belongs to; empty: none.
+QString functionKey(const Reading &reading)
+{
+  const bool ac = reading.port.defining & SampleFlag::AC;
+  if (reading.port.defining & SampleFlag::Diode)
+    return QStringLiteral("diode");
+  switch (reading.port.quantity)
+  {
+    case Quantity::Voltage: return ac ? QStringLiteral("acv") : QStringLiteral("dcv");
+    case Quantity::Current: return ac ? QStringLiteral("aca") : QStringLiteral("dca");
+    case Quantity::Resistance: return QStringLiteral("ohm");
+    case Quantity::Continuity: return QStringLiteral("cont");
+    case Quantity::Capacitance: return QStringLiteral("cap");
+    case Quantity::Frequency: return QStringLiteral("freq");
+    case Quantity::Temperature: return QStringLiteral("temp");
+    default: return QString();
+  }
+}
 }
 
 QString ControlBar::keyColour(const QColor &face, const QColor &text)
@@ -50,6 +70,17 @@ ControlBar::ControlBar(QWidget *parent) :
       { "fn_cap", QT_TR_NOOP("CAP"), QT_TR_NOOP("Capacitance"), false },
       { "fn_diode", QT_TR_NOOP("Diode"), QT_TR_NOOP("Diode and continuity"), false },
       { "fn_hz", QT_TR_NOOP("Hz"), QT_TR_NOOP("Frequency"), false } },
+    // bench multimeters over SCPI
+    { { "dcv", QT_TR_NOOP("DCV"), QT_TR_NOOP("DC voltage"), true },
+      { "acv", QT_TR_NOOP("ACV"), QT_TR_NOOP("AC voltage"), true },
+      { "dca", QT_TR_NOOP("DCA"), QT_TR_NOOP("DC current: the leads belong in the current sockets"), true },
+      { "aca", QT_TR_NOOP("ACA"), QT_TR_NOOP("AC current: the leads belong in the current sockets"), true } },
+    { { "ohm", QT_TR_NOOP("Ω"), QT_TR_NOOP("Resistance"), true },
+      { "cont", QT_TR_NOOP("CONT"), QT_TR_NOOP("Continuity"), true },
+      { "diode", QT_TR_NOOP("Diode"), QT_TR_NOOP("Diode test"), true },
+      { "cap", QT_TR_NOOP("CAP"), QT_TR_NOOP("Capacitance"), true },
+      { "freq", QT_TR_NOOP("Hz"), QT_TR_NOOP("Frequency"), true },
+      { "temp", QT_TR_NOOP("TEMP"), QT_TR_NOOP("Temperature"), true } },
     { { "select1", QT_TR_NOOP("SELECT"), QT_TR_NOOP("The meter's SELECT key (the orange one): the next function on this switch position"), false },
       { "select2", QT_TR_NOOP("Hz/%"), QT_TR_NOOP("Frequency and duty cycle"), false },
       { "lpf", QT_TR_NOOP("LPF"), QT_TR_NOOP("Low-pass filter: AC voltage of a motor drive without its switching noise"), false } },
@@ -155,22 +186,40 @@ ControlBar::ControlBar(QWidget *parent) :
     }
     m_groups << group;
   }
+  auto *group = new QFrame(this);
+  auto *row = new QHBoxLayout(group);
+  row->setContentsMargins(0, 0, 0, 0);
+  m_terminal = new QToolButton(group);
+  m_terminal->setObjectName("ui_scpiTerminalKey");
+  m_terminal->setText(QStringLiteral("SCPI"));
+  m_terminal->setToolTip(terminalTip());
+  m_terminal->setToolButtonStyle(Qt::ToolButtonTextOnly);
+  row->addWidget(m_terminal);
+  group->hide();
+  m_groups << group;
+  connect(m_terminal, &QToolButton::clicked, this, &ControlBar::terminalRequested);
+
   setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
   setConnected(false);
 }
 
+void ControlBar::setTerminal(bool available)
+{
+  m_terminal->parentWidget()->setVisible(available);
+  relayout();
+}
+
+QString ControlBar::terminalTip()
+{
+  return tr("SCPI terminal: talk with the instrument by hand, between QtDMM's own questions");
+}
+
 bool ControlBar::supported(const DmmDecoder::DMMInfo &info)
 {
-  return info.protocol == FrameFormat::UniTiDMM || info.protocol == FrameFormat::UniTUT61Plus
-         || info.protocol == FrameFormat::UniTUT202BT || info.protocol == FrameFormat::UniTiENV
-         || info.protocol == FrameFormat::UniTUT381A || info.protocol == FrameFormat::UniTUT372D
-         || info.protocol == FrameFormat::UniTUT382A || info.protocol == FrameFormat::UniTUT325F
-         || info.protocol == FrameFormat::UniTUT117C || info.protocol == FrameFormat::UniTUT219PV
-         || info.protocol == FrameFormat::ZotekBLE || info.protocol == FrameFormat::OwonBLE
-         || info.protocol == FrameFormat::OwonBLE15 || info.protocol == FrameFormat::UniTUT181A
-         || info.protocol == FrameFormat::VoltcraftVC880 || info.protocol == FrameFormat::VoltcraftVC890
-         || info.protocol == FrameFormat::Eevblog121GW;
+  const std::shared_ptr<DmmDecoder> decoder = DmmDecoder::getInstance(info.protocol);
+  const QStringList names = DmmDecoder::keyNames();
+  return decoder && std::any_of(names.cbegin(), names.cend(), [&](const QString &key) { return decoder->hasKey(key, info.model); });
 }
 
 void ControlBar::setConnected(bool connected)
@@ -178,6 +227,7 @@ void ControlBar::setConnected(bool connected)
   m_connected = connected;
   for (QToolButton *b : std::as_const(m_keys))
     b->setEnabled(connected);
+  m_terminal->setEnabled(connected);
 }
 
 void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &model)
@@ -185,14 +235,23 @@ void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &mode
   const std::shared_ptr<DmmDecoder> decoder = DmmDecoder::getInstance(format);
   m_decoder = decoder;
   m_model = model;
+  QStringList keys;
+  for (const QString &name : DmmDecoder::keyNames())
+    if (decoder && decoder->hasKey(name, model))
+      keys << name;
+  setKeys(keys);
+}
+
+void ControlBar::setKeys(const QStringList &keys)
+{
   for (QToolButton *b : std::as_const(m_keys))
-    b->setVisible(decoder && decoder->hasKey(b->property("key").toString(), model));
+    b->setVisible(keys.contains(b->property("key").toString()));
   // a key held sends its long key only where the meter has one; NCV held
   // is the UT202BT's PEAK, a ZOTEK meter's NCV key is NCV alone
   for (QToolButton *b : std::as_const(m_keys))
   {
     const QString longKey = b->property("longKey").toString();
-    const bool longOn = decoder && !longKey.isEmpty() && decoder->hasKey(longKey, model);
+    const bool longOn = !longKey.isEmpty() && keys.contains(longKey);
     b->setProperty("longOn", longOn);
     if (b->property("key").toString() == QLatin1String("fn_ncv"))
     {
@@ -203,6 +262,8 @@ void ControlBar::setProtocol(FrameFormat::DataFormat format, const QString &mode
   // a group without a key of this meter takes no place
   for (QWidget *g : std::as_const(m_groups))
   {
+    if (g == m_terminal->parentWidget())   // setTerminal()
+      continue;
     bool any = false;
     for (QToolButton *b : g->findChildren<QToolButton *>())
       any = any || !b->isHidden();
@@ -225,6 +286,11 @@ void ControlBar::showReading(const Reading &reading)
   m_max->setChecked(reading.flags & SampleFlag::Max);
   m_min->setChecked(reading.flags & SampleFlag::Min);
   m_avg->setChecked(reading.flags & SampleFlag::Avg);
+  const QString function = functionKey(reading);
+  static const QStringList functions { "dcv", "acv", "dca", "aca", "ohm", "cont", "diode", "cap", "freq", "temp" };
+  for (QToolButton *b : std::as_const(m_keys))
+    if (const QString key = b->property("key").toString(); functions.contains(key))
+      b->setChecked(key == function);
   // a key the meter ignores in this mode: grey, so a press is not lost
   if (m_decoder)
     for (QToolButton *b : { m_hold, m_rel, m_minmax })

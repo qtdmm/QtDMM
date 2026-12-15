@@ -257,7 +257,7 @@ void PsuFrontPanel::rebuild()
     });
   }
   const bool protection = std::any_of(m_strips.cbegin(), m_strips.cend(), [](const Strip &s) { return s.protection; });
-  if ((m_supply->confirmOutputOn() || protection) && !shown.isEmpty())
+  if ((m_supply->confirmOutputOn() || protection || hasTerminal()) && !shown.isEmpty())
   {
     m_bottomLeft = new QWidget(controls());
     auto *left = new QHBoxLayout(m_bottomLeft);
@@ -297,6 +297,8 @@ void PsuFrontPanel::rebuild()
         m_supply->setArmed(on);
     });
   }
+  if (hasTerminal() && m_bottomLeft)
+    m_bottomLeft->layout()->addWidget(makeTerminalKey(m_bottomLeft));
   showArmed(m_supply->armed());
   for (int c = 0; c < 2; ++c)
     m_grid->setColumnStretch(c, c < columns ? 1 : 0);

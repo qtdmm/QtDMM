@@ -20,8 +20,13 @@ class DecoderOwonXDM : public DecoderScpi
 public:
   explicit DecoderOwonXDM(FrameFormat::DataFormat df);
   int pollInterval() const override { return 200; }
+  /// The function keys: `CONF:VOLT:DC` and the like, `FUNC?` behind. By
+  /// TestController, firmware 3.3.1 answers CONT to FUNC? in the diode test
+  /// and DIOD in continuity: there the other key lights.
+  QByteArray keyRequest(const QString &key) const override;
 
 protected:
+  QByteArray keyReadBack() const override { return QByteArrayLiteral("FUNC?"); }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

@@ -84,12 +84,19 @@ FrontPanel::FrontPanel(DeviceSession *session, QWidget *parent)
     setFolded(folded);
     Q_EMIT foldToggled(folded);
   });
+  connect(m_controls, &ControlBar::terminalRequested, this, &FrontPanel::requestTerminal);
   connect(m_controls, &ControlBar::keyPressed, this, [this](const QString &key)
   {
     // a Bluetooth link takes a few seconds before it takes keys
     if (!m_ctl || !m_ctl->pressKey(key))
       Q_EMIT keyFailed();
   });
+}
+
+void FrontPanel::requestTerminal()
+{
+  if (m_ctl)
+    Q_EMIT terminalRequested(m_ctl->deviceId());
 }
 
 void FrontPanel::setValue(const ValueRef &value)
@@ -144,6 +151,8 @@ void FrontPanel::attach(MeterController *ctl)
   if (ctl)
   {
     m_link = connect(ctl, &MeterController::linkStateChanged, this, &FrontPanel::updateConnected);
+    if (ctl->dmm())
+      m_rules << connect(ctl->dmm(), &MeterConnection::keysChanged, this, &FrontPanel::updateKeys);
     m_rules << connect(ctl, &MeterController::alertColorChanged, this, [this](const QColor &color)
     {
       m_alertColor = color;
@@ -284,6 +293,8 @@ void FrontPanel::followOutputs()
     });
   }
   static_cast<QVBoxLayout *>(layout())->insertWidget(0, m_output, 1);
+  m_output->setTerminal(m_ctl->dmm() && m_ctl->dmm()->hasScpiTerminal());
+  connect(m_output, &OutputFront::terminalRequested, this, &FrontPanel::requestTerminal);
   m_output->setCaption(m_ctl->deviceName());
   connect(m_ctl, &MeterController::deviceNameChanged, m_output, &OutputFront::setCaption);
   connect(m_output, &OutputFront::settingsRequested, this, [this]
@@ -344,15 +355,28 @@ void FrontPanel::updateKeys()
     m_nodeBar->hide();
     m_fold->hide();
     m_gear->hide();
+    updateConnected();
     if (keysShown() != before)
       Q_EMIT keysChanged();
     return;
   }
   // a meter with keys QtDMM can press, or a logic node with its bar
   const bool node = m_ctl && m_ctl->isNode();
-  m_keysSupported = node || (m_ctl && m_ctl->dmm() && ControlBar::supported(m_ctl->sourceInfo()));
+  // a measuring function's panel: the terminal is on the device's main one
+  const bool terminal = !node && !m_measurementOnly && m_ctl && m_ctl->dmm() && m_ctl->dmm()->hasScpiTerminal();
+  // over SCPI the connected device tells its keys: another QtDMM's are its meter's
+  const QStringList scpiKeys = terminal ? m_ctl->dmm()->keys() : QStringList();
+  const bool keys = node || !scpiKeys.isEmpty() || (m_ctl && m_ctl->dmm() && ControlBar::supported(m_ctl->sourceInfo()));
+  m_keysSupported = keys || terminal;
   if (m_ctl && m_ctl->dmm())
+  {
     m_controls->setProtocol(m_ctl->dmm()->format(), m_ctl->sourceInfo().model);
+    if (terminal)
+      m_controls->setKeys(scpiKeys);
+    m_controls->setTerminal(terminal);
+  }
+  if (!m_foldChosen)
+    m_fold->setFolded(terminal && !keys);
   m_nodeBar->setController(node ? m_ctl.data() : nullptr);
   m_fold->setVisible(m_keysSupported);
   m_gear->setVisible(m_ctl);
@@ -366,7 +390,10 @@ void FrontPanel::updateKeys()
 
 void FrontPanel::updateConnected()
 {
-  m_controls->setConnected(m_ctl && m_ctl->isWanted());
+  const bool wanted = m_ctl && m_ctl->isWanted();
+  m_controls->setConnected(wanted);
+  if (m_output)
+    m_output->setTerminalEnabled(wanted);
 }
 
 void FrontPanel::setFolded(bool folded)
@@ -379,6 +406,7 @@ void FrontPanel::setFolded(bool folded)
       Q_EMIT keysChanged();
     return;
   }
+  m_foldChosen = folded;
   m_fold->setFolded(folded);
   const bool node = m_ctl && m_ctl->isNode();
   m_controls->setVisible(keysShown() && !node);
@@ -390,6 +418,11 @@ void FrontPanel::setFolded(bool folded)
 bool FrontPanel::isFolded() const
 {
   return m_output ? m_output->isFolded() : m_fold->isFolded();
+}
+
+std::optional<bool> FrontPanel::foldChosen() const
+{
+  return m_output ? std::optional<bool>(m_output->isFolded()) : m_foldChosen;
 }
 
 bool FrontPanel::keysShown() const

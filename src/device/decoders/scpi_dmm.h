@@ -8,7 +8,8 @@
 /// successors: Agilent/Keysight 34401A, 34405A, 34410A, 34460A, 34465A,
 /// Siglent SDM3055, and any other meter that answers the same two questions
 /// (docs/protocols/spec/scpi_dmm.yaml). Over USB-TMC, LAN (VXI-11, HiSLIP,
-/// socket) or RS-232. Read only: QtDMM sets no function and no range.
+/// socket) or RS-232. The function keys (keyRequest()) send `CONF:VOLT:DC`
+/// and the like, with `CONF?` behind; QtDMM sets no range.
 ///
 /// - `CONF?` → `"VOLT +1.000000E+01,+3.000000E-06"`, `"VOLT:AC ..."`,
 ///   `"CURR ..."`, `"RES ..."`, `"FRES ..."`, `"FREQ ..."`, `"PER ..."`,
@@ -28,11 +29,18 @@ class DecoderScpiDmm : public DecoderScpi
 public:
   explicit DecoderScpiDmm(FrameFormat::DataFormat df);
   int pollInterval() const override { return 500; }
+  QByteArray keyRequest(const QString &key) const override { return functionCommand(key); }
+  /// Every function but what the model has not: the 34401A no capacitance
+  /// and no temperature.
+  bool hasKey(const QString &key, const QString &model) const override;
 
 protected:
   /// A frame ends with READ?'s NR3 number; the CONF? answer before it
   /// stays in the buffer and comes with it.
   bool isFrame(QByteArrayView line) const override { return Scpi::isNr3(line); }
+  /// A question of the terminal or CONF? behind a key: any line answers it.
+  bool isQueuedAnswer(QByteArrayView line) const override { Q_UNUSED(line); return true; }
+  QByteArray keyReadBack() const override { return QByteArrayLiteral("CONF?"); }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

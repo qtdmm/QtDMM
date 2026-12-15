@@ -19,10 +19,11 @@ namespace
 QList<DecoderScpi::Step> remotePlan(int values)
 {
   const QByteArray read = values > 1 ? QByteArray("READ? (@1:%1)").replace("%1", QByteArray::number(values)) : QByteArray("READ? (@1)");
-  // Read, Catalog, Identify (StepId): the catalog every 2 s, *IDN? every 10 s
+  // StepId: the catalog every 2 s, *IDN? and the keys every 10 s
   return { { read, {}, 0, 1, false, false },
            { "QTDMM:CHANnel:CATalog?", {}, 0, 8, false, true },
-           { "*IDN?", {}, 0, 40, false, true } };
+           { "*IDN?", {}, 0, 40, false, true },
+           { "QTDMM:KEY:CATalog?", {}, 0, 40, false, true } };
 }
 }   // namespace
 
@@ -61,9 +62,20 @@ std::optional<DmmDecoder::DmmResponse> DecoderQtDMMRemote::parseAnswer(const Ask
   Q_UNUSED(id);
   const QString text = line.trimmed();
   int step = asked.isValid() ? asked.step : -1;
+  // behind a key: 0,"No error" when it was taken
+  if (asked.isValid() && asked.query == keyReadBack())
+  {
+    const QStringList error = Scpi::list(text);
+    if (error.size() > 1 && error.first().toInt() != 0)
+      Q_EMIT keyRefused(tr("the key was not taken: %1").arg(Scpi::unquote(error[1])));
+    return std::nullopt;
+  }
+  if (step > Keys)
+    return std::nullopt;
   // without a question (a test vector) the answer tells what it is
   if (step < 0)
-    step = text.startsWith(QLatin1String("QtDMM,"), Qt::CaseInsensitive) ? Identify : text.contains('"') ? Catalog : Read;
+    step = text.startsWith(QLatin1String("QtDMM,"), Qt::CaseInsensitive) ? Identify
+           : text.startsWith('"') ? Keys : text.contains('"') ? Catalog : Read;
 
   if (step == Identify)
   {
@@ -76,7 +88,34 @@ std::optional<DmmDecoder::DmmResponse> DecoderQtDMMRemote::parseAnswer(const Ask
     readCatalog(Scpi::list(text));
     return std::nullopt;
   }
+  if (step == Keys)
+  {
+    readKeys(Scpi::list(text));
+    return std::nullopt;
+  }
   return readValues(Scpi::list(text));
+}
+
+QByteArray DecoderQtDMMRemote::keyRequest(const QString &key) const
+{
+  QMutexLocker lock(&m_keysMutex);
+  return m_keys.contains(key) ? "QTDMM:KEY \"" + key.toLatin1() + '"' : QByteArray();
+}
+
+void DecoderQtDMMRemote::readKeys(const QStringList &items)
+{
+  // only names known here: they go back in a command, and the bar has their text
+  QStringList keys;
+  for (const QString &item : items)
+    if (const QString key = Scpi::unquote(item).toLower(); keyNames().contains(key))
+      keys << key;
+  {
+    QMutexLocker lock(&m_keysMutex);
+    if (keys == m_keys)
+      return;
+    m_keys = keys;
+  }
+  Q_EMIT keysChanged();
 }
 
 void DecoderQtDMMRemote::readCatalog(const QStringList &items)

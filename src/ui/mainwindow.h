@@ -109,6 +109,8 @@ public:
   void openFileLater(const QString &path);
   /// Shows the SCPI terminal; connects it to @p entry when one is given.
   void showScpiTerminal(const QString &entry = QString());
+  /// The SCPI terminal through the open device @p id of My devices.
+  void showDeviceTerminal(const QString &id);
   /// The views' lookups (m_graphViews, ...) go before the windows: the
   /// MDI area must not report a window activated while they are torn down.
   ~MainWindow() override;
@@ -216,7 +218,7 @@ protected:
   struct PanelState
   {
     ValueRef value;
-    bool     folded = false;
+    std::optional<bool> folded;   ///< unset: not chosen (FrontPanel::foldChosen())
     std::optional<QList<int>> secondaries;   ///< the LCD's small line, unset: not chosen
     bool     shown = true;
     QString  geometry;   ///< "x y w h" in Free mode

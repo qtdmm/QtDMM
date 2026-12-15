@@ -82,5 +82,6 @@ private:
   QPointer<FunctionGenerator> m_generator;
   GenLcdWidget *m_display;
   QHBoxLayout  *m_row;
+  QWidget      *m_bottom = nullptr;   ///< the SCPI terminal, ALL OUT
   QList<Strip>  m_strips;
 };

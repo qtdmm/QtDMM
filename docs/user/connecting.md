@@ -276,7 +276,8 @@ after the command when it is picked.
 
 For a device QtDMM has connected and reads over SCPI (SCPI supplies,
 OWON SPM/SDS/XDM, Rigol DG, OpenOSC, another QtDMM ...), *SCPI terminal...*
-in its menu in the sidebar talks through that connection: the lines go
+in its menu in the sidebar, or the key **SCPI** on its front panel, talks
+through that connection: the lines go
 between QtDMM's own questions, which go on meanwhile. A command is followed
 by `*OPC?` there, so the terminal knows when the instrument took it. Its
 answers are not readings and change nothing on the front panel; a setpoint
@@ -411,6 +412,10 @@ work once the link is up, about five seconds after connecting (see
 not reach the meter. Tried on the UT60BT; the UT61B+/D+/E+ and UT161 use
 the same commands.
 
+The UT171A/B/C have HOLD, RANGE, AUTO, REL, MIN/MAX, PEAK and Hz/%, as
+UNI-T's software sends them; RANGE and REL work once a reading came. Not
+tried on a meter yet.
+
 The UNI-T iENV meters (UT333BT, UT353BT, UT363BT, UT383BT) have HOLD, MAX
 and MIN (the UT363BT AVG instead of MIN), as UNI-T's app offers them. The
 UT363BT and UT383BT have UNIT for the next unit of the main value (m/s,
@@ -427,8 +432,18 @@ have the keys of OWON's app: SELECT, RANGE, Hz/%, REL, MIN/MAX, LIGHT and
 HOLD, as each model has them; the CM2100B SELECT, ZERO, LIGHT and HOLD
 ([Bluetooth](bluetooth.md#owon)).
 
+The bench multimeters read over SCPI (OWON XDM, HP 34401A, Agilent, Keysight
+and Siglent, *Generic SCPI multimeter*) have a key for each function: DCV,
+ACV, DCA, ACA, Ω, CONT, Diode, CAP, Hz and TEMP (the 34401A no CAP and no
+TEMP). The key of the function the meter measures lights, so it changes with
+the next reading, not with the click. For current the leads have to be in
+the current sockets. Not tried on a meter yet. [Another QtDMM as a
+device](scpi-server.md#another-qtdmm-as-a-device) has the keys of its meter.
+
 The small handle at the panel's lower edge, or **Hide controls** in its
-right-click menu, folds the row away; the handle brings it back.
+right-click menu, folds the row away; the handle brings it back. A device
+whose only key is **SCPI** (its [terminal](#scpi-terminal)) starts with the
+row folded.
 
 ## Window layout
 

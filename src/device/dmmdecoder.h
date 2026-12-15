@@ -231,7 +231,8 @@ public:
   {
     return { "fn_v", "fn_a", "fn_a_long", "fn_ohm", "fn_ncv", "fn_ncv_long", "fn_auto", "fn_cap", "fn_diode",
              "fn_hz", "select1", "select2", "lpf", "range", "auto", "hold", "autohold", "rel", "zero", "minmax", "minmax_off", "peak",
-             "peak_off", "inrush", "max", "min", "avg", "unit", "unit2", "weighting", "lamp" };
+             "peak_off", "inrush", "max", "min", "avg", "unit", "unit2", "weighting", "lamp",
+             "dcv", "acv", "dca", "aca", "ohm", "cont", "diode", "cap", "freq", "temp" };
   }
   /// True when the meter tells which model of the protocol it is: its frames
   /// (ZotekBLE: the layout, modelsFromFrame()) or its device information

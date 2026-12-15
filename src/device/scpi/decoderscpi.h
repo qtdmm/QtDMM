@@ -90,6 +90,10 @@ public:
   /// waits for the same read-back (an "on") goes, with @p dropCommands
   /// every command that waits.
   void queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands);
+  /// Presses the device's key @p key: keyRequest(), here the command
+  /// without its terminator, sent between the plan's questions with
+  /// keyReadBack() behind it. False when it has no such key.
+  bool pressKey(const QString &key);
   QByteArray urgentRequest() const override;
   void connectionClosed() override;
   /// The last decoded line was the reply to a queued control query, not a meter reading.
@@ -104,6 +108,10 @@ Q_SIGNALS:
   void terminalAnswer(quint64 tag, const QByteArray &answer);
   /// The terminal's line @p tag got no answer; it is not asked again.
   void terminalNoAnswer(quint64 tag);
+  /// The keys hasKey() knows changed (another QtDMM's meter).
+  void keysChanged();
+  /// The device did not take a key; @p message for the status bar.
+  void keyRefused(const QString &message);
 
 protected:
   /// @p terminator ends every command sent ("\n"; the Keysight's "\n\r\n").
@@ -114,6 +122,15 @@ protected:
   virtual std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) = 0;
   /// Whether @p line (trimmed, not empty) ends a frame; every line by default.
   virtual bool isFrame(QByteArrayView line) const { Q_UNUSED(line); return true; }
+  /// Whether @p line ends the answer to a queued question (a key's read-back,
+  /// the terminal's), which may look unlike the plan's; as isFrame() by default.
+  virtual bool isQueuedAnswer(QByteArrayView line) const { return isFrame(line); }
+  /// The question sent behind a key's command: its answer goes to
+  /// parseAnswer() like the plan's.
+  virtual QByteArray keyReadBack() const { return QByteArrayLiteral("*OPC?"); }
+  /// The command of a bench multimeter's function key ("dcv": CONF:VOLT:DC);
+  /// empty for another key. ControlBar lights the key of the function read.
+  static QByteArray functionCommand(const QString &key);
   /// Whether @p line came unasked (the Keysight's "*3"): it answers nothing.
   virtual bool isUnasked(const QString &line) const { Q_UNUSED(line); return false; }
   /// How many channels a perChannel step is asked for.

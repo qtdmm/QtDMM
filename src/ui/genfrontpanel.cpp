@@ -102,6 +102,8 @@ void GenFrontPanel::rebuild()
     delete s.box;
   m_strips.clear();
   removeAllOffKey();
+  delete m_bottom;
+  m_bottom = nullptr;
   if (!m_generator)
     return;
 
@@ -131,10 +133,17 @@ void GenFrontPanel::rebuild()
   }
   for (const Strip &s : std::as_const(m_strips))
     showState(s.ch);
+  if (shown.size() <= 1 && !hasTerminal())
+    return;
+  m_bottom = new QWidget(controls());
+  auto *bottom = new QHBoxLayout(m_bottom);
+  bottom->setContentsMargins(0, 0, 0, 0);
+  if (hasTerminal())
+    bottom->addWidget(makeTerminalKey(m_bottom));
+  bottom->addStretch(1);
   if (shown.size() > 1)
-  {
-    static_cast<QVBoxLayout *>(controls()->layout())->addWidget(makeAllOffKey(), 0, Qt::AlignRight);
-  }
+    bottom->addWidget(makeAllOffKey());
+  controls()->layout()->addWidget(m_bottom);
 }
 
 void GenFrontPanel::buildStrip(Strip &s, int column)
