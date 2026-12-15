@@ -39,6 +39,8 @@ protected:
   bool asksErrors() const override { return m_description.errors; }
   QByteArray keyReadBack() const override { return m_description.confirm; }
   int keySettleMs(const QString &key) const override;
+  QByteArrayList startCommands() const override { return m_description.init; }
+  int startSettleMs() const override { return m_description.initSettleMs; }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

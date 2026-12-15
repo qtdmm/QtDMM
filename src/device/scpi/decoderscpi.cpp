@@ -66,6 +66,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
     {
       asked = m_pending.value_or(Asked());
       m_pending.reset();
+      if (std::exchange(m_silent, 0) >= kSilentAnswers)
+        m_started = false;   // it was off: as after connecting
       if (asked.terminal != 0)
       {
         // the terminal's: no reading, not for the controls
@@ -172,6 +174,8 @@ void DecoderScpi::connectionClosed()
   m_drain = Drain::WhenIdle;
   m_errorsSilent = false;
   m_queuedWaits = 0;
+  m_silent = 0;
+  m_started = false;
   lock.unlock();
   for (quint64 tag : std::as_const(lost))
     Q_EMIT terminalNoAnswer(tag);
@@ -209,6 +213,7 @@ QByteArray DecoderScpi::pollRequest() const
   if (m_pending)
   {
     ++m_missed;
+    ++m_silent;
     // a question the device does not know leaves an entry of its own
     if (m_drain == Drain::None)
       m_drain = Drain::BeforeCommand;
@@ -216,6 +221,9 @@ QByteArray DecoderScpi::pollRequest() const
 
   if (m_errorCheck)
     return askError();
+
+  if (!std::exchange(m_started, true))
+    queueStart();
 
   Queued queued;
   {
@@ -247,6 +255,16 @@ QByteArray DecoderScpi::pollRequest() const
   const Asked asked = next();
   const Step &s = m_plan[asked.step];
   return ask(asked, withChannel(s.before, asked.channel), s.settleMs);
+}
+
+void DecoderScpi::queueStart() const
+{
+  const QByteArrayList commands = startCommands();
+  if (commands.isEmpty())
+    return;
+  const QByteArray lines = commands.join(m_terminator);
+  QMutexLocker lock(&m_queueMutex);
+  m_queries.prepend({ keyReadBack(), lines, 0, startSettleMs(), lines });
 }
 
 void DecoderScpi::checkCommand(const Asked &asked) const

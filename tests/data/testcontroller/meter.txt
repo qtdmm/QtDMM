@@ -20,7 +20,7 @@
 #askValues READ?;[*OPC]
 #askMode mode?
 #scpiCmd mode? txrx? CONF?
-#initCmd *RST;SYST:REM
+#initCmd *RST;SYST:REM;[1000];*CLS;TRIG:COUN INF;:VOLT:DC:NPLC 10;OUTP ON;INIT;[200]
 #scpiCmd Delay #pgm#
 sleep(500);
 #cmdMode DC_Voltage VOLT

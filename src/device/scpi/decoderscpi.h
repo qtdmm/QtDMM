@@ -143,6 +143,13 @@ protected:
   virtual QByteArray keyReadBack() const { return QByteArrayLiteral("*OPC?"); }
   /// Whether the device knows SYST:ERR? (documented for it).
   virtual bool asksErrors() const { return false; }
+  /// Commands sent once after connecting, before the plan, with
+  /// keyReadBack() behind them - and again when the device answers after it
+  /// was silent for kSilentAnswers questions (switched off and on at a
+  /// serial port, which stays open).
+  virtual QByteArrayList startCommands() const { return {}; }
+  /// The wait behind startCommands().
+  virtual int startSettleMs() const { return 0; }
   /// The wait between the command of the key @p key and keyReadBack().
   virtual int keySettleMs(const QString &key) const { Q_UNUSED(key); return 0; }
   /// The command of a bench multimeter's function key ("dcv": CONF:VOLT:DC);
@@ -165,6 +172,8 @@ protected:
   static DmmResponse reading(const Scpi::Number &n, const Scpi::Function &f, int id);
 
 private:
+  /// Queues startCommands() before all else.
+  void queueStart() const;
   /// The next question of the plan, and the plan moved on past it.
   Asked next() const;
   /// What to write for @p asked: @p before and the question, or @p before
@@ -179,6 +188,9 @@ private:
   mutable int m_round = 0;     ///< rounds through the plan so far
   mutable int m_soon = -1;     ///< askSoon()'s step, -1: none
   mutable int m_missed = 0;
+  static constexpr int kSilentAnswers = 5;
+  mutable int m_silent = 0;          ///< the plan's questions without an answer since the last one
+  mutable bool m_started = false;    ///< startCommands() queued on this connection
   mutable std::optional<Asked> m_pending;   ///< sent, not answered yet
   struct Held
   {

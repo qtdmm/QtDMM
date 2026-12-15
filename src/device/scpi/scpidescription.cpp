@@ -21,6 +21,12 @@ namespace
 {
 constexpr int kOwnKeysAtMost = 12;
 constexpr int kLabelAtMost = 12;
+constexpr int kInitAtMost = 20;
+
+bool isPrintableAscii(const QString &text)
+{
+  return std::none_of(text.cbegin(), text.cend(), [](QChar c) { return c.unicode() < 0x20 || c.unicode() > 0x7e; });
+}
 
 /// Reads the fields of one JSON object; the first wrong one is the error,
 /// the ones nobody asked for are unknown().
@@ -67,7 +73,7 @@ public:
   QByteArray line(const char *key)
   {
     const QString t = text(key);
-    if (std::any_of(t.cbegin(), t.cend(), [](QChar c) { return c.unicode() < 0x20 || c.unicode() > 0x7e; }))
+    if (!isPrintableAscii(t))
       fail(key, QStringLiteral("only printable ASCII characters are possible"));
     return t.toLatin1();
   }
@@ -220,6 +226,26 @@ void readValue(const QJsonValue &json, ScpiDescription &d, QString *error, QStri
   d.values << v;
 }
 
+void readInit(Fields &root, ScpiDescription &d)
+{
+  d.initSettleMs = root.number("initSettle", 0, 0, 10000);
+  if (!root.has("init"))
+    return;
+  const QJsonArray list = root.value("init").toArray();
+  if (list.isEmpty() || list.size() > kInitAtMost)
+    root.fail("init", QStringLiteral("a list of 1 to %1 commands is expected").arg(kInitAtMost));
+  for (const QJsonValue &item : list)
+  {
+    const QString text = item.toString().trimmed();
+    const QByteArray command = text.toLatin1();
+    if (text.isEmpty() || !isPrintableAscii(text) || Scpi::isQuery(command))
+      root.fail("init", QStringLiteral("commands without an answer are expected"));
+    else if (const QString why = ScpiDescription::notAtStart(command); !why.isEmpty())
+      root.fail("init", text + QStringLiteral(": ") + why);
+    d.init << command;
+  }
+}
+
 void readKey(const QJsonValue &json, int number, ScpiDescription &d, QString *error, QStringList &unknown)
 {
   Fields f(json.toObject(), QStringLiteral("key %1 ").arg(number), error);
@@ -308,6 +334,7 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
     if (std::none_of(d.queries.cbegin(), d.queries.cend(), [](const Query &q) { return q.every == 1; }))
       root.fail("values", QStringLiteral("one of them has to be asked in every round"));
     readKeys(root, d, &why, left);
+    readInit(root, d);
     left << root.unknown();
   }
   if (unknown)
@@ -412,4 +439,36 @@ QStringList ScpiDescription::modelsForIdn(const QString &response)
   for (const auto &match : std::as_const(matches))
     names << match.second;
   return names;
+}
+
+QString ScpiDescription::notAtStart(const QByteArray &command)
+{
+  static const QStringList levels { "SOUR", "SOURCE", "LEV", "LEVEL", "IMM", "IMMEDIATE", "AMPL", "AMPLITUDE" };
+  static const QStringList setpoints { "VOLT", "VOLTAGE", "CURR", "CURRENT", "POW", "POWER" };
+  static const QStringList loads { "INP", "INPUT", "LOAD" };
+  static const QStringList outputs { "OUT", "OP", "OPALL" };
+  for (const QString &unit : QString::fromLatin1(command).toUpper().split(';'))
+  {
+    const QString header = unit.simplified().section(' ', 0, 0);
+    if (header == QLatin1String("*RST") || header == QLatin1String("*RCL"))
+      return QStringLiteral("it changes all settings at each connecting");
+    // the names without channel numbers: "OUTP2:STAT" is OUTP, STAT
+    QStringList names = header.split(':', Qt::SkipEmptyParts);
+    for (QString &name : names)
+      while (!name.isEmpty() && name.back().isDigit())
+        name.chop(1);
+    if (names.isEmpty())
+      continue;
+    if (names.size() > 1 && names.first().startsWith(QLatin1String("SYST")) && names.last().startsWith(QLatin1String("PRES")))
+      return QStringLiteral("it changes all settings at each connecting");
+    if (names.size() > 1 && (names.last() == QLatin1String("STAT") || names.last() == QLatin1String("STATE")) && loads.contains(names.at(names.size() - 2)))
+      names.removeLast();
+    if (loads.contains(names.last())
+        || std::any_of(names.cbegin(), names.cend(), [](const QString &n) { return n.startsWith(QLatin1String("OUTP")) || outputs.contains(n); }))
+      return QStringLiteral("it switches an output or a load at each connecting");
+    names.removeIf([](const QString &n) { return levels.contains(n); });
+    if ((names.size() == 1 && setpoints.contains(names.first())) || (!names.isEmpty() && names.first().startsWith(QLatin1String("APPL"))))
+      return QStringLiteral("it sets an output at each connecting");
+  }
+  return {};
 }

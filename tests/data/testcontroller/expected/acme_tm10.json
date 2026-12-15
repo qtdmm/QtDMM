@@ -8,6 +8,8 @@
   "values": [
     {"query": "READ?", "function": "CONF?"}
   ],
+  "init": ["TRIG:COUN INF", ":VOLT:DC:NPLC 10", "INIT"],
+  "initSettle": 200,
   "keys": [
     {"key": "dcv", "command": "CONF:VOLT:DC;:VOLT:DC:NPLC 1", "settle": 500},
     {"key": "acv", "command": "CONF:VOLT:AC"},

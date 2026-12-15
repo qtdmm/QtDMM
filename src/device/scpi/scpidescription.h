@@ -71,6 +71,8 @@ struct ScpiDescription
   int bits = 8;
   int stopBits = 1;
   int parity = 0;                ///< as DMMInfo::parity
+  QByteArrayList init;           ///< sent once after connecting
+  int initSettleMs = 0;          ///< the wait behind them
   QList<Value> values;
   QList<Query> queries;
   QList<Key> keys;
@@ -102,4 +104,9 @@ struct ScpiDescription
   /// The models (DMMInfo::name) whose `idn` the *IDN? answer @p response
   /// starts with, any case; the longest match first.
   static QStringList modelsForIdn(const QString &response);
+  /// Why @p command may not go out by itself after each connecting: it
+  /// resets the instrument or recalls its settings, switches an output or a
+  /// load, or sets a voltage, current or power. Empty: it may. Only the
+  /// usual SCPI names are known, so this is no promise.
+  static QString notAtStart(const QByteArray &command);
 };

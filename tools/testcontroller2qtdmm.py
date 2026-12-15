@@ -13,7 +13,7 @@ answer. See "Your own SCPI instrument" in the handbook.
     testcontroller2qtdmm.py --list Devices/*.txt
 
 The result is a draft. Nothing is guessed: what has no clear counterpart
-(scripts, commands sent at the start, setup pages) is left out and listed
+(scripts, setup pages, most commands sent at the start) is left out and listed
 with its line, and a model whose values are not clear gets no file.
 
 A device file is its author's work. Whoever passes a converted file on has to
@@ -56,6 +56,12 @@ TYPES = {"DMM": "bench_dmm", "PS": "power_supply", "THERMOMETER": "thermometer"}
 # makers of more than one word: the model is the rest of the name
 MAKERS = ["Rohde & Schwarz", "Rohde&Schwarz", "GW Instek", "East Tester", "Chauvin Arnoux", "Tiny Devices", "Gossen Metrawatt",
           "AIM TTi", "Enova Gyrfalcon", "B&K Precision", "BK Precision"]
+
+
+# commands taken over from #initCmd: how the instrument triggers and averages.
+# QtDMM sends them at every connecting, so nothing else (QtDMM would refuse
+# *RST, outputs and setpoints anyway)
+START = re.compile(r"(TRIG|INIT|ABOR|SAMP)[\w:]*|[A-Z:]+:NPLC", re.I)
 
 
 class Problem(Exception):
@@ -416,6 +422,30 @@ class Converter:
         text = ";".join([commands[0]] + [c if c[0] in ":*" else ":" + c for c in commands[1:]])
         return [("command", text)] + ([("settle", min(settle, 10000))] if settle else [])
 
+    # -- the start
+
+    def start(self):
+        """[("init", commands), ("initSettle", ms)] from #initCmd."""
+        line = first(self.lines, "initcmd")
+        if not line:
+            return []
+        commands, left, settle = [], [], 0
+        for part in [p.strip() for p in split_commands(line.args)]:
+            delay = re.match(r"\[(\d+)\]$", part)
+            if delay:
+                settle += int(delay.group(1)) if commands else 0
+            elif part and not part.startswith("["):
+                real = None if part.split()[0].lower() in self.scripts else part
+                if real and len(real.split()) <= 2 and START.fullmatch(real.split()[0].lstrip(":")):
+                    commands.append(real)
+                elif part.upper() != "*CLS" and not is_question(part):
+                    left.append(part)
+        if left:
+            self.note(line, "not sent when connecting: %s" % "; ".join(left))
+        if not commands:
+            return []
+        return [("init", commands[:20])] + ([("initSettle", min(settle, 10000))] if settle else [])
+
     # -- all of it
 
     def serial(self):
@@ -454,6 +484,7 @@ class Converter:
         if serial:
             out["serial"] = serial
         out["values"] = self.values()
+        out.update(self.start())
         if any("function" in v for v in out["values"]):
             keys = self.keys()
             if keys:
@@ -467,11 +498,12 @@ class Converter:
             os.path.basename(self.path), " by " + author.args if author else "")
 
     def left_out(self):
-        for tag, what in (("initcmd", "sent when connecting"), ("finalcmd", "sent when disconnecting"), ("outputoff", "switches the output off")):
-            line = first(self.lines, tag)
-            if line:
-                self.note(line, "QtDMM does not send what is %s: %s" % (what, line.args) if tag != "outputoff"
-                          else "QtDMM does not switch its output, not even off: %s" % line.args)
+        line = first(self.lines, "finalcmd")
+        if line:
+            self.note(line, "not sent when disconnecting: %s" % line.args)
+        line = first(self.lines, "outputoff")
+        if line:
+            self.note(line, "QtDMM does not switch its output, not even off: %s" % line.args)
         eol = first(self.lines, "eol")
         if eol and "\\n" not in eol.args:
             self.note(eol, "lines end in %r here, QtDMM ends them in \\n" % eol.args)

@@ -342,6 +342,25 @@ Each of the up to 16 values has a `query`, a question ending in `?`, and:
   `settle`: the milliseconds to wait between the two. QtDMM sends what the
   file says, each time: nothing that switches an output belongs here.
 
+Some instruments have to be told to measure first. `init` is a list of
+commands QtDMM sends once after connecting, and again when the instrument was
+switched off and on; `initSettle` the milliseconds to wait behind them:
+
+```json
+  "init": [ "TRIG:COUN INF", "INIT" ], "initSettle": 200,
+```
+
+Behind them QtDMM asks the first `function`, or `*OPC?` without one. An
+instrument that measures without end after `INIT` may never answer `*OPC?`:
+name another question with `confirm` then (`"confirm": "SYST:VERS?"`).
+
+They go out without a question, also after a loose cable in the middle of a
+measurement. So a file with a command there that resets the instrument
+(`*RST`, `*RCL`, `SYST:PRES`), switches an output or a load (`OUTP`, `INP`) or
+sets a voltage, current or power is refused. QtDMM knows the usual names only:
+a maker's own command for the same is up to you. `SYST:REM` locks the keys of
+many instruments.
+
 Keys under the display come from a list `keys`, next to `values`:
 
 ```json
@@ -377,8 +396,8 @@ testcontroller2qtdmm.py -o scpi-devices "Siglent SDL10xxXxx.txt"
 ```
 
 `--list` writes nothing and only says what is possible. The files are drafts:
-the script guesses nothing, so it lists what it left out (commands sent when
-connecting, setup pages, scripts) and makes no file for a model whose values
+the script guesses nothing, so it lists what it left out (setup pages, scripts,
+commands sent when connecting other than those for the trigger) and makes no file for a model whose values
 are not clear. A multimeter whose file has a script for the function needs
 `--function "CONF?"` or `"FUNC?"`. Power supplies are read, not set. Device
 files belong to their authors; look after the licence before you pass a
