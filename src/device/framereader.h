@@ -41,7 +41,8 @@ class QSerialPort;
 /// value id advances (meters that send several lines per reading, see
 /// setFramesPerReading()). For polled protocols (Metex14) a request is written to
 /// the port once per second (start(), startRead()), or at the decoder's
-/// DmmDecoder::pollInterval().
+/// DmmDecoder::pollInterval(). A question that has to wait for its command
+/// to settle follows on a timer of its own (DmmDecoder::followUpMs()).
 class FrameReader : public QObject
 {
   Q_OBJECT
@@ -96,6 +97,8 @@ private:
   QIODevice *m_port;
   QTimer    *m_gapTimer = nullptr;   ///< frameGapMs(): fires after the pause
   QTimer    *m_pollTimer = nullptr;  ///< sends the poll requests (start())
+  QTimer    *m_followTimer = nullptr;  ///< runs while a question waits for its command to settle
+  void       sendFollowUp();
   int        m_waitTicks = 0;        ///< poll ticks since the last request without its frame
   QByteArray m_gapFrame;             ///< frameGapMs(): the bytes since the last frame
   qint64     m_gapT = 0;             ///< frameGapMs(): Sample::now() of its first byte

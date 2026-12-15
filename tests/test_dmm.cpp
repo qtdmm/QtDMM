@@ -8,9 +8,11 @@
 // variable-length protocol (Fluke QM) through the reader, and sigrok-cli
 // started and stopped without blocking.
 
+#include <QElapsedTimer>
 #include <QtCore>
 #include <QtNetwork>
 
+#include "device/scpi/decoderscpi.h"
 #include "device/framereader.h"
 #include "device/meterconnection.h"
 #include "testutil.h"
@@ -345,6 +347,49 @@ int main(int argc, char **argv)
     check(sent() == "CONF?", "fast poll: one tick later nothing yet, sent " + sent());
     tick();
     check(sent() == "CONF? FETC?", "fast poll: FETC? two ticks after CONF? without a frame, sent " + sent());
+  }
+
+  // --- 8c2. a command that has to settle (the 34401A's function key): its
+  //          question follows after the wait, no other one between; an off
+  //          does not wait, a port closed drops the question ---
+  {
+    FrameReader reader(nullptr);
+    QBuffer port;
+    port.open(QIODevice::ReadWrite);
+    reader.setHandle(&port);
+    const auto decoder = DmmDecoder::getInstance(FrameFormat::ScpiDmm);
+    decoder->setModel("34401A *");
+    auto *scpi = qobject_cast<DecoderScpi *>(decoder.get());
+    reader.setDecoder(decoder);
+    reader.startRead();
+    auto tick = [&] { QMetaObject::invokeMethod(&reader, "timer"); };
+    auto sent = [&] { return QString::fromLatin1(port.data()).simplified(); };
+    check(scpi->pressKey("ohm"), "34401A: the key");
+    QElapsedTimer since;
+    since.start();
+    tick();
+    check(sent() == "CONF:RES", "34401A: the command alone, sent " + sent());
+    reader.startRead();   // MeterConnection's second
+    for (int i = 0; i < 4; ++i)
+      tick();
+    check(sent() == "CONF:RES", "34401A: nothing else while it settles, sent " + sent());
+    scpi->queueUrgent("OUTP?", "OUTP OFF", false);
+    tick();
+    check(sent() == "CONF:RES OUTP OFF", "an off does not wait, sent " + sent());
+    check(waitFor([&] { return sent().endsWith("CONF?"); }, 2000) && since.elapsed() >= 490,
+          QString("then its question, after %1 ms").arg(since.elapsed()));
+    check(sent() == "CONF:RES OUTP OFF CONF?", "once, sent " + sent());
+
+    scpi->connectionClosed();
+    reader.startRead();
+    check(scpi->pressKey("dcv"), "the key again");
+    tick();
+    const QString before = sent();
+    check(before.endsWith("CONF:VOLT:DC"), "its command, sent " + before);
+    reader.setHandle(nullptr);
+    scpi->connectionClosed();
+    waitFor([] { return false; }, 700);
+    check(sent() == before && decoder->pollRequest() == "CONF?\n", "the port closed: the question dropped, the plan free");
   }
 
   // --- 8d. Keysight U12xx: polled every 200 ms; CONF? has no frame of its

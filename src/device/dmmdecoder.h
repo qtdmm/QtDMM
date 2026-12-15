@@ -185,6 +185,13 @@ public:
   /// writes them on its next tick, also while an answer is awaited. Taken
   /// once; empty for most.
   virtual QByteArray urgentRequest() const { return QByteArray(); }
+  /// After a pollRequest() that sent a command only: how long the device
+  /// needs (ms) before followUp(), its question, may go. FrameReader asks
+  /// right after the write and sends no other request meanwhile. 0: nothing
+  /// follows.
+  virtual int followUpMs() const { return 0; }
+  /// The question followUpMs() announced, asked when its time has come.
+  virtual QByteArray followUp() const { return QByteArray(); }
   /// The port was closed or lost: what waits for the device goes. A command
   /// asked before must not reach it when it is back ("output on").
   virtual void connectionClosed() {}

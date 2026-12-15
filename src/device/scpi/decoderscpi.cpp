@@ -27,6 +27,7 @@ void DecoderScpi::setPlan(const QList<Step> &plan)
   m_round = 0;
   m_soon = -1;
   m_pending.reset();
+  m_held.reset();
 }
 
 bool DecoderScpi::checkFormat(const char *data, size_t idx)
@@ -84,12 +85,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
   return reading;
 }
 
-void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before)
+void DecoderScpi::queueQuery(const QByteArray &query, const QByteArray &before, int settleMs)
 {
   if (query.isEmpty())
     return;
   QMutexLocker lock(&m_queueMutex);
-  m_queries.enqueue({ query, before });
+  m_queries.enqueue({ query, before, 0, settleMs });
 }
 
 bool DecoderScpi::pressKey(const QString &key)
@@ -97,7 +98,7 @@ bool DecoderScpi::pressKey(const QString &key)
   const QByteArray command = keyRequest(key);
   if (command.isEmpty())
     return false;
-  queueQuery(keyReadBack(), command);
+  queueQuery(keyReadBack(), command, keySettleMs());
   return true;
 }
 
@@ -155,6 +156,7 @@ void DecoderScpi::connectionClosed()
   m_queries.clear();
   m_urgent.clear();
   m_pending.reset();
+  m_held.reset();
   m_queuedWaits = 0;
   lock.unlock();
   for (quint64 tag : std::as_const(lost))
@@ -163,6 +165,8 @@ void DecoderScpi::connectionClosed()
 
 QByteArray DecoderScpi::pollRequest() const
 {
+  if (m_held)
+    return {};   // its command settles, followUp() is next
   // A queued write/query (e.g. VOLT 1.00 followed by VOLT?) keeps its
   // pairing until the reply arrives: replacing m_pending would make a late
   // reply look like the next measurement. One tick is skipped before the
@@ -192,12 +196,8 @@ QByteArray DecoderScpi::pollRequest() const
   }
   if (!queued.query.isEmpty())
   {
-    m_pending = Asked { int(m_plan.size()), 0, queued.query, queued.terminal };
     m_queuedWaits = 0;
-    QByteArray out;
-    if (!queued.before.isEmpty())
-      out += queued.before + m_terminator;
-    return out + queued.query + m_terminator;
+    return ask({ int(m_plan.size()), 0, queued.query, queued.terminal }, queued.before, queued.settleMs);
   }
   // a plan without steps (ScpiCapture): only what was queued
   if (m_plan.isEmpty())
@@ -207,12 +207,30 @@ QByteArray DecoderScpi::pollRequest() const
   }
 
   const Asked asked = next();
-  m_pending = asked;
   const Step &s = m_plan[asked.step];
-  QByteArray out;
-  if (!s.before.isEmpty())
-    out += withChannel(s.before, asked.channel) + m_terminator;
-  return out + asked.query + m_terminator;
+  return ask(asked, withChannel(s.before, asked.channel), s.settleMs);
+}
+
+QByteArray DecoderScpi::ask(const Asked &asked, const QByteArray &before, int settleMs) const
+{
+  if (!before.isEmpty() && settleMs > 0)
+  {
+    // the question counts as asked only once it goes: an answer that comes
+    // meanwhile belongs to the one before
+    m_held = Held { asked, settleMs };
+    return before + m_terminator;
+  }
+  m_pending = asked;
+  return (before.isEmpty() ? QByteArray() : before + m_terminator) + asked.query + m_terminator;
+}
+
+QByteArray DecoderScpi::followUp() const
+{
+  if (!m_held)
+    return {};
+  m_pending = m_held->asked;
+  m_held.reset();
+  return m_pending->query + m_terminator;
 }
 
 DecoderScpi::Asked DecoderScpi::next() const
