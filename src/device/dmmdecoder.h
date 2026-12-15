@@ -241,6 +241,19 @@ public:
              "peak_off", "inrush", "max", "min", "avg", "unit", "unit2", "weighting", "lamp",
              "dcv", "acv", "dca", "aca", "ohm", "cont", "diode", "cap", "freq", "temp" };
   }
+  /// A key that is the device's alone (a description's, ScpiDescription):
+  /// its name starts with kOwnKey, the button shows its label.
+  struct OwnKey
+  {
+    QString name;    ///< "own:zero", for keyRequest() and QTDMM:KEY
+    QString label;   ///< "Zero"
+    QString tip;     ///< what it does or sends; may be empty
+  };
+  static constexpr QLatin1String kOwnKey { "own:" };
+  /// The keys of the meter @p model beyond keyNames(), in their order.
+  virtual QList<OwnKey> ownKeys(const QString &model) const { Q_UNUSED(model); return {}; }
+  /// Every key the meter @p model has: those of keyNames(), then its own.
+  QStringList keysOf(const QString &model) const;
   /// True when the meter tells which model of the protocol it is: its frames
   /// (ZotekBLE: the layout, modelsFromFrame()) or its device information
   /// (OwonBLE: modelsFromInfo()).

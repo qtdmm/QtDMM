@@ -29,6 +29,9 @@ class QToolButton;
 /// ...), lit for the function the reading has. Another QtDMM as a device has
 /// the keys of its meter.
 ///
+/// A device described in a file (ScpiDescription) may have keys of its own,
+/// with the text the file gives them (DmmDecoder::ownKeys()).
+///
 /// A device that speaks SCPI has the key "SCPI" at the right end
 /// (setTerminal()): its SCPI terminal, no key of the meter.
 class ControlBar : public QWidget
@@ -45,8 +48,9 @@ public:
   /// (DmmDecoder::hasKey()).
   void setProtocol(FrameFormat::DataFormat format, const QString &model);
   /// Shows the keys @p keys (MeterConnection::keys()) instead: they are
-  /// the connected device's, not its protocol's.
-  void setKeys(const QStringList &keys);
+  /// the connected device's, not its protocol's. @p own: the text of those
+  /// that are its alone.
+  void setKeys(const QStringList &keys, const QList<DmmDecoder::OwnKey> &own = {});
   /// The key of the SCPI terminal shown; after setProtocol().
   void setTerminal(bool available);
   /// What the key of the SCPI terminal does, here and on OutputFront.
@@ -69,7 +73,7 @@ public Q_SLOTS:
   void showReading(const Reading &reading);
 
 Q_SIGNALS:
-  /// One of DmmDecoder::keyNames() (DmmDecoder::keyRequest()).
+  /// One of DmmDecoder::keysOf() (DmmDecoder::keyRequest()).
   void keyPressed(const QString &key);
   /// The SCPI terminal for this device.
   void terminalRequested();
@@ -82,6 +86,8 @@ private:
   QList<QWidget *> m_groups;
   QList<QToolButton *> m_keys;
   QToolButton *m_terminal = nullptr;   ///< not in m_keys: no key of the meter
+  QWidget *m_ownGroup = nullptr;
+  QList<DmmDecoder::OwnKey> m_own;     ///< the buttons of m_ownGroup
   QToolButton *m_hold = nullptr;
   QToolButton *m_auto = nullptr;
   QToolButton *m_rel = nullptr;
@@ -93,6 +99,8 @@ private:
   std::shared_ptr<DmmDecoder> m_decoder;   ///< setProtocol()
   QString     m_model;
   bool        m_connected = false;
+  /// Buttons for @p own, the keys of this device alone.
+  void showOwnKeys(const QList<DmmDecoder::OwnKey> &own);
   /// Places the groups in rows for @p width; returns the height used.
   int layoutGroups(int width, bool apply) const;
   /// layoutGroups() for the width now, the height to fit.

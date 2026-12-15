@@ -16,6 +16,10 @@
 /// question sent last (DecoderScpi), so an instrument that takes longer for
 /// an answer than two intervals needs a longer one in its file.
 ///
+/// A key sends its command and then the file's "confirm", most often the
+/// question for what is measured; with another one that question is the
+/// plan's next.
+///
 /// Without a description (its file is gone) the plan is empty and nothing
 /// is asked; MeterConnection does not open the port then.
 class DecoderScpiCustom : public DecoderScpi
@@ -25,8 +29,16 @@ public:
   explicit DecoderScpiCustom(FrameFormat::DataFormat df) : DecoderScpi(df, {}) { m_name = "ScpiCustom"; }
   int pollInterval() const override { return m_description.interval; }
   void setModel(const QString &model) override;
+  /// By setModel()'s description; the two below by the model's, for a
+  /// decoder only asked what a model has (ControlBar).
+  QByteArray keyRequest(const QString &key) const override;
+  bool hasKey(const QString &key, const QString &model) const override;
+  QList<OwnKey> ownKeys(const QString &model) const override;
 
 protected:
+  bool asksErrors() const override { return m_description.errors; }
+  QByteArray keyReadBack() const override { return m_description.confirm; }
+  int keySettleMs(const QString &key) const override;
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:

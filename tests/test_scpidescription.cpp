@@ -105,6 +105,18 @@ int main(int argc, char **argv)
   refused(file(R"({ "query": "V?", "field": 1.5 })"), "field");
   refused(file(R"({ "query": "V?", "function": "CONF?", "unit": "V" })"), "function");
   refused(file(R"({ "query": "V?", "every": 2 })"), "every round");
+  auto keys = [&](const QByteArray &list) { return file(volt, R"("keys": [)" + list + "], "); };
+  check(problem(keys(R"({ "key": "dcv", "command": "CONF:VOLT" }, { "label": "Auto zero", "command": "ZERO:AUTO ON", "settle": 9 })")).isEmpty(), "keys");
+  refused(keys(R"({ "command": "X" })"), "\"key\"");
+  refused(keys(R"({ "key": "dcv", "label": "V", "command": "X" })"), "\"key\"");
+  refused(keys(R"({ "key": "zap", "command": "X" })"), "zap");
+  refused(keys(R"({ "label": "a;b", "command": "X" })"), "label");
+  refused(keys(R"({ "label": "much too long a label", "command": "X" })"), "label");
+  refused(keys(R"({ "label": "Zero", "command": "X" }, { "label": "ZERO", "command": "Y" })"), "key 2 \"label\"");
+  refused(keys(R"({ "key": "dcv", "command": "X?" })"), "command");
+  refused(keys(R"({ "key": "dcv" })"), "command");
+  refused(file(volt, R"("errors": 1, )"), "errors");
+  refused(file(volt, R"("confirm": "X", )"), "confirm");
 
   // 3. the folder: good files in the device table, a message for the others
   QTemporaryDir dir;
@@ -114,7 +126,8 @@ int main(int argc, char **argv)
     { "query": "MEAS:ALL?", "unit": "V", "mode": "DC", "name": "Out" },
     { "query": "MEAS:ALL?", "unit": "A", "mode": "DC", "field": 2, "factor": 0.001 },
     { "query": "MEAS:HUM?", "unit": "%RH", "every": 2 },
-    { "query": "READ?", "function": "CONF?" } ] })");
+    { "query": "READ?", "function": "CONF?" } ],
+    "errors": true, "keys": [ { "key": "ohm", "command": "CONF:RES" }, { "label": "R&D", "command": "CAL:ZERO", "settle": 30 } ] })");
   write(dir.filePath("b.json"), "{ broken");
   write(dir.filePath("c.json"), R"({ "vendor": "Other", "model": "Multi", "values": [ { "query": "V?" } ] })");
   write(dir.filePath("d.json"), R"({ "vendor": "HP", "model": "34401A", "values": [ { "query": "V?" } ] })");
@@ -144,10 +157,36 @@ int main(int argc, char **argv)
     check(r && r->main().id == 2 && r->main().val == "0.5" && r->main().unit == "%RH", "no prefix for %RH");
     r = ask(d, "READ?", "+2.30120000E+02");
     check(r && r->main().id == 3 && r->main().val == "230.12" && r->main().unit == "V" && r->main().special == "AC", "unit and mode by CONF?");
+    ask(d, "SYST:ERR?", "0,\"No error\"");   // emptied once after connecting
     r = ask(d, "MEAS:ALL?", "9.9E37;9.91E37");
     check(r && r->main().val == "OL" && r->channels.size() == 2 && r->channels[1].noValue, "overload and no value, split at ; too");
     check(!ask(d, "READ?", "what?"), "every 2nd round only; text is no reading");
     check(!d.decode("1.5\n", 0), "a number nobody asked for is none");
+  }
+
+  // 4b. its keys: the command, what is measured asked again, then the errors
+  {
+    DecoderScpiCustom other(FrameFormat::ScpiCustom);   // as ControlBar asks, without setModel()
+    check(other.keysOf("Multi") == QStringList({ "ohm", "own:r&d" }) && other.keysOf("Odd").isEmpty(), "the model's keys: " + other.keysOf("Multi").join(' '));
+    check(other.ownKeys("Multi").size() == 1 && other.ownKeys("Multi")[0].label == "R&D", "with its label");
+    DecoderScpiCustom d(FrameFormat::ScpiCustom);
+    d.setModel("Multi");
+    QStringList refusals;
+    QObject::connect(&d, &DecoderScpi::commandRefused, [&](const QByteArray &, const QString &why) { refusals << why; });
+    ask(d, "CONF?", "\"VOLT +1.0E+01,+3.0E-06\"");
+    check(d.pressKey("ohm") && !d.pressKey("dcv") && !d.pressKey("own:zero"), "only the keys it has");
+    ask(d, "SYST:ERR?", "0,\"No error\"");   // what was there before
+    check(!ask(d, "CONF:RES\nCONF?", "\"RES +1.0E+04,+1.0E-02\"") && d.lastWasQueuedAnswer(), "no reading, no error");
+    ask(d, "SYST:ERR?", "0,\"No error\"");
+    ask(d, "MEAS:ALL?", "1,2");
+    ask(d, "MEAS:HUM?", "50");
+    const auto r = ask(d, "READ?", "+4.70000000E+03");
+    check(r && r->main().unit == "kOhm", "ohms at once, not after ten rounds");
+    check(d.pressKey("own:r&d"), "its own key");
+    check(d.pollRequest() == "CAL:ZERO\n" && d.followUpMs() == 30 && d.followUp() == "CONF?\n", "waits before it asks");
+    d.decode("\"RES +1.0E+04,+1.0E-02\"\n", 0);
+    ask(d, "SYST:ERR?", "-221,\"Settings conflict\"");
+    check(refusals == QStringList("Settings conflict"), "refused: " + refusals.join(" | "));
   }
 
   // 5. an instrument on a socket, read by its file
@@ -165,7 +204,8 @@ int main(int argc, char **argv)
           asked << client->readLine().trimmed();
           static const QHash<QByteArray, QByteArray> answers { { "CONF?", "\"RES +1.0E+04,+1.0E-02\"\n" },
                                                                 { "MEAS:ALL?", "5.0,100\n" }, { "MEAS:HUM?", "45\n" },
-                                                                { "READ?", "+4.70000000E+03\n" } };
+                                                                { "READ?", "+4.70000000E+03\n" },
+                                                                { "SYST:ERR?", "0,\"No error\"\n" } };
           client->write(answers.value(asked.last()));
         }
       });

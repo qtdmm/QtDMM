@@ -2298,13 +2298,13 @@
     </message>
     <message>
         <location filename="../../src/ui/controlbar.cpp" line="66"/>
-        <location filename="../../src/ui/controlbar.cpp" line="258"/>
+        <location filename="../../src/ui/controlbar.cpp" line="293"/>
         <source>NCV/PEAK</source>
         <translation>NCV/PEAK</translation>
     </message>
     <message>
         <location filename="../../src/ui/controlbar.cpp" line="66"/>
-        <location filename="../../src/ui/controlbar.cpp" line="259"/>
+        <location filename="../../src/ui/controlbar.cpp" line="294"/>
         <source>Non-contact voltage; held, peak capture (AC V and AC A)</source>
         <translation>Tensión sin contacto; mantenida, captura de pico (AC V y AC A)</translation>
     </message>
@@ -2559,17 +2559,17 @@
         <translation>Mantenga pulsada la tecla para salir, como en el multímetro.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="215"/>
+        <location filename="../../src/ui/controlbar.cpp" line="223"/>
         <source>SCPI terminal: talk with the instrument by hand, between QtDMM&apos;s own questions</source>
         <translation>Terminal SCPI: hablar con el instrumento a mano, entre las propias preguntas de QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="258"/>
+        <location filename="../../src/ui/controlbar.cpp" line="293"/>
         <source>NCV</source>
         <translation>NCV</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="259"/>
+        <location filename="../../src/ui/controlbar.cpp" line="294"/>
         <source>Non-contact voltage</source>
         <translation>Tensión sin contacto</translation>
     </message>
@@ -2766,7 +2766,7 @@
 <context>
     <name>DecoderQtDMMRemote</name>
     <message>
-        <location filename="../../src/device/decoders/qtdmm_remote.cpp" line="171"/>
+        <location filename="../../src/device/decoders/qtdmm_remote.cpp" line="183"/>
         <source>not a QtDMM (%1)</source>
         <translation>no es un QtDMM (%1)</translation>
     </message>
@@ -4007,12 +4007,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>FoldButton</name>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="402"/>
+        <location filename="../../src/ui/controlbar.cpp" line="437"/>
         <source>Show controls</source>
         <translation>Mostrar controles</translation>
     </message>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="402"/>
+        <location filename="../../src/ui/controlbar.cpp" line="437"/>
         <source>Hide controls</source>
         <translation>Ocultar controles</translation>
     </message>
@@ -9139,7 +9139,7 @@ DMM connected and switched on?</source>
 <context>
     <name>PanelGear</name>
     <message>
-        <location filename="../../src/ui/controlbar.cpp" line="461"/>
+        <location filename="../../src/ui/controlbar.cpp" line="496"/>
         <source>Info and settings</source>
         <translation>Información y ajustes</translation>
     </message>

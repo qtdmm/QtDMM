@@ -22,7 +22,11 @@
 ///       "interval": 500, "serial": { "baud": 9600, "stopBits": 1 },
 ///       "values": [
 ///         { "query": "MEAS:VOLT?", "unit": "V", "mode": "DC", "name": "Input" },
-///         { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ] }
+///         { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ],
+///       "errors": true,
+///       "keys": [
+///         { "key": "dcv", "command": "CONF:VOLT:DC" },
+///         { "label": "Zero", "command": "CAL:ZERO", "settle": 500 } ] }
 ///
 /// A value has either a "unit" or a "function", the question whose answer
 /// tells what is measured ("CONF?", Scpi::function()). Values with the same
@@ -49,6 +53,15 @@ struct ScpiDescription
     QList<int> values;           ///< indexes into ScpiDescription::values, which are the value ids
   };
 
+  /// A key under the display (ControlBar) and what it sends.
+  struct Key
+  {
+    QString    name;             ///< of DmmDecoder::keyNames() ("dcv"), or DmmDecoder::kOwnKey and the label
+    QString    label;            ///< empty for one of keyNames()
+    QByteArray command;
+    int        settleMs = 0;     ///< the wait before `confirm`
+  };
+
   QString vendor;
   QString model;
   DeviceType::Type type = DeviceType::BenchDmm;
@@ -59,6 +72,12 @@ struct ScpiDescription
   int parity = 0;                ///< as DMMInfo::parity
   QList<Value> values;
   QList<Query> queries;
+  QList<Key> keys;
+  QByteArray confirm;            ///< the question behind a key's command: the first value's "function", else "*OPC?"
+  bool errors = false;           ///< it knows SYST:ERR?, asked after a key
+
+  /// The key @p name; nullptr: none.
+  const Key *key(const QString &name) const;
 
   /// Reads one file's JSON @p json. Nothing and @p error, naming the field,
   /// when it cannot be used; fields it does not know go to @p unknown and

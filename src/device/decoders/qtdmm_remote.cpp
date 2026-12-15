@@ -94,12 +94,24 @@ QByteArray DecoderQtDMMRemote::keyRequest(const QString &key) const
   return m_keys.contains(key) ? "QTDMM:KEY \"" + key.toLatin1() + '"' : QByteArray();
 }
 
+QList<DmmDecoder::OwnKey> DecoderQtDMMRemote::ownKeys(const QString &model) const
+{
+  Q_UNUSED(model);
+  QMutexLocker lock(&m_keysMutex);
+  QList<OwnKey> own;
+  for (const QString &key : m_keys)
+    if (key.startsWith(kOwnKey))
+      own.append({ key, key.mid(kOwnKey.size()).toUpper(), QString() });
+  return own;
+}
+
 void DecoderQtDMMRemote::readKeys(const QStringList &items)
 {
-  // only names known here: they go back in a command, and the bar has their text
+  // only names known here: they go back in a command, and the bar has their
+  // text; a key of the other meter alone has its label in its name
   QStringList keys;
   for (const QString &item : items)
-    if (const QString key = Scpi::unquote(item).toLower(); keyNames().contains(key))
+    if (const QString key = Scpi::unquote(item).toLower(); keyNames().contains(key) || (key.startsWith(kOwnKey) && !key.contains('"')))
       keys << key;
   {
     QMutexLocker lock(&m_keysMutex);

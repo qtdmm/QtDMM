@@ -143,8 +143,8 @@ protected:
   virtual QByteArray keyReadBack() const { return QByteArrayLiteral("*OPC?"); }
   /// Whether the device knows SYST:ERR? (documented for it).
   virtual bool asksErrors() const { return false; }
-  /// The wait between a key's command and keyReadBack().
-  virtual int keySettleMs() const { return 0; }
+  /// The wait between the command of the key @p key and keyReadBack().
+  virtual int keySettleMs(const QString &key) const { Q_UNUSED(key); return 0; }
   /// The command of a bench multimeter's function key ("dcv": CONF:VOLT:DC);
   /// empty for another key. ControlBar lights the key of the function read.
   static QByteArray functionCommand(const QString &key);

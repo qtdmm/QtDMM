@@ -42,6 +42,7 @@ public:
   enum StepId { Read = 0, Catalog, Identify, Keys };
 
   QByteArray keyRequest(const QString &key) const override;
+  QList<OwnKey> ownKeys(const QString &model) const override;
 
   /// The unit and mode code for the decoder of a catalog entry: @p port
   /// ("temperature", "voltage.ac") and the server's @p unit ("F", "Ohm").

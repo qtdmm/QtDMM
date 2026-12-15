@@ -12,6 +12,7 @@
 #include <QToolButton>
 
 #include "core/reading.h"
+#include "device/scpi/scpidescription.h"
 #include "ui/controlbar.h"
 #include "testutil.h"
 
@@ -226,6 +227,29 @@ int main(int argc, char **argv)
     check(key(scpi, "hold")->isHidden() && key(scpi, "dcv")->isHidden(), "another QtDMM: none known yet");
     scpi.setKeys({ "select1", "hold" });
     check(!key(scpi, "hold")->isHidden() && !key(scpi, "select1")->isHidden() && key(scpi, "range")->isHidden(), "then its meter's");
+    // a described instrument: the known keys and its own, with their text
+    const auto d = ScpiDescription::fromJson(R"({ "vendor": "Acme", "model": "Keys", "values": [ { "query": "READ?" } ], "keys": [
+      { "key": "dcv", "command": "CONF:VOLT" }, { "label": "R&D", "command": "CAL:ZERO" }, { "label": "Beep", "command": "SYST:BEEP" } ] })");
+    check(d && ScpiDescription::add(*d) && ControlBar::supported(d->info()), "a described instrument has keys");
+    scpi.setProtocol(FrameFormat::ScpiCustom, "Keys");
+    QToolButton *own = key(scpi, "own:r&d");
+    check(own && !own->isHidden() && own->isEnabled() && own->text() == "R&&D" && own->toolTip() == "CAL:ZERO" && !key(scpi, "dcv")->isHidden()
+            && key(scpi, "ohm")->isHidden(),
+          "its own key beside DCV");
+    pressed.clear();
+    if (own)
+      own->click();
+    check(pressed.size() == 1 && pressed[0][0].toString() == "own:r&d", "clicked: sent by its name");
+    if (qEnvironmentVariableIsSet("QTDMM_SHOT"))
+    {
+      scpi.setTerminal(true);
+      scpi.resize(scpi.sizeHint());
+      scpi.show();
+      QTest::qWait(50);
+      scpi.grab().save(qEnvironmentVariable("QTDMM_SHOT") + "/controlbar_own.png");
+    }
+    scpi.setProtocol(FrameFormat::ScpiDmm, "34465A *");
+    check(!key(scpi, "own:r&d") && !key(scpi, "own:beep"), "another device: they are gone");
     if (qEnvironmentVariableIsSet("QTDMM_SHOT"))
     {
       scpi.setProtocol(FrameFormat::ScpiDmm, "34465A *");
