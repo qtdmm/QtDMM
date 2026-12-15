@@ -319,7 +319,7 @@ class Converter:
         for row in rows:
             if row not in used:
                 self.note(row[0], "value %r is in none of the modes, left out" % row[1])
-        modes = [m for m in (known or {m for r in used for m in r[3]})] or [None]
+        modes = known or list(dict.fromkeys(m for r in used for m in r[3])) or [None]
         at = []
         for mode in modes:
             for place, row in enumerate([r for r in used if not r[3] or mode in r[3]]):
