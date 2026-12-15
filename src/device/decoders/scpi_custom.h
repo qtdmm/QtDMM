@@ -20,6 +20,9 @@
 /// question for what is measured; with another one that question is the
 /// plan's next.
 ///
+/// A supply ("supply" instead of "values") has ScpiSupply's plan and
+/// DecoderScpiPsu's readings; ScpiPowerSupply sets it.
+///
 /// Without a description (its file is gone) the plan is empty and nothing
 /// is asked; MeterConnection does not open the port then.
 class DecoderScpiCustom : public DecoderScpi
@@ -36,6 +39,7 @@ public:
   QList<OwnKey> ownKeys(const QString &model) const override;
 
 protected:
+  int planChannels() const override { return m_description.supply ? m_description.supply->channelCount() : 1; }
   bool asksErrors() const override { return m_description.errors; }
   QByteArray keyReadBack() const override { return m_description.confirm; }
   int keySettleMs(const QString &key) const override;
@@ -49,6 +53,7 @@ private:
   bool fill(DmmChannel &c, int id, const ScpiDescription::Value &v, const QStringList &fields) const;
 
   ScpiDescription m_description;
+  QList<double> m_voltages;                        ///< a supply's, DecoderScpiPsu::reading()
   QList<QByteArray> m_functionQueries;             ///< the plan's first steps
   QHash<QByteArray, Scpi::Function> m_functions;   ///< their last answers
 };

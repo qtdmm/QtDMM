@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "core/sampletypes.h"
+#include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
 
 namespace
@@ -22,6 +23,11 @@ namespace
 constexpr int kOwnKeysAtMost = 12;
 constexpr int kLabelAtMost = 12;
 constexpr int kInitAtMost = 20;
+constexpr int kSupplyChannels = 4;         // PowerSupply::kMaxChannels
+constexpr int kSupplyInterval = 200;
+// "off" waits for the next tick and is repeated every OffKeeper::kRetryMs
+// until read back: a slower supply would never get to the read-back
+constexpr int kSupplyIntervalAtMost = 300;
 
 bool isPrintableAscii(const QString &text)
 {
@@ -61,6 +67,21 @@ public:
       return fallback;
     }
     return int(n);
+  }
+  double real(const char *key, double fallback)
+  {
+    if (!has(key))
+      return fallback;
+    if (!value(key).isDouble())
+      fail(key, QStringLiteral("a number is expected"));
+    return value(key).toDouble();
+  }
+  /// The fields of the object @p key, none when it is missing.
+  QJsonObject object(const char *key)
+  {
+    if (has(key) && !value(key).isObject())
+      fail(key, QStringLiteral("an object is expected"));
+    return value(key).toObject();
   }
   bool flag(const char *key)
   {
@@ -226,6 +247,137 @@ void readValue(const QJsonValue &json, ScpiDescription &d, QString *error, QStri
   d.values << v;
 }
 
+/// A channel of a supply; what it lacks for being set goes to @p missing.
+ScpiSupply::Channel readChannel(const QJsonValue &json, int number, QString *error, QStringList &unknown, QString &missing)
+{
+  const QString where = QStringLiteral("\"supply\" channel %1 ").arg(number);
+  Fields f(json.toObject(), where, error);
+  ScpiSupply::Channel c;
+  c.name = f.text("name");
+  if (c.name.isEmpty())
+    c.name = QStringLiteral("CH%1").arg(number);
+  c.uMin = f.real("uMin", 0);
+  c.uMax = f.real("uMax", 0);
+  c.iMax = f.real("iMax", 0);
+  for (const char *key : { "uMax", "iMax" })
+    if (!f.has(key) && missing.isEmpty())
+      missing = where + '"' + QLatin1String(key) + '"';
+  if (f.has("uMax") && c.uMax <= c.uMin)
+    f.fail("uMax", QStringLiteral("a number above \"uMin\" is expected"));
+  if (f.has("iMax") && c.iMax <= 0)
+    f.fail("iMax", QStringLiteral("a number above 0 is expected"));
+  unknown << f.unknown();
+  return c;
+}
+
+void readSupply(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
+{
+  Fields f(root.object("supply"), QStringLiteral("\"supply\" "), error);
+  ScpiSupply s;
+  QString missing;
+
+  f.has("channels");
+  const QJsonArray channels = f.value("channels").toArray();
+  if (channels.isEmpty() || channels.size() > kSupplyChannels)
+    f.fail("channels", QStringLiteral("a list of 1 to %1 channels is expected").arg(kSupplyChannels));
+  else
+    for (const QJsonValue &channel : channels)
+      s.channels << readChannel(channel, int(s.channels.size()) + 1, error, unknown, missing);
+
+  // it goes out before every question
+  s.select = f.line("select");
+  if (!s.select.isEmpty() && (Scpi::isQuery(s.select) || !s.select.contains("{ch}")))
+    f.fail("select", QStringLiteral("a command with {ch} for the channel's number is expected"));
+  else if (!ScpiDescription::notAtStart(s.select).isEmpty())
+    f.fail("select", QStringLiteral("it must not set or switch anything"));
+
+  // a command without the channel would be for whichever one is chosen
+  const bool needsChannel = s.channels.size() > 1 && s.select.isEmpty();
+  auto checkChannel = [needsChannel](Fields &fields, const char *key, const QByteArray &line)
+  {
+    if (needsChannel && !line.isEmpty() && !line.contains("{ch}"))
+      fields.fail(key, QStringLiteral("with several channels {ch} is expected, here or in \"select\""));
+  };
+  auto question = [&](Fields &fields, const char *key)
+  {
+    const QByteArray line = fields.line(key);
+    if (!line.isEmpty() && !Scpi::isQuery(line))
+      fields.fail(key, QStringLiteral("a question ending in ? is expected"));
+    checkChannel(fields, key, line);
+    return line;
+  };
+  auto setting = [&](const char *key)
+  {
+    const QByteArray line = f.line(key);
+    if (std::any_of(line.cbegin(), line.cend(), [](char c) { return c == ' ' || c == ';' || c == '?'; }))
+      f.fail(key, QStringLiteral("a command without its value is expected, \"?\" behind it reads it back"));
+    checkChannel(f, key, line);
+    return line;
+  };
+  auto switching = [&](Fields &fields, const char *key)
+  {
+    const QByteArray line = fields.line(key);
+    if (Scpi::isQuery(line))
+      fields.fail(key, QStringLiteral("a command without an answer is expected"));
+    checkChannel(fields, key, line);
+    return line;
+  };
+
+  Fields measure(f.object("measure"), QStringLiteral("\"supply\" \"measure\" "), error);
+  s.measureVoltage = question(measure, "voltage");
+  s.measureCurrent = question(measure, "current");
+  if (s.measureVoltage.isEmpty())
+    measure.fail("voltage", QStringLiteral("it is missing"));
+  if (s.measureCurrent.isEmpty())
+    measure.fail("current", QStringLiteral("it is missing"));
+  s.voltage = setting("voltage");
+  s.current = setting("current");
+  s.ovp = setting("ovp");
+  s.ocp = setting("ocp");
+  s.mode = question(f, "mode");
+  Fields output(f.object("output"), QStringLiteral("\"supply\" \"output\" "), error);
+  s.outputQuery = question(output, "query");
+  s.outputOn = switching(output, "on");
+  s.outputOff = switching(output, "off");
+  if (!s.outputOff.isEmpty() && s.outputOn.compare(s.outputOff, Qt::CaseInsensitive) == 0)
+    output.fail("off", QStringLiteral("it is the same as \"on\""));
+  unknown << f.unknown() << measure.unknown() << output.unknown();
+
+  // everything or nothing: no setpoint without its limit, no output that
+  // cannot be switched off and seen to be off
+  const bool sets = !(s.voltage + s.current + s.ovp + s.ocp + s.outputOn + s.outputOff).isEmpty();
+  auto need = [&missing](const QByteArray &line, const char *what)
+  {
+    if (line.isEmpty() && missing.isEmpty())
+      missing = QStringLiteral("\"supply\" ") + QLatin1String(what);
+  };
+  need(s.voltage, "\"voltage\"");
+  need(s.outputQuery, "\"output\" \"query\"");
+  need(s.outputOn, "\"output\" \"on\"");
+  need(s.outputOff, "\"output\" \"off\"");
+  if (!missing.isEmpty())
+  {
+    if (sets)
+      d.readOnly = missing;
+    for (QByteArray *command : { &s.voltage, &s.current, &s.ovp, &s.ocp, &s.outputQuery, &s.outputOn, &s.outputOff, &s.mode })
+      command->clear();
+  }
+  s.errors = root.flag("errors");
+  d.supply = s;
+}
+
+void readValues(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
+{
+  const QJsonArray values = root.value("values").toArray();
+  if (values.isEmpty() || values.size() > kMaxValues)
+    root.fail("values", QStringLiteral("a list of 1 to %1 values is expected").arg(kMaxValues));
+  else
+    for (const QJsonValue &value : values)
+      readValue(value, d, error, unknown);
+  if (std::none_of(d.queries.cbegin(), d.queries.cend(), [](const ScpiDescription::Query &q) { return q.every == 1; }))
+    root.fail("values", QStringLiteral("one of them has to be asked in every round"));
+}
+
 void readInit(Fields &root, ScpiDescription &d)
 {
   d.initSettleMs = root.number("initSettle", 0, 0, 10000);
@@ -314,6 +466,9 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
     d.model = bareModel(root.text("model"));
     if (d.model.isEmpty())
       root.fail("model", QStringLiteral("it is missing"));
+    const bool supply = root.has("supply");
+    if (supply)
+      d.type = DeviceType::PowerSupply;
     if (const QString type = root.text("type"); !type.isEmpty())
     {
       if (const auto known = DeviceType::fromId(type))
@@ -322,17 +477,14 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
         root.fail("type", QStringLiteral("no kind of device: ") + type);
     }
     readIdn(root, d);
-    d.interval = root.number("interval", d.interval, 50, 60000);
+    d.interval = supply ? root.number("interval", kSupplyInterval, 50, kSupplyIntervalAtMost) : root.number("interval", d.interval, 50, 60000);
     readSerial(root, d, &why, left);
-    root.has("values");
-    const QJsonArray values = root.value("values").toArray();
-    if (values.isEmpty() || values.size() > kMaxValues)
-      root.fail("values", QStringLiteral("a list of 1 to %1 values is expected").arg(kMaxValues));
+    if (root.has("values") && supply)
+      root.fail("supply", QStringLiteral("\"values\" cannot be given too"));
+    else if (supply)
+      readSupply(root, d, &why, left);
     else
-      for (const QJsonValue &value : values)
-        readValue(value, d, &why, left);
-    if (std::none_of(d.queries.cbegin(), d.queries.cend(), [](const Query &q) { return q.every == 1; }))
-      root.fail("values", QStringLiteral("one of them has to be asked in every round"));
+      readValues(root, d, &why, left);
     readKeys(root, d, &why, left);
     readInit(root, d);
     left << root.unknown();
@@ -361,7 +513,7 @@ DmmDecoder::DMMInfo ScpiDescription::info() const
   info.stopBits = stopBits;
   info.parity = parity;
   info.display = 1000000;
-  info.channels = int(values.size());
+  info.channels = supply ? supply->channelCount() * DecoderScpiPsu::kValuesPerChannel : int(values.size());
   return info;
 }
 
@@ -381,9 +533,11 @@ QStringList ScpiDescription::loadDir(const QString &dir)
     QStringList unknown;
     if (!file.open(QIODevice::ReadOnly))
       error = file.errorString();
-    else if (const auto description = fromJson(file.readAll(), &error, &unknown))
-      add(*description, &error);
     const QString prefix = QDir::toNativeSeparators(path) + QStringLiteral(": ");
+    if (error.isEmpty())
+      if (const auto description = fromJson(file.readAll(), &error, &unknown);
+          description && add(*description, &error) && !description->readOnly.isEmpty())
+        problems << prefix + QStringLiteral("the supply is only measured, not set: %1 is missing").arg(description->readOnly);
     if (!error.isEmpty())
       problems << prefix + error;
     else if (!unknown.isEmpty())

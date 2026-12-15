@@ -163,7 +163,6 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
   if (m_decoder == nullptr || m_decoder->getType() != df)
   {
     m_decoder = DmmDecoder::getInstance(df);
-    m_readerThread->setDecoder(m_decoder);
     if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
     {
       connect(scpi, &DecoderScpi::answerReceived, this, &MeterConnection::scpiAnswer);
@@ -185,6 +184,7 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
     }
   }
   m_decoder->setModel(m_dmmInfo.model);
+  m_readerThread->setDecoder(m_decoder);   // after the model: a device description has its own interval
   m_decoder->setUnits(m_dmmInfo.units);
   m_modelChecked = false;
   m_otherModels.clear();

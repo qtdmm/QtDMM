@@ -3,6 +3,7 @@
 #include "service/metercontroller.h"
 #include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
+#include "device/scpi/scpidescription.h"
 #include "service/noderunner.h"
 
 #include <cmath>
@@ -470,6 +471,14 @@ void MeterController::setupPowerSupply()
   {
     // a SCPI bench supply, all its channels (Rigol DP, Keysight E36300, R&S)
     m_powerSupply = new ScpiPowerSupply(m_dmm, DecoderScpiPsu::supplyOf(m_dmm->dmmInfo().model), this);
+  }
+  else if (m_dmm && m_dmm->format() == FrameFormat::ScpiCustom)
+  {
+    // a supply by its device description; without limits or a way to switch
+    // it off it is a meter like any other
+    const ScpiDescription *d = ScpiDescription::of(m_dmm->dmmInfo().model);
+    if (d && d->supply && d->supply->settable())
+      m_powerSupply = new ScpiPowerSupply(m_dmm, *d->supply, this);
   }
   m_scpiDevice->setPowerSupply(m_powerSupply);   // SOURce, OUTPut
   delete m_generator;

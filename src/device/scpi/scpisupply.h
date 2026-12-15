@@ -12,9 +12,10 @@
 /// they can set, and its commands. DecoderScpiPsu asks by it (plan()),
 /// ScpiPowerSupply sets by it; neither knows a model.
 ///
-/// With more than one channel a command goes out in one line with the
-/// channel's choice before it (onChannel()), so the question that is the
-/// read-back names its channel: ":INST:NSEL 2;:SOUR:VOLT?" (channelOf()).
+/// A command for one channel goes out in one line with the channel's choice
+/// before it, ":INST:NSEL 2;:SOUR:VOLT 5.000", or has the channel's number
+/// in itself ("{ch}": "CH2:VOLT 5.000"); so the question that is the
+/// read-back names its channel (onChannel(), channelAsked()).
 struct ScpiSupply
 {
   /// What an output channel can set.
@@ -26,25 +27,29 @@ struct ScpiSupply
   };
 
   QList<Channel> channels;                    ///< at least one
-  QByteArray select;                          ///< chooses a channel, "INST:NSEL {ch}"; unused with one
+  QByteArray select;                          ///< chooses a channel, "INST:NSEL {ch}"; empty: needs no choice
   QByteArray measureVoltage, measureCurrent;  ///< questions
-  QByteArray voltage, current;                ///< setpoints, without the value; "?" reads back
+  QByteArray voltage, current;                ///< setpoints, without the value; readBack() asks; empty: not set
   QByteArray ovp, ocp;                        ///< thresholds, the same; empty: none
-  QByteArray outputQuery, outputOn, outputOff;
+  QByteArray outputQuery, outputOn, outputOff; ///< empty: nothing is switched
   QByteArray mode;                            ///< CV/CC question; empty: none
   bool       errors = false;                  ///< it knows SYST:ERR?
 
   int channelCount() const { return int(channels.size()); }
-  /// @p command for channel @p ch (from 1): as it is with one channel, else
-  /// ":INST:NSEL 2;:VOLT 5.000".
+  /// Whether it is set at all; else only measured (a device description
+  /// without limits or without a way to switch off).
+  bool settable() const { return !voltage.isEmpty() && !outputOff.isEmpty(); }
+  /// @p command for channel @p ch (from 1): ":INST:NSEL 2;:VOLT 5.000".
   QByteArray onChannel(int ch, const QByteArray &command) const;
-  /// The other way: the channel (from 1) that @p query is for and the
-  /// question itself in @p asked; 1 and the whole without a channel's choice.
-  int channelOf(const QByteArray &query, QByteArray *asked) const;
+  /// The question for the setpoint @p command sets; empty for none.
+  static QByteArray readBack(const QByteArray &command) { return command.isEmpty() ? command : command + '?'; }
+  /// The channel (from 1) whose question @p question @p query is; 0: none.
+  int channelAsked(const QByteArray &query, const QByteArray &question) const;
 
   /// The first steps of plan(): the measurements.
   enum Step { MeasureVoltage = 0, MeasureCurrent = 1 };
   /// The questions: voltage and current of every channel each round; output
-  /// and mode every 4th, the setpoints every 8th.
+  /// and mode every 4th, the setpoints every 8th. What has no command is
+  /// left out.
   QList<DecoderScpi::Step> plan() const;
 };

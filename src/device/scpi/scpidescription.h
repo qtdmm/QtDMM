@@ -11,6 +11,7 @@
 
 #include "device/devicetype.h"
 #include "device/dmmdecoder.h"
+#include "device/scpi/scpisupply.h"
 
 /// An SCPI instrument described in a JSON file instead of a decoder: what to
 /// ask and what each answer means. The user's files are in the folder
@@ -30,7 +31,11 @@
 ///
 /// A value has either a "unit" or a "function", the question whose answer
 /// tells what is measured ("CONF?", Scpi::function()). Values with the same
-/// question are elements of its one answer ("field"). The handbook
+/// question are elements of its one answer ("field").
+///
+/// A bench supply has "supply" instead of "values": channels with their
+/// limits, what measures and what sets (ScpiSupply). Without a limit or
+/// without a way to switch off it is only measured (readOnly). The handbook
 /// (docs/user/connecting.md) lists every field.
 struct ScpiDescription
 {
@@ -73,8 +78,10 @@ struct ScpiDescription
   int parity = 0;                ///< as DMMInfo::parity
   QByteArrayList init;           ///< sent once after connecting
   int initSettleMs = 0;          ///< the wait behind them
-  QList<Value> values;
+  QList<Value> values;           ///< empty with `supply`
   QList<Query> queries;
+  std::optional<ScpiSupply> supply;
+  QString readOnly;              ///< why a supply is only measured: what is missing; empty: it is set, or says nothing about it
   QList<Key> keys;
   QByteArray confirm;            ///< the question behind a key's command: the first value's "function", else "*OPC?"
   bool errors = false;           ///< it knows SYST:ERR?, asked after a key

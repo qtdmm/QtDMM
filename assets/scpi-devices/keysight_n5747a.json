@@ -1,0 +1,15 @@
+{
+  "comment": "Keysight (Agilent) N5747A, 60 V 12.5 A, one output. Not tried with QtDMM; the commands as QtDMM sends them to the N5763A and N5767A of the same series. Check the limits against your supply before you switch it on.",
+  "vendor": "Keysight",
+  "model": "N5747A",
+  "idn": "Agilent Technologies,N5747A,",
+  "errors": true,
+  "supply": {
+    "channels": [ { "name": "CH1", "uMax": 60, "iMax": 12.5 } ],
+    "measure": { "voltage": "MEAS:VOLT?", "current": "MEAS:CURR?" },
+    "voltage": "VOLT",
+    "current": "CURR",
+    "ovp": "VOLT:PROT",
+    "output": { "query": "OUTP:STAT?", "on": "OUTP:STAT ON", "off": "OUTP:STAT OFF" }
+  }
+}
