@@ -5,9 +5,9 @@
 #include <QList>
 #include <QPointer>
 
+#include "core/powersupply.h"
 #include "ui/outputfront.h"
 
-class PowerSupply;
 class PsuLcdWidget;
 class QGridLayout;
 class QDoubleSpinBox;
@@ -26,9 +26,10 @@ class RotaryKnob;
 /// kSendInterval ms passed and the device answered the one before (a supply
 /// does not answer while it settles); until the device read it
 /// back the knob shows what was sent, a request the device did not take
-/// lights ERR on the block and says why in its tooltip. The knob follows
-/// the setpoint read back when nobody turns it. A channel whose setpoint
-/// comes from a logic node (EXT) has its knob locked. A channel not shown
+/// (voltage, current, OVP, OCP) lights ERR on the block and says why in the
+/// LCD's tooltip. The knobs follow the setpoints read back when nobody turns
+/// them. A channel whose setpoint comes from a logic node (EXT) has its
+/// knobs locked. A channel not shown
 /// in the settings is not on the front at all.
 class PsuFrontPanel : public OutputFront
 {
@@ -42,6 +43,8 @@ public:
   PowerSupply  *supply() const { return m_supply; }
   /// The knob, the OUT key of device channel @p ch; nullptr when not shown.
   RotaryKnob   *knob(int ch) const;
+  /// The current limit's knob; nullptr when the channel has none.
+  RotaryKnob   *currentKnob(int ch) const;
   QToolButton  *outputKey(int ch) const;
   QToolButton  *emergencyStopKey() const { return m_emergencyStop; }
   /// ARM (PowerSupply::armed()); nullptr when the supply does not ask.
@@ -77,10 +80,17 @@ private:
     bool         hasPending = false;
     double       pendingCurrent = 0;   ///< the current limit to send
     bool         hasPendingCurrent = false;
+    bool         turningCurrent = false;
     bool         startShown = false;   ///< the device's setpoint was shown once after connecting
   };
 
   const Strip  *strip(int ch) const;
+  /// @p knob at what the device has, unless the user turns it (@p turning).
+  void          follow(RotaryKnob *knob, const PowerSupply::Setting &setting, bool hasPending, bool &turning) const;
+  /// What went wrong on channel @p ch, a line each: what tripped, what was not set.
+  QStringList   problems(int ch) const;
+  /// problems() of every channel shown: the LCD has one tooltip for all.
+  void          showProblems();
 
   QPointer<PowerSupply> m_supply;
   PsuLcdWidget *m_display;

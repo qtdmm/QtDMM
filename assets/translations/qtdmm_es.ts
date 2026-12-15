@@ -10011,77 +10011,92 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
 <context>
     <name>PsuFrontPanel</name>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="164"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="169"/>
         <source>%1: the voltage. Wheel or drag: %2 V a step, with Shift %3 V; double click: type it.</source>
         <translation>%1: la tensión. Rueda o arrastre: %2 V por paso, con Mayús %3 V; doble clic: escribirla.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="174"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="179"/>
         <source>%1: current limit</source>
         <translation>%1: límite de corriente</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="204"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="209"/>
         <source>%1: over-voltage protection, the output goes off above it</source>
         <translation>%1: protección contra sobretensión, por encima la salida se apaga</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="206"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="211"/>
         <source>%1: over-current protection, the output goes off above it</source>
         <translation>%1: protección contra sobrecorriente, por encima la salida se apaga</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="240"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="245"/>
         <source>EMERGENCY STOP</source>
         <translation>PARADA DE EMERGENCIA</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="241"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="246"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Apaga la salida al instante, sin confirmación</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="266"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="271"/>
         <source>OVP/OCP</source>
         <translation>OVP/OCP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="269"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="274"/>
         <source>Shows the protection thresholds: above them the device switches the output off</source>
         <translation>Muestra los umbrales de protección: por encima el equipo apaga la salida</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="286"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="291"/>
         <source>ARM: OUT switches the output on without asking. Not kept: off again after disconnecting, the emergency off or another bench.</source>
         <translation>ARM: OUT enciende la salida sin preguntar. No se guarda: se desactiva al desconectar, con la parada de emergencia o con otro puesto.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="349"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="403"/>
         <source>%1: the device switched the output off: %2. OUT switches it on again.</source>
         <translation>%1: el equipo apagó la salida: %2. OUT la vuelve a encender.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="352"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="412"/>
         <source>%1: the voltage was not set: %2</source>
         <translation>%1: la tensión no se ajustó: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="466"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="415"/>
+        <source>%1: the current limit was not set: %2</source>
+        <translation>%1: no se ajustó el límite de corriente: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="418"/>
+        <source>%1: the over-voltage protection was not set: %2</source>
+        <translation>%1: no se ajustó la protección contra sobretensión: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="421"/>
+        <source>%1: the over-current protection was not set: %2</source>
+        <translation>%1: no se ajustó la protección contra sobrecorriente: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="518"/>
         <source>%1, limit %2 A</source>
         <translation>%1, límite %2 A</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="468"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="520"/>
         <source>Switch the output on (%1)? The voltage reaches what is connected.</source>
         <translation>¿Encender la salida (%1)? La tensión llega a lo que esté conectado.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="470"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="522"/>
         <source>Output on</source>
         <translation>Salida encendida</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="467"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="519"/>
         <source>Switch the output on? The voltage reaches what is connected.</source>
         <translation>¿Encender la salida? La tensión llega a lo que esté conectado.</translation>
     </message>

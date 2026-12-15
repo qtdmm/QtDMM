@@ -2138,7 +2138,7 @@
     <message>
         <location filename="../../src/ui/channelseditor.cpp" line="24"/>
         <source>Shown on the front, recorded; a channel not shown is never switched by QtDMM</source>
-        <translation>Affiché sur la face avant, enregistré ; QtDMM ne commute jamais un canal non affiché</translation>
+        <translation>Affiché sur la face avant, enregistré&#xa0;; QtDMM ne commute jamais un canal non affiché</translation>
     </message>
     <message>
         <location filename="../../src/ui/channelseditor.cpp" line="25"/>
@@ -8981,7 +8981,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
     <message>
         <location filename="../../src/ui/outputfront.cpp" line="184"/>
         <source>%1: output on or off</source>
-        <translation>%1 : sortie activée ou désactivée</translation>
+        <translation>%1&#xa0;: sortie activée ou désactivée</translation>
     </message>
     <message>
         <location filename="../../src/ui/outputfront.cpp" line="193"/>
@@ -10011,77 +10011,92 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
 <context>
     <name>PsuFrontPanel</name>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="164"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="169"/>
         <source>%1: the voltage. Wheel or drag: %2 V a step, with Shift %3 V; double click: type it.</source>
         <translation>%1&#xa0;: la tension. Molette ou glisser&#xa0;: %2 V par pas, avec Maj %3 V&#xa0;; double-clic&#xa0;: la saisir.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="174"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="179"/>
         <source>%1: current limit</source>
         <translation>%1&#xa0;: limite de courant</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="204"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="209"/>
         <source>%1: over-voltage protection, the output goes off above it</source>
         <translation>%1&#xa0;: protection contre les surtensions, au-delà la sortie se coupe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="206"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="211"/>
         <source>%1: over-current protection, the output goes off above it</source>
         <translation>%1&#xa0;: protection contre les surintensités, au-delà la sortie se coupe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="240"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="245"/>
         <source>EMERGENCY STOP</source>
         <translation>ARRÊT D’URGENCE</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="241"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="246"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Coupe la sortie immédiatement, sans confirmation</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="266"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="271"/>
         <source>OVP/OCP</source>
         <translation>OVP/OCP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="269"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="274"/>
         <source>Shows the protection thresholds: above them the device switches the output off</source>
         <translation>Affiche les seuils de protection&#xa0;: au-delà l’appareil coupe la sortie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="286"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="291"/>
         <source>ARM: OUT switches the output on without asking. Not kept: off again after disconnecting, the emergency off or another bench.</source>
         <translation>ARM&#xa0;: OUT active la sortie sans confirmation. Non enregistré&#xa0;: désactivé après déconnexion, arrêt d’urgence ou autre banc.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="349"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="403"/>
         <source>%1: the device switched the output off: %2. OUT switches it on again.</source>
         <translation>%1&#xa0;: l’appareil a coupé la sortie&#xa0;: %2. OUT la rallume.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="352"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="412"/>
         <source>%1: the voltage was not set: %2</source>
         <translation>%1&#xa0;: la tension n’a pas été réglée&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="466"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="415"/>
+        <source>%1: the current limit was not set: %2</source>
+        <translation>%1&#xa0;: la limite de courant n’a pas été réglée&#xa0;: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="418"/>
+        <source>%1: the over-voltage protection was not set: %2</source>
+        <translation>%1&#xa0;: la protection contre les surtensions n’a pas été réglée&#xa0;: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="421"/>
+        <source>%1: the over-current protection was not set: %2</source>
+        <translation>%1&#xa0;: la protection contre les surintensités n’a pas été réglée&#xa0;: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="518"/>
         <source>%1, limit %2 A</source>
         <translation>%1, limite %2 A</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="468"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="520"/>
         <source>Switch the output on (%1)? The voltage reaches what is connected.</source>
         <translation>Activer la sortie (%1)&#xa0;? La tension arrive à ce qui est branché.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="470"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="522"/>
         <source>Output on</source>
         <translation>Sortie activée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="467"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="519"/>
         <source>Switch the output on? The voltage reaches what is connected.</source>
         <translation>Activer la sortie&#xa0;? La tension arrive à ce qui est branché.</translation>
     </message>
