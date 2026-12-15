@@ -15,12 +15,12 @@
 DecoderScpi::DecoderScpi(FrameFormat::DataFormat df, const QList<Step> &plan, const QByteArray &terminator)
   : DmmDecoder(df), m_plan(plan), m_terminator(terminator)
 {
-  Q_ASSERT(std::any_of(m_plan.cbegin(), m_plan.cend(), [](const Step &s) { return s.every <= 1; }));
+  Q_ASSERT(m_plan.isEmpty() || std::any_of(m_plan.cbegin(), m_plan.cend(), [](const Step &s) { return s.every <= 1; }));
 }
 
 void DecoderScpi::setPlan(const QList<Step> &plan)
 {
-  Q_ASSERT(std::any_of(plan.cbegin(), plan.cend(), [](const Step &s) { return s.every <= 1; }));
+  Q_ASSERT(plan.isEmpty() || std::any_of(plan.cbegin(), plan.cend(), [](const Step &s) { return s.every <= 1; }));
   m_plan = plan;
   m_step = 0;
   m_channel = 1;
@@ -237,7 +237,7 @@ QByteArray DecoderScpi::pollRequest() const
       m_drain = Drain::BeforeCommand;   // its errors are the terminal's
     return ask({ int(m_plan.size()), 0, queued.query, queued.terminal, queued.command }, queued.before, queued.settleMs);
   }
-  // a plan without steps (ScpiCapture): only what was queued
+  // a plan without steps (ScpiCapture, a ScpiCustom without its file): only what was queued
   if (m_plan.isEmpty())
   {
     m_pending.reset();

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/devicetype.h"
+#include "device/scpi/scpidescription.h"
 
 #include <QCoreApplication>
 #include <QHash>
@@ -60,6 +61,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::UniTUT8803:
     case FrameFormat::OwonXDM:
     case FrameFormat::ScpiDmm:
+    case FrameFormat::ScpiCustom:    // its file says otherwise (of())
     case FrameFormat::ScpiCapture:   // not known yet: mostly a bench meter, and its capture gets the multimeter steps
       return BenchDmm;
     case FrameFormat::UniTUT32x:
@@ -186,6 +188,9 @@ QString key(const QString &vendor, QString model)
 
 Type of(const DmmDecoder::DMMInfo &info)
 {
+  if (info.protocol == FrameFormat::ScpiCustom)
+    if (const ScpiDescription *d = ScpiDescription::of(info.model))
+      return d->type;
   static const QHash<QString, Type> exceptions = []
   {
     QHash<QString, Type> h;
@@ -210,6 +215,14 @@ QString id(Type type)
                                      "environment", "sound_level", "anemometer", "tachometer", "microcontroller", "battery_monitor",
                                      "solar_charger", "inverter", "power_supply", "bench_scope", "handheld_scope", "function_generator", "virtual", "generic" };
   return QString::fromLatin1(ids[type]);
+}
+
+std::optional<Type> fromId(const QString &name)
+{
+  for (int t = HandheldDmm; t <= Generic; ++t)
+    if (id(Type(t)) == name)
+      return Type(t);
+  return std::nullopt;
 }
 
 QString displayName(Type type)

@@ -587,7 +587,11 @@ QVariantMap DeviceSettings::keys() const
   const bool haveModel = ui_vendor->currentIndex() != 0
                          && modelIdx >= 0
                          && modelIdx < static_cast<int>(m_currentVendorModels.size());
-  keys.insert("DMM/model", haveModel ? m_currentVendorModels[modelIdx].name : "Manual");
+  // a device whose description (ScpiDescription) is missing keeps its model:
+  // it works again once the file is back
+  const QString missing = ui_vendor->currentIndex() == 0 && format() == FrameFormat::ScpiCustom
+                            ? m_loaded.value("DMM/model").toString() : QString();
+  keys.insert("DMM/model", haveModel ? m_currentVendorModels[modelIdx].name : missing.isEmpty() ? "Manual" : missing);
 
   keys.insert("DMM/rts", uirts->isChecked());
   keys.insert("DMM/dtr", uidtr->isChecked());

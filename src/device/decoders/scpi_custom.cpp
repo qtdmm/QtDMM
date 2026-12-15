@@ -1,0 +1,97 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "device/decoders/scpi_custom.h"
+
+#include "core/siprefix.h"
+
+namespace
+{
+constexpr int kFunctionRounds = 10;
+
+/// The elements of an answer: "1.2,3.4", and "1.2;3.4" of a question of
+/// several parts.
+QStringList elements(const QString &line)
+{
+  QStringList out;
+  for (const QString &item : Scpi::list(line))
+    if (item.startsWith('"') || item.startsWith('\''))
+      out << item;
+    else
+      for (const QString &part : item.split(';'))
+        out << part.trimmed();
+  return out;
+}
+}   // namespace
+
+void DecoderScpiCustom::setModel(const QString &model)
+{
+  const ScpiDescription *d = ScpiDescription::of(model);
+  m_description = d ? *d : ScpiDescription();
+  m_functionQueries.clear();
+  m_functions.clear();
+  QList<Step> plan;
+  for (const ScpiDescription::Value &v : std::as_const(m_description.values))
+    if (!v.function.isEmpty() && !m_functionQueries.contains(v.function))
+    {
+      m_functionQueries << v.function;
+      plan << Step { .query = v.function, .every = kFunctionRounds, .control = true };
+    }
+  for (const ScpiDescription::Query &q : std::as_const(m_description.queries))
+    plan << Step { .query = q.query, .before = q.before, .settleMs = q.settleMs, .every = q.every };
+  setPlan(plan);
+}
+
+bool DecoderScpiCustom::fill(DmmChannel &c, int id, const ScpiDescription::Value &v, const QStringList &fields) const
+{
+  const Scpi::Function f = v.function.isEmpty() ? Scpi::Function { v.unit, v.special } : m_functions.value(v.function);
+  Scpi::Number n = Scpi::number(fields.value(v.field - 1));
+  c.id = id;
+  c.name = v.name;
+  if ((!v.function.isEmpty() && !f.isValid()) || (n.kind != Scpi::Number::Kind::Value && n.kind != Scpi::Number::Kind::Overload))
+  {
+    // the instrument has no value there (NAN), or not what the file says
+    c.val = QStringLiteral("----");
+    c.unit = f.unit;
+    c.special = f.special;
+    c.noValue = true;
+    return n.kind == Scpi::Number::Kind::NotANumber;
+  }
+  n.value *= v.factor;
+  c = reading(n, f, id).main();
+  c.name = v.name;
+  // ppm, %RH, dB: never with a prefix; nor a number without a unit
+  if (n.isValue() && f.special != QLatin1String("DI") && f.unit != QLatin1String("C") && f.unit != QLatin1String("dF")
+      && f.unit != QLatin1String("%") && !SiPrefix::takesPrefix(f.unit))
+  {
+    c.val = QString::number(n.value, 'g', 12);
+    c.unit = f.unit;
+  }
+  return true;
+}
+
+std::optional<DmmDecoder::DmmResponse> DecoderScpiCustom::parseAnswer(const Asked &asked, const QString &line, int id)
+{
+  Q_UNUSED(id);
+  // a bare number cannot tell what it is: only with its question
+  if (!asked.isValid() || asked.step >= plan().size())
+    return std::nullopt;
+  if (asked.step < m_functionQueries.size())
+  {
+    m_functions[m_functionQueries[asked.step]] = Scpi::function(line);
+    return std::nullopt;
+  }
+  const QStringList fields = elements(line);
+  const ScpiDescription::Query &query = m_description.queries[asked.step - m_functionQueries.size()];
+  DmmResponse result;
+  bool any = false;
+  bool first = true;
+  for (const int value : query.values)
+  {
+    DmmChannel &c = first ? result.main() : result.addChannel(value);
+    first = false;
+    any |= fill(c, value, m_description.values[value], fields);
+  }
+  if (!any)
+    return std::nullopt;
+  return result;
+}

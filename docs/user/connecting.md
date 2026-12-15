@@ -288,6 +288,55 @@ opens a connection of its own; an instrument that takes only one
 connection (USB-TMC, many on the network) is not reachable that way while
 QtDMM has it connected as a device - use its menu then.
 
+#### Your own SCPI instrument
+
+An SCPI instrument that is not in the model list can be described in a file:
+what QtDMM asks and what the answers mean. Put one file per instrument,
+ending in `.json`, into the folder `scpi-devices` of the config directory
+(next to `scpi-commands.json`) and start QtDMM again. The model is in the
+list then, under the maker the file names, and is connected like any other
+SCPI model.
+
+```json
+{ "vendor": "Acme", "model": "DMM100", "type": "bench_dmm",
+  "interval": 500,
+  "serial": { "baud": 9600, "stopBits": 1 },
+  "values": [
+    { "query": "MEAS:VOLT?", "unit": "V", "mode": "DC", "name": "Input" },
+    { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ] }
+```
+
+`vendor`, `model` and `values` are needed, the rest is optional:
+
+- `type`: `bench_dmm` (the default), `handheld_dmm`, `thermometer`,
+  `environment`, `power_supply`, `generic` ...; it chooses the picture.
+- `interval`: milliseconds between two questions, 50 to 60000, 500 without
+  it. An instrument that needs longer than twice this for an answer needs a
+  larger one, or its answers are taken for the wrong question.
+- `serial`: `baud`, `bits`, `stopBits` and `parity` (`none`, `even`, `odd`),
+  for an instrument on a serial port; 9600 8N1 without it.
+
+Each of the up to 16 values has a `query`, a question ending in `?`, and:
+
+- `unit`: `V`, `A`, `Ω`, `W`, `Hz`, `F`, `°C`, `%RH` ..., without a prefix;
+  QtDMM shows mV or kΩ by itself. `factor` converts: an answer in mA is
+  `"unit": "A", "factor": 0.001`.
+- `mode`: `DC`, `AC`, `AC+DC`, `DIODE` or `CONT`.
+- `function` instead of `unit` and `mode`: the question that tells what is
+  measured, `CONF?` or `FUNC?` on most multimeters.
+- `name`: how the value is called in QtDMM.
+- `field`: which element of an answer with several (`12.5,0.25`), from 1.
+  Values with the same question are read from one answer.
+- `every`: asked in every n-th round only; one value has to be asked in
+  every round.
+- `before`: commands sent before the question (`INST:SEL CH2`), and
+  `settle`: the milliseconds to wait between the two. QtDMM sends what the
+  file says, each time: nothing that switches an output belongs here.
+
+A file with a mistake is left out; the log says which file and which field.
+A device whose file is missing is not connected and says so; it works again
+once the file is back and QtDMM is started again.
+
 ### OWON SPM series (power supply with multimeter)
 
 The SPM3051, SPM6053, SPM3103 and SPM6103 are a one-channel power supply
