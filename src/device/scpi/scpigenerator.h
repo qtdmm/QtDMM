@@ -36,6 +36,9 @@ struct ScpiGenerator
   QByteArray amplitudeUnit;
   QByteArray outputQuery, outputOn, outputOff;
 
+  /// Whether it is set at all; else only read (a device description without
+  /// limits or without a way to switch off).
+  bool settable() const { return !shape.isEmpty() && !outputOff.isEmpty(); }
   int channelCount() const { return int(channels.size()); }
   const QByteArray &command(Value v) const { return values[size_t(v)]; }
   /// @p command for channel @p ch (from 1): "SOUR2:FREQ".
@@ -47,9 +50,9 @@ struct ScpiGenerator
   /// The channel (from 1) whose question @p question @p query is; 0: none.
   int channelAsked(const QByteArray &query, const QByteArray &question) const;
 
-  /// The first steps of plan(): the amplitude's unit before the readings.
-  enum Step { AmplitudeUnit = 0, ReadFrequency = 1, ReadAmplitude = 2 };
   /// The questions: frequency and amplitude of every channel each round;
-  /// unit, shape, offset and output every 8th (a change on the device's keys).
+  /// unit (first, the amplitude is read in it), shape, offset and output
+  /// every 8th (a change on the device's keys). What has no command is left
+  /// out.
   QList<DecoderScpi::Step> plan() const;
 };

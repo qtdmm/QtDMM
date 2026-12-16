@@ -307,21 +307,21 @@ SCPI model.
 ```
 
 Complete files, a multimeter with function keys, an electronic load with
-four values and a power supply, are in
+four values, a power supply and a function generator, are in
 [assets/scpi-devices](https://github.com/qtdmm/QtDMM/tree/master/assets/scpi-devices)
 of the sources; copy one and change it.
 
-`vendor`, `model` and `values` (or `supply`, below) are needed, the rest is
+`vendor`, `model` and `values` (or `supply` or `generator`, below) are needed, the rest is
 optional:
 
 - `type`: `bench_dmm` (the default), `handheld_dmm`, `thermometer`,
-  `environment`, `power_supply`, `generic` ...; it chooses the picture.
+  `environment`, `power_supply`, `function_generator`, `generic` ...; it chooses the picture.
 - `idn`: how the instrument's `*IDN?` answer starts, maker and model:
   `"ACME,DMM100,"` (with the last comma `DMM1000` is not meant), or a list
   of such texts. *Add device → Network* chooses the model by it. The
   [SCPI terminal](#scpi-terminal) shows the answer.
 - `interval`: milliseconds between two questions, 50 to 10000, 500 without
-  it (a supply: see below). An instrument that needs longer than twice this for an answer needs a
+  it (a supply or generator: see below). An instrument that needs longer than twice this for an answer needs a
   larger one, or its answers are taken for the wrong question.
 - `serial`: `baud`, `bits`, `stopBits` and `parity` (`none`, `even`, `odd`),
   for an instrument on a serial port; 9600 8N1 without it.
@@ -425,6 +425,40 @@ Ctrl+Pause switch it off.
 Try a new file with nothing connected to the supply, and compare its display
 with QtDMM's: limits that are too high or an `off` that does something else
 are mistakes QtDMM cannot see.
+
+**A function generator** has `generator` instead of `values`, and the same
+front panel as the Rigol DG. QtDMM reads frequency and amplitude of each
+channel and sets what the file has a command for.
+
+```json
+{ "vendor": "Acme", "model": "AWG25", "idn": "ACME,AWG25,", "errors": true,
+  "generator": {
+    "channels": [ { "name": "CH1", "fMax": { "sine": 25e6, "square": 5e6, "ramp": 1e6, "pulse": 5e6 },
+                    "ampMax": 10, "offsetMax": 5 } ],
+    "shape": "FUNC", "frequency": "FREQ", "amplitude": "VOLT", "amplitudeUnit": "VOLT:UNIT",
+    "offset": "VOLT:OFFS", "duty": "FUNC:PULS:DCYC", "symmetry": "FUNC:RAMP:SYMM",
+    "output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" } } }
+```
+
+- `channels`: 1 or 2. `fMax` names the shapes the generator has (`sine`,
+  `square`, `ramp`, `pulse`), each with its highest frequency in Hz; `fMin`
+  is the lowest one. `ampMax` (and `ampMin`) are in Vpp; offset and half the
+  amplitude together stay within `offsetMax`.
+- `shape`, `frequency`, `amplitude`, `offset`, `duty` (of the pulse) and
+  `symmetry` (of the ramp): the commands without a value, read back with a
+  `?` behind them. With two channels each has `{ch}` for the channel's
+  number: `"SOUR{ch}:FREQ"`.
+- `amplitudeUnit`: the command for the amplitude's unit. QtDMM sends it with
+  `VPP` before each amplitude. Give it when the generator can be set to Vrms
+  or dBm: otherwise 5 Vpp may become 5 Vrms, nearly three times as much.
+- `shapes`: the generator's names where they are not `SIN`, `SQU`, `RAMP`
+  and `PULS`: `"shapes": { "ramp": "TRI" }`.
+- `output` and `interval` as for a supply.
+
+Setting needs `fMax`, `ampMax` and `offsetMax` of every channel, `shape`,
+`offset` and all three of `output`; else the generator is only read, and the
+log says which one is missing. Look at the output of a new file with an
+oscilloscope before anything is connected to it.
 
 **From TestController:** its device files (folder `Devices`) describe many
 SCPI instruments too. The Python script

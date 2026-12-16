@@ -23,6 +23,9 @@
 /// A supply ("supply" instead of "values") has ScpiSupply's plan and
 /// DecoderScpiPsu's readings; ScpiPowerSupply sets it.
 ///
+/// A generator ("generator") has ScpiGenerator's plan and DecoderRigolDG's
+/// readings; ScpiFunctionGenerator sets it.
+///
 /// Without a description (its file is gone) the plan is empty and nothing
 /// is asked; MeterConnection does not open the port then.
 class DecoderScpiCustom : public DecoderScpi
@@ -39,7 +42,7 @@ public:
   QList<OwnKey> ownKeys(const QString &model) const override;
 
 protected:
-  int planChannels() const override { return m_description.supply ? m_description.supply->channelCount() : 1; }
+  int planChannels() const override;
   bool asksErrors() const override { return m_description.errors; }
   QByteArray keyReadBack() const override { return m_description.confirm; }
   int keySettleMs(const QString &key) const override;
@@ -54,6 +57,7 @@ private:
 
   ScpiDescription m_description;
   QList<double> m_voltages;                        ///< a supply's, DecoderScpiPsu::reading()
+  QHash<int, QString> m_amplitudeUnits;            ///< a generator's, DecoderRigolDG::reading()
   QList<QByteArray> m_functionQueries;             ///< the plan's first steps
   QHash<QByteArray, Scpi::Function> m_functions;   ///< their last answers
 };

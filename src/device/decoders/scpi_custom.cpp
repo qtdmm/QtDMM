@@ -3,6 +3,7 @@
 #include "device/decoders/scpi_custom.h"
 
 #include "core/siprefix.h"
+#include "device/decoders/rigol_dg.h"
 #include "device/decoders/scpi_psu.h"
 
 namespace
@@ -31,9 +32,15 @@ void DecoderScpiCustom::setModel(const QString &model)
   m_functionQueries.clear();
   m_functions.clear();
   m_voltages.clear();
+  m_amplitudeUnits.clear();
   if (m_description.supply)
   {
     setPlan(m_description.supply->plan());
+    return;
+  }
+  if (m_description.generator)
+  {
+    setPlan(m_description.generator->plan());
     return;
   }
   QList<Step> plan;
@@ -46,6 +53,13 @@ void DecoderScpiCustom::setModel(const QString &model)
   for (const ScpiDescription::Query &q : std::as_const(m_description.queries))
     plan << Step { .query = q.query, .before = q.before, .settleMs = q.settleMs, .every = q.every };
   setPlan(plan);
+}
+
+int DecoderScpiCustom::planChannels() const
+{
+  if (m_description.supply)
+    return m_description.supply->channelCount();
+  return m_description.generator ? m_description.generator->channelCount() : 1;
 }
 
 QByteArray DecoderScpiCustom::keyRequest(const QString &key) const
@@ -109,6 +123,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpiCustom::parseAnswer(const Aske
   Q_UNUSED(id);
   if (m_description.supply)
     return DecoderScpiPsu::reading(*m_description.supply, m_voltages, asked, line);
+  if (m_description.generator)
+    return DecoderRigolDG::reading(*m_description.generator, m_amplitudeUnits, asked, line);
   // a bare number cannot tell what it is: only with its question
   if (!asked.isValid())
     return std::nullopt;

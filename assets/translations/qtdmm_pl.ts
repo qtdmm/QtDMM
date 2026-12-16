@@ -2798,14 +2798,14 @@
 <context>
     <name>DecoderRigolDG</name>
     <message>
-        <location filename="../../src/device/decoders/rigol_dg.cpp" line="118"/>
-        <source>CH%1 Frequency</source>
-        <translation>CH%1 Częstotliwość</translation>
+        <location filename="../../src/device/decoders/rigol_dg.cpp" line="128"/>
+        <source>%1 Frequency</source>
+        <translation>%1 Częstotliwość</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/rigol_dg.cpp" line="118"/>
-        <source>CH%1 Amplitude</source>
-        <translation>CH%1 Amplituda</translation>
+        <location filename="../../src/device/decoders/rigol_dg.cpp" line="128"/>
+        <source>%1 Amplitude</source>
+        <translation>%1 Amplituda</translation>
     </message>
 </context>
 <context>
@@ -4163,7 +4163,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>FunctionGenerator</name>
     <message>
-        <location filename="../../src/core/functiongenerator.cpp" line="259"/>
+        <location filename="../../src/core/functiongenerator.cpp" line="265"/>
         <source>No answer</source>
         <translation>Brak odpowiedzi</translation>
     </message>
@@ -8837,106 +8837,106 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>MeterController</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="261"/>
+        <location filename="../../src/service/metercontroller.cpp" line="271"/>
         <source>Recording stopped: the meter measures %2 now, not %1</source>
         <translation>Nagrywanie zatrzymane: miernik mierzy teraz %2, a nie %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="262"/>
+        <location filename="../../src/service/metercontroller.cpp" line="272"/>
         <source>Function changed</source>
         <translation>Zmiana funkcji</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="268"/>
+        <location filename="../../src/service/metercontroller.cpp" line="278"/>
         <source>%1 cleared</source>
         <translation>%1 zgasł</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="282"/>
+        <location filename="../../src/service/metercontroller.cpp" line="292"/>
         <source>already starting, the recording goes on</source>
         <translation>nagrywanie już się uruchamia i jest kontynuowane</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="296"/>
-        <location filename="../../src/service/metercontroller.cpp" line="304"/>
+        <location filename="../../src/service/metercontroller.cpp" line="306"/>
+        <location filename="../../src/service/metercontroller.cpp" line="314"/>
         <source>SCPI: %1</source>
         <translation>SCPI: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="338"/>
+        <location filename="../../src/service/metercontroller.cpp" line="348"/>
         <source>%1 ended with exit code %2</source>
         <translation>%1 zakończył się z kodem wyjścia %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="422"/>
-        <location filename="../../src/service/metercontroller.cpp" line="425"/>
+        <location filename="../../src/service/metercontroller.cpp" line="432"/>
+        <location filename="../../src/service/metercontroller.cpp" line="435"/>
         <source>Power supply</source>
         <translation>Zasilacz</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="427"/>
+        <location filename="../../src/service/metercontroller.cpp" line="437"/>
         <source>Multimeter</source>
         <translation>Multimetr</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="431"/>
-        <location filename="../../src/service/metercontroller.cpp" line="436"/>
+        <location filename="../../src/service/metercontroller.cpp" line="441"/>
+        <location filename="../../src/service/metercontroller.cpp" line="446"/>
         <source>Generator</source>
         <translation>Generator</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="432"/>
+        <location filename="../../src/service/metercontroller.cpp" line="442"/>
         <source>Oscilloscope</source>
         <translation>Oscyloskop</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="548"/>
+        <location filename="../../src/service/metercontroller.cpp" line="562"/>
         <source>off</source>
         <translation>wył.</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="549"/>
+        <location filename="../../src/service/metercontroller.cpp" line="563"/>
         <source>waiting</source>
         <translation>czeka</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="710"/>
+        <location filename="../../src/service/metercontroller.cpp" line="724"/>
         <source>The meter shows %1</source>
         <translation>Miernik pokazuje %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="761"/>
+        <location filename="../../src/service/metercontroller.cpp" line="775"/>
         <source>already recording, the recording goes on</source>
         <translation>nagrywanie już trwa i jest kontynuowane</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="763"/>
+        <location filename="../../src/service/metercontroller.cpp" line="777"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>start zignorowany, wyświetlane nagranie nie jest jeszcze zapisane</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="804"/>
+        <location filename="../../src/service/metercontroller.cpp" line="818"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI: nagranie zapisano jako %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="976"/>
+        <location filename="../../src/service/metercontroller.cpp" line="990"/>
         <source>%1: %2 (%3)</source>
         <translation>%1: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="982"/>
+        <location filename="../../src/service/metercontroller.cpp" line="996"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="998"/>
-        <location filename="../../src/service/metercontroller.cpp" line="1023"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1012"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1037"/>
         <source>%1: could not run %2</source>
         <translation>%1: nie można uruchomić %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1001"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1015"/>
         <source>%1: %2 is still running</source>
         <translation>%1: %2 nadal działa</translation>
     </message>
@@ -9473,7 +9473,7 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>PolledPowerSupply</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="131"/>
+        <location filename="../../src/service/metercontroller.cpp" line="141"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
@@ -11301,7 +11301,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>ScpiFunctionGenerator</name>
     <message>
-        <location filename="../../src/service/scpifunctiongenerator.cpp" line="23"/>
+        <location filename="../../src/service/scpifunctiongenerator.cpp" line="24"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>

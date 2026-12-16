@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QHash>
+
 #include "device/scpi/decoderscpi.h"
 #include "device/scpi/scpigenerator.h"
 
@@ -27,7 +29,15 @@ public:
   static int channelsOf(const QString &model);
   static ScpiGenerator generatorOf(const QString &model);
 
+  /// Frequency and amplitude: ids 0 1 for channel 1, 2 3 for channel 2.
+  static constexpr int kValuesPerChannel = 2;
   enum Value { Ch1Frequency = 0, Ch1Amplitude = 1, Ch2Frequency = 2, Ch2Amplitude = 3 };
+
+  using AmplitudeUnits = QHash<int, QString>;   ///< the last answer per channel (from 1); none: VPP
+  /// The reading in @p line, the answer to @p asked of @p generator's plan().
+  /// @p units keeps what the amplitudes are in. Also for a generator from a
+  /// device description (DecoderScpiCustom).
+  static std::optional<DmmResponse> reading(const ScpiGenerator &generator, AmplitudeUnits &units, const Asked &asked, const QString &line);
 
 protected:
   int planChannels() const override { return m_generator.channelCount(); }
@@ -35,5 +45,5 @@ protected:
 
 private:
   ScpiGenerator m_generator = generatorOf({});
-  QString m_amplitudeUnit[2] = { QStringLiteral("VPP"), QStringLiteral("VPP") };   ///< VOLT:UNIT? per channel
+  AmplitudeUnits m_amplitudeUnits;
 };

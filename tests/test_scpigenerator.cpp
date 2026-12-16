@@ -5,7 +5,8 @@
 // channels with their limits and the questions of the first rounds; for one
 // with one and one with two channels the lines that set something, each with
 // its read-back, taken from a simulated generator on a socket. As in
-// tests/data/scpi_generators.txt.
+// tests/data/scpi_generators.txt. A generator from a device description the
+// same way: read, set, refused, switched off, and one that is only read.
 //
 // Usage: test_scpigenerator <scpi_generators.txt> [--update]
 
@@ -20,6 +21,7 @@
 
 #include "core/functiongenerator.h"
 #include "device/metersetup.h"
+#include "device/scpi/scpidescription.h"
 #include "service/metercontroller.h"
 #include "testutil.h"
 
@@ -62,6 +64,8 @@ public:
 private:
   QByteArray take(const QByteArray &line)
   {
+    if (line == "SYST:ERR?")
+      return std::exchange(m_error, "0,\"No error\"");
     if (line.endsWith('?'))
     {
       if (m_set)
@@ -74,12 +78,18 @@ private:
     if (m_set)
       sent << QString::fromLatin1(line);
     const qsizetype space = line.indexOf(' ');
+    if (line.startsWith("VOLT ") && line.mid(space + 1).toDouble() > 8)
+    {
+      m_error = "-222,\"Data out of range\"";
+      return {};
+    }
     m_kept[line.left(space)] = line.mid(space + 1);
     return {};
   }
 
   QTcpServer m_server;
   QHash<QByteArray, QByteArray> m_kept;
+  QByteArray m_error = "0,\"No error\"";
   bool m_set = false;   ///< the last line was a command
 };
 
@@ -177,6 +187,57 @@ void testUnit()
   check(waitFor([&] { return std::isnan(amplitude()); }, 12000), "DBM set on the device: the amplitude is gone");
   ctl.dmm()->close();
 }
+/// One from a device description: no duty cycle, above 8 Vpp it refuses.
+void testDescribed()
+{
+  const auto add = [](const QString &model, const QString &limits)
+  {
+    QString error;
+    const auto d = ScpiDescription::fromJson(QString(R"({ "vendor": "Acme", "model": "%1", "interval": 50, "errors": true, "generator": {
+        "channels": [ { "name": "Main", "fMax": { "sine": 1e6, "ramp": 1e4, "pulse": 1e5 }%2 } ], "shapes": { "ramp": "TRI" },
+        "shape": "FUNC", "frequency": "FREQ", "amplitude": "VOLT", "amplitudeUnit": "VOLT:UNIT", "offset": "VOLT:OFFS",
+        "symmetry": "FUNC:SYMM", "output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" } } })").arg(model, limits).toUtf8(), &error);
+    check(d && ScpiDescription::add(*d, &error), "the description: " + error);
+  };
+  add("Gen", R"(, "ampMax": 10, "offsetMax": 5)");
+  add("Blind", R"(, "ampMax": 10)");
+  const auto keys = [](const QString &model, const QString &port)
+  { return MeterSetup::fromKeys({ { "DMM/model", "Acme " + model }, { "DMM/data-format", "ScpiCustom" }, { "Port settings/device", port } }); };
+
+  FakeGenerator device;
+  device.keep("FUNC", "SIN");
+  device.keep("OUTP", "0");
+  device.keep("VOLT:UNIT", "VPP");
+  device.keep("FREQ", "+1.5E+03");
+  MeterController ctl;
+  ctl.configure(keys("Gen", device.port()));
+  FunctionGenerator *gen = ctl.functionGenerator();
+  check(gen && gen->channelCount() == 1 && gen->channel(0).name == "Main" && gen->channel(0).shapes == QList<Shape>({ Shape::Sine, Shape::Ramp, Shape::Pulse }),
+        "a generator with the file's channel and shapes");
+  if (!gen)
+    return;
+  const auto now = [&] { return gen->state(0); };
+  check(ctl.dmm()->open() && waitFor([&] { return now().connected && now().get(Value::Frequency) == 1500 && now().get(Value::Offset) == 1; }, 8000),
+        "connected, its settings read");
+  check(device.sent.isEmpty(), "nothing set by connecting: " + device.sent.join(", "));
+  check(gen->requestShape(0, Shape::Ramp) && waitFor([&] { return now().shape == Shape::Ramp; }, 3000) && device.kept("FUNC") == "TRI", "its own name for the ramp");
+  check(gen->maximum(0, Value::Frequency) == 1e4 && gen->takes(0, Value::Symmetry), "the ramp's limit, its symmetry");
+  check(gen->requestShape(0, Shape::Pulse) && waitFor([&] { return now().shape == Shape::Pulse; }, 3000), "a pulse");
+  check(!gen->takes(0, Value::Duty) && !gen->requestValue(0, Value::Duty, 30), "without a command for the duty cycle none is offered");
+  check(!gen->requestShape(0, Shape::Square), "no square in the file: not sent");
+  check(gen->requestValue(0, Value::Offset, 0) && waitFor([&] { return now().get(Value::Offset) == 0; }, 3000), "the offset");
+  check(gen->requestValue(0, Value::Amplitude, 9) && waitFor([&] { return now().setState == FunctionGenerator::SetState::Failed; }, 4000)
+          && now().error.contains("out of range"), "9 Vpp refused: " + now().error);
+  gen->requestOutput(0, true);
+  check(waitFor([&] { return now().output; }, 3000), "on");
+  gen->allOff();
+  check(waitFor([&] { return device.kept("OUTP") == "OFF" && !gen->offPending(); }, 3000), "all off, confirmed");
+  ctl.dmm()->close();
+
+  MeterController blind;
+  blind.configure(keys("Blind", device.port()));
+  check(!blind.functionGenerator(), "without offsetMax: no generator to set");
+}
 }   // namespace
 
 int main(int argc, char **argv)
@@ -194,6 +255,7 @@ int main(int argc, char **argv)
       now += setAll(model);
   }
   testUnit();
+  testDescribed();
   if (failed)
     return 1;
 

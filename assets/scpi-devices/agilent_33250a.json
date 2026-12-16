@@ -1,0 +1,19 @@
+{
+  "comment": "Agilent (Keysight) 33250A, 80 MHz function generator, one output. Not tried with QtDMM; commands after TestController's device file. The limits are those into 50 Ohm; with OUTP:LOAD INF the generator counts twice the voltage. It has no command for a pulse's duty cycle. Check the output with an oscilloscope before you connect anything.",
+  "vendor": "Agilent",
+  "model": "33250A",
+  "idn": [ "Agilent Technologies,33250A,", "Keysight Technologies,33250A," ],
+  "serial": { "baud": 57600 },
+  "errors": true,
+  "generator": {
+    "channels": [ { "name": "Output", "fMin": 0.000001, "fMax": { "sine": 80e6, "square": 80e6, "ramp": 1e6, "pulse": 50e6 },
+                    "ampMin": 0.01, "ampMax": 10, "offsetMax": 5 } ],
+    "shape": "FUNC",
+    "frequency": "FREQ",
+    "amplitude": "VOLT",
+    "amplitudeUnit": "VOLT:UNIT",
+    "offset": "VOLT:OFFS",
+    "symmetry": "FUNC:RAMP:SYMM",
+    "output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" }
+  }
+}

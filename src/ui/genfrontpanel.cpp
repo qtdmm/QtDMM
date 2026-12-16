@@ -315,7 +315,7 @@ void GenFrontPanel::showState(int ch)
   for (Value v : kAll)
   {
     RotaryKnob *knob = s.knob[at(v)];
-    s.knobBox[at(v)]->setVisible(FunctionGenerator::hasValue(st.shape, v));
+    s.knobBox[at(v)]->setVisible(m_generator->takes(ch, v));
     knob->setEnabled(settable);
     // the limits move with the other values (offset and amplitude) and the shape
     knob->setRange(m_generator->minimum(ch, v), m_generator->maximum(ch, v));
