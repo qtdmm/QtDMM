@@ -100,6 +100,7 @@ const std::vector<ProtocolInfo> &protocols()
     { FrameFormat::ScpiCapture,           "ScpiCapture",           QT_TRANSLATE_NOOP("Protocols", "Unknown SCPI instrument: questions and answers, for a capture (Capture...)"), "", "", make<DecoderScpiCapture> },
     { FrameFormat::ScpiDmm,               "ScpiDmm",               QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, SCPI polled with CONF?/READ?, bench multimeter (HP/Agilent/Keysight 344xx, Siglent SDM3055)"), "", "USBTMC", make<DecoderScpiDmm> },
     { FrameFormat::ScpiCustom,            "ScpiCustom",            QT_TRANSLATE_NOOP("Protocols", "SCPI instrument with a device description of your own (folder scpi-devices)"), "", "", make<DecoderScpiCustom> },
+    { FrameFormat::SiglentSDG,            "SiglentSDG",            QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, polled over USBTMC, function generator (Siglent SDG1000X/SDG2000X/SDG6000X)"), "", "USBTMC", make<DecoderSiglentSDG> },
   };
   return table;
 }

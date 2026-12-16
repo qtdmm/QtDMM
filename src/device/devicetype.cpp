@@ -104,6 +104,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::OwonVDS:
       return BenchScope;
     case FrameFormat::RigolDG:
+    case FrameFormat::SiglentSDG:
     case FrameFormat::JDS6600:
       return FunctionGenerator;
     case FrameFormat::QtDMMRemote:

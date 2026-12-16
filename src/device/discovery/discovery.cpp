@@ -113,6 +113,8 @@ QString Families::usbTmcVendor(quint16 vid)
     case 0x2A8D:   // Keysight
     case 0x0957: return QStringLiteral("Keysight");   // the Agilent id Keysight kept
     case 0x0AAD: return QStringLiteral("Rohde & Schwarz");
+    case 0xF4EC:
+    case 0xF4ED: return QStringLiteral("Siglent");
     case 0x5345: return QStringLiteral("OWON");
     default: return {};
   }
@@ -388,6 +390,7 @@ bool Families::isScpi(FrameFormat::DataFormat format)
     case FrameFormat::OwonSPE:
     case FrameFormat::OpenOSC:
     case FrameFormat::RigolDG:
+    case FrameFormat::SiglentSDG:
     case FrameFormat::ScpiPsu:
     case FrameFormat::OwonVDS:
     case FrameFormat::QtDMMRemote:
@@ -422,9 +425,17 @@ QStringList Families::modelsForIdn(const QString &response)
   QStringList named = ScpiDescription::modelsForIdn(response);
   const QStringList ordered = preferForUsbTmc(Families::scpiModels(), QString(), idn.model);
   const QStringList words = idn.model.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
+  // a model of several words ("SDG1032X Plus") only by all of them, and before
+  // the one that is its first word
   for (const QString &m : ordered)
-    if (!named.contains(m) && words.contains(QString(m).remove(QLatin1String(" *")).trimmed().section(' ', -1).toUpper()))
+    if (!named.contains(m) && QString(m).remove(QLatin1String(" *")).endsWith(' ' + idn.model.trimmed(), Qt::CaseInsensitive))
       named << m;
+  for (const QString &m : ordered)
+  {
+    const QString last = QString(m).remove(QLatin1String(" *")).trimmed().section(' ', -1).toUpper();
+    if (!named.contains(m) && last != QLatin1String("PLUS") && words.contains(last))
+      named << m;
+  }
   return named;
 }
 

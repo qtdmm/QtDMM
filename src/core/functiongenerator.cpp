@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/functiongenerator.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/requestdeadlines.h"
@@ -290,6 +291,24 @@ void FunctionGenerator::confirmValue(int ch, Value v, double value)
   ChannelState &s = m_states[ch];
   const bool changed = !same(s.value[size_t(v)], value);
   s.value[size_t(v)] = value;
+  s.setState = SetState::Confirmed;
+  s.error.clear();
+  deadlines()->clear(ch);
+  Q_EMIT stateChanged(ch);
+  if (changed)
+    Q_EMIT setpointChanged(ch);
+}
+
+void FunctionGenerator::confirmAll(int ch, Shape shape, const QString &arbitrary, const std::array<double, kValues> &values)
+{
+  if (!valid(ch))
+    return;
+  ChannelState &s = m_states[ch];
+  const QString name = shape == Shape::Arbitrary ? arbitrary : QString();
+  const bool changed = s.shape != shape || s.arbitrary != name || !std::equal(values.cbegin(), values.cend(), s.value.cbegin(), same);
+  s.shape = shape;
+  s.arbitrary = name;
+  s.value = values;
   s.setState = SetState::Confirmed;
   s.error.clear();
   deadlines()->clear(ch);
