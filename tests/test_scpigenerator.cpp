@@ -16,6 +16,8 @@
 #include <QTcpSocket>
 #include <QTextStream>
 
+#include <cmath>
+
 #include "core/functiongenerator.h"
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
@@ -51,6 +53,9 @@ public:
     });
   }
   QString port() const { return QString("TCPIP 127.0.0.1:%1").arg(m_server.serverPort()); }
+
+  void keep(const QByteArray &header, const QByteArray &value) { m_kept[header] = value; }
+  QByteArray kept(const QByteArray &header) const { return m_kept.value(header); }
 
   QStringList sent;   ///< each command with the question behind it
 
@@ -150,6 +155,28 @@ QString setAll(const QString &model)
   ctl.dmm()->close();
   return "set " + device.sent.join("\nset ") + '\n';
 }
+/// VRMS set on the device: its number is no Vpp, and is not taken for one.
+void testUnit()
+{
+  FakeGenerator device;
+  device.keep("SOUR1:VOLT:UNIT", "VRMS");
+  device.keep("SOUR1:VOLT", "5.0");
+  MeterController ctl;
+  ctl.configure(setup("DG811 *", device.port()));
+  FunctionGenerator *gen = ctl.functionGenerator();
+  check(gen && ctl.dmm()->open(), "VRMS: it opens");
+  if (!gen)
+    return;
+  const auto amplitude = [&] { return gen->state(0).get(Value::Amplitude); };
+  check(waitFor([&] { return gen->state(0).connected && gen->state(0).get(Value::Offset) == 1.0; }, 10000), "VRMS: connected, read");
+  check(std::isnan(amplitude()) && device.sent.isEmpty(), "VRMS: no amplitude in Vpp, nothing set by connecting");
+  check(gen->requestValue(0, Value::Amplitude, 2) && waitFor([&] { return amplitude() == 2; }, 4000), "VRMS: 2 Vpp set");
+  check(device.kept("SOUR1:VOLT:UNIT") == "VPP" && device.sent.size() == 2 && device.sent.first().startsWith("SOUR1:VOLT:UNIT VPP"),
+        "the unit before the amplitude: " + device.sent.join(", "));
+  device.keep("SOUR1:VOLT:UNIT", "DBM");
+  check(waitFor([&] { return std::isnan(amplitude()); }, 12000), "DBM set on the device: the amplitude is gone");
+  ctl.dmm()->close();
+}
 }   // namespace
 
 int main(int argc, char **argv)
@@ -166,6 +193,7 @@ int main(int argc, char **argv)
     if (qstrcmp(model, "DG811 *") == 0 || qstrcmp(model, "DG1022Z *") == 0)
       now += setAll(model);
   }
+  testUnit();
   if (failed)
     return 1;
 

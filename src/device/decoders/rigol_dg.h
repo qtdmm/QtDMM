@@ -30,10 +30,10 @@ public:
   enum Value { Ch1Frequency = 0, Ch1Amplitude = 1, Ch2Frequency = 2, Ch2Amplitude = 3 };
 
 protected:
-  int planChannels() const override { return m_channels; }
+  int planChannels() const override { return m_generator.channelCount(); }
   std::optional<DmmResponse> parseAnswer(const Asked &asked, const QString &line, int id) override;
 
 private:
-  int m_channels = 2;
+  ScpiGenerator m_generator = generatorOf({});
   QString m_amplitudeUnit[2] = { QStringLiteral("VPP"), QStringLiteral("VPP") };   ///< VOLT:UNIT? per channel
 };
