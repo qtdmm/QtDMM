@@ -26,23 +26,26 @@ static const bool registered = []() {
 
 namespace
 {
-constexpr int kUnitStep = 0;    // VOLT:UNIT?: what VOLT? answers in, asked first (R22-05)
-constexpr int kFrequency = 1;   // FREQ?, a reading
-constexpr int kAmplitude = 2;   // VOLT?, a reading
-
-QList<DecoderScpi::Step> stepsOf()
+// Sine, square, ramp, pulse, arbitrary maximum in Hz (libsigrok rigol-dg)
+struct Model
 {
-  return { { "SOUR{ch}:VOLT:UNIT?", {}, 0, 8, true, true },
-           { "SOUR{ch}:FREQ?", {}, 0, 1, true },
-           { "SOUR{ch}:VOLT?", {}, 0, 1, true },
-           // the rest now and then (a change on the generator's keys)
-           { "SOUR{ch}:FUNC?", {}, 0, 8, true, true },
-           { "SOUR{ch}:VOLT:OFFS?", {}, 0, 8, true, true },
-           { "OUTP{ch}?", {}, 0, 8, true, true } };
-}
+  const char *prefix;
+  std::array<double, 5> fMax;
+};
+const Model kModels[] = {
+  { "DG81", { 10e6, 5e6, 0.2e6, 5e6, 5e6 } },
+  { "DG82", { 25e6, 10e6, 0.5e6, 10e6, 10e6 } },
+  { "DG83", { 35e6, 10e6, 1e6, 10e6, 10e6 } },
+  { "DG952", { 50e6, 15e6, 1.5e6, 15e6, 15e6 } },
+  { "DG972", { 70e6, 20e6, 1.5e6, 20e6, 20e6 } },
+  { "DG992", { 100e6, 25e6, 2e6, 25e6, 25e6 } },
+  { "DG1022Z", { 25e6, 25e6, 0.5e6, 15e6, 10e6 } },
+  { "DG1032Z", { 30e6, 25e6, 0.5e6, 15e6, 10e6 } },
+  { "DG1062Z", { 60e6, 25e6, 1e6, 25e6, 10e6 } },
+};
 }   // namespace
 
-DecoderRigolDG::DecoderRigolDG(FrameFormat::DataFormat df) : DecoderScpi(df, stepsOf())
+DecoderRigolDG::DecoderRigolDG(FrameFormat::DataFormat df) : DecoderScpi(df, generatorOf({}).plan())
 {
   m_name = "RigolDG";
 }
@@ -56,6 +59,36 @@ int DecoderRigolDG::channelsOf(const QString &model)
            : 2;
 }
 
+ScpiGenerator DecoderRigolDG::generatorOf(const QString &model)
+{
+  // 1 µHz up; 1 mVpp to 10 Vpp into 50 Ω (20 Vpp high-Z), offset within ±5 V (50 Ω)
+  FunctionGenerator::ChannelInfo info;
+  info.fMin = 1e-6;
+  info.ampMin = 0.001;
+  info.ampMax = 10;
+  info.offsetMax = 5;
+  info.fDigits = 8;
+  const QString upper = model.toUpper();
+  for (const Model &m : kModels)
+    if (upper.startsWith(QLatin1String(m.prefix)))
+      info.fMax = m.fMax;
+
+  ScpiGenerator g;
+  for (int ch = 1; ch <= channelsOf(model); ++ch)
+  {
+    info.name = QStringLiteral("CH%1").arg(ch);
+    g.channels << info;
+  }
+  g.shape = "SOUR{ch}:FUNC";
+  // frequency, amplitude, offset, duty (of a pulse), symmetry
+  g.values = { "SOUR{ch}:FREQ", "SOUR{ch}:VOLT", "SOUR{ch}:VOLT:OFFS", "SOUR{ch}:FUNC:PULS:DCYC", "SOUR{ch}:FUNC:RAMP:SYMM" };
+  g.amplitudeUnit = "SOUR{ch}:VOLT:UNIT?";
+  g.outputQuery = "OUTP{ch}?";
+  g.outputOn = "OUTP{ch} ON";
+  g.outputOff = "OUTP{ch} OFF";
+  return g;
+}
+
 void DecoderRigolDG::setModel(const QString &model)
 {
   m_channels = channelsOf(model);
@@ -66,19 +99,19 @@ std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &
   Q_UNUSED(id);
   if (!asked.isValid() || asked.channel < 1 || asked.channel > 2)
     return std::nullopt;
-  if (asked.step == kUnitStep)
+  if (asked.step == ScpiGenerator::AmplitudeUnit)
   {
     // VPP (from the works), VRMS or DBM, as set on the generator
     m_amplitudeUnit[asked.channel - 1] = line.trimmed().toUpper();
     return std::nullopt;
   }
-  if (asked.step != kFrequency && asked.step != kAmplitude)
+  if (asked.step != ScpiGenerator::ReadFrequency && asked.step != ScpiGenerator::ReadAmplitude)
     return std::nullopt;
   bool ok = false;
   const double value = line.trimmed().toDouble(&ok);
   if (!ok || !std::isfinite(value))
     return std::nullopt;
-  const bool frequency = asked.step == kFrequency;
+  const bool frequency = asked.step == ScpiGenerator::ReadFrequency;
   m_result = {};
   DmmChannel &main = m_result.main();
   main.id = Value((asked.channel - 1) * 2 + (frequency ? 0 : 1));

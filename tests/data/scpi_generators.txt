@@ -1,0 +1,536 @@
+== DG811 *
+CH1 1e-06 Hz .. sine 1e+07 square 5e+06 ramp 200000 pulse 5e+06 arbitrary 5e+06 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+set SOUR1:VOLT:OFFS -0.250 | SOUR1:VOLT:OFFS?
+set SOUR1:FREQ 1234.567800 | SOUR1:FREQ?
+set SOUR1:VOLT 2.500 | SOUR1:VOLT?
+set SOUR1:FUNC SQU | SOUR1:FUNC?
+set SOUR1:FUNC RAMP | SOUR1:FUNC?
+set SOUR1:FUNC:RAMP:SYMM 12.5 | SOUR1:FUNC:RAMP:SYMM?
+set SOUR1:FUNC PULS | SOUR1:FUNC?
+set SOUR1:FUNC:PULS:DCYC 40.0 | SOUR1:FUNC:PULS:DCYC?
+set SOUR1:FUNC SIN | SOUR1:FUNC?
+set OUTP1 ON | OUTP1?
+set OUTP1 OFF | OUTP1?
+== DG812 *
+CH1 1e-06 Hz .. sine 1e+07 square 5e+06 ramp 200000 pulse 5e+06 arbitrary 5e+06 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 1e+07 square 5e+06 ramp 200000 pulse 5e+06 arbitrary 5e+06 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG821 *
+CH1 1e-06 Hz .. sine 2.5e+07 square 1e+07 ramp 500000 pulse 1e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG822 *
+CH1 1e-06 Hz .. sine 2.5e+07 square 1e+07 ramp 500000 pulse 1e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 2.5e+07 square 1e+07 ramp 500000 pulse 1e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG831 *
+CH1 1e-06 Hz .. sine 3.5e+07 square 1e+07 ramp 1e+06 pulse 1e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG832 *
+CH1 1e-06 Hz .. sine 3.5e+07 square 1e+07 ramp 1e+06 pulse 1e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 3.5e+07 square 1e+07 ramp 1e+06 pulse 1e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG952 *
+CH1 1e-06 Hz .. sine 5e+07 square 1.5e+07 ramp 1.5e+06 pulse 1.5e+07 arbitrary 1.5e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 5e+07 square 1.5e+07 ramp 1.5e+06 pulse 1.5e+07 arbitrary 1.5e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG972 *
+CH1 1e-06 Hz .. sine 7e+07 square 2e+07 ramp 1.5e+06 pulse 2e+07 arbitrary 2e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 7e+07 square 2e+07 ramp 1.5e+06 pulse 2e+07 arbitrary 2e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG992 *
+CH1 1e-06 Hz .. sine 1e+08 square 2.5e+07 ramp 2e+06 pulse 2.5e+07 arbitrary 2.5e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 1e+08 square 2.5e+07 ramp 2e+06 pulse 2.5e+07 arbitrary 2.5e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG1022Z *
+CH1 1e-06 Hz .. sine 2.5e+07 square 2.5e+07 ramp 500000 pulse 1.5e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 2.5e+07 square 2.5e+07 ramp 500000 pulse 1.5e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+set SOUR2:VOLT:OFFS -0.250 | SOUR2:VOLT:OFFS?
+set SOUR2:FREQ 1234.567800 | SOUR2:FREQ?
+set SOUR2:VOLT 2.500 | SOUR2:VOLT?
+set SOUR2:FUNC SQU | SOUR2:FUNC?
+set SOUR2:FUNC RAMP | SOUR2:FUNC?
+set SOUR2:FUNC:RAMP:SYMM 12.5 | SOUR2:FUNC:RAMP:SYMM?
+set SOUR2:FUNC PULS | SOUR2:FUNC?
+set SOUR2:FUNC:PULS:DCYC 40.0 | SOUR2:FUNC:PULS:DCYC?
+set SOUR2:FUNC SIN | SOUR2:FUNC?
+set OUTP2 ON | OUTP2?
+set OUTP1 OFF
+set OUTP2 OFF | OUTP2?
+== DG1032Z *
+CH1 1e-06 Hz .. sine 3e+07 square 2.5e+07 ramp 500000 pulse 1.5e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 3e+07 square 2.5e+07 ramp 500000 pulse 1.5e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+== DG1062Z *
+CH1 1e-06 Hz .. sine 6e+07 square 2.5e+07 ramp 1e+06 pulse 2.5e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+CH2 1e-06 Hz .. sine 6e+07 square 2.5e+07 ramp 1e+06 pulse 2.5e+07 arbitrary 1e+07 (), 0.001..10 Vpp, offset 5 V, digits 8 3 3 1
+ask SOUR1:VOLT:UNIT?
+ask SOUR2:VOLT:UNIT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FUNC?
+ask SOUR2:FUNC?
+ask SOUR1:VOLT:OFFS?
+ask SOUR2:VOLT:OFFS?
+ask OUTP1?
+ask OUTP2?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?
+ask SOUR1:FREQ?
+ask SOUR2:FREQ?
+ask SOUR1:VOLT?
+ask SOUR2:VOLT?

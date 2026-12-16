@@ -85,6 +85,7 @@ if (BUILD_TESTING)
 	qtdmm_add_test(scpi_text test_scpitext tests/test_scpitext.cpp)
 	qtdmm_add_test(scpi_description test_scpidescription tests/test_scpidescription.cpp "${CMAKE_SOURCE_DIR}/assets/scpi-devices" "${TEST_DATA}/testcontroller/expected")
 	qtdmm_add_test(scpi_supply test_scpisupply tests/test_scpisupply.cpp "${TEST_DATA}/scpi_supplies.txt")
+	qtdmm_add_test(scpi_generator test_scpigenerator tests/test_scpigenerator.cpp "${TEST_DATA}/scpi_generators.txt")
 	qtdmm_add_test(sim_psu test_simpsu tests/test_simpsu.cpp)
 	qtdmm_add_test(sim_gen test_simgen tests/test_simgen.cpp)
 

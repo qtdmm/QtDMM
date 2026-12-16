@@ -34,10 +34,10 @@
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
 #include "service/devicelink.h"
+#include "service/scpifunctiongenerator.h"
 #include "service/scpipowersupply.h"
 #include "device/decoders/owon_sds.h"
 #include "service/owonsdsgenerator.h"
-#include "service/rigoldggenerator.h"
 
 
 
@@ -489,7 +489,7 @@ void MeterController::setupPowerSupply()
   }
   else if (m_dmm && m_dmm->format() == FrameFormat::RigolDG)
   {
-    m_generator = new RigolDgGenerator(m_dmm, m_dmm->dmmInfo().model, this);
+    m_generator = new ScpiFunctionGenerator(m_dmm, DecoderRigolDG::generatorOf(m_dmm->dmmInfo().model), this);
   }
   m_scpiDevice->setFunctionGenerator(m_generator);   // SOURce, OUTPut
   // whichever it is: for the emergency off (ALL OFF, Ctrl+Pause, closing
