@@ -1,0 +1,136 @@
+{
+ "source": "Siglent SDG1000X data sheet",
+ "device": "sdg1000x",
+ "models": [
+  "Siglent SDG1032X",
+  "Siglent SDG1062X"
+ ],
+ "model": "SDG1000X",
+ "tables": [
+  {
+   "table": "Frequency",
+   "page": 8,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "The accuracy is that of the first year, 0 ~ 40℃"
+   ],
+   "ranges": [
+    {
+     "range": "1µHz ~ 60MHz (sine, square: SDG1062X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-25 ~ +25 ppm"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 30MHz (sine, square: SDG1032X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-25 ~ +25 ppm"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 12.5MHz (pulse)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-25 ~ +25 ppm"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 500kHz (ramp)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-25 ~ +25 ppm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "table": "Output voltage (peak to peak)",
+   "page": 10,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "Half of it into 50Ω: choose the load on the generator",
+    "Accuracy for a 10kHz sine without offset"
+   ],
+   "ranges": [
+    {
+     "range": "2mV ~ 20V up to 10MHz, high-Z",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 10V above 10MHz, high-Z",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "table": "DC offset voltage (with the peaks)",
+   "page": 10,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "The accuracy is the one into high-Z"
+   ],
+   "ranges": [
+    {
+     "range": "±10V into high-Z",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+3mV"
+      }
+     ]
+    },
+    {
+     "range": "±5V into 50Ω",
+     "resolution": "",
+     "accuracy": []
+    }
+   ]
+  },
+  {
+   "table": "Duty cycle",
+   "page": 8,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "Limited by the frequency"
+   ],
+   "ranges": [
+    {
+     "range": "0.001% ~ 99.999% (square, pulse)",
+     "resolution": "",
+     "accuracy": []
+    }
+   ]
+  }
+ ]
+}
