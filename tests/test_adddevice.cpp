@@ -487,6 +487,9 @@ int main(int argc, char **argv)
           "*IDN? of the VDS1022 names it");
     check(Families::modelsForIdn("Rigol Technologies,DP832A,DP8B1,00.01").value(0).remove(" *") != "Rigol DP832",
           "DP832A is not the DP832");
+    check(Families::modelsForIdn("Siglent Technologies,SDG1032X Plus,SDG1,1.1") == QStringList({ "Siglent SDG1032X Plus *", "Siglent SDG1032X *" }),
+          "a model of two words, not the other Plus");
+    check(Families::modelsForIdn("Siglent Technologies,SDG1032X,SDG1,1.1").value(0) == "Siglent SDG1032X *", "nor the Plus for the plain one");
     check(Families::modelsForIdn("nonsense").isEmpty(), "no *IDN? answer: no model");
     // Next without Test asks itself, then goes on
     dlg.back();

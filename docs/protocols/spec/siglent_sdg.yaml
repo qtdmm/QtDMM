@@ -1,0 +1,33 @@
+protocol: SiglentSDG
+decoder: src/device/decoders/siglent_sdg.cpp
+devices: [Siglent SDG1032X *, Siglent SDG1062X *, Siglent SDG1022X Plus *, Siglent SDG1032X Plus *, Siglent SDG1062X Plus *, Siglent SDG2042X *, Siglent SDG2082X *, Siglent SDG2122X *, Siglent SDG6022X *, Siglent SDG6032X *, Siglent SDG6052X *]
+frames_per_reading: 1
+sources:
+  - "Siglent SDG Series Programming Guide PG02-E05C, 3.3 Output Command, 3.4 Basic Wave Command"
+  - "Siglent SDG1000X Plus Programming Guide, 3.2 and 3.3 (the same commands)"
+  - "Siglent data sheets SDG1000X, SDG1000X Plus, SDG2000X, SDG6000X: frequencies, output ranges"
+
+# Siglent SDG function generators, two channels, over USBTMC or the network
+# (port 5025). Commands of their own, LF-ended. QtDMM asks, for each channel:
+#
+#   C<n>:BSWV?   -> "C1:BSWV WVTP,SINE,FRQ,100HZ,PERI,0.01S,AMP,2V,OFST,0V,HLEV,1V,LLEV,-1V,PHSE,0"
+#                   all settings of the shape chosen; AMP is Vpp
+#   C<n>:OUTP?   -> "C1:OUTP ON,LOAD,HZ,PLRT,NOR"   (every 4th round); HZ: high-Z
+#
+# and sets with C<n>:BSWV WVTP,<shape> | FRQ,<Hz> | AMP,<Vpp> | OFST,<V> |
+# DUTY,<%> | SYM,<%> and C<n>:OUTP ON|OFF, each followed by its question;
+# after BSWV by its long name C<n>:BASIC_WAVE?, to tell it from the plan's.
+#
+# Amplitude and offset are for the load set with OUTP LOAD: up to 20 Vpp and
+# +-10 V into high-Z, half of it into 50 Ohm, less at high frequencies.
+#
+# There is no SYST:ERR?. NBFM sets how numbers look on the screen; whether
+# it changes the answers is not documented, so a number without its unit
+# right behind it is not read.
+#
+# Values (ids): CH1 frequency, CH1 amplitude, CH2 frequency, CH2 amplitude.
+vectors:
+  - source_line: "C1:BSWV WVTP,SINE,FRQ,100HZ,PERI,0.01S,AMP,2V,OFST,0V,HLEV,1V,LLEV,-1V,PHSE,0"   # the guide's example
+    bytes: 43 31 3A 42 53 57 56 20 57 56 54 50 2C 53 49 4E 45 2C 46 52 51 2C 31 30 30 48 5A 2C 50 45 52 49 2C 30 2E 30 31 53 2C 41 4D 50 2C 32 56 2C 4F 46 53 54 2C 30 56 2C 48 4C 45 56 2C 31 56 2C 4C 4C 45 56 2C 2D 31 56 2C 50 48 53 45 2C 30 0A
+    reading: {value: "100", unit: "Hz"}
+    expect: {val: "100", id: 0}

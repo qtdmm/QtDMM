@@ -637,7 +637,8 @@
         "secondary": "#343A40"
       },
       "types": [
-        "bench_dmm"
+        "bench_dmm",
+        "function_generator"
       ]
     },
     "sinometer": {

@@ -137,6 +137,9 @@ protected:
   // sendOutput(), sendOff(), confirmOutput(), setExternal(), setConnected(): OutputDevice
   void    confirmShape(int ch, Shape shape, const QString &arbitrary = QString());
   void    confirmValue(int ch, Value v, double value);
+  /// All settings from one answer: one change, no state in between that
+  /// mixes new and old. NaN: the device has none now.
+  void    confirmAll(int ch, Shape shape, const QString &arbitrary, const std::array<double, kValues> &values);
   void    failRequest(int ch, const QString &error);
   /// The channels changed (count, names): states and settings follow.
   void    channelsChanged();

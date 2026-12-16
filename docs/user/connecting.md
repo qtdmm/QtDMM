@@ -487,6 +487,22 @@ A file with a mistake is left out; the log says which file and which field.
 A device whose file is missing is not connected and says so; it works again
 once the file is back and QtDMM is started again.
 
+### Siglent SDG function generators
+
+The SDG1000X, SDG1000X Plus, SDG2000X and SDG6000X, over USB or the network:
+shape, frequency, amplitude, offset, duty cycle of the pulse, symmetry of the
+ramp and the output of both channels are on the front panel, and every
+setting is read back. Connecting sets nothing.
+
+The amplitude counts for the **load** set on the generator (in its output
+settings, or `C1:OUTP LOAD,HZ` in the [SCPI terminal](#scpi-terminal)).
+With *50 Ω* chosen and nothing of 50 Ω connected, twice the voltage is there.
+QtDMM reads the load and allows up to 20 Vpp at high-Z and 10 Vpp at 50 Ω,
+less at high frequencies, as the data sheets have it.
+
+Made from Siglent's programming guide and data sheets; no generator has been
+tried yet (the `*` behind the models).
+
 ### OWON SPM series (power supply with multimeter)
 
 The SPM3051, SPM6053, SPM3103 and SPM6103 are a one-channel power supply
