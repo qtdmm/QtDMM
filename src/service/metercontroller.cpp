@@ -34,6 +34,7 @@
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/rigol_dg.h"
 #include "service/devicelink.h"
+#include "service/jds6600generator.h"
 #include "service/scpifunctiongenerator.h"
 #include "service/scpipowersupply.h"
 #include "service/siglentsdggenerator.h"
@@ -443,7 +444,8 @@ QList<DeviceFunction> MeterController::functions() const
              { QStringLiteral("scope"), tr("Oscilloscope"), DeviceFunction::Kind::Measurement,
                { DecoderOwonSDS::Ch1PeakToPeak, DecoderOwonSDS::Ch1Frequency, DecoderOwonSDS::Ch1Rms,
                  DecoderOwonSDS::Ch2PeakToPeak } } };
-  if (m_dmm && (m_dmm->format() == FrameFormat::RigolDG || m_dmm->format() == FrameFormat::SiglentSDG || describedGenerator(m_dmm)))
+  if (m_dmm && (m_dmm->format() == FrameFormat::RigolDG || m_dmm->format() == FrameFormat::SiglentSDG
+                || m_dmm->format() == FrameFormat::JDS6600 || describedGenerator(m_dmm)))
     return { { QStringLiteral("gen"), tr("Generator"), DeviceFunction::Kind::Generator, {} } };
   return {};
 }
@@ -505,6 +507,10 @@ void MeterController::setupPowerSupply()
   else if (m_dmm && m_dmm->format() == FrameFormat::SiglentSDG)
   {
     m_generator = new SiglentSdgGenerator(m_dmm, m_dmm->dmmInfo().model, this);
+  }
+  else if (m_dmm && m_dmm->format() == FrameFormat::JDS6600)
+  {
+    m_generator = new Jds6600Generator(m_dmm, this);
   }
   else if (const ScpiGenerator *described = describedGenerator(m_dmm))
   {
