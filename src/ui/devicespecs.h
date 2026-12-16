@@ -13,7 +13,8 @@ struct Reading;
 /// Data tab of a device's info. Most comes from dmm-tools, which transcribed
 /// it from the manuals (tools/update_device_specs.py writes assets/specs);
 /// a file whose "source" is not dmm-tools was written by hand from a manual
-/// (hp570c-app.json, cmt3503.json, ut333bt.json, ut353bt.json, ut363bt.json, ut383bt.json). The resources have them as ":/specs/<id>.json"; only
+/// (hp570c-app.json, cmt3503.json, ut333bt.json, ut353bt.json, ut363bt.json, ut383bt.json) or a data sheet
+/// (sdg1000x.json, ...). The resources have them as ":/specs/<id>.json"; only
 /// some meters have it.
 namespace DeviceSpecs
 {

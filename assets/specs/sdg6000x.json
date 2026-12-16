@@ -1,0 +1,284 @@
+{
+ "source": "Siglent SDG6000X data sheet",
+ "device": "sdg6000x",
+ "models": [
+  "Siglent SDG6022X",
+  "Siglent SDG6032X",
+  "Siglent SDG6052X"
+ ],
+ "model": "SDG6000X",
+ "tables": [
+  {
+   "table": "Frequency",
+   "page": 10,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "The accuracy is the initial one, without aging"
+   ],
+   "ranges": [
+    {
+     "range": "1µHz ~ 500MHz (sine: SDG6052X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 350MHz (sine: SDG6032X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 200MHz (sine: SDG6022X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 120MHz (square: SDG6052X, SDG6032X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 80MHz (square: SDG6022X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 150MHz (pulse: SDG6052X, SDG6032X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 80MHz (pulse: SDG6022X)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    },
+    {
+     "range": "1µHz ~ 5MHz (ramp)",
+     "resolution": "1µHz",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "-1 ~ +1 ppm at 25℃"
+      },
+      {
+       "freq_range": null,
+       "accuracy": "-2 ~ +2 ppm at 0 ~ 40℃"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "table": "Output voltage (peak to peak)",
+   "page": 10,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "All into high-Z. Half of it into 50Ω: choose the load on the generator",
+    "Accuracy for a 10kHz sine without offset (p. 14); square and pulse p. 11, ramp p. 12"
+   ],
+   "ranges": [
+    {
+     "range": "2mV ~ 20V up to 40MHz (sine)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 10V up to 120MHz (sine)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 5V up to 160MHz (sine)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 3V up to 350MHz (sine)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 1.28V above 350MHz (sine)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 20V up to 20MHz (square, pulse)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 10V above 20MHz (square; pulse up to 120MHz)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 5V above 120MHz (pulse)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    },
+    {
+     "range": "2mV ~ 20V (ramp)",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+1mV"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "table": "DC offset voltage (with the peaks)",
+   "page": 13,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "The accuracy is the one into high-Z"
+   ],
+   "ranges": [
+    {
+     "range": "±10V into high-Z",
+     "resolution": "",
+     "accuracy": [
+      {
+       "freq_range": null,
+       "accuracy": "1%+2mV"
+      }
+     ]
+    },
+    {
+     "range": "±5V into 50Ω",
+     "resolution": "",
+     "accuracy": []
+    }
+   ]
+  },
+  {
+   "table": "Duty cycle",
+   "page": 11,
+   "input_impedance": null,
+   "overload_protection": null,
+   "notes": [
+    "Limited by the frequency"
+   ],
+   "ranges": [
+    {
+     "range": "0.001% ~ 99.999% (pulse)",
+     "resolution": "",
+     "accuracy": []
+    },
+    {
+     "range": "10% ~ 90% (square)",
+     "resolution": "",
+     "accuracy": []
+    }
+   ]
+  }
+ ]
+}

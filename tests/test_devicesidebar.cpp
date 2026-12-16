@@ -231,6 +231,11 @@ int main(int argc, char **argv)
       };
       check(vcAt(reading(Quantity::Voltage, SampleFlag::DC, 40), 1, 1) && vcAt(reading(Quantity::Voltage, SampleFlag::AC, 4), 2, 0)
               && vcAt(reading(Quantity::Resistance, 0, 4e6), 10, 4), "VC 940: DC 40 V, AC 4 V, 4 MΩ by unit headings");
+      // a generator: from its data sheet, the model's own series
+      const QJsonObject sdg = DeviceSpecs::find("Siglent", "SDG1032X *"), plus = DeviceSpecs::find("Siglent", "SDG1032X Plus *");
+      check(sdg.value("device") == "sdg1000x" && plus.value("device") == "sdg1000x-plus", "the SDG1032X and the Plus have their own data");
+      check(DeviceSpecs::match(sdg, reading(Quantity::Frequency, 0, std::nan(""))).table == 0
+              && DeviceSpecs::match(sdg, reading(Quantity::Voltage, 0, std::nan(""))).table == 1, "its frequency and amplitude find their tables");
       const QString marked = DeviceSpecs::html(ut803, { 10, 0 }, QColor("#ffff00"));
       const int row = marked.indexOf("<tr style=\"background-color:#ffff00\"><td>600Ω");
       const int note = marked.indexOf("600Ω: accuracy");
