@@ -188,7 +188,7 @@ connection it works at once.
 
 ## Function generators
 
-A function generator QtDMM operates - the Rigol DG, the Siglent SDG,
+A function generator QtDMM operates - the Rigol DG, the Siglent SDG, the Juntek JDS6600,
 one from a device description, the generator of the OWON SDS215S, or the simulated one -
 takes the commands of a bench generator, under the same setting as a power supply:
 

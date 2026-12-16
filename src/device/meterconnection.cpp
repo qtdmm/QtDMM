@@ -199,12 +199,12 @@ bool MeterConnection::sendKey(const QString &key)
   return sendOnce(m_decoder ? m_decoder->keyRequest(key) : QByteArray(), "key " + key.toUtf8());
 }
 
-bool MeterConnection::queueScpiQuery(const QByteArray &query, const QByteArray &before)
+bool MeterConnection::queueScpiQuery(const QByteArray &query, const QByteArray &before, int settleMs)
 {
   if (!m_decoder || !isOpen() || query.isEmpty())
     return false;
   if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()))
-    scpi->queueQuery(query, before);
+    scpi->queueQuery(query, before, settleMs);
   else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
     korad->queueQuery(query, before);
   else

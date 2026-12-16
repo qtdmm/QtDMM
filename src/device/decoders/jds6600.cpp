@@ -16,31 +16,60 @@ static const bool registered = []() {
 }();
 
 DecoderJDS6600::DecoderJDS6600(FrameFormat::DataFormat df)
-  : DecoderScpi(df, { { ":r23=0." }, { ":r25=0." }, { ":r24=0." }, { ":r26=0." } }, QByteArrayLiteral("\r\n"))
+  : DecoderScpi(df, { { question(Frequency) }, { question(Amplitude) }, { question(Frequency + 1) }, { question(Amplitude + 1) } }, QByteArrayLiteral("\r\n"))
 {
   m_name = "JDS6600";
+  QList<Step> steps = plan();
+  auto now = [&steps](int reg, int every) { steps << Step { .query = question(reg), .every = every, .control = true }; };
+  now(Outputs, 4);
+  for (const int reg : { Waveform, Offset, Duty })
+  {
+    now(reg, 8);
+    now(reg + 1, 8);
+  }
+  now(Model, 64);   // its highest frequency, does not change
+  setPlan(steps);
+}
+
+QByteArray DecoderJDS6600::question(int reg)
+{
+  // the register in two digits: "more reliable" (libsigrok)
+  return ":r" + QByteArray::number(reg).rightJustified(2, '0') + "=0.";
+}
+
+std::optional<DecoderJDS6600::Answer> DecoderJDS6600::answer(const QString &line)
+{
+  static const QRegularExpression re(QStringLiteral("^:r([0-9]{1,2})=([0-9]+(?:,[0-9]+)*)\\.?$"));
+  const QRegularExpressionMatch m = re.match(line.trimmed());
+  if (!m.hasMatch())
+    return std::nullopt;
+  Answer a;
+  a.reg = m.captured(1).toInt();
+  for (const QString &v : m.captured(2).split(','))
+    a.values << v.toDouble();
+  return a;
+}
+
+double DecoderJDS6600::hertz(const Answer &a)
+{
+  // centi-hertz, then the scale: 0-2 Hz, 3 mHz, 4 µHz
+  static const double scales[] = { 1, 1, 1, 1e-3, 1e-6 };
+  const int scale = int(a.values.value(1, 0));
+  return a.values.isEmpty() || scale > 4 ? std::nan("") : a.values[0] / 100.0 * scales[scale];
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderJDS6600::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(asked);   // the answer names its register
   Q_UNUSED(id);
-  static const QRegularExpression re(QStringLiteral("^:r(2[3-6])=([0-9]+)(?:,([0-4]))?\\.?$"));
-  const QRegularExpressionMatch m = re.match(line.trimmed());
-  if (!m.hasMatch())
+  const std::optional<Answer> a = answer(line);
+  if (!a || a->reg < Frequency || a->reg > Amplitude + 1)
     return std::nullopt;
-  const int reg = m.captured(1).toInt();
-  const bool frequency = reg <= 24;
-  const int channel = frequency ? reg - 22 : reg - 24;
-  double value = m.captured(2).toDouble();
-  if (frequency)
-  {
-    // centi-hertz, then the scale: 0-2 Hz, 3 mHz, 4 µHz
-    static const double scales[] = { 1, 1, 1, 1e-3, 1e-6 };
-    value = value / 100.0 * scales[m.captured(3).isEmpty() ? 0 : m.captured(3).toInt()];
-  }
-  else
-    value /= 1000.0;   // mV
+  const bool frequency = a->reg < Amplitude;
+  const int channel = a->reg - (frequency ? Frequency : Amplitude) + 1;
+  const double value = frequency ? hertz(*a) : a->values[0] / 1000.0;   // mV
+  if (std::isnan(value))
+    return std::nullopt;
 
   DmmResponse result;
   DmmChannel &main = result.main();

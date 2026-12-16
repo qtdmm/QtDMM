@@ -57,7 +57,7 @@ Source code and bug reports: <https://github.com/qtdmm/QtDMM>.
 - Power supplies: OWON SPM/SPE, Korad and clones, Rigol DP, Keysight
   E36300 and Rohde & Schwarz HMC/NGE/HMP with all channels - voltage,
   current limit, output, OVP/OCP, every setting read back
-- Function generators: Rigol DG, Siglent SDG, the generator of the OWON SDS215S
+- Function generators: Rigol DG, Siglent SDG, Juntek JDS6600, the generator of the OWON SDS215S
 - ARM and an emergency off for all outputs (ALL OFF, Ctrl+Pause)
 
 **Show and analyse**

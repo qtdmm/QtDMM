@@ -17,11 +17,26 @@ sources:
 #   :r24=0.                            CH2 frequency
 #   :r25=0.   -> ":r25=5000."          CH1 amplitude in mV
 #   :r26=0.                            CH2 amplitude
-#   :wNN=...  -> ":ok"                 writes
+#   :r27=0.   -> ":r27=1000."          CH1 offset in 10 mV, 1000 is 0 V
+#   :r28=0.                            CH2 offset
+#   :r29=0.   -> ":r29=500."           CH1 duty cycle in 0.1 %
+#   :r30=0.                            CH2 duty cycle
+#   :wNN=...  -> ":ok"                 writes; :w20=1,0. both outputs at once
+#
+# Waveforms: 0 sine, 1 square, 2 pulse, 3 triangle (QtDMM's ramp), 4-16
+# other built-in ones, 101-160 the user's.
 #
 # QtDMM asks :r23, :r25, :r24, :r26 in turn; each answer is a value of its
 # own (ids 0-3: CH1 frequency, CH1 amplitude, CH2 frequency, CH2 amplitude,
-# as the Rigol DG's). Read only.
+# as the Rigol DG's). The others now and then, for the front panel. A
+# setting goes alone, its register is asked 50 ms later: libsigrok waits for
+# the ":ok" too.
+#
+# Open until a device is tried: the scales 3 and 4 of a frequency answer.
+# libsigrok divides by 1e-3 and 1e-6 (kHz, MHz); QtDMM takes them for mHz
+# and uHz. QtDMM itself writes scale 0 only. Also how far the device lowers
+# the amplitude at high frequencies, and the limits of square, triangle and
+# pulse (QtDMM: 15 MHz, the smallest model's).
 vectors:
   - source_line: ":r23=100000,0."   # CH1 1 kHz
     bytes: 3A 72 32 33 3D 31 30 30 30 30 30 2C 30 2E 0D 0A

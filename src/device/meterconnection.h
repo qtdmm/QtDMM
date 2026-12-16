@@ -80,7 +80,7 @@ public:
   /// still being set up).
   bool    sendKey(const QString &key);
   /// Queue a SCPI query, optionally preceded by a write, on the normal poll stream.
-  bool    queueScpiQuery(const QByteArray &query, const QByteArray &before = {});
+  bool    queueScpiQuery(const QByteArray &query, const QByteArray &before = {}, int settleMs = 0);
   /// Switches an output off with @p command before all that waits, @p query
   /// reads it back (DecoderScpi::queueUrgent()). False: no port open.
   /// Sends the SCPI terminal's @p line between the decoder's questions
