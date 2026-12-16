@@ -6,6 +6,7 @@
 
 - **SCPI terminal** — *Menu → SCPI terminal...* talks SCPI with an instrument by hand, in a window of its own: its address (TCPIP, VXI-11, HiSLIP, USB-TMC, a VISA name), the lines sent with their history (Up/Down, kept across restarts), the log with answers and their time, `SYST:ERR?` after each line if wanted, *Save log...*. A line that may switch an output on asks first. *SCPI terminal...* in the menu of a connected SCPI device in the sidebar talks through its connection, between QtDMM's own questions (a command followed by `*OPC?`). Before the line a list of the commands the instrument's model knows (by `*IDN?`; OWON SPM, Rigol DP700/DP800 and the common ones shipped, own ones in `scpi-commands.json`), under it the usage of the command being typed.
 - **SCPI key on the front panel** — a device that speaks SCPI has a key with a terminal (`>_`) at the left of the row under its display, also on power supplies and generators: its SCPI terminal. Where it is the only key the row starts folded away; what was chosen with the handle is kept with the bench.
+- **Power supply: E-Stop** — the English label of the red key on a supply with one channel, shorter than *EMERGENCY STOP*.
 - **Function keys for SCPI bench multimeters** (`*`, untried) — OWON XDM, HP 34401A, Agilent, Keysight, Siglent and *Generic SCPI multimeter* have DCV, ACV, DCA, ACA, Ω, CONT, Diode, CAP, Hz and TEMP under the display, as each model has them; the key of the function measured lights. Also for `QTDMM:KEY`.
 - **Another QtDMM as a device: the keys of its meter** — they are under the display here and press the key there; when the other QtDMM does not take one, the status bar says why.
 - **SCPI devices say why they refuse** — after a setpoint, an output or a function key QtDMM asks `SYST:ERR?` and shows the device's reason in the status bar and the log, a setpoint's also as ERR on the supply's display, until it is set anew. Keysight, Agilent, HP and Rohde & Schwarz supplies, the `CONF?`/`READ?` multimeters, another QtDMM; not polled, so other programs keep their errors.
@@ -18,7 +19,7 @@
 - **UNI-T UT171: its keys** — HOLD, RANGE, AUTO, REL, MIN/MAX, PEAK and Hz/% were known, but the row under the display was missing.
 - **SCPI terminal through a Keysight U12xx** — an answer that is no number (`*IDN?`) was taken for none.
 - **Power supply: what was not set** — the front showed ERR and the reason for a refused voltage only; now for the current limit, OVP and OCP as well, and the LCD's tooltip keeps the reasons of all channels (on the generator's front too).
-- **Power supply: the current knob** — a measurement coming in while it was turned put it back to the old value; it is locked while the channel is set by a logic node or not connected, and *EMERGENCY STOP* drops a current not sent yet.
+- **Power supply: the current knob** — a measurement coming in while it was turned put it back to the old value; it is locked while the channel is set by a logic node or not connected, and *E-Stop* drops a current not sent yet.
 
 ### Meters
 

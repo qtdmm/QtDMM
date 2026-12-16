@@ -285,7 +285,7 @@ void PsuFrontPanel::rebuild()
   {
     // one channel: no All OUT off, an emergency stop instead
     m_emergencyStop = new QToolButton(m_bottom);
-    m_emergencyStop->setText(tr("EMERGENCY STOP"));
+    m_emergencyStop->setText(tr("E-Stop"));
     m_emergencyStop->setToolTip(tr("Switch the output off at once, without confirmation"));
     m_emergencyStop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
     bottom->addWidget(m_emergencyStop);
