@@ -29,7 +29,11 @@ struct ScpiGenerator
   std::array<QByteArray, FunctionGenerator::kBasicShapes> shapeNames { "SIN", "SQU", "RAMP", "PULS" };
   /// Per Value, without the number; readBack() asks; empty: not set.
   std::array<QByteArray, FunctionGenerator::kValues> values;
-  QByteArray amplitudeUnit;                         ///< question, what the amplitude is read in (VPP, VRMS, DBM)
+  /// The command for the amplitude's unit (VPP, VRMS, DBM), without it;
+  /// readBack() asks. VPP goes out before every amplitude: QtDMM's is
+  /// peak to peak, the same number in Vrms would be nearly three times as
+  /// much. Empty: the device knows Vpp only.
+  QByteArray amplitudeUnit;
   QByteArray outputQuery, outputOn, outputOff;
 
   int channelCount() const { return int(channels.size()); }
@@ -38,6 +42,8 @@ struct ScpiGenerator
   static QByteArray onChannel(int ch, QByteArray command) { return command.replace("{ch}", QByteArray::number(ch)); }
   /// The question for the setting @p command makes; empty for none.
   static QByteArray readBack(const QByteArray &command) { return command.isEmpty() ? command : command + '?'; }
+  /// Whether @p unit, the answer to amplitudeUnit, is peak to peak.
+  static bool isVpp(const QString &unit) { return unit.trimmed().compare(QLatin1String("VPP"), Qt::CaseInsensitive) == 0; }
   /// The channel (from 1) whose question @p question @p query is; 0: none.
   int channelAsked(const QByteArray &query, const QByteArray &question) const;
 

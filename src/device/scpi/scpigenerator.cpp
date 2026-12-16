@@ -16,7 +16,7 @@ int ScpiGenerator::channelAsked(const QByteArray &query, const QByteArray &quest
 
 QList<DecoderScpi::Step> ScpiGenerator::plan() const
 {
-  return { { amplitudeUnit, {}, 0, 8, true, true },
+  return { { readBack(amplitudeUnit), {}, 0, 8, true, true },
            { readBack(command(Value::Frequency)), {}, 0, 1, true },
            { readBack(command(Value::Amplitude)), {}, 0, 1, true },
            { readBack(shape), {}, 0, 8, true, true },

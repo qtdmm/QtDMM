@@ -12,6 +12,9 @@ class MeterConnection;
 /// through the decoder's queue with its question ("SOUR1:FREQ 1000.000000"
 /// then "SOUR1:FREQ?") and is confirmed by the answer only; the decoder's
 /// plan reads the settings back now and then.
+///
+/// The amplitude is peak to peak: its unit is set before it, and what is
+/// read in another unit (set on the device) is no amplitude here.
 class ScpiFunctionGenerator final : public FunctionGenerator
 {
   Q_OBJECT
@@ -37,4 +40,5 @@ private:
 
   MeterConnection *m_connection;
   ScpiGenerator m_generator;
+  std::array<bool, kMaxChannels> m_vpp { true, true };   ///< the amplitude is read in Vpp
 };

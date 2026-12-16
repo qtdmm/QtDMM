@@ -82,7 +82,7 @@ ScpiGenerator DecoderRigolDG::generatorOf(const QString &model)
   g.shape = "SOUR{ch}:FUNC";
   // frequency, amplitude, offset, duty (of a pulse), symmetry
   g.values = { "SOUR{ch}:FREQ", "SOUR{ch}:VOLT", "SOUR{ch}:VOLT:OFFS", "SOUR{ch}:FUNC:PULS:DCYC", "SOUR{ch}:FUNC:RAMP:SYMM" };
-  g.amplitudeUnit = "SOUR{ch}:VOLT:UNIT?";
+  g.amplitudeUnit = "SOUR{ch}:VOLT:UNIT";
   g.outputQuery = "OUTP{ch}?";
   g.outputOn = "OUTP{ch} ON";
   g.outputOff = "OUTP{ch} OFF";
@@ -91,12 +91,19 @@ ScpiGenerator DecoderRigolDG::generatorOf(const QString &model)
 
 void DecoderRigolDG::setModel(const QString &model)
 {
-  m_channels = channelsOf(model);
+  m_generator = generatorOf(model);
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);
+  // the unit set with an amplitude (ScpiFunctionGenerator): at once, not a few rounds later
+  if (asked.isValid() && asked.step >= plan().size())
+  {
+    if (const int ch = m_generator.channelAsked(asked.query, ScpiGenerator::readBack(m_generator.amplitudeUnit)); ch > 0)
+      m_amplitudeUnit[ch - 1] = line.trimmed().toUpper();
+    return std::nullopt;
+  }
   if (!asked.isValid() || asked.channel < 1 || asked.channel > 2)
     return std::nullopt;
   if (asked.step == ScpiGenerator::AmplitudeUnit)

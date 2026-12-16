@@ -39,6 +39,8 @@ void ScpiFunctionGenerator::sendValue(int ch, Value v, double value)
     decimals = info.offsetDecimals;
   else if (v == Value::Duty || v == Value::Symmetry)
     decimals = info.percentDecimals;
+  if (v == Value::Amplitude && !m_generator.amplitudeUnit.isEmpty())
+    send(ch, m_generator.amplitudeUnit + " VPP", ScpiGenerator::readBack(m_generator.amplitudeUnit));
   const QByteArray &command = m_generator.command(v);
   send(ch, command + ' ' + QByteArray::number(value, 'f', decimals), ScpiGenerator::readBack(command));
 }
@@ -83,6 +85,11 @@ void ScpiFunctionGenerator::gotAnswer(const QByteArray &query, const QString &an
     gotShape(ch - 1, text);
     return;
   }
+  if (const int ch = m_generator.channelAsked(query, ScpiGenerator::readBack(m_generator.amplitudeUnit)); ch > 0)
+  {
+    m_vpp[size_t(ch - 1)] = ScpiGenerator::isVpp(text);
+    return;
+  }
   bool ok = false;
   const double value = text.toDouble(&ok);
   if (!ok || !std::isfinite(value))
@@ -90,7 +97,10 @@ void ScpiFunctionGenerator::gotAnswer(const QByteArray &query, const QString &an
   for (int v = 0; v < kValues; ++v)
     if (const int ch = m_generator.channelAsked(query, ScpiGenerator::readBack(m_generator.command(Value(v)))); ch > 0)
     {
-      confirmValue(ch - 1, Value(v), value);
+      if (Value(v) != Value::Amplitude || m_vpp[size_t(ch - 1)])
+        confirmValue(ch - 1, Value(v), value);
+      else if (state(ch - 1).setState != SetState::Pending)
+        confirmValue(ch - 1, Value(v), kNone);   // Vrms, dBm: unknown as Vpp
       return;
     }
 }
