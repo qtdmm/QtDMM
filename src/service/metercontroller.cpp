@@ -43,6 +43,16 @@
 
 namespace
 {
+/// The generator of @p dmm's device description; nullptr: none, or one that
+/// is only read (no limits, no way to switch it off).
+const ScpiGenerator *describedGenerator(const MeterConnection *dmm)
+{
+  if (!dmm || dmm->format() != FrameFormat::ScpiCustom)
+    return nullptr;
+  const ScpiDescription *d = ScpiDescription::of(dmm->dmmInfo().model);
+  return d && d->generator && d->generator->settable() ? &*d->generator : nullptr;
+}
+
 /// OWON SPM's one physical channel. All I/O enters MeterConnection's serialized
 /// SCPI poll queue; answers (never optimistic sends) update the shared UI model.
 /// The commands of a one-channel supply polled by its decoder: a setpoint
@@ -432,7 +442,7 @@ QList<DeviceFunction> MeterController::functions() const
              { QStringLiteral("scope"), tr("Oscilloscope"), DeviceFunction::Kind::Measurement,
                { DecoderOwonSDS::Ch1PeakToPeak, DecoderOwonSDS::Ch1Frequency, DecoderOwonSDS::Ch1Rms,
                  DecoderOwonSDS::Ch2PeakToPeak } } };
-  if (m_dmm && m_dmm->format() == FrameFormat::RigolDG)
+  if (m_dmm && (m_dmm->format() == FrameFormat::RigolDG || describedGenerator(m_dmm)))
     return { { QStringLiteral("gen"), tr("Generator"), DeviceFunction::Kind::Generator, {} } };
   return {};
 }
@@ -490,6 +500,10 @@ void MeterController::setupPowerSupply()
   else if (m_dmm && m_dmm->format() == FrameFormat::RigolDG)
   {
     m_generator = new ScpiFunctionGenerator(m_dmm, DecoderRigolDG::generatorOf(m_dmm->dmmInfo().model), this);
+  }
+  else if (const ScpiGenerator *described = describedGenerator(m_dmm))
+  {
+    m_generator = new ScpiFunctionGenerator(m_dmm, *described, this);
   }
   m_scpiDevice->setFunctionGenerator(m_generator);   // SOURce, OUTPut
   // whichever it is: for the emergency off (ALL OFF, Ctrl+Pause, closing

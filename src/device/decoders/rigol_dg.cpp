@@ -97,39 +97,42 @@ void DecoderRigolDG::setModel(const QString &model)
 std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);
-  // the unit set with an amplitude (ScpiFunctionGenerator): at once, not a few rounds later
-  if (asked.isValid() && asked.step >= plan().size())
+  return reading(m_generator, m_amplitudeUnits, asked, line);
+}
+
+std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::reading(const ScpiGenerator &generator, AmplitudeUnits &units, const Asked &asked,
+                                                              const QString &line)
+{
+  using Value = ScpiGenerator::Value;
+  if (!asked.isValid())
+    return std::nullopt;
+  // VPP (from the works), VRMS or DBM: the plan's question, or the one
+  // behind the unit set with an amplitude (ScpiFunctionGenerator)
+  if (const int ch = generator.channelAsked(asked.query, ScpiGenerator::readBack(generator.amplitudeUnit)); ch > 0)
   {
-    if (const int ch = m_generator.channelAsked(asked.query, ScpiGenerator::readBack(m_generator.amplitudeUnit)); ch > 0)
-      m_amplitudeUnit[ch - 1] = line.trimmed().toUpper();
+    units[ch] = line.trimmed().toUpper();
     return std::nullopt;
   }
-  if (!asked.isValid() || asked.channel < 1 || asked.channel > 2)
-    return std::nullopt;
-  if (asked.step == ScpiGenerator::AmplitudeUnit)
-  {
-    // VPP (from the works), VRMS or DBM, as set on the generator
-    m_amplitudeUnit[asked.channel - 1] = line.trimmed().toUpper();
-    return std::nullopt;
-  }
-  if (asked.step != ScpiGenerator::ReadFrequency && asked.step != ScpiGenerator::ReadAmplitude)
+  if (asked.channel < 1 || asked.channel > generator.channelCount())
+    return std::nullopt;   // a setting's read-back
+  const bool frequency = generator.channelAsked(asked.query, ScpiGenerator::readBack(generator.command(Value::Frequency))) > 0;
+  if (!frequency && generator.channelAsked(asked.query, ScpiGenerator::readBack(generator.command(Value::Amplitude))) == 0)
     return std::nullopt;
   bool ok = false;
   const double value = line.trimmed().toDouble(&ok);
   if (!ok || !std::isfinite(value))
     return std::nullopt;
-  const bool frequency = asked.step == ScpiGenerator::ReadFrequency;
-  m_result = {};
-  DmmChannel &main = m_result.main();
-  main.id = Value((asked.channel - 1) * 2 + (frequency ? 0 : 1));
-  main.name = frequency ? tr("CH%1 Frequency").arg(asked.channel) : tr("CH%1 Amplitude").arg(asked.channel);
-  const QString unit = m_amplitudeUnit[asked.channel - 1];
+  DmmResponse result;
+  DmmChannel &main = result.main();
+  main.id = (asked.channel - 1) * kValuesPerChannel + (frequency ? 0 : 1);
+  main.name = (frequency ? tr("%1 Frequency") : tr("%1 Amplitude")).arg(generator.channels[asked.channel - 1].name);
+  main.dval = value;
+  const QString unit = units.value(asked.channel, QStringLiteral("VPP"));
   if (!frequency && unit == QLatin1String("DBM"))
   {
     main.val = QString::number(value, 'f', 2);
     main.unit = QStringLiteral("dBm");
-    main.dval = value;
-    return m_result;
+    return result;
   }
   const QString base = frequency ? QStringLiteral("Hz") : QStringLiteral("V");
   QString prefix;
@@ -138,6 +141,5 @@ std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &
   // peak to peak from the works (as the SDS says it), RMS when set so
   if (!frequency)
     main.special = unit == QLatin1String("VRMS") ? QStringLiteral("AC") : QStringLiteral("Vpp");
-  main.dval = value;
-  return m_result;
+  return result;
 }

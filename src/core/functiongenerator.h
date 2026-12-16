@@ -57,6 +57,7 @@ public:
     int     ampDecimals = 3;                  ///< V
     int     offsetDecimals = 3;               ///< V
     int     percentDecimals = 1;              ///< duty, symmetry
+    bool    duty = true, symmetry = true;     ///< it sets them
   };
 
   /// What a channel is doing, as read back.
@@ -101,6 +102,8 @@ public:
   double  maxFrequency(int ch, Shape shape) const;
   /// Whether @p v belongs to @p shape (duty to Pulse, symmetry to Ramp).
   static bool hasValue(Shape shape, Value v);
+  /// Whether channel @p ch sets @p v with its shape now.
+  bool    takes(int ch, Value v) const;
   static QColor defaultColor(int ch);
   /// "sine", "square", "ramp", "pulse", "arbitrary" (stored) and back.
   static QString shapeName(Shape shape);

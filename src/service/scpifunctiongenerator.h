@@ -7,7 +7,8 @@
 
 class MeterConnection;
 
-/// A SCPI function generator (DecoderRigolDG) on the front panel; a
+/// A SCPI function generator (DecoderRigolDG, or one from a device
+/// description) on the front panel; a
 /// ScpiGenerator says what it has and how it is told. Every setting goes
 /// through the decoder's queue with its question ("SOUR1:FREQ 1000.000000"
 /// then "SOUR1:FREQ?") and is confirmed by the answer only; the decoder's
@@ -26,6 +27,8 @@ public:
 
   /// The answer @p answer to @p query, if it is one of the generator's.
   void gotAnswer(const QByteArray &query, const QString &answer);
+  /// The generator did not take a command: the setting failed (ERR).
+  void gotRefusal(const QByteArray &query, const QString &message);
 
 protected:
   void sendShape(int ch, Shape shape, const QString &arbitrary) override;

@@ -188,9 +188,9 @@ connection it works at once.
 
 ## Function generators
 
-A function generator QtDMM operates - the Rigol DG, the generator of
-the OWON SDS215S, or the simulated one - takes the commands of a bench
-generator, under the same setting as a power supply:
+A function generator QtDMM operates - the Rigol DG, one from a device
+description, the generator of the OWON SDS215S, or the simulated one -
+takes the commands of a bench generator, under the same setting as a power supply:
 
 | Command | What it does |
 |---|---|

@@ -16,10 +16,17 @@ int ScpiGenerator::channelAsked(const QByteArray &query, const QByteArray &quest
 
 QList<DecoderScpi::Step> ScpiGenerator::plan() const
 {
-  return { { readBack(amplitudeUnit), {}, 0, 8, true, true },
-           { readBack(command(Value::Frequency)), {}, 0, 1, true },
-           { readBack(command(Value::Amplitude)), {}, 0, 1, true },
-           { readBack(shape), {}, 0, 8, true, true },
-           { readBack(command(Value::Offset)), {}, 0, 8, true, true },
-           { outputQuery, {}, 0, 8, true, true } };
+  QList<DecoderScpi::Step> plan;
+  auto ask = [&plan](const QByteArray &query, int every, bool control)
+  {
+    if (!query.isEmpty())
+      plan << DecoderScpi::Step { query, {}, 0, every, true, control };
+  };
+  ask(readBack(amplitudeUnit), 8, true);
+  ask(readBack(command(Value::Frequency)), 1, false);
+  ask(readBack(command(Value::Amplitude)), 1, false);
+  ask(readBack(shape), 8, true);
+  ask(readBack(command(Value::Offset)), 8, true);
+  ask(outputQuery, 8, true);
+  return plan;
 }

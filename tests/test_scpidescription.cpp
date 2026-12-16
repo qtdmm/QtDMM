@@ -196,6 +196,52 @@ int main(int argc, char **argv)
     check(said.size() == 1 && said[0].contains("only measured") && said[0].contains("iMax") && ScpiDescription::of("PSU"), "told: " + said.join(" | "));
   }
 
+  // 2c. a function generator: the same rules
+  {
+    const QByteArray limits = R"({ "fMax": { "sine": 2e6, "square": 1e6 }, "ampMax": 10, "offsetMax": 5 })";
+    const QByteArray reads = R"("frequency": "FREQ", "amplitude": "VOLT", )";
+    const QByteArray output = R"("output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" })";
+    const QByteArray sets = reads + R"("shape": "FUNC", "offset": "VOLT:OFFS", )" + output;
+    auto generator = [](const QByteArray &channels, const QByteArray &more, const QByteArray &root = {})
+    { return R"({ "vendor": "Acme", "model": "AWG", )" + root + R"("generator": { "channels": [ )" + channels + " ], " + more + " } }"; };
+    QString error;
+    const auto d = ScpiDescription::fromJson(generator(limits, sets), &error);
+    check(d && d->generator && d->generator->settable() && d->readOnly.isEmpty(), "a generator that is set: " + error);
+    if (d && d->generator)
+    {
+      const FunctionGenerator::ChannelInfo c = d->generator->channels[0];
+      check(d->type == DeviceType::FunctionGenerator && d->interval == 200 && d->info().valueCount() == 2, "its kind, interval and two values");
+      check(c.name == "CH1" && c.fMax[0] == 2e6 && c.fMax[size_t(FunctionGenerator::Shape::Arbitrary)] == 1e6 && !c.duty && !c.symmetry, "its channel");
+    }
+    auto readOnly = [&](const QByteArray &json, const QString &why)
+    {
+      const auto r = ScpiDescription::fromJson(json, &error);
+      check(r && r->generator && !r->generator->settable() && r->generator->plan().size() == 2 && r->readOnly.contains(why)
+              && r->readOnly.isEmpty() == why.isEmpty(),
+            "only read, \"" + why + "\": " + (r ? r->readOnly : error));
+    };
+    const QByteArray only = R"("frequency": "FREQ", "amplitude": "VOLT")";
+    readOnly(generator("{}", only), "");
+    readOnly(generator(R"({ "ampMax": 10, "offsetMax": 5 })", sets), "fMax");
+    readOnly(generator(R"({ "fMax": { "sine": 1e6 }, "offsetMax": 5 })", sets), "ampMax");
+    readOnly(generator(limits, reads + R"("shape": "FUNC", )" + output), "offset");
+    readOnly(generator(limits, only + R"(, "shape": "FUNC", "offset": "O", "output": { "query": "OUTP?", "on": "OUTP ON" })"), "off");
+    // mistakes
+    refused(generator("", sets), "channels");
+    refused(generator(limits + "," + limits + "," + limits, sets), "channels");
+    refused(generator(limits + "," + limits, sets), "{ch}");
+    refused(generator(limits, R"("frequency": "FREQ", )" + output), "amplitude");
+    refused(generator(limits, sets + R"(, "duty": "DCYC?")"), "duty");
+    refused(generator(limits, sets + R"(, "shapes": { "sine": "SIN;OUTP ON" })"), "sine");
+    refused(generator(R"({ "fMax": {}, "ampMax": 10, "offsetMax": 5 })", sets), "fMax");
+    refused(generator(R"({ "fMax": { "sine": 0 }, "ampMax": 10, "offsetMax": 5 })", sets), "sine");
+    refused(generator(R"({ "fMax": { "sine": 1e6 }, "ampMax": 0, "offsetMax": 5 })", sets), "ampMax");
+    refused(generator(R"({ "fMax": { "sine": 1e6 }, "ampMax": 10, "offsetMax": -5 })", sets), "offsetMax");
+    refused(generator(limits, sets, R"("interval": 1000, )"), "interval");
+    refused(generator(limits, sets, R"("values": [ { "query": "V?" } ], )"), "values");
+    refused(generator(limits, sets, R"("supply": {}, )"), "supply");
+  }
+
   // 3. the folder: good files in the device table, a message for the others
   QTemporaryDir dir;
   const size_t before = DmmDecoder::getDeviceConfigurations().size();

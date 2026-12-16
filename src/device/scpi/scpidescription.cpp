@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "core/sampletypes.h"
+#include "device/decoders/rigol_dg.h"
 #include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
 
@@ -271,6 +272,43 @@ ScpiSupply::Channel readChannel(const QJsonValue &json, int number, QString *err
   return c;
 }
 
+/// Reads the lines of a supply or generator. With several channels each has
+/// to name its channel, unless a "select" goes out before it.
+struct ChannelLines
+{
+  bool needsChannel = false;
+
+  QByteArray checked(Fields &fields, const char *key, const QByteArray &line) const
+  {
+    // without the channel it would be for whichever one is chosen
+    if (needsChannel && !line.isEmpty() && !line.contains("{ch}"))
+      fields.fail(key, QStringLiteral("with several channels {ch} is expected for the channel's number, here or in a supply's \"select\""));
+    return line;
+  }
+  QByteArray question(Fields &fields, const char *key) const
+  {
+    const QByteArray line = fields.line(key);
+    if (!line.isEmpty() && !Scpi::isQuery(line))
+      fields.fail(key, QStringLiteral("a question ending in ? is expected"));
+    return checked(fields, key, line);
+  }
+  /// A command without its value.
+  QByteArray setting(Fields &fields, const char *key) const
+  {
+    const QByteArray line = fields.line(key);
+    if (std::any_of(line.cbegin(), line.cend(), [](char c) { return c == ' ' || c == ';' || c == '?'; }))
+      fields.fail(key, QStringLiteral("a command without its value is expected, \"?\" behind it reads it back"));
+    return checked(fields, key, line);
+  }
+  QByteArray switching(Fields &fields, const char *key) const
+  {
+    const QByteArray line = fields.line(key);
+    if (Scpi::isQuery(line))
+      fields.fail(key, QStringLiteral("a command without an answer is expected"));
+    return checked(fields, key, line);
+  }
+};
+
 void readSupply(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
 {
   Fields f(root.object("supply"), QStringLiteral("\"supply\" "), error);
@@ -292,54 +330,23 @@ void readSupply(Fields &root, ScpiDescription &d, QString *error, QStringList &u
   else if (!ScpiDescription::notAtStart(s.select).isEmpty())
     f.fail("select", QStringLiteral("it must not set or switch anything"));
 
-  // a command without the channel would be for whichever one is chosen
-  const bool needsChannel = s.channels.size() > 1 && s.select.isEmpty();
-  auto checkChannel = [needsChannel](Fields &fields, const char *key, const QByteArray &line)
-  {
-    if (needsChannel && !line.isEmpty() && !line.contains("{ch}"))
-      fields.fail(key, QStringLiteral("with several channels {ch} is expected, here or in \"select\""));
-  };
-  auto question = [&](Fields &fields, const char *key)
-  {
-    const QByteArray line = fields.line(key);
-    if (!line.isEmpty() && !Scpi::isQuery(line))
-      fields.fail(key, QStringLiteral("a question ending in ? is expected"));
-    checkChannel(fields, key, line);
-    return line;
-  };
-  auto setting = [&](const char *key)
-  {
-    const QByteArray line = f.line(key);
-    if (std::any_of(line.cbegin(), line.cend(), [](char c) { return c == ' ' || c == ';' || c == '?'; }))
-      f.fail(key, QStringLiteral("a command without its value is expected, \"?\" behind it reads it back"));
-    checkChannel(f, key, line);
-    return line;
-  };
-  auto switching = [&](Fields &fields, const char *key)
-  {
-    const QByteArray line = fields.line(key);
-    if (Scpi::isQuery(line))
-      fields.fail(key, QStringLiteral("a command without an answer is expected"));
-    checkChannel(fields, key, line);
-    return line;
-  };
-
+  const ChannelLines lines { s.channels.size() > 1 && s.select.isEmpty() };
   Fields measure(f.object("measure"), QStringLiteral("\"supply\" \"measure\" "), error);
-  s.measureVoltage = question(measure, "voltage");
-  s.measureCurrent = question(measure, "current");
+  s.measureVoltage = lines.question(measure, "voltage");
+  s.measureCurrent = lines.question(measure, "current");
   if (s.measureVoltage.isEmpty())
     measure.fail("voltage", QStringLiteral("it is missing"));
   if (s.measureCurrent.isEmpty())
     measure.fail("current", QStringLiteral("it is missing"));
-  s.voltage = setting("voltage");
-  s.current = setting("current");
-  s.ovp = setting("ovp");
-  s.ocp = setting("ocp");
-  s.mode = question(f, "mode");
+  s.voltage = lines.setting(f, "voltage");
+  s.current = lines.setting(f, "current");
+  s.ovp = lines.setting(f, "ovp");
+  s.ocp = lines.setting(f, "ocp");
+  s.mode = lines.question(f, "mode");
   Fields output(f.object("output"), QStringLiteral("\"supply\" \"output\" "), error);
-  s.outputQuery = question(output, "query");
-  s.outputOn = switching(output, "on");
-  s.outputOff = switching(output, "off");
+  s.outputQuery = lines.question(output, "query");
+  s.outputOn = lines.switching(output, "on");
+  s.outputOff = lines.switching(output, "off");
   if (!s.outputOff.isEmpty() && s.outputOn.compare(s.outputOff, Qt::CaseInsensitive) == 0)
     output.fail("off", QStringLiteral("it is the same as \"on\""));
   unknown << f.unknown() << measure.unknown() << output.unknown();
@@ -365,6 +372,139 @@ void readSupply(Fields &root, ScpiDescription &d, QString *error, QStringList &u
   }
   s.errors = root.flag("errors");
   d.supply = s;
+}
+
+/// A channel of a generator; what it lacks for being set goes to @p missing.
+FunctionGenerator::ChannelInfo readGeneratorChannel(const QJsonValue &json, int number, QString *error, QStringList &unknown, QString &missing)
+{
+  using Shape = FunctionGenerator::Shape;
+  const QString where = QStringLiteral("\"generator\" channel %1 ").arg(number);
+  Fields f(json.toObject(), where, error);
+  FunctionGenerator::ChannelInfo c;
+  c.name = f.text("name");
+  if (c.name.isEmpty())
+    c.name = QStringLiteral("CH%1").arg(number);
+  c.fDigits = 8;
+  c.fMin = f.real("fMin", 1e-6);
+  if (c.fMin <= 0)
+    f.fail("fMin", QStringLiteral("a number above 0 is expected"));
+
+  // the shapes it has, each with its highest frequency
+  Fields highest(f.object("fMax"), where + QStringLiteral("\"fMax\" "), error);
+  c.shapes.clear();
+  c.fMax.fill(0);
+  for (int k = 0; k < FunctionGenerator::kBasicShapes; ++k)
+  {
+    const QByteArray name = FunctionGenerator::shapeName(Shape(k)).toLatin1();
+    if (!highest.has(name))
+      continue;
+    c.shapes << Shape(k);
+    c.fMax[size_t(k)] = highest.real(name, 0);
+    if (c.fMax[size_t(k)] <= c.fMin)
+      highest.fail(name, QStringLiteral("a number above \"fMin\" is expected"));
+  }
+  // a shape chosen on the device that QtDMM does not know: what all can do
+  if (!c.shapes.isEmpty())
+  {
+    double lowest = c.fMax[size_t(c.shapes.first())];
+    for (const Shape shape : std::as_const(c.shapes))
+      lowest = qMin(lowest, c.fMax[size_t(shape)]);
+    c.fMax[size_t(Shape::Arbitrary)] = lowest;
+  }
+  else if (f.has("fMax"))
+    f.fail("fMax", QStringLiteral("at least one of sine, square, ramp and pulse is expected"));
+
+  c.ampMin = f.real("ampMin", 0.01);
+  c.ampMax = f.real("ampMax", 0);
+  c.offsetMax = f.real("offsetMax", 0);
+  if (c.ampMin <= 0)
+    f.fail("ampMin", QStringLiteral("a number above 0 is expected"));
+  if (f.has("ampMax") && c.ampMax <= c.ampMin)
+    f.fail("ampMax", QStringLiteral("a number above \"ampMin\" is expected"));
+  if (f.has("offsetMax") && c.offsetMax <= 0)
+    f.fail("offsetMax", QStringLiteral("a number above 0 is expected"));
+  for (const char *key : { "fMax", "ampMax", "offsetMax" })
+    if (!f.has(key) && missing.isEmpty())
+      missing = where + '"' + QLatin1String(key) + '"';
+  unknown << f.unknown() << highest.unknown();
+  return c;
+}
+
+void readGenerator(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
+{
+  using Shape = FunctionGenerator::Shape;
+  using Value = FunctionGenerator::Value;
+  Fields f(root.object("generator"), QStringLiteral("\"generator\" "), error);
+  ScpiGenerator g;
+  QString missing;
+
+  f.has("channels");
+  const QJsonArray channels = f.value("channels").toArray();
+  if (channels.isEmpty() || channels.size() > FunctionGenerator::kMaxChannels)
+    f.fail("channels", QStringLiteral("a list of 1 to %1 channels is expected").arg(FunctionGenerator::kMaxChannels));
+  else
+    for (const QJsonValue &channel : channels)
+      g.channels << readGeneratorChannel(channel, int(g.channels.size()) + 1, error, unknown, missing);
+
+  const ChannelLines lines { g.channels.size() > 1 };
+  auto value = [&g](Value v) -> QByteArray & { return g.values[size_t(v)]; };
+  value(Value::Frequency) = lines.setting(f, "frequency");
+  value(Value::Amplitude) = lines.setting(f, "amplitude");
+  for (const char *key : { "frequency", "amplitude" })
+    if (f.text(key).isEmpty())
+      f.fail(key, QStringLiteral("it is missing"));
+  g.amplitudeUnit = lines.setting(f, "amplitudeUnit");
+  g.shape = lines.setting(f, "shape");
+  value(Value::Offset) = lines.setting(f, "offset");
+  value(Value::Duty) = lines.setting(f, "duty");
+  value(Value::Symmetry) = lines.setting(f, "symmetry");
+  for (FunctionGenerator::ChannelInfo &c : g.channels)
+  {
+    c.duty = !value(Value::Duty).isEmpty();
+    c.symmetry = !value(Value::Symmetry).isEmpty();
+  }
+
+  Fields names(f.object("shapes"), QStringLiteral("\"generator\" \"shapes\" "), error);
+  for (int k = 0; k < FunctionGenerator::kBasicShapes; ++k)
+  {
+    const QByteArray key = FunctionGenerator::shapeName(Shape(k)).toLatin1();
+    if (!names.has(key))
+      continue;
+    const QByteArray name = names.line(key);
+    if (name.isEmpty() || !std::all_of(name.cbegin(), name.cend(), [](char c) { return isalnum(uchar(c)) || c == '_'; }))
+      names.fail(key, QStringLiteral("the shape's name as the instrument has it is expected"));
+    g.shapeNames[size_t(k)] = name;
+  }
+
+  Fields output(f.object("output"), QStringLiteral("\"generator\" \"output\" "), error);
+  g.outputQuery = lines.question(output, "query");
+  g.outputOn = lines.switching(output, "on");
+  g.outputOff = lines.switching(output, "off");
+  if (!g.outputOff.isEmpty() && g.outputOn.compare(g.outputOff, Qt::CaseInsensitive) == 0)
+    output.fail("off", QStringLiteral("it is the same as \"on\""));
+  unknown << f.unknown() << names.unknown() << output.unknown();
+
+  // everything or nothing, as for a supply; without the offset's command
+  // QtDMM would not know how far the peaks go
+  const bool sets = !(g.shape + value(Value::Offset) + value(Value::Duty) + value(Value::Symmetry) + g.outputOn + g.outputOff).isEmpty();
+  auto need = [&missing](const QByteArray &line, const char *what)
+  {
+    if (line.isEmpty() && missing.isEmpty())
+      missing = QStringLiteral("\"generator\" ") + QLatin1String(what);
+  };
+  need(g.shape, "\"shape\"");
+  need(value(Value::Offset), "\"offset\"");
+  need(g.outputQuery, "\"output\" \"query\"");
+  need(g.outputOn, "\"output\" \"on\"");
+  need(g.outputOff, "\"output\" \"off\"");
+  if (!missing.isEmpty())
+  {
+    if (sets)
+      d.readOnly = missing;
+    for (QByteArray *command : { &g.shape, &value(Value::Offset), &value(Value::Duty), &value(Value::Symmetry), &g.outputQuery, &g.outputOn, &g.outputOff })
+      command->clear();
+  }
+  d.generator = g;
 }
 
 void readValues(Fields &root, ScpiDescription &d, QString *error, QStringList &unknown)
@@ -468,8 +608,11 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
     if (d.model.isEmpty())
       root.fail("model", QStringLiteral("it is missing"));
     const bool supply = root.has("supply");
+    const bool generator = root.has("generator");
     if (supply)
       d.type = DeviceType::PowerSupply;
+    else if (generator)
+      d.type = DeviceType::FunctionGenerator;
     if (const QString type = root.text("type"); !type.isEmpty())
     {
       if (const auto known = DeviceType::fromId(type))
@@ -478,12 +621,16 @@ std::optional<ScpiDescription> ScpiDescription::fromJson(const QByteArray &json,
         root.fail("type", QStringLiteral("no kind of device: ") + type);
     }
     readIdn(root, d);
-    d.interval = supply ? root.number("interval", kSupplyInterval, 50, kSupplyIntervalAtMost) : root.number("interval", d.interval, 50, kIntervalAtMost);
+    d.interval = supply || generator ? root.number("interval", kSupplyInterval, 50, kSupplyIntervalAtMost) : root.number("interval", d.interval, 50, kIntervalAtMost);
     readSerial(root, d, &why, left);
-    if (root.has("values") && supply)
-      root.fail("supply", QStringLiteral("\"values\" cannot be given too"));
+    if (supply && generator)
+      root.fail("supply", QStringLiteral("\"generator\" cannot be given too"));
+    else if (root.has("values") && (supply || generator))
+      root.fail(supply ? "supply" : "generator", QStringLiteral("\"values\" cannot be given too"));
     else if (supply)
       readSupply(root, d, &why, left);
+    else if (generator)
+      readGenerator(root, d, &why, left);
     else
       readValues(root, d, &why, left);
     readKeys(root, d, &why, left);
@@ -514,7 +661,11 @@ DmmDecoder::DMMInfo ScpiDescription::info() const
   info.stopBits = stopBits;
   info.parity = parity;
   info.display = 1000000;
-  info.channels = supply ? supply->channelCount() * DecoderScpiPsu::kValuesPerChannel : int(values.size());
+  info.channels = int(values.size());
+  if (supply)
+    info.channels = supply->channelCount() * DecoderScpiPsu::kValuesPerChannel;
+  else if (generator)
+    info.channels = generator->channelCount() * DecoderRigolDG::kValuesPerChannel;
   return info;
 }
 
@@ -538,7 +689,9 @@ QStringList ScpiDescription::loadDir(const QString &dir)
     if (error.isEmpty())
       if (const auto description = fromJson(file.readAll(), &error, &unknown);
           description && add(*description, &error) && !description->readOnly.isEmpty())
-        problems << prefix + QStringLiteral("the supply is only measured, not set: %1 is missing").arg(description->readOnly);
+        problems << prefix + (description->generator ? QStringLiteral("the generator is only read, not set: %1 is missing")
+                                                     : QStringLiteral("the supply is only measured, not set: %1 is missing"))
+                              .arg(description->readOnly);
     if (!error.isEmpty())
       problems << prefix + error;
     else if (!unknown.isEmpty())

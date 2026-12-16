@@ -120,6 +120,12 @@ bool FunctionGenerator::hasValue(Shape shape, Value v)
   }
 }
 
+bool FunctionGenerator::takes(int ch, Value v) const
+{
+  const ChannelInfo info = channel(ch);
+  return hasValue(state(ch).shape, v) && (v != Value::Duty || info.duty) && (v != Value::Symmetry || info.symmetry);
+}
+
 double FunctionGenerator::minimum(int ch, Value v) const
 {
   const ChannelInfo info = channel(ch);
@@ -244,7 +250,7 @@ bool FunctionGenerator::requestShape(int ch, Shape shape, const QString &arbitra
 
 bool FunctionGenerator::requestValue(int ch, Value v, double value)
 {
-  if (!sendable(ch) || std::isnan(value) || !hasValue(m_states[ch].shape, v))
+  if (!sendable(ch) || std::isnan(value) || !takes(ch, v))
     return false;
   const double r = limited(ch, v, value);
   m_states[ch].requested[size_t(v)] = r;

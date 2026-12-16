@@ -14,6 +14,7 @@ ScpiFunctionGenerator::ScpiFunctionGenerator(MeterConnection *connection, const 
     m_generator.channels.resize(kMaxChannels);
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiFunctionGenerator::gotAnswer);
+  connect(connection, &MeterConnection::scpiRefused, this, &ScpiFunctionGenerator::gotRefusal);
   new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
 }
 
@@ -54,6 +55,19 @@ void ScpiFunctionGenerator::sendOff(int ch, bool dropOthers)
 {
   m_connection->queueScpiOff(ScpiGenerator::onChannel(ch + 1, m_generator.outputQuery),
                              ScpiGenerator::onChannel(ch + 1, m_generator.outputOff), dropOthers);
+}
+
+void ScpiFunctionGenerator::gotRefusal(const QByteArray &query, const QString &message)
+{
+  QByteArrayList settings { m_generator.shape, m_generator.amplitudeUnit };
+  for (const QByteArray &command : m_generator.values)
+    settings << command;
+  for (const QByteArray &command : std::as_const(settings))
+    if (const int ch = m_generator.channelAsked(query, ScpiGenerator::readBack(command)); ch > 0)
+    {
+      failRequest(ch - 1, message);
+      return;
+    }
 }
 
 void ScpiFunctionGenerator::gotShape(int ch, const QString &name)
