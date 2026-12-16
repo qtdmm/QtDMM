@@ -2797,12 +2797,12 @@
 <context>
     <name>DecoderRigolDG</name>
     <message>
-        <location filename="../../src/device/decoders/rigol_dg.cpp" line="85"/>
+        <location filename="../../src/device/decoders/rigol_dg.cpp" line="118"/>
         <source>CH%1 Frequency</source>
         <translation>CH%1 Frequenz</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/rigol_dg.cpp" line="85"/>
+        <location filename="../../src/device/decoders/rigol_dg.cpp" line="118"/>
         <source>CH%1 Amplitude</source>
         <translation>CH%1 Amplitude</translation>
     </message>
@@ -11280,19 +11280,19 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
 </context>
 <context>
-    <name>RigolDgGenerator</name>
-    <message>
-        <location filename="../../src/service/rigoldggenerator.cpp" line="65"/>
-        <source>Not connected</source>
-        <translation>Nicht verbunden</translation>
-    </message>
-</context>
-<context>
     <name>SafeFile</name>
     <message>
         <location filename="../../src/core/safefile.cpp" line="17"/>
         <source>not everything could be written, is the disk full?</source>
         <translation>es konnte nicht alles geschrieben werden, ist der Datenträger voll?</translation>
+    </message>
+</context>
+<context>
+    <name>ScpiFunctionGenerator</name>
+    <message>
+        <location filename="../../src/service/scpifunctiongenerator.cpp" line="23"/>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
     </message>
 </context>
 <context>
