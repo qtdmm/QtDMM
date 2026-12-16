@@ -175,7 +175,7 @@ the readings table the values go by *OWON SPM6103 · Multimeter*.
   meanwhile are collected, the last value goes once the device answered
   (`SET` blinks until then); the front stays live.
 - After connecting, the LCD shows the device's setpoint once, the value
-  turning starts from. With a single channel **EMERGENCY STOP** switches
+  turning starts from. With a single channel **E-Stop** switches
   its output off without asking.
 
 Each channel's measured voltage is a value as a meter's, `CH1 U` ... in V:
