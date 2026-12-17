@@ -26,7 +26,7 @@
 #include "device/meterconnection.h"
 
 struct MeterSetup;
-class QProcess;
+class AlarmActions;
 class ScpiDevice;
 class PowerSupply;
 class FunctionGenerator;
@@ -372,9 +372,7 @@ private:
   QString             m_saveDir;
   std::function<QList<MeterController *>()> m_recordedWith;
   std::optional<bool> m_connectPending;
-  QProcess           *m_external;     ///< an alarm's program that wanted the port: one at a time
-  bool                m_reopenAfter = false;   ///< it closed an open port: open it again when it ends
-  bool                m_externalPending = false;   ///< planned, not started yet
+  AlarmActions       *m_actions = nullptr;
   QString             m_instanceId = "default";
   QString             m_deviceId;
   QString             m_deviceName;

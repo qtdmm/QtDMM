@@ -4,6 +4,7 @@
 #include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
 #include "device/scpi/scpidescription.h"
+#include "service/alarmactions.h"
 #include "service/noderunner.h"
 
 #include <cmath>
@@ -14,7 +15,6 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QHostInfo>
-#include <QProcess>
 #include <QTimer>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -228,7 +228,6 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
   , m_recorder(new RecordingStore(this))
   , m_scpiDevice(new ScpiDevice(this))
   , m_host(host ? host : new ServiceHost(this))
-  , m_external(new QProcess(this))
 {
   qRegisterMetaType<Reading>();
   m_host->scpi()->addDevice(m_scpiDevice);
@@ -241,7 +240,7 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
   {
     m_scpiDevice->setConnected(state == MeterConnection::LinkState::Connected);
     // the gap the recorder stands in is one of a lost connection, not of a silent meter
-    if (state == MeterConnection::LinkState::Error && !m_reopenAfter)
+    if (state == MeterConnection::LinkState::Error && !(m_actions && m_actions->hasPort()))
       m_recorder->setGapCause(SampleFlag::GapLost);
   });
   if (m_dmm)
@@ -261,7 +260,7 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
   // purpose, or the connection lost
   connect(this, &MeterController::staleChanged, m_recorder, [this](bool stale)
   {
-    const quint32 cause = m_reopenAfter ? SampleFlag::GapPause
+    const quint32 cause = m_actions && m_actions->hasPort() ? SampleFlag::GapPause
                           : linkState() == MeterConnection::LinkState::Error ? SampleFlag::GapLost : 0u;
     m_recorder->setStale(stale, cause);
   });
@@ -274,6 +273,21 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
     Q_EMIT markRequested(QColor(0xff, 0x8c, 0x00), tr("Function changed"), true, false);
   });
 
+  AlarmActions::Hooks hooks;
+  hooks.mayStartRecording = [this](QString *why) { return mayStartRecording(why); };
+  hooks.portOpen = [this] { return m_dmm && m_dmm->isOpen(); };
+  hooks.releasePort = [this](bool released)
+  {
+    // the recording goes on: no readings while the program runs
+    if (released)
+      m_recorder->setStale(true, SampleFlag::GapPause);
+    Q_EMIT portReleased(released);
+  };
+  m_actions = new AlarmActions(hooks, this);
+  connect(m_actions, &AlarmActions::error, this, &MeterController::error);
+  connect(m_actions, &AlarmActions::info, this, &MeterController::info);
+  connect(m_actions, &AlarmActions::recordingRequested, this, &MeterController::recordingRequested);
+  connect(m_actions, &AlarmActions::markRequested, this, &MeterController::markRequested);
   connect(m_alarms, &AlarmManager::raised, this, &MeterController::onAlarmRaised);
   connect(m_alarms, &AlarmManager::cleared, this, [this](int index, const Alarm &alarm)
   {
@@ -343,17 +357,6 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
     Q_EMIT markRequested(QColor::fromRgba(RecordingStore::kNoteColor), title, false, true);
   });
   installScpiSources();
-
-  // an alarm's program that had the port to itself has ended: the meter again
-  connect(m_external, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus)
-  {
-    Q_EMIT info(tr("%1 ended with exit code %2").arg(m_external->program()).arg(exitCode));
-    if (m_reopenAfter)
-    {
-      m_reopenAfter = false;
-      Q_EMIT portReleased(false);
-    }
-  });
 
   m_clock.start();
   startTimer(100);   // the stale check and the alarms' time base
@@ -1000,62 +1003,7 @@ void MeterController::onAlarmRaised(int index, const Alarm &alarm, double value)
   const QString text = alarm.message.isEmpty() ? alarm.describe(unit) : alarm.message;
   Q_EMIT error(tr("%1: %2 (%3)").arg(Alarm::title(alarm.name), text, shown));
 
-  QString why;
-  if (alarm.recorder == Alarm::RecorderStart && mayStartRecording(&why))
-    Q_EMIT recordingRequested(true);
-  else if (alarm.recorder == Alarm::RecorderStart)
-    Q_EMIT info(tr("%1: %2").arg(Alarm::title(alarm.name), why));
-  else if (alarm.recorder == Alarm::RecorderStop)
-    Q_EMIT recordingRequested(false);
-  if (alarm.markGraph || alarm.markTable)
-    Q_EMIT markRequested(alarm.color, Alarm::title(alarm.name), alarm.markGraph, alarm.markTable);
-  if (!alarm.command.isEmpty())
-  {
-    QString cmd = alarm.command;
-    cmd.replace("%v", EngNumberValidator::engText(value)).replace("%u", unit).replace("%n", alarm.name);
-    QStringList args = QProcess::splitCommand(cmd);
-    if (!args.isEmpty())
-    {
-      const QString program = args.takeFirst();
-      if (!alarm.disconnect)
-      {
-        if (!QProcess::startDetached(program, args))
-          Q_EMIT error(tr("%1: could not run %2").arg(Alarm::title(alarm.name), program));
-      }
-      else if (m_externalPending || m_external->state() != QProcess::NotRunning)
-        Q_EMIT error(tr("%1: %2 is still running").arg(Alarm::title(alarm.name), m_external->program()));
-      else
-      {
-        // "Disconnect first": the program has the port to itself, the meter
-        // comes back when it has ended. Not here: the alarm raised while the
-        // reader is still on the frame of the port that would close
-        const QString title = Alarm::title(alarm.name);
-        m_externalPending = true;   // a second alarm in the meantime waits for it
-        m_external->setProgram(program);
-        QTimer::singleShot(0, this, [this, title, program, args]
-        {
-          m_externalPending = false;
-          m_reopenAfter = m_dmm && m_dmm->isOpen();
-          if (m_reopenAfter)
-          {
-            // the recording goes on: no readings while the program runs
-            m_recorder->setStale(true, SampleFlag::GapPause);
-            Q_EMIT portReleased(true);
-          }
-          m_external->start(program, args);
-          if (!m_external->waitForStarted(3000))
-          {
-            Q_EMIT error(tr("%1: could not run %2").arg(title, program));
-            if (m_reopenAfter)
-            {
-              m_reopenAfter = false;
-              Q_EMIT portReleased(false);
-            }
-          }
-        });
-      }
-    }
-  }
+  m_actions->raised(alarm, value, unit);
   Q_EMIT alarmRaised(index, alarm, shown, text);
   updateBanner();
 }

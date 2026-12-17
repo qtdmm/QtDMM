@@ -10,6 +10,7 @@
 #include <QtNetwork>
 
 #include "device/meterconnection.h"
+#include "service/alarmactions.h"
 #include "service/metercontroller.h"
 #include "service/scpiserver.h"
 #include "testutil.h"
@@ -284,6 +285,44 @@ int main(int argc, char **argv)
     check(info.value("limit-test").toObject().value("enabled").toBool()
             && !info.value("limit-test").toObject().contains("high-sound"),
           "recordingInfo: the limit test without its sounds");
+  }
+
+  // the actions on their own: a program that wants the port gets it and
+  // gives it back when it could not start; recording and marks as asked
+  {
+    QList<bool> released;
+    AlarmActions::Hooks hooks;
+    hooks.mayStartRecording = [](QString *why) { *why = "busy"; return false; };
+    hooks.portOpen = [] { return true; };
+    hooks.releasePort = [&](bool r) { released << r; };
+    QObject owner;
+    auto *actions = new AlarmActions(hooks, &owner);
+    QStringList errors, infos, marks;
+    QList<bool> asked;
+    QObject::connect(actions, &AlarmActions::error, [&](const QString &e) { errors << e; });
+    QObject::connect(actions, &AlarmActions::info, [&](const QString &e) { infos << e; });
+    QObject::connect(actions, &AlarmActions::recordingRequested, [&](bool start) { asked << start; });
+    QObject::connect(actions, &AlarmActions::markRequested,
+                     [&](const QColor &, const QString &name, bool, bool) { marks << name; });
+    Alarm al;
+    al.name = "hot";
+    al.recorder = Alarm::RecorderStart;
+    al.markTable = true;
+    al.command = "/nonexistent/qtdmm-alarm-test %v";
+    al.disconnect = true;
+    actions->raised(al, 1.5, "V");
+    check(asked.isEmpty() && infos.filter("busy").size() == 1, "AlarmActions: no recording when it may not start, why said");
+    check(marks.size() == 1, "AlarmActions: the mark");
+    check(released.isEmpty(), "AlarmActions: the port is not given away inside the alarm");
+    actions->raised(al, 1.5, "V");
+    check(errors.filter("still running").size() == 1, "AlarmActions: a second program waits for the first");
+    check(waitFor([&] { return released.size() == 2; }), "AlarmActions: port given and taken back");
+    check(released == QList<bool>({ true, false }) && errors.filter("could not run").size() == 1 && !actions->hasPort(),
+          "AlarmActions: a program that did not start gives the port back: " + errors.join('|'));
+    al.recorder = Alarm::RecorderStop;
+    al.command.clear();
+    actions->raised(al, 1.5, "V");
+    check(asked == QList<bool>({ false }), "AlarmActions: stop the recording");
   }
 
   // two meters, one ServiceHost: one server, INSTrument chooses the meter
