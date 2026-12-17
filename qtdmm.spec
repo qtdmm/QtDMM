@@ -45,6 +45,7 @@ rm -rf %{buildroot}%{_datadir}/licenses/%{name}
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.desktop
+desktop-file-validate %{buildroot}%{_datadir}/applications/%{appid}.automation.desktop
 appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/*.metainfo.xml
 QT_QPA_PLATFORM=offscreen %ctest
 
@@ -52,7 +53,9 @@ QT_QPA_PLATFORM=offscreen %ctest
 %license LICENSE assets/icons/sets/LICENSE.breeze assets/icons/sets/LICENSE.oxygen
 %doc AUTHORS README.md CHANGELOG.md
 %{_bindir}/%{name}
+%{_bindir}/%{name}-automation-editor
 %{_datadir}/applications/%{appid}.desktop
+%{_datadir}/applications/%{appid}.automation.desktop
 %{_datadir}/mime/packages/%{appid}.xml
 %{_datadir}/icons/hicolor/*/apps/%{appid}.png
 %{_datadir}/icons/hicolor/scalable/apps/%{appid}.svg

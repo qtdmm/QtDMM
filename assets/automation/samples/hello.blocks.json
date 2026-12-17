@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "blocks": [
+    {"type": "program_start", "x": 40, "y": 60,
+     "next": {"type": "text_print", "inputs": {"TEXT": {"type": "text", "fields": {"TEXT": "Hello, world!"}}},
+     "next": {"type": "variables_set", "fields": {"VAR": "answer"}, "inputs": {"VALUE": {"type": "math_number", "fields": {"NUM": "42"}}},
+     "next": {"type": "controls_repeat", "fields": {"VAR": "i"},
+              "inputs": {"FROM": {"type": "math_number", "fields": {"NUM": "1"}}, "TO": {"type": "math_number", "fields": {"NUM": "3"}}},
+              "statements": {"DO": {"type": "controls_if_else",
+                 "inputs": {"COND": {"type": "logic_compare", "fields": {"OP": ">"},
+                    "inputs": {"A": {"type": "variables_get", "fields": {"VAR": "i"}}, "B": {"type": "math_number", "fields": {"NUM": "1"}}}}},
+                 "statements": {
+                   "DO": {"type": "text_print", "inputs": {"TEXT": {"type": "math_arithmetic", "fields": {"OP": "*"},
+                      "inputs": {"A": {"type": "variables_get", "fields": {"VAR": "i"}}, "B": {"type": "variables_get", "fields": {"VAR": "answer"}}}}}},
+                   "ELSE": {"type": "text_print", "inputs": {"TEXT": {"type": "text", "fields": {"TEXT": "first round"}}}}}}}}}}}
+  ]
+}

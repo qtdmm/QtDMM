@@ -35,4 +35,5 @@ nav:
       - Coding style: dev/coding-style.md
       - SCPI command reference: dev/scpi-commands.md
       - MCP server for test sessions: dev/qtdmm-mcp.md
+      - Automation Editor: dev/automation-editor.md
       - Versions and releases: dev/releasing.md

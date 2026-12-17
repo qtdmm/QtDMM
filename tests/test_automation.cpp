@@ -1,0 +1,333 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "automation/core/blockdefinition.h"
+#include "automation/core/blockmodel.h"
+#include "automation/core/blockregistry.h"
+#include "automation/core/pythongenerator.h"
+
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QTest>
+
+class TestAutomation : public QObject
+{
+  Q_OBJECT
+
+private:
+  BlockRegistry m_registry;
+
+  QJsonObject sample(const QString &name)
+  {
+    QFile f(":/automation/samples/" + name);
+    if (!f.open(QIODevice::ReadOnly))
+      return {};
+    return QJsonDocument::fromJson(f.readAll()).object();
+  }
+
+  // python3 -c ast.parse: the generated code is valid Python (skipped without python3)
+  void checkSyntax(const QString &code)
+  {
+    const QString python = QStandardPaths::findExecutable("python3");
+    if (python.isEmpty())
+      return;
+    QProcess p;
+    p.start(python, {"-I", "-c", "import ast,sys; ast.parse(sys.stdin.read())"});
+    p.write(code.toUtf8());
+    p.closeWriteChannel();
+    QVERIFY(p.waitForFinished(10000));
+    QVERIFY2(p.exitCode() == 0, qPrintable(QString::fromUtf8(p.readAllStandardError()) + "\n" + code));
+  }
+
+private slots:
+  void initTestCase()
+  {
+    QString error;
+    QVERIFY2(m_registry.load(":/automation/blocks/standard.json", &error), qPrintable(error));
+    QVERIFY2(m_registry.load(":/automation/blocks/qtdmm.json", &error), qPrintable(error));
+  }
+
+  // every {NAME} in a template is a field or input of the block, and the other way round
+  void templatesMatchElements()
+  {
+    static const QRegularExpression re("\\{([A-Z_0-9]+)\\}");
+    for (const QString &c : m_registry.categories())
+      for (const QString &t : m_registry.types(c))
+      {
+        const BlockDefinition *d = m_registry.find(t);
+        QSet<QString> used;
+        for (auto it = re.globalMatch(d->python); it.hasNext();)
+        {
+          const QString name = it.next().captured(1);
+          used << name;
+          QVERIFY2(d->element(name), qPrintable(t + ": unknown " + name));
+        }
+        for (const auto &row : d->rows)
+          for (const auto &e : row)
+            if (e.kind != BlockElement::Label)
+              QVERIFY2(used.contains(e.name), qPrintable(t + ": unused " + e.name));
+      }
+  }
+
+  // every block alone in a "when run" stack gives valid Python
+  void everyBlockAloneIsValid()
+  {
+    for (const QString &c : m_registry.categories())
+      for (const QString &t : m_registry.types(c))
+      {
+        BlockModel m(&m_registry);
+        Block *start = m.create("program_start");
+        Block *b = m.create(t);
+        if (b->def->shape == BlockDefinition::Value)
+        {
+          Block *print = m.create("text_print");
+          QVERIFY(m.connectInput(print, "TEXT", b));
+          b = print;
+        }
+        if (b->def->shape == BlockDefinition::Statement)
+          QVERIFY(m.connectNext(start, b));
+        checkSyntax(PythonGenerator().generate(m));
+      }
+  }
+
+  void hello()
+  {
+    BlockModel m(&m_registry);
+    QString error;
+    QVERIFY2(m.fromJson(sample("hello.blocks.json"), &error), qPrintable(error));
+    const QString code = PythonGenerator().generate(m);
+    QCOMPARE(code,
+             "print(\"Hello, world!\")\n"
+             "answer = 42\n"
+             "for i in range(int(1), int(3) + 1):\n"
+             "    if i > 1:\n"
+             "        print(i * answer)\n"
+             "    else:\n"
+             "        print(\"first round\")\n");
+    checkSyntax(code);
+  }
+
+  void diodeCurve()
+  {
+    BlockModel m(&m_registry);
+    QString error;
+    QVERIFY2(m.fromJson(sample("diode_curve.blocks.json"), &error), qPrintable(error));
+    const QString code = PythonGenerator().generate(m);
+    QCOMPARE(code,
+             "import qtdmm\n"
+             "\n"
+             "with qtdmm.connect() as qd:\n"
+             "    psu = qd.device(\"SPM6103\").channel(1)\n"
+             "    dmm = qd.device(\"UT61E\").channel(1)\n"
+             "    table = qd.results([\"U[V]\", \"I[A]\"], name=\"1N4148\")\n"
+             "    psu.current = 0.05\n"
+             "    try:\n"
+             "        psu.output = True\n"
+             "        for u in qtdmm.sweep(0, 0.8, 41, log=False):\n"
+             "            psu.voltage = u\n"
+             "            table.add(u, dmm.wait_stable(0.0005, 1))\n"
+             "    finally:\n"
+             "        psu.output = False\n");
+    checkSyntax(code);
+  }
+
+  // the form block: argparse before connect(), and QtDMM's describe run sees the arguments
+  void form()
+  {
+    BlockModel m(&m_registry);
+    QString error;
+    QVERIFY2(m.fromJson(sample("meter_log.blocks.json"), &error), qPrintable(error));
+    const QString code = PythonGenerator().generate(m);
+    QCOMPARE(code,
+             "import argparse\n"
+             "import qtdmm\n"
+             "import time\n"
+             "\n"
+             "p = argparse.ArgumentParser(description=\"Log a meter into the results table\")\n"
+             "qtdmm.add_device(p, \"--meter\", kind=\"meter\", label=\"Meter\", required=True)\n"
+             "qtdmm.add_option(p, \"--count\", label=\"Readings\", type=int, default=10)\n"
+             "qtdmm.add_option(p, \"--interval\", label=\"Interval [s]\", type=float, default=1)\n"
+             "args = p.parse_args()\n"
+             "with qtdmm.connect() as qd:\n"
+             "    dmm = qd.device(args.meter).channel(1)\n"
+             "    table = qd.results([\"n\", \"value\"], name=\"Meter log\")\n"
+             "    for i in range(int(1), int(args.count) + 1):\n"
+             "        table.add(i, dmm.read(avg=1))\n"
+             "        time.sleep(args.interval)\n");
+    checkSyntax(code);
+
+    // QTDMM_PY: the qtdmm package directory (tools/qtdmm-py); without it this part is skipped
+    const QString pkg = qEnvironmentVariable("QTDMM_PY");
+    const QString python = QStandardPaths::findExecutable("python3");
+    if (pkg.isEmpty() || python.isEmpty())
+      QSKIP("QTDMM_PY not set");
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("QTDMM_DESCRIBE", "1");
+    env.insert("PYTHONPATH", pkg);
+    p.setProcessEnvironment(env);
+    p.start(python, {"-c", code});
+    QVERIFY(p.waitForFinished(10000));
+    const QString out = QString::fromUtf8(p.readAllStandardOutput()).trimmed();
+    QVERIFY2(out.startsWith("QTDMM-ARGS:"), qPrintable(out + QString::fromUtf8(p.readAllStandardError())));
+    const QJsonObject form = QJsonDocument::fromJson(out.mid(11).toUtf8()).object();
+    const QJsonArray args = form.value("arguments").toArray();
+    QCOMPARE(args.size(), 3);
+    QCOMPARE(args.at(0).toObject().value("kind").toString(), QString("device"));
+    QCOMPARE(args.at(0).toObject().value("device").toString(), QString("meter"));
+    QCOMPARE(args.at(1).toObject().value("kind").toString(), QString("int"));
+    QCOMPARE(args.at(2).toObject().value("label").toString(), QString("Interval [s]"));
+  }
+
+  // the form's parameter names: declared by the parameter blocks, picked by the getters
+  void parameterNames()
+  {
+    BlockModel m(&m_registry);
+    QVERIFY(m.fromJson(sample("meter_log.blocks.json")));
+    QCOMPARE(m.declaredNames("parameter"), QStringList({"meter", "count", "interval"}));
+    m.renameReferences("parameter", "count", "readings");
+    const QString code = PythonGenerator().generate(m);
+    QVERIFY(code.contains("int(args.readings)"));
+    QVERIFY(code.contains("time.sleep(args.interval)"));
+  }
+
+  void roundTrip()
+  {
+    BlockModel a(&m_registry), b(&m_registry);
+    QVERIFY(a.fromJson(sample("diode_curve.blocks.json")));
+    const QJsonObject json = a.toJson();
+    QVERIFY(b.fromJson(json));
+    QCOMPARE(b.toJson(), json);
+    QCOMPARE(PythonGenerator().generate(b), PythonGenerator().generate(a));
+  }
+
+  // nested operators keep their grouping: (a + b) * c, not a + b * c
+  void precedence()
+  {
+    BlockModel m(&m_registry);
+    Block *print = m.create("text_print");
+    Block *mul = m.create("math_arithmetic");
+    m.setField(mul, "OP", "*");
+    Block *add = m.create("math_arithmetic");
+    Block *cmp = m.create("logic_compare");
+    QVERIFY(m.connectInput(mul, "A", add));
+    QVERIFY(m.connectInput(cmp, "A", mul));
+    QVERIFY(m.connectInput(print, "TEXT", cmp));
+    QCOMPARE(PythonGenerator().generate(m), QString("print(((0 + 0) * 0) == 0)\n"));
+  }
+
+  void typeCheck()
+  {
+    BlockModel m(&m_registry);
+    Block *iff = m.create("controls_if");
+    Block *num = m.create("math_number");
+    Block *cmp = m.create("logic_compare");
+    QVERIFY(!m.connectInput(iff, "COND", num));   // Number into a Boolean input
+    QVERIFY(m.connectInput(iff, "COND", cmp));
+    Block *read = m.create("qtdmm_read");
+    QVERIFY(!m.connectInput(read, "DEV", m.create("text")));
+    QVERIFY(m.connectInput(read, "DEV", m.create("qtdmm_device")));
+  }
+
+  // a block cannot go into its own subtree
+  void noCycles()
+  {
+    BlockModel m(&m_registry);
+    Block *outer = m.create("controls_while");
+    Block *inner = m.create("controls_while");
+    QVERIFY(m.connectStatement(outer, "DO", inner));
+    m.detach(outer, {});
+    QVERIFY(!m.connectStatement(inner, "DO", outer));
+    QVERIFY(!m.connectNext(inner, outer));
+  }
+
+  // inserting into a stack keeps the blocks that were there
+  void insertKeepsChain()
+  {
+    BlockModel m(&m_registry);
+    Block *a = m.create("procedures_call");
+    Block *b = m.create("procedures_call");
+    Block *c = m.create("procedures_call");
+    QVERIFY(m.connectNext(a, c));
+    QVERIFY(m.connectNext(a, b));
+    QCOMPARE(a->next, b);
+    QCOMPARE(b->next, c);
+    QCOMPARE(m.roots().size(), 1);
+  }
+
+  void identifiersAndText()
+  {
+    QVERIFY(PythonGenerator::isIdentifier("u_1"));
+    QVERIFY(!PythonGenerator::isIdentifier("1u"));
+    QVERIFY(!PythonGenerator::isIdentifier("my var"));
+    QVERIFY(!PythonGenerator::isIdentifier("for"));
+    QCOMPARE(PythonGenerator::quote("a\"b\\c\nd"), QString("\"a\\\"b\\\\c\\nd\""));
+
+    BlockModel m(&m_registry);
+    Block *set = m.create("variables_set");
+    m.setField(set, "VAR", "not valid");   // the editor refuses it; the generator falls back
+    QCOMPARE(PythonGenerator().generate(m), QString("x = None\n"));
+  }
+
+  void variables()
+  {
+    BlockModel m(&m_registry);
+    QVERIFY(m.fromJson(sample("hello.blocks.json")));
+    QCOMPARE(m.variables(), QStringList({"answer", "i"}));
+    m.renameVariable("answer", "result");
+    QCOMPARE(m.variables(), QStringList({"i", "result"}));
+    const QString code = PythonGenerator().generate(m);
+    QVERIFY(code.contains("result = 42\n"));
+    QVERIFY(code.contains("print(i * result)\n"));
+    QVERIFY(!code.contains("answer"));
+  }
+
+  // as in Blockly: a declared variable stays without users; deleting it takes its blocks
+  void variablesLiveInTheModel()
+  {
+    BlockModel m(&m_registry);
+    Block *set = m.create("variables_set");
+    m.setField(set, "VAR", "speed");
+    m.adoptUsedVariables();
+    QVERIFY(m.addVariable("unused"));
+    QVERIFY(!m.addVariable("unused"));
+    QVERIFY(!m.addVariable("not valid"));
+    m.remove(set);
+    QCOMPARE(m.variables(), QStringList({"speed", "unused"}));
+
+    BlockModel copy(&m_registry);
+    QVERIFY(copy.fromJson(m.toJson()));
+    QCOMPARE(copy.variables(), QStringList({"speed", "unused"}));
+
+    Block *start = m.create("program_start");
+    Block *a = m.create("variables_set");
+    Block *b = m.create("text_print");
+    Block *get = m.create("variables_get");
+    m.setField(a, "VAR", "speed");
+    m.setField(get, "VAR", "speed");
+    QVERIFY(m.connectNext(start, a));
+    QVERIFY(m.connectNext(a, b));
+    QVERIFY(m.connectInput(b, "TEXT", get));
+    QCOMPARE(m.variableUses("speed"), 2);
+    m.deleteVariable("speed");
+    QCOMPARE(m.variables(), QStringList({"unused"}));
+    QCOMPARE(start->next, b);   // the print below the deleted block moved up
+    QVERIFY(!b->inputs.value("TEXT"));
+  }
+
+  void unknownTypeIsReported()
+  {
+    BlockModel m(&m_registry);
+    QString error;
+    const QJsonObject doc{{"format", 1}, {"blocks", QJsonArray{QJsonObject{{"type", "no_such_block"}}}}};
+    QVERIFY(!m.fromJson(doc, &error));
+    QVERIFY(error.contains("no_such_block"));
+    QVERIFY(m.isEmpty());
+  }
+};
+
+QTEST_GUILESS_MAIN(TestAutomation)
+#include "test_automation.moc"

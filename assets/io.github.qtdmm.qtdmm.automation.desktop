@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The QtDMM developers
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=QtDMM Automation Editor
+GenericName=Measurement Script Editor
+GenericName[de]=Editor für Messskripte
+Comment=Build Python scripts for QtDMM from blocks
+Comment[de]=Python-Skripte für QtDMM aus Blöcken bauen
+Exec=qtdmm-automation-editor %F
+Icon=io.github.qtdmm.qtdmm
+Terminal=false
+Categories=Science;Electronics;
+Keywords=automation;blocks;python;script;measurement;QtDMM;
+Keywords[de]=Automatisierung;Blöcke;Python;Skript;Messung;QtDMM;

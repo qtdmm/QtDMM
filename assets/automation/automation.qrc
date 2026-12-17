@@ -1,0 +1,12 @@
+<!-- Copyright (c) 2026 The QtDMM developers -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<RCC>
+  <qresource prefix="/automation">
+    <file>blocks/standard.json</file>
+    <file>blocks/qtdmm.json</file>
+    <file>samples/hello.blocks.json</file>
+    <file>samples/diode_curve.blocks.json</file>
+    <file>samples/meter_log.blocks.json</file>
+    <file alias="qtdmm.svg">../icons/app/qtdmm.svg</file>
+  </qresource>
+</RCC>
