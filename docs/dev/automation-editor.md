@@ -8,6 +8,15 @@ its own menu entry (`io.github.qtdmm.qtdmm.automation.desktop`). It shares
 no code with `qtdmm_core`; the main build leaves `src/automation/` out
 (`cmake/automation.cmake` builds it).
 
+## Packages
+
+- Linux: `bin/qtdmm-automation-editor` and its desktop file next to QtDMM's
+  (deb, rpm via `qtdmm.spec`, Flatpak exports it by the app id prefix).
+- Windows: `bin\qtdmm-automation-editor.exe` in QtDMM's installation, its
+  own windeployqt run, a start menu entry (`CPACK_PACKAGE_EXECUTABLES`).
+- macOS: its own bundle, `QtDMM Automation Editor.app`, in the same .dmg;
+  the CI checks its libraries, signs it ad hoc and starts it (`--version`).
+
 ## Layout
 
 - `src/automation/core/` (QtCore only, library `qtdmm_automation_core`)
@@ -74,4 +83,4 @@ ctest).
 
 ## Open
 
-- the start block "when an alarm raises"
+- the start block "when an alarm raises" (not in stage 1)

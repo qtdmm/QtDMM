@@ -34,7 +34,7 @@ string(APPEND _qrc "  </qresource>\n</RCC>\n")
 file(WRITE ${CMAKE_BINARY_DIR}/automation_i18n.qrc "${_qrc}")
 qt_add_resources(QTDMM_AUTOMATION_I18N ${CMAKE_BINARY_DIR}/automation_i18n.qrc)
 
-add_executable(qtdmm-automation-editor WIN32
+add_executable(qtdmm-automation-editor WIN32 MACOSX_BUNDLE
 	src/automation/main.cpp
 	src/automation/ui/automationwindow.cpp src/automation/ui/automationwindow.h
 	src/automation/ui/blockitem.cpp src/automation/ui/blockitem.h
@@ -48,6 +48,9 @@ add_executable(qtdmm-automation-editor WIN32
 	src/ui/tilebutton.cpp src/ui/tilebutton.h
 	${QTDMM_AUTOMATION_RES}
 	${QTDMM_AUTOMATION_I18N}
+	## QtDMM's icon for the .exe and the bundle (CMakeLists.txt)
+	${WIN_RESOURCES}
+	${MAC_RESOURCES}
 )
 target_link_libraries(qtdmm-automation-editor PRIVATE qtdmm_automation_core Qt6::Widgets)
 
@@ -56,9 +59,28 @@ if (QTDMM_WARNING_FLAGS)
 	target_compile_options(qtdmm-automation-editor PRIVATE ${QTDMM_WARNING_FLAGS})
 endif()
 
+if(APPLE)
+	## its own bundle next to QtDMM's: "QtDMM Automation Editor.app" in the .dmg
+	set_target_properties(qtdmm-automation-editor PROPERTIES
+		MACOSX_BUNDLE_BUNDLE_NAME "QtDMM Automation Editor"
+		MACOSX_BUNDLE_GUI_IDENTIFIER "org.qtdmm.automation"
+		MACOSX_BUNDLE_ICON_FILE qtdmm.icns)
+endif()
+
 install(TARGETS qtdmm-automation-editor
+	BUNDLE DESTINATION .
 	RUNTIME DESTINATION bin
 )
+if(WIN32)
+	## the Qt DLLs and plugins it needs, into the same bin\ as QtDMM's
+	## (windeployqt; cpack runs it, with the menu entry from cmake/deploy.cmake)
+	qt_generate_deploy_app_script(
+		TARGET qtdmm-automation-editor
+		OUTPUT_SCRIPT automation_deploy_script
+		NO_UNSUPPORTED_PLATFORM_ERROR
+	)
+	install(SCRIPT ${automation_deploy_script})
+endif()
 if (UNIX AND NOT APPLE)
 	install(FILES assets/io.github.qtdmm.qtdmm.automation.desktop DESTINATION share/applications)
 endif()

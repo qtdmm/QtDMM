@@ -96,6 +96,7 @@ jobs:
         $dir = "$env:RUNNER_TEMP\qtdmm-install"
         Start-Process $setup.FullName -ArgumentList '/VERYSILENT','/SP-','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$dir" -Wait
         if (!(Test-Path "$dir\bin\qtdmm.exe")) { throw "the installer put no bin\qtdmm.exe" }
+        if (!(Test-Path "$dir\bin\qtdmm-automation-editor.exe")) { throw "the installer put no bin\qtdmm-automation-editor.exe" }
         if (!(Test-Path "$dir\unins000.exe")) { throw "no unins000.exe at the top of the installation" }
         Start-Process "$dir\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
 
