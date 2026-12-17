@@ -230,9 +230,9 @@ int main(int argc, char **argv)
     Alarm al;
     al.condition = Alarm::Above;
     AlarmDlg one(al, units);
-    // the condition, the sound, its repeat, the recording and the two
-    // scripts: no seventh one
-    check(one.findChildren<QComboBox *>().size() == 6, "alarm: one value, no choice of value");
+    // the condition, the sound, its repeat, the recording, the output
+    // switching (action, device, channel) and the two scripts: no tenth one
+    check(one.findChildren<QComboBox *>().size() == 9, "alarm: one value, no choice of value");
     AlarmDlg dlg(al, units, { "1: CO2 (ppm)", "2: Temperature (°C)", "3: Humidity (%)" });
     QComboBox *value = nullptr;
     for (QComboBox *c : dlg.findChildren<QComboBox *>())

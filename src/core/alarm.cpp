@@ -73,6 +73,9 @@ QJsonObject Alarm::toJson() const
   o["recorder"] = recorder == RecorderStart ? "start" : recorder == RecorderStop ? "stop" : "none";
   o["mark-graph"] = markGraph;
   o["mark-table"] = markTable;
+  o["output"] = output == OutputOn ? "on" : output == OutputOff ? "off" : "none";
+  o["output-device"] = outputDevice;
+  o["output-channel"] = outputChannel;
   return o;
 }
 
@@ -115,6 +118,10 @@ Alarm Alarm::fromJson(const QJsonObject &o)
   al.recorder = rec == "start" ? RecorderStart : rec == "stop" ? RecorderStop : RecorderNone;
   al.markGraph = o["mark-graph"].toBool(true);
   al.markTable = o["mark-table"].toBool(true);
+  const QString out = o["output"].toString();
+  al.output = out == "on" ? OutputOn : out == "off" ? OutputOff : OutputNone;
+  al.outputDevice = o["output-device"].toString();
+  al.outputChannel = o["output-channel"].toInt(-1);
   return al;
 }
 
@@ -143,8 +150,12 @@ QString Alarm::listWithoutPrograms(const QString &json, bool *removed)
   QList<Alarm> alarms = listFromJson(json);
   for (Alarm &a : alarms)
   {
-    if (removed && !(a.command.trimmed().isEmpty() && a.script.isEmpty() && a.clearScript.isEmpty()))
+    if (removed && !(a.command.trimmed().isEmpty() && a.script.isEmpty() && a.clearScript.isEmpty()
+                     && a.output != OutputOn))
       *removed = true;
+    // switching off is a safety action and stays; switching on does not come from someone else
+    if (a.output == OutputOn)
+      a.output = OutputNone;
     a.command.clear();
     a.script.clear();
     a.clearScript.clear();

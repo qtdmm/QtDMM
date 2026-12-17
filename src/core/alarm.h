@@ -17,6 +17,7 @@ struct Alarm
 {
   enum Condition { Below, Above, Outside, Inside, Overload, NoReadings };
   enum RecorderAction { RecorderNone, RecorderStart, RecorderStop };
+  enum OutputAction { OutputNone, OutputOn, OutputOff };
   /// How often the sound plays, a second from start to start; never longer
   /// than the alarm is raised and not acknowledged.
   enum Repeat { Once, WhileRaised, Times };
@@ -53,6 +54,11 @@ struct Alarm
   RecorderAction recorder = RecorderNone;
   bool markGraph = true;
   bool markTable = true;
+  /// Switch an output when it raises (only then: an output it switched off
+  /// stays off when the alarm clears, a safety cut-off must not undo itself).
+  OutputAction output = OutputNone;
+  QString outputDevice;      ///< the device with the output (MeterController::source())
+  int outputChannel = -1;    ///< 0-based; -1 every shown channel
 
   QJsonObject toJson() const;
   static Alarm fromJson(const QJsonObject &o);
@@ -61,7 +67,7 @@ struct Alarm
   static QList<Alarm> listFromJson(const QString &json);
   static QString listToJson(const QList<Alarm> &alarms);
   /// The alarms of @p json from a file of someone else (a workspace): no
-  /// program, the port kept open, no sound from a file; @p removed tells
+  /// program, no output switched on, the port kept open, no sound from a file; @p removed tells
   /// whether one had a program.
   static QString listWithoutPrograms(const QString &json, bool *removed = nullptr);
   /// @p sound, "beep" when it names a file: a path like //host/share/x.wav

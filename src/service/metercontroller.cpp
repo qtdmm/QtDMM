@@ -290,6 +290,7 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
   connect(m_actions, &AlarmActions::info, this, &MeterController::info);
   connect(m_actions, &AlarmActions::recordingRequested, this, &MeterController::recordingRequested);
   connect(m_actions, &AlarmActions::markRequested, this, &MeterController::markRequested);
+  connect(m_actions, &AlarmActions::outputRequested, this, &MeterController::outputRequested);
   connect(m_alarms, &AlarmManager::raised, this, &MeterController::onAlarmRaised);
   connect(m_alarms, &AlarmManager::cleared, this, [this](int index, const Alarm &alarm)
   {
@@ -1143,7 +1144,7 @@ void MeterController::installScpiSources()
   };
   // a client sets what an alarm watches and when it rings; what it does on
   // this computer (sound, program) stays as it was, a new one beeps
-  s.defineAlarm = [this](const QJsonObject &o)
+  s.defineAlarm = [this](const QJsonObject &o, bool outputs)
   {
     QList<Alarm> list = m_alarms->alarms();
     Alarm al = Alarm::fromJson(o);
@@ -1153,6 +1154,15 @@ void MeterController::installScpiSources()
     al.clearSound = local.clearSound;
     al.command = local.command;
     al.disconnect = local.disconnect;
+    // without the permission to switch outputs the switching stays as it was
+    if (!outputs)
+    {
+      if (al.output != local.output || (al.output != Alarm::OutputNone
+          && (al.outputDevice != local.outputDevice || al.outputChannel != local.outputChannel)))
+        return QStringLiteral("-203,Command protected; remote control of outputs is off, the alarm may not switch one");
+      al.outputDevice = local.outputDevice;
+      al.outputChannel = local.outputChannel;
+    }
     if (it != list.end())
       *it = al;
     else

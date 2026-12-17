@@ -79,6 +79,12 @@ What happens when an alarm raises; tick any of them:
   recording; and **in the
   readings table** - the row gets the colour.
 - **Recording** - start or stop a recording.
+- **Output switching** - switch an output of an open supply or generator
+  on or off when the alarm raises: one channel or all shown channels. It
+  is not switched back when the alarm clears: a supply cut off for safety
+  stays off until you switch it on again. Switching off works even while
+  remote control is not allowed. An alarm from a workspace someone else
+  saved keeps *switch off*, but never switches an output on.
 - **Run program** - a command line; `%v` is the value, `%u` its unit,
   `%n` the alarm's name. That is the hook for anything else: a
   notification (`notify-send "%n" "%v%u"`), a mail, a webhook with `curl`,

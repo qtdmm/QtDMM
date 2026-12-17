@@ -2318,7 +2318,8 @@ QString ScpiServer::defineAlarm(const Command &cmd, bool &isQuery)
     return refuse(isQuery, -224, "Illegal parameter value; one alarm as a JSON object");
   if (doc.object().value("name").toString().trimmed().isEmpty())
     return refuse(isQuery, -224, "Illegal parameter value; the alarm needs a name");
-  const QString error = src.defineAlarm(doc.object());
+  // an alarm that switches an output only from a client that may switch
+  const QString error = src.defineAlarm(doc.object(), outputsAllowed());
   if (!error.isEmpty())
     pushError(error.section(',', 0, 0).toInt(), error.section(',', 1));
   return {};

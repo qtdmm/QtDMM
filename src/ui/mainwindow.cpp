@@ -4092,7 +4092,7 @@ void MainWindow::addAlarm(const ValueRef &value)
   Alarm al;
   al.name = AlarmPrefs::alarmName(int(alarms.size()) + 1);
   al.value = ValueRef(value.id);
-  AlarmDlg dlg(al, device.units, device.valueNames, this, device.scripts);
+  AlarmDlg dlg(al, device.units, device.valueNames, this, device.scripts, device.outputs);
   QPointer<MeterController> meter(ctl);
   if (dlg.exec() != QDialog::Accepted || !meter)
     return;

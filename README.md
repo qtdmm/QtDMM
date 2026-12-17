@@ -69,7 +69,7 @@ Source code and bug reports: <https://github.com/qtdmm/QtDMM>.
 - Readings table: every value the meter sent, with time, mode and range
   (see [Readings table](docs/user/readings-table.md))
 - PASS/FAIL limit test with tolerance (see [Limit test](docs/user/limit-test.md))
-- Alarms: banner, sound, popup, program or recorder start/stop when a
+- Alarms: banner, sound, popup, program, recorder start/stop or output on/off when a
   reading leaves its range, overloads or stops coming (see [Alarms](docs/user/alarms.md))
 
 **Record and export**

@@ -35,6 +35,8 @@ void AlarmActions::raised(const Alarm &alarm, double value, const QString &unit)
     Q_EMIT recordingRequested(false);
   if (alarm.markGraph || alarm.markTable)
     Q_EMIT markRequested(alarm.color, Alarm::title(alarm.name), alarm.markGraph, alarm.markTable);
+  if (alarm.output != Alarm::OutputNone && !alarm.outputDevice.isEmpty())
+    Q_EMIT outputRequested(alarm.outputDevice, alarm.outputChannel, alarm.output == Alarm::OutputOn, Alarm::title(alarm.name));
   if (!alarm.command.isEmpty())
     runCommand(alarm, value, unit);
   if (!alarm.script.isEmpty())
