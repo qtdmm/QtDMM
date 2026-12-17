@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "variables": ["dmm", "i", "table"],
+  "blocks": [
+    {"type": "qtdmm_form", "x": 40, "y": 60, "fields": {"DESC": "Log a meter into the results table"},
+     "statements": {"PARAMS":
+       {"type": "qtdmm_param_device", "fields": {"NAME": "meter", "KIND": "\"meter\"", "LABEL": "Meter"},
+        "next": {"type": "qtdmm_param_number", "fields": {"NAME": "count", "TYPE": "int", "DEFAULT": "10", "LABEL": "Readings"},
+        "next": {"type": "qtdmm_param_number", "fields": {"NAME": "interval", "TYPE": "float", "DEFAULT": "1", "LABEL": "Interval [s]"}}}}},
+     "next": {"type": "qtdmm_connect", "statements": {"DO":
+       {"type": "variables_set", "fields": {"VAR": "dmm"}, "inputs": {"VALUE": {"type": "qtdmm_param_device_get", "fields": {"NAME": "meter", "CHANNEL": "1"}}},
+        "next": {"type": "qtdmm_results", "fields": {"VAR": "table", "COLUMNS": "n, value", "NAME": "Meter log"},
+        "next": {"type": "controls_repeat", "fields": {"VAR": "i"},
+          "inputs": {"FROM": {"type": "math_number", "fields": {"NUM": "1"}}, "TO": {"type": "qtdmm_param_get", "fields": {"NAME": "count"}}},
+          "statements": {"DO": {"type": "qtdmm_results_add", "fields": {"VAR": "table"},
+             "inputs": {"A": {"type": "variables_get", "fields": {"VAR": "i"}},
+                        "B": {"type": "qtdmm_read", "fields": {"AVG": "1"}, "inputs": {"DEV": {"type": "variables_get", "fields": {"VAR": "dmm"}}}}},
+             "next": {"type": "qtdmm_sleep", "inputs": {"SECONDS": {"type": "qtdmm_param_get", "fields": {"NAME": "interval"}}}}}}}}}}}}
+  ]
+}

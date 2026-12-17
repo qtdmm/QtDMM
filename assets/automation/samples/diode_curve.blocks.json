@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "blocks": [
+    {"type": "program_start", "x": 40, "y": 60,
+     "next": {"type": "qtdmm_connect", "statements": {"DO":
+       {"type": "qtdmm_device_var", "fields": {"VAR": "psu", "NAME": "SPM6103", "CHANNEL": "1"},
+        "next": {"type": "qtdmm_device_var", "fields": {"VAR": "dmm", "NAME": "UT61E", "CHANNEL": "1"},
+        "next": {"type": "qtdmm_results", "fields": {"VAR": "table", "COLUMNS": "U[V], I[A]", "NAME": "1N4148"},
+        "next": {"type": "qtdmm_set", "fields": {"WHAT": "current"},
+                 "inputs": {"DEV": {"type": "qtdmm_device_get", "fields": {"VAR": "psu"}}, "VALUE": {"type": "math_number", "fields": {"NUM": "0.05"}}},
+        "next": {"type": "qtdmm_finally", "statements": {
+          "DO": {"type": "qtdmm_output", "fields": {"STATE": "True"}, "inputs": {"DEV": {"type": "qtdmm_device_get", "fields": {"VAR": "psu"}}},
+            "next": {"type": "controls_for_each", "fields": {"VAR": "u"},
+              "inputs": {"LIST": {"type": "qtdmm_sweep", "fields": {"N": "41", "LOG": "False"},
+                 "inputs": {"START": {"type": "math_number", "fields": {"NUM": "0"}}, "STOP": {"type": "math_number", "fields": {"NUM": "0.8"}}}}},
+              "statements": {"DO": {"type": "qtdmm_set", "fields": {"WHAT": "voltage"},
+                 "inputs": {"DEV": {"type": "qtdmm_device_get", "fields": {"VAR": "psu"}}, "VALUE": {"type": "variables_get", "fields": {"VAR": "u"}}},
+                 "next": {"type": "qtdmm_results_add", "fields": {"VAR": "table"},
+                   "inputs": {"A": {"type": "variables_get", "fields": {"VAR": "u"}},
+                              "B": {"type": "qtdmm_wait_stable", "fields": {"TOL": "0.0005", "SECONDS": "1"},
+                                    "inputs": {"DEV": {"type": "qtdmm_device_get", "fields": {"VAR": "dmm"}}}}}}}}}},
+          "FINALLY": {"type": "qtdmm_output", "fields": {"STATE": "False"}, "inputs": {"DEV": {"type": "qtdmm_device_get", "fields": {"VAR": "psu"}}}}}}}}}}}}}
+  ]
+}

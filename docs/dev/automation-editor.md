@@ -1,0 +1,58 @@
+<!-- Copyright (c) 2026 The QtDMM developers -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+# QtDMM Automation Editor
+
+A block editor that writes Python scripts for QtDMM's Python package
+(`tools/qtdmm-py`). It is its own program, `qtdmm-automation-editor`, with
+its own menu entry (`io.github.qtdmm.qtdmm.automation.desktop`). It shares
+no code with `qtdmm_core`; the main build leaves `src/automation/` out
+(`cmake/automation.cmake` builds it).
+
+## Layout
+
+- `src/automation/core/` (QtCore only, library `qtdmm_automation_core`)
+  - `BlockDefinition`, `BlockRegistry`: the blocks, read from JSON
+  - `Block`, `BlockModel`: the workspace; blocks, connections (type-checked,
+    no cycles), variables, declared names (form parameters); JSON with
+    `format` 1
+  - `PythonGenerator`: template substitution per block, operator
+    precedence by `order`, imports collected at the top
+- `src/automation/ui/`: `AutomationWindow`, `WorkspaceView` (drag, snap,
+  inline editing, zoom), `FlyoutView` (the palette), `BlockItem` (shapes and
+  layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo)
+- `assets/automation/blocks/`: `standard.json` (logic, loops, math, text,
+  lists, variables, functions), `qtdmm.json` (Form, QtDMM, Bench)
+- `assets/automation/samples/`: the samples of the toolbar
+
+## A block
+
+```json
+{ "type": "qtdmm_read", "category": "QtDMM", "colour": "#c0662b", "shape": "value", "output": "Number",
+  "rows": [ [ { "label": "reading of" }, { "input": "DEV", "check": ["Device"], "empty": "None" },
+              { "label": "mean of" }, { "field": "AVG", "kind": "number", "default": "1" } ] ],
+  "python": "{DEV}.read(avg={AVG})" }
+```
+
+Rows hold labels, fields (`text`, `number`, `identifier`, `variable`,
+`reference`, `dropdown`, `stringlist`), value inputs and statement inputs.
+A field with `"declares": "parameter"` names something; a `reference` field
+with `"refers": "parameter"` offers those names.
+
+## The form
+
+The *script with form* block writes an `argparse` parser. QtDMM runs a
+script with `QTDMM_DESCRIBE=1` to read its arguments for the start dialog,
+so the parser comes before `qtdmm.connect()`.
+
+## Tests
+
+`ctest -R automation` (`tests/test_automation.cpp`): every block alone gives
+valid Python (with `python3`), golden outputs of the samples, the model's
+rules, and the form's arguments read back as QtDMM does (`QTDMM_PY`, set by
+ctest).
+
+## Open
+
+- choice of blocks or Python for a new script, blocks to Python (one way)
+- translation of the block texts (lupdate does not read the JSON)
+- the start block "when an alarm raises"

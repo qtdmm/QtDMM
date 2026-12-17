@@ -22,6 +22,8 @@ file(GLOB TRANSLATIONS CONFIGURE_DEPENDS assets/translations/${PROJECT_NAME}_*.t
 file(GLOB DECODER_HEADER_FILES CONFIGURE_DEPENDS src/device/decoders/*.h )
 file(GLOB UI_FILES CONFIGURE_DEPENDS src/ui/forms/*.ui)
 file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS src/*.cpp src/*.h )
+## the Automation Editor is a program of its own (cmake/automation.cmake)
+list(FILTER SRC_FILES EXCLUDE REGEX "/src/automation/")
 file(GLOB ICON_FILES CONFIGURE_DEPENDS assets/icons/app/*.png )
 
 ## generate resources.qrc so you can't forget to add the icons and translations.
@@ -598,6 +600,9 @@ endif()
 
 ## include test framework
 include(cmake/ctest.cmake)
+
+## the QtDMM Automation Editor, its own program
+include(cmake/automation.cmake)
 
 ## include deployment
 include(cmake/deploy.cmake)
