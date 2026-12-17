@@ -6190,6 +6190,35 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
     </message>
 </context>
 <context>
+    <name>HislipLink</name>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="70"/>
+        <source>The answer of %1 is too long</source>
+        <translation>Die Antwort von %1 ist zu lang</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="70"/>
+        <source>%1 does not speak HiSLIP</source>
+        <translation>%1 spricht kein HiSLIP</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="80"/>
+        <source>%1 ended the session: %2</source>
+        <translation>%1 hat die Sitzung beendet: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="110"/>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="117"/>
+        <source>%1 does not answer</source>
+        <translation>%1 antwortet nicht</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="239"/>
+        <source>The answer of %1 does not end</source>
+        <translation>Die Antwort von %1 endet nicht</translation>
+    </message>
+</context>
+<context>
     <name>HistogramPlot</name>
     <message>
         <location filename="../../src/ui/views/histogramplot.cpp" line="10"/>
@@ -6393,102 +6422,6 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <location filename="../../src/device/transports/usbtmclibusb.cpp" line="206"/>
         <source>%1 is in use by another program.</source>
         <translation>%1 wird von einem anderen Programm benutzt.</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="42"/>
-        <source>the device is not accessible</source>
-        <translation>das Gerät ist nicht zugänglich</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="43"/>
-        <source>the instrument has closed the link</source>
-        <translation>das Instrument hat die Verbindung geschlossen</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="44"/>
-        <source>the instrument takes no further connection</source>
-        <translation>das Instrument nimmt keine weitere Verbindung an</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="45"/>
-        <source>locked by another program</source>
-        <translation>von einem anderen Programm gesperrt</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="46"/>
-        <source>the instrument did not take the command in time</source>
-        <translation>das Instrument hat den Befehl nicht rechtzeitig angenommen</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="47"/>
-        <source>I/O error</source>
-        <translation>E/A-Fehler</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="48"/>
-        <source>invalid device name</source>
-        <translation>ungültiger Gerätename</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="49"/>
-        <source>VXI-11 error %1</source>
-        <translation>VXI-11-Fehler %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="91"/>
-        <source>%1 offers no VXI-11</source>
-        <translation>%1 bietet kein VXI-11</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
-        <source>%1 at %2: %3</source>
-        <translation>%1 an %2: %3</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="159"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="188"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="230"/>
-        <source>%1 sent no VXI-11 answer</source>
-        <translation>%1 hat keine VXI-11-Antwort gesendet</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="151"/>
-        <source>stopped</source>
-        <translation>angehalten</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="70"/>
-        <source>The answer of %1 is too long</source>
-        <translation>Die Antwort von %1 ist zu lang</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="70"/>
-        <source>%1 does not speak HiSLIP</source>
-        <translation>%1 spricht kein HiSLIP</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="80"/>
-        <source>%1 ended the session: %2</source>
-        <translation>%1 hat die Sitzung beendet: %2</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="110"/>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="117"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="153"/>
-        <source>%1 does not answer</source>
-        <translation>%1 antwortet nicht</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="156"/>
-        <source>%1 refused a VXI-11 call</source>
-        <translation>%1 hat einen VXI-11-Aufruf abgelehnt</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="239"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="239"/>
-        <source>The answer of %1 does not end</source>
-        <translation>Die Antwort von %1 endet nicht</translation>
     </message>
 </context>
 <context>
@@ -14524,7 +14457,7 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
     </message>
 </context>
 <context>
-    <name>UsbTmcDevice</name>
+    <name>UsbTmc</name>
     <message>
         <location filename="../../src/device/transports/usbtmc.cpp" line="207"/>
         <source>No USB-TMC instrument %1 is plugged in.</source>
@@ -14770,6 +14703,87 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
         <location filename="../../src/device/decoders/voltcraft_vc8x0.cpp" line="37"/>
         <source>Low-pass</source>
         <translation>Tiefpass</translation>
+    </message>
+</context>
+<context>
+    <name>Vxi11Link</name>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="42"/>
+        <source>the device is not accessible</source>
+        <translation>das Gerät ist nicht zugänglich</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="43"/>
+        <source>the instrument has closed the link</source>
+        <translation>das Instrument hat die Verbindung geschlossen</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="44"/>
+        <source>the instrument takes no further connection</source>
+        <translation>das Instrument nimmt keine weitere Verbindung an</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="45"/>
+        <source>locked by another program</source>
+        <translation>von einem anderen Programm gesperrt</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="46"/>
+        <source>the instrument did not take the command in time</source>
+        <translation>das Instrument hat den Befehl nicht rechtzeitig angenommen</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="47"/>
+        <source>I/O error</source>
+        <translation>E/A-Fehler</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="48"/>
+        <source>invalid device name</source>
+        <translation>ungültiger Gerätename</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="49"/>
+        <source>VXI-11 error %1</source>
+        <translation>VXI-11-Fehler %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="91"/>
+        <source>%1 offers no VXI-11</source>
+        <translation>%1 bietet kein VXI-11</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
+        <source>%1 at %2: %3</source>
+        <translation>%1 an %2: %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="159"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="188"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="230"/>
+        <source>%1 sent no VXI-11 answer</source>
+        <translation>%1 hat keine VXI-11-Antwort gesendet</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="151"/>
+        <source>stopped</source>
+        <translation>angehalten</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="153"/>
+        <source>%1 does not answer</source>
+        <translation>%1 antwortet nicht</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="156"/>
+        <source>%1 refused a VXI-11 call</source>
+        <translation>%1 hat einen VXI-11-Aufruf abgelehnt</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="239"/>
+        <source>The answer of %1 does not end</source>
+        <translation>Die Antwort von %1 endet nicht</translation>
     </message>
 </context>
 <context>
