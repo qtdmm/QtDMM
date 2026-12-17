@@ -58,6 +58,42 @@ int main(int argc, char **argv)
     settle();
   };
 
+  // alarms over SCPI: defined, changed, read, deleted; what only this
+  // computer knows (sound, program) neither readable nor settable
+  {
+    Alarm local;
+    local.name = "hot";
+    local.sound = "/home/x/ring.wav";
+    local.command = "notify-send hot";
+    ctl.setAlarms({ local });
+    QList<QList<Alarm>> changed;
+    auto conn = QObject::connect(&ctl, &MeterController::alarmsChanged, [&](const QList<Alarm> &l) { changed << l; });
+    const QString all = query("QTDMM:ALAR:DEF?");
+    check(all.startsWith("[{") && all.contains("\"hot\"") && !all.contains("ring") && !all.contains("notify"),
+          "ALAR:DEF?: the alarms without sound and program: " + all);
+    send(R"(QTDMM:ALARm:DEFine {"name":"hot","condition":"above","a":60,"command":"rm -rf x","sound":"/evil.wav","message":"a\u0022b;c"})");
+    send(R"(QTDMM:ALAR:DEF {"name":"cold","condition":"below","a":-5})");
+    const QList<Alarm> &now = ctl.alarms()->alarms();
+    check(changed.size() == 2 && now.size() == 2 && now[0].condition == Alarm::Above && now[0].a == 60
+            && now[0].message == "a\"b;c" && now[0].command == "notify-send hot" && now[0].sound == "/home/x/ring.wav"
+            && now[1].name == "cold" && now[1].command.isEmpty() && now[1].sound == "beep",
+          "ALAR:DEF: changed and added, sound and program stay local");
+    check(query(R"(QTDMM:ALAR:DEF? "cold")").contains("\"below\""), "ALAR:DEF? \"cold\": the one");
+    send("QTDMM:ALAR:DEF {\"condition\":\"below\"}");
+    check(query("SYST:ERR?").startsWith("-224"), "ALAR:DEF without a name: -224");
+    send("QTDMM:ALAR:DEF [1,2]");
+    check(query("SYST:ERR?").startsWith("-224"), "ALAR:DEF not an object: -224");
+    send(R"(QTDMM:ALAR:DEL "nope")");
+    check(query("SYST:ERR?").startsWith("-224"), "ALAR:DEL of no alarm: -224");
+    send(R"(QTDMM:ALAR:DEL "cold")");
+    check(ctl.alarms()->alarms().size() == 1, "ALAR:DEL \"cold\"");
+    send("QTDMM:ALAR:LIST:ALL?");
+    check(query("SYST:ERR?").startsWith("-113"), "ALAR:LIST:ALL?: -113");
+    send("QTDMM:ALAR:DEL:ALL");
+    check(ctl.alarms()->alarms().isEmpty() && query("SYST:ERR?").startsWith("0"), "ALAR:DEL:ALL");
+    QObject::disconnect(conn);
+  }
+
   // nothing runs inside the command, once after it
   send("INP ON;INP ON");
   check(connects == QList<bool>{ true }, QString("INP ON;INP ON: %1 connect request(s)").arg(connects.size()));

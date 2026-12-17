@@ -22,6 +22,7 @@ Only the standard library; see docs/user/python.md.
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import re
@@ -190,6 +191,13 @@ def sweep(start: float, stop: float, n: int, log: bool = False) -> list[float]:
         a, b = math.log10(start), math.log10(stop)
         return [10 ** (a + (b - a) * i / (n - 1)) for i in range(n)]
     return [start + (stop - start) * i / (n - 1) for i in range(n)]
+
+
+def _json(value) -> str:
+    """Compact JSON for a command: a quote inside a string as \\u0022, as
+    QtDMM finds the end of a command (';') by the quotes."""
+    text = json.dumps(value, separators=(",", ":"))
+    return re.sub(r"\\.", lambda m: "\\u0022" if m.group(0) == '\\"' else m.group(0), text)
 
 
 def _quote(text: str) -> str:
@@ -506,6 +514,39 @@ class Device:
     @offset.setter
     def offset(self, volts: float) -> None:
         self._set(f"{self._src}VOLTage:OFFSet {volts:.9g}")
+
+
+    # -- alarms -------------------------------------------------------------
+    def alarms(self) -> list[dict]:
+        """The device's alarms as dicts, the keys of QTDMM:ALARm:DEFine? (name,
+        condition, a, b, seconds, hysteresis, message, ...). Sounds and
+        programs are not part of them: they belong to the computer QtDMM runs on."""
+        return json.loads(self._ask("QTDMM:ALARm:DEFine?"))
+
+    def alarm_states(self) -> dict[str, str]:
+        """Each alarm's state: "off", "pending", "raised" or "acknowledged"."""
+        names = {"OFF": "off", "PEND": "pending", "RAIS": "raised", "ACKN": "acknowledged"}
+        items = re.findall(r'"((?:[^"]|"")*)",(\w+)', self._ask("QTDMM:ALARm:LIST?"))
+        return {n.replace('""', '"'): names.get(st, st) for n, st in items}
+
+    def set_alarm(self, name: str, **fields) -> None:
+        """Adds the alarm name, or changes the one of that name. Keys as in
+        alarms(), "-" written "_": set_alarm("hot", condition="above", a=60,
+        seconds=2, mark_graph=False). What is not given keeps its value
+        (a new alarm: the default)."""
+        alarm = next((a for a in self.alarms() if a.get("name") == name), {})
+        alarm.update({k.replace("_", "-"): v for k, v in fields.items()})
+        alarm["name"] = name
+        self._client.write(self._select() + "QTDMM:ALARm:DEFine " + _json(alarm))
+
+    def delete_alarm(self, name: str | None = None) -> None:
+        """Deletes the alarm name; without a name every alarm of the device."""
+        self._client.write(self._select() + ("QTDMM:ALARm:DELete:ALL" if name is None
+                                             else f"QTDMM:ALARm:DELete {_quote(name)}"))
+
+    def acknowledge_alarms(self) -> None:
+        """Acknowledges the raised alarms, as the banner's button."""
+        self._client.write(self._select() + "QTDMM:ALARm:ACKnowledge")
 
 
 class Results:

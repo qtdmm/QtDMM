@@ -113,6 +113,8 @@ The range is `AUTO`, `MANUAL` or the meter's own range text.
 | `CALCulate:LIMit:LOWer[:DATA] <v>\|MIN\|MAX\|DEF`, `…:UPPer[:DATA] …` | sets a limit in SI base units (±1.0E+15, DEF 0; beyond `-222`, not a number `-104`); the test becomes `LimitTest::Range`, the other limit kept from `low()`/`high()`. Through `Sources::setLimitTest` → `MeterController::setLimitTest()` → `limitTestChanged`, which the window keeps in its settings |
 | `CALCulate:LIMit:CLEar` | resets the PASS/FAIL count (`MeterController::resetLimitCount()`) |
 | `QTDMM:ALARm:ACKnowledge` | acknowledges the raised alarms |
+| `QTDMM:ALARm:DEFine {json}` | one alarm (`Alarm::fromJson`), replaces the one of its name or is added; `sound`, `clear-sound`, `command`, `disconnect` are ignored, the old alarm's stay (`MeterController`, `defineAlarm` source); `-224` for no object or no name |
+| `QTDMM:ALARm:DELete "name"`, `:DELete:ALL` | `-224` for no such alarm, `-109` without a name |
 | `QTDMM:MARK "text"` | a mark at the newest reading, graph and readings table; `SCPI` without text |
 | `QTDMM:NODE:RESet` | a calculated value's state back to 0 (an integral, `NodeRunner::reset()`); `-241` for a device |
 | `QTDMM:KEY "hold"` | presses a key of the meter (`DmmDecoder::keysOf()`: those of `keyNames()` the decoder supports, and `own:<label>` from a device description); `-241` for a meter without keys, `-224` for a key it lacks, `-240` when not sent |
@@ -129,6 +131,7 @@ qtdmm-mcp tool offers them only with `--allow-control`.
 | `QTDMM:RECord?` | `IDLE\|LIVE\|REC\|VIEW,<s>,<n>,"<unit>"` | `RecordingStore` state; `IDLE` = view with no readings; seconds = `duration()` |
 | `QTDMM:RECord:DATA? [<n>\|MAX][,(@list)]` | definite-length block | CSV `seconds,value`, the last n points (100 default, `ScpiServer::kMaxDataPoints` = 10000 at most, more is cut to it); overload `9.9E+37`, gap `nan`; `-222` for n < 1 or not whole or a channel the meter has not, `-104` for not a number. A channel list picks the series (channel 1 the main one, n the last `RecordingStore::extra()` of id n-1); several give `channel,seconds,value`, the last n of each in the list's order |
 | `QTDMM:ALARm?` | integer | alarms raised or acknowledged |
+| `QTDMM:ALARm:DEFine? ["name"]` | JSON | array of `Alarm::toSharedJson()` (without sounds and program), one object for a name; `-224` for no such alarm |
 | `QTDMM:ALARm:LIST?` | `"<name>",<state>,…` | `OFF\|PEND\|RAIS\|ACKN` per alarm, `""` when none is set up; quotes in a name doubled |
 | `CALCulate:LIMit[:STATe]?`, `CALCulate:STATe?` | `1`/`0` | limit test on |
 | `CALCulate:LIMit:LOWer?` `…:UPPer?` `[MIN\|MAX]` | NR3 | the limits as the test uses them (`LimitTest::low()`/`high()`), also for nominal ± tolerance |

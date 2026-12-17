@@ -68,7 +68,7 @@ QT_QPA_PLATFORM=offscreen qtdmm --config-dir /tmp/qtdmm-test --config-id mcp
 | `min_max` | `CALCulate:AVERage:…? [(@n)]` | minimum, maximum, mean and number of readings since the last reset, and the unit: of the display's primary value, or with `channel` that value's own memory |
 | `recording` | `QTDMM:RECord?` | `live`, `recording`, `view` or `idle`, the seconds it spans, readings, unit |
 | `recording_data` | `QTDMM:RECord:DATA? <n>,(@n)` | the last `count` readings of `channel` in the graph (1 the main value, the default; at most 10000): seconds since the start and value, `overload` or `gap` |
-| `alarms` | `QTDMM:ALARm:LIST?` | each alarm with its state: `off`, `pending`, `raised`, `acknowledged` |
+| `alarms` | `QTDMM:ALARm:LIST?`, `QTDMM:ALARm:DEFine?` | each alarm with its state (`off`, `pending`, `raised`, `acknowledged`) and its settings |
 | `limit_test` | `CALCulate:LIMit:…?`, `QTDMM:LIMit:VERDict?`, `QTDMM:LIMit:COUNt?` | the PASS/FAIL test: on or off, lower and upper limit in base units, the verdict (`pass`, `high`, `low`, `none`) and the count since the last reset |
 | `keys` | `QTDMM:KEY:CATalog?` | the meter's keys QtDMM can press, empty for most meters |
 | `last_photo` | `QTDMM:PHOTo:LAST?`, `QTDMM:PHOTo:DATA?` | the newest photo of the setup in the open project (*Photo of the setup*): when it was taken, its path and the picture, for a model that sees images; an error without one |
@@ -88,6 +88,8 @@ may show up too).
 | `mark` | `QTDMM:MARK` | a mark with `text` in the graph and the readings table (one line: a line break is refused) |
 | `reset_min_max` | `CALCulate:AVERage:CLEar` | resets min/max, like F4 |
 | `acknowledge_alarms` | `QTDMM:ALARm:ACKnowledge` | acknowledges the raised alarms |
+| `set_alarm` | `QTDMM:ALARm:DEFine` | adds an alarm or changes the given settings of one; sound and program stay |
+| `delete_alarm` | `QTDMM:ALARm:DELete` | deletes an alarm |
 | `set_limit_test` | `CALCulate:LIMit:LOWer`, `:UPPer`, `:STATe` | sets `lower` and/or `upper` (base units; makes it a test of lower and upper limit) and/or switches the test `enabled`; what is not given stays |
 | `clear_limit_count` | `CALCulate:LIMit:CLEar` | resets the PASS/FAIL count |
 | `press_key` | `QTDMM:KEY` | presses one of the keys `keys` lists (UNI-T Bluetooth meters) |

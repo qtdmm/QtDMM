@@ -16,7 +16,9 @@ See docs/dev/qtdmm-mcp.md.
 """
 
 import argparse
+import json
 import math
+import re
 import socket
 import time
 from datetime import datetime
@@ -305,12 +307,15 @@ def recording_data(count: int = 100, channel: int = 1) -> dict:
 @mcp.tool()
 def alarms() -> dict:
     """The alarms of the meter with their state (QTDMM:ALARm:LIST?): off, pending (the condition
-    holds, not yet long enough), raised or acknowledged."""
+    holds, not yet long enough), raised or acknowledged; and each one's settings
+    (QTDMM:ALARm:DEFine?: condition, a, b, seconds, hysteresis, message, ...)."""
     states = {"OFF": "off", "PEND": "pending", "RAIS": "raised", "ACKN": "acknowledged"}
     with Scpi() as s:
         items = split_list(s.query("QTDMM:ALARm:LIST?"))
+        defined = {a["name"]: a for a in json.loads(s.query("QTDMM:ALARm:DEFine?"))}
     pairs = [] if items == [""] else list(zip(items[0::2], items[1::2]))
-    return {"alarms": [{"name": n, "state": states.get(st, st)} for n, st in pairs]}
+    return {"alarms": [{"name": n, "state": states.get(st, st), "definition": defined.get(n, {})}
+                       for n, st in pairs]}
 
 
 @mcp.tool()
@@ -481,6 +486,24 @@ if args.allow_control:
     def acknowledge_alarms() -> str:
         """Acknowledges the raised alarms, like the banner's button (QTDMM:ALARm:ACKnowledge)."""
         return command("QTDMM:ALARm:ACKnowledge")
+
+    @mcp.tool()
+    def set_alarm(name: str, settings: dict) -> str:
+        """Adds the alarm name or changes the given settings of an existing one
+        (QTDMM:ALARm:DEFine): keys as in alarms() "definition", e.g. {"condition": "above",
+        "a": 5, "seconds": 2}. Sound and program stay as set in QtDMM."""
+        with Scpi() as s:
+            current = {a["name"]: a for a in json.loads(s.query("QTDMM:ALARm:DEFine?"))}
+        alarm = {**current.get(name, {}), **settings, "name": name}
+        # a quote inside a string as \\u0022: QtDMM finds the end of a command by the quotes
+        text = re.sub(r"\\.", lambda m: "\\u0022" if m.group(0) == '\\"' else m.group(0),
+                      json.dumps(alarm, separators=(",", ":")))
+        return command("QTDMM:ALARm:DEFine " + text)
+
+    @mcp.tool()
+    def delete_alarm(name: str) -> str:
+        """Deletes the alarm name (QTDMM:ALARm:DELete)."""
+        return command('QTDMM:ALARm:DELete "' + name.replace('"', '""') + '"')
 
     @mcp.tool()
     def set_limit_test(enabled: bool | None = None, lower: float | None = None,
