@@ -6,6 +6,7 @@
 #include "automation/core/blockregistry.h"
 #include "automation/core/pythongenerator.h"
 #include "automation/ui/flyoutview.h"
+#include "automation/ui/newscriptdlg.h"
 #include "automation/ui/snapshotcommand.h"
 #include "automation/ui/workspaceview.h"
 #include "ui/pythonhighlighter.h"
@@ -25,7 +26,6 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPlainTextEdit>
-#include <QPushButton>
 #include <QSaveFile>
 #include <QSplitter>
 #include <QStackedWidget>
@@ -368,22 +368,17 @@ void AutomationWindow::newScript()
 {
   if (!maybeSave())
     return;
-  QMessageBox box(QMessageBox::Question, tr("New script"), tr("How do you want to write the new script?"),
-                  QMessageBox::Cancel, this);
-  box.setInformativeText(tr("A script of blocks can become Python later, but not the other way round."));
-  QPushButton *blocks = box.addButton(tr("With &blocks"), QMessageBox::AcceptRole);
-  QPushButton *python = box.addButton(tr("In &Python"), QMessageBox::AcceptRole);
-  box.setDefaultButton(blocks);
-  box.exec();
-  if (box.clickedButton() != blocks && box.clickedButton() != python)
+  NewScriptDlg dlg(this);
+  if (dlg.exec() != QDialog::Accepted)
     return;
+  const bool python = dlg.choice() == NewScriptDlg::Python;
   m_fileName.clear();
   m_suggested.clear();
   m_model->clear();
   m_undo->clear();
-  m_python->setPlainText(box.clickedButton() == python
+  m_python->setPlainText(python
                          ? QStringLiteral("import qtdmm\n\nwith qtdmm.connect() as qd:\n    pass\n") : QString());
-  setMode(box.clickedButton() == python ? Mode::Python : Mode::Blocks);
+  setMode(python ? Mode::Python : Mode::Blocks);
   setUnmodified();
 }
 

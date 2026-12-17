@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 The QtDMM developers -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- a code page: lines of text with an indented block -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M12 4h30l12 12v44H12z" fill="#202733"/>
+  <path d="M42 4v12h12z" fill="#627084"/>
+  <g stroke-width="4" stroke-linecap="round">
+    <path d="M19 22h16" stroke="#c77dd8"/>
+    <path d="M19 31h24" stroke="#e7edf5"/>
+    <path d="M27 40h20" stroke="#8fc46a"/>
+    <path d="M27 49h12" stroke="#e7a95b"/>
+  </g>
+</svg>
