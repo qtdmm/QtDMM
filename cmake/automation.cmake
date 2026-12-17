@@ -29,6 +29,8 @@ add_executable(qtdmm-automation-editor WIN32
 	src/automation/ui/flyoutview.cpp src/automation/ui/flyoutview.h
 	src/automation/ui/snapshotcommand.cpp src/automation/ui/snapshotcommand.h
 	src/automation/ui/workspaceview.cpp src/automation/ui/workspaceview.h
+	## QtDMM's script editor's colours, shared
+	src/ui/pythonhighlighter.cpp src/ui/pythonhighlighter.h
 	${QTDMM_AUTOMATION_RES}
 )
 target_link_libraries(qtdmm-automation-editor PRIVATE qtdmm_automation_core Qt6::Widgets)
