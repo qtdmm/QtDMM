@@ -4,6 +4,7 @@
 
 #include <QColor>
 #include <QObject>
+#include <QProcessEnvironment>
 #include <QString>
 #include <QStringList>
 #include <functional>
@@ -32,6 +33,9 @@ public:
     std::function<bool()> portOpen;
     /// hand the port to a program (true) or take it back (false)
     std::function<void(bool released)> releasePort;
+    /// start the approved script @p name with more environment @p env;
+    /// empty, or why it did not start
+    std::function<QString(const QString &name, const QProcessEnvironment &env)> runScript;
   };
 
   explicit AlarmActions(const Hooks &hooks, QObject *parent);
@@ -39,6 +43,14 @@ public:
   /// Runs the actions of a raised alarm. \a value is the reading that raised
   /// it, \a unit its unit.
   void raised(const Alarm &alarm, double value, const QString &unit);
+
+  /// Runs the actions of an alarm that cleared (its clear script).
+  void cleared(const Alarm &alarm, const QString &unit);
+
+  /// The environment an alarm's script gets: QTDMM_ALARM (the name),
+  /// QTDMM_ALARM_STATE (raised, cleared), QTDMM_ALARM_VALUE (the reading
+  /// that raised it, empty when it cleared), QTDMM_ALARM_UNIT.
+  static QProcessEnvironment scriptEnvironment(const Alarm &alarm, bool raised, double value, const QString &unit);
 
   /// an alarm's program has the port: a gap now is a pause, not a lost connection
   bool hasPort() const { return m_reopenAfter; }
@@ -51,6 +63,7 @@ Q_SIGNALS:
 
 private:
   void runCommand(const Alarm &alarm, double value, const QString &unit);
+  void runScript(const Alarm &alarm, const QString &script, const QProcessEnvironment &env);
   void runWithPort(const QString &title, const QString &program, const QStringList &args);
 
   Hooks     m_hooks;

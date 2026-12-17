@@ -456,48 +456,48 @@
 <context>
     <name>Alarm</name>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="156"/>
+        <location filename="../../src/core/alarm.cpp" line="170"/>
         <source>below %1</source>
         <translation>sous %1</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="157"/>
+        <location filename="../../src/core/alarm.cpp" line="171"/>
         <source>above %1</source>
         <translation>au-dessus de %1</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="158"/>
+        <location filename="../../src/core/alarm.cpp" line="172"/>
         <source>outside %1 to %2</source>
         <translation>hors de %1 à %2</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="159"/>
+        <location filename="../../src/core/alarm.cpp" line="173"/>
         <source>inside %1 to %2</source>
         <translation>entre %1 et %2</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="160"/>
+        <location filename="../../src/core/alarm.cpp" line="174"/>
         <source>overload</source>
         <translation>dépassement</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="161"/>
+        <location filename="../../src/core/alarm.cpp" line="175"/>
         <source>no readings for %1 s</source>
         <translation>aucune mesure depuis %1 s</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="164"/>
+        <location filename="../../src/core/alarm.cpp" line="178"/>
         <source>for %1 s</source>
         <translation>pendant %1 s</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="398"/>
+        <location filename="../../src/core/alarm.cpp" line="412"/>
         <location filename="../../src/ui/views/graphwidget_marks.cpp" line="194"/>
         <source>Alarm</source>
         <translation>Alarme</translation>
     </message>
     <message>
-        <location filename="../../src/core/alarm.cpp" line="401"/>
+        <location filename="../../src/core/alarm.cpp" line="415"/>
         <source>Alarm %1</source>
         <translation>Alarme %1</translation>
     </message>
@@ -515,13 +515,23 @@
         <translation>%1&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/alarmactions.cpp" line="52"/>
-        <location filename="../../src/service/alarmactions.cpp" line="76"/>
+        <location filename="../../src/service/alarmactions.cpp" line="60"/>
+        <source>no scripts here</source>
+        <translation>pas de scripts ici</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/alarmactions.cpp" line="62"/>
+        <source>%1: script %2 not started: %3</source>
+        <translation>%1&#xa0;: script %2 non lancé&#xa0;: %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/alarmactions.cpp" line="77"/>
+        <location filename="../../src/service/alarmactions.cpp" line="101"/>
         <source>%1: could not run %2</source>
         <translation>%1&#xa0;: impossible de lancer %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/alarmactions.cpp" line="55"/>
+        <location filename="../../src/service/alarmactions.cpp" line="80"/>
         <source>%1: %2 is still running</source>
         <translation>%1&#xa0;: %2 est toujours en cours</translation>
     </message>
@@ -542,301 +552,322 @@
 <context>
     <name>AlarmDlg</name>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="287"/>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="569"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="288"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="582"/>
         <source>Alarm</source>
         <translation>Alarme</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="292"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="293"/>
         <source>&amp;Enabled</source>
         <translation>&amp;Activée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="297"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="298"/>
         <source>&amp;Name:</source>
         <translation>&amp;Nom&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="303"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="304"/>
         <source>Condition</source>
         <translation>Condition</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="321"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="322"/>
         <source>Reading below</source>
         <translation>Mesure inférieure à</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="322"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="323"/>
         <source>Reading above</source>
         <translation>Mesure supérieure à</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="323"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="324"/>
         <source>Reading outside a range</source>
         <translation>Mesure hors d’une plage</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="324"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="325"/>
         <source>Reading inside a range</source>
         <translation>Mesure dans une plage</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="325"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="326"/>
         <source>Overload (OL)</source>
         <translation>Dépassement (OL)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="326"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="327"/>
         <source>No readings for a while</source>
         <translation>Aucune mesure depuis un moment</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="328"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="329"/>
         <source>&amp;Condition:</source>
         <translation>&amp;Condition&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="549"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="562"/>
         <source>&amp;Upper bound (%1):</source>
         <translation>Borne s&amp;upérieure (%1)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="543"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="556"/>
         <source>&amp;Upper bound:</source>
         <translation>Borne s&amp;upérieure&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="550"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="563"/>
         <source>&amp;Hysteresis (%1):</source>
         <translation>&amp;Hystérésis (%1)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="349"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="350"/>
         <source>The reading must come back by this much before the alarm clears - keeps it from flickering when the reading sits at the threshold.</source>
         <translation>La mesure doit revenir d’autant avant que l’alarme ne s’efface – évite le clignotement quand la mesure reste au seuil.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="355"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="356"/>
         <source>Actions</source>
         <translation>Actions</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="358"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="359"/>
         <source>the condition in words</source>
         <translation>la condition en toutes lettres</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="359"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="360"/>
         <source>&amp;Message:</source>
         <translation>&amp;Message&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="372"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="373"/>
         <source>Alarm colour</source>
         <translation>Couleur de l’alarme</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="379"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="380"/>
         <source>Co&amp;lour:</source>
         <translation>Cou&amp;leur&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="380"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="381"/>
         <source>Banner over the display (with Acknowledge)</source>
         <translation>Bandeau au-dessus de l’affichage (avec Acquitter)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="383"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="384"/>
         <source>While the alarm is raised, also after Acknowledge, until the reading is back. With several alarms the one raised last gives the colour.</source>
         <translation>Tant que l’alarme est déclenchée, même après Acquitter, jusqu’au retour de la mesure. Avec plusieurs alarmes, la dernière déclenchée donne la couleur.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="386"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="387"/>
         <source>Popup window</source>
         <translation>Fenêtre surgissante</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="388"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="389"/>
         <source>Bring the QtDMM window to the front</source>
         <translation>Mettre la fenêtre QtDMM au premier plan</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="390"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="391"/>
         <source>Mark in the graph</source>
         <translation>Marquer dans le graphique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="457"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="458"/>
         <source>&amp;Recording:</source>
         <translation>&amp;Enregistrement&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="392"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="393"/>
         <source>Mark in the readings table</source>
         <translation>Marque dans le tableau des mesures</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="310"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="311"/>
         <source>Value %1</source>
         <translation>Valeur %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="312"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="313"/>
         <source>&amp;Value:</source>
         <translation>&amp;Valeur&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="453"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="454"/>
         <source>leave alone</source>
         <translation>ne rien faire</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="454"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="455"/>
         <source>start</source>
         <translation>démarrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="455"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="456"/>
         <source>stop</source>
         <translation>arrêter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="401"/>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="459"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="402"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="460"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="613"/>
         <source>none</source>
         <translation>aucun</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="382"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="383"/>
         <source>Display and needle meter in the alarm&apos;s colour</source>
         <translation>Affichage et galvanomètre à la couleur de l’alarme</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="402"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="403"/>
         <source>System beep</source>
         <translation>Bip système</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="410"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="411"/>
         <source>Choose file...</source>
         <translation>Choisir un fichier...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="417"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="418"/>
         <source>Play the sound</source>
         <translation>Jouer le son</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="428"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="429"/>
         <source>S&amp;ound:</source>
         <translation>S&amp;on&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="432"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="433"/>
         <source>once</source>
         <translation>une fois</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="433"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="434"/>
         <source>while the alarm is raised</source>
         <translation>tant que l’alarme est levée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="434"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="435"/>
         <source>times, while the alarm is raised</source>
         <translation>fois, tant que l’alarme est levée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="436"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="437"/>
         <source>A second from start to start. Acknowledge ends it, and so does the reading coming back.</source>
         <translation>Une seconde d’un début à l’autre. L’acquittement l’arrête, de même que le retour de la mesure.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="444"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="445"/>
         <source>Repe&amp;at:</source>
         <translation>&amp;Répéter&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="447"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="448"/>
         <source>Play &quot;O&amp;K&quot; when the alarm clears</source>
         <translation>Jouer «&#xa0;O&amp;K&#xa0;» quand l’alarme cesse</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="460"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="461"/>
         <source>Program to run when the alarm raises. %v is the value, %u its unit, %n the alarm&apos;s name.</source>
         <translation>Programme lancé au déclenchement. %v est la valeur, %u son unité, %n le nom de l’alarme.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="464"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="465"/>
         <source>Choose the program</source>
         <translation>Choisir le programme</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="471"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="472"/>
         <source>Program to run</source>
         <translation>Programme à lancer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="483"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="484"/>
         <source>Run &amp;program:</source>
         <translation>Lancer un &amp;programme&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="486"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="487"/>
         <source>&amp;Disconnect first</source>
         <translation>&amp;Déconnecter d’abord</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="488"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="489"/>
         <source>Close the port while the program runs and open it again when it has ended - so the program can talk to the meter itself.</source>
         <translation>Ferme le port pendant l’exécution du programme et le rouvre quand il est terminé - le programme peut ainsi parler lui-même à l’appareil.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="514"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="498"/>
+        <source>A script from Scripts, run once there before (to approve it). It finds the alarm in QTDMM_ALARM, QTDMM_ALARM_STATE, QTDMM_ALARM_VALUE, QTDMM_ALARM_UNIT and QTDMM_ALARM_DEVICE (the name for qd.device()).</source>
+        <translation>Un script de Scripts déjà lancé une fois depuis cet endroit (il est ainsi approuvé). Il trouve l’alarme dans QTDMM_ALARM, QTDMM_ALARM_STATE, QTDMM_ALARM_VALUE, QTDMM_ALARM_UNIT et QTDMM_ALARM_DEVICE (le nom pour qd.device()).</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="504"/>
+        <source>Scr&amp;ipt when raised:</source>
+        <translation>Scrip&amp;t au déclenchement&#xa0;:</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="508"/>
+        <source>Script &amp;when it clears:</source>
+        <translation>Script à la &amp;fin de l’alarme&#xa0;:</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="527"/>
         <source>Alarm sound</source>
         <translation>Son d’alarme</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="516"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="529"/>
         <source>WAV files (*.wav);;All files (*)</source>
         <translation>Fichiers WAV (*.wav);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="542"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="555"/>
         <source>&amp;Lower bound:</source>
         <translation>Borne &amp;inférieure&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="542"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="555"/>
         <source>&amp;Threshold:</source>
         <translation>&amp;Seuil&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="544"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="557"/>
         <source>&amp;Hysteresis:</source>
         <translation>&amp;Hystérésis&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="548"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="561"/>
         <source>&amp;Lower bound (%1):</source>
         <translation>Borne &amp;inférieure (%1)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="548"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="561"/>
         <source>&amp;Threshold (%1):</source>
         <translation>&amp;Seuil (%1)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="560"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="573"/>
         <source>&amp;Silence (s):</source>
         <translation>&amp;Silence (s)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.cpp" line="560"/>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="573"/>
         <source>&amp;For at least (s):</source>
         <translation>Pendant au &amp;moins (s)&#xa0;:</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/settings/alarmprefs.cpp" line="618"/>
+        <source>%1 (not found)</source>
+        <translation>%1 (introuvable)</translation>
     </message>
 </context>
 <context>
@@ -903,7 +934,7 @@
         <translation>valeur %1&#xa0;: </translation>
     </message>
     <message>
-        <location filename="../../src/ui/settings/alarmprefs.h" line="50"/>
+        <location filename="../../src/ui/settings/alarmprefs.h" line="51"/>
         <source>Alarm %1</source>
         <translation>Alarme %1</translation>
     </message>
@@ -6124,122 +6155,122 @@ Pas de permission&#xa0;? Le capteur a besoin d’une règle udev pour l’ID USB
 <context>
     <name>InstanceWidget</name>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="252"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="258"/>
         <source>QtDMM: Unsaved data</source>
         <translation>QtDMM&#xa0;: données non enregistrées</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="267"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="273"/>
         <source>Export data first</source>
         <translation>Exporter d’abord</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="235"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="241"/>
         <source>Quit without saving</source>
         <translation>Quitter sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="120"/>
-        <location filename="../../src/ui/instancewidget.cpp" line="335"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="126"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="341"/>
         <source>Value %1</source>
         <translation>Valeur %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="235"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="241"/>
         <source>If you quit now it will be lost.</source>
         <translation>Si vous quittez maintenant, elles seront perdues.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="249"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="255"/>
         <source>Not saved: %1.</source>
         <translation>Non enregistré&#xa0;: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="253"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="259"/>
         <source>&lt;font size=+2&gt;&lt;b&gt;Unsaved data&lt;/b&gt;&lt;/font&gt;&lt;p&gt;You still have unsaved measured data in memory. %1&lt;p&gt;Do you want to export your unsaved data first?</source>
         <translation>&lt;font size=+2&gt;&lt;b&gt;Données non enregistrées&lt;/b&gt;&lt;/font&gt;&lt;p&gt;Des mesures non enregistrées sont encore en mémoire. %1&lt;p&gt;Voulez-vous d’abord les exporter&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="489"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="495"/>
         <source>Export failed: the device was closed meanwhile</source>
         <translation>Échec de l’export&#xa0;: l’appareil a été fermé entre-temps</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="441"/>
-        <location filename="../../src/ui/instancewidget.cpp" line="496"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="447"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="502"/>
         <source>Export failed: %1</source>
         <translation>Échec de l’export&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="337"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="343"/>
         <source>%1 · %2</source>
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="436"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="442"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5653"/>
         <source>nothing recorded</source>
         <translation>rien d’enregistré</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="536"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="542"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5628"/>
         <source>Clear deletes it.</source>
         <translation>Vider les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="536"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="542"/>
         <location filename="../../src/ui/mainwindow.cpp" line="5629"/>
         <source>Clear without saving</source>
         <translation>Vider sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="560"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="566"/>
         <source>Live clears it.</source>
         <translation>Le direct les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="560"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="566"/>
         <source>Live without saving</source>
         <translation>Direct sans enregistrer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="581"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="587"/>
         <source>A new recording clears it.</source>
         <translation>Un nouvel enregistrement les efface.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="581"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="587"/>
         <source>Record without saving</source>
         <translation>Enregistrer sans sauvegarder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="589"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="595"/>
         <source>It starts now. A recording at %1 starts by itself from Live.</source>
         <translation>Il démarre maintenant. Un enregistrement à %1 démarre de lui-même depuis le Direct.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="591"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="597"/>
         <source>It starts now. A recording at the threshold starts by itself from Live.</source>
         <translation>Il démarre maintenant. Un enregistrement au seuil démarre de lui-même depuis le Direct.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="646"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="652"/>
         <source>Automatic start at %1</source>
         <translation>Démarrage automatique à %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="648"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="654"/>
         <source>Raising threshold %1</source>
         <translation>Seuil montant %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="650"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="656"/>
         <source>Falling threshold %1</source>
         <translation>Seuil descendant %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="692"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="698"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
@@ -7683,11 +7714,6 @@ Pas de permission&#xa0;? Le capteur a besoin d’une règle udev pour l’ID USB
         <translation>de retour dans Mes appareils&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow.cpp" line="6504"/>
-        <source>the programs of their alarms were left out, set them again in Alarms...</source>
-        <translation>les programmes de leurs alarmes ont été omis, à redéfinir dans Alarmes...</translation>
-    </message>
-    <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6506"/>
         <source>%1 without its key: enter it in the device settings</source>
         <translation>%1 sans sa clé&#xa0;: saisissez-la dans les réglages de l’appareil</translation>
@@ -8674,6 +8700,11 @@ Configurez à nouveau sa formule.</translation>
         <translation>&amp;Importer</translation>
     </message>
     <message>
+        <location filename="../../src/ui/mainwindow.cpp" line="6504"/>
+        <source>the programs and scripts of their alarms were left out, set them again in Alarms...</source>
+        <translation>les programmes et scripts de leurs alarmes ont été omis, à redéfinir dans Alarmes...</translation>
+    </message>
+    <message>
         <location filename="../../src/ui/mainwindow.cpp" line="6652"/>
         <source>Benches:</source>
         <translation>Bancs&#xa0;:</translation>
@@ -8876,87 +8907,107 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>MeterController</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="272"/>
+        <location filename="../../src/service/metercontroller.cpp" line="273"/>
         <source>Recording stopped: the meter measures %2 now, not %1</source>
         <translation>Enregistrement arrêté&#xa0;: l’appareil mesure maintenant %2, et non plus %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="273"/>
+        <location filename="../../src/service/metercontroller.cpp" line="274"/>
         <source>Function changed</source>
         <translation>Fonction changée</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="294"/>
+        <location filename="../../src/service/metercontroller.cpp" line="296"/>
         <source>%1 cleared</source>
         <translation>%1 effacée</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="308"/>
+        <location filename="../../src/service/metercontroller.cpp" line="311"/>
         <source>already starting, the recording goes on</source>
         <translation>l’enregistrement démarre déjà, il continue</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="322"/>
-        <location filename="../../src/service/metercontroller.cpp" line="330"/>
+        <location filename="../../src/service/metercontroller.cpp" line="325"/>
+        <location filename="../../src/service/metercontroller.cpp" line="333"/>
         <source>SCPI: %1</source>
         <translation>SCPI&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="437"/>
         <location filename="../../src/service/metercontroller.cpp" line="440"/>
+        <location filename="../../src/service/metercontroller.cpp" line="443"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="442"/>
+        <location filename="../../src/service/metercontroller.cpp" line="445"/>
         <source>Multimeter</source>
         <translation>Multimètre</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="446"/>
-        <location filename="../../src/service/metercontroller.cpp" line="452"/>
+        <location filename="../../src/service/metercontroller.cpp" line="449"/>
+        <location filename="../../src/service/metercontroller.cpp" line="455"/>
         <source>Generator</source>
         <translation>Générateur</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="447"/>
+        <location filename="../../src/service/metercontroller.cpp" line="450"/>
         <source>Oscilloscope</source>
         <translation>Oscilloscope</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="576"/>
+        <location filename="../../src/service/metercontroller.cpp" line="579"/>
         <source>off</source>
         <translation>arrêté</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="577"/>
+        <location filename="../../src/service/metercontroller.cpp" line="580"/>
         <source>waiting</source>
         <translation>en attente</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="738"/>
+        <location filename="../../src/service/metercontroller.cpp" line="741"/>
         <source>The meter shows %1</source>
         <translation>L’appareil affiche %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="789"/>
+        <location filename="../../src/service/metercontroller.cpp" line="792"/>
         <source>already recording, the recording goes on</source>
         <translation>enregistrement déjà en cours, il continue</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="791"/>
+        <location filename="../../src/service/metercontroller.cpp" line="794"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>démarrage ignoré, l’enregistrement affiché n’est pas encore sauvegardé</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="832"/>
+        <location filename="../../src/service/metercontroller.cpp" line="835"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI&#xa0;: enregistrement sauvegardé sous %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1004"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1001"/>
         <source>%1: %2 (%3)</source>
         <translation>%1&#xa0;: %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/metercontroller.cpp" line="1014"/>
+        <source>no scripts here</source>
+        <translation>pas de scripts ici</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/metercontroller.cpp" line="1023"/>
+        <source>there is no such script</source>
+        <translation>ce script n’existe pas</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/metercontroller.cpp" line="1025"/>
+        <source>run it once from Scripts first, to approve it</source>
+        <translation>lancez-le d’abord une fois depuis Scripts pour l’approuver</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/metercontroller.cpp" line="1027"/>
+        <source>it is still running</source>
+        <translation>il est encore en cours</translation>
     </message>
 </context>
 <context>
@@ -9491,7 +9542,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>PolledPowerSupply</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="143"/>
+        <location filename="../../src/service/metercontroller.cpp" line="144"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
@@ -12582,12 +12633,12 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>ScriptService</name>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="42"/>
+        <location filename="../../src/service/scriptservice.cpp" line="43"/>
         <source>The script is running already.</source>
         <translation>Le script est déjà en cours d’exécution.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="48"/>
+        <location filename="../../src/service/scriptservice.cpp" line="49"/>
         <source>QtDMM could not open the connection for scripts.</source>
         <translation>QtDMM n’a pas pu ouvrir la connexion pour les scripts.</translation>
     </message>

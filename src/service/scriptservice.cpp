@@ -33,7 +33,8 @@ ScriptService::~ScriptService()
   qDeleteAll(runners);
 }
 
-ScriptRunner *ScriptService::run(const QString &script, const QStringList &arguments, bool outputs, QString *error)
+ScriptRunner *ScriptService::run(const QString &script, const QStringList &arguments, bool outputs, QString *error,
+                                 const QProcessEnvironment &env)
 {
   // one run per script: a second would fight the first over the devices
   if (runnerOf(script))
@@ -56,7 +57,7 @@ ScriptRunner *ScriptService::run(const QString &script, const QStringList &argum
   runner->setProject(ProjectFolder::current());
   runner->setImportDirs(importDirs());
   const QString token = m_scpi->addToken(outputs);
-  QProcessEnvironment extra;
+  QProcessEnvironment extra = env;
   extra.insert("QTDMM_TOKEN", token);
   runner->setExtraEnvironment(extra);
   // what it prints and how it ends, for QTDMM:SCRipt:STATe? and :OUTPut?
@@ -274,7 +275,8 @@ ScriptLibrary::Entry ScriptService::find(const QString &name) const
 }
 
 ScriptService::Start ScriptService::runApproved(const ScriptLibrary::Entry &entry,
-                                                const std::optional<QStringList> &arguments, QString *error)
+                                                const std::optional<QStringList> &arguments, QString *error,
+                                                const QProcessEnvironment &env)
 {
   if (entry.path.isEmpty() || !m_settings)
     return Start::Unknown;
@@ -285,7 +287,7 @@ ScriptService::Start ScriptService::runApproved(const ScriptLibrary::Entry &entr
   if (runnerOf(entry.path))
     return Start::Running;
   ScriptRunner *runner = run(entry.path, arguments ? *arguments : library.arguments(entry.path),
-                             library.mayUseOutputs(entry.path), error);
+                             library.mayUseOutputs(entry.path), error, env);
   if (!runner)
     return Start::Failed;
   Q_EMIT remoteStarted(runner, entry.name);

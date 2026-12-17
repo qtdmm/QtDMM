@@ -232,7 +232,7 @@ void AlarmPrefs::add()
   Device &dev = current();
   Alarm al;
   al.name = alarmName(int(dev.alarms.size()) + 1);
-  AlarmDlg dlg(al, dev.units, dev.valueNames, this);
+  AlarmDlg dlg(al, dev.units, dev.valueNames, this, dev.scripts);
   if (dlg.exec() == QDialog::Accepted)
   {
     dev.alarms << dlg.alarm();
@@ -248,7 +248,7 @@ void AlarmPrefs::edit()
   const int row = m_list->currentRow();
   if (row < 0 || row >= dev.alarms.size())
     return;
-  AlarmDlg dlg(dev.alarms[row], dev.units, dev.valueNames, this);
+  AlarmDlg dlg(dev.alarms[row], dev.units, dev.valueNames, this, dev.scripts);
   if (dlg.exec() == QDialog::Accepted)
   {
     dev.alarms[row] = dlg.alarm();
@@ -280,7 +280,8 @@ void AlarmPrefs::toggle(int row, bool on)
 
 // ---------------------------------------------------------------------------
 
-AlarmDlg::AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QStringList &valueNames, QWidget *parent)
+AlarmDlg::AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QStringList &valueNames, QWidget *parent,
+                   const QStringList &scripts)
   : QDialog(parent), m_units(units), m_unit(units.value(alarm.value.id)), m_valueId(alarm.value.id),
     m_valueSource(alarm.value.source), m_colorValue(alarm.color)
 {
@@ -493,6 +494,18 @@ AlarmDlg::AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QS
     m_disconnect->setEnabled(!text.trimmed().isEmpty());
   });
   m_disconnect->setEnabled(!alarm.command.trimmed().isEmpty());
+  // a script approved before; it learns the alarm from QTDMM_ALARM...
+  const QString scriptTip = tr("A script from Scripts, run once there before (to approve it). It finds the alarm in "
+                               "QTDMM_ALARM, QTDMM_ALARM_STATE, QTDMM_ALARM_VALUE, QTDMM_ALARM_UNIT and "
+                               "QTDMM_ALARM_DEVICE (the name for qd.device()).");
+  m_script = scriptBox(scripts, alarm.script, act);
+  m_script->setObjectName("ui_alarmScript");
+  m_script->setToolTip(scriptTip);
+  af->addRow(tr("Scr&ipt when raised:"), m_script);
+  m_clearScript = scriptBox(scripts, alarm.clearScript, act);
+  m_clearScript->setObjectName("ui_alarmClearScript");
+  m_clearScript->setToolTip(scriptTip);
+  af->addRow(tr("Script &when it clears:"), m_clearScript);
   layout->addWidget(act);
 
   auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
@@ -589,5 +602,20 @@ Alarm AlarmDlg::alarm() const
   al.recorder = Alarm::RecorderAction(m_recorder->currentData().toInt());
   al.command = m_command->text().trimmed();
   al.disconnect = !al.command.isEmpty() && m_disconnect->isChecked();
+  al.script = m_script->currentData().toString();
+  al.clearScript = m_clearScript->currentData().toString();
   return al;
+}
+
+QComboBox *AlarmDlg::scriptBox(const QStringList &scripts, const QString &current, QWidget *parent)
+{
+  auto *box = new QComboBox(parent);
+  box->addItem(tr("none"), QString());
+  for (const QString &s : scripts)
+    box->addItem(s, s);
+  // one not there now (another project open): kept, as it is
+  if (!current.isEmpty() && box->findData(current) < 0)
+    box->addItem(tr("%1 (not found)").arg(current), current);
+  box->setCurrentIndex(qMax(0, box->findData(current)));
+  return box;
 }

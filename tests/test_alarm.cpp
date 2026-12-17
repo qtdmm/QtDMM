@@ -310,6 +310,15 @@ int main(int argc, char **argv)
     test.passSound = "alarm_ok";
     const LimitTest kept = LimitTest::fromJsonText(LimitTest::textWithoutFiles(test.toJsonText()));
     check(kept.highSound == "beep" && kept.lowSound.isEmpty() && kept.passSound == "alarm_ok", "file limit test: the same");
+    Alarm scripted;
+    scripted.name = "Heater";
+    scripted.clearScript = "own/heater_on";
+    const QList<Alarm> noScript = Alarm::listFromJson(Alarm::listWithoutPrograms(Alarm::listToJson({ scripted }), &removed));
+    check(removed && noScript.value(0).clearScript.isEmpty() && noScript.value(0).script.isEmpty(),
+          "file alarms: the scripts left out too, and said");
+    scripted.script = "own/heater_off";
+    const Alarm round = Alarm::fromJson(scripted.toJson());
+    check(round.script == "own/heater_off" && round.clearScript == "own/heater_on", "script, clear-script: JSON and back");
     Alarm::listWithoutPrograms(Alarm::listToJson({ quiet }), &removed);
     check(!removed, "file alarms: none with a program: nothing said");
     const bool none = Alarm::listWithoutPrograms(QString(), &removed).isEmpty();

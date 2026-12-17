@@ -196,8 +196,12 @@ int main(int argc, char **argv)
       "    print(qd.identify().split(',')[0])\n"
       "    print(qd.query('QTDMM:REMote:HOLD?'))\n");
     QString error;
-    ScriptRunner *r = service.run(script, {}, true, &error);
+    QProcessEnvironment alarmEnv;
+    alarmEnv.insert("QTDMM_ALARM", "hot");
+    ScriptRunner *r = service.run(script, {}, true, &error, alarmEnv);
     check(r && error.isEmpty(), "service: started " + error);
+    check(r && r->environment().value("QTDMM_ALARM") == "hot" && !r->environment().value("QTDMM_TOKEN").isEmpty(),
+          "service: more environment for the script, the token too");
     check(scpi.localPort() != 0 && !scpi.isListening(), "service: the local listener is open, the server stays off");
     QString out, err;
     bool done = false;

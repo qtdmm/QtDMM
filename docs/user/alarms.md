@@ -91,6 +91,19 @@ What happens when an alarm raises; tick any of them:
   program starts and opens it again when the program has ended, so the
   program can talk to the meter itself. One such program runs at a time.
   A running recording goes on; the time without readings is a gap in it.
+- **Script when raised**, **Script when it clears** - a [Python script](python.md)
+  from *Scripts*, one for each moment: switch a heater off when it gets too
+  hot and on again when it has cooled down, say. Only a script that has run
+  once from *Scripts* starts this way (that approves it, and answers whether
+  it may switch outputs); the status line says why one did not start. The
+  script finds the alarm in its environment: `QTDMM_ALARM` (the name),
+  `QTDMM_ALARM_STATE` (`raised` or `cleared`), `QTDMM_ALARM_VALUE` (the
+  reading that raised it, empty when it cleared), `QTDMM_ALARM_UNIT` and
+  `QTDMM_ALARM_DEVICE`, the device's name for `qd.device()`. A script still
+  running is not started a second time.
+
+A workspace file may come from anyone: the alarms of the devices it brings
+along come without programs and scripts; set them again here.
 
 The status line reports every raise and clear too.
 
