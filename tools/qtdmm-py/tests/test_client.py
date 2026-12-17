@@ -4,6 +4,7 @@
 server: it keeps setpoints, outputs and the results table and logs every
 command. The real server is tested in tests/test_scpi.cpp."""
 
+import json
 import math
 import os
 import re
@@ -47,6 +48,7 @@ class FakeQtdmm:
         self.columns, self.rows, self.name = [], [], ""
         self.log_x = False
         self.log, self.errors, self.marks = [], [], []
+        self.alarms = {}      # device -> [alarm dicts]
         self.recording = False
         self.supply_current = True   # False: a supply that reads its voltage only, as QtDMM's simulated one
         self.srv = socket.socket()
@@ -161,6 +163,18 @@ class FakeQtdmm:
         if h == "QTDMM:RESULT:CLEAR":
             self.rows = []
             return None
+        if h == "QTDMM:ALARM:DEFINE?":
+            return json.dumps(self.alarms.get(self.selected, []))
+        if h == "QTDMM:ALARM:DEFINE":
+            alarm = json.loads(args)
+            rest = [a for a in self.alarms.get(self.selected, []) if a["name"] != alarm["name"]]
+            self.alarms[self.selected] = rest + [alarm]
+            return None
+        if h == "QTDMM:ALARM:DELETE":
+            self.alarms[self.selected] = [a for a in self.alarms.get(self.selected, []) if a["name"] != unq]
+            return None
+        if h == "QTDMM:ALARM:LIST?":
+            return ",".join(f'"{a["name"]}",OFF' for a in self.alarms.get(self.selected, [])) or '""'
         if h == "QTDMM:MARK":
             self.marks.append(split_args(args)[0].strip('"'))
             return None
@@ -272,6 +286,17 @@ class ClientTest(unittest.TestCase):
             self.assertFalse(self.fake.recording)
             self.assertIn('QTDMM:RECord:SAVE "run.csv"', self.fake.log)
             self.assertEqual(self.fake.marks, ["here"])
+
+    def test_alarms(self):
+        with qtdmm.connect(port=self.fake.port) as qd:
+            dmm = qd.device("DMM")
+            dmm.set_alarm("hot", condition="above", a=60, mark_graph=False, message='say "hot"; now')
+            dmm.set_alarm("hot", seconds=2)
+            self.assertEqual(dmm.alarms(), [{"name": "hot", "condition": "above", "a": 60, "mark-graph": False,
+                                             "message": 'say "hot"; now', "seconds": 2}])
+            self.assertEqual(dmm.alarm_states(), {"hot": "off"})
+            dmm.delete_alarm("hot")
+            self.assertEqual(dmm.alarms(), [])
 
     def test_channel_for(self):
         with qtdmm.connect(port=self.fake.port) as qd:

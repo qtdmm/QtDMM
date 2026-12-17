@@ -218,6 +218,8 @@ private:
   /// SOURce[n]:VOLTage / :CURRent and OUTPut[n]: the selected device's
   /// power supply, channel n.
   QString handleSource(const Command &cmd, bool &isQuery);
+  /// QTDMM:ALARm:DEFine[?]: an alarm as JSON, read or set.
+  QString defineAlarm(const Command &cmd, bool &isQuery);
   QString handleOutput(const Command &cmd, bool &isQuery);
   /// The current client controls outputs now (counted); @p device's
   /// channel @p ch is on (@p on) or off by its command.

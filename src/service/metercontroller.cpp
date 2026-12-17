@@ -909,15 +909,9 @@ QJsonObject MeterController::recordingInfo() const
     value(m_recorder->extra(i).id, m_recorder->extra(i).unit);
   o["values"] = values;
   // what an alarm watches and when it rings, not what it does here
-  static const char *const local[] = { "sound", "clear-sound", "command" };
   QJsonArray alarms;
   for (const Alarm &al : m_alarms->alarms())
-  {
-    QJsonObject a = al.toJson();
-    for (const char *key : local)
-      a.remove(QLatin1String(key));
-    alarms << a;
-  }
+    alarms << al.toSharedJson();
   if (!alarms.isEmpty())
     o["alarms"] = alarms;
   if (m_limitTest.enabled)
@@ -1110,6 +1104,42 @@ void MeterController::installScpiSources()
     for (int i = 0; i < list.size(); ++i)
       alarms.append({ list[i].name, ScpiServer::AlarmState::Level(m_alarms->state(i)) });
     return alarms;
+  };
+  s.alarmDefinitions = [this]
+  {
+    QJsonArray out;
+    for (const Alarm &al : m_alarms->alarms())
+      out << al.toSharedJson();
+    return out;
+  };
+  // a client sets what an alarm watches and when it rings; what it does on
+  // this computer (sound, program) stays as it was, a new one beeps
+  s.defineAlarm = [this](const QJsonObject &o)
+  {
+    QList<Alarm> list = m_alarms->alarms();
+    Alarm al = Alarm::fromJson(o);
+    const auto it = std::find_if(list.begin(), list.end(), [&](const Alarm &a) { return a.name == al.name; });
+    const Alarm local = it != list.end() ? *it : Alarm();
+    al.sound = local.sound;
+    al.clearSound = local.clearSound;
+    al.command = local.command;
+    al.disconnect = local.disconnect;
+    if (it != list.end())
+      *it = al;
+    else
+      list << al;
+    setAlarms(list);
+    return QString();
+  };
+  s.deleteAlarm = [this](const QString &name)
+  {
+    QList<Alarm> list = m_alarms->alarms();
+    if (name.isEmpty())
+      list.clear();
+    else if (!list.removeIf([&](const Alarm &a) { return a.name == name; }))
+      return QStringLiteral("-224,Illegal parameter value; no such alarm");
+    setAlarms(list);
+    return QString();
   };
   s.keys = [this] { return m_dmm ? m_dmm->keys() : QStringList(); };
   s.pressKey = [this](const QString &key) { return pressKey(key); };

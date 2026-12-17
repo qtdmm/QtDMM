@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QList>
 #include <QMap>
 #include <QObject>
@@ -90,6 +92,15 @@ public:
     /// or the SCPI error, "<code>,<text>".
     std::function<QString(const QString &name, bool raw)> saveRecording;
     std::function<QList<AlarmState>()> alarms;
+    /// The alarms as JSON, without what only this computer knows (sounds,
+    /// programs); QTDMM:ALARm:DEFine?.
+    std::function<QJsonArray()> alarmDefinitions;
+    /// Adds the alarm, or replaces the one of the same name (QTDMM:ALARm:DEFine):
+    /// empty, or the SCPI error, "<code>,<text>".
+    std::function<QString(const QJsonObject &alarm)> defineAlarm;
+    /// Deletes the alarm @p name, every alarm for an empty name
+    /// (QTDMM:ALARm:DELete): empty, or the SCPI error.
+    std::function<QString(const QString &name)> deleteAlarm;
     /// The meter's keys QtDMM can press ("hold", "range", ...), empty for a
     /// meter without.
     std::function<QStringList()> keys;

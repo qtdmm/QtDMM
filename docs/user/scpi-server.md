@@ -109,6 +109,9 @@ Bluetooth meter, the other open devices - is under `QTDMM:`.
 | `QTDMM:ALARm?` | the number of alarms raised (acknowledged ones too) |
 | `QTDMM:ALARm:LIST?` | every alarm with its state: `"Over 5 V",RAIS,"Low",OFF` - `OFF`, `PEND` (the condition holds, not yet for its minimum duration), `RAIS`, `ACKN` |
 | `QTDMM:ALARm:ACKnowledge` | acknowledges the alarms, as the banner's button |
+| `QTDMM:ALARm:DEFine? ["name"]` | the alarms (or the one) as JSON, the keys of the saved alarms: `name`, `enabled`, `value`, `condition` (`below`, `above`, `outside`, `inside`, `overload`, `no-readings`), `a`, `b`, `seconds`, `hysteresis`, `message`, `color`, `banner`, `tint-display`, `repeat`, `repeat-count`, `popup`, `raise-window`, `recorder` (`none`, `start`, `stop`), `mark-graph`, `mark-table` |
+| `QTDMM:ALARm:DEFine {json}` | adds the alarm, or replaces the one of the same name; a key left out takes its default. Sound and program are not set this way: an alarm keeps its own, a new one beeps. A quote inside a string is written `\u0022` |
+| `QTDMM:ALARm:DELete "name"`, `QTDMM:ALARm:DELete:ALL` | deletes the alarm, or every alarm of the device |
 | `QTDMM:LIMit:VERDict?` | the PASS/FAIL test's verdict on the last reading of its value: `PASS`, `HI`, `LO`, `NONE` (off, not connected, no number) |
 | `QTDMM:LIMit:COUNt?` | the verdicts counted since the last reset: `<pass>,<high>,<low>` |
 | `QTDMM:MARK "title"[,"text"]` | a note at the newest reading: in the graph with its title on the flag and the text on a click, and a mark in the readings table (`SCPI` without title) |
@@ -129,7 +132,7 @@ $ lxi scpi -a localhost -p 5025 'QTDMM:MARK "load on"'
 ```
 
 The commands that change something - `INPut`, `INITiate`, `ABORt`,
-`CALCulate:AVERage:CLEar`, `CALCulate:LIMit`, `QTDMM:ALARm:ACKnowledge`, `QTDMM:MARK`,
+`CALCulate:AVERage:CLEar`, `CALCulate:LIMit`, `QTDMM:ALARm:ACKnowledge`, `:DEFine`, `:DELete`, `QTDMM:MARK`,
 `QTDMM:KEY`, `QTDMM:NODE:RESet`, `QTDMM:DEVice:OPEN`/`CLOSe`, `QTDMM:RECord:SAVE` - work for every client that reaches the port. With *This
 computer only* that is a program on this computer; open the port to the
 network only where everyone on it may do so.

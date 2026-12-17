@@ -14,6 +14,7 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
+#include <QJsonDocument>
 #include <QLoggingCategory>
 #include <QProcess>
 #include <QRegularExpression>
@@ -1124,7 +1125,7 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
 
   // QTDMM:ALARm? the alarms raised (acknowledged ones too), :LIST? each
   // with its state, :ACKnowledge as the banner's button
-  if (matches(sub, "ALARm") && depth <= 3)
+  if (matches(sub, "ALARm") && depth <= 4)
   {
     const QList<AlarmState> alarms = dev().m_sources.alarms ? dev().m_sources.alarms() : QList<AlarmState>();
     if (depth == 2)
@@ -1136,7 +1137,7 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
         raised += a.level >= AlarmState::Raised;
       return QString::number(raised);
     }
-    if (matches(leaf, "LIST"))
+    if (depth == 3 && matches(leaf, "LIST"))
     {
       if (!queryOnly(cmd, isQuery))
         return {};
@@ -1146,10 +1147,26 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
         out << quoted(a.name) << levels[a.level];
       return out.isEmpty() ? QString("\"\"") : out.join(',');
     }
-    if (matches(leaf, "ACKnowledge"))
+    if (depth == 3 && matches(leaf, "ACKnowledge"))
     {
       if (commandOnly(cmd, isQuery))
         Q_EMIT dev().acknowledgeAlarmsRequested();
+      return {};
+    }
+    // :DEFine? ["name"] the alarms (or the one) as JSON, :DEFine <json> adds
+    // one or replaces the one of its name, :DELete "name" and :DELete:ALL
+    if (depth == 3 && matches(leaf, "DEFine"))
+      return defineAlarm(cmd, isQuery);
+    if (matches(leaf, "DELete") && (depth == 3 || matches(cmd.path[3], "ALL")))
+    {
+      if (!commandOnly(cmd, isQuery))
+        return {};
+      const QString name = depth == 3 ? unquote(cmd.args.trimmed()) : QString();
+      if (depth == 3 && name.isEmpty())
+        return refuse(isQuery, -109, "Missing parameter; the alarm's name");
+      const QString error = dev().m_sources.deleteAlarm ? dev().m_sources.deleteAlarm(name) : "-241,Hardware missing";
+      if (!error.isEmpty())
+        pushError(error.section(',', 0, 0).toInt(), error.section(',', 1));
       return {};
     }
     return refuse(isQuery, -113, "Undefined header");
@@ -2277,4 +2294,32 @@ void ScpiServer::outputsOffOf(quintptr client)
   Q_EMIT remoteClientsChanged(remoteClients());
   if (off > 0)
     Q_EMIT remoteOutputsOff(off);
+}
+
+QString ScpiServer::defineAlarm(const Command &cmd, bool &isQuery)
+{
+  const ScpiDevice::Sources &src = dev().m_sources;
+  if (!src.alarmDefinitions || !src.defineAlarm)
+    return refuse(isQuery, -241, "Hardware missing");
+  if (isQuery)
+  {
+    const QJsonArray all = src.alarmDefinitions();
+    const QString name = unquote(cmd.args.trimmed());
+    if (name.isEmpty())
+      return QString::fromUtf8(QJsonDocument(all).toJson(QJsonDocument::Compact));
+    for (const QJsonValue &a : all)
+      if (a.toObject().value("name").toString() == name)
+        return QString::fromUtf8(QJsonDocument(a.toObject()).toJson(QJsonDocument::Compact));
+    return refuse(isQuery, -224, "Illegal parameter value; no such alarm");
+  }
+  QJsonParseError parsed;
+  const QJsonDocument doc = QJsonDocument::fromJson(cmd.args.trimmed().toUtf8(), &parsed);
+  if (parsed.error != QJsonParseError::NoError || !doc.isObject())
+    return refuse(isQuery, -224, "Illegal parameter value; one alarm as a JSON object");
+  if (doc.object().value("name").toString().trimmed().isEmpty())
+    return refuse(isQuery, -224, "Illegal parameter value; the alarm needs a name");
+  const QString error = src.defineAlarm(doc.object());
+  if (!error.isEmpty())
+    pushError(error.section(',', 0, 0).toInt(), error.section(',', 1));
+  return {};
 }
