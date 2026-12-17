@@ -13,6 +13,8 @@
 #include "core/applog.h"
 
 #include "core/devicelibrary.h"
+#include "core/functiongenerator.h"
+#include "core/powersupply.h"
 #include "core/sampletypes.h"
 #include "device/meterconnection.h"
 #include "device/metersetup.h"
@@ -401,6 +403,9 @@ MeterController *DeviceSession::adopt(MeterController *ctl, const QString &id, c
   // no window to ask: INPut ON|OFF goes to the connection
   connect(ctl, &MeterController::connectRequested, ctl, [ctl](bool on) { ctl->connectMeter(on); });
   connect(ctl, &MeterController::recordingRequested, this, &DeviceSession::onRecordingRequested);
+  connect(ctl, &MeterController::outputRequested, this,
+          [this, ctl](const QString &source, int channel, bool on, const QString &title)
+          { switchOutput(ctl, source, channel, on, title); });
   // an alarm's program with "Disconnect first" has the port for a while
   connect(ctl, &MeterController::portReleased, ctl, [ctl](bool released) { ctl->connectMeter(!released); });
   applyRules(ctl, id);
@@ -497,6 +502,32 @@ MeterController *DeviceSession::controller(const QString &source) const
     if (ctl->source() == source)
       return ctl;
   return nullptr;
+}
+
+void DeviceSession::switchOutput(MeterController *from, const QString &source, int channel, bool on,
+                                 const QString &alarmTitle)
+{
+  const MeterController *target = controller(source);
+  OutputDevice *out = nullptr;
+  if (target)
+    out = target->powerSupply() ? static_cast<OutputDevice *>(target->powerSupply())
+                                : static_cast<OutputDevice *>(target->functionGenerator());
+  if (!out)
+  {
+    Q_EMIT from->error(tr("%1: no device with outputs named %2 is open").arg(alarmTitle, source));
+    return;
+  }
+  const QList<int> shown = out->shownChannels();
+  const QList<int> channels = channel < 0 ? shown : QList<int>{ channel };
+  for (int ch : channels)
+  {
+    if (!shown.contains(ch))
+      Q_EMIT from->error(tr("%1: %2 has no channel %3").arg(alarmTitle, target->deviceName()).arg(ch + 1));
+    else if (!on)
+      out->switchOff(ch);   // repeated until confirmed, also while control is not allowed
+    else if (!out->requestOutput(ch, true))
+      Q_EMIT from->error(tr("%1: output %2 of %3 not switched on").arg(alarmTitle).arg(ch + 1).arg(target->deviceName()));
+  }
 }
 
 MeterController *DeviceSession::controller(const ValueRef &value) const

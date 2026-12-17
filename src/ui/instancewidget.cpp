@@ -62,6 +62,8 @@
 #include "recording/recordingstore.h"
 #include "recording/readingsmodel.h"
 #include "core/alarm.h"
+#include "core/functiongenerator.h"
+#include "core/powersupply.h"
 #include "core/siprefix.h"
 #include "core/settings.h"
 #include "service/devicesession.h"
@@ -109,6 +111,14 @@ InstanceWidget::InstanceWidget(QString instanceId, QString configPath, DeviceSes
     static const char *const origins[] = { "project/", "own/", "example/" };
     for (const ScriptLibrary::Entry &e : m_session->host()->scripts()->catalog())
       scripts << QLatin1String(origins[e.origin]) + e.name;
+    QList<AlarmPrefs::OutputTarget> outputs;
+    for (const MeterController *ctl : m_session->controllers())
+    {
+      const OutputDevice *dev = ctl->powerSupply() ? static_cast<const OutputDevice *>(ctl->powerSupply())
+                                                   : static_cast<const OutputDevice *>(ctl->functionGenerator());
+      if (dev)
+        outputs << AlarmPrefs::OutputTarget{ ctl->source(), ctl->deviceName(), dev->shownChannels() };
+    }
     for (const MeterController *ctl : m_session->controllers())
     {
       AlarmPrefs::Device d;
@@ -116,6 +126,7 @@ InstanceWidget::InstanceWidget(QString instanceId, QString configPath, DeviceSes
       d.alarms = ctl->alarms()->alarms();
       d.source = ctl->source();
       d.scripts = scripts;
+      d.outputs = outputs;
       const int count = ctl->valueCount();
       for (int id = 0; id < count; ++id)
       {

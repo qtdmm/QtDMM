@@ -12,6 +12,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 
+#include "core/alarm.h"
 #include "core/devicelibrary.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
@@ -185,6 +186,49 @@ int main(int argc, char **argv)
   check(waitFor([&] { return connected() && reg.offPending().isEmpty(); }, 10000), "reopen: connected, off confirmed");
   waitFor([] { return false; }, 1000);
   check(!fake.output && !fake.outputs.contains("OUTP ON"), "reopen: the old on never sent " + fake.outputs.join(','));
+
+  // an alarm of a meter switches the supply's output off (Alarm::output);
+  // a SCPI client without the permission for outputs may not set that
+  {
+    QTemporaryDir dir;
+    DeviceLibrary lib(dir.path());
+    FakeSupply other;
+    const QString id = lib.add("Bench supply", { { "DMM/model", "Rigol DP712 *" },
+                                                 { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(other.server.serverPort()) } });
+    const QString sim = lib.add("Bench sim", { { "DMM/model", "QtDMM Simulated meter" }, { "Port settings/device", "calc V/DC 1" } });
+    DeviceSession session;
+    session.setInstanceId("test");
+    session.setConfigDir(dir.path());
+    MeterController *dev = session.open(id);
+    MeterController *meter = session.open(sim);
+    PowerSupply *supply = dev ? dev->powerSupply() : nullptr;
+    check(supply && meter, "alarm output: a supply and a meter");
+    if (supply && meter)
+    {
+      check(waitFor([&] { return supply->state(0).connected; }, 6000), "alarm output: connected");
+      supply->requestOutput(0, true);
+      check(waitFor([&] { return other.output && supply->state(0).output; }, 6000), "alarm output: on first");
+      auto ask = [&](const QByteArray &line) { return QString::fromLatin1(session.host()->scpi()->process(line)).trimmed(); };
+      const QByteArray select = "INSTrument:SELect BENCH_SIM;:";
+      ask(select + "QTDMM:ALAR:DEF {\"name\":\"cut\",\"condition\":\"above\",\"a\":1,\"output\":\"off\","
+          "\"output-device\":\"device:" + id.toLatin1() + "\"}");
+      check(ask("SYST:ERR?").startsWith("-203,") && meter->alarms()->alarms().isEmpty(),
+            "alarm output: a client without the permission may not set it");
+      Alarm cut;
+      cut.name = "cut";
+      cut.condition = Alarm::Above;
+      cut.a = 1;
+      cut.output = Alarm::OutputOff;
+      cut.outputDevice = "device:" + id;
+      meter->setAlarms({ cut });
+      check(waitFor([&] { return !other.output && !supply->state(0).output; }, 8000), "alarm output: the alarm switched it off");
+      ask(select + "QTDMM:ALAR:DEF {\"name\":\"cut\",\"condition\":\"above\",\"a\":2,\"output\":\"off\","
+          "\"output-device\":\"device:" + id.toLatin1() + "\"}");
+      check(ask("SYST:ERR?").startsWith("0,") && meter->alarms()->alarms().value(0).a == 2
+            && meter->alarms()->alarms().value(0).output == Alarm::OutputOff,
+            "alarm output: the same client may change the rest, the switching kept");
+    }
+  }
 
   // closing over SCPI does not take an off with it that is not confirmed (R26-19)
   ctl.connectMeter(false);

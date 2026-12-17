@@ -14,7 +14,7 @@
 class QProcess;
 
 /// What a raised alarm does besides its message: start or stop the recording,
-/// mark the graph and the table, run a program. Without UI; the banner, the
+/// mark the graph and the table, switch an output, run a program. Without UI; the banner, the
 /// sound and the popup stay with the window.
 ///
 /// MeterController owns it and passes on its signals. What the actions need
@@ -60,6 +60,8 @@ Q_SIGNALS:
   void info(const QString &text);
   void recordingRequested(bool start);
   void markRequested(const QColor &color, const QString &name, bool graph, bool table);
+  /// switch the output @p channel (-1 all shown) of the device @p source
+  void outputRequested(const QString &source, int channel, bool on, const QString &alarmTitle);
 
 private:
   void runCommand(const Alarm &alarm, double value, const QString &unit);

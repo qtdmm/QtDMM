@@ -323,6 +323,19 @@ int main(int argc, char **argv)
     check(!removed, "file alarms: none with a program: nothing said");
     const bool none = Alarm::listWithoutPrograms(QString(), &removed).isEmpty();
     check(none && !removed, "file alarms: none at all: nothing said");
+    Alarm cutOff;
+    cutOff.output = Alarm::OutputOff;
+    cutOff.outputDevice = "device:psu";
+    cutOff.outputChannel = 1;
+    const Alarm cutBack = Alarm::fromJson(cutOff.toJson());
+    check(cutBack.output == Alarm::OutputOff && cutBack.outputDevice == "device:psu" && cutBack.outputChannel == 1,
+          "output: JSON and back");
+    check(Alarm::fromJson(QJsonObject()).output == Alarm::OutputNone && Alarm().outputChannel == -1, "output: none by default");
+    Alarm switchOn = cutOff;
+    switchOn.output = Alarm::OutputOn;
+    const QList<Alarm> foreign = Alarm::listFromJson(Alarm::listWithoutPrograms(Alarm::listToJson({ cutOff, switchOn }), &removed));
+    check(removed && foreign.value(0).output == Alarm::OutputOff && foreign.value(1).output == Alarm::OutputNone,
+          "file alarms: switching off stays, switching on is left out and said");
   }
 
   // --- the name in messages: default names already say "Alarm" ---

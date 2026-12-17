@@ -97,7 +97,7 @@ public:
     std::function<QJsonArray()> alarmDefinitions;
     /// Adds the alarm, or replaces the one of the same name (QTDMM:ALARm:DEFine):
     /// empty, or the SCPI error, "<code>,<text>".
-    std::function<QString(const QJsonObject &alarm)> defineAlarm;
+    std::function<QString(const QJsonObject &alarm, bool outputs)> defineAlarm;
     /// Deletes the alarm @p name, every alarm for an empty name
     /// (QTDMM:ALARm:DELete): empty, or the SCPI error.
     std::function<QString(const QString &name)> deleteAlarm;

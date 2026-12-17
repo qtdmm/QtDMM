@@ -176,6 +176,9 @@ private:
   void        warnUnsaved(MeterController *ctl);
   /// INITiate or ABORt on a meter here.
   void        onRecordingRequested(bool start);
+  /// An alarm's "Switch output": @p channel (-1 every shown one) of the
+  /// device @p source, its supply's or generator's.
+  void        switchOutput(MeterController *from, const QString &source, int channel, bool on, const QString &alarmTitle);
 
   ServiceHost *m_host;
   DeviceLibrary *m_library = nullptr;

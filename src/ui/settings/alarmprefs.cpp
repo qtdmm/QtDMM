@@ -232,7 +232,7 @@ void AlarmPrefs::add()
   Device &dev = current();
   Alarm al;
   al.name = alarmName(int(dev.alarms.size()) + 1);
-  AlarmDlg dlg(al, dev.units, dev.valueNames, this, dev.scripts);
+  AlarmDlg dlg(al, dev.units, dev.valueNames, this, dev.scripts, dev.outputs);
   if (dlg.exec() == QDialog::Accepted)
   {
     dev.alarms << dlg.alarm();
@@ -248,7 +248,7 @@ void AlarmPrefs::edit()
   const int row = m_list->currentRow();
   if (row < 0 || row >= dev.alarms.size())
     return;
-  AlarmDlg dlg(dev.alarms[row], dev.units, dev.valueNames, this, dev.scripts);
+  AlarmDlg dlg(dev.alarms[row], dev.units, dev.valueNames, this, dev.scripts, dev.outputs);
   if (dlg.exec() == QDialog::Accepted)
   {
     dev.alarms[row] = dlg.alarm();
@@ -280,10 +280,35 @@ void AlarmPrefs::toggle(int row, bool on)
 
 // ---------------------------------------------------------------------------
 
+void AlarmDlg::updateOutputChannels()
+{
+  const int keep = m_outputChannel->count() ? m_outputChannel->currentData().toInt() : m_keepChannel;
+  const QString source = m_outputDevice->currentData().toString();
+  QList<int> channels;
+  for (const AlarmPrefs::OutputTarget &t : std::as_const(m_outputs))
+    if (t.source == source)
+      channels = t.channels;
+  if (keep >= 0 && !channels.contains(keep))
+    channels << keep;   // the alarm's, of a device not open now
+  m_outputChannel->clear();
+  if (channels.size() != 1)
+    m_outputChannel->addItem(tr("all channels"), -1);
+  for (int ch : std::as_const(channels))
+    m_outputChannel->addItem(tr("channel %1").arg(ch + 1), ch);
+  m_outputChannel->setCurrentIndex(qMax(0, m_outputChannel->findData(keep)));
+  const bool any = m_outputDevice->count() > 0;
+  m_output->setEnabled(any);
+  if (!any)
+    m_output->setToolTip(tr("No supply or generator is open."));
+  const bool on = any && m_output->currentData().toInt() != Alarm::OutputNone;
+  m_outputDevice->setEnabled(on);
+  m_outputChannel->setEnabled(on);
+}
+
 AlarmDlg::AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QStringList &valueNames, QWidget *parent,
-                   const QStringList &scripts)
+                   const QStringList &scripts, const QList<AlarmPrefs::OutputTarget> &outputs)
   : QDialog(parent), m_units(units), m_unit(units.value(alarm.value.id)), m_valueId(alarm.value.id),
-    m_valueSource(alarm.value.source), m_colorValue(alarm.color)
+    m_valueSource(alarm.value.source), m_outputs(outputs), m_keepChannel(alarm.outputChannel), m_colorValue(alarm.color)
 {
   setWindowTitle(tr("Alarm"));
   auto *layout = new QVBoxLayout(this);
@@ -456,6 +481,33 @@ AlarmDlg::AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QS
   m_recorder->addItem(tr("stop"), Alarm::RecorderStop);
   m_recorder->setCurrentIndex(m_recorder->findData(alarm.recorder));
   af->addRow(tr("&Recording:"), m_recorder);
+  // switch an output when it raises; one it switched off stays off
+  m_output = new QComboBox(act);
+  m_output->addItem(tr("leave alone"), Alarm::OutputNone);
+  m_output->addItem(tr("switch on"), Alarm::OutputOn);
+  m_output->addItem(tr("switch off"), Alarm::OutputOff);
+  m_output->setCurrentIndex(m_output->findData(alarm.output));
+  m_output->setToolTip(tr("Switches an output of a supply or generator when the alarm raises. "
+                          "It is not switched back when the alarm clears."));
+  m_outputDevice = new QComboBox(act);
+  for (const AlarmPrefs::OutputTarget &t : m_outputs)
+    m_outputDevice->addItem(t.name, t.source);
+  // a device not open now stays chosen
+  if (!alarm.outputDevice.isEmpty() && m_outputDevice->findData(alarm.outputDevice) < 0)
+    m_outputDevice->addItem(tr("%1 (not open)").arg(alarm.outputDevice), alarm.outputDevice);
+  m_outputDevice->setCurrentIndex(qMax(0, m_outputDevice->findData(alarm.outputDevice)));
+  m_outputChannel = new QComboBox(act);
+  auto *outputRow = new QHBoxLayout;
+  outputRow->setContentsMargins(0, 0, 0, 0);
+  outputRow->addWidget(m_output);
+  outputRow->addWidget(m_outputDevice, 1);
+  outputRow->addWidget(m_outputChannel);
+  auto *outputLabel = new QLabel(tr("Output switchin&g:"), act);
+  outputLabel->setBuddy(m_output);
+  af->addRow(outputLabel, outputRow);
+  updateOutputChannels();
+  connect(m_outputDevice, qOverload<int>(&QComboBox::currentIndexChanged), this, &AlarmDlg::updateOutputChannels);
+  connect(m_output, qOverload<int>(&QComboBox::currentIndexChanged), this, &AlarmDlg::updateOutputChannels);
   m_command = new QLineEdit(alarm.command, act);
   m_command->setPlaceholderText(tr("none"));
   m_command->setToolTip(tr("Program to run when the alarm raises. %v is the value, %u its unit, %n the alarm's name."));
@@ -600,6 +652,14 @@ Alarm AlarmDlg::alarm() const
   al.markGraph = m_markGraph->isChecked();
   al.markTable = m_markTable->isChecked();
   al.recorder = Alarm::RecorderAction(m_recorder->currentData().toInt());
+  al.output = Alarm::OutputAction(m_output->currentData().toInt());
+  if (m_outputDevice->count() == 0)
+    al.output = Alarm::OutputNone;
+  if (al.output != Alarm::OutputNone)
+  {
+    al.outputDevice = m_outputDevice->currentData().toString();
+    al.outputChannel = m_outputChannel->currentData().toInt();
+  }
   al.command = m_command->text().trimmed();
   al.disconnect = !al.command.isEmpty() && m_disconnect->isChecked();
   al.script = m_script->currentData().toString();

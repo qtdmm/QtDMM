@@ -320,6 +320,8 @@ Q_SIGNALS:
   /// table only: the graph takes noteRequested());
   /// @p name is the text shown.
   void        markRequested(const QColor &color, const QString &name, bool graph, bool table);
+  /// An alarm switches an output, maybe another device's (DeviceSession does it).
+  void        outputRequested(const QString &source, int channel, bool on, const QString &alarmTitle);
   /// A SCPI client set a note (QTDMM:MARK "title","text") for the graph.
   void        noteRequested(const QString &title, const QString &note);
 
