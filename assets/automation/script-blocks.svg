@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 The QtDMM developers -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- three snapped blocks, in the editor's colours -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <path d="M6 8h14l3 3h8l3-3h24v14H34l-3 3h-8l-3-3H6z" fill="#c0662b"/>
+  <path d="M14 24h6l3 3h8l3-3h20v14H34l-3 3h-8l-3-3h-6z" fill="#5b80a5"/>
+  <path d="M6 40h14l3 3h8l3-3h16v14H6z" fill="#6f8a2e"/>
+  <rect x="20" y="44" width="14" height="6" rx="2" fill="#fff"/>
+  <rect x="26" y="28" width="16" height="6" rx="2" fill="#fff"/>
+</svg>

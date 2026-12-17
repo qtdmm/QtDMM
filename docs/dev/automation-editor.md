@@ -44,6 +44,16 @@ The *script with form* block writes an `argparse` parser. QtDMM runs a
 script with `QTDMM_DESCRIBE=1` to read its arguments for the start dialog,
 so the parser comes before `qtdmm.connect()`.
 
+## Blocks or Python
+
+*New* asks how the script is written: with blocks, or in Python (then the
+window shows only the code, editable, with the highlighter of QtDMM's script
+editor). *Convert to Python…* (menu) turns the blocks into their Python and
+goes on in Python; there is no way back. The blocks file stays as it was
+saved, the Python is saved as a `.py` of its own (Save as, `x.py` offered for
+`x.blocks.json`). *Open* takes both: `.blocks.json` as blocks, anything else
+as Python.
+
 ## Tests
 
 `ctest -R automation` (`tests/test_automation.cpp`): every block alone gives
@@ -53,6 +63,5 @@ ctest).
 
 ## Open
 
-- choice of blocks or Python for a new script, blocks to Python (one way)
 - translation of the block texts (lupdate does not read the JSON)
 - the start block "when an alarm raises"
