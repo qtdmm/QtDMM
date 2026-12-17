@@ -68,6 +68,8 @@ QJsonObject Alarm::toJson() const
   o["raise-window"] = raiseWindow;
   o["command"] = command;
   o["disconnect"] = disconnect;
+  o["script"] = script;
+  o["clear-script"] = clearScript;
   o["recorder"] = recorder == RecorderStart ? "start" : recorder == RecorderStop ? "stop" : "none";
   o["mark-graph"] = markGraph;
   o["mark-table"] = markTable;
@@ -107,6 +109,8 @@ Alarm Alarm::fromJson(const QJsonObject &o)
   al.raiseWindow = o["raise-window"].toBool(false);
   al.command = o["command"].toString();
   al.disconnect = o["disconnect"].toBool(false);
+  al.script = o["script"].toString();
+  al.clearScript = o["clear-script"].toString();
   const QString rec = o["recorder"].toString();
   al.recorder = rec == "start" ? RecorderStart : rec == "stop" ? RecorderStop : RecorderNone;
   al.markGraph = o["mark-graph"].toBool(true);
@@ -139,9 +143,11 @@ QString Alarm::listWithoutPrograms(const QString &json, bool *removed)
   QList<Alarm> alarms = listFromJson(json);
   for (Alarm &a : alarms)
   {
-    if (removed && !a.command.trimmed().isEmpty())
+    if (removed && !(a.command.trimmed().isEmpty() && a.script.isEmpty() && a.clearScript.isEmpty()))
       *removed = true;
     a.command.clear();
+    a.script.clear();
+    a.clearScript.clear();
     a.disconnect = false;
     a.sound = soundWithoutFile(a.sound);
   }

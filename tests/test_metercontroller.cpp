@@ -331,6 +331,14 @@ int main(int argc, char **argv)
     hooks.mayStartRecording = [](QString *why) { *why = "busy"; return false; };
     hooks.portOpen = [] { return true; };
     hooks.releasePort = [&](bool r) { released << r; };
+    QStringList scripts;
+    QString scriptWhy;
+    hooks.runScript = [&](const QString &name, const QProcessEnvironment &env)
+    {
+      scripts << name + "|" + env.value("QTDMM_ALARM") + "|" + env.value("QTDMM_ALARM_STATE") + "|"
+                   + env.value("QTDMM_ALARM_VALUE") + "|" + env.value("QTDMM_ALARM_UNIT");
+      return scriptWhy;
+    };
     QObject owner;
     auto *actions = new AlarmActions(hooks, &owner);
     QStringList errors, infos, marks;
@@ -359,6 +367,18 @@ int main(int argc, char **argv)
     al.command.clear();
     actions->raised(al, 1.5, "V");
     check(asked == QList<bool>({ false }), "AlarmActions: stop the recording");
+    check(scripts.isEmpty(), "AlarmActions: no script without one");
+    al.script = "own/off";
+    al.clearScript = "own/on";
+    actions->raised(al, 61.5, "°C");
+    actions->cleared(al, "°C");
+    check(scripts == QStringList({ "own/off|hot|raised|61.5|°C", "own/on|hot|cleared||°C" }),
+          "AlarmActions: the script when raised, the other when cleared: " + scripts.join(", "));
+    scriptWhy = "not approved";
+    errors.clear();
+    actions->cleared(al, "°C");
+    check(errors.size() == 1 && errors[0].contains("own/on") && errors[0].contains("not approved"),
+          "AlarmActions: a script that did not start is said: " + errors.join('|'));
   }
 
   // two meters, one ServiceHost: one server, INSTrument chooses the meter

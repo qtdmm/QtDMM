@@ -37,6 +37,31 @@ void AlarmActions::raised(const Alarm &alarm, double value, const QString &unit)
     Q_EMIT markRequested(alarm.color, Alarm::title(alarm.name), alarm.markGraph, alarm.markTable);
   if (!alarm.command.isEmpty())
     runCommand(alarm, value, unit);
+  if (!alarm.script.isEmpty())
+    runScript(alarm, alarm.script, scriptEnvironment(alarm, true, value, unit));
+}
+
+void AlarmActions::cleared(const Alarm &alarm, const QString &unit)
+{
+  if (!alarm.clearScript.isEmpty())
+    runScript(alarm, alarm.clearScript, scriptEnvironment(alarm, false, 0, unit));
+}
+
+QProcessEnvironment AlarmActions::scriptEnvironment(const Alarm &alarm, bool raised, double value, const QString &unit)
+{
+  QProcessEnvironment env;
+  env.insert("QTDMM_ALARM", alarm.name);
+  env.insert("QTDMM_ALARM_STATE", raised ? "raised" : "cleared");
+  env.insert("QTDMM_ALARM_VALUE", raised ? QString::number(value, 'g', 12) : QString());
+  env.insert("QTDMM_ALARM_UNIT", unit);
+  return env;
+}
+
+void AlarmActions::runScript(const Alarm &alarm, const QString &script, const QProcessEnvironment &env)
+{
+  const QString why = m_hooks.runScript ? m_hooks.runScript(script, env) : tr("no scripts here");
+  if (!why.isEmpty())
+    Q_EMIT error(tr("%1: script %2 not started: %3").arg(Alarm::title(alarm.name), script, why));
 }
 
 void AlarmActions::runCommand(const Alarm &alarm, double value, const QString &unit)

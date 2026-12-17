@@ -48,6 +48,8 @@ struct Alarm
   bool raiseWindow = false;
   QString command;           ///< program to run, %v value %u unit %n name; empty = none
   bool disconnect = false;   ///< close the port while the program runs, open it again after
+  QString script;            ///< approved script to start when it raises ("own/name", ScriptService::find()); empty = none
+  QString clearScript;       ///< the same when it clears
   RecorderAction recorder = RecorderNone;
   bool markGraph = true;
   bool markTable = true;

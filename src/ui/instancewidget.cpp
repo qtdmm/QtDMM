@@ -66,6 +66,7 @@
 #include "core/settings.h"
 #include "service/devicesession.h"
 #include "service/servicehost.h"
+#include "service/scriptservice.h"
 #include "service/valuefeed.h"
 
 
@@ -104,12 +105,17 @@ InstanceWidget::InstanceWidget(QString instanceId, QString configPath, DeviceSes
   m_configDlg->alarmPage()->setDevices([this]
   {
     QList<AlarmPrefs::Device> out;
+    QStringList scripts;
+    static const char *const origins[] = { "project/", "own/", "example/" };
+    for (const ScriptLibrary::Entry &e : m_session->host()->scripts()->catalog())
+      scripts << QLatin1String(origins[e.origin]) + e.name;
     for (const MeterController *ctl : m_session->controllers())
     {
       AlarmPrefs::Device d;
       d.name = ctl->deviceName();
       d.alarms = ctl->alarms()->alarms();
       d.source = ctl->source();
+      d.scripts = scripts;
       const int count = ctl->valueCount();
       for (int id = 0; id < count; ++id)
       {

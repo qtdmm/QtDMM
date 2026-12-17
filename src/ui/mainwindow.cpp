@@ -4092,7 +4092,7 @@ void MainWindow::addAlarm(const ValueRef &value)
   Alarm al;
   al.name = AlarmPrefs::alarmName(int(alarms.size()) + 1);
   al.value = ValueRef(value.id);
-  AlarmDlg dlg(al, device.units, device.valueNames, this);
+  AlarmDlg dlg(al, device.units, device.valueNames, this, device.scripts);
   QPointer<MeterController> meter(ctl);
   if (dlg.exec() != QDialog::Accepted || !meter)
     return;
@@ -6501,7 +6501,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   if (!restored.isEmpty())
     text += "; " + tr("back in My devices: %1").arg(restored.join(", "));
   if (programsLeft)
-    text += "; " + tr("the programs of their alarms were left out, set them again in Alarms...");
+    text += "; " + tr("the programs and scripts of their alarms were left out, set them again in Alarms...");
   if (!keyless.isEmpty())
     text += "; " + tr("%1 without its key: enter it in the device settings").arg(keyless.join(", "));
   Q_EMIT m_wid->error(text + '\n' + QDir::toNativeSeparators(file));

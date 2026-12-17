@@ -24,6 +24,7 @@
 #include "ui/engnumbervalidator.h"
 #include "recording/recordingstore.h"
 #include "service/scpiserver.h"
+#include "service/scriptservice.h"
 #include "service/servicehost.h"
 #include "core/siprefix.h"
 #include "core/outputregistry.h"
@@ -283,6 +284,7 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
       m_recorder->setStale(true, SampleFlag::GapPause);
     Q_EMIT portReleased(released);
   };
+  hooks.runScript = [this](const QString &name, const QProcessEnvironment &env) { return runAlarmScript(name, env); };
   m_actions = new AlarmActions(hooks, this);
   connect(m_actions, &AlarmActions::error, this, &MeterController::error);
   connect(m_actions, &AlarmActions::info, this, &MeterController::info);
@@ -292,6 +294,7 @@ MeterController::MeterController(QObject *parent, ServiceHost *host, Kind kind)
   connect(m_alarms, &AlarmManager::cleared, this, [this](int index, const Alarm &alarm)
   {
     Q_EMIT info(tr("%1 cleared").arg(Alarm::title(alarm.name)));
+    m_actions->cleared(alarm, valueUnit(alarm.value.id));
     Q_EMIT alarmCleared(index, alarm);
     updateBanner();
   });
@@ -1000,6 +1003,32 @@ void MeterController::onAlarmRaised(int index, const Alarm &alarm, double value)
   m_actions->raised(alarm, value, unit);
   Q_EMIT alarmRaised(index, alarm, shown, text);
   updateBanner();
+}
+
+// Only a script approved on the screen before: nobody may be there to ask
+// (ScriptService::runApproved()). It learns the device by its SCPI name.
+QString MeterController::runAlarmScript(const QString &name, const QProcessEnvironment &env)
+{
+  ScriptService *scripts = m_host ? m_host->scripts() : nullptr;
+  if (!scripts)
+    return tr("no scripts here");
+  QProcessEnvironment all = env;
+  all.insert("QTDMM_ALARM_DEVICE", m_scpiDevice->scpiName());
+  QString error;
+  switch (scripts->runApproved(scripts->find(name), std::nullopt, &error, all))
+  {
+    case ScriptService::Start::Started:
+      return {};
+    case ScriptService::Start::Unknown:
+      return tr("there is no such script");
+    case ScriptService::Start::NotApproved:
+      return tr("run it once from Scripts first, to approve it");
+    case ScriptService::Start::Running:
+      return tr("it is still running");
+    case ScriptService::Start::Failed:
+      break;
+  }
+  return error;
 }
 
 void MeterController::acknowledgeAlarms()

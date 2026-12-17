@@ -28,6 +28,7 @@ public:
     QList<Alarm> alarms;
     QMap<int, QString> units;    ///< base unit by value id
     QStringList valueNames;      ///< as setValueNames()
+    QStringList scripts;         ///< the scripts an alarm may start ("own/name", ScriptService::find())
   };
 
   explicit AlarmPrefs(QWidget *parent = nullptr);
@@ -95,12 +96,15 @@ class AlarmDlg : public QDialog
   Q_OBJECT
 public:
   /// @p units by value id; @p valueNames as AlarmPrefs::setValueNames().
+  /// @p scripts: the scripts it may start, as AlarmPrefs::Device::scripts.
   AlarmDlg(const Alarm &alarm, const QMap<int, QString> &units, const QStringList &valueNames = {},
-           QWidget *parent = nullptr);
+           QWidget *parent = nullptr, const QStringList &scripts = {});
   Alarm alarm() const;
 
 private:
   void updateFields();
+  /// A choice of @p scripts and none, on @p current (kept when it is not among them).
+  QComboBox *scriptBox(const QStringList &scripts, const QString &current, QWidget *parent);
   /// The sound chosen, its repetitions; "Choose file..." asks for a WAV file.
   void updateSound();
 
@@ -116,6 +120,7 @@ private:
   class QComboBox *m_condition, *m_recorder, *m_sound, *m_repeat;
   class QSpinBox *m_repeatCount;
   class QCheckBox *m_enabled, *m_banner, *m_tint, *m_clearSound, *m_popup, *m_raise, *m_markGraph, *m_markTable, *m_disconnect;
+  QComboBox *m_script = nullptr, *m_clearScript = nullptr;
   class QPushButton *m_color;
   class QLabel *m_aLabel, *m_bLabel, *m_secondsLabel, *m_hystLabel;
   QColor m_colorValue;

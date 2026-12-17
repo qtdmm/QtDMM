@@ -7,6 +7,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QProcessEnvironment>
 #include <QString>
 #include <array>
 #include <functional>
@@ -345,6 +346,8 @@ private:
   /// One value as the views get it: min/max, alarms, SCPI.
   void        publish(const Reading &in);
   void        onAlarmRaised(int index, const Alarm &alarm, double value);
+  /// AlarmActions::Hooks::runScript: an approved script, or why not.
+  QString     runAlarmScript(const QString &name, const QProcessEnvironment &env);
   void        updateBanner();
   /// The name INSTrument:CATalog? shows: the device's, else the instance id.
   void        updateScpiName();

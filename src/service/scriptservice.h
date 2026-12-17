@@ -8,6 +8,7 @@
 #include <QHash>
 #include <QList>
 #include <QObject>
+#include <QProcessEnvironment>
 #include <QStringList>
 
 #include <functional>
@@ -50,8 +51,9 @@ public:
   /// script trusted as it is now, the question about outputs answered;
   /// nothing is asked. @p arguments: as given, else the last ones (the
   /// form's). remoteStarted() for the window that shows its output.
+  /// @p env: more environment for the script (an alarm's QTDMM_ALARM...).
   Start       runApproved(const ScriptLibrary::Entry &entry, const std::optional<QStringList> &arguments,
-                          QString *error = nullptr);
+                          QString *error = nullptr, const QProcessEnvironment &env = {});
   /// The script at @p path runs now.
   ScriptRunner *runnerOf(const QString &path) const;
   /// The exit code of its last run (-1 crashed or stopped), none before one.
@@ -63,7 +65,8 @@ public:
   /// Starts @p script; @p outputs: it may switch supplies and generators.
   /// The runner (output, finished) or null and why in @p error. It goes by
   /// itself once the script has ended (deleteLater after finished).
-  ScriptRunner *run(const QString &script, const QStringList &arguments, bool outputs, QString *error = nullptr);
+  ScriptRunner *run(const QString &script, const QStringList &arguments, bool outputs, QString *error = nullptr,
+                    const QProcessEnvironment &env = {});
   /// The scripts running now.
   QList<ScriptRunner *> running() const { return m_runners; }
   /// What @p script asks on its command line, for the form before it runs:

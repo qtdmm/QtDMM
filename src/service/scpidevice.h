@@ -126,6 +126,8 @@ public:
   /// instance id; the server makes an SCPI name of it ("UT61E_BENCH").
   void setName(const QString &name) { m_name = name; }
   QString name() const { return m_name; }
+  /// The name INSTrument:SELect takes ("UT61E_BENCH"); empty before the server named it.
+  QString scpiName() const { return m_scpiName; }
   /// The meter shown in *IDN? ("UNI-T UT61E"); the manufacturer is QtDMM.
   void setModel(const QString &model) { m_model = model; }
   /// Reading of value @p id (0 = main, 1 = second ...) as it arrives:
