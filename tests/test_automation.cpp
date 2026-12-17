@@ -182,6 +182,42 @@ private slots:
     QCOMPARE(args.at(2).toObject().value("label").toString(), QString("Interval [s]"));
   }
 
+  // the start block "when an alarm raises": a script QtDMM starts as an
+  // alarm's action reads the alarm from its environment
+  void alarmStart()
+  {
+    BlockModel m(&m_registry);
+    QString error;
+    QVERIFY2(m.fromJson(sample("alarm_cutoff.blocks.json"), &error), qPrintable(error));
+    const QString code = PythonGenerator().generate(m);
+    QCOMPARE(code,
+             "import os\n"
+             "import qtdmm\n"
+             "\n"
+             "if os.environ.get(\"QTDMM_ALARM_STATE\") == \"raised\":\n"
+             "    print(str(os.environ.get(\"QTDMM_ALARM\", \"\")) + str(float(os.environ.get(\"QTDMM_ALARM_VALUE\") or \"nan\")))\n"
+             "    with qtdmm.connect() as qd:\n"
+             "        qd.device(\"PSU\").channel(1).output = False\n");
+    checkSyntax(code);
+
+    // when the alarm clears the body is skipped: no output, no connection
+    // (never to a QtDMM that runs here)
+    const QString pkg = qEnvironmentVariable("QTDMM_PY");
+    const QString python = QStandardPaths::findExecutable("python3");
+    if (pkg.isEmpty() || python.isEmpty())
+      QSKIP("QTDMM_PY not set");
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("PYTHONPATH", pkg);
+    env.insert("QTDMM_ALARM", "hot");
+    env.insert("QTDMM_ALARM_STATE", "cleared");
+    p.setProcessEnvironment(env);
+    p.start(python, {"-c", code});
+    QVERIFY(p.waitForFinished(10000));
+    QVERIFY2(p.exitCode() == 0, qPrintable(QString::fromUtf8(p.readAllStandardError())));
+    QCOMPARE(p.readAllStandardOutput(), QByteArray());
+  }
+
   // the form's parameter names: declared by the parameter blocks, picked by the getters
   void parameterNames()
   {

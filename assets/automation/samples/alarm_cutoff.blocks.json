@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "blocks": [
+    {"type": "qtdmm_when_alarm", "x": 40, "y": 60, "fields": {"STATE": "\"raised\""},
+     "statements": {"DO": {"type": "text_print",
+        "inputs": {"TEXT": {"type": "text_join",
+           "inputs": {"A": {"type": "qtdmm_alarm_text", "fields": {"WHAT": "\"QTDMM_ALARM\""}},
+                      "B": {"type": "qtdmm_alarm_value"}}}},
+     "next": {"type": "qtdmm_connect",
+        "statements": {"DO": {"type": "qtdmm_output",
+           "fields": {"STATE": "False"},
+           "inputs": {"DEV": {"type": "qtdmm_device", "fields": {"NAME": "PSU", "CHANNEL": "1"}}}}}}}}}
+  ]
+}
