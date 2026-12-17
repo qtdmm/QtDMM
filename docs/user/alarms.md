@@ -106,7 +106,8 @@ What happens when an alarm raises; tick any of them:
   `QTDMM_ALARM_STATE` (`raised` or `cleared`), `QTDMM_ALARM_VALUE` (the
   reading that raised it, empty when it cleared), `QTDMM_ALARM_UNIT` and
   `QTDMM_ALARM_DEVICE`, the device's name for `qd.device()`. A script still
-  running is not started a second time.
+  running is not started a second time. In the QtDMM Automation Editor the
+  block *when an alarm raises* (category Bench) is the start of such a script.
 
 A workspace file may come from anyone: the alarms of the devices it brings
 along come without programs and scripts; set them again here.

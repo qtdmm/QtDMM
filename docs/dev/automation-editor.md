@@ -74,6 +74,17 @@ the file is behind the JSON. A word with two meanings gets a `"context"` in
 the JSON (`{"label": "to", "context": "set to a value"}`), which becomes the
 translator's comment. Values, defaults and the Python are never translated.
 
+## The start block "when an alarm raises"
+
+`qtdmm_when_alarm` (category Bench) runs its blocks only when QtDMM starts
+the script as an alarm's action and the state matches (`QTDMM_ALARM_STATE`
+`raised` or `cleared`). The alarm's name, unit, device name
+(`qtdmm_alarm_text`), its value (`qtdmm_alarm_value`) and its device
+(`qtdmm_alarm_device`) come from the environment, see the user guide on
+alarms. Sample: *Supply off when an alarm raises*. In QtDMM the script is
+chosen as the alarm's *Script when raised* (or *when it clears*) after it
+has run once from *Scripts*.
+
 ## Tests
 
 `ctest -R automation` (`tests/test_automation.cpp`): every block alone gives
@@ -83,4 +94,3 @@ ctest).
 
 ## Open
 
-- the start block "when an alarm raises" (not in stage 1)

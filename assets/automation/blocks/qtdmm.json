@@ -132,6 +132,19 @@
      "python": "{DEV}.alarm_states().get({NAME}, \"off\")"},
     {"type": "qtdmm_acknowledge", "category": "Bench", "colour": "#b0503c",
      "rows": [[{"label": "acknowledge alarms of"}, {"input": "DEV", "check": ["Device"], "empty": "None"}]],
-     "python": "{DEV}.acknowledge_alarms()"}
+     "python": "{DEV}.acknowledge_alarms()"},
+    {"type": "qtdmm_when_alarm", "category": "Bench", "colour": "#b0503c", "shape": "hat",
+     "rows": [[{"label": "when an alarm"}, {"field": "STATE", "kind": "dropdown", "options": [["raises", "\"raised\""], ["clears", "\"cleared\""]]}],
+              [{"statements": "DO", "label": "do"}]],
+     "python": "if os.environ.get(\"QTDMM_ALARM_STATE\") == {STATE}:\n    {DO}", "imports": ["os"]},
+    {"type": "qtdmm_alarm_value", "category": "Bench", "colour": "#b0503c", "shape": "value", "output": "Number",
+     "rows": [[{"label": "value that raised the alarm"}]],
+     "python": "float(os.environ.get(\"QTDMM_ALARM_VALUE\") or \"nan\")", "imports": ["os"]},
+    {"type": "qtdmm_alarm_text", "category": "Bench", "colour": "#b0503c", "shape": "value", "output": "String",
+     "rows": [[{"label": "alarm's"}, {"field": "WHAT", "kind": "dropdown", "options": [["name", "\"QTDMM_ALARM\""], ["unit", "\"QTDMM_ALARM_UNIT\""], ["device name", "\"QTDMM_ALARM_DEVICE\""]]}]],
+     "python": "os.environ.get({WHAT}, \"\")", "imports": ["os"]},
+    {"type": "qtdmm_alarm_device", "category": "Bench", "colour": "#b0503c", "shape": "value", "output": "Device",
+     "rows": [[{"label": "device of the alarm, channel"}, {"field": "CHANNEL", "kind": "number", "default": "1"}]],
+     "python": "qd.device(os.environ.get(\"QTDMM_ALARM_DEVICE\", \"\")).channel({CHANNEL})", "imports": ["os"]}
   ]
 }
