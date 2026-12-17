@@ -1,6 +1,9 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/core/blockdefinition.h"
+#include "automation/core/blocktexts.h"
+
+#include <QCoreApplication>
 
 #include <QJsonArray>
 
@@ -56,7 +59,8 @@ namespace
       e.kind = BlockElement::Label;
       e.text = o.value("label").toString();
     }
-    return e;
+    e.textContext = o.value("context").toString();
+  return e;
   }
 
 }
@@ -100,4 +104,10 @@ BlockDefinition BlockDefinition::fromJson(const QJsonObject &o)
     d.rows << row;
   }
   return d;
+}
+
+QString BlockTexts::tr(const QString &text, const QString &context)
+{
+  const QByteArray c = context.toUtf8();
+  return QCoreApplication::translate("AutomationBlocks", text.toUtf8().constData(), c.isEmpty() ? nullptr : c.constData());
 }

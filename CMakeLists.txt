@@ -272,8 +272,19 @@ endif()
 ## and when two targets ran it in parallel they truncated each other's .ts.
 qt_add_translation(QM_FILES ${TRANSLATIONS})
 
+## src/ without the Automation Editor, which has its own .ts files
+file(GLOB QTDMM_LUPDATE_SOURCES LIST_DIRECTORIES true ${CMAKE_SOURCE_DIR}/src/*)
+list(FILTER QTDMM_LUPDATE_SOURCES EXCLUDE REGEX "/src/automation$")
+set(AUTOMATION_TRANSLATIONS
+	${CMAKE_SOURCE_DIR}/assets/automation/translations/automation_de.ts
+	${CMAKE_SOURCE_DIR}/assets/automation/translations/automation_es.ts
+	${CMAKE_SOURCE_DIR}/assets/automation/translations/automation_fr.ts
+	${CMAKE_SOURCE_DIR}/assets/automation/translations/automation_pl.ts
+)
 add_custom_target(update_translations
-	COMMAND Qt6::lupdate -no-obsolete ${CMAKE_SOURCE_DIR}/src -ts ${TRANSLATIONS}
+	COMMAND Qt6::lupdate -no-obsolete ${QTDMM_LUPDATE_SOURCES} -ts ${TRANSLATIONS}
+	## the editor's tr() and the block texts (tools/automation_texts.py writes them)
+	COMMAND Qt6::lupdate -no-obsolete ${CMAKE_SOURCE_DIR}/src/automation -ts ${AUTOMATION_TRANSLATIONS}
 	COMMENT "Updating translation sources from src/"
 	VERBATIM
 )

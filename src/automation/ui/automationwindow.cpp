@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/automationwindow.h"
+#include "automation/core/blocktexts.h"
 
 #include "automation/core/blockmodel.h"
 #include "automation/core/blockregistry.h"
@@ -77,7 +78,7 @@ AutomationWindow::AutomationWindow(const BlockRegistry *registry, QWidget *paren
   for (const QString &c : registry->categories())
   {
     auto *item = new QListWidgetItem(stripe(QColor(registry->categoryColour(c))),
-                                     QCoreApplication::translate("BlockDefinition", c.toUtf8().constData()), m_categories);
+                                     BlockTexts::tr(c), m_categories);
     item->setData(Qt::UserRole, c);
   }
   m_categories->setFixedWidth(150);

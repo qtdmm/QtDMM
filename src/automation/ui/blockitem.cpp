@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/blockitem.h"
+#include "automation/core/blocktexts.h"
 
 #include "automation/ui/blockmetrics.h"
 #include "automation/core/block.h"
@@ -18,7 +19,12 @@ namespace
 
   QString label(const QString &text)
   {
-    return QCoreApplication::translate("BlockDefinition", text.toUtf8().constData());
+    return BlockTexts::tr(text);
+  }
+
+  QString label(const BlockElement &e)
+  {
+    return BlockTexts::tr(e.text, e.textContext);
   }
 
   bool isStatementsRow(const QVector<BlockElement> &row)
@@ -87,7 +93,7 @@ void BlockItem::layout()
   for (const auto &row : def->rows)
     for (const auto &e : row)
       if (e.kind == BlockElement::Statements && !e.text.isEmpty())
-        arm = qMax(arm, PadX + fm.horizontalAdvance(label(e.text)) + Gap);
+        arm = qMax(arm, PadX + fm.horizontalAdvance(label(e)) + Gap);
 
   prepareGeometryChange();
   m_parts.clear();
@@ -119,7 +125,7 @@ void BlockItem::layout()
       switch (e.kind)
       {
         case BlockElement::Label:
-          s = QSizeF(fm.horizontalAdvance(label(e.text)), fm.height());
+          s = QSizeF(fm.horizontalAdvance(label(e)), fm.height());
           break;
         case BlockElement::Field:
           s = QSizeF(qMax(FieldMinW, fm.horizontalAdvance(fieldText(m_block, e)) + 2 * FieldPadX), FieldH);
@@ -266,7 +272,7 @@ void BlockItem::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
     {
       case BlockElement::Label:
         p->setPen(Qt::white);
-        p->drawText(part.rect, Qt::AlignLeft | Qt::AlignVCenter, label(e.text));
+        p->drawText(part.rect, Qt::AlignLeft | Qt::AlignVCenter, label(e));
         break;
       case BlockElement::Field:
         p->setPen(QPen(c.darker(155), 1));
@@ -285,7 +291,7 @@ void BlockItem::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
           p->setPen(Qt::white);
           const qreal rowH = qMin(part.rect.height(), RowMinH);
           p->drawText(QRectF(PadX, part.rect.top(), part.rect.x() - PadX, rowH),
-                      Qt::AlignLeft | Qt::AlignVCenter, label(e.text));
+                      Qt::AlignLeft | Qt::AlignVCenter, label(e));
         }
         break;
     }

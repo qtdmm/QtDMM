@@ -108,7 +108,7 @@
      "python": "{VAR}.append({ITEM})"},
 
     {"type": "variables_set", "category": "Variables", "colour": "#a87919",
-     "rows": [[{"label": "set"}, {"field": "VAR", "kind": "variable", "default": "x"}, {"label": "to"}, {"input": "VALUE"}]],
+     "rows": [[{"label": "set"}, {"field": "VAR", "kind": "variable", "default": "x"}, {"label": "to", "context": "set to a value"}, {"input": "VALUE"}]],
      "python": "{VAR} = {VALUE}"},
     {"type": "variables_change", "category": "Variables", "colour": "#a87919",
      "rows": [[{"label": "change"}, {"field": "VAR", "kind": "variable", "default": "x"}, {"label": "by"}, {"input": "DELTA", "check": ["Number"], "empty": "1"}]],
@@ -121,7 +121,7 @@
      "rows": [[{"label": "when run"}]],
      "python": ""},
     {"type": "procedures_def", "category": "Functions", "colour": "#8e5ba6", "shape": "hat",
-     "rows": [[{"label": "to"}, {"field": "NAME", "kind": "identifier", "default": "do_something"}],
+     "rows": [[{"label": "to", "context": "to do something: the function"}, {"field": "NAME", "kind": "identifier", "default": "do_something"}],
               [{"statements": "DO"}]],
      "python": "def {NAME}():\n    {DO}"},
     {"type": "procedures_call", "category": "Functions", "colour": "#8e5ba6",

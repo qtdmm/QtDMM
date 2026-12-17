@@ -18,6 +18,7 @@ struct BlockElement
   Kind kind = Label;
   QString name;                 ///< field or input name, used in the template
   QString text;                 ///< label text (Label, and the label of Statements)
+  QString textContext;          ///< "context": tells a translator which meaning ("to" in set … to)
   FieldKind fieldKind = Text;
   QString defaultValue;         ///< field default
   QVector<QPair<QString, QString>> options;   ///< Dropdown: (shown text, Python value)

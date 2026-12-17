@@ -13,6 +13,7 @@ add_library(qtdmm_automation_core STATIC
 	src/automation/core/blockdefinition.cpp src/automation/core/blockdefinition.h
 	src/automation/core/blockmodel.cpp src/automation/core/blockmodel.h
 	src/automation/core/blockregistry.cpp src/automation/core/blockregistry.h
+	src/automation/core/blocktexts.cpp src/automation/core/blocktexts.h
 	src/automation/core/pythongenerator.cpp src/automation/core/pythongenerator.h
 )
 target_include_directories(qtdmm_automation_core PUBLIC ${CMAKE_SOURCE_DIR}/src)
@@ -20,6 +21,18 @@ target_link_libraries(qtdmm_automation_core PUBLIC Qt6::Core)
 
 ## the block sets and samples; AUTORCC is off in this project
 qt_add_resources(QTDMM_AUTOMATION_RES assets/automation/automation.qrc)
+
+## translations (AUTOMATION_TRANSLATIONS, CMakeLists.txt): the .qm into the
+## program, :/automation/i18n/automation_<lang>.qm
+qt_add_translation(AUTOMATION_QM ${AUTOMATION_TRANSLATIONS})
+set(_qrc "<RCC>\n  <qresource prefix=\"/automation/i18n\">\n")
+foreach(qm ${AUTOMATION_QM})
+	get_filename_component(_name ${qm} NAME)
+	string(APPEND _qrc "    <file alias=\"${_name}\">${qm}</file>\n")
+endforeach()
+string(APPEND _qrc "  </qresource>\n</RCC>\n")
+file(WRITE ${CMAKE_BINARY_DIR}/automation_i18n.qrc "${_qrc}")
+qt_add_resources(QTDMM_AUTOMATION_I18N ${CMAKE_BINARY_DIR}/automation_i18n.qrc)
 
 add_executable(qtdmm-automation-editor WIN32
 	src/automation/main.cpp
@@ -34,6 +47,7 @@ add_executable(qtdmm-automation-editor WIN32
 	src/ui/pythonhighlighter.cpp src/ui/pythonhighlighter.h
 	src/ui/tilebutton.cpp src/ui/tilebutton.h
 	${QTDMM_AUTOMATION_RES}
+	${QTDMM_AUTOMATION_I18N}
 )
 target_link_libraries(qtdmm-automation-editor PRIVATE qtdmm_automation_core Qt6::Widgets)
 
@@ -59,5 +73,10 @@ if (BUILD_TESTING)
 		target_compile_options(test_automation PRIVATE ${QTDMM_WARNING_FLAGS})
 	endif()
 	add_test(NAME automation COMMAND test_automation)
+	## blocktexts.cpp has every text of the block sets (for lupdate)
+	find_package(Python3 COMPONENTS Interpreter)
+	if (Python3_Interpreter_FOUND)
+		add_test(NAME automation_texts COMMAND ${Python3_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/automation_texts.py" --check)
+	endif()
 	set_tests_properties(automation PROPERTIES ENVIRONMENT "QTDMM_PY=${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
 endif()

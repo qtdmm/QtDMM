@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/workspaceview.h"
+#include "automation/core/blocktexts.h"
 
 #include "automation/ui/blockmetrics.h"
 #include "automation/core/blockdefinition.h"
@@ -479,7 +480,7 @@ void WorkspaceView::editField(BlockItem *item, const BlockElement *e, QPoint glo
   QMenu menu(this);
   for (const auto &o : e->options)
   {
-    QAction *a = menu.addAction(QCoreApplication::translate("BlockDefinition", o.first.toUtf8().constData()));
+    QAction *a = menu.addAction(BlockTexts::tr(o.first));
     a->setData(o.second);
     a->setCheckable(true);
     a->setChecked(o.second == old);
