@@ -6,6 +6,9 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QIcon>
+#include <QLibraryInfo>
+#include <QLocale>
+#include <QTranslator>
 #include <QMessageBox>
 #include <QTimer>
 
@@ -17,6 +20,14 @@ int main(int argc, char **argv)
   QApplication::setOrganizationName("QtDMM");
   QApplication::setDesktopFileName("io.github.qtdmm.qtdmm.automation");
   QApplication::setWindowIcon(QIcon(":/automation/qtdmm.svg"));
+
+  // the user's language: the editor's texts and the blocks', Qt's own
+  auto *own = new QTranslator(&app);
+  if (own->load(QLocale(), "automation", "_", ":/automation/i18n"))
+    QApplication::installTranslator(own);
+  auto *qt = new QTranslator(&app);
+  if (qt->load(QLocale(), "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+    QApplication::installTranslator(qt);
 
   QCommandLineParser parser;
   parser.addHelpOption();

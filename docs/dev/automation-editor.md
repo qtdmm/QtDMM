@@ -54,6 +54,17 @@ saved, the Python is saved as a `.py` of its own (Save as, `x.py` offered for
 `x.blocks.json`). *Open* takes both: `.blocks.json` as blocks, anything else
 as Python.
 
+## Translations
+
+The editor has its own `.ts` files, `assets/automation/translations/automation_<lang>.ts`
+(QtDMM's stay apart); `update_translations` updates both. The block texts
+(categories, labels, the shown names of dropdown choices) come from the JSON:
+`tools/automation_texts.py` writes them into `src/automation/core/blocktexts.cpp`
+for lupdate, context `AutomationBlocks`; ctest `automation_texts` fails when
+the file is behind the JSON. A word with two meanings gets a `"context"` in
+the JSON (`{"label": "to", "context": "set to a value"}`), which becomes the
+translator's comment. Values, defaults and the Python are never translated.
+
 ## Tests
 
 `ctest -R automation` (`tests/test_automation.cpp`): every block alone gives
@@ -63,5 +74,4 @@ ctest).
 
 ## Open
 
-- translation of the block texts (lupdate does not read the JSON)
 - the start block "when an alarm raises"
