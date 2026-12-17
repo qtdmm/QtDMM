@@ -17,6 +17,7 @@ int main(int argc, char **argv)
   QApplication app(argc, argv);
   QApplication::setApplicationName("qtdmm-automation-editor");
   QApplication::setApplicationDisplayName("QtDMM Automation Editor");
+  QApplication::setApplicationVersion(APP_VERSION);   // QtDMM's (CMakeLists.txt)
   QApplication::setOrganizationName("QtDMM");
   QApplication::setDesktopFileName("io.github.qtdmm.qtdmm.automation");
   QApplication::setWindowIcon(QIcon(":/automation/qtdmm.svg"));
@@ -31,6 +32,7 @@ int main(int argc, char **argv)
 
   QCommandLineParser parser;
   parser.addHelpOption();
+  parser.addVersionOption();   // also the start test of the macOS bundle
   parser.addPositionalArgument("file", QApplication::translate("main", "a .blocks.json file to open"));
   QCommandLineOption shot("screenshot", QApplication::translate("main", "save a picture of the window to <png> and quit"), "png");
   parser.addOption(shot);

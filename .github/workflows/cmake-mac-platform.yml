@@ -117,13 +117,18 @@ jobs:
         rm -rf stage packages && mkdir -p stage packages
         cp -R "$BUILD_DIR/qtdmm.app" stage/QtDMM.app
         macdeployqt stage/QtDMM.app -always-overwrite
+        # the Automation Editor, a bundle of its own (cmake/automation.cmake)
+        cp -R "$BUILD_DIR/qtdmm-automation-editor.app" "stage/QtDMM Automation Editor.app"
+        macdeployqt "stage/QtDMM Automation Editor.app" -always-overwrite
         # the licence texts: QtDMM's and those of the symbol sets built in
         mkdir -p stage/QtDMM.app/Contents/Resources/licenses
         cp LICENSE assets/icons/sets/LICENSE.breeze assets/icons/sets/LICENSE.oxygen stage/QtDMM.app/Contents/Resources/licenses/
+        mkdir -p "stage/QtDMM Automation Editor.app/Contents/Resources/licenses"
+        cp LICENSE "stage/QtDMM Automation Editor.app/Contents/Resources/licenses/"
         # every library the bundle uses is inside it or part of macOS
         # file prints an extra "(for architecture ...)" line per slice of a
         # universal binary; keep one line per file
-        find stage/QtDMM.app -type f -print0 | xargs -0 file | grep Mach-O | grep -v '(for architecture' \
+        find stage/*.app -type f -print0 | xargs -0 file | grep Mach-O | grep -v '(for architecture' \
           | cut -d: -f1 | sort -u > machos.txt
         wc -l < machos.txt
         tr '\n' '\0' < machos.txt | xargs -0 otool -L > deps.txt
@@ -136,17 +141,22 @@ jobs:
         fi
         archs=$(lipo -archs stage/QtDMM.app/Contents/MacOS/qtdmm); echo "$archs"
         for a in $ARCHS; do case " $archs " in *" $a "*) ;; *) echo "::error::$a missing in the binary"; exit 1 ;; esac; done
-        codesign --force --deep --sign - stage/QtDMM.app
-        codesign --verify --deep --strict stage/QtDMM.app
+        archs=$(lipo -archs "stage/QtDMM Automation Editor.app/Contents/MacOS/qtdmm-automation-editor"); echo "$archs"
+        for a in $ARCHS; do case " $archs " in *" $a "*) ;; *) echo "::error::$a missing in the editor"; exit 1 ;; esac; done
+        for app in stage/QtDMM.app "stage/QtDMM Automation Editor.app"; do
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+        done
         otool -l stage/QtDMM.app/Contents/MacOS/qtdmm | grep -A3 LC_BUILD_VERSION | grep minos
         # start test: with the Qt installation moved away, everything
         # (@rpath frameworks, the cocoa plugin) has to come from the bundle;
         # --version creates the QApplication first, then exits
         : "${QT_ROOT_DIR:?install-qt-action sets it}"
         mv "$QT_ROOT_DIR" "$QT_ROOT_DIR.off"
-        if stage/QtDMM.app/Contents/MacOS/qtdmm --version; then ok=1; else ok=0; fi
+        if stage/QtDMM.app/Contents/MacOS/qtdmm --version \
+          && "stage/QtDMM Automation Editor.app/Contents/MacOS/qtdmm-automation-editor" --version; then ok=1; else ok=0; fi
         mv "$QT_ROOT_DIR.off" "$QT_ROOT_DIR"
-        [ $ok -eq 1 ] || { echo "::error::the bundled app does not start"; exit 1; }
+        [ $ok -eq 1 ] || { echo "::error::a bundled app does not start"; exit 1; }
         ln -s /Applications stage/Applications
         hdiutil create -volname QtDMM -srcfolder stage -ov -format UDZO "packages/$DMG"
 
