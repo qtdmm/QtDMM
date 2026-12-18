@@ -26,6 +26,7 @@ struct BlockElement
   QString empty = "None";       ///< Input: Python when nothing is plugged in
   QString declares;             ///< Identifier: the name it declares, e.g. "parameter"
   QString refers;               ///< Reference: the kind of name it picks ("parameter")
+  QString suggest;              ///< Text: names the host offers while editing ("device", "alarm")
 };
 
 /// The description of one block type, read from the JSON block sets.

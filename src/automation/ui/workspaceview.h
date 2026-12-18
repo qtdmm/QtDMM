@@ -9,6 +9,8 @@
 #include <QJsonObject>
 #include <QPointer>
 
+#include <functional>
+
 class BlockModel;
 class QGraphicsPathItem;
 struct Block;
@@ -47,6 +49,14 @@ public:
   void cleanUp();
   /// Scrolls so the blocks are in view.
   void showBlocks();
+
+  /// The names a host offers for a field with "suggest" (its kind, such as
+  /// "device"); typing something else stays possible.
+  using Suggestions = std::function<QStringList(const QString &kind)>;
+  void setSuggestions(Suggestions suggestions)
+  {
+    m_suggestions = std::move(suggestions);
+  }
 
 signals:
   void committed(const QJsonObject &before, const QString &text);
@@ -119,4 +129,5 @@ private:
   const BlockElement *m_editElement = nullptr;
   QString m_editOld;
   EditMode m_editMode = EditValue;
+  Suggestions m_suggestions;
 };

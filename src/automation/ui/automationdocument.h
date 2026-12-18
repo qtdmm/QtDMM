@@ -4,6 +4,8 @@
 
 #include <QWidget>
 
+#include <functional>
+
 class BlockModel;
 class CodeEdit;
 class BlockRegistry;
@@ -45,6 +47,8 @@ public:
   {
     return m_python;
   }
+  /// Names to pick in fields with "suggest" (devices, alarms): the host's.
+  void setSuggestions(std::function<QStringList(const QString &kind)> suggestions);
   /// Zoom: the blocks, or the Python's font; @p factor 0 resets.
   void zoomBy(double factor);
   /// The file, empty while there is none (new, converted, sample).

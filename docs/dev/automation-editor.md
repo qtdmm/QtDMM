@@ -56,7 +56,11 @@ no code with `qtdmm_core`; the main build leaves `src/automation/` out
 Rows hold labels, fields (`text`, `number`, `identifier`, `variable`,
 `reference`, `dropdown`, `stringlist`), value inputs and statement inputs.
 A field with `"declares": "parameter"` names something; a `reference` field
-with `"refers": "parameter"` offers those names.
+with `"refers": "parameter"` offers those names. A `text` field with
+`"suggest": "device"` (or `"alarm"`) offers the names the host knows while
+it is edited (`AutomationDocument::setSuggestions()`; QtDMM gives its open
+devices and their alarms), and still takes any other text: a script may be
+written for a device that is not open now.
 
 ## The form
 

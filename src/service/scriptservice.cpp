@@ -111,6 +111,17 @@ QStringList ScriptService::deviceNames() const
   return m_scpi->instrumentNames();
 }
 
+QStringList ScriptService::alarmNames() const
+{
+  QStringList names;
+  for (const QPointer<ScpiDevice> &d : m_scpi->devices())
+    if (d)
+      names << d->alarmNames();
+  names.removeDuplicates();
+  names.sort(Qt::CaseInsensitive);
+  return names;
+}
+
 QList<ScriptArgs::Instrument> ScriptService::instruments() const
 {
   const QStringList ids = m_scpi->instrumentNames();

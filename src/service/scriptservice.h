@@ -81,6 +81,8 @@ public:
                             int timeoutMs = 5000);
   /// The names scripts reach the open devices by (INSTrument:CATalog?).
   QStringList deviceNames() const;
+  /// The names of the alarms of all devices, each once, sorted.
+  QStringList alarmNames() const;
   /// The devices for a script's form: SCPI name, name, connected, kind.
   QList<ScriptArgs::Instrument> instruments() const;
   /// Asks every script to end (ScriptRunner::stop()).

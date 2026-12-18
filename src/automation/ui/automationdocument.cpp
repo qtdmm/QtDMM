@@ -318,6 +318,11 @@ bool AutomationDocument::convertToPython(bool ask)
   return true;
 }
 
+void AutomationDocument::setSuggestions(std::function<QStringList(const QString &kind)> suggestions)
+{
+  m_workspace->setSuggestions(std::move(suggestions));
+}
+
 void AutomationDocument::zoomBy(double factor)
 {
   if (m_mode == Mode::Blocks)

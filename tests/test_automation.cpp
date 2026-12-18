@@ -50,6 +50,14 @@ private slots:
     QVERIFY2(m_registry.load(":/automation/blocks/qtdmm.json", &error), qPrintable(error));
   }
 
+  // the fields a host fills with names: devices, alarms
+  void suggestions()
+  {
+    QCOMPARE(m_registry.find("qtdmm_device")->element("NAME")->suggest, QStringLiteral("device"));
+    QCOMPARE(m_registry.find("qtdmm_set_alarm")->element("NAME")->suggest, QStringLiteral("alarm"));
+    QVERIFY(m_registry.find("qtdmm_device")->element("CHANNEL")->suggest.isEmpty());
+  }
+
   // every {NAME} in a template is a field or input of the block, and the other way round
   void templatesMatchElements()
   {

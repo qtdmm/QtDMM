@@ -707,7 +707,7 @@
     </message>
     <message>
         <location filename="../../../src/automation/ui/automationdocument.cpp" line="248"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="341"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="346"/>
         <source>Python (*.py)</source>
         <translation>Python (*.py)</translation>
     </message>
@@ -732,13 +732,13 @@ There is no way back to the blocks: they cannot be made from the Python again. A
 Nie ma powrotu do bloków: nie da się ich ponownie utworzyć z kodu Python. Zapisany już plik bloków pozostaje bez zmian; kod Python zostanie zapisany jako osobny plik.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="341"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="347"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="346"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="352"/>
         <source>Export Python</source>
         <translation>Eksportuj Python</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="347"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="352"/>
         <source>Could not write %1: %2</source>
         <translation>Nie można zapisać %1: %2</translation>
     </message>
@@ -1045,55 +1045,55 @@ Nie ma powrotu do bloków: nie da się ich ponownie utworzyć z kodu Python. Zap
 <context>
     <name>WorkspaceView</name>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="268"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="736"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="748"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="270"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="758"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="770"/>
         <source>Delete block</source>
         <translation>Usuń blok</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="298"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="300"/>
         <source>Add block</source>
         <translation>Dodaj blok</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="298"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="300"/>
         <source>Move block</source>
         <translation>Przenieś blok</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="493"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="684"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="495"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="706"/>
         <source>Edit field</source>
         <translation>Edytuj pole</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="530"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="532"/>
         <source>%1 (not declared)</source>
         <translation>%1 (niezadeklarowany)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="534"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="536"/>
         <source>Declare one in “script with form” first</source>
         <translation>Najpierw zadeklaruj go w „skrypt z formularzem”</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="540"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="542"/>
         <source>Choose parameter</source>
         <translation>Wybierz parametr</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="556"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="558"/>
         <source>New variable…</source>
         <translation>Nowa zmienna…</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="557"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="559"/>
         <source>Rename variable “%1”…</source>
         <translation>Zmień nazwę zmiennej „%1”…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="559"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="561"/>
         <source>Delete variable “%1” (%n use(s))</source>
         <translation>
             <numerusform>Usuń zmienną „%1” (%n użycie)</numerusform>
@@ -1102,72 +1102,72 @@ Nie ma powrotu do bloków: nie da się ich ponownie utworzyć z kodu Python. Zap
         </translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="570"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="575"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="572"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="577"/>
         <source>Delete variable</source>
         <translation>Usuń zmienną</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="571"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="573"/>
         <source>Delete the %1 blocks that use “%2”?</source>
         <translation>Usunąć %1 bloki(ów) używające „%2”?</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="581"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="583"/>
         <source>Choose variable</source>
         <translation>Wybierz zmienną</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="597"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="599"/>
         <source>name</source>
         <translation>nazwa</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="667"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="674"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="689"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="696"/>
         <source>Rename variable</source>
         <translation>Zmień nazwę zmiennej</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="668"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="690"/>
         <source>“%1” exists already. Merge the two variables?</source>
         <translation>„%1” już istnieje. Połączyć obie zmienne?</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="684"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="837"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="842"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="850"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="706"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="859"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="864"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="872"/>
         <source>New variable</source>
         <translation>Nowa zmienna</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="747"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="769"/>
         <source>Duplicate</source>
         <translation>Duplikuj</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="755"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="777"/>
         <source>Duplicate block</source>
         <translation>Duplikuj blok</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="761"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="783"/>
         <source>Clean up blocks</source>
         <translation>Uporządkuj bloki</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="817"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="839"/>
         <source>Clean up</source>
         <translation>Uporządkuj</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="837"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="859"/>
         <source>Name:</source>
         <translation>Nazwa:</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="843"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="865"/>
         <source>“%1” is not a valid name: letters, digits and _, not starting with a digit.</source>
         <translation>„%1” nie jest poprawną nazwą: litery, cyfry i _, bez cyfry na początku.</translation>
     </message>
