@@ -41,14 +41,17 @@ add_library(qtdmm_automation_ui STATIC
 	src/automation/ui/automation.cpp src/automation/ui/automation.h
 	src/automation/ui/automationdocument.cpp src/automation/ui/automationdocument.h
 	src/automation/ui/automationwindow.cpp src/automation/ui/automationwindow.h
+	src/automation/ui/findbar.cpp src/automation/ui/findbar.h
 	src/automation/ui/blockitem.cpp src/automation/ui/blockitem.h
 	src/automation/ui/blockmetrics.h
 	src/automation/ui/flyoutview.cpp src/automation/ui/flyoutview.h
 	src/automation/ui/newscriptdlg.cpp src/automation/ui/newscriptdlg.h
 	src/automation/ui/snapshotcommand.cpp src/automation/ui/snapshotcommand.h
 	src/automation/ui/workspaceview.cpp src/automation/ui/workspaceview.h
-	## for now a second copy of QtDMM's: the script editor's colours, the
-	## tiles of Add device (QtDMM takes them from here once it hosts the editor)
+	## for now a second copy of QtDMM's: the script editor's text and
+	## colours, the tiles of Add device (QtDMM takes them from here once it
+	## hosts the editor)
+	src/ui/codeedit.cpp src/ui/codeedit.h
 	src/ui/pythonhighlighter.cpp src/ui/pythonhighlighter.h
 	src/ui/tilebutton.cpp src/ui/tilebutton.h
 	## kept alive by Automation::initResources()

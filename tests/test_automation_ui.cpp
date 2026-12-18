@@ -6,7 +6,11 @@
 #include "automation/ui/automation.h"
 #include "automation/ui/automationwindow.h"
 
+#include "automation/ui/findbar.h"
+#include "ui/codeedit.h"
+
 #include <QTabWidget>
+#include <QToolButton>
 #include <QTest>
 #include <QUndoGroup>
 #include <QUndoStack>
@@ -93,6 +97,50 @@ private slots:
     QCOMPARE(w.current()->mode(), AutomationDocument::Mode::Python);
     QCOMPARE(w.current()->title(), QStringLiteral("hello.py"));
     QVERIFY(w.current()->isModified());
+  }
+
+  // the Python of a block tab: its button "Edit as Python"; a Python tab:
+  // QtDMM's CodeEdit and the find bar, which a block tab hides
+  void pythonTab()
+  {
+    AutomationWindow w(&m_registry);
+    w.show();
+    QVERIFY(w.openFile(":/automation/samples/hello.blocks.json"));
+    AutomationDocument *blocks = w.current();
+    auto *editAsPython = blocks->findChild<QToolButton *>("editAsPython");
+    QVERIFY(editAsPython);
+    QVERIFY(editAsPython->isVisibleTo(&w));
+
+    QVERIFY(w.openFile(QFINDTESTDATA("../tools/qtdmm-py/examples/bode.py")));
+    AutomationDocument *python = w.current();
+    QVERIFY(python->pythonEdit()->isVisibleTo(&w));
+    QVERIFY(python->pythonEdit()->toPlainText().contains("import qtdmm"));
+
+    QAction *find = nullptr;
+    for (QAction *a : w.findChildren<QAction *>())
+      if (a->shortcut() == QKeySequence::Find)
+        find = a;
+    QVERIFY(find && find->isEnabled());
+    find->trigger();
+    auto *bar = w.findChild<FindBar *>();
+    QVERIFY(bar && bar->isVisible());
+
+    auto *tabs = w.findChild<QTabWidget *>();
+    tabs->setCurrentWidget(blocks);
+    QVERIFY(!find->isEnabled());
+    QVERIFY(bar->isHidden());
+  }
+
+  void pythonZoom()
+  {
+    AutomationWindow w(&m_registry);
+    QVERIFY(w.openFile(QFINDTESTDATA("../tools/qtdmm-py/examples/bode.py")));
+    CodeEdit *edit = w.current()->pythonEdit();
+    const qreal before = edit->font().pointSizeF();
+    w.current()->zoomBy(1.2);
+    QVERIFY(edit->font().pointSizeF() > before);
+    w.current()->zoomBy(0);
+    QCOMPARE(edit->font().pointSizeF(), before);
   }
 
 private:
