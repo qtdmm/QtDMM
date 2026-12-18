@@ -713,8 +713,10 @@ int main(int argc, char **argv)
       auto *muteScpi = qobject_cast<DecoderScpi *>(mute.get());
       muteScpi->pressKey("ohm");
       int ticks = 0;
-      while (mute->pollRequest() != "CONF:RES\nCONF?\n" && ++ticks < 20)
-        ;
+      while (mute->pollRequest() != "CONF:RES\nCONF?\n") {
+        if (++ticks >= 20)
+          break;
+      }
       mute->decode(res, 0);
       if (ticks >= 20 || mute->pollRequest() == "SYST:ERR?\n")
         bad("no answer to SYST:ERR?: the command goes, no more questions");

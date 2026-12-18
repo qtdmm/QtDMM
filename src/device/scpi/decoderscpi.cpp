@@ -305,7 +305,9 @@ bool DecoderScpi::readError(const QString &line)
   if (error.isError() && !m_errorCheck->query.isEmpty())
     // the first entry is the reason, the rest only read
     Q_EMIT commandRefused(std::exchange(m_errorCheck->query, QByteArray()), error.message);
-  if (!error.isError() || --m_errorCheck->left <= 0)
+  if (!error.isError())
+    m_errorCheck.reset();
+  else if (--m_errorCheck->left <= 0)
     m_errorCheck.reset();
   return true;
 }
