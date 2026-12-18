@@ -254,6 +254,9 @@ if (BUILD_TESTING)
 	## scripts as processes of their own: environment, output, stop
 	qtdmm_add_test(script_runner test_scriptrunner tests/test_scriptrunner.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
 	set_tests_properties(script_runner PROPERTIES SKIP_RETURN_CODE 77)   # no python3
+	## the script node: a Python process computes a logic node's values
+	qtdmm_add_test(script_node test_scriptnode tests/test_scriptnode.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
+	set_tests_properties(script_node PROPERTIES SKIP_RETURN_CODE 77)   # no python3
 	## the script editor: indenting, comments, highlighter, saving, reading again, tracebacks
 	qtdmm_add_test(script_editor test_scripteditor tests/test_scripteditor.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py")
 

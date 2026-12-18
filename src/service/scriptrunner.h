@@ -59,6 +59,11 @@ public:
   bool        start(const QString &script, const QStringList &arguments = {});
   /// Asks the script to end, kills it after kStopGraceMs.
   void        stop();
+  /// A logic node's script: what it writes to stdout comes as lines
+  /// (lineReceived()), not as output(); set before start().
+  void        setLineMode(bool on) { m_lineMode = on; }
+  /// Writes @p line (a newline added) to the script's stdin.
+  void        send(const QByteArray &line);
   bool        isRunning() const;
   QString     script() const { return m_script; }
   QString     error() const { return m_error; }
@@ -71,6 +76,8 @@ Q_SIGNALS:
   void        output(const QString &text, bool isError);
   /// The script ended: its exit code, crashed for one that was killed or crashed.
   void        finished(int exitCode, bool crashed);
+  /// In line mode: a line the script wrote to stdout, without its newline.
+  void        lineReceived(const QByteArray &line);
 
 private:
   QProcess   *m_process;
@@ -84,4 +91,6 @@ private:
   QString     m_script;
   QString     m_error;
   QProcessEnvironment m_extra;
+  bool        m_lineMode = false;
+  QByteArray  m_lineBuffer;
 };

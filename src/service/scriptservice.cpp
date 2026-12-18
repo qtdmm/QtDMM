@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/scriptservice.h"
 
+#include "logic/scriptnode.h"
+
 #include "core/projectfolder.h"
 #include "core/settings.h"
 #include "service/scpidevice.h"
@@ -21,6 +23,38 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
   : QObject(parent)
   , m_scpi(scpi)
 {
+  // a script node's process: the interpreter, package and folders of the
+  // scripts, the connection with a token of its own; no outputs (S2: the
+  // node's permission)
+  ScriptNode::setRunnerSetup([self = QPointer<ScriptService>(this)](ScriptRunner &runner)
+  {
+    if (!self)
+      return;
+    runner.setInterpreter(self->m_interpreter);
+    if (!self->m_packageDir.isEmpty())
+      runner.setPackageDir(self->m_packageDir);
+    runner.setProject(ProjectFolder::current());
+    runner.setImportDirs(self->importDirs());
+    if (self->m_scpi && self->m_scpi->startLocal())
+    {
+      runner.setServer(QStringLiteral("127.0.0.1"), self->m_scpi->localPort());
+      const QString token = self->m_scpi->addToken(false);
+      QProcessEnvironment extra;
+      extra.insert("QTDMM_TOKEN", token);
+      runner.setExtraEnvironment(extra);
+      // valid while it runs
+      QObject::connect(&runner, &ScriptRunner::finished, self.data(), [self, token]
+      {
+        if (self && self->m_scpi)
+          self->m_scpi->removeToken(token);
+      });
+      QObject::connect(&runner, &QObject::destroyed, self.data(), [self, token]
+      {
+        if (self && self->m_scpi)
+          self->m_scpi->removeToken(token);
+      });
+    }
+  });
 }
 
 ScriptService::~ScriptService()
