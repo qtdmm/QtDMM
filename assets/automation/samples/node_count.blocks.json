@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "blocks": [
+    {"type": "qtdmm_node", "x": 40, "y": 60,
+     "statements": {
+       "OUTPUTS": {"type": "qtdmm_node_output", "fields": {"NAME": "count", "UNIT": ""}},
+       "INIT": {"type": "variables_set", "fields": {"VAR": "count"},
+                "inputs": {"VALUE": {"type": "math_number", "fields": {"NUM": "0"}}}},
+       "DO": {"type": "controls_if",
+              "inputs": {"COND": {"type": "logic_compare", "fields": {"OP": ">"},
+                                  "inputs": {"A": {"type": "qtdmm_node_input", "fields": {"N": "1", "K": "1"}},
+                                             "B": {"type": "math_number", "fields": {"NUM": "5"}}}}},
+              "statements": {"DO": {"type": "variables_change", "fields": {"VAR": "count"},
+                                    "inputs": {"DELTA": {"type": "math_number", "fields": {"NUM": "1"}}}}},
+              "next": {"type": "qtdmm_node_set", "fields": {"NAME": "count"},
+                       "inputs": {"VALUE": {"type": "variables_get", "fields": {"VAR": "count"}}}}}}}
+  ]
+}

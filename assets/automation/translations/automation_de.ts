@@ -20,624 +20,680 @@
     </message>
     <message>
         <location filename="../../../src/automation/core/blocktexts.cpp" line="13"/>
+        <source>Node</source>
+        <translation>Knoten</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="14"/>
         <source>script with form</source>
         <translation>Skript mit Formular</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="14"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="15"/>
         <source>asks for</source>
         <translation>fragt nach</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="15"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="16"/>
         <source>device</source>
         <translation>Gerät</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="16"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="17"/>
         <source>of kind</source>
         <translation>der Art</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="17"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="18"/>
         <source>any</source>
         <translation>beliebig</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="18"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="19"/>
         <source>meter</source>
         <translation>Messgerät</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="19"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="20"/>
         <source>supply</source>
         <translation>Netzteil</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="20"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="21"/>
         <source>generator</source>
         <translation>Generator</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="21"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="22"/>
         <source>voltage source</source>
         <translation>Spannungsquelle</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="22"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="23"/>
         <source>label</source>
         <translation>Beschriftung</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="23"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="24"/>
         <source>number</source>
         <translation>Zahl</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="24"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="25"/>
         <source>decimal</source>
         <translation>Dezimal</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="25"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="26"/>
         <source>whole</source>
         <translation>ganz</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="26"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="27"/>
         <source>default</source>
         <translation>Vorgabe</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="27"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="28"/>
         <source>text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="28"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="29"/>
         <source>choice</source>
         <translation>Auswahl</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="29"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="30"/>
         <source>of</source>
         <translation>aus</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="30"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="31"/>
         <source>switch</source>
         <translation>Schalter</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="31"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="32"/>
         <source>parameter</source>
         <translation>Parameter</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="32"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="33"/>
         <source>device from parameter</source>
         <translation>Gerät aus Parameter</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="33"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="34"/>
         <source>channel</source>
         <translation>Kanal</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="34"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="35"/>
         <source>with QtDMM</source>
         <translation>mit QtDMM</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="35"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="36"/>
         <source>do</source>
         <translation>mache</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="36"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="37"/>
         <source>set</source>
         <translation>setze</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="37"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="38"/>
         <source>to device</source>
         <translation>auf Gerät</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="38"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="39"/>
         <source>reading of</source>
         <translation>Messwert von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="39"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="40"/>
         <source>mean of</source>
         <translation>Mittel aus</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="40"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="41"/>
         <source>stable reading of</source>
         <translation>stabiler Messwert von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="41"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="42"/>
         <source>within</source>
         <translation>innerhalb</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="42"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="43"/>
         <source>for</source>
         <translation>für</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="43"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="44"/>
         <source>s</source>
         <translation>s</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="44"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="45"/>
         <source>unit of</source>
         <translation>Einheit von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="45"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="46"/>
         <source>record, save as</source>
         <translation>aufzeichnen, speichern als</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="46"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="47"/>
         <source>mark</source>
         <translation>Markierung</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="47"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="48"/>
         <source>note</source>
         <translation>Notiz</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="48"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="49"/>
         <source>results table</source>
         <translation>Ergebnistabelle</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="49"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="50"/>
         <source>columns</source>
         <translation>Spalten</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="50"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="51"/>
         <source>name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="51"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="52"/>
         <source>add row to</source>
         <translation>Zeile anfügen an</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="52"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="53"/>
         <source>sweep from</source>
         <translation>durchfahren von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="53"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="54"/>
         <source>to</source>
         <translation>bis</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="54"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="55"/>
         <source>in</source>
         <translation>in</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="55"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="56"/>
         <source>steps</source>
         <translation>Schritten</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="56"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="57"/>
         <source>log steps</source>
         <translation>log. Schritten</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="57"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="58"/>
         <source>wait</source>
         <translation>warte</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="58"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="59"/>
         <source>voltage</source>
         <translation>Spannung</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="59"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="60"/>
         <source>current</source>
         <translation>Strom</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="60"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="61"/>
         <source>frequency</source>
         <translation>Frequenz</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="61"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="62"/>
         <source>amplitude</source>
         <translation>Amplitude</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="62"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="63"/>
         <source>offset</source>
         <translation>Offset</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="63"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="64"/>
         <source>to</source>
         <comment>set to a value</comment>
         <translation>auf</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="64"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="65"/>
         <source>output of</source>
         <translation>Ausgang von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="65"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="66"/>
         <source>on</source>
         <translation>an</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="66"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="67"/>
         <source>off</source>
         <translation>aus</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="67"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="68"/>
         <source>try</source>
         <translation>versuche</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="68"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="69"/>
         <source>finally</source>
         <translation>zum Schluss</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="69"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="70"/>
         <source>all outputs off</source>
         <translation>alle Ausgänge aus</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="70"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="71"/>
         <source>keep outputs on after the end</source>
         <translation>Ausgänge nach dem Ende anlassen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="71"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="72"/>
         <source>alarm</source>
         <translation>Alarm</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="72"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="73"/>
         <source>on</source>
         <comment>on a device</comment>
         <translation>an</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="73"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="74"/>
         <source>when</source>
         <translation>wenn</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="74"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="75"/>
         <source>below</source>
         <translation>unter</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="75"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="76"/>
         <source>above</source>
         <translation>über</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="76"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="77"/>
         <source>outside</source>
         <translation>außerhalb</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="77"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="78"/>
         <source>inside</source>
         <translation>innerhalb</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="78"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="79"/>
         <source>state of alarm</source>
         <translation>Zustand von Alarm</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="79"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="80"/>
         <source>acknowledge alarms of</source>
         <translation>Alarme quittieren von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="80"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="81"/>
         <source>when an alarm</source>
         <translation>wenn ein Alarm</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="81"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="82"/>
         <source>raises</source>
         <translation>auslöst</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="82"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="83"/>
         <source>clears</source>
         <translation>endet</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="83"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="84"/>
         <source>value that raised the alarm</source>
         <translation>Wert, der den Alarm auslöste</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="84"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="85"/>
         <source>alarm&apos;s</source>
         <translation>Alarm:</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="85"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="86"/>
         <source>unit</source>
         <translation>Einheit</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="86"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="87"/>
         <source>device name</source>
         <translation>Gerätename</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="87"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="88"/>
         <source>device of the alarm, channel</source>
         <translation>Gerät des Alarms, Kanal</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="88"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="89"/>
+        <source>logic node</source>
+        <translation>Logikknoten</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="90"/>
+        <source>values</source>
+        <translation>Werte</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="91"/>
+        <source>at the start</source>
+        <translation>am Anfang</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="92"/>
+        <source>at each reading</source>
+        <translation>bei jedem Messwert</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="93"/>
+        <source>value</source>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="94"/>
+        <source>input</source>
+        <translation>Eingang</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="95"/>
+        <source>value</source>
+        <comment>value number k of an input</comment>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="96"/>
+        <source>has a value</source>
+        <translation>hat einen Wert</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="97"/>
+        <source>seconds since the start</source>
+        <translation>Sekunden seit dem Start</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="98"/>
+        <source>set value</source>
+        <translation>setze Wert</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="99"/>
         <source>Logic</source>
         <translation>Logik</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="89"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="100"/>
         <source>Loops</source>
         <translation>Schleifen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="90"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="101"/>
         <source>Math</source>
         <translation>Mathe</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="91"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="102"/>
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="92"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="103"/>
         <source>Lists</source>
         <translation>Listen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="93"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="104"/>
         <source>Variables</source>
         <translation>Variablen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="94"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="105"/>
         <source>Functions</source>
         <translation>Funktionen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="95"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="106"/>
         <source>Input/Output</source>
         <translation>Ein-/Ausgabe</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="96"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="107"/>
         <source>if</source>
         <translation>wenn</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="97"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="108"/>
         <source>else</source>
         <translation>sonst</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="98"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="109"/>
         <source>and</source>
         <translation>und</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="99"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="110"/>
         <source>or</source>
         <translation>oder</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="100"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="111"/>
         <source>not</source>
         <translation>nicht</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="101"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="112"/>
         <source>true</source>
         <translation>wahr</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="102"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="113"/>
         <source>false</source>
         <translation>falsch</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="103"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="114"/>
         <source>nothing</source>
         <translation>nichts</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="104"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="115"/>
         <source>count with</source>
         <translation>zähle mit</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="105"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="116"/>
         <source>from</source>
         <translation>von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="106"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="117"/>
         <source>for each</source>
         <translation>für jedes</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="107"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="118"/>
         <source>in list</source>
         <translation>in Liste</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="108"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="119"/>
         <source>repeat while</source>
         <translation>wiederhole solange</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="109"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="120"/>
         <source>break out of loop</source>
         <translation>Schleife verlassen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="110"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="121"/>
         <source>continue with next</source>
         <translation>weiter mit nächstem</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="111"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="122"/>
         <source>mod</source>
         <translation>mod</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="112"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="123"/>
         <source>abs</source>
         <translation>Betrag</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="113"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="124"/>
         <source>round</source>
         <translation>runde</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="114"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="125"/>
         <source>log10</source>
         <translation>log10</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="115"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="126"/>
         <source>ln</source>
         <translation>ln</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="116"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="127"/>
         <source>exp</source>
         <translation>exp</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="117"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="128"/>
         <source>random fraction</source>
         <translation>Zufallsbruch</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="118"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="129"/>
         <source>number from</source>
         <translation>Zahl von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="119"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="130"/>
         <source>join</source>
         <translation>verbinde</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="120"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="131"/>
         <source>with</source>
         <translation>mit</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="121"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="132"/>
         <source>decimals</source>
         <translation>Nachkommastellen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="122"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="133"/>
         <source>empty list</source>
         <translation>leere Liste</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="123"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="134"/>
         <source>list of</source>
         <translation>Liste aus</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="124"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="135"/>
         <source>length of</source>
         <translation>Länge von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="125"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="136"/>
         <source>item #</source>
         <translation>Element Nr.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="126"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="137"/>
         <source>append</source>
         <translation>hänge</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="127"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="138"/>
         <source>to list</source>
         <translation>an Liste</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="128"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="139"/>
         <source>change</source>
         <translation>ändere</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="129"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="140"/>
         <source>by</source>
         <translation>um</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="130"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="141"/>
         <source>when run</source>
         <translation>beim Aufruf</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="131"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="142"/>
         <source>to</source>
         <comment>to do something: the function</comment>
         <translation>um</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="132"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="143"/>
         <source>call</source>
         <translation>rufe</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="133"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="144"/>
         <source>result of</source>
         <translation>Ergebnis von</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="134"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="145"/>
         <source>return</source>
         <translation>gib zurück</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="135"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="146"/>
         <source>print</source>
         <translation>gib aus</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blocktexts.cpp" line="136"/>
+        <location filename="../../../src/automation/core/blocktexts.cpp" line="147"/>
         <source>ask</source>
         <translation>frage</translation>
     </message>

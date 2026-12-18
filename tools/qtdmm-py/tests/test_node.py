@@ -33,6 +33,12 @@ class NodeTest(unittest.TestCase):
               [{"seq": 1, "t": 2, "v": {"v1": 1.5, "v1.2": 0.25}}], {"y1": ""})
         self.assertEqual(seen, [(1.5, 0.25, 0.25, None, True, 2.0)])
 
+    def test_value_by_number(self):
+        seen = []
+        serve(lambda v, t: seen.append((v.value(1), v.value(1, 2), v.value(2), v.value("1"))) or {},
+              [{"seq": 1, "t": 0, "v": {"v1": 1.5, "v1.2": 0.25}}], {"y1": ""})
+        self.assertEqual(seen, [(1.5, 0.25, None, 1.5)])
+
     def test_state_and_gaps(self):
         state = {"n": 0}
 

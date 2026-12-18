@@ -133,13 +133,23 @@ QString PythonGenerator::statement(const Block *b, int level)
   {
     if (line.trimmed().isEmpty())
       continue;
+    // {GLOBALS}: the model's variables as globals of a function that is
+    // called again and again (a logic node's step): they keep their values
+    if (line.trimmed() == "{GLOBALS}")
+    {
+      if (!m_variables.isEmpty())
+        addLines(out, indent(level + int(line.indexOf('{')) / IndentWidth) + "global " + m_variables.join(", ") + "\n", b->id);
+      continue;
+    }
     const auto m = own.match(line);
     const BlockElement *e = m.hasMatch() ? b->def->element(m.captured(2)) : nullptr;
     if (e && e->kind == BlockElement::Statements)
     {
       const int inner = level + int(m.captured(1).size()) / IndentWidth;
       const QString body = statements(b->statements.value(e->name), inner);
-      if (body.isEmpty())
+      // an empty body needs a pass only inside a block (if, def ...), not at
+      // the level of the block itself
+      if (body.isEmpty() && inner > level)
         addLines(out, indent(inner) + "pass\n", b->id);
       else
         out += body;
@@ -168,6 +178,14 @@ QString PythonGenerator::generate(const BlockModel &model)
 {
   m_imports.clear();
   m_lineBlocks.clear();
+  QSet<QString> variables;
+  for (const Block *b : model.blocks())
+    for (const auto &row : b->def->rows)
+      for (const BlockElement &e : row)
+        if (e.kind == BlockElement::Field && e.fieldKind == BlockElement::Variable)
+          variables.insert(fieldCode(b, e.name));
+  m_variables = QStringList(variables.begin(), variables.end());
+  m_variables.sort();
   QVector<Block *> roots = model.roots();
   std::sort(roots.begin(), roots.end(), readingOrder);
   QStringList parts;

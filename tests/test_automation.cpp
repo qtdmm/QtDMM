@@ -71,7 +71,7 @@ private slots:
         {
           const QString name = it.next().captured(1);
           used << name;
-          QVERIFY2(d->element(name), qPrintable(t + ": unknown " + name));
+          QVERIFY2(d->element(name) || name == "GLOBALS", qPrintable(t + ": unknown " + name));   // GLOBALS: the generator's own
         }
         for (const auto &row : d->rows)
           for (const auto &e : row)
@@ -267,6 +267,53 @@ private slots:
     QVERIFY(p.waitForFinished(10000));
     QVERIFY2(p.exitCode() == 0, qPrintable(QString::fromUtf8(p.readAllStandardError())));
     QCOMPARE(p.readAllStandardOutput(), QByteArray());
+  }
+
+  // the start block "logic node": a script for a script node; the
+  // variables are globals of its step, so they last from one reading to the next
+  void nodeStart()
+  {
+    BlockModel m(&m_registry);
+    QString error;
+    QVERIFY2(m.fromJson(sample("node_count.blocks.json"), &error), qPrintable(error));
+    const QString code = PythonGenerator().generate(m);
+    QCOMPARE(code,
+             "import qtdmm.node as node\n"
+             "\n"
+             "_outputs = {}\n"
+             "_outputs[\"count\"] = \"\"\n"
+             "count = 0\n"
+             "@node.step\n"
+             "def _step(_v, _t):\n"
+             "    global count\n"
+             "    _y = {}\n"
+             "    if _v.value(1, 1) > 5:\n"
+             "        count += 1\n"
+             "    _y[\"count\"] = count\n"
+             "    return _y\n"
+             "node.run(outputs=_outputs)\n");
+    checkSyntax(code);
+
+    // run as a script node runs it: one line in, one answer out
+    const QString pkg = qEnvironmentVariable("QTDMM_PY");
+    const QString python = QStandardPaths::findExecutable("python3");
+    if (pkg.isEmpty() || python.isEmpty())
+      QSKIP("QTDMM_PY not set");
+    QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert("PYTHONPATH", pkg);
+    env.insert("QTDMM_NODE", "1");
+    p.setProcessEnvironment(env);
+    p.start(python, {"-c", code});
+    p.write("{\"seq\": 1, \"t\": 0, \"v\": {\"v1\": 6}}\n{\"seq\": 2, \"t\": 1, \"v\": {\"v1\": 7}}\n"
+            "{\"seq\": 3, \"t\": 2, \"v\": {\"v1\": 1}}\n");
+    p.closeWriteChannel();
+    QVERIFY(p.waitForFinished(10000));
+    QVERIFY2(p.exitCode() == 0, qPrintable(QString::fromUtf8(p.readAllStandardError())));
+    const QList<QByteArray> lines = p.readAllStandardOutput().trimmed().split('\n');
+    QCOMPARE(lines.size(), 4);
+    QCOMPARE(QJsonDocument::fromJson(lines[0]).object()["outputs"].toArray().at(0).toArray().at(0).toString(), QString("count"));
+    QCOMPARE(QJsonDocument::fromJson(lines[3]).object()["y"].toObject()["count"].toDouble(), 2.0);
   }
 
   // the form's parameter names: declared by the parameter blocks, picked by the getters

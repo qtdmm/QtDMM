@@ -344,6 +344,21 @@ The templates of **New...**:
 
 The constants at their top (levels, window) are meant to be changed.
 
+**Without Python: blocks.** In the script editor (*New script...*, with
+blocks) the category **Node** has the start block **logic node**:
+
+- **values** - one block **value** *name* **unit** *unit* for each value
+  it computes.
+- **at the start** - what is done once, e.g. **set** a variable to 0.
+- **at each reading** - what is done with each reading: **input** *n*
+  **value** *k* is v*n* (k = 1) or v*n*.*k*, **input** *n* **has a value**
+  tells whether it has one, **seconds since the start** is t, **set value**
+  *name* **to** ... gives a value its result.
+
+Variables keep their value from one reading to the next. Saving the blocks
+writes their Python next to them (*name*.py); choose *name* (blocks) as the
+script, and after a change **Restart** the node.
+
 ## Entries from before
 
 The models **QtDMM / Simulated meter** (Virtual meter before 26.2) and

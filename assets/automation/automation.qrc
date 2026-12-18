@@ -8,6 +8,7 @@
     <file>samples/diode_curve.blocks.json</file>
     <file>samples/meter_log.blocks.json</file>
     <file>samples/alarm_cutoff.blocks.json</file>
+    <file>samples/node_count.blocks.json</file>
     <file>script-blocks.svg</file>
     <file>script-python.svg</file>
     <file alias="qtdmm.svg">../icons/app/qtdmm.svg</file>
