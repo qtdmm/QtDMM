@@ -33,7 +33,7 @@ int main(int argc, char **argv)
   QCommandLineParser parser;
   parser.addHelpOption();
   parser.addVersionOption();   // also the start test of the macOS bundle
-  parser.addPositionalArgument("file", QApplication::translate("main", "a .blocks.json file to open"));
+  parser.addPositionalArgument("files", QApplication::translate("main", "scripts to open (.blocks.json or .py), one tab each"));
   QCommandLineOption shot("screenshot", QApplication::translate("main", "save a picture of the window to <png> and quit"), "png");
   parser.addOption(shot);
   parser.process(app);
@@ -43,8 +43,8 @@ int main(int argc, char **argv)
     QMessageBox::warning(nullptr, "qtdmm-automation-editor", error);
 
   AutomationWindow window(&registry);
-  if (!parser.positionalArguments().isEmpty())
-    window.openFile(parser.positionalArguments().first());
+  for (const QString &file : parser.positionalArguments())
+    window.openFile(file);
   window.show();
   if (parser.isSet(shot))
   {

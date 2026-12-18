@@ -643,207 +643,81 @@
     </message>
 </context>
 <context>
-    <name>AutomationWindow</name>
+    <name>AutomationDocument</name>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="94"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="89"/>
         <source>PYTHON 3</source>
         <translation>PYTHON 3</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="148"/>
-        <source>Editor</source>
-        <translation>Editor</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="155"/>
-        <source>New</source>
-        <translation>Neu</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="156"/>
-        <source>Open…</source>
-        <translation>Öffnen…</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="157"/>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="311"/>
-        <source>Save</source>
-        <translation>Speichern</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="158"/>
-        <source>Save as…</source>
-        <translation>Speichern unter…</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="159"/>
-        <source>Export Python…</source>
-        <translation>Python exportieren…</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="160"/>
-        <source>Quit</source>
-        <translation>Beenden</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="161"/>
-        <source>Undo</source>
-        <translation>Rückgängig</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="164"/>
-        <source>Redo</source>
-        <translation>Wiederholen</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="167"/>
-        <source>Zoom in</source>
-        <translation>Vergrößern</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="168"/>
-        <source>Zoom out</source>
-        <translation>Verkleinern</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="169"/>
-        <source>Reset zoom</source>
-        <translation>Originalgröße</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="170"/>
-        <source>Clean up blocks</source>
-        <translation>Blöcke aufräumen</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="171"/>
-        <source>Convert to Python…</source>
-        <translation>In Python umwandeln…</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="172"/>
-        <source>Continue the script in Python; there is no way back to blocks</source>
-        <translation>Das Skript in Python weiterführen; zurück zu Blöcken geht es nicht</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="197"/>
-        <source>Hello</source>
-        <translation>Hallo</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="198"/>
-        <source>Diode curve (QtDMM)</source>
-        <translation>Diodenkennlinie (QtDMM)</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="199"/>
-        <source>Meter log with form (QtDMM)</source>
-        <translation>Messprotokoll mit Formular (QtDMM)</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="200"/>
-        <source>Supply off when an alarm raises (QtDMM)</source>
-        <translation>Netzteil aus, wenn ein Alarm auslöst (QtDMM)</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="202"/>
-        <source>Samples…</source>
-        <translation>Beispiele…</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="203"/>
-        <source>Open a sample</source>
-        <translation>Ein Beispiel öffnen</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="228"/>
-        <source>Menu</source>
-        <translation>Menü</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="246"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="133"/>
         <source># Drag blocks into the workspace to generate Python.</source>
         <translation># Blöcke in die Arbeitsfläche ziehen, um Python zu erzeugen.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="251"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="142"/>
         <source>untitled</source>
         <translation>unbenannt</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="281"/>
-        <source>Drag blocks from the left · click a field to edit it · drop on the trash or back on the left to delete</source>
-        <translation>Blöcke von links ziehen · Feld anklicken zum Bearbeiten · zum Löschen auf den Papierkorb oder zurück nach links ziehen</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="286"/>
-        <source>Python script for QtDMM&apos;s Python package (import qtdmm)</source>
-        <translation>Python-Skript für das Python-Paket von QtDMM (import qtdmm)</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="295"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="177"/>
         <source>Unsaved script</source>
         <translation>Ungespeichertes Skript</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="295"/>
-        <source>Save the changes first?</source>
-        <translation>Änderungen zuerst speichern?</translation>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="177"/>
+        <source>Save the changes to %1 first?</source>
+        <translation>Änderungen an %1 zuerst speichern?</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="311"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="193"/>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="193"/>
         <source>Could not save %1: %2</source>
         <translation>%1 konnte nicht gespeichert werden: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="322"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="204"/>
         <source>Save blocks</source>
         <translation>Blöcke speichern</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="322"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="204"/>
         <source>Save Python script</source>
         <translation>Python-Skript speichern</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="323"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="205"/>
         <source>Blocks (*.blocks.json)</source>
         <translation>Blöcke (*.blocks.json)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="323"/>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="420"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="205"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="282"/>
         <source>Python (*.py)</source>
         <translation>Python (*.py)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="336"/>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="351"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="218"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="234"/>
         <source>Open</source>
         <translation>Öffnen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="336"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="218"/>
         <source>Could not open %1: %2</source>
         <translation>%1 konnte nicht geöffnet werden: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="363"/>
-        <source>Open script</source>
-        <translation>Skript öffnen</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="364"/>
-        <source>Scripts (*.blocks.json *.py);;Blocks (*.blocks.json);;Python (*.py)</source>
-        <translation>Skripte (*.blocks.json *.py);;Blöcke (*.blocks.json);;Python (*.py)</translation>
-    </message>
-    <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="391"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="258"/>
         <source>Convert to Python</source>
         <translation>In Python umwandeln</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="392"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="259"/>
         <source>Continue this script in Python?
 
 The blocks cannot be made from the Python again. A blocks file already saved stays as it is; the Python is saved as a file of its own.</source>
@@ -852,15 +726,153 @@ The blocks cannot be made from the Python again. A blocks file already saved sta
 Aus dem Python lassen sich keine Blöcke mehr machen. Eine schon gespeicherte Blockdatei bleibt, wie sie ist; das Python wird als eigene Datei gespeichert.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="420"/>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="426"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="282"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="288"/>
         <source>Export Python</source>
         <translation>Python exportieren</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="426"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="288"/>
         <source>Could not write %1: %2</source>
         <translation>%1 konnte nicht geschrieben werden: %2</translation>
+    </message>
+</context>
+<context>
+    <name>AutomationWindow</name>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="63"/>
+        <source>Editor</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="70"/>
+        <source>New</source>
+        <translation>Neu</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="71"/>
+        <source>Open…</source>
+        <translation>Öffnen…</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="72"/>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="73"/>
+        <source>Save as…</source>
+        <translation>Speichern unter…</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="74"/>
+        <source>Export Python…</source>
+        <translation>Python exportieren…</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="75"/>
+        <source>Quit</source>
+        <translation>Beenden</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="76"/>
+        <source>Close tab</source>
+        <translation>Tab schließen</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="77"/>
+        <source>Undo</source>
+        <translation>Rückgängig</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="80"/>
+        <source>Redo</source>
+        <translation>Wiederholen</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="83"/>
+        <source>Zoom in</source>
+        <translation>Vergrößern</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="84"/>
+        <source>Zoom out</source>
+        <translation>Verkleinern</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="85"/>
+        <source>Reset zoom</source>
+        <translation>Originalgröße</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="86"/>
+        <source>Clean up blocks</source>
+        <translation>Blöcke aufräumen</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="87"/>
+        <source>Convert to Python…</source>
+        <translation>In Python umwandeln…</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="88"/>
+        <source>Continue the script in Python; there is no way back to blocks</source>
+        <translation>Das Skript in Python weiterführen; zurück zu Blöcken geht es nicht</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="114"/>
+        <source>Hello</source>
+        <translation>Hallo</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="115"/>
+        <source>Diode curve (QtDMM)</source>
+        <translation>Diodenkennlinie (QtDMM)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="116"/>
+        <source>Meter log with form (QtDMM)</source>
+        <translation>Messprotokoll mit Formular (QtDMM)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="117"/>
+        <source>Supply off when an alarm raises (QtDMM)</source>
+        <translation>Netzteil aus, wenn ein Alarm auslöst (QtDMM)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="119"/>
+        <source>Samples…</source>
+        <translation>Beispiele…</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="120"/>
+        <source>Open a sample</source>
+        <translation>Ein Beispiel öffnen</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="146"/>
+        <source>Menu</source>
+        <translation>Menü</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="210"/>
+        <source>Drag blocks from the left · click a field to edit it · drop on the trash or back on the left to delete</source>
+        <translation>Blöcke von links ziehen · Feld anklicken zum Bearbeiten · zum Löschen auf den Papierkorb oder zurück nach links ziehen</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="214"/>
+        <source>Python script for QtDMM&apos;s Python package (import qtdmm)</source>
+        <translation>Python-Skript für das Python-Paket von QtDMM (import qtdmm)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="241"/>
+        <source>Open script</source>
+        <translation>Skript öffnen</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="242"/>
+        <source>Scripts (*.blocks.json *.py);;Blocks (*.blocks.json);;Python (*.py)</source>
+        <translation>Skripte (*.blocks.json *.py);;Blöcke (*.blocks.json);;Python (*.py)</translation>
     </message>
 </context>
 <context>
@@ -1069,8 +1081,8 @@ Aus dem Python lassen sich keine Blöcke mehr machen. Eine schon gespeicherte Bl
     <name>main</name>
     <message>
         <location filename="../../../src/automation/main.cpp" line="36"/>
-        <source>a .blocks.json file to open</source>
-        <translation>eine zu öffnende .blocks.json-Datei</translation>
+        <source>scripts to open (.blocks.json or .py), one tab each</source>
+        <translation>zu öffnende Skripte (.blocks.json oder .py), je ein Tab</translation>
     </message>
     <message>
         <location filename="../../../src/automation/main.cpp" line="37"/>
