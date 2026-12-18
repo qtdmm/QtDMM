@@ -67,7 +67,6 @@ int main(int argc, char **argv)
     return 77;
   }
   const QString package = QString::fromLocal8Bit(argv[1]);
-  ScriptNode::setRunnerSetup([package](ScriptRunner &r) { r.setPackageDir(package); });
   // the script's stderr into the test log: a failing start on a CI runner says why
   ScriptNode::setStarted([](ScriptRunner *r, const QString &) {
     QObject::connect(r, &ScriptRunner::output, [](const QString &text, bool isError) {
@@ -95,6 +94,9 @@ int main(int argc, char **argv)
   DeviceSession session;
   session.setInstanceId("test");
   session.setConfigDir(cfg.path());
+  // after the session: its ScriptService sets its own setup, the package
+  // next to the program; a test program has none (macOS: none in the build dir)
+  ScriptNode::setRunnerSetup([package](ScriptRunner &r) { r.setPackageDir(package); });
   QString error;
   MeterController *u = session.openNode("u", "Counter", std::make_unique<Counter>(30), &error);
   check(u != nullptr, "the counter: " + error);

@@ -53,6 +53,7 @@ public:
   static QStringList pythonArguments(const QString &script);
   /// More environment for the script (QTDMM_TOKEN).
   void        setExtraEnvironment(const QProcessEnvironment &env) { m_extra = env; }
+  QProcessEnvironment extraEnvironment() const { return m_extra; }
 
   /// Starts @p script with @p arguments in its own folder; false (and why
   /// in error()) when it is running already or there is no interpreter.

@@ -94,7 +94,9 @@ void ScriptNode::start()
   if (runnerSetup())
     runnerSetup()(*runner);
   runner->setLineMode(true);
-  QProcessEnvironment extra = runner->environment();
+  // only what the node adds: a copy of the whole environment would fix
+  // PYTHONPATH and the rest at the time of the copy
+  QProcessEnvironment extra = runner->extraEnvironment();
   extra.insert("QTDMM_NODE", "1");
   runner->setExtraEnvironment(extra);
   QObject::connect(runner, &ScriptRunner::lineReceived, m_owner.get(), [this](const QByteArray &line) { onLine(line); });
