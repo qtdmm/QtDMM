@@ -4,8 +4,11 @@
 
 #include "core/safefile.h"
 #include "core/settings.h"
+#include "service/scriptlibrary.h"
 #include "service/scriptrunner.h"
 #include "automation/core/blockregistry.h"
+#include "automation/core/blockmodel.h"
+#include "automation/core/pythongenerator.h"
 #include "automation/ui/automation.h"
 #include "automation/ui/automationdocument.h"
 #include "automation/ui/workspaceview.h"
@@ -15,7 +18,6 @@
 #include "automation/ui/pythonhighlighter.h"
 
 #include <QCloseEvent>
-#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QDir>
 #include <QProcess>
@@ -74,13 +76,6 @@ constexpr int kMaxZoom = 300;
 constexpr int kZoomStep = 10;
 constexpr int kMessageMs = 4000;
 const QString kBlocksSuffix = QStringLiteral(".blocks.json");
-// the head of the Python F5 writes from blocks; the hash is over the code below it
-const QString kGeneratedHash = QStringLiteral("# qtdmm-blocks-sha256: ");
-
-QString sha256(const QString &text)
-{
-  return QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex());
-}
 const QRegularExpression kTraceback(R"re(File "(.+)", line (\d+))re");
 
 bool isDark(const QPalette &p)
@@ -531,13 +526,7 @@ ScriptEditor::Tab *ScriptEditor::addTab(const QString &abs, bool blocks)
   t->output->hide();   // until it runs
   if (blocks)
   {
-    if (!m_registry)
-    {
-      m_registry = std::make_unique<BlockRegistry>();
-      for (const QString &error : Automation::loadBlockSets(*m_registry))
-        qWarning() << "automation:" << error;
-    }
-    t->blocks = new AutomationDocument(m_registry.get(), t->page);
+    t->blocks = new AutomationDocument(registry(), t->page);
     // the open devices and the alarms to pick in the blocks' fields
     t->blocks->setSuggestions([this](const QString &kind)
     {
@@ -904,31 +893,66 @@ void ScriptEditor::run()
 
 QString ScriptEditor::generatedPython(const QString &blocksName, const QString &code)
 {
-  return QString("# %1\n# %2\n%3%4\n")
+  // the hash line is over the code below it (ScriptLibrary::isGeneratedFromBlocks)
+  return QString("# %1\n# %2\n%3\n")
          .arg(tr("Written by QtDMM from %1 when it runs; changes here are lost then.").arg(blocksName),
-              tr("To go on in Python, use \"Edit as Python\" on the blocks."), kGeneratedHash, sha256(code))
+              tr("To go on in Python, use \"Edit as Python\" on the blocks."), ScriptLibrary::blocksHashLine(code))
          + code;
 }
 
 bool ScriptEditor::isUntouchedGenerated(const QString &path)
 {
-  QFile f(path);
-  if (!f.open(QIODevice::ReadOnly))
-    return false;
-  const QString text = QString::fromUtf8(f.readAll());
-  const qsizetype at = text.indexOf(kGeneratedHash);
-  const qsizetype end = at < 0 ? -1 : text.indexOf('\n', at);
-  if (end < 0)
-    return false;
-  const QString hash = text.mid(at + kGeneratedHash.size(), end - at - kGeneratedHash.size());
-  return hash == sha256(text.mid(end + 1));
+  return ScriptLibrary::isGeneratedFromBlocks(path);
 }
 
 QString ScriptEditor::writePython(Tab *tab)
 {
-  const QString path = tab->path.chopped(int(kBlocksSuffix.size())) + ".py";
+  QVector<int> lines;
+  const QString code = tab->blocks->python(&lines);
+  const QString path = writeGenerated(tab->path, code, this);
+  if (!path.isEmpty())
+  {
+    tab->runPython = path;
+    tab->runLines = lines;
+  }
+  return path;
+}
+
+BlockRegistry *ScriptEditor::registry()
+{
+  if (!m_registry)
+  {
+    m_registry = std::make_unique<BlockRegistry>();
+    for (const QString &error : Automation::loadBlockSets(*m_registry))
+      qWarning() << "automation:" << error;
+  }
+  return m_registry.get();
+}
+
+QString ScriptEditor::writeBlocksPython(const QString &blocksPath, QWidget *ask)
+{
+  QFile f(blocksPath);
+  QString error;
+  BlockModel model(registry());
+  QJsonParseError parse{};
+  const QJsonDocument doc = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll(), &parse) : QJsonDocument();
+  if (!doc.isObject() || !model.fromJson(doc.object(), &error))
+  {
+    QMessageBox::warning(ask, tr("Script editor"),
+                         plainText(tr("Could not read %1: %2")
+                                   .arg(QDir::toNativeSeparators(blocksPath),
+                                        error.isEmpty() ? (f.error() != QFile::NoError ? f.errorString() : parse.errorString()) : error)));
+    return QString();
+  }
+  PythonGenerator gen;
+  return writeGenerated(QFileInfo(blocksPath).absoluteFilePath(), gen.generate(model), ask);
+}
+
+QString ScriptEditor::writeGenerated(const QString &blocksPath, const QString &code, QWidget *ask)
+{
+  const QString path = blocksPath.chopped(int(kBlocksSuffix.size())) + ".py";
   if (QFileInfo::exists(path) && !isUntouchedGenerated(path)
-      && QMessageBox::question(this, tr("Script editor"),
+      && QMessageBox::question(ask, tr("Script editor"),
                                plainText(tr("%1 is there already and was not written from these blocks, or was changed since. "
                                             "Replace it with the Python of the blocks?").arg(QFileInfo(path).fileName())),
                                QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
@@ -936,22 +960,18 @@ QString ScriptEditor::writePython(Tab *tab)
   for (const Tab *other : std::as_const(m_open))
     if (other->path == path && other->edit && other->edit->document()->isModified())
     {
-      QMessageBox::warning(this, tr("Script editor"),
+      QMessageBox::warning(ask, tr("Script editor"),
                            plainText(tr("%1 is open in the editor with changes. Close it first.").arg(QFileInfo(path).fileName())));
       return QString();
     }
   QString why;
-  QVector<int> lines;
-  const QString code = tab->blocks->python(&lines);
-  if (!SafeFile::write(path, generatedPython(QFileInfo(tab->path).fileName(), code).toUtf8(), &why))
+  if (!SafeFile::write(path, generatedPython(QFileInfo(blocksPath).fileName(), code).toUtf8(), &why))
   {
-    QMessageBox::warning(this, tr("Script editor"),
+    QMessageBox::warning(ask, tr("Script editor"),
                          plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), why)));
     return QString();
   }
-  tab->runPython = path;
-  tab->runLines = lines;
-  Q_EMIT generated(tab->path, path);
+  Q_EMIT generated(blocksPath, path);
   return path;
 }
 

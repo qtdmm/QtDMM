@@ -75,6 +75,7 @@ protected:
   void wheelEvent(QWheelEvent *e) override;
   void scrollContentsBy(int dx, int dy) override;
   bool eventFilter(QObject *watched, QEvent *event) override;
+  bool viewportEvent(QEvent *event) override;
 
 private:
   struct Snap
@@ -97,6 +98,13 @@ private:
   void showSnap(const Snap &s);
   bool overTrash(QPoint viewPos) const;
   QRectF trashRect() const;
+  /// The round buttons above the trash, bottom up: zoom out, zoom in, reset.
+  enum ZoomButton { NoZoomButton = -1, ZoomOutButton, ZoomInButton, ZoomResetButton, ZoomButtonCount };
+  QRectF zoomButtonRect(int button) const;
+  int zoomButtonAt(QPoint viewPos) const;
+  /// A click on a zoom button does its zoom; false when there is none.
+  bool pressZoomButton(QPoint viewPos);
+  void paintZoomButtons(QPainter *p) const;
   void editField(BlockItem *item, const struct BlockElement *e, QPoint globalPos);
   enum EditMode { EditValue, NewVariable, RenameVariable };
   void startInlineEdit(BlockItem *item, const struct BlockElement *e, EditMode mode = EditValue);

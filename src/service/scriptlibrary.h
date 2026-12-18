@@ -26,6 +26,9 @@ public:
     QString path;
     QString name;   ///< the file name without .py
     Origin  origin;
+    /// A script of blocks: its .blocks.json; @p path is then the x.py
+    /// written from it when it runs (perhaps not there yet).
+    QString blocks = {};
   };
 
   explicit ScriptLibrary(Settings *settings);
@@ -70,6 +73,12 @@ public:
   /// The first line of the script's docstring up to a ':' or '.' ("Bode
   /// plot (magnitude) of a filter"); empty when it has none.
   static QString titleOf(const QString &path);
+
+  /// The line before the code of an x.py written from blocks: the hash of
+  /// @p code, so a changed file is known (see isGeneratedFromBlocks()).
+  static QString blocksHashLine(const QString &code);
+  /// @p path was written from blocks and nobody changed it since.
+  static bool isGeneratedFromBlocks(const QString &path);
 
 private:
   QVariantMap state() const;

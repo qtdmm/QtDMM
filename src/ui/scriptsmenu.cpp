@@ -172,7 +172,8 @@ void ScriptsMenu::addEntries(QMenu *menu, const QString &title, const QList<Scri
   {
     // an example by its title, one's own by the file name it was given
     const QString title = e.origin == ScriptLibrary::Example ? ScriptArgs::shown(ScriptLibrary::titleOf(e.path)) : QString();
-    QMenu *m = menu->addMenu(QIcon::fromTheme("text-x-python"), QString(title.isEmpty() ? e.name : title).replace('&', "&&"));
+    const QIcon icon = e.blocks.isEmpty() ? QIcon::fromTheme("text-x-python") : QIcon(":/automation/script-blocks.svg");
+    QMenu *m = menu->addMenu(icon, QString(title.isEmpty() ? e.name : title).replace('&', "&&"));
     const QStringList args = m_library.arguments(e.path);
     QAction *runIt = m->addAction(tr("&Run"));
     runIt->setToolTip(args.isEmpty() ? e.path : e.path + "\n" + args.join(' '));
@@ -207,8 +208,10 @@ void ScriptsMenu::addEntries(QMenu *menu, const QString &title, const QList<Scri
     }
     else
     {
-      connect(m->addAction(QIcon::fromTheme("document-edit"), tr("&Edit")), &QAction::triggered, this, [this, e] { edit(e.path); });
-      connect(m->addAction(tr("Open in e&xternal editor")), &QAction::triggered, this, [e] { openInEditor(e.path); });
+      const QString source = e.blocks.isEmpty() ? e.path : e.blocks;
+      connect(m->addAction(QIcon::fromTheme("document-edit"), tr("&Edit")), &QAction::triggered, this, [this, source] { edit(source); });
+      if (e.blocks.isEmpty())   // blocks are no text to edit elsewhere
+        connect(m->addAction(tr("Open in e&xternal editor")), &QAction::triggered, this, [e] { openInEditor(e.path); });
       m->addSeparator();
       connect(m->addAction(QIcon::fromTheme("edit-delete"), tr("&Delete...")), &QAction::triggered, this, [this, e] { remove(e); });
     }
@@ -266,15 +269,23 @@ void ScriptsMenu::remove(const ScriptLibrary::Entry &entry)
     QMessageBox::information(window, tr("Delete %1").arg(entry.name), tr("The script is running: stop it first."));
     return;
   }
+  // blocks: the file of blocks, and the x.py written from them with it
+  const QString file = entry.blocks.isEmpty() ? entry.path : entry.blocks;
   if (QMessageBox::question(window, tr("Delete %1").arg(entry.name),
-                            plainText(tr("Move %1 to the trash?").arg(QDir::toNativeSeparators(entry.path))),
+                            plainText(tr("Move %1 to the trash?").arg(QDir::toNativeSeparators(file))),
                             QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
     return;
-  if (!QFile::moveToTrash(entry.path))
+  if (!QFile::moveToTrash(file))
   {
     QMessageBox::warning(window, tr("Delete %1").arg(entry.name),
-                         plainText(tr("Could not move %1 to the trash.").arg(QDir::toNativeSeparators(entry.path))));
+                         plainText(tr("Could not move %1 to the trash.").arg(QDir::toNativeSeparators(file))));
     return;
+  }
+  if (!entry.blocks.isEmpty())
+  {
+    m_editor->discard(entry.blocks);
+    if (ScriptLibrary::isGeneratedFromBlocks(entry.path))
+      QFile::moveToTrash(entry.path);
   }
   m_editor->discard(entry.path);
   m_library.forget(entry.path);
@@ -295,6 +306,9 @@ void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::fu
     QMessageBox::information(window, tr("Run %1").arg(entry.name), tr("The script is running already."));
     return give(nullptr);
   }
+  // blocks: their Python first, as F5 writes it; trusted when the blocks are
+  if (!entry.blocks.isEmpty() && m_editor->writeBlocksPython(entry.blocks, window).isEmpty())
+    return give(nullptr);
   // a project's script not trusted yet: asked first, before the form, which
   // starts the script to ask it. Whether it may switch outputs is asked
   // there too, else in the form, without one here.
@@ -456,8 +470,13 @@ ScriptLibrary::Entry ScriptsMenu::entryFor(const QString &path) const
 {
   const QFileInfo fi(path);
   for (const ScriptLibrary::Entry &e : ScriptLibrary::list(m_project(), m_settings->configDir()))
+  {
     if (QFileInfo(e.path) == fi)
       return e;
+    // the blocks themselves, to ask whether they are trusted
+    if (!e.blocks.isEmpty() && QFileInfo(e.blocks) == fi)
+      return { e.blocks, e.name, e.origin };
+  }
   // anywhere else (a project's subfolder, Documents): from someone else
   // until trusted, like a project's script
   return { fi.absoluteFilePath(), fi.completeBaseName(), ScriptLibrary::Project };

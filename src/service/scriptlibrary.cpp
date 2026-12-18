@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QRegularExpression>
+#include <QSet>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -18,15 +19,42 @@ namespace
 {
 const QString kStateKey = QStringLiteral("Scripts/state");
 const QString kTrustedKey = QStringLiteral("trusted");   // in the state: hashes
+const QString kBlocksSuffix = QStringLiteral(".blocks.json");
+const QString kGeneratedHash = QStringLiteral("# qtdmm-blocks-sha256: ");
+
+QString sha256(const QString &text)
+{
+  return QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
 
 QList<ScriptLibrary::Entry> scriptsIn(const QString &dir, ScriptLibrary::Origin origin)
 {
   QList<ScriptLibrary::Entry> out;
   if (dir.isEmpty())
     return out;
-  const QFileInfoList files = QDir(dir).entryInfoList({ "*.py" }, QDir::Files | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+  // blocks once, by their name: the x.py written from them is theirs; an
+  // x.py changed by hand is a script of its own
+  const QFileInfoList files = QDir(dir).entryInfoList({ "*.py", "*" + kBlocksSuffix }, QDir::Files | QDir::Readable,
+                                                     QDir::Name | QDir::IgnoreCase);
+  QSet<QString> ofBlocks;
   for (const QFileInfo &fi : files)
-    out << ScriptLibrary::Entry{ fi.absoluteFilePath(), fi.completeBaseName(), origin };
+    if (fi.fileName().endsWith(kBlocksSuffix, Qt::CaseInsensitive))
+    {
+      const QString py = fi.absoluteFilePath().chopped(int(kBlocksSuffix.size())) + ".py";
+      if (ScriptLibrary::isGeneratedFromBlocks(py))
+        ofBlocks << py;
+    }
+  for (const QFileInfo &fi : files)
+  {
+    const QString abs = fi.absoluteFilePath();
+    if (abs.endsWith(kBlocksSuffix, Qt::CaseInsensitive))
+    {
+      const QString base = abs.chopped(int(kBlocksSuffix.size()));
+      out << ScriptLibrary::Entry{ base + ".py", QFileInfo(base).fileName(), origin, abs };
+    }
+    else if (!ofBlocks.contains(abs))
+      out << ScriptLibrary::Entry{ abs, fi.completeBaseName(), origin };
+  }
   return out;
 }
 }
@@ -55,6 +83,24 @@ QList<ScriptLibrary::Entry> ScriptLibrary::list(const QString &project, const QS
 {
   return scriptsIn(projectDir(project), Project) + scriptsIn(ownDir(configDir), Own)
          + scriptsIn(examplesDir(), Example);
+}
+
+QString ScriptLibrary::blocksHashLine(const QString &code)
+{
+  return kGeneratedHash + sha256(code);
+}
+
+bool ScriptLibrary::isGeneratedFromBlocks(const QString &path)
+{
+  QFile f(path);
+  if (!f.open(QIODevice::ReadOnly))
+    return false;
+  const QString text = QString::fromUtf8(f.readAll());
+  const qsizetype at = text.indexOf(kGeneratedHash);
+  const qsizetype end = at < 0 ? -1 : text.indexOf('\n', at);
+  if (end < 0)
+    return false;
+  return text.mid(at, end - at) == blocksHashLine(text.mid(end + 1));
 }
 
 QString ScriptLibrary::hashOf(const QString &path)

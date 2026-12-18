@@ -167,6 +167,26 @@ private slots:
     QVERIFY(!view->showBlock(99999));
   }
 
+  // the round buttons above the trash: zoom out, in, back to 100 %
+  void zoomButtons()
+  {
+    AutomationWindow w(&m_registry);
+    w.resize(900, 600);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    WorkspaceView *view = w.current()->workspace();
+    const QRect v = view->viewport()->rect();
+    // bottom up from the trash (44 + 18 from the corner): out, in, reset
+    const int x = v.right() - 18 - 22;
+    const auto at = [&](int button) { return QPoint(x, v.bottom() - 18 - 44 - 16 - button * 40 - 16); };
+    QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, at(1));
+    QVERIFY(view->transform().m11() > 1.1);
+    QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, at(2));
+    QCOMPARE(view->transform().m11(), 1.0);
+    QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, at(0));
+    QVERIFY(view->transform().m11() < 0.9);
+  }
+
   void suggestedNames()
   {
     AutomationWindow w(&m_registry);
