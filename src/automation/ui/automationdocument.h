@@ -69,6 +69,8 @@ public:
   bool saveTo(const QString &path);
   /// What save() writes: the blocks as JSON, or the Python.
   QByteArray contents() const;
+  /// The Python of the blocks (Blocks mode), or the text (Python mode).
+  QString python() const;
   /// Asks to save when modified; false if the user cancelled.
   bool maybeSave();
   void exportPython();

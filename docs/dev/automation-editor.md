@@ -64,6 +64,19 @@ The *script with form* block writes an `argparse` parser. QtDMM runs a
 script with `QTDMM_DESCRIBE=1` to read its arguments for the start dialog,
 so the parser comes before `qtdmm.connect()`.
 
+## In QtDMM
+
+QtDMM's `ScriptEditor` hosts blocks itself: a `.blocks.json` tab holds an
+`AutomationDocument` (`Tab::blocks`, `Tab::edit` null). F5 saves it and
+writes `x.py` next to it with `ScriptEditor::generatedPython()`: two comment
+lines and `# qtdmm-blocks-sha256: <hash of the code below>`.
+`isUntouchedGenerated()` checks that hash: such a file is replaced without
+asking, and *Edit as Python* takes it over; any other `x.py` is asked about
+(F5) or left alone (`x-2.py`). `generated()` tells `ScriptsMenu`, which
+trusts the `.py` when the blocks are trusted (`ScriptLibrary` hash; a new
+blocks script is trusted when written). The `.py` is what the Scripts menu,
+`QTDMM:SCRipt` and alarms see; `ScriptLibrary` knows no blocks.
+
 ## Blocks or Python
 
 Every script has its own tab, blocks and Python side by side. *New*, *Open*

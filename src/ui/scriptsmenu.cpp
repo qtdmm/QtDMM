@@ -73,6 +73,14 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
     if (std::exchange(m_savingTrusted, false))
       m_library.trust(path);
   });
+  // F5 on blocks: their Python is trusted as the blocks are (own ones
+  // always, a project's once trusted, their changes here keep it)
+  connect(m_editor, &ScriptEditor::generated, this, [this](const QString &blocks, const QString &python)
+  {
+    if (m_library.isTrusted(entryFor(blocks)))
+      m_library.trust(python);
+    Q_EMIT scriptsChanged(QFileInfo(python).absolutePath());
+  });
   connect(m_editor, &ScriptEditor::newRequested, this, [this] { newScript(m_editor); });
   connect(m_editor, &ScriptEditor::settingsRequested, this, &ScriptsMenu::settingsRequested);
   m_editor->setFolder([this] { return targetDir(); });
@@ -416,6 +424,7 @@ void ScriptsMenu::newScript(QWidget *window)
       QMessageBox::warning(window, tr("New script"), tr("Could not write %1.").arg(QDir::toNativeSeparators(path)));
       return;
     }
+    m_library.trust(path);   // written here, as a new Python script
     Q_EMIT scriptsChanged(dir);
     edit(path);
     return;
