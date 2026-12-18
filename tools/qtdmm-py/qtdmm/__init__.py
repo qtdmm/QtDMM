@@ -147,7 +147,8 @@ if os.environ.get("QTDMM_DESCRIBE") == "1":
     _argparse.ArgumentParser.parse_intermixed_args = _parse
 
 
-if os.environ.get("QTDMM_RUNNER") == "1" and sys.stdin is not None:
+# a logic node (qtdmm.node) reads its stdin itself: its end is the stop
+if os.environ.get("QTDMM_RUNNER") == "1" and sys.stdin is not None and os.environ.get("QTDMM_NODE") != "1":
     _watch_stop()
 
 

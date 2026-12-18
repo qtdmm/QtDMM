@@ -67,6 +67,18 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
       bind();
   });
   connect(m_ctl, &MeterController::linkStateChanged, this, &NodeRunner::follow);
+  // a script node answers later: its values at the time they were asked for
+  m_node->setDeliver([this](const LogicNode::Values &values, qint64 t, qint64 wall)
+  {
+    if (!m_running)
+      return;
+    if (const QString problem = m_node->problem(); !problem.isEmpty())
+      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem);
+    else
+      m_ctl->setNodeState(MeterConnection::LinkState::Connected);
+    deliver(values, t, wall);
+    Q_EMIT controlsChanged();   // its LED
+  });
   // a simulated supply's setpoints and channel settings with its entry, a
   // moment after the knob stopped
   if (PowerSupply *supply = m_node->powerSupply())
@@ -112,6 +124,8 @@ void NodeRunner::store()
 
 NodeRunner::~NodeRunner()
 {
+  m_node->setDeliver({});
+  m_node->setRunning(false);
   // closed: no longer a device with outputs
   if (PowerSupply *supply = m_node->powerSupply())
     OutputRegistry::instance().remove(supply);
@@ -170,6 +184,7 @@ void NodeRunner::follow()
   if (want == m_running)
     return;
   m_running = want;
+  m_node->setRunning(want);
   if (want)
   {
     bind();
@@ -376,6 +391,14 @@ void NodeRunner::compute(qint64 t, qint64 wall)
       ctx.inputs << std::nullopt;
       old << inputName(inputs[i]);
     }
+  }
+  if (m_node->isOn() && m_node->deliversLater())
+  {
+    // asked now, the values come through the Deliver (an old input is said now)
+    m_node->evaluate(ctx);
+    if (!old.isEmpty())
+      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, tr("No current value: %1").arg(old.join(", ")));
+    return;
   }
   const LogicNode::Values values = m_node->isOn() ? m_node->evaluate(ctx) : m_node->bypass(ctx);
   // what is wrong: an input old, else what the node says (a unit that does not fit)

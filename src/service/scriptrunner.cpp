@@ -17,8 +17,23 @@ ScriptRunner::ScriptRunner(QObject *parent)
   m_killTimer->setTimerType(Qt::PreciseTimer); // a coarse timer may fire up to 5 % early
   m_killTimer->setInterval(kStopGraceMs);
   connect(m_killTimer, &QTimer::timeout, m_process, &QProcess::kill);
-  connect(m_process, &QProcess::readyReadStandardOutput, this,
-          [this] { Q_EMIT output(QString::fromUtf8(m_process->readAllStandardOutput()), false); });
+  connect(m_process, &QProcess::readyReadStandardOutput, this, [this]
+  {
+    if (!m_lineMode)
+    {
+      Q_EMIT output(QString::fromUtf8(m_process->readAllStandardOutput()), false);
+      return;
+    }
+    // a logic node's answers: whole lines, its prints go to stderr
+    m_lineBuffer += m_process->readAllStandardOutput();
+    for (qsizetype end = m_lineBuffer.indexOf('\n'); end >= 0; end = m_lineBuffer.indexOf('\n'))
+    {
+      const QByteArray line = m_lineBuffer.left(end).trimmed();
+      m_lineBuffer.remove(0, end + 1);
+      if (!line.isEmpty())
+        Q_EMIT lineReceived(line);
+    }
+  });
   connect(m_process, &QProcess::readyReadStandardError, this,
           [this] { Q_EMIT output(QString::fromUtf8(m_process->readAllStandardError()), true); });
   connect(m_process, &QProcess::started, this, &ScriptRunner::started);
@@ -149,8 +164,15 @@ bool ScriptRunner::start(const QString &script, const QStringList &arguments)
   m_process->setWorkingDirectory(fi.absolutePath());
   m_process->setProgram(command.first());
   m_process->setArguments(command.mid(1) + pythonArguments(m_script) + arguments);
+  m_lineBuffer.clear();
   m_process->start();
   return true;
+}
+
+void ScriptRunner::send(const QByteArray &line)
+{
+  if (isRunning())
+    m_process->write(line.endsWith('\n') ? line : line + '\n');
 }
 
 void ScriptRunner::stop()

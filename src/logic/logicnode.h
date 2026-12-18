@@ -124,6 +124,20 @@ public:
   /// setpoints, a generator's waveform): what a changed bench is told by.
   virtual QJsonObject setUpParameters() const { return parameters(); }
 
+  /// @name Answers that come later (a script node's process)
+  /// @{
+  /// What deliverLater() calls: the values of the computation at @p t /
+  /// @p wall, the times evaluate() was given.
+  using Deliver = std::function<void(const Values &values, qint64 t, qint64 wall)>;
+  /// Whether evaluate() only asks and the values come through the Deliver
+  /// set here (setDeliver()); evaluate()'s own return is then ignored.
+  virtual bool deliversLater() const { return false; }
+  void        setDeliver(Deliver deliver) { m_deliver = std::move(deliver); }
+  /// The runner starts and stops: a node with a process of its own starts
+  /// it and ends it here; nothing by default.
+  virtual void setRunning(bool running) { Q_UNUSED(running); }
+  /// @}
+
   /// @name The common form
   /// @{
   QList<ValueRef> inputs() const { return m_inputs; }
@@ -173,4 +187,13 @@ private:
   int  m_maxAgeMs = 3000;
   int  m_periodMs = 0;
   bool m_on = true;
+  Deliver m_deliver;
+
+protected:
+  /// For a node that deliversLater(): hands its values to the runner.
+  void        deliverLater(const Values &values, qint64 t, qint64 wall)
+  {
+    if (m_deliver)
+      m_deliver(values, t, wall);
+  }
 };

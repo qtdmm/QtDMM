@@ -9094,27 +9094,28 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>NodeRunner</name>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="130"/>
+        <location filename="../../src/service/noderunner.cpp" line="144"/>
         <source>%1, value %2</source>
         <translation>%1, wartość %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="248"/>
+        <location filename="../../src/service/noderunner.cpp" line="263"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="252"/>
+        <location filename="../../src/service/noderunner.cpp" line="267"/>
         <source>Input not open: %1</source>
         <translation>Wejście nie jest otwarte: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="254"/>
+        <location filename="../../src/service/noderunner.cpp" line="269"/>
         <source>Waiting for %1</source>
         <translation>Czeka na %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="383"/>
+        <location filename="../../src/service/noderunner.cpp" line="400"/>
+        <location filename="../../src/service/noderunner.cpp" line="406"/>
         <source>No current value: %1</source>
         <translation>Brak bieżącej wartości: %1</translation>
     </message>
@@ -12499,6 +12500,64 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
     </message>
 </context>
 <context>
+    <name>ScriptNode</name>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="90"/>
+        <source>No script chosen.</source>
+        <translation>Nie wybrano skryptu.</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="90"/>
+        <source>The script %1 is not there.</source>
+        <translation>Skrypt %1 nie istnieje.</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="109"/>
+        <source>The script crashed.</source>
+        <translation>Skrypt uległ awarii.</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="109"/>
+        <source>The script ended (exit code %1).</source>
+        <translation>Skrypt zakończył się (kod wyjścia %1).</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="116"/>
+        <source>The script starts...</source>
+        <translation>Skrypt się uruchamia…</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="119"/>
+        <source>The script does not start: %1</source>
+        <translation>Skrypt się nie uruchamia: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="205"/>
+        <source>Error in the script: %1</source>
+        <translation>Błąd w skrypcie: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="228"/>
+        <source>No answer from the script within %1 ms.</source>
+        <translation>Brak odpowiedzi skryptu w ciągu %1 ms.</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="241"/>
+        <source>Lit while the script runs</source>
+        <translation>Świeci, gdy skrypt działa</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="242"/>
+        <source>Restart</source>
+        <translation>Restart</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="242"/>
+        <source>Starts the script anew: its state goes</source>
+        <translation>Uruchamia skrypt od nowa: jego stan przepada</translation>
+    </message>
+</context>
+<context>
     <name>ScriptPrefs</name>
     <message>
         <location filename="../../src/ui/settings/scriptprefs.cpp" line="33"/>
@@ -12614,12 +12673,12 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>ScriptRunner</name>
     <message>
-        <location filename="../../src/service/scriptrunner.cpp" line="137"/>
+        <location filename="../../src/service/scriptrunner.cpp" line="152"/>
         <source>The script is running already.</source>
         <translation>Skrypt już działa.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptrunner.cpp" line="143"/>
+        <location filename="../../src/service/scriptrunner.cpp" line="158"/>
         <source>No Python found: install Python 3 or set the interpreter in the settings.</source>
         <translation>Nie znaleziono Pythona: zainstaluj Python 3 lub wskaż interpreter w ustawieniach.</translation>
     </message>
@@ -12627,12 +12686,12 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>ScriptService</name>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="43"/>
+        <location filename="../../src/service/scriptservice.cpp" line="77"/>
         <source>The script is running already.</source>
         <translation>Skrypt już działa.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="49"/>
+        <location filename="../../src/service/scriptservice.cpp" line="83"/>
         <source>QtDMM could not open the connection for scripts.</source>
         <translation>QtDMM nie mógł otworzyć połączenia dla skryptów.</translation>
     </message>
