@@ -73,7 +73,8 @@ AutomationDocument::AutomationDocument(const BlockRegistry *registry, QWidget *p
   m_categories = new QListWidget(split);
   m_categories->setIconSize(QSize(8, 22));
   m_categories->setFrameShape(QFrame::NoFrame);
-  m_categories->setStyleSheet("QListWidget{background:#f0f2f5;font-weight:600;}"
+  // light like the workspace, also in a dark window design: its own text colour
+  m_categories->setStyleSheet("QListWidget{background:#f0f2f5;color:#1d2633;font-weight:600;}"
                               "QListWidget::item{padding:4px 6px;}"
                               "QListWidget::item:selected{background:#d5dbe4;color:#1d2633;}");
   for (const QString &c : registry->categories())
@@ -109,6 +110,7 @@ AutomationDocument::AutomationDocument(const BlockRegistry *registry, QWidget *p
   editPython->setToolTip(tr("Continue the script in Python; there is no way back to blocks"));
   editPython->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
   editPython->setAutoRaise(true);
+  editPython->setStyleSheet("QToolButton{color:#3c4a5c;}");   // on the light caption, also in a dark design
   connect(editPython, &QToolButton::clicked, this, [this] { convertToPython(); });
   headLayout->addWidget(editPython);
   layout->addWidget(head);
@@ -209,15 +211,25 @@ bool AutomationDocument::save()
   if (m_fileName.isEmpty())
     return saveAs();
   QSaveFile f(m_fileName);
-  const QByteArray data = m_mode == Mode::Blocks ? QJsonDocument(m_model->toJson()).toJson()
-                          : m_python->toPlainText().toUtf8();
-  if (!f.open(QIODevice::WriteOnly) || f.write(data) < 0 || !f.commit())
+  if (!f.open(QIODevice::WriteOnly) || f.write(contents()) < 0 || !f.commit())
   {
     QMessageBox::warning(this, tr("Save"), tr("Could not save %1: %2").arg(m_fileName, f.errorString()));
     return false;
   }
   setUnmodified();
   return true;
+}
+
+QByteArray AutomationDocument::contents() const
+{
+  return m_mode == Mode::Blocks ? QJsonDocument(m_model->toJson()).toJson() : m_python->toPlainText().toUtf8();
+}
+
+bool AutomationDocument::saveTo(const QString &path)
+{
+  m_fileName = path;
+  m_suggested.clear();
+  return save();
 }
 
 bool AutomationDocument::saveAs()

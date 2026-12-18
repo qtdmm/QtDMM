@@ -12,6 +12,8 @@
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "testutil.h"
+#include "automation/ui/automation.h"
+#include "automation/ui/automationdocument.h"
 #include "automation/ui/codeedit.h"
 #include "automation/ui/findbar.h"
 #include "automation/ui/pythonhighlighter.h"
@@ -47,6 +49,7 @@ int main(int argc, char **argv)
   if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
     qputenv("QT_QPA_PLATFORM", "offscreen");
   QApplication app(argc, argv);
+  Automation::initResources();   // the block sets for tabs of blocks
   const QString package = argc > 1 ? QString::fromLocal8Bit(argv[1]) : QString();
   QTemporaryDir tmp;
   const QDir dir(tmp.path());
@@ -171,6 +174,45 @@ int main(int argc, char **argv)
           "traceback: its line in this file");
     check(ScriptEditor::tracebackLine("  File \"/elsewhere/x.py\", line 7, in f", file) == 0, "traceback: another file");
     check(ScriptEditor::tracebackLine("nothing", file) == 0, "traceback: not one");
+    editor.currentEdit()->document()->setModified(false);
+    editor.close();
+  }
+
+  // a .blocks.json: a tab of blocks; saved as JSON; "Edit as Python" makes
+  // a Python tab of it, x.py next to it (a free name), unsaved
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("editor-blocks", cfgDir.path());
+    QString ranPath;
+    ScriptEditor editor(&cfg, [&](const QString &p, auto started) { ranPath = p; started(nullptr); },
+                        [] { return QStringList(); }, nullptr);
+    const QString blocks = dir.filePath("b.blocks.json");
+    check(QFile::copy(":/automation/samples/hello.blocks.json", blocks)
+          && QFile::setPermissions(blocks, QFile::ReadOwner | QFile::WriteOwner), "wrote b.blocks.json");
+    check(editor.open(blocks) && editor.currentBlocks() && !editor.currentEdit()
+          && editor.currentBlocks()->mode() == AutomationDocument::Mode::Blocks, "blocks: a tab of blocks");
+    editor.run();
+    check(ranPath.isEmpty(), "blocks: no run yet");
+    editor.currentBlocks()->undoStack()->push(new QUndoCommand("test"));
+    check(editor.currentBlocks()->isModified() && editor.save() && !editor.currentBlocks()->isModified(), "blocks: saved");
+    QFile f(blocks);
+    check(f.open(QIODevice::ReadOnly) && QJsonDocument::fromJson(f.readAll()).object().value("format").toInt() == 1,
+          "blocks: the file is the blocks' JSON");
+    f.close();
+
+    {
+      QFile taken(dir.filePath("b.py"));
+      check(taken.open(QIODevice::WriteOnly) && taken.write("# mine\n") > 0, "a b.py already there");
+    }
+    check(editor.currentBlocks()->convertToPython(false), "edit as Python");
+    QCoreApplication::processEvents();
+    check(editor.fileCount() == 1 && editor.currentEdit() && !editor.currentBlocks()
+          && editor.currentPath() == QFileInfo(dir.filePath("b-2.py")).absoluteFilePath()
+          && editor.currentEdit()->toPlainText().contains("print(\"Hello, world!\")")
+          && editor.currentEdit()->document()->isModified(),
+          "edit as Python: a Python tab, b-2.py (b.py is someone's), unsaved: " + editor.currentPath());
+    QFile mine(dir.filePath("b.py"));
+    check(mine.open(QIODevice::ReadOnly) && mine.readAll() == "# mine\n", "edit as Python: b.py untouched");
     editor.currentEdit()->document()->setModified(false);
     editor.close();
   }

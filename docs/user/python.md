@@ -91,8 +91,10 @@ Each has *Run*, *Ask before running*, *May switch outputs*, *On the toolbar* (a 
 refused), *Edit* and *Delete...* (to the trash, after asking; its button
 and key go too). In the project view the folder *Scripts* holds them: a
 script opens in the script editor with a double click, and *Run script*
-runs it. *New script...* writes a small start with the names of the open
-devices into the project's `scripts` and opens it in the script editor.
+runs it. *New script...* asks how you want to write it: with **blocks**
+(an empty `name.blocks.json`) or in **Python** (a small start with the names
+of the open devices, `name.py`); either goes into the project's `scripts`
+and opens in the script editor.
 
 **Imports.** A script imports `qtdmm` and modules from your own folder
 (`scripts` in QtDMM's configuration folder), not from the folder it lies
@@ -146,6 +148,13 @@ refused shows as one such line, not a traceback through the package.
 *Device* lists the
 open devices and inserts `qd.device("...")`. *External editor* opens the
 file in your own editor; what you save there is read in again.
+
+A `.blocks.json` opens in the script editor as **blocks**, the way the
+QtDMM Automation Editor shows them: the
+categories, the blocks to drag, the workspace and the Python they make.
+*Edit as Python* above that Python turns the tab into a Python script,
+`name.py` next to the blocks (`name-2.py` if that name is taken), not yet
+saved; there is no way back to the blocks, the blocks file stays as it was.
 
 A script runs as a program of its own with Python 3 (*Python
 interpreter...* opens **Settings → Scripts**, where another one is chosen,

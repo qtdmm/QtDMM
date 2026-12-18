@@ -5,6 +5,9 @@
 #include "core/safefile.h"
 #include "core/settings.h"
 #include "service/scriptrunner.h"
+#include "automation/core/blockregistry.h"
+#include "automation/ui/automation.h"
+#include "automation/ui/automationdocument.h"
 #include "automation/ui/codeedit.h"
 #include "automation/ui/findbar.h"
 #include "ui/plaintext.h"
@@ -20,6 +23,7 @@
 #include <QFileSystemWatcher>
 #include <QHBoxLayout>
 #include <QInputDialog>
+#include <QJsonDocument>
 #include <QLabel>
 #include <QMenu>
 #include <QMenuBar>
@@ -28,8 +32,11 @@
 #include <QSplitter>
 #include <QStatusBar>
 #include <QStringDecoder>
+#include <QTabBar>
 #include <QTabWidget>
+#include <QUndoStack>
 #include <QTextBrowser>
+#include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
 #include <QUrl>
@@ -45,7 +52,8 @@ struct ScriptEditor::Tab
 {
   QString        path;
   QSplitter     *page = nullptr;
-  CodeEdit      *edit = nullptr;
+  CodeEdit      *edit = nullptr;    ///< null in a tab of blocks
+  AutomationDocument *blocks = nullptr;   ///< a .blocks.json, else null
   QTextBrowser  *output = nullptr;
   PythonHighlighter *highlighter = nullptr;
   QPointer<ScriptRunner> runner;
@@ -61,6 +69,7 @@ constexpr int kMinZoom = 50;
 constexpr int kMaxZoom = 300;
 constexpr int kZoomStep = 10;
 constexpr int kMessageMs = 4000;
+const QString kBlocksSuffix = QStringLiteral(".blocks.json");
 const QRegularExpression kTraceback(R"re(File "(.+)", line (\d+))re");
 
 bool isDark(const QPalette &p)
@@ -169,18 +178,34 @@ void ScriptEditor::buildMenus()
   file->addAction(m_saveAction);
   m_tabActions << file->addAction(QIcon::fromTheme("document-save-as"), tr("Save &as..."), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S),
                                   this, &ScriptEditor::chooseSaveAs);
+  m_blockActions << m_tabActions.last();
   m_tabActions << file->addAction(tr("Save a&ll"), this, &ScriptEditor::saveAll);
+  m_blockActions << m_tabActions.last();
   file->addSeparator();
   file->addAction(m_externalAction);
   file->addSeparator();
   m_tabActions << file->addAction(QIcon::fromTheme("window-close"), tr("&Close tab"), QKeySequence(Qt::CTRL | Qt::Key_W), this,
                                   [this] { closeTab(m_tabs->currentIndex()); });
+  m_blockActions << m_tabActions.last();
 
   // the text takes undo, copy and paste by their keys itself, also the
   // fields of the find bar: here for the mouse, the keys as a reminder
   QMenu *edit = menuBar()->addMenu(tr("&Edit"));
-  editAction(edit, tr("&Undo"), QKeySequence::Undo, &CodeEdit::undo);
-  editAction(edit, tr("&Redo"), QKeySequence::Redo, &CodeEdit::redo);
+  // in a tab of blocks: its undo stack
+  const auto undoRedo = [this, edit](const QString &text, const QKeySequence &key, bool redo)
+  {
+    QAction *a = edit->addAction(text, key, this, [this, redo]
+    {
+      if (const Tab *t = current(); t && t->blocks)
+        redo ? t->blocks->undoStack()->redo() : t->blocks->undoStack()->undo();
+      else if (CodeEdit *e = currentEdit())
+        redo ? e->redo() : e->undo();
+    });
+    m_changeActions << a;
+    m_blockActions << a;
+  };
+  undoRedo(tr("&Undo"), QKeySequence::Undo, false);
+  undoRedo(tr("&Redo"), QKeySequence::Redo, true);
   edit->addSeparator();
   editAction(edit, tr("Cu&t"), QKeySequence::Cut, &CodeEdit::cut);
   editAction(edit, tr("&Copy"), QKeySequence::Copy, [this](CodeEdit *e)
@@ -245,6 +270,7 @@ void ScriptEditor::buildMenus()
   script->addAction(m_stopAction);
   m_tabActions << m_findAction << m_externalAction;
   m_changeActions << m_saveAction;
+  m_blockActions << m_saveAction;
 }
 
 QAction *ScriptEditor::editAction(QMenu *menu, const QString &text, const QKeySequence &key, std::function<void(CodeEdit *)> work,
@@ -287,12 +313,20 @@ void ScriptEditor::updateActions()
 {
   const Tab *t = current();
   const bool running = t && t->runner && t->runner->isRunning();
-  m_runAction->setEnabled(t && !running);
+  // blocks run from 4c on (F5 writes their Python)
+  m_runAction->setEnabled(t && !t->blocks && !running);
   m_stopAction->setEnabled(running);
   for (QAction *a : std::as_const(m_tabActions))
-    a->setEnabled(t);
+    a->setEnabled(t && (!t->blocks || m_blockActions.contains(a)));
   for (QAction *a : std::as_const(m_changeActions))
-    a->setEnabled(t && !t->edit->isReadOnly());
+    a->setEnabled(t && (t->blocks ? m_blockActions.contains(a) : !t->edit->isReadOnly()));
+  if (t && t->blocks)
+  {
+    const QUndoStack *undo = t->blocks->undoStack();
+    for (QAction *a : std::as_const(m_blockActions))
+      if (a->shortcut() == QKeySequence::Undo || a->shortcut() == QKeySequence::Redo)
+        a->setEnabled(a->shortcut() == QKeySequence::Undo ? undo->canUndo() : undo->canRedo());
+  }
   // isHidden(): also right while the window itself is not shown
   m_outputAction->setChecked(t && !t->output->isHidden());
 }
@@ -301,9 +335,9 @@ void ScriptEditor::updateStatus()
 {
   const Tab *t = current();
   for (QWidget *w : std::initializer_list<QWidget *>{ m_position, m_insertMode, m_lineEnds, m_encoding })
-    w->setVisible(t);
+    w->setVisible(t && t->edit);
   m_zoomButton->setText(tr("%1 %").arg(m_zoom));
-  if (!t)
+  if (!t || !t->edit)
     return;
   const QTextCursor c = t->edit->textCursor();
   QString position = tr("Line %1, column %2").arg(c.blockNumber() + 1).arg(c.positionInBlock() + 1);
@@ -320,7 +354,8 @@ void ScriptEditor::setOverwrite(bool on)
 {
   m_overwrite = on;
   for (const Tab *t : std::as_const(m_open))
-    t->edit->setOverwriteMode(on);
+    if (t->edit)
+      t->edit->setOverwriteMode(on);
   updateStatus();
 }
 
@@ -335,7 +370,8 @@ void ScriptEditor::setZoom(int percent)
 
 void ScriptEditor::applyView(const Tab *tab)
 {
-  m_options.applyTo(tab->edit, m_zoom);
+  if (tab->edit)
+    m_options.applyTo(tab->edit, m_zoom);
   tab->output->setFont(m_options.font(m_zoom));
 }
 
@@ -356,7 +392,7 @@ void ScriptEditor::chooseFile()
 {
   const Tab *t = current();
   const QString dir = t ? QFileInfo(t->path).path() : m_folder ? m_folder() : QString();
-  const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Open script"), dir, tr("Python scripts (*.py *.pyw);;All files (*)"));
+  const QStringList paths = QFileDialog::getOpenFileNames(this, tr("Open script"), dir, tr("Scripts (*.py *.pyw *.blocks.json);;Python scripts (*.py *.pyw);;Blocks (*.blocks.json);;All files (*)"));
   for (const QString &path : paths)
     open(path);
 }
@@ -368,12 +404,13 @@ void ScriptEditor::chooseSaveAs()
     return;
   // a read-only one is an example: its copy goes to the own scripts
   QString path = t->path;
-  if (t->edit->isReadOnly() && m_folder)
+  if (t->edit && t->edit->isReadOnly() && m_folder)
     path = QDir(m_folder()).filePath(QFileInfo(path).fileName());
   QDir().mkpath(QFileInfo(path).path());
-  QFileDialog dialog(this, tr("Save script as"), QFileInfo(path).path(), tr("Python scripts (*.py *.pyw);;All files (*)"));
+  QFileDialog dialog(this, tr("Save script as"), QFileInfo(path).path(),
+                     t->blocks ? tr("Blocks (*.blocks.json)") : tr("Python scripts (*.py *.pyw);;All files (*)"));
   dialog.setAcceptMode(QFileDialog::AcceptSave);
-  dialog.setDefaultSuffix("py");
+  dialog.setDefaultSuffix(t->blocks ? "blocks.json" : "py");
   dialog.selectFile(QFileInfo(path).fileName());
   if (dialog.exec() == QDialog::Accepted)
     saveAs(dialog.selectedFiles().value(0));
@@ -411,6 +448,17 @@ CodeEdit *ScriptEditor::currentEdit() const
   return t ? t->edit : nullptr;
 }
 
+AutomationDocument *ScriptEditor::currentBlocks() const
+{
+  const Tab *t = current();
+  return t ? t->blocks : nullptr;
+}
+
+bool ScriptEditor::isModified(const Tab *tab) const
+{
+  return tab->blocks ? tab->blocks->isModified() : tab->edit->document()->isModified();
+}
+
 QTextBrowser *ScriptEditor::currentOutput() const
 {
   const Tab *t = current();
@@ -445,47 +493,107 @@ bool ScriptEditor::open(const QString &path)
     QMessageBox::warning(this, tr("Script editor"), plainText(tr("Could not read %1.").arg(QDir::toNativeSeparators(abs))));
     return false;
   }
-  auto *t = new Tab;
-  t->path = abs;
-  t->page = new QSplitter(Qt::Vertical, m_tabs);
-  t->edit = new CodeEdit(t->page);
-  load(t);
-  t->highlighter = new PythonHighlighter(t->edit->document());
-  t->highlighter->setDark(isDark(palette()));
-  t->output = new QTextBrowser(t->page);
-  t->output->setOpenLinks(false);
-  t->output->document()->setMaximumBlockCount(20000);   // as the console: a script printing for hours
-  t->output->hide();   // until it runs
-  t->page->addWidget(t->edit);
-  t->page->addWidget(t->output);
-  t->page->setStretchFactor(0, 3);
-  t->page->setStretchFactor(1, 1);
-  t->edit->setOverwriteMode(m_overwrite);
-  applyView(t);
-  connect(t->edit, &CodeEdit::overwriteToggled, this, [this] { setOverwrite(!m_overwrite); });
-  connect(t->edit, &CodeEdit::zoomRequested, this, [this](int steps) { setZoom(m_zoom + steps * kZoomStep); });
-  connect(t->edit, &QPlainTextEdit::cursorPositionChanged, this, &ScriptEditor::updateStatus);
-  connect(t->edit, &QPlainTextEdit::selectionChanged, this, &ScriptEditor::updateStatus);
-  connect(t->output, &QTextBrowser::anchorClicked, this, [this, t](const QUrl &url)
-  {
-    // line:<n> in this file, else the file at a line
-    if (url.scheme() == "line")
-      t->edit->goToLine(url.path().toInt());
-    else if (url.isLocalFile() && open(url.toLocalFile()))
-      if (CodeEdit *e = currentEdit())
-        e->goToLine(url.fragment().toInt());
-  });
-  connect(t->edit->document(), &QTextDocument::modificationChanged, this, [this, t] { updateTitle(t); });
-  m_open << t;
-  m_tabs->setCurrentIndex(m_tabs->addTab(t->page, QFileInfo(abs).fileName()));
-  m_tabs->setTabToolTip(m_tabs->indexOf(t->page), QDir::toNativeSeparators(abs));
+  const bool blocks = abs.endsWith(kBlocksSuffix, Qt::CaseInsensitive);
+  Tab *t = addTab(abs, blocks);
+  if (blocks)
+    t->blocks->openFile(abs);
+  else
+    load(t);
   updateTitle(t);
   m_watcher->addPath(abs);
   show();
   raise();
   activateWindow();
-  t->edit->setFocus();
+  if (t->edit)
+    t->edit->setFocus();
   return true;
+}
+
+ScriptEditor::Tab *ScriptEditor::addTab(const QString &abs, bool blocks)
+{
+  auto *t = new Tab;
+  t->path = abs;
+  t->page = new QSplitter(Qt::Vertical, m_tabs);
+  t->output = new QTextBrowser(t->page);
+  t->output->setOpenLinks(false);
+  t->output->document()->setMaximumBlockCount(20000);   // as the console: a script printing for hours
+  t->output->hide();   // until it runs
+  if (blocks)
+  {
+    if (!m_registry)
+    {
+      m_registry = std::make_unique<BlockRegistry>();
+      for (const QString &error : Automation::loadBlockSets(*m_registry))
+        qWarning() << "automation:" << error;
+    }
+    t->blocks = new AutomationDocument(m_registry.get(), t->page);
+    t->page->addWidget(t->blocks);
+    connect(t->blocks, &AutomationDocument::titleChanged, this, [this, t] { updateTitle(t); });
+    connect(t->blocks->undoStack(), &QUndoStack::indexChanged, this, &ScriptEditor::updateActions);
+    // "Edit as Python": the document is Python now, the tab becomes a Python tab
+    connect(t->blocks, &AutomationDocument::modeChanged, this, [this, t]
+    {
+      if (t->blocks->mode() == AutomationDocument::Mode::Python)
+        QTimer::singleShot(0, this, [this, t] { if (m_open.contains(t)) blocksToPython(t); });
+    });
+  }
+  else
+  {
+    t->edit = new CodeEdit(t->page);
+    t->highlighter = new PythonHighlighter(t->edit->document());
+    t->highlighter->setDark(isDark(palette()));
+    t->page->addWidget(t->edit);
+    t->edit->setOverwriteMode(m_overwrite);
+    connect(t->edit, &CodeEdit::overwriteToggled, this, [this] { setOverwrite(!m_overwrite); });
+    connect(t->edit, &CodeEdit::zoomRequested, this, [this](int steps) { setZoom(m_zoom + steps * kZoomStep); });
+    connect(t->edit, &QPlainTextEdit::cursorPositionChanged, this, &ScriptEditor::updateStatus);
+    connect(t->edit, &QPlainTextEdit::selectionChanged, this, &ScriptEditor::updateStatus);
+    connect(t->edit->document(), &QTextDocument::modificationChanged, this, [this, t] { updateTitle(t); });
+  }
+  t->page->addWidget(t->output);
+  t->page->setStretchFactor(0, 3);
+  t->page->setStretchFactor(1, 1);
+  applyView(t);
+  connect(t->output, &QTextBrowser::anchorClicked, this, [this, t](const QUrl &url)
+  {
+    // line:<n> in this file, else the file at a line
+    if (url.scheme() == "line" && t->edit)
+      t->edit->goToLine(url.path().toInt());
+    else if (url.isLocalFile() && open(url.toLocalFile()))
+      if (CodeEdit *e = currentEdit())
+        e->goToLine(url.fragment().toInt());
+  });
+  m_open << t;
+  m_tabs->setCurrentIndex(m_tabs->addTab(t->page, QFileInfo(abs).fileName()));
+  m_tabs->setTabToolTip(m_tabs->indexOf(t->page), QDir::toNativeSeparators(abs));
+  return t;
+}
+
+void ScriptEditor::blocksToPython(Tab *tab)
+{
+  // x.py next to x.blocks.json; a file of that name stays: x-2.py ...
+  const QString base = tab->path.chopped(int(kBlocksSuffix.size()));
+  QString path = base + ".py";
+  for (int n = 2; QFileInfo::exists(path) || std::any_of(m_open.cbegin(), m_open.cend(), [&](const Tab *o) { return o->path == path; }); ++n)
+    path = QString("%1-%2.py").arg(base).arg(n);
+  const QString code = tab->blocks->pythonEdit()->toPlainText();
+  const int index = m_tabs->indexOf(tab->page);
+  // the blocks as last saved stay in their file
+  m_watcher->removePath(tab->path);
+  m_open.removeOne(tab);
+  m_tabs->removeTab(index);
+  tab->page->deleteLater();
+  delete tab;
+
+  Tab *t = addTab(path, false);
+  m_tabs->tabBar()->moveTab(m_tabs->indexOf(t->page), index);
+  m_tabs->setCurrentWidget(t->page);
+  t->edit->setPlainText(code);
+  t->edit->document()->setModified(true);   // not saved yet: the .py does not exist
+  updateTitle(t);
+  updateActions();
+  updateStatus();
+  t->edit->setFocus();
 }
 
 void ScriptEditor::updateTitle(Tab *tab)
@@ -494,9 +602,9 @@ void ScriptEditor::updateTitle(Tab *tab)
   if (i < 0)
     return;
   QString title = QFileInfo(tab->path).fileName();
-  if (tab->edit->isReadOnly())
+  if (tab->edit && tab->edit->isReadOnly())
     title += " " + tr("(read only)");
-  m_tabs->setTabText(i, (tab->edit->document()->isModified() ? "*" : "") + title.replace('&', "&&"));
+  m_tabs->setTabText(i, (isModified(tab) ? "*" : "") + title.replace('&', "&&"));
 }
 
 bool ScriptEditor::save()
@@ -507,6 +615,17 @@ bool ScriptEditor::save()
 
 bool ScriptEditor::saveTab(Tab *tab)
 {
+  if (tab->blocks)
+  {
+    Q_EMIT saving(tab->path);
+    if (!tab->blocks->saveTo(tab->path))
+      return false;
+    m_watcher->removePath(tab->path);
+    m_watcher->addPath(tab->path);
+    statusBar()->showMessage(tr("Saved %1").arg(QDir::toNativeSeparators(tab->path)), kMessageMs);
+    Q_EMIT saved(tab->path);
+    return true;
+  }
   if (tab->edit->isReadOnly())
     return !tab->edit->document()->isModified();
   if (m_options.trim)
@@ -567,7 +686,7 @@ bool ScriptEditor::saveAs(const QString &path)
   if (!t)
     return false;
   const QString abs = QFileInfo(path).absoluteFilePath();
-  if (abs == t->path && !t->edit->isReadOnly())
+  if (abs == t->path && (t->blocks || !t->edit->isReadOnly()))
     return saveTab(t);
   for (const Tab *other : std::as_const(m_open))
     if (other->path == abs)
@@ -576,17 +695,29 @@ bool ScriptEditor::saveAs(const QString &path)
                            plainText(tr("%1 is open in the editor. Close it first.").arg(QDir::toNativeSeparators(abs))));
       return false;
     }
-  if (m_options.trim)
-    t->edit->trimLines();
-  Q_EMIT saving(t->path);
-  if (!write(t, abs))
-    return false;
+  if (t->blocks)
+  {
+    Q_EMIT saving(t->path);
+    if (!t->blocks->saveTo(abs))
+      return false;
+  }
+  else
+  {
+    if (m_options.trim)
+      t->edit->trimLines();
+    Q_EMIT saving(t->path);
+    if (!write(t, abs))
+      return false;
+  }
   m_watcher->removePath(t->path);
   m_watcher->addPath(abs);
   t->path = abs;
-  t->isUtf8 = true;
-  t->edit->setReadOnly(false);
-  t->edit->document()->setModified(false);
+  if (t->edit)
+  {
+    t->isUtf8 = true;
+    t->edit->setReadOnly(false);
+    t->edit->document()->setModified(false);
+  }
   m_tabs->setTabToolTip(m_tabs->indexOf(t->page), QDir::toNativeSeparators(abs));
   updateTitle(t);
   setWindowTitle(tr("%1 - Script editor").arg(QFileInfo(abs).fileName()));
@@ -601,14 +732,14 @@ bool ScriptEditor::saveAll()
 {
   bool ok = true;
   for (Tab *t : std::as_const(m_open))
-    if (t->edit->document()->isModified())
+    if (isModified(t))
       ok = saveTab(t) && ok;
   return ok;
 }
 
 bool ScriptEditor::maySave(Tab *tab)
 {
-  if (!tab->edit->document()->isModified())
+  if (!isModified(tab))
     return true;
   m_tabs->setCurrentWidget(tab->page);
   const auto answer = QMessageBox::question(this, tr("Script editor"),
@@ -625,7 +756,10 @@ void ScriptEditor::discard(const QString &path)
   for (int i = 0; i < m_tabs->count(); ++i)
     if (Tab *t = tabOf(i); t && QFileInfo(t->path).absoluteFilePath() == abs)
     {
-      t->edit->document()->setModified(false);
+      if (t->blocks)
+        t->blocks->undoStack()->setClean();
+      else
+        t->edit->document()->setModified(false);
       closeTab(i);
       // the last one deleted: no empty editor stays behind
       if (m_tabs->count() == 0)
@@ -647,6 +781,8 @@ void ScriptEditor::closeTab(int index)
   delete t;
 }
 
+ScriptEditor::~ScriptEditor() = default;   // BlockRegistry is complete here
+
 void ScriptEditor::changeEvent(QEvent *event)
 {
   QMainWindow::changeEvent(event);
@@ -667,7 +803,10 @@ void ScriptEditor::closeEvent(QCloseEvent *event)
     }
   // closed without saving: those changes go
   for (Tab *t : std::as_const(m_open))
-    t->edit->document()->setModified(false);
+    if (t->blocks)
+      t->blocks->undoStack()->setClean();
+    else
+      t->edit->document()->setModified(false);
   m_settings->setString(kGeometryKey, QString::fromLatin1(saveGeometry().toBase64()));
   m_settings->save();
   while (m_tabs->count() > 0)
@@ -687,10 +826,26 @@ void ScriptEditor::fileChanged(const QString &path)
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly))
       return;
-    const QString text = QString::fromUtf8(f.readAll()).replace("\r\n", "\n");
+    const QByteArray bytes = f.readAll();
+    f.close();
+    if (t->blocks)
+    {
+      // our own save, or the same blocks written otherwise
+      if (QJsonDocument::fromJson(bytes) == QJsonDocument::fromJson(t->blocks->contents()))
+        return;
+      if (t->blocks->isModified()
+          && QMessageBox::question(this, tr("Script editor"),
+                                   plainText(tr("%1 was changed outside and here. Load the other version and lose the changes here?")
+                                               .arg(QFileInfo(path).fileName()))) != QMessageBox::Yes)
+        return;
+      t->blocks->openFile(path);
+      updateTitle(t);
+      updateActions();
+      return;
+    }
+    const QString text = QString::fromUtf8(bytes).replace("\r\n", "\n");
     if (text == t->edit->toPlainText())   // our own save
       return;
-    f.close();
     if (t->edit->document()->isModified()
         && QMessageBox::question(this, tr("Script editor"),
                                  plainText(tr("%1 was changed outside and here. Load the other version and lose the changes here?")
@@ -707,7 +862,7 @@ void ScriptEditor::fileChanged(const QString &path)
 void ScriptEditor::run()
 {
   Tab *t = current();
-  if (!t || (t->runner && t->runner->isRunning()))
+  if (!t || t->blocks || (t->runner && t->runner->isRunning()))
     return;
   if (t->edit->document()->isModified() && !saveTab(t))
     return;

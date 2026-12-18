@@ -5,11 +5,14 @@
 #include <QMainWindow>
 #include <QPointer>
 #include <functional>
+#include <memory>
 
 #include "ui/editoroptions.h"
 
 class QMenu;
 class CodeEdit;
+class AutomationDocument;
+class BlockRegistry;
 class FindBar;
 class QFileSystemWatcher;
 class QLabel;
@@ -25,6 +28,8 @@ class Settings;
 /// and starts the script through the Scripts menu (trust, outputs), its
 /// output below the text with the lines of a traceback as links to the line.
 /// A file changed outside is read again (asked when changed here too).
+/// A .blocks.json opens as blocks (AutomationDocument of the automation
+/// editor); its "Edit as Python" makes a Python tab of it, x.py next to it.
 class ScriptEditor : public QMainWindow
 {
   Q_OBJECT
@@ -34,6 +39,7 @@ public:
   using Runner = std::function<void(const QString &path, std::function<void(ScriptRunner *)> started)>;
 
   ScriptEditor(Settings *settings, Runner runner, std::function<QStringList()> deviceNames, QWidget *parent);
+  ~ScriptEditor() override;
 
   /// Opens @p path in a tab (the one it has already); false when it cannot be read.
   bool        open(const QString &path);
@@ -58,8 +64,10 @@ public:
   void        run();
   void        stop();
 
-  /// For tests: the editor of the current tab, its output, the tabs.
+  /// For tests: the editor of the current tab (null for blocks), the
+  /// blocks of the current tab (null for Python), its output, the tabs.
   CodeEdit   *currentEdit() const;
+  AutomationDocument *currentBlocks() const;
   QTextBrowser *currentOutput() const;
   int         fileCount() const;
   QString     currentPath() const;
@@ -95,6 +103,12 @@ private:
   /// An action of the menus that works on the current tab's text.
   QAction    *editAction(QMenu *menu, const QString &text, const QKeySequence &key, std::function<void(CodeEdit *)> work,
                          bool changes = true);
+  /// A tab for @p abs, its text empty: Python, or with @p blocks the blocks.
+  Tab        *addTab(const QString &abs, bool blocks);
+  /// "Edit as Python" of a tab of blocks: a Python tab with the code,
+  /// unsaved, x.py next to the blocks (a free name); the blocks tab goes.
+  void        blocksToPython(Tab *tab);
+  bool        isModified(const Tab *tab) const;
   /// Reads the file of @p tab into its editor; false when it cannot be read.
   bool        load(Tab *tab);
   /// Writes the text of @p tab to @p path.
@@ -128,6 +142,7 @@ private:
   EditorOptions m_options;
   QTabWidget *m_tabs;
   QList<Tab *> m_open;
+  std::unique_ptr<BlockRegistry> m_registry;   ///< the blocks, loaded with the first tab of blocks
   QFileSystemWatcher *m_watcher;
   FindBar    *m_findBar = nullptr;
   QAction    *m_saveAction = nullptr;
@@ -140,6 +155,7 @@ private:
   QAction    *m_whitespaceAction = nullptr;
   QList<QAction *> m_tabActions;      ///< only with a tab
   QList<QAction *> m_changeActions;   ///< only with a tab that may be changed
+  QList<QAction *> m_blockActions;    ///< of these, the ones a tab of blocks has too
   QToolButton *m_position = nullptr;
   QToolButton *m_insertMode = nullptr;
   QToolButton *m_zoomButton = nullptr;

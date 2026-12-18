@@ -65,6 +65,10 @@ public:
   void newScript(Mode mode);
   bool save();
   bool saveAs();
+  /// Saves under @p path, which the document then has (a host's own Save as).
+  bool saveTo(const QString &path);
+  /// What save() writes: the blocks as JSON, or the Python.
+  QByteArray contents() const;
   /// Asks to save when modified; false if the user cancelled.
   bool maybeSave();
   void exportPython();
