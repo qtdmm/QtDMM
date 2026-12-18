@@ -26,9 +26,14 @@ no code with `qtdmm_core`; the main build leaves `src/automation/` out
     `format` 1
   - `PythonGenerator`: template substitution per block, operator
     precedence by `order`, imports collected at the top
-- `src/automation/ui/`: `AutomationWindow`, `WorkspaceView` (drag, snap,
+- `src/automation/ui/` (Qt Widgets, library `qtdmm_automation_ui`, no
+  `qtdmm_core`): `AutomationWindow`, `WorkspaceView` (drag, snap,
   inline editing, zoom), `FlyoutView` (the palette), `BlockItem` (shapes and
-  layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo)
+  layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo).
+  `automation.h` is what a host program calls: `initResources()`,
+  `installTranslator()`, `loadBlockSets()`. The resources and translations
+  are in the library.
+- `src/automation/main.cpp`: the program `qtdmm-automation-editor` around it
 - `assets/automation/blocks/`: `standard.json` (logic, loops, math, text,
   lists, variables, functions), `qtdmm.json` (Form, QtDMM, Bench)
 - `assets/automation/samples/`: the samples of the toolbar

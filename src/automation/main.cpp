@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/core/blockregistry.h"
+#include "automation/ui/automation.h"
 #include "automation/ui/automationwindow.h"
 
 #include <QApplication>
@@ -15,6 +16,7 @@
 int main(int argc, char **argv)
 {
   QApplication app(argc, argv);
+  Automation::initResources();
   QApplication::setApplicationName("qtdmm-automation-editor");
   QApplication::setApplicationDisplayName("QtDMM Automation Editor");
   QApplication::setApplicationVersion(APP_VERSION);   // QtDMM's (CMakeLists.txt)
@@ -23,9 +25,7 @@ int main(int argc, char **argv)
   QApplication::setWindowIcon(QIcon(":/automation/qtdmm.svg"));
 
   // the user's language: the editor's texts and the blocks', Qt's own
-  auto *own = new QTranslator(&app);
-  if (own->load(QLocale(), "automation", "_", ":/automation/i18n"))
-    QApplication::installTranslator(own);
+  Automation::installTranslator(&app);
   auto *qt = new QTranslator(&app);
   if (qt->load(QLocale(), "qtbase", "_", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
     QApplication::installTranslator(qt);
@@ -39,12 +39,8 @@ int main(int argc, char **argv)
   parser.process(app);
 
   BlockRegistry registry;
-  for (const char *set : { ":/automation/blocks/standard.json", ":/automation/blocks/qtdmm.json" })
-  {
-    QString error;
-    if (!registry.load(set, &error))
-      QMessageBox::warning(nullptr, "qtdmm-automation-editor", QString("%1: %2").arg(set, error));
-  }
+  for (const QString &error : Automation::loadBlockSets(registry))
+    QMessageBox::warning(nullptr, "qtdmm-automation-editor", error);
 
   AutomationWindow window(&registry);
   if (!parser.positionalArguments().isEmpty())

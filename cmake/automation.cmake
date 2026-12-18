@@ -6,7 +6,10 @@
 ## menu entry; it shares no code with qtdmm_core (yet).
 ##
 ## qtdmm_automation_core  the blocks, the model, the Python generator (QtCore only)
-## qtdmm-automation-editor  the editor
+## qtdmm_automation_ui    the editor's window, resources and translations
+##                        (Qt Widgets, no qtdmm_core: QtDMM will host it, and
+##                        it can move to its own repository; automation.h)
+## qtdmm-automation-editor  the program around it (main.cpp)
 
 add_library(qtdmm_automation_core STATIC
 	src/automation/core/block.cpp src/automation/core/block.h
@@ -34,8 +37,8 @@ string(APPEND _qrc "  </qresource>\n</RCC>\n")
 file(WRITE ${CMAKE_BINARY_DIR}/automation_i18n.qrc "${_qrc}")
 qt_add_resources(QTDMM_AUTOMATION_I18N ${CMAKE_BINARY_DIR}/automation_i18n.qrc)
 
-add_executable(qtdmm-automation-editor WIN32 MACOSX_BUNDLE
-	src/automation/main.cpp
+add_library(qtdmm_automation_ui STATIC
+	src/automation/ui/automation.cpp src/automation/ui/automation.h
 	src/automation/ui/automationwindow.cpp src/automation/ui/automationwindow.h
 	src/automation/ui/blockitem.cpp src/automation/ui/blockitem.h
 	src/automation/ui/blockmetrics.h
@@ -43,19 +46,27 @@ add_executable(qtdmm-automation-editor WIN32 MACOSX_BUNDLE
 	src/automation/ui/newscriptdlg.cpp src/automation/ui/newscriptdlg.h
 	src/automation/ui/snapshotcommand.cpp src/automation/ui/snapshotcommand.h
 	src/automation/ui/workspaceview.cpp src/automation/ui/workspaceview.h
-	## shared with QtDMM: the script editor's colours, the tiles of Add device
+	## for now a second copy of QtDMM's: the script editor's colours, the
+	## tiles of Add device (QtDMM takes them from here once it hosts the editor)
 	src/ui/pythonhighlighter.cpp src/ui/pythonhighlighter.h
 	src/ui/tilebutton.cpp src/ui/tilebutton.h
+	## kept alive by Automation::initResources()
 	${QTDMM_AUTOMATION_RES}
 	${QTDMM_AUTOMATION_I18N}
+)
+target_link_libraries(qtdmm_automation_ui PUBLIC qtdmm_automation_core Qt6::Widgets)
+
+add_executable(qtdmm-automation-editor WIN32 MACOSX_BUNDLE
+	src/automation/main.cpp
 	## QtDMM's icon for the .exe and the bundle (CMakeLists.txt)
 	${WIN_RESOURCES}
 	${MAC_RESOURCES}
 )
-target_link_libraries(qtdmm-automation-editor PRIVATE qtdmm_automation_core Qt6::Widgets)
+target_link_libraries(qtdmm-automation-editor PRIVATE qtdmm_automation_ui)
 
 if (QTDMM_WARNING_FLAGS)
 	target_compile_options(qtdmm_automation_core PRIVATE ${QTDMM_WARNING_FLAGS})
+	target_compile_options(qtdmm_automation_ui PRIVATE ${QTDMM_WARNING_FLAGS})
 	target_compile_options(qtdmm-automation-editor PRIVATE ${QTDMM_WARNING_FLAGS})
 endif()
 
