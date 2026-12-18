@@ -152,9 +152,18 @@ file in your own editor; what you save there is read in again.
 A `.blocks.json` opens in the script editor as **blocks**, the way the
 QtDMM Automation Editor shows them: the
 categories, the blocks to drag, the workspace and the Python they make.
-*Edit as Python* above that Python turns the tab into a Python script,
-`name.py` next to the blocks (`name-2.py` if that name is taken), not yet
-saved; there is no way back to the blocks, the blocks file stays as it was.
+**F5** saves the blocks, writes their Python next to them as `name.py` and
+runs that, its output below the blocks. `name.py` says at its top that it
+is written from the blocks: it is the script in the Scripts menu, on the
+toolbar and for an alarm's *Script when raised*, and it is written anew with
+every run. Changed by hand (or another file of that name), F5 asks before
+replacing it. It is trusted as the blocks are: your own always, a project's
+once you trusted it, a new one of yours from the start.
+
+*Edit as Python* above the generated Python turns the tab into a Python
+script, not yet saved: `name.py` (when that is the one F5 wrote), else a
+free `name-2.py`; there is no way back to the blocks, the blocks file stays
+as it was.
 
 A script runs as a program of its own with Python 3 (*Python
 interpreter...* opens **Settings → Scripts**, where another one is chosen,

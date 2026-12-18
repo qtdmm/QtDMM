@@ -178,7 +178,8 @@ int main(int argc, char **argv)
     editor.close();
   }
 
-  // a .blocks.json: a tab of blocks; saved as JSON; "Edit as Python" makes
+  // a .blocks.json: a tab of blocks; F5 writes x.py (ours: replaced, else
+  // asked) and runs it; "Edit as Python" makes
   // a Python tab of it, x.py next to it (a free name), unsaved
   {
     QTemporaryDir cfgDir;
@@ -191,18 +192,56 @@ int main(int argc, char **argv)
           && QFile::setPermissions(blocks, QFile::ReadOwner | QFile::WriteOwner), "wrote b.blocks.json");
     check(editor.open(blocks) && editor.currentBlocks() && !editor.currentEdit()
           && editor.currentBlocks()->mode() == AutomationDocument::Mode::Blocks, "blocks: a tab of blocks");
+    const auto readAll = [](const QString &path)
+    {
+      QFile r(path);
+      return r.open(QIODevice::ReadOnly) ? QString::fromUtf8(r.readAll()) : QString();
+    };
+    QStringList generated;
+    QObject::connect(&editor, &ScriptEditor::generated, [&](const QString &, const QString &py) { generated << py; });
+    const QString py = QFileInfo(dir.filePath("b.py")).absoluteFilePath();
     editor.run();
-    check(ranPath.isEmpty(), "blocks: no run yet");
+    check(ranPath == py && generated == QStringList{ py } && readAll(py).contains("print(\"Hello, world!\")")
+          && readAll(py).startsWith("# ") && ScriptEditor::isUntouchedGenerated(py),
+          "blocks: F5 writes b.py (a head, the code) and runs it: " + ranPath);
     editor.currentBlocks()->undoStack()->push(new QUndoCommand("test"));
-    check(editor.currentBlocks()->isModified() && editor.save() && !editor.currentBlocks()->isModified(), "blocks: saved");
+    check(editor.currentBlocks()->isModified(), "blocks: changed");
+    ranPath.clear();
+    editor.run();
+    check(ranPath == py && !editor.currentBlocks()->isModified(), "blocks: F5 saves first, b.py of ours replaced without asking");
     QFile f(blocks);
     check(f.open(QIODevice::ReadOnly) && QJsonDocument::fromJson(f.readAll()).object().value("format").toInt() == 1,
           "blocks: the file is the blocks' JSON");
     f.close();
+    {
+      QFile hand(py);
+      check(hand.open(QIODevice::Append) && hand.write("# by hand\n") > 0, "b.py changed by hand");
+    }
+    check(!ScriptEditor::isUntouchedGenerated(py), "b.py: no longer ours");
+    ranPath.clear();
+    QTimer::singleShot(0, [] { if (QWidget *box = QApplication::activeModalWidget()) box->close(); });
+    editor.run();
+    check(ranPath.isEmpty() && readAll(py).endsWith("# by hand\n"), "blocks: a changed b.py is asked about (cancelled: kept)");
+
+    // Edit as Python with an untouched b.py of ours: the tab takes it over
+    {
+      QFile::remove(py);
+      ranPath.clear();
+      editor.run();
+      check(ranPath == py, "blocks: b.py written again");
+      AutomationDocument *doc = editor.currentBlocks();
+      check(doc && doc->convertToPython(false), "edit as Python (b.py ours)");
+      QCoreApplication::processEvents();
+      check(editor.currentEdit() && editor.currentPath() == py && editor.currentEdit()->document()->isModified(),
+            "edit as Python: takes over our b.py: " + editor.currentPath());
+      editor.currentEdit()->document()->setModified(false);
+      editor.discard(py);
+      check(editor.open(blocks) && editor.currentBlocks(), "blocks open again");
+    }
 
     {
-      QFile taken(dir.filePath("b.py"));
-      check(taken.open(QIODevice::WriteOnly) && taken.write("# mine\n") > 0, "a b.py already there");
+      QFile taken(py);
+      check(taken.open(QIODevice::WriteOnly) && taken.write("# mine\n") > 0, "a b.py of someone else");
     }
     check(editor.currentBlocks()->convertToPython(false), "edit as Python");
     QCoreApplication::processEvents();

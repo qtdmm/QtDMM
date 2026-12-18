@@ -71,6 +71,11 @@ public:
   QTextBrowser *currentOutput() const;
   int         fileCount() const;
   QString     currentPath() const;
+  /// The Python of @p blocks as F5 writes it next to the blocks: a head
+  /// saying so, with a hash of the code, then the code.
+  static QString generatedPython(const QString &blocksName, const QString &code);
+  /// @p path is a file generatedPython() wrote and nobody changed since.
+  static bool isUntouchedGenerated(const QString &path);
   /// The line of a traceback that names @p file: its line number, else 0.
   static int  tracebackLine(const QString &line, const QString &file);
   /// Opens @p path in the system's editor; false when none opened it. On
@@ -83,6 +88,9 @@ Q_SIGNALS:
   void        saving(const QString &path);
   /// A file was saved here.
   void        saved(const QString &path);
+  /// F5 on blocks wrote @p python, the Python of @p blocks (trusted as the
+  /// blocks are).
+  void        generated(const QString &blocks, const QString &python);
   /// File, New: a new script is wanted (ScriptsMenu asks for its name).
   void        newRequested();
   /// View, Editor settings: the page "Scripts" of the settings is wanted.
@@ -109,6 +117,9 @@ private:
   /// unsaved, x.py next to the blocks (a free name); the blocks tab goes.
   void        blocksToPython(Tab *tab);
   bool        isModified(const Tab *tab) const;
+  /// F5 on blocks: x.py from x.blocks.json (asked before replacing a file
+  /// that is not an untouched one of ours); empty when not written.
+  QString     writePython(Tab *tab);
   /// Reads the file of @p tab into its editor; false when it cannot be read.
   bool        load(Tab *tab);
   /// Writes the text of @p tab to @p path.

@@ -651,7 +651,7 @@
     </message>
     <message>
         <location filename="../../../src/automation/ui/automationdocument.cpp" line="109"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="293"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="301"/>
         <source>Edit as Python</source>
         <translation>Modifier en Python</translation>
     </message>
@@ -691,39 +691,39 @@
         <translation>Impossible d’enregistrer %1&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="239"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="247"/>
         <source>Save blocks</source>
         <translation>Enregistrer les blocs</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="239"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="247"/>
         <source>Save Python script</source>
         <translation>Enregistrer le script Python</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="240"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="248"/>
         <source>Blocks (*.blocks.json)</source>
         <translation>Blocs (*.blocks.json)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="240"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="333"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="248"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="341"/>
         <source>Python (*.py)</source>
         <translation>Python (*.py)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="253"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="269"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="261"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="277"/>
         <source>Open</source>
         <translation>Ouvrir</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="253"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="261"/>
         <source>Could not open %1: %2</source>
         <translation>Impossible d’ouvrir %1&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="294"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="302"/>
         <source>Edit this script as Python?
 
 There is no way back to the blocks: they cannot be made from the Python again. A blocks file already saved stays as it is; the Python is saved as a file of its own.</source>
@@ -732,13 +732,13 @@ There is no way back to the blocks: they cannot be made from the Python again. A
 Il n’y a pas de retour aux blocs&#xa0;: ils ne peuvent pas être recréés à partir du Python. Un fichier de blocs déjà enregistré reste tel quel&#xa0;; le Python est enregistré dans un fichier à part.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="333"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="339"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="341"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="347"/>
         <source>Export Python</source>
         <translation>Exporter en Python</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="339"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="347"/>
         <source>Could not write %1: %2</source>
         <translation>Impossible d’écrire %1&#xa0;: %2</translation>
     </message>

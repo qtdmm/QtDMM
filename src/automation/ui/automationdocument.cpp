@@ -225,6 +225,14 @@ QByteArray AutomationDocument::contents() const
   return m_mode == Mode::Blocks ? QJsonDocument(m_model->toJson()).toJson() : m_python->toPlainText().toUtf8();
 }
 
+QString AutomationDocument::python() const
+{
+  if (m_mode == Mode::Python)
+    return m_python->toPlainText();
+  PythonGenerator gen;
+  return gen.generate(*m_model);
+}
+
 bool AutomationDocument::saveTo(const QString &path)
 {
   m_fileName = path;

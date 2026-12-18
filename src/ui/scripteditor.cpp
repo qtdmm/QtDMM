@@ -14,6 +14,7 @@
 #include "automation/ui/pythonhighlighter.h"
 
 #include <QCloseEvent>
+#include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QDir>
 #include <QProcess>
@@ -70,6 +71,13 @@ constexpr int kMaxZoom = 300;
 constexpr int kZoomStep = 10;
 constexpr int kMessageMs = 4000;
 const QString kBlocksSuffix = QStringLiteral(".blocks.json");
+// the head of the Python F5 writes from blocks; the hash is over the code below it
+const QString kGeneratedHash = QStringLiteral("# qtdmm-blocks-sha256: ");
+
+QString sha256(const QString &text)
+{
+  return QString::fromLatin1(QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256).toHex());
+}
 const QRegularExpression kTraceback(R"re(File "(.+)", line (\d+))re");
 
 bool isDark(const QPalette &p)
@@ -256,6 +264,7 @@ void ScriptEditor::buildMenus()
   m_outputAction = view->addAction(tr("&Output"));
   m_outputAction->setCheckable(true);
   m_tabActions << m_outputAction;
+  m_blockActions << m_outputAction;   // blocks run too
   connect(m_outputAction, &QAction::triggered, this, [this](bool on)
   {
     if (const Tab *t = current())
@@ -313,8 +322,7 @@ void ScriptEditor::updateActions()
 {
   const Tab *t = current();
   const bool running = t && t->runner && t->runner->isRunning();
-  // blocks run from 4c on (F5 writes their Python)
-  m_runAction->setEnabled(t && !t->blocks && !running);
+  m_runAction->setEnabled(t && !running);
   m_stopAction->setEnabled(running);
   for (QAction *a : std::as_const(m_tabActions))
     a->setEnabled(t && (!t->blocks || m_blockActions.contains(a)));
@@ -571,10 +579,13 @@ ScriptEditor::Tab *ScriptEditor::addTab(const QString &abs, bool blocks)
 
 void ScriptEditor::blocksToPython(Tab *tab)
 {
-  // x.py next to x.blocks.json; a file of that name stays: x-2.py ...
+  // x.py next to x.blocks.json; someone else's file of that name stays: x-2.py ...
   const QString base = tab->path.chopped(int(kBlocksSuffix.size()));
   QString path = base + ".py";
-  for (int n = 2; QFileInfo::exists(path) || std::any_of(m_open.cbegin(), m_open.cend(), [&](const Tab *o) { return o->path == path; }); ++n)
+  const auto isOpen = [this](const QString &p) { return std::any_of(m_open.cbegin(), m_open.cend(), [&](const Tab *o) { return o->path == p; }); };
+  // our own x.py from F5 is the blocks' Python: the Python tab takes it over
+  const bool ours = isUntouchedGenerated(path) && !isOpen(path);
+  for (int n = 2; !ours && (QFileInfo::exists(path) || isOpen(path)); ++n)
     path = QString("%1-%2.py").arg(base).arg(n);
   const QString code = tab->blocks->pythonEdit()->toPlainText();
   const int index = m_tabs->indexOf(tab->page);
@@ -862,12 +873,65 @@ void ScriptEditor::fileChanged(const QString &path)
 void ScriptEditor::run()
 {
   Tab *t = current();
-  if (!t || t->blocks || (t->runner && t->runner->isRunning()))
+  if (!t || (t->runner && t->runner->isRunning()))
     return;
-  if (t->edit->document()->isModified() && !saveTab(t))
+  if (isModified(t) && !saveTab(t))
     return;
-  const QString path = t->path;
-  m_runner(path, [this, t, path](ScriptRunner *runner) { attachRun(t, path, runner); });
+  // blocks: their Python next to them runs
+  const QString path = t->blocks ? writePython(t) : t->path;
+  if (path.isEmpty())
+    return;
+  const QString tabPath = t->path;
+  m_runner(path, [this, t, tabPath](ScriptRunner *runner) { attachRun(t, tabPath, runner); });
+}
+
+QString ScriptEditor::generatedPython(const QString &blocksName, const QString &code)
+{
+  return QString("# %1\n# %2\n%3%4\n")
+         .arg(tr("Written by QtDMM from %1 when it runs; changes here are lost then.").arg(blocksName),
+              tr("To go on in Python, use \"Edit as Python\" on the blocks."), kGeneratedHash, sha256(code))
+         + code;
+}
+
+bool ScriptEditor::isUntouchedGenerated(const QString &path)
+{
+  QFile f(path);
+  if (!f.open(QIODevice::ReadOnly))
+    return false;
+  const QString text = QString::fromUtf8(f.readAll());
+  const qsizetype at = text.indexOf(kGeneratedHash);
+  const qsizetype end = at < 0 ? -1 : text.indexOf('\n', at);
+  if (end < 0)
+    return false;
+  const QString hash = text.mid(at + kGeneratedHash.size(), end - at - kGeneratedHash.size());
+  return hash == sha256(text.mid(end + 1));
+}
+
+QString ScriptEditor::writePython(Tab *tab)
+{
+  const QString path = tab->path.chopped(int(kBlocksSuffix.size())) + ".py";
+  if (QFileInfo::exists(path) && !isUntouchedGenerated(path)
+      && QMessageBox::question(this, tr("Script editor"),
+                               plainText(tr("%1 is there already and was not written from these blocks, or was changed since. "
+                                            "Replace it with the Python of the blocks?").arg(QFileInfo(path).fileName())),
+                               QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+    return QString();
+  for (const Tab *other : std::as_const(m_open))
+    if (other->path == path && other->edit && other->edit->document()->isModified())
+    {
+      QMessageBox::warning(this, tr("Script editor"),
+                           plainText(tr("%1 is open in the editor with changes. Close it first.").arg(QFileInfo(path).fileName())));
+      return QString();
+    }
+  QString why;
+  if (!SafeFile::write(path, generatedPython(QFileInfo(tab->path).fileName(), tab->blocks->python()).toUtf8(), &why))
+  {
+    QMessageBox::warning(this, tr("Script editor"),
+                         plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), why)));
+    return QString();
+  }
+  Q_EMIT generated(tab->path, path);
+  return path;
 }
 
 void ScriptEditor::attachRun(Tab *t, const QString &path, ScriptRunner *runner)
