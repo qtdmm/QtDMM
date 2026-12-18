@@ -2,14 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/automationwindow.h"
 
+#include "automation/ui/findbar.h"
 #include "automation/ui/newscriptdlg.h"
 #include "automation/ui/workspaceview.h"
+#include "ui/codeedit.h"
 
 #include <QCloseEvent>
 #include <QComboBox>
 #include <QDir>
 #include <QFileInfo>
 #include <QFileDialog>
+#include <QInputDialog>
 #include <QMenu>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -17,6 +20,7 @@
 #include <QToolButton>
 #include <QUndoGroup>
 #include <QUndoStack>
+#include <QVBoxLayout>
 
 AutomationWindow::AutomationWindow(const BlockRegistry *registry, QWidget *parent)
   : QMainWindow(parent),
@@ -27,7 +31,23 @@ AutomationWindow::AutomationWindow(const BlockRegistry *registry, QWidget *paren
   m_tabs->setTabsClosable(true);
   m_tabs->setDocumentMode(true);
   m_tabs->setMovable(true);
-  setCentralWidget(m_tabs);
+  // the tabs, the find bar of the Python below them
+  auto *central = new QWidget(this);
+  auto *centralLayout = new QVBoxLayout(central);
+  centralLayout->setContentsMargins(0, 0, 0, 0);
+  centralLayout->setSpacing(0);
+  m_tabs->setParent(central);
+  centralLayout->addWidget(m_tabs, 1);
+  m_findBar = new FindBar(central);
+  centralLayout->addWidget(m_findBar);
+  setCentralWidget(central);
+  connect(m_findBar, &FindBar::message, this, [this](const QString & text)
+  {
+    if (text.isEmpty())
+      statusBar()->clearMessage();
+    else
+      statusBar()->showMessage(text, 4000);
+  });
   connect(m_tabs, &QTabWidget::tabCloseRequested, this, &AutomationWindow::closeTab);
   connect(m_tabs, &QTabWidget::currentChanged, this, [this]
   {
@@ -84,7 +104,10 @@ void AutomationWindow::buildActions()
   QAction *zoomOut = action(this, "zoom-out", tr("Zoom out"), QKeySequence::ZoomOut);
   QAction *zoomReset = action(this, "zoom-original", tr("Reset zoom"), QKeySequence(Qt::CTRL | Qt::Key_0));
   QAction *cleanAct = action(this, "format-justify-left", tr("Clean up blocks"));
-  QAction *convertAct = action(this, "text-x-python", tr("Convert to Python…"));
+  QAction *convertAct = action(this, "text-x-python", tr("Edit as Python…"));
+  QAction *findAct = action(this, "edit-find", tr("Find…"), QKeySequence::Find);
+  QAction *replaceAct = action(this, "edit-find-replace", tr("Replace…"), QKeySequence(Qt::CTRL | Qt::Key_H));
+  QAction *lineAct = action(this, "go-jump", tr("Go to line…"), QKeySequence(Qt::CTRL | Qt::Key_G));
   convertAct->setToolTip(tr("Continue the script in Python; there is no way back to blocks"));
 
   connect(newAct, &QAction::triggered, this, &AutomationWindow::newScript);
@@ -94,25 +117,23 @@ void AutomationWindow::buildActions()
   connect(exportAct, &QAction::triggered, this, [this] { current()->exportPython(); });
   connect(closeAct, &QAction::triggered, this, [this] { closeTab(m_tabs->currentIndex()); });
   connect(quitAct, &QAction::triggered, this, &QWidget::close);
-  connect(zoomIn, &QAction::triggered, this, [this] { current()->workspace()->zoomBy(1.2); });
-  connect(zoomOut, &QAction::triggered, this, [this] { current()->workspace()->zoomBy(1 / 1.2); });
-  connect(zoomReset, &QAction::triggered, this, [this] { current()->workspace()->resetZoom(); });
+  connect(zoomIn, &QAction::triggered, this, [this] { current()->zoomBy(1.2); });
+  connect(zoomOut, &QAction::triggered, this, [this] { current()->zoomBy(1 / 1.2); });
+  connect(zoomReset, &QAction::triggered, this, [this] { current()->zoomBy(0); });
+  connect(findAct, &QAction::triggered, this, [this] { m_findBar->showFind(false); });
+  connect(replaceAct, &QAction::triggered, this, [this] { m_findBar->showFind(true); });
+  connect(lineAct, &QAction::triggered, this, &AutomationWindow::chooseLine);
   connect(cleanAct, &QAction::triggered, this, [this] { current()->workspace()->cleanUp(); });
   connect(convertAct, &QAction::triggered, this, [this] { current()->convertToPython(); });
 
-  for (QAction *a :
-       {
-         newAct, openAct, saveAct
-       })
+  for (QAction *a : { newAct, openAct, saveAct })
     tb->addAction(a);
-  QAction *sep1 = tb->addSeparator();
+  tb->addSeparator();
+  tb->addAction(findAct);
   tb->addAction(undo);
   tb->addAction(redo);
-  QAction *sep2 = tb->addSeparator();
-  for (QAction *a :
-       {
-         zoomIn, zoomOut, zoomReset
-       })
+  tb->addSeparator();
+  for (QAction *a : { zoomIn, zoomOut, zoomReset })
     tb->addAction(a);
   QAction *sep3 = tb->addSeparator();
 
@@ -141,6 +162,10 @@ void AutomationWindow::buildActions()
   more->addAction(exportAct);
   more->addAction(closeAct);
   more->addSeparator();
+  more->addAction(findAct);
+  more->addAction(replaceAct);
+  more->addAction(lineAct);
+  more->addSeparator();
   more->addAction(cleanAct);
   more->addAction(convertAct);
   more->addSeparator();
@@ -156,11 +181,12 @@ void AutomationWindow::buildActions()
   tb->addWidget(menuButton);
 
   // the shortcuts of menu-only actions work without the menu open
-  addActions({saveAsAct, exportAct, closeAct, quitAct, cleanAct});
+  addActions({saveAsAct, exportAct, closeAct, quitAct, cleanAct, replaceAct, lineAct});
   // undo and redo of the Python are the text editor's own
   m_undoAct = undo;
   m_redoAct = redo;
-  m_blockActions = { sep1, undo, redo, sep2, zoomIn, zoomOut, zoomReset, sep3, samplesAct, exportAct, cleanAct, convertAct };
+  m_blockActions = { undo, redo, sep3, samplesAct, exportAct, cleanAct, convertAct };
+  m_pythonActions = { findAct, replaceAct, lineAct };
 }
 
 AutomationDocument *AutomationWindow::current() const
@@ -212,6 +238,12 @@ void AutomationWindow::updateActions()
     a->setVisible(blocks);
     a->setEnabled(blocks);
   }
+  for (QAction *a : std::as_const(m_pythonActions))
+  {
+    a->setVisible(doc && !blocks);
+    a->setEnabled(doc && !blocks);
+  }
+  m_findBar->setEditor(doc && !blocks ? doc->pythonEdit() : nullptr);
   if (blocks)
   {
     m_undoGroup->setActiveStack(doc->undoStack());
@@ -221,6 +253,19 @@ void AutomationWindow::updateActions()
   }
   else
     statusBar()->showMessage(tr("Python script for QtDMM's Python package (import qtdmm)"));
+}
+
+void AutomationWindow::chooseLine()
+{
+  AutomationDocument *doc = current();
+  if (!doc || doc->mode() != AutomationDocument::Mode::Python)
+    return;
+  CodeEdit *e = doc->pythonEdit();
+  bool ok = false;
+  const int line = QInputDialog::getInt(this, tr("Go to line"), tr("Line (1 to %1):").arg(e->blockCount()),
+                                        e->textCursor().blockNumber() + 1, 1, e->blockCount(), 1, &ok);
+  if (ok)
+    e->goToLine(line);
 }
 
 bool AutomationWindow::openFile(const QString &fileName)

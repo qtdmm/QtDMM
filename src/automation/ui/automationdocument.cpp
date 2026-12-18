@@ -9,6 +9,7 @@
 #include "automation/ui/flyoutview.h"
 #include "automation/ui/snapshotcommand.h"
 #include "automation/ui/workspaceview.h"
+#include "ui/codeedit.h"
 #include "ui/pythonhighlighter.h"
 
 #include <QFile>
@@ -25,7 +26,9 @@
 #include <QSplitter>
 #include <QStackedWidget>
 #include <QTimer>
+#include <QToolButton>
 #include <QUndoStack>
+#include <QHBoxLayout>
 #include <QVBoxLayout>
 
 namespace
@@ -55,10 +58,13 @@ AutomationDocument::AutomationDocument(const BlockRegistry *registry, QWidget *p
   auto *split = new QSplitter(Qt::Horizontal, m_pages);
   m_pages->addWidget(split);
   // a script in Python: only its code, editable
-  m_python = new QPlainTextEdit(m_pages);
+  // (line numbers, indent, Ctrl+/ and the brackets of QtDMM's script editor)
+  m_python = new CodeEdit(m_pages);
   m_python->setLineWrapMode(QPlainTextEdit::NoWrap);
-  m_python->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-  m_python->setTabStopDistance(4 * m_python->fontMetrics().horizontalAdvance(' '));
+  connect(m_python, &CodeEdit::zoomRequested, this, [this](int steps)
+  {
+    zoomBy(steps > 0 ? 1.1 : 1 / 1.1);
+  });
   m_highlighter = new PythonHighlighter(m_python->document());
   m_highlighter->setDark(palette().color(QPalette::Base).lightness() < 128);
   m_pages->addWidget(m_python);
@@ -86,9 +92,26 @@ AutomationDocument::AutomationDocument(const BlockRegistry *registry, QWidget *p
   auto *layout = new QVBoxLayout(right);
   layout->setContentsMargins(0, 0, 0, 0);
   layout->setSpacing(0);
-  auto *caption = new QLabel(tr("PYTHON 3"), right);
-  caption->setStyleSheet("font-weight:700;color:#627084;padding:10px;background:#edf0f4;");
-  layout->addWidget(caption);
+  // the caption, and at its right the way from blocks to Python
+  auto *head = new QWidget(right);
+  head->setObjectName("pythonHead");
+  head->setStyleSheet("#pythonHead{background:#edf0f4;}");
+  auto *headLayout = new QHBoxLayout(head);
+  headLayout->setContentsMargins(10, 4, 4, 4);
+  auto *caption = new QLabel(tr("PYTHON 3"), head);
+  caption->setStyleSheet("font-weight:700;color:#627084;");
+  headLayout->addWidget(caption);
+  headLayout->addStretch(1);
+  auto *editPython = new QToolButton(head);
+  editPython->setObjectName("editAsPython");
+  editPython->setIcon(QIcon::fromTheme("document-edit", QIcon::fromTheme("text-x-python")));
+  editPython->setText(tr("Edit as Python"));
+  editPython->setToolTip(tr("Continue the script in Python; there is no way back to blocks"));
+  editPython->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  editPython->setAutoRaise(true);
+  connect(editPython, &QToolButton::clicked, this, [this] { convertToPython(); });
+  headLayout->addWidget(editPython);
+  layout->addWidget(head);
   m_code = new QPlainTextEdit(right);
   m_code->setReadOnly(true);
   m_code->setLineWrapMode(QPlainTextEdit::NoWrap);
@@ -255,8 +278,8 @@ bool AutomationDocument::convertToPython(bool ask)
 {
   if (m_mode != Mode::Blocks)
     return false;
-  if (ask && QMessageBox::question(this, tr("Convert to Python"),
-                                   tr("Continue this script in Python?\n\nThe blocks cannot be made from the Python again. "
+  if (ask && QMessageBox::question(this, tr("Edit as Python"),
+                                   tr("Edit this script as Python?\n\nThere is no way back to the blocks: they cannot be made from the Python again. "
                                       "A blocks file already saved stays as it is; the Python is saved as a file of its own."),
                                    QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
     return false;
@@ -273,6 +296,22 @@ bool AutomationDocument::convertToPython(bool ask)
   m_python->document()->setModified(true);   // not saved yet: the .py does not exist
   emit titleChanged();
   return true;
+}
+
+void AutomationDocument::zoomBy(double factor)
+{
+  if (m_mode == Mode::Blocks)
+  {
+    if (factor == 0)
+      m_workspace->resetZoom();
+    else
+      m_workspace->zoomBy(factor);
+    return;
+  }
+  m_pythonZoom = factor == 0 ? 100 : qBound(50, int(m_pythonZoom * factor + 0.5), 400);
+  QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+  font.setPointSizeF(font.pointSizeF() * m_pythonZoom / 100);
+  m_python->setCodeFont(font);
 }
 
 void AutomationDocument::exportPython()

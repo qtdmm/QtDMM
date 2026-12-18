@@ -5,6 +5,7 @@
 #include <QWidget>
 
 class BlockModel;
+class CodeEdit;
 class BlockRegistry;
 class FlyoutView;
 class PythonHighlighter;
@@ -39,6 +40,13 @@ public:
   {
     return m_workspace;
   }
+  /// The text of a script in Python (Python mode).
+  CodeEdit *pythonEdit() const
+  {
+    return m_python;
+  }
+  /// Zoom: the blocks, or the Python's font; @p factor 0 resets.
+  void zoomBy(double factor);
   /// The file, empty while there is none (new, converted, sample).
   QString fileName() const
   {
@@ -60,8 +68,8 @@ public:
   /// Asks to save when modified; false if the user cancelled.
   bool maybeSave();
   void exportPython();
-  /// Blocks become their Python, the blocks are gone (the file saved
-  /// stays as it was); without @p ask no question first.
+  /// "Edit as Python": blocks become their Python, the blocks are gone
+  /// (the file saved stays as it was); without @p ask no question first.
   bool convertToPython(bool ask = true);
 
 signals:
@@ -81,10 +89,11 @@ private:
   FlyoutView *m_flyout;
   QListWidget *m_categories;
   QPlainTextEdit *m_code;
-  QPlainTextEdit *m_python;          ///< the script in Python mode, editable
+  CodeEdit *m_python;                ///< the script in Python mode, editable
   PythonHighlighter *m_highlighter;
   QStackedWidget *m_pages;           ///< the blocks, or the Python
   Mode m_mode = Mode::Blocks;
   QString m_fileName;
+  int m_pythonZoom = 100;           ///< percent of the font's size
   QString m_suggested;               ///< the name Save as offers while there is no file (x.py for x.blocks.json)
 };

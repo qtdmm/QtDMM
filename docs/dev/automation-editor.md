@@ -31,7 +31,8 @@ no code with `qtdmm_core`; the main build leaves `src/automation/` out
   tab, undo via `QUndoGroup`), `AutomationDocument` (one script: model,
   undo stack, file, blocks or Python), `WorkspaceView` (drag, snap,
   inline editing, zoom), `FlyoutView` (the palette), `BlockItem` (shapes and
-  layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo).
+  layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo), `FindBar`
+  (find and replace in a Python tab).
   `automation.h` is what a host program calls: `initResources()`,
   `installTranslator()`, `loadBlockSets()`. The resources and translations
   are in the library.
@@ -65,9 +66,11 @@ so the parser comes before `qtdmm.connect()`.
 Every script has its own tab, blocks and Python side by side. *New*, *Open*
 and the samples open a new tab, unless the tab shown is new and untouched; a
 file open already gets its tab shown. *New* asks how the script is written:
-with blocks, or in Python (then the tab shows only the code, editable, with the highlighter of QtDMM's script
-editor). *Convert to Python…* (menu) turns the blocks into their Python and
-goes on in Python; there is no way back. The blocks file stays as it was
+with blocks, or in Python (then the tab shows only the code, in `CodeEdit`
+of QtDMM's script editor: line numbers, indenting, Ctrl+/, brackets; with
+`FindBar` for find and replace, Ctrl+G for a line). *Edit as Python* (the
+button above the generated code, and the menu) turns the blocks into their
+Python and goes on in Python; there is no way back. The blocks file stays as it was
 saved, the Python is saved as a `.py` of its own (Save as, `x.py` offered for
 `x.blocks.json`). *Open* takes both: `.blocks.json` as blocks, anything else
 as Python.

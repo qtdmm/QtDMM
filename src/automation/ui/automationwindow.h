@@ -7,6 +7,7 @@
 #include <QMainWindow>
 
 class BlockRegistry;
+class FindBar;
 class QAction;
 class QTabWidget;
 class QUndoGroup;
@@ -38,10 +39,13 @@ private:
   void updateActions();
   void open();
   void newScript();
+  void chooseLine();
 
   const BlockRegistry *m_registry;
   QTabWidget *m_tabs;
   QUndoGroup *m_undoGroup;
+  FindBar *m_findBar = nullptr;
   QAction *m_undoAct = nullptr, *m_redoAct = nullptr;
-  QList<QAction *> m_blockActions;   ///< only for blocks: undo, redo, zoom, clean up, samples, export, convert
+  QList<QAction *> m_blockActions;   ///< only for blocks: undo, redo, clean up, samples, export, edit as Python
+  QList<QAction *> m_pythonActions;  ///< only for Python: find, replace, go to line
 };
