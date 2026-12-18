@@ -15,6 +15,8 @@
 #include <QInputDialog>
 #include <QLineEdit>
 #include <QTimer>
+#include <QToolTip>
+#include <QHelpEvent>
 #include <QStyle>
 #include <QMenu>
 #include <QMessageBox>
@@ -33,6 +35,8 @@ namespace
   constexpr qreal DragThreshold = 4;
   constexpr qreal MinZoom = 0.3, MaxZoom = 3.0;
   constexpr int TrashSize = 44, TrashMargin = 18;
+  constexpr int ZoomButtonSize = 32, ZoomButtonGap = 8;
+  constexpr qreal ZoomStep = 1.2;
 
 }
 
@@ -154,6 +158,89 @@ bool WorkspaceView::overTrash(QPoint viewPos) const
   return !viewport()->rect().contains(viewPos) || trashRect().adjusted(-8, -8, 8, 8).contains(viewPos);
 }
 
+QRectF WorkspaceView::zoomButtonRect(int button) const
+{
+  const QRectF t = trashRect();
+  const qreal bottom = t.top() - 2 * ZoomButtonGap - button * (ZoomButtonSize + ZoomButtonGap);
+  return QRectF(t.center().x() - ZoomButtonSize / 2.0, bottom - ZoomButtonSize, ZoomButtonSize, ZoomButtonSize);
+}
+
+int WorkspaceView::zoomButtonAt(QPoint viewPos) const
+{
+  for (int b = 0; b < ZoomButtonCount; ++b)
+    if (zoomButtonRect(b).contains(viewPos))
+      return b;
+  return NoZoomButton;
+}
+
+void WorkspaceView::paintZoomButtons(QPainter *p) const
+{
+  const QColor c("#b8bec7");
+  for (int b = 0; b < ZoomButtonCount; ++b)
+  {
+    const QRectF r = zoomButtonRect(b);
+    p->setPen(Qt::NoPen);
+    p->setBrush(c);
+    p->drawEllipse(r);
+    p->setPen(QPen(workspaceColour(), 3, Qt::SolidLine, Qt::RoundCap));
+    p->setBrush(Qt::NoBrush);
+    const QPointF m = r.center();
+    const qreal a = ZoomButtonSize * 0.25;
+    if (b == ZoomResetButton)
+    {
+      // a target: back to 100 % with all blocks in view
+      p->drawEllipse(m, a * 0.75, a * 0.75);
+      p->drawLine(QPointF(m.x() - a * 1.35, m.y()), QPointF(m.x() - a * 0.75, m.y()));
+      p->drawLine(QPointF(m.x() + a * 0.75, m.y()), QPointF(m.x() + a * 1.35, m.y()));
+      p->drawLine(QPointF(m.x(), m.y() - a * 1.35), QPointF(m.x(), m.y() - a * 0.75));
+      p->drawLine(QPointF(m.x(), m.y() + a * 0.75), QPointF(m.x(), m.y() + a * 1.35));
+      continue;
+    }
+    p->drawLine(QPointF(m.x() - a, m.y()), QPointF(m.x() + a, m.y()));
+    if (b == ZoomInButton)
+      p->drawLine(QPointF(m.x(), m.y() - a), QPointF(m.x(), m.y() + a));
+  }
+}
+
+bool WorkspaceView::pressZoomButton(QPoint viewPos)
+{
+  // around the middle of the view, as the buttons are not where one looks
+  const QPointF middle = mapToScene(viewport()->rect().center());
+  switch (zoomButtonAt(viewPos))
+  {
+    case ZoomOutButton:
+      zoomBy(1 / ZoomStep);
+      centerOn(middle);
+      return true;
+    case ZoomInButton:
+      zoomBy(ZoomStep);
+      centerOn(middle);
+      return true;
+    case ZoomResetButton:
+      resetZoom();
+      showBlocks();
+      return true;
+    default:
+      return false;
+  }
+}
+
+bool WorkspaceView::viewportEvent(QEvent *event)
+{
+  if (event->type() == QEvent::ToolTip)
+  {
+    const auto *help = static_cast<QHelpEvent *>(event);
+    const int b = zoomButtonAt(help->pos());
+    if (b != NoZoomButton)
+    {
+      const QString tips[] = { tr("Zoom out"), tr("Zoom in"), tr("Reset zoom") };
+      QToolTip::showText(help->globalPos(), tips[b], viewport());
+      return true;
+    }
+  }
+  return QGraphicsView::viewportEvent(event);
+}
+
 void WorkspaceView::drawForeground(QPainter *p, const QRectF &)
 {
   p->save();
@@ -176,6 +263,7 @@ void WorkspaceView::drawForeground(QPainter *p, const QRectF &)
   p->setPen(QPen(workspaceColour(), 2));
   for (int i = -1; i <= 1; ++i)
     p->drawLine(QPointF(r.center().x() + i * 8, r.top() + 18), QPointF(r.center().x() + i * 7, r.bottom() - 6));
+  paintZoomButtons(p);
   p->restore();
 }
 
@@ -190,6 +278,8 @@ void WorkspaceView::mousePressEvent(QMouseEvent *e)
     QGraphicsView::mousePressEvent(e);
     return;
   }
+  if (pressZoomButton(e->pos()))
+    return;
   BlockItem *item = blockItemAt(e->pos());
   if (!item)
   {
@@ -327,6 +417,8 @@ void WorkspaceView::mouseReleaseEvent(QMouseEvent *e)
 void WorkspaceView::mouseDoubleClickEvent(QMouseEvent *e)
 {
   e->accept();   // a double click is two clicks; no extra meaning
+  if (e->button() == Qt::LeftButton)
+    pressZoomButton(e->pos());
 }
 
 WorkspaceView::Snap WorkspaceView::findSnap(Block *b) const

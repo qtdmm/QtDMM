@@ -1045,55 +1045,70 @@ Zurück zu den Blöcken geht es danach nicht mehr: Aus dem Python lassen sie sic
 <context>
     <name>WorkspaceView</name>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="270"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="770"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="782"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="236"/>
+        <source>Zoom out</source>
+        <translation>Verkleinern</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="236"/>
+        <source>Zoom in</source>
+        <translation>Vergrößern</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="236"/>
+        <source>Reset zoom</source>
+        <translation>Originalgröße</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="360"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="862"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="874"/>
         <source>Delete block</source>
         <translation>Block löschen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="300"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="390"/>
         <source>Add block</source>
         <translation>Block hinzufügen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="300"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="390"/>
         <source>Move block</source>
         <translation>Block verschieben</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="495"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="706"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="587"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="798"/>
         <source>Edit field</source>
         <translation>Feld bearbeiten</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="532"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="624"/>
         <source>%1 (not declared)</source>
         <translation>%1 (nicht deklariert)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="536"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="628"/>
         <source>Declare one in “script with form” first</source>
         <translation>Zuerst einen in „Skript mit Formular“ anlegen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="542"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="634"/>
         <source>Choose parameter</source>
         <translation>Parameter wählen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="558"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="650"/>
         <source>New variable…</source>
         <translation>Neue Variable…</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="559"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="651"/>
         <source>Rename variable “%1”…</source>
         <translation>Variable „%1“ umbenennen…</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="561"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="653"/>
         <source>Delete variable “%1” (%n use(s))</source>
         <translation>
             <numerusform>Variable „%1“ löschen (%n Verwendung)</numerusform>
@@ -1101,72 +1116,72 @@ Zurück zu den Blöcken geht es danach nicht mehr: Aus dem Python lassen sie sic
         </translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="572"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="577"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="664"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="669"/>
         <source>Delete variable</source>
         <translation>Variable löschen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="573"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="665"/>
         <source>Delete the %1 blocks that use “%2”?</source>
         <translation>Die %1 Blöcke löschen, die „%2“ benutzen?</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="583"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="675"/>
         <source>Choose variable</source>
         <translation>Variable wählen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="599"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="691"/>
         <source>name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="689"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="696"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="781"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="788"/>
         <source>Rename variable</source>
         <translation>Variable umbenennen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="690"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="782"/>
         <source>“%1” exists already. Merge the two variables?</source>
         <translation>„%1“ gibt es schon. Die beiden Variablen zusammenlegen?</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="706"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="871"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="876"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="884"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="798"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="963"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="968"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="976"/>
         <source>New variable</source>
         <translation>Neue Variable</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="781"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="873"/>
         <source>Duplicate</source>
         <translation>Duplizieren</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="789"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="881"/>
         <source>Duplicate block</source>
         <translation>Block duplizieren</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="795"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="887"/>
         <source>Clean up blocks</source>
         <translation>Blöcke aufräumen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="851"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="943"/>
         <source>Clean up</source>
         <translation>Aufräumen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="871"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="963"/>
         <source>Name:</source>
         <translation>Name:</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="877"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="969"/>
         <source>“%1” is not a valid name: letters, digits and _, not starting with a digit.</source>
         <translation>„%1“ ist kein gültiger Name: Buchstaben, Ziffern und _, nicht mit einer Ziffer am Anfang.</translation>
     </message>
