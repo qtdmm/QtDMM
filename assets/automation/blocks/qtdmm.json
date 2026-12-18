@@ -4,7 +4,8 @@
   "categories": {
     "Form": "#6f8a2e",
     "QtDMM": "#c0662b",
-    "Bench": "#b0503c"
+    "Bench": "#b0503c",
+    "Node": "#2e7d8a"
   },
   "blocks": [
     {"type": "qtdmm_form", "category": "Form", "colour": "#6f8a2e", "shape": "hat",
@@ -145,6 +146,28 @@
      "python": "os.environ.get({WHAT}, \"\")", "imports": ["os"]},
     {"type": "qtdmm_alarm_device", "category": "Bench", "colour": "#b0503c", "shape": "value", "output": "Device",
      "rows": [[{"label": "device of the alarm, channel"}, {"field": "CHANNEL", "kind": "number", "default": "1"}]],
-     "python": "qd.device(os.environ.get(\"QTDMM_ALARM_DEVICE\", \"\")).channel({CHANNEL})", "imports": ["os"]}
+     "python": "qd.device(os.environ.get(\"QTDMM_ALARM_DEVICE\", \"\")).channel({CHANNEL})", "imports": ["os"]},
+    {"type": "qtdmm_node", "category": "Node", "colour": "#2e7d8a", "shape": "hat",
+     "rows": [[{"label": "logic node"}],
+              [{"statements": "OUTPUTS", "label": "values"}],
+              [{"statements": "INIT", "label": "at the start"}],
+              [{"statements": "DO", "label": "at each reading"}]],
+     "python": "_outputs = {}\n{OUTPUTS}\n{INIT}\n@node.step\ndef _step(_v, _t):\n    {GLOBALS}\n    _y = {}\n    {DO}\n    return _y\nnode.run(outputs=_outputs)",
+     "imports": ["qtdmm.node as node"]},
+    {"type": "qtdmm_node_output", "category": "Node", "colour": "#2e7d8a",
+     "rows": [[{"label": "value"}, {"field": "NAME", "kind": "text", "default": "y1"}, {"label": "unit"}, {"field": "UNIT", "kind": "text", "default": ""}]],
+     "python": "_outputs[{NAME}] = {UNIT}"},
+    {"type": "qtdmm_node_input", "category": "Node", "colour": "#2e7d8a", "shape": "value", "output": "Number",
+     "rows": [[{"label": "input"}, {"field": "N", "kind": "number", "default": "1"}, {"label": "value", "context": "value number k of an input"}, {"field": "K", "kind": "number", "default": "1"}]],
+     "python": "_v.value({N}, {K})"},
+    {"type": "qtdmm_node_has_input", "category": "Node", "colour": "#2e7d8a", "shape": "value", "output": "Boolean",
+     "rows": [[{"label": "input"}, {"field": "N", "kind": "number", "default": "1"}, {"label": "has a value"}]],
+     "python": "_v.value({N}) is not None"},
+    {"type": "qtdmm_node_time", "category": "Node", "colour": "#2e7d8a", "shape": "value", "output": "Number",
+     "rows": [[{"label": "seconds since the start"}]],
+     "python": "_t"},
+    {"type": "qtdmm_node_set", "category": "Node", "colour": "#2e7d8a",
+     "rows": [[{"label": "set value"}, {"field": "NAME", "kind": "text", "default": "y1"}, {"label": "to", "context": "set to a value"}, {"input": "VALUE", "check": ["Number", "Boolean"]}]],
+     "python": "_y[{NAME}] = {VALUE}"}
   ]
 }

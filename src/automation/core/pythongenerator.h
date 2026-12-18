@@ -39,5 +39,6 @@ private:
   void addLines(QString &out, const QString &text, int blockId);
 
   QSet<QString> m_imports;
+  QStringList   m_variables;   ///< of the whole model, for {GLOBALS}
   QVector<int> m_lineBlocks;
 };

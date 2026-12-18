@@ -60,6 +60,11 @@ class Inputs:
     def __getitem__(self, name):
         return self._values.get(str(name).replace(".", "_"))
 
+    def value(self, n, k=1):
+        """Value k of input n (1, 1 is v1, 1, 2 is v1_2); None when it has none."""
+        n, k = int(n), int(k)
+        return self._values.get(f"v{n}" if k == 1 else f"v{n}_{k}")
+
     def __contains__(self, name):
         return self[name] is not None
 

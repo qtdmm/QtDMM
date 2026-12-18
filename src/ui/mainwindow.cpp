@@ -2928,8 +2928,12 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   {
     QList<ScriptNodeEditor::Script> out;
     for (const ScriptLibrary::Entry &e : ScriptLibrary::list(ProjectFolder::current(), settings->configDir()))
-      if (e.origin != ScriptLibrary::Example && e.blocks.isEmpty())
-        out << ScriptNodeEditor::Script { e.origin == ScriptLibrary::Project ? tr("%1 (project)").arg(e.name) : e.name, e.path };
+      if (e.origin != ScriptLibrary::Example)
+      {
+        // blocks: their x.py, written when they are saved
+        const QString name = e.blocks.isEmpty() ? e.name : tr("%1 (blocks)").arg(e.name);
+        out << ScriptNodeEditor::Script { e.origin == ScriptLibrary::Project ? tr("%1 (project)").arg(name) : name, e.path };
+      }
     return out;
   };
   host.create = [this, settings](QWidget *parent) -> QString
@@ -2978,8 +2982,10 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   };
   host.edit = [this](const QString &path)
   {
+    // a script of blocks: the blocks, not the Python written from them
+    const QString blocks = path.chopped(3) + QStringLiteral(".blocks.json");
     if (m_scriptsMenu)
-      m_scriptsMenu->edit(path);
+      m_scriptsMenu->edit(path.endsWith(".py") && QFileInfo::exists(blocks) && ScriptLibrary::isGeneratedFromBlocks(path) ? blocks : path);
   };
   host.isTrusted = [service, settings](const QString &path) { return ScriptLibrary(settings).isTrusted(service->entryOf(path)); };
   host.trust = [settings](const QString &path) { ScriptLibrary(settings).trust(path); };
