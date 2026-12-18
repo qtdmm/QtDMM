@@ -44,7 +44,7 @@ public:
   void        press(const QString &id);
 
 Q_SIGNALS:
-  /// A key or switch was pressed: the panel shows the states anew.
+  /// A key or switch was pressed (or a later answer came): the panel shows the states anew.
   void        controlsChanged();
 
 private:
@@ -86,4 +86,5 @@ private:
   QTimer           m_clock;
   QTimer           m_store;   ///< store() a moment after a supply's setpoint changed
   bool             m_running = false;
+  QString          m_outputs;   ///< a node that delivers later: its outputs last seen
 };

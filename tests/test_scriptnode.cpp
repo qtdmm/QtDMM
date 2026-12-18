@@ -96,7 +96,7 @@ int main(int argc, char **argv)
   session.setConfigDir(cfg.path());
   // after the session: its ScriptService sets its own setup, the package
   // next to the program; a test program has none (macOS: none in the build dir)
-  ScriptNode::setRunnerSetup([package](ScriptRunner &r) { r.setPackageDir(package); });
+  ScriptNode::setRunnerSetup([package](ScriptRunner &r, const QString &) { r.setPackageDir(package); return QString(); });
   QString error;
   MeterController *u = session.openNode("u", "Counter", std::make_unique<Counter>(30), &error);
   check(u != nullptr, "the counter: " + error);

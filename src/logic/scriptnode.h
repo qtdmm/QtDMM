@@ -48,6 +48,8 @@ public:
   bool checked(const QString &id) const override;
   void press(const QString &id) override;
   QJsonObject parameters() const override;
+  /// Without the outputs: what the script announces is no other set-up.
+  QJsonObject setUpParameters() const override;
   void setParameters(const QJsonObject &p) override;
 
   /// The script, absolute or relative to the open project's scripts.
@@ -55,6 +57,11 @@ public:
   void        setScript(const QString &path) { m_script = path; }
   /// The script's path as it runs: relative ones in the project's scripts.
   QString     scriptPath() const;
+  /// @p path as stored: relative when it is in the open project's scripts
+  /// (the project may move), else as it is.
+  static QString storedPath(const QString &path);
+  /// A new node script: a switch with hysteresis on v1, to start from.
+  static QString templateScript();
   int         timeoutMs() const { return m_timeoutMs; }
   void        setTimeoutMs(int ms) { m_timeoutMs = qMax(10, ms); }
   void        setOutputs(const QList<Output> &outputs) { m_outputs = outputs; }
@@ -63,9 +70,10 @@ public:
   /// The process, for its output (the script console); null while none.
   ScriptRunner *runner() const { return m_runner; }
 
-  /// How a node's process is set up (interpreter, package, connection,
-  /// token): set once by the script service; without, the defaults.
-  using RunnerSetup = std::function<void(ScriptRunner &runner)>;
+  /// How a node's process for @p script is set up (interpreter, package,
+  /// connection, token): set once by the script service; without, the
+  /// defaults. Empty: set up; else why it may not run (not trusted).
+  using RunnerSetup = std::function<QString(ScriptRunner &runner, const QString &script)>;
   static void setRunnerSetup(RunnerSetup setup);
   /// Called when a node's process starts, to show its output (the console).
   using Started = std::function<void(ScriptRunner *runner, const QString &script)>;

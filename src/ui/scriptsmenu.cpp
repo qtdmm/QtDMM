@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/scriptsmenu.h"
 
+#include "logic/scriptnode.h"
+
 #include "automation/core/blockmodel.h"
 #include "automation/ui/newscriptdlg.h"
 
@@ -15,6 +17,7 @@
 #include "ui/scriptconsole.h"
 #include "ui/scripteditor.h"
 
+#include <QPointer>
 #include <QCheckBox>
 #include <QDesktopServices>
 #include <QDir>
@@ -85,6 +88,12 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   connect(m_editor, &ScriptEditor::settingsRequested, this, &ScriptsMenu::settingsRequested);
   m_editor->setFolder([this] { return targetDir(); });
   m_editor->setAlarmNames([this] { return m_service->alarmNames(); });
+  // a script node's prints and traceback in the script output
+  ScriptNode::setStarted([console = QPointer<ScriptConsole>(m_console)](ScriptRunner *runner, const QString &script)
+  {
+    if (console)
+      console->addRun(runner, QFileInfo(script).completeBaseName(), false);
+  });
   setTitle(tr("Scripts"));
   setToolTipsVisible(true);
   connect(this, &QMenu::aboutToShow, this, &ScriptsMenu::rebuild);
