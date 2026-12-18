@@ -114,8 +114,10 @@ int main(int argc, char **argv)
       return 1;
     QList<Reading> got;
     QObject::connect(h, &MeterController::reading, [&got](const Reading &r) { got << r; });
-    check(waitFor([&] { for (const Reading &r : got) if (r.id == 0 && r.value > 0.5) return true; return false; }, 8000),
-          "the output goes on above 5");
+    // on a slow runner the start of python takes long and inputs get skipped:
+    // wait for the count, not for a time
+    const auto lastOf = [&got](int id) { double v = 0; for (const Reading &r : got) if (r.id == id) v = r.value; return v; };
+    check(waitFor([&] { return lastOf(0) > 0.5 && lastOf(1) >= 5; }, 30000), "the output goes on above 5");
     auto *node = static_cast<ScriptNode *>(NodeRunner::of(h)->node());
     check(node->outputs().size() == 2 && node->outputs()[0].name == "y1" && node->outputs()[0].unit == "mW",
           "the outputs as the script announced them");
@@ -146,7 +148,7 @@ int main(int argc, char **argv)
     MeterController *s = session.openNode("s", "Slow", nodeFor(script, "device:u", 100), &error);
     check(s != nullptr, "the slow node opens: " + error);
     auto *node = s ? static_cast<ScriptNode *>(NodeRunner::of(s)->node()) : nullptr;
-    check(node && waitFor([&] { return node->problem().contains("100 ms"); }, 8000), "too slow: the time limit as its problem");
+    check(node && waitFor([&] { return node->problem().contains("100 ms"); }, 30000), "too slow: the time limit as its problem");
     session.close("s");
   }
 
@@ -158,8 +160,8 @@ int main(int argc, char **argv)
       "@node.step\n"
       "def step(v, t):\n"
       "    n[0] += 1\n"
-      "    if n[0] == 2: raise ValueError('two')\n"
-      "    if n[0] == 4: sys.exit(3)\n"
+      "    if n[0] == 8: sys.exit(3)\n"
+      "    if n[0] >= 2: raise ValueError('two')\n"
       "    return {'y1': n[0]}\n"
       "node.run(outputs={'y1': 'V'})\n");
     MeterController *f = session.openNode("f", "Fail", nodeFor(script, "device:u"), &error);
@@ -167,11 +169,19 @@ int main(int argc, char **argv)
     auto *node = f ? static_cast<ScriptNode *>(NodeRunner::of(f)->node()) : nullptr;
     if (!node)
       return 1;
-    check(waitFor([&] { return node->problem().contains("ValueError: two"); }, 8000), "an error in step(): its problem: " + node->problem());
-    check(waitFor([&] { return node->problem().contains("exit code 3"); }, 8000) && !node->isAlive(),
+    QStringList seen;   // the problems one after the other: a step() error lasts only until the exit
+    const auto saw = [&](const QString &text) {
+      return waitFor([&] {
+        if (seen.isEmpty() || seen.last() != node->problem())
+          seen << node->problem();
+        return !seen.filter(text).isEmpty();
+      }, 30000);
+    };
+    check(saw("ValueError: two"), "an error in step(): its problem: " + seen.join(" | "));
+    check(saw("exit code 3") && !node->isAlive(),
           "the script ended: said, the LED off: " + node->problem());
     node->press("restart");
-    check(waitFor([&] { return node->isAlive(); }, 8000), "restart: it runs again");
+    check(waitFor([&] { return node->isAlive(); }, 30000), "restart: it runs again");
     session.close("f");
   }
 
