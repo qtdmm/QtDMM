@@ -122,7 +122,7 @@ if (BUILD_TESTING)
 	## Update and build for builds from the sources, on a git repository of its own
 	qtdmm_add_test(source_build test_sourcebuild tests/test_sourcebuild.cpp "${CMAKE_COMMAND}")
 	qtdmm_add_test(formula_node_dialog test_formulanodedlg tests/test_formulanodedlg.cpp)
-	qtdmm_add_test(script_node_dialog test_scriptnodedlg tests/test_scriptnodedlg.cpp)
+	qtdmm_add_test(script_node_dialog test_scriptnodedlg tests/test_scriptnodedlg.cpp "${CMAKE_SOURCE_DIR}/tools/qtdmm-py/examples/nodes")
 	qtdmm_add_test(legacy_nodes test_legacynodes tests/test_legacynodes.cpp)
 
 	## the program itself, offscreen: a meter in the window and two with --also, read over SCPI TCP

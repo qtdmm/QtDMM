@@ -18,7 +18,8 @@ public:
   explicit ScriptConsole(QWidget *parent = nullptr);
 
   /// A tab for @p runner, named @p name; the window comes to the front
-  /// unless @p show is false (a script node: it starts with the bench).
+  /// unless @p show is false (a script node: it starts with the bench; its
+  /// restart replaces its tab).
   void        addRun(ScriptRunner *runner, const QString &name, bool show = true);
   /// Tabs, for tests.
   int         runCount() const;
