@@ -184,6 +184,12 @@ and switch their outputs. A script that came with a project somebody else
 made is a program with your rights: QtDMM asks before it runs it the first
 time, and again when it has changed.
 
+## A script as a calculated value
+
+A script can also compute a value of its own from other values, as a
+device in *My devices*: `import qtdmm.node`, a function `@node.step`, see
+[Calculated values: Python script](calculated-values.md#python-script).
+
 ## Examples
 
 In `tools/qtdmm-py/examples`, each with `--help`:

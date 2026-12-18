@@ -55,7 +55,7 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   scriptRow->addWidget(m_script, 1);
   m_new = new QPushButton(tr("Ne&w..."), scriptBox);
   m_new->setObjectName("ui_scriptNodeNew");
-  m_new->setToolTip(tr("A new script from a template (a switch with hysteresis), opened in the script editor"));
+  m_new->setToolTip(tr("A new script from one of the templates, opened in the script editor"));
   scriptRow->addWidget(m_new);
   m_edit = new QPushButton(tr("&Edit"), scriptBox);
   m_edit->setObjectName("ui_scriptNodeEdit");

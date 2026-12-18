@@ -83,7 +83,10 @@
 #include "device/transport.h"
 #include "device/transports/serial.h"
 #include "core/projectfolder.h"
-#include <QInputDialog>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLineEdit>
 #include "service/scriptlibrary.h"
 #include "service/webviewserver.h"
 #include "core/devicelibrary.h"
@@ -2931,11 +2934,30 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   };
   host.create = [this, settings](QWidget *parent) -> QString
   {
-    bool ok = false;
-    const QString name = QInputDialog::getText(parent, tr("New node script"), tr("Name of the script:"), QLineEdit::Normal,
-                                               tr("thermostat"), &ok).trimmed();
-    if (!ok || name.isEmpty())
+    // a template and a name; the name follows the template until typed in
+    QDialog dlg(parent);
+    dlg.setWindowTitle(tr("New node script"));
+    auto *kind = new QComboBox(&dlg);
+    for (const ScriptNode::Template &t : ScriptNode::templates())
+      kind->addItem(t.title, QStringList { t.file, t.name });
+    auto *nameEdit = new QLineEdit(&dlg);
+    nameEdit->setText(kind->currentData().toStringList().value(1));
+    QObject::connect(kind, &QComboBox::currentIndexChanged, nameEdit, [kind, nameEdit]
+    {
+      if (!nameEdit->isModified())
+        nameEdit->setText(kind->currentData().toStringList().value(1));
+    });
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    auto *form = new QFormLayout(&dlg);
+    form->addRow(tr("&Template:"), kind);
+    form->addRow(tr("&Name of the script:"), nameEdit);
+    form->addRow(buttons);
+    const QString name = dlg.exec() == QDialog::Accepted ? nameEdit->text().trimmed() : QString();
+    if (name.isEmpty())
       return QString();
+    const QString file = kind->currentData().toStringList().value(0);
     const QString dir = m_scriptsMenu ? m_scriptsMenu->targetDir() : ScriptLibrary::ownDir(settings->configDir());
     QDir().mkpath(dir);
     QString path = QDir(dir).filePath(QString(name).replace(QRegularExpression("[^\\w.-]+"), "_") + ".py");
@@ -2945,7 +2967,7 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
       return QString();
     }
     QFile f(path);
-    if (!f.open(QIODevice::WriteOnly) || f.write(ScriptNode::templateScript().toUtf8()) < 0)
+    if (!f.open(QIODevice::WriteOnly) || f.write(ScriptNode::templateScript(file).toUtf8()) < 0)
     {
       QMessageBox::warning(parent, tr("New node script"), plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), f.errorString())));
       return QString();

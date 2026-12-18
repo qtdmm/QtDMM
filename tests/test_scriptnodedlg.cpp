@@ -8,7 +8,9 @@
 #include <QtWidgets>
 
 #include "logic/scriptnode.h"
+#include "service/scriptrunner.h"
 #include "ui/dialogs/scriptnodedlg.h"
+#include "ui/scriptconsole.h"
 #include "ui/sourcelist.h"
 #include "testutil.h"
 
@@ -96,5 +98,36 @@ int main(int argc, char **argv)
   // the template is a working node script (compiles; the protocol is tested in test_node.py)
   check(ScriptNode::templateScript().contains("@node.step") && ScriptNode::templateScript().contains("node.run("),
         "the template: a step and run");
+
+  // the templates offered: each one a file in examples/nodes (they are
+  // tested in test_node_templates.py), the thermostat first
+  const QList<ScriptNode::Template> templates = ScriptNode::templates();
+  check(templates.size() == 5 && templates.first().file == "thermostat.py", "five templates, the thermostat first");
+  if (argc > 1)
+  {
+    const QDir nodes(QString::fromLocal8Bit(argv[1]));
+    QStringList names;
+    for (const ScriptNode::Template &t : templates)
+    {
+      check(nodes.exists(t.file) && !t.title.isEmpty(), "a template's file: " + t.file);
+      names << t.name;
+    }
+    check(QSet<QString>(names.begin(), names.end()).size() == names.size(), "the templates' names differ");
+    check(nodes.entryList({ "*.py" }).size() == templates.size(), "each file in examples/nodes offered");
+  }
+
+  // the console: a node's restart replaces its tab; a script from the menu
+  // gets one of its own
+  {
+    ScriptConsole console;
+    auto *r1 = new ScriptRunner(&console);
+    auto *r2 = new ScriptRunner(&console);
+    auto *r3 = new ScriptRunner(&console);
+    console.addRun(r1, "heater", false);
+    console.addRun(r2, "heater", false);
+    check(console.runCount() == 1 && !console.isVisible(), "a node restarted: still one tab, the console not shown");
+    console.addRun(r3, "heater");
+    check(console.runCount() == 2, "the same name from the menu: a tab of its own");
+  }
   return failed ? 1 : 0;
 }

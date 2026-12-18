@@ -279,6 +279,71 @@ V instead of W*.
 Each new reading of the value adds the trapezoid since the one before: the
 mean of both times the time between them.
 
+## Python script
+
+When a formula is not enough - a value with a memory (a switch with
+hysteresis, a counter, an average over time) or one with cases - let a
+small [Python](python.md) script compute it: *Add device*, the tile
+**Calculated**, in its list **Python script**.
+
+- **Inputs** - as for a formula: v1, v2 ... The first one ticked leads:
+  each of its readings calls the script once.
+- **Python script** - one of the project's or your own scripts. **New...**
+  makes one from a template and opens it in the script editor; **Edit**
+  opens the chosen one.
+- **I know where this script comes from: run it** - shown for a script that
+  came with a project: it runs only after you ticked it, as from the
+  *Scripts* menu.
+- **It may set power supplies and function generators and switch their
+  outputs** - for this script, as for one from the menu.
+- **Time limit of one computation** - a script that does not answer in
+  time gives a gap and says so; it goes on with the next reading.
+- **Computes** - at each reading of the leading input, or on a clock: then
+  the script also computes without inputs, as a generator.
+- **Maximum age of an input** - an older reading is no value: `None` in
+  the script.
+
+The script runs as its own Python process for as long as the bench is
+open; it keeps its variables from one reading to the next. Its `print()`
+goes to the script console, its errors are shown on the device. The LED
+**alive** is lit while it runs, the key **Restart** starts it anew (after
+you changed it). The values it computes and their units are what the
+script names; they appear once it ran the first time.
+
+```python
+import qtdmm.node as node
+
+state = {"on": False}
+
+@node.step
+def step(v, t):          # v.v1, v.v2 ... (None: no number), t in s
+    if v.v1 is None:
+        return {}        # a gap
+    if v.v1 > 25.5:
+        state["on"] = True
+    elif v.v1 < 24.5:
+        state["on"] = False
+    return {"on": 1.0 if state["on"] else 0.0}
+
+node.run(outputs={"on": ""})   # the values and their units
+```
+
+`v.v1_2` is the second value of input 1 (its `v1.2` in a formula). A
+value missing in the returned dict, or `None`, is a gap. Units with a
+prefix work as in a formula: `{"p": "mW"}` and the script returns mW.
+
+The templates of **New...**:
+
+| Template | Inputs | Values |
+|---|---|---|
+| Two-point control (hysteresis) | v1 | on: 1 above 25.5, 0 below 24.5 |
+| Counter: how often above a level | v1 | count |
+| Dew point from temperature and humidity | v1 °C, v2 % | dewpoint (°C), frost: 1 below 0 °C (frost point over ice) |
+| Moving average, minimum and maximum | v1 | mean, min, max over 10 s |
+| Charge and discharge phase of a battery | v1 current (A) | phase (1, 0, -1), charge (Ah), phase_s (s) |
+
+The constants at their top (levels, window) are meant to be changed.
+
 ## Entries from before
 
 The models **QtDMM / Simulated meter** (Virtual meter before 26.2) and

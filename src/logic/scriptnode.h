@@ -60,8 +60,18 @@ public:
   /// @p path as stored: relative when it is in the open project's scripts
   /// (the project may move), else as it is.
   static QString storedPath(const QString &path);
-  /// A new node script: a switch with hysteresis on v1, to start from.
-  static QString templateScript();
+  /// A template to start a node script from: its file in the templates,
+  /// what it does (translated) and a name for the new script.
+  struct Template
+  {
+    QString file;
+    QString title;
+    QString name;
+  };
+  static QList<Template> templates();
+  /// The text of the template @p file (tools/qtdmm-py/examples/nodes, in
+  /// the binary); a switch with hysteresis on v1 when there is none.
+  static QString templateScript(const QString &file = QStringLiteral("thermostat.py"));
   int         timeoutMs() const { return m_timeoutMs; }
   void        setTimeoutMs(int ms) { m_timeoutMs = qMax(10, ms); }
   void        setOutputs(const QList<Output> &outputs) { m_outputs = outputs; }

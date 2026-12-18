@@ -37,6 +37,16 @@ foreach(file_path IN LISTS ICON_FILES)
 endforeach()
 set(RES_CONTENT "${RES_CONTENT}    </qresource>\n")
 
+## the templates of a script node (Calculated > Python script > New...): in the
+## binary, so "New..." works wherever the Python package is
+file(GLOB NODE_TEMPLATES CONFIGURE_DEPENDS tools/qtdmm-py/examples/nodes/*.py)
+set(RES_CONTENT "${RES_CONTENT}    <qresource prefix=\"/NodeTemplates\">\n")
+foreach(file_path IN LISTS NODE_TEMPLATES)
+	get_filename_component(base_name "${file_path}" NAME)
+	set(RES_CONTENT "${RES_CONTENT}        <file alias=\"${base_name}\">${file_path}</file>\n")
+endforeach()
+set(RES_CONTENT "${RES_CONTENT}    </qresource>\n")
+
 ## Translations are compiled into the binary by default: one file, nothing to
 ## find at run time. Linux/BSD distributions that package them as files
 ## (Fedora's %find_lang --with-qt) turn this off; the .qm files are then

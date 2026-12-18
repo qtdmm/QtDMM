@@ -37,7 +37,21 @@ ScriptConsole::ScriptConsole(QWidget *parent)
 
 void ScriptConsole::addRun(ScriptRunner *runner, const QString &name, bool show)
 {
+  // a node (show false) restarted: its new run in place of the old one, not
+  // one more tab for every restart
+  int at = -1;
+  if (!show)
+    for (int i = 0; i < m_tabs->count(); ++i)
+      if (m_tabs->tabText(i) == name && m_tabs->widget(i)->property("node").toBool())
+      {
+        at = i;
+        QWidget *old = m_tabs->widget(i);
+        m_tabs->removeTab(i);
+        old->deleteLater();
+        break;
+      }
   auto *page = new QWidget(m_tabs);
+  page->setProperty("node", !show);
   auto *text = new QPlainTextEdit(page);
   text->setObjectName("output");
   text->setReadOnly(true);
@@ -51,8 +65,9 @@ void ScriptConsole::addRun(ScriptRunner *runner, const QString &name, bool show)
   auto *layout = new QVBoxLayout(page);
   layout->addLayout(row);
   layout->addWidget(text, 1);
-  const int index = m_tabs->addTab(page, name);
-  m_tabs->setCurrentIndex(index);
+  const int index = at >= 0 ? m_tabs->insertTab(at, page, name) : m_tabs->addTab(page, name);
+  if (show)
+    m_tabs->setCurrentIndex(index);
 
   QPointer<ScriptRunner> guard(runner);
   connect(stop, &QPushButton::clicked, page, [guard, stop]

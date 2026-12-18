@@ -10,6 +10,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -73,8 +74,21 @@ QString ScriptNode::storedPath(const QString &path)
   return relative.startsWith(QLatin1String("..")) || QFileInfo(relative).isAbsolute() ? path : relative;
 }
 
-QString ScriptNode::templateScript()
+QList<ScriptNode::Template> ScriptNode::templates()
 {
+  return {
+    { "thermostat.py", QCoreApplication::translate("ScriptNode", "Two-point control (hysteresis)"), "thermostat" },
+    { "counter.py", QCoreApplication::translate("ScriptNode", "Counter: how often above a level"), "counter" },
+    { "dewpoint.py", QCoreApplication::translate("ScriptNode", "Dew point from temperature and humidity"), "dewpoint" },
+    { "moving_average.py", QCoreApplication::translate("ScriptNode", "Moving average, minimum and maximum"), "moving_average" },
+    { "charge_phase.py", QCoreApplication::translate("ScriptNode", "Charge and discharge phase of a battery"), "charge_phase" },
+  };
+}
+
+QString ScriptNode::templateScript(const QString &file)
+{
+  if (QFile f(":/NodeTemplates/" + file); f.open(QIODevice::ReadOnly))
+    return QString::fromUtf8(f.readAll());
   return QStringLiteral(
     "\"\"\"A logic node: QtDMM calls step() with every reading of the leading input.\n"
     "\n"
