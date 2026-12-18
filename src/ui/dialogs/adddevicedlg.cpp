@@ -20,6 +20,7 @@
 #include "ui/dialogs/simgennodedlg.h"
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/integralnodedlg.h"
+#include "ui/dialogs/scriptnodedlg.h"
 #include "automation/ui/tilebutton.h"
 
 #ifdef QTDMM_WITH_BLE
@@ -449,6 +450,11 @@ QWidget *AddDeviceDlg::buildKindPage()
          "<p><b>Input:</b> one value of one device.</p>"
          "<p><b>Example:</b> a load's power in W gives the energy it took in Wh, a battery's current in A "
          "the charge in Ah.</p>") },
+    { NodeKinds, Scripted, "text-x-python", tr("Calculate"), tr("Python script"),
+      tr("<p>Computes values with a Python script of your own, for what a formula cannot: conditions, "
+         "a switch with hysteresis, counting, states that last from one reading to the next.</p>"
+         "<p><b>Inputs:</b> one or more devices, each with all its values (<tt>v.v1</tt>, <tt>v.v1_2</tt> ...).</p>"
+         "<p><b>Example:</b> on above 25.5 &deg;C, off below 24.5 &deg;C - a thermostat's output 1 or 0.</p>") },
   };
   QHash<QString, QTreeWidgetItem *> groups;
   for (const auto &kind : nodeKinds)
@@ -530,6 +536,7 @@ bool AddDeviceDlg::offers(Connection connection, const DmmDecoder::DMMInfo &info
     case SimulatedGen:
     case Calculated:
     case Integral:
+    case Scripted:
     case NodeKinds:
     case SimKinds:  return false;   // logic nodes, on the node page
     case Cable:
@@ -546,7 +553,7 @@ bool AddDeviceDlg::hasPortPage(Connection connection)
 bool AddDeviceDlg::isNode(Connection connection)
 {
   return connection == Simulated || connection == SimulatedPsu || connection == SimulatedGen || connection == Calculated
-         || connection == Integral;
+         || connection == Integral || connection == Scripted;
 }
 
 void AddDeviceDlg::chooseConnection(Connection connection)
@@ -596,6 +603,12 @@ void AddDeviceDlg::chooseConnection(Connection connection)
       {
         auto *e = new IntegralNodeEditor;
         e->load(QString(), IntegralNode());
+        m_editor = e;
+      }
+      else if (connection == Scripted)
+      {
+        auto *e = new ScriptNodeEditor;
+        e->load(tr("Script"), ScriptNode());
         m_editor = e;
       }
       else
@@ -1197,6 +1210,7 @@ void AddDeviceDlg::showPage(Page page)
                        : m_connection == SimulatedPsu ? tr("Which power supply?")
                        : m_connection == SimulatedGen ? tr("Which function generator?")
                        : m_connection == Integral     ? tr("Which value to integrate?")
+                       : m_connection == Scripted     ? tr("Which script computes it?")
                                                   : tr("What to calculate?"));
       break;
   }

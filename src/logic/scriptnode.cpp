@@ -64,6 +64,45 @@ QString ScriptNode::scriptPath() const
   return QDir(ScriptLibrary::projectDir(ProjectFolder::current())).absoluteFilePath(m_script);
 }
 
+QString ScriptNode::storedPath(const QString &path)
+{
+  const QString dir = ScriptLibrary::projectDir(ProjectFolder::current());
+  if (path.isEmpty() || dir.isEmpty())
+    return path;
+  const QString relative = QDir(dir).relativeFilePath(path);
+  return relative.startsWith(QLatin1String("..")) || QFileInfo(relative).isAbsolute() ? path : relative;
+}
+
+QString ScriptNode::templateScript()
+{
+  return QStringLiteral(
+    "\"\"\"A logic node: QtDMM calls step() with every reading of the leading input.\n"
+    "\n"
+    "v.v1 is the first input's main value, v.v1_2 its second value ... (None\n"
+    "when there is none); t is the time in s since the node started. The\n"
+    "outputs are the dict step() returns; one missing or None is a gap.\n"
+    "\"\"\"\n"
+    "import qtdmm.node as node\n"
+    "\n"
+    "ON_ABOVE = 25.5\n"
+    "OFF_BELOW = 24.5\n"
+    "state = {\"on\": False}\n"
+    "\n"
+    "\n"
+    "@node.step\n"
+    "def step(v, t):\n"
+    "    if v.v1 is None:\n"
+    "        return {}\n"
+    "    if v.v1 > ON_ABOVE:\n"
+    "        state[\"on\"] = True\n"
+    "    elif v.v1 < OFF_BELOW:\n"
+    "        state[\"on\"] = False\n"
+    "    return {\"on\": 1.0 if state[\"on\"] else 0.0}\n"
+    "\n"
+    "\n"
+    "node.run(outputs={\"on\": \"\"})\n");
+}
+
 bool ScriptNode::isAlive() const
 {
   return m_runner && m_runner->isRunning();
@@ -91,8 +130,12 @@ void ScriptNode::start()
     return;
   }
   auto *runner = new ScriptRunner(m_owner.get());
-  if (runnerSetup())
-    runnerSetup()(*runner);
+  if (const QString refused = runnerSetup() ? runnerSetup()(*runner, path) : QString(); !refused.isEmpty())
+  {
+    delete runner;
+    setProblem(refused);
+    return;
+  }
   runner->setLineMode(true);
   QProcessEnvironment extra = runner->environment();
   extra.insert("QTDMM_NODE", "1");
@@ -259,6 +302,13 @@ QJsonObject ScriptNode::parameters() const
   for (const Output &out : m_outputs)
     outputs << QJsonObject { { "name", out.name }, { "unit", out.unit } };
   return { { "script", m_script }, { "timeoutMs", m_timeoutMs }, { "outputs", outputs } };
+}
+
+QJsonObject ScriptNode::setUpParameters() const
+{
+  QJsonObject p = parameters();
+  p.remove("outputs");
+  return p;
 }
 
 void ScriptNode::setParameters(const QJsonObject &p)

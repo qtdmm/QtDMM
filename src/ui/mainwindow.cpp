@@ -73,6 +73,8 @@
 #include "service/profiles.h"
 #include "service/noderunner.h"
 #include "ui/dialogs/integralnodedlg.h"
+#include "ui/dialogs/scriptnodedlg.h"
+#include "logic/scriptnode.h"
 #include "logic/legacynodes.h"
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
@@ -81,6 +83,8 @@
 #include "device/transport.h"
 #include "device/transports/serial.h"
 #include "core/projectfolder.h"
+#include <QInputDialog>
+#include "service/scriptlibrary.h"
 #include "service/webviewserver.h"
 #include "core/devicelibrary.h"
 #include "core/outputregistry.h"
@@ -2733,6 +2737,8 @@ void MainWindow::addDevice(int start, const ValueRef &input)
       return makeNodeEditor(SimGenNode::kType, QString(), nullptr, tr("Function generator"));
     if (kind == AddDeviceDlg::Integral)
       return makeNodeEditor(IntegralNode::kType, QString(), nullptr, QString(), input);
+    if (kind == AddDeviceDlg::Scripted)
+      return makeNodeEditor(ScriptNode::kType, QString(), nullptr, tr("Script"));
     return makeNodeEditor(FormulaNode::kType, QString(), nullptr, tr("Calculated"));
   });
   // straight to a calculated value's settings ("Integrate..." of a value)
@@ -2784,6 +2790,7 @@ QList<FormulaNodeDlg::Choice> MainWindow::formulaChoices(const QString &id) cons
     // a node by its kind, as on the tiles of Add device
     if (node)
       c.icon = node->type() == QLatin1String(IntegralNode::kType) ? QStringLiteral("qtdmm-integration")
+               : node->type() == QLatin1String(ScriptNode::kType)  ? QStringLiteral("text-x-python")
                : node->type() == QLatin1String(GeneratorNode::kType) || node->type() == QLatin1String(SimPsuNode::kType)
                    || node->type() == QLatin1String(SimGenNode::kType)
                  ? QStringLiteral("qtdmm-simulated")
@@ -2843,6 +2850,21 @@ NodeEditor *MainWindow::makeNodeEditor(const QString &type, const QString &id, c
     return editor;
   }
 
+  if (type == QLatin1String(ScriptNode::kType))
+  {
+    auto *editor = new ScriptNodeEditor;
+    editor->setChoices(formulaChoices(id));
+    editor->setHost(scriptNodeHost());
+    const auto *script = dynamic_cast<const ScriptNode *>(stored);
+    if (script)
+      editor->load(name, *script);
+    else
+      editor->load(name, ScriptNode());
+    if (!id.isEmpty())
+      editor->setLoopCheck(loopCheck(id));
+    return editor;
+  }
+
   if (type == QLatin1String(GeneratorNode::kType))
   {
     auto *editor = new GeneratorNodeEditor;
@@ -2893,6 +2915,57 @@ NodeEditor *MainWindow::makeNodeEditor(const QString &type, const QString &id, c
   return editor;
 }
 
+ScriptNodeEditor::Host MainWindow::scriptNodeHost()
+{
+  ScriptService *service = m_session->host()->scripts();
+  Settings *settings = m_wid->settings();
+  ScriptNodeEditor::Host host;
+  // the project's scripts and one's own, Python only (blocks are no node yet)
+  host.scripts = [settings]
+  {
+    QList<ScriptNodeEditor::Script> out;
+    for (const ScriptLibrary::Entry &e : ScriptLibrary::list(ProjectFolder::current(), settings->configDir()))
+      if (e.origin != ScriptLibrary::Example && e.blocks.isEmpty())
+        out << ScriptNodeEditor::Script { e.origin == ScriptLibrary::Project ? tr("%1 (project)").arg(e.name) : e.name, e.path };
+    return out;
+  };
+  host.create = [this, settings](QWidget *parent) -> QString
+  {
+    bool ok = false;
+    const QString name = QInputDialog::getText(parent, tr("New node script"), tr("Name of the script:"), QLineEdit::Normal,
+                                               tr("thermostat"), &ok).trimmed();
+    if (!ok || name.isEmpty())
+      return QString();
+    const QString dir = m_scriptsMenu ? m_scriptsMenu->targetDir() : ScriptLibrary::ownDir(settings->configDir());
+    QDir().mkpath(dir);
+    QString path = QDir(dir).filePath(QString(name).replace(QRegularExpression("[^\\w.-]+"), "_") + ".py");
+    if (QFileInfo::exists(path))
+    {
+      QMessageBox::warning(parent, tr("New node script"), plainText(tr("%1 exists already.").arg(QDir::toNativeSeparators(path))));
+      return QString();
+    }
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(ScriptNode::templateScript().toUtf8()) < 0)
+    {
+      QMessageBox::warning(parent, tr("New node script"), plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), f.errorString())));
+      return QString();
+    }
+    f.close();
+    ScriptLibrary(settings).trust(path);   // written here: no question about where it comes from
+    return path;
+  };
+  host.edit = [this](const QString &path)
+  {
+    if (m_scriptsMenu)
+      m_scriptsMenu->edit(path);
+  };
+  host.isTrusted = [service, settings](const QString &path) { return ScriptLibrary(settings).isTrusted(service->entryOf(path)); };
+  host.trust = [settings](const QString &path) { ScriptLibrary(settings).trust(path); };
+  host.mayUseOutputs = [settings](const QString &path) { return ScriptLibrary(settings).mayUseOutputs(path); };
+  host.setMayUseOutputs = [settings](const QString &path, bool on) { ScriptLibrary(settings).setMayUseOutputs(path, on); };
+  return host;
+}
+
 std::function<bool(const QList<ValueRef> &)> MainWindow::loopCheck(const QString &id) const
 {
   // the inputs of the calculated values of My devices
@@ -2917,6 +2990,7 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
     QMessageBox::warning(this, *name, plainText(tr("%1\nSet up its formula anew.").arg(why)));
   const QString type = stored ? stored->type() : QString::fromLatin1(FormulaNode::kType);
   const QString title = type == QLatin1String(IntegralNode::kType)    ? tr("Integral")
+                        : type == QLatin1String(ScriptNode::kType)    ? tr("Script node")
                         : type == QLatin1String(GeneratorNode::kType) ? tr("Simulated values")
                         : type == QLatin1String(SimPsuNode::kType)    ? tr("Power supply")
                         : type == QLatin1String(SimGenNode::kType)    ? tr("Function generator")
@@ -2925,6 +2999,7 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
   dlg.resize(type == QLatin1String(GeneratorNode::kType) ? QSize(760, 360)
              : type == QLatin1String(SimPsuNode::kType) ? QSize(720, 560)
              : type == QLatin1String(SimGenNode::kType) ? QSize(820, 640)
+             : type == QLatin1String(ScriptNode::kType) ? QSize(680, 680)
                                                          : QSize(640, 480));
   if (dlg.exec() != QDialog::Accepted)
     return std::nullopt;
@@ -2938,6 +3013,7 @@ void MainWindow::addNode(const QString &type, const ValueRef &input)
             : type == QLatin1String(SimPsuNode::kType)  ? AddDeviceDlg::SimulatedPsu
             : type == QLatin1String(SimGenNode::kType)  ? AddDeviceDlg::SimulatedGen
             : type == QLatin1String(IntegralNode::kType) ? AddDeviceDlg::Integral
+            : type == QLatin1String(ScriptNode::kType)  ? AddDeviceDlg::Scripted
                                                           : AddDeviceDlg::Calculated,
             input);
 }

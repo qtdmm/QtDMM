@@ -35,7 +35,7 @@ ScriptConsole::ScriptConsole(QWidget *parent)
   });
 }
 
-void ScriptConsole::addRun(ScriptRunner *runner, const QString &name)
+void ScriptConsole::addRun(ScriptRunner *runner, const QString &name, bool show)
 {
   auto *page = new QWidget(m_tabs);
   auto *text = new QPlainTextEdit(page);
@@ -82,7 +82,9 @@ void ScriptConsole::addRun(ScriptRunner *runner, const QString &name)
     if (i >= 0 && (crashed || code != 0))
       m_tabs->setTabIcon(i, QIcon::fromTheme("dialog-error"));
   });
-  show();
+  if (!show)
+    return;
+  QWidget::show();
   raise();
   activateWindow();
 }

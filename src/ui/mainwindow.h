@@ -25,6 +25,7 @@
 #pragma once
 
 #include "ui/dialogs/formulanodedlg.h"
+#include "ui/dialogs/scriptnodedlg.h"
 #include <QPointer>
 #include <functional>
 #include <optional>
@@ -481,6 +482,8 @@ protected:
                              const QString &name, const ValueRef &input = ValueRef(0));
   /// Whether inputs taken by the node of entry @p id close a loop through
   /// the calculated values of My devices.
+  /// What a script node's settings ask of QtDMM: scripts, a new one, the editor, trust.
+  ScriptNodeEditor::Host scriptNodeHost();
   std::function<bool(const QList<ValueRef> &)> loopCheck(const QString &id) const;
   /// The dialog of a node's entry (its NodeEditor; one of before too,
   /// LegacyNodes): its keys as set, none when cancelled; @p name the new

@@ -44,6 +44,9 @@ public:
   /// "example/name"; a bare name the project's first, then one's own, then
   /// the examples. Null path when there is none.
   ScriptLibrary::Entry find(const QString &name) const;
+  /// The entry of the script at @p path: project, own or example by its
+  /// folder; anywhere else a project's (asked about before it runs).
+  ScriptLibrary::Entry entryOf(const QString &path) const;
 
   /// How a start without asking anyone went (QTDMM:SCRipt:RUN).
   enum class Start { Started, Unknown, NotApproved, Running, Failed };

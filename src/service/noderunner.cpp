@@ -76,6 +76,13 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
       m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem);
     else
       m_ctl->setNodeState(MeterConnection::LinkState::Connected);
+    // the outputs as the script announced them: kept with its entry, so
+    // they are known before it runs next time (not a set-up of its own)
+    QString outputs;
+    for (const LogicNode::Output &out : m_node->outputs())
+      outputs += out.name + '\x1f' + out.unit + '\x1e';
+    if (outputs != std::exchange(m_outputs, outputs) && !m_outputs.isEmpty())
+      store();
     deliver(values, t, wall);
     Q_EMIT controlsChanged();   // its LED
   });

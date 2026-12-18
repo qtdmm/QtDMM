@@ -67,7 +67,7 @@ int main(int argc, char **argv)
     return 77;
   }
   const QString package = QString::fromLocal8Bit(argv[1]);
-  ScriptNode::setRunnerSetup([package](ScriptRunner &r) { r.setPackageDir(package); });
+  ScriptNode::setRunnerSetup([package](ScriptRunner &r, const QString &) { r.setPackageDir(package); return QString(); });
   QTemporaryDir tmp;
   const QDir dir(tmp.path());
 

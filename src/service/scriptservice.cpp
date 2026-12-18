@@ -26,10 +26,21 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
   // a script node's process: the interpreter, package and folders of the
   // scripts, the connection with a token of its own; no outputs (S2: the
   // node's permission)
-  ScriptNode::setRunnerSetup([self = QPointer<ScriptService>(this)](ScriptRunner &runner)
+  ScriptNode::setRunnerSetup([self = QPointer<ScriptService>(this)](ScriptRunner &runner, const QString &script) -> QString
   {
     if (!self)
-      return;
+      return QString();
+    // as a script from the menu: a project's only once trusted
+    bool outputs = false;
+    if (self->m_settings)
+    {
+      ScriptLibrary library(self->m_settings);
+      const ScriptLibrary::Entry entry = self->entryOf(script);
+      if (!library.isTrusted(entry))
+        return tr("The script %1 came with the project and is not trusted yet: allow it in the node's settings.")
+                 .arg(entry.name);
+      outputs = library.mayUseOutputs(entry.path);
+    }
     runner.setInterpreter(self->m_interpreter);
     if (!self->m_packageDir.isEmpty())
       runner.setPackageDir(self->m_packageDir);
@@ -38,7 +49,7 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
     if (self->m_scpi && self->m_scpi->startLocal())
     {
       runner.setServer(QStringLiteral("127.0.0.1"), self->m_scpi->localPort());
-      const QString token = self->m_scpi->addToken(false);
+      const QString token = self->m_scpi->addToken(outputs);
       QProcessEnvironment extra;
       extra.insert("QTDMM_TOKEN", token);
       runner.setExtraEnvironment(extra);
@@ -54,6 +65,7 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
           self->m_scpi->removeToken(token);
       });
     }
+    return QString();
   });
 }
 
@@ -300,6 +312,15 @@ QList<ScriptLibrary::Entry> ScriptService::catalog() const
   QList<ScriptLibrary::Entry> all = ScriptLibrary::list(m_project ? m_project() : QString(), m_settings->configDir());
   all.removeIf([](const ScriptLibrary::Entry &e) { return !e.blocks.isEmpty() && !QFileInfo::exists(e.path); });
   return all;
+}
+
+ScriptLibrary::Entry ScriptService::entryOf(const QString &path) const
+{
+  const QFileInfo fi(path);
+  for (const ScriptLibrary::Entry &e : catalog())
+    if (QFileInfo(e.path) == fi)
+      return e;
+  return { fi.absoluteFilePath(), fi.completeBaseName(), ScriptLibrary::Project };
 }
 
 ScriptLibrary::Entry ScriptService::find(const QString &name) const
