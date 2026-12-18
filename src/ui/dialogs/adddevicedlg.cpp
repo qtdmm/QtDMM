@@ -20,7 +20,7 @@
 #include "ui/dialogs/simgennodedlg.h"
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/integralnodedlg.h"
-#include "ui/tilebutton.h"
+#include "automation/ui/tilebutton.h"
 
 #ifdef QTDMM_WITH_BLE
 #include <QBluetoothLocalDevice>

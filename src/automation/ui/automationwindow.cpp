@@ -5,7 +5,7 @@
 #include "automation/ui/findbar.h"
 #include "automation/ui/newscriptdlg.h"
 #include "automation/ui/workspaceview.h"
-#include "ui/codeedit.h"
+#include "automation/ui/codeedit.h"
 
 #include <QCloseEvent>
 #include <QComboBox>

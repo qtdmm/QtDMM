@@ -3,7 +3,8 @@
 
 ## QtDMM Automation Editor: a block editor that writes Python scripts for
 ## QtDMM's Python package. Its own program next to qtdmm, with its own
-## menu entry; it shares no code with qtdmm_core (yet).
+## menu entry. qtdmm_core links qtdmm_automation_ui, never the other way:
+## the editor stays usable without QtDMM.
 ##
 ## qtdmm_automation_core  the blocks, the model, the Python generator (QtCore only)
 ## qtdmm_automation_ui    the editor's window, resources and translations
@@ -48,17 +49,18 @@ add_library(qtdmm_automation_ui STATIC
 	src/automation/ui/newscriptdlg.cpp src/automation/ui/newscriptdlg.h
 	src/automation/ui/snapshotcommand.cpp src/automation/ui/snapshotcommand.h
 	src/automation/ui/workspaceview.cpp src/automation/ui/workspaceview.h
-	## for now a second copy of QtDMM's: the script editor's text and
-	## colours, the tiles of Add device (QtDMM takes them from here once it
-	## hosts the editor)
-	src/ui/codeedit.cpp src/ui/codeedit.h
-	src/ui/pythonhighlighter.cpp src/ui/pythonhighlighter.h
-	src/ui/tilebutton.cpp src/ui/tilebutton.h
+	## used by QtDMM too: the text of a script and its colours, the tiles
+	## (QtDMM's Add device and New script)
+	src/automation/ui/codeedit.cpp src/automation/ui/codeedit.h
+	src/automation/ui/pythonhighlighter.cpp src/automation/ui/pythonhighlighter.h
+	src/automation/ui/tilebutton.cpp src/automation/ui/tilebutton.h
 	## kept alive by Automation::initResources()
 	${QTDMM_AUTOMATION_RES}
 	${QTDMM_AUTOMATION_I18N}
 )
 target_link_libraries(qtdmm_automation_ui PUBLIC qtdmm_automation_core Qt6::Widgets)
+## QtDMM's script editor hosts the editor's parts (CodeEdit, FindBar, …)
+target_link_libraries(qtdmm_core PUBLIC qtdmm_automation_ui)
 
 add_executable(qtdmm-automation-editor WIN32 MACOSX_BUNDLE
 	src/automation/main.cpp

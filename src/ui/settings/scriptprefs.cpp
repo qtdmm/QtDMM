@@ -13,8 +13,8 @@
 
 #include "core/settings.h"
 #include "service/scriptrunner.h"
-#include "ui/codeedit.h"
-#include "ui/pythonhighlighter.h"
+#include "automation/ui/codeedit.h"
+#include "automation/ui/pythonhighlighter.h"
 
 namespace
 {

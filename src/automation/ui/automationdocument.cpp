@@ -9,8 +9,8 @@
 #include "automation/ui/flyoutview.h"
 #include "automation/ui/snapshotcommand.h"
 #include "automation/ui/workspaceview.h"
-#include "ui/codeedit.h"
-#include "ui/pythonhighlighter.h"
+#include "automation/ui/codeedit.h"
+#include "automation/ui/pythonhighlighter.h"
 
 #include <QFile>
 #include <QFileDialog>

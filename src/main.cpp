@@ -29,6 +29,7 @@
 #include <cstdlib>
 #include <iostream>
 
+#include "automation/ui/automation.h"
 #include "ui/decimalpoint.h"
 #include "ui/mainwindow.h"
 #include "ui/mnemoniccheck.h"
@@ -244,6 +245,9 @@ int main(int argc, char **argv)
   app.setDesktopFileName("io.github.qtdmm.qtdmm");
 
   initTranslation(&app, &QtTranslation, &AppTranslation);
+  // the parts of the automation editor (script editor, blocks)
+  Automation::initResources();
+  Automation::installTranslator(&app);
   parser.addOption({"debug", QObject::tr("protocol debugging information")});
   parser.addOption({"debug-device", QObject::tr("only the frames of <id> of My devices (repeatable)"), "id"});
   parser.addOption({"config-dir", QObject::tr("sets directory where config files are located"), "config-dir"});

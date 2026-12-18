@@ -10274,102 +10274,102 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/main.cpp" line="199"/>
+        <location filename="../../src/main.cpp" line="200"/>
         <source>Default</source>
         <translation>Standard</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="201"/>
+        <location filename="../../src/main.cpp" line="202"/>
         <source>QtDMM is running already with the profile &quot;%1&quot;.</source>
         <translation>QtDMM läuft bereits mit dem Profil „%1“.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="202"/>
+        <location filename="../../src/main.cpp" line="203"/>
         <source>&amp;Use the running one</source>
         <translation>&amp;Laufendes verwenden</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="203"/>
+        <location filename="../../src/main.cpp" line="204"/>
         <source>&amp;Other profile...</source>
         <translation>&amp;Anderes Profil...</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="212"/>
+        <location filename="../../src/main.cpp" line="213"/>
         <source>The running QtDMM does not answer.</source>
         <translation>Das laufende QtDMM antwortet nicht.</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="247"/>
+        <location filename="../../src/main.cpp" line="253"/>
         <source>protocol debugging information</source>
         <translation>Debug-Informationen zum Protokoll</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="248"/>
+        <location filename="../../src/main.cpp" line="254"/>
         <source>only the frames of &lt;id&gt; of My devices (repeatable)</source>
         <translation>nur die Frames von &lt;id&gt; aus Meine Geräte (wiederholbar)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="249"/>
+        <location filename="../../src/main.cpp" line="255"/>
         <source>sets directory where config files are located</source>
         <translation>legt das Verzeichnis der Konfigurationsdateien fest</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="250"/>
+        <location filename="../../src/main.cpp" line="256"/>
         <source>sets &lt;config-id&gt;</source>
         <translation>setzt die &lt;config-id&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="251"/>
+        <location filename="../../src/main.cpp" line="257"/>
         <source>connects &lt;id&gt; of My devices at the start (repeatable)</source>
         <translation>verbindet &lt;id&gt; aus Meine Geräte beim Start (wiederholbar)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="252"/>
+        <location filename="../../src/main.cpp" line="258"/>
         <source>opens a project, bench or recording</source>
         <translation>öffnet ein Projekt, einen Messplatz oder eine Aufnahme</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="253"/>
+        <location filename="../../src/main.cpp" line="259"/>
         <source>shows the recording &lt;file&gt; in the graph at the start</source>
         <translation>zeigt die Aufnahme &lt;file&gt; beim Start im Graphen</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="254"/>
+        <location filename="../../src/main.cpp" line="260"/>
         <source>the same as --connect (its name before 26.4)</source>
         <translation>wie --connect (sein Name vor 26.4)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="255"/>
+        <location filename="../../src/main.cpp" line="261"/>
         <source>VXI-11 portmapper for this run: auto, system (rpcbind) or own (port 111)</source>
         <translation>VXI-11-Portmapper für diesen Lauf: auto, system (rpcbind) oder own (Port 111)</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="256"/>
+        <location filename="../../src/main.cpp" line="262"/>
         <source>for tests and development: VXI-11 with an own portmapper on this port instead of 111 (0: any free one) for this run; VISA and lxi-tools ask port 111</source>
         <translation>für Tests und Entwicklung: VXI-11 mit eigenem Portmapper auf diesem Port statt 111 (0: ein freier) für diesen Lauf; VISA und lxi-tools fragen Port 111</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="270"/>
+        <location filename="../../src/main.cpp" line="276"/>
         <source>--vxi11-rpc: auto, system or own, not &quot;%1&quot;</source>
         <translation>--vxi11-rpc: auto, system oder own, nicht „%1“</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="284"/>
+        <location filename="../../src/main.cpp" line="290"/>
         <source>--vxi11-portmapper-port needs the own portmapper, not --vxi11-rpc system</source>
         <translation>--vxi11-portmapper-port braucht den eigenen Portmapper, nicht --vxi11-rpc system</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="285"/>
+        <location filename="../../src/main.cpp" line="291"/>
         <source>--vxi11-portmapper-port: a port from 0 to 65535, not &quot;%1&quot;</source>
         <translation>--vxi11-portmapper-port: ein Port von 0 bis 65535, nicht „%1“</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="311"/>
+        <location filename="../../src/main.cpp" line="317"/>
         <source>QtDMM is running already with these settings (process %1).</source>
         <translation>QtDMM läuft schon mit diesen Einstellungen (Prozess %1).</translation>
     </message>
     <message>
-        <location filename="../../src/main.cpp" line="331"/>
+        <location filename="../../src/main.cpp" line="337"/>
         <source>The running QtDMM does not answer, the files are not opened:
 %1</source>
         <translation>Das laufende QtDMM antwortet nicht, die Dateien werden nicht geöffnet:
@@ -11804,408 +11804,353 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
 <context>
     <name>ScriptEditor</name>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="83"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="92"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="506"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="620"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="636"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="675"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="756"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="81"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="90"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="445"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="559"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="575"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="614"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="695"/>
         <source>Script editor</source>
         <translation>Skript-Editor</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="92"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="653"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="90"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="592"/>
         <source>%1 - Script editor</source>
         <translation>%1 – Skript-Editor</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="125"/>
-        <source>Find</source>
-        <translation>Suchen</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="128"/>
-        <source>Replace with</source>
-        <translation>Ersetzen durch</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="129"/>
-        <source>Match &amp;case</source>
-        <translation>Groß/klein &amp;beachten</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="131"/>
-        <source>&amp;Next</source>
-        <translation>&amp;Weiter</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="133"/>
-        <source>&amp;Previous</source>
-        <translation>&amp;Zurück</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="135"/>
-        <source>&amp;Replace</source>
-        <translation>&amp;Ersetzen</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="137"/>
-        <source>Replace a&amp;ll</source>
-        <translation>Alle e&amp;rsetzen</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="173"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="130"/>
         <source>Script</source>
         <translation>Skript</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="177"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="134"/>
         <source>&amp;Save</source>
         <translation>&amp;Speichern</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="180"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="137"/>
         <source>R&amp;un</source>
         <translation>A&amp;usführen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="182"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="139"/>
         <source>Saves and runs the script (F5)</source>
         <translation>Speichert und führt das Skript aus (F5)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="183"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="140"/>
         <source>S&amp;top</source>
         <translation>S&amp;topp</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="186"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="143"/>
         <source>&amp;Find</source>
         <translation>Su&amp;chen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="192"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="149"/>
         <source>&amp;Device</source>
         <translation>&amp;Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="193"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="150"/>
         <source>Inserts qd.device(&quot;...&quot;) with the name of an open device</source>
         <translation>Fügt qd.device(&quot;...&quot;) mit dem Namen eines offenen Geräts ein</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="198"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="155"/>
         <source>&amp;External editor</source>
         <translation>E&amp;xterner Editor</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="203"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="160"/>
         <source>Opens the file in the system&apos;s editor; changes there are read here again</source>
         <translation>Öffnet die Datei im Editor des Systems; Änderungen dort werden hier neu geladen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="208"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="165"/>
         <source>&amp;File</source>
         <translation>&amp;Datei</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="209"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="166"/>
         <source>&amp;New...</source>
         <translation>&amp;Neu...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="210"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="167"/>
         <source>&amp;Open...</source>
         <translation>Ö&amp;ffnen...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="213"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="170"/>
         <source>Save &amp;as...</source>
         <translation>Speichern &amp;unter...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="215"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="172"/>
         <source>Save a&amp;ll</source>
         <translation>&amp;Alle speichern</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="219"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="176"/>
         <source>&amp;Close tab</source>
         <translation>Tab s&amp;chließen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="224"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="181"/>
         <source>&amp;Edit</source>
         <translation>Bearbe&amp;iten</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="225"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="182"/>
         <source>&amp;Undo</source>
         <translation>&amp;Rückgängig</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="226"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="183"/>
         <source>&amp;Redo</source>
         <translation>&amp;Wiederholen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="228"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="185"/>
         <source>Cu&amp;t</source>
         <translation>&amp;Ausschneiden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="229"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="186"/>
         <source>&amp;Copy</source>
         <translation>&amp;Kopieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="237"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="194"/>
         <source>&amp;Paste</source>
         <translation>&amp;Einfügen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="238"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="195"/>
         <source>Select &amp;all</source>
         <translation>A&amp;lles auswählen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="241"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="198"/>
         <source>Find &amp;next</source>
         <translation>Weitersuche&amp;n</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="242"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="199"/>
         <source>Find pre&amp;vious</source>
         <translation>Rückwärts &amp;suchen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="243"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="200"/>
         <source>R&amp;eplace...</source>
         <translation>Erse&amp;tzen...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="244"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="201"/>
         <source>&amp;Go to line...</source>
         <translation>&amp;Gehe zu Zeile...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="246"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="203"/>
         <source>C&amp;omment in or out</source>
         <translation>K&amp;ommentar ein/aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="247"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="204"/>
         <source>&amp;Duplicate line</source>
         <translation>Zeile &amp;duplizieren</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="248"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="205"/>
         <source>&amp;Move line up</source>
         <translation>Zeile nach o&amp;ben</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="249"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="206"/>
         <source>Move line do&amp;wn</source>
         <translation>Zeile nach &amp;unten</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="251"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="208"/>
         <source>&amp;View</source>
         <translation>&amp;Ansicht</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="252"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="209"/>
         <source>&amp;Larger</source>
         <translation>&amp;Größer</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="254"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="211"/>
         <source>&amp;Smaller</source>
         <translation>&amp;Kleiner</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="255"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="212"/>
         <source>&amp;Normal size</source>
         <translation>&amp;Normale Größe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="271"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="228"/>
         <source>&amp;Wrap long lines</source>
         <translation>Lange Zeilen &amp;umbrechen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="272"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="229"/>
         <source>Show &amp;blanks</source>
         <translation>&amp;Leerzeichen anzeigen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="274"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="231"/>
         <source>&amp;Output</source>
         <translation>&amp;Ausgabe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="284"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="241"/>
         <source>&amp;Editor settings...</source>
         <translation>&amp;Editor-Einstellungen...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="286"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="243"/>
         <source>&amp;Script</source>
         <translation>S&amp;kript</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="316"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="273"/>
         <source>Go to line (Ctrl+G)</source>
         <translation>Gehe zu Zeile (Strg+G)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="318"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="275"/>
         <source>Insert or overwrite (Ins)</source>
         <translation>Einfügen oder Überschreiben (Einfg)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="321"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="278"/>
         <source>How the file ends its lines; kept when saving</source>
         <translation>Wie die Zeilen der Datei enden; bleibt beim Speichern so</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="325"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="282"/>
         <source>Size of the text; a click sets it back to 100 %</source>
         <translation>Größe des Textes; ein Klick stellt sie auf 100 % zurück</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="348"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="305"/>
         <source>%1 %</source>
         <translation>%1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="352"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="309"/>
         <source>Line %1, column %2</source>
         <translation>Zeile %1, Spalte %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="354"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="311"/>
         <source>(%1 selected)</source>
         <translation>(%1 ausgewählt)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="356"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="313"/>
         <source>OVR</source>
         <comment>overwrite mode</comment>
         <translation>ÜBERS</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="356"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="313"/>
         <source>INS</source>
         <comment>insert mode</comment>
         <translation>EINFG</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="358"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="315"/>
         <source>not UTF-8</source>
         <translation>kein UTF-8</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="359"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="316"/>
         <source>Read only: saving would change the characters that are not UTF-8</source>
         <translation>Schreibgeschützt: Speichern würde die Zeichen ändern, die kein UTF-8 sind</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="402"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="359"/>
         <source>Open script</source>
         <translation>Skript öffnen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="402"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="417"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="359"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="374"/>
         <source>Python scripts (*.py *.pyw);;All files (*)</source>
         <translation>Python-Skripte (*.py *.pyw);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="417"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="374"/>
         <source>Save script as</source>
         <translation>Skript speichern unter</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="431"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="388"/>
         <source>Go to line</source>
         <translation>Gehe zu Zeile</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="431"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="388"/>
         <source>Line (1 to %1):</source>
         <translation>Zeile (1 bis %1):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="506"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="445"/>
         <source>Could not read %1.</source>
         <translation>%1 konnte nicht gelesen werden.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="559"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="498"/>
         <source>(read only)</source>
         <translation>(schreibgeschützt)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="582"/>
-        <location filename="../../src/ui/scripteditor.cpp" line="656"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="521"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="595"/>
         <source>Saved %1</source>
         <translation>%1 gespeichert</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="621"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="560"/>
         <source>Could not save %1: %2</source>
         <translation>%1 konnte nicht gespeichert werden: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="637"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="576"/>
         <source>%1 is open in the editor. Close it first.</source>
         <translation>%1 ist im Editor offen. Bitte erst schließen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="676"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="615"/>
         <source>%1 has changed. Save it?</source>
         <translation>%1 wurde geändert. Speichern?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="757"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="696"/>
         <source>%1 was changed outside and here. Load the other version and lose the changes here?</source>
         <translation>%1 wurde außerhalb und hier geändert. Die andere Fassung laden und die Änderungen hier verwerfen?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="791"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="730"/>
         <source>Stopped or crashed.</source>
         <translation>Gestoppt oder abgestürzt.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="791"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="730"/>
         <source>Ended with exit code %1.</source>
         <translation>Beendet mit Exit-Code %1.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="893"/>
-        <source>Search goes on at the end</source>
-        <translation>Suche am Ende fortgesetzt</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="893"/>
-        <source>Search goes on at the start</source>
-        <translation>Suche am Anfang fortgesetzt</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="897"/>
-        <source>Not found: %1</source>
-        <translation>Nicht gefunden: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="919"/>
-        <source>Places replaced: %1</source>
-        <translation>Stellen ersetzt: %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/scripteditor.cpp" line="939"/>
+        <location filename="../../src/ui/scripteditor.cpp" line="811"/>
         <source>No device open</source>
         <translation>Kein Gerät offen</translation>
     </message>

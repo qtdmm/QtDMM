@@ -3,7 +3,7 @@
 #include "ui/editoroptions.h"
 
 #include "core/settings.h"
-#include "ui/codeedit.h"
+#include "automation/ui/codeedit.h"
 
 #include <QFontDatabase>
 #include <QFontInfo>
