@@ -306,6 +306,15 @@ class ClientTest(unittest.TestCase):
             self.assertIsNone(qd.device("DMM").channel_for("A"))
             self.assertIsNone(qd.device("GEN").channel_for("V"))
 
+    def test_channel_catalog_regex(self):
+        # same matches as the old pattern with alternation, also with doubled quotes
+        old = re.compile(r'(\d+),"((?:[^"]|"")*)","((?:[^"]|"")*)"')
+        for answer in ['1,"voltage.dc","V",2,"current.dc","A"', '3,"say ""hi""","",4,"x","Ohm"',
+                       '', '5,"""",""""""', '1,"open']:
+            self.assertEqual(qtdmm._CHANNEL_RE.findall(answer), old.findall(answer), answer)
+        # a long unterminated string: linear, no backtracking blow-up
+        self.assertEqual(qtdmm._CHANNEL_RE.findall('1,"' + '""' * 20000 + 'x'), [])
+
     def test_stale_reading_is_nan(self):
         with qtdmm.connect(port=self.fake.port) as qd:
             self.assertTrue(math.isnan(qd.device("OLD").read(avg=2, interval=0)))

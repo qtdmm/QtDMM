@@ -170,6 +170,12 @@ if os.environ.get("QTDMM_RUNNER") == "1":
     sys.excepthook = _short_scpi_error
 
 
+# one entry of QTDMM:CHANnel:CATalog?: 1,"voltage.dc","V"; a quote inside a
+# string is doubled. Written without alternation, so it never backtracks.
+_QUOTED = r'"([^"]*(?:""[^"]*)*)"'
+_CHANNEL_RE = re.compile(r'(\d+),' + _QUOTED + ',' + _QUOTED)
+
+
 class ScpiError(RuntimeError):
     """QtDMM refused a command: `code` is the SCPI error number (-203 outputs
     not allowed, -222 out of range, -241 no such device, ...)."""
@@ -438,7 +444,7 @@ class Device:
         (2, "current.dc", "A"); empty before its first reading."""
         answer = self._ask("QTDMM:CHANnel:CATalog?")
         return [(int(n), port, unit) for n, port, unit in
-                re.findall(r'(\d+),"((?:[^"]|"")*)","((?:[^"]|"")*)"', answer)]
+                _CHANNEL_RE.findall(answer)]
 
     def channel_for(self, unit: str, start: int = 1) -> "Device | None":
         """The first channel from @p start whose unit is @p unit ("A", "V"):
