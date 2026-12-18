@@ -39,6 +39,7 @@ qt_add_resources(QTDMM_AUTOMATION_I18N ${CMAKE_BINARY_DIR}/automation_i18n.qrc)
 
 add_library(qtdmm_automation_ui STATIC
 	src/automation/ui/automation.cpp src/automation/ui/automation.h
+	src/automation/ui/automationdocument.cpp src/automation/ui/automationdocument.h
 	src/automation/ui/automationwindow.cpp src/automation/ui/automationwindow.h
 	src/automation/ui/blockitem.cpp src/automation/ui/blockitem.h
 	src/automation/ui/blockmetrics.h
@@ -106,6 +107,13 @@ if (BUILD_TESTING)
 		target_compile_options(test_automation PRIVATE ${QTDMM_WARNING_FLAGS})
 	endif()
 	add_test(NAME automation COMMAND test_automation)
+	## the editor's tabs (offscreen)
+	add_executable(test_automation_ui tests/test_automation_ui.cpp)
+	target_link_libraries(test_automation_ui PRIVATE qtdmm_automation_ui Qt6::Test)
+	if (QTDMM_WARNING_FLAGS)
+		target_compile_options(test_automation_ui PRIVATE ${QTDMM_WARNING_FLAGS})
+	endif()
+	add_test(NAME automation_ui COMMAND test_automation_ui -platform offscreen)
 	## blocktexts.cpp has every text of the block sets (for lupdate)
 	find_package(Python3 COMPONENTS Interpreter)
 	if (Python3_Interpreter_FOUND)

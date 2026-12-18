@@ -1,132 +1,47 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/automationwindow.h"
-#include "automation/core/blocktexts.h"
 
-#include "automation/core/blockmodel.h"
-#include "automation/core/blockregistry.h"
-#include "automation/core/pythongenerator.h"
-#include "automation/ui/flyoutview.h"
 #include "automation/ui/newscriptdlg.h"
-#include "automation/ui/snapshotcommand.h"
 #include "automation/ui/workspaceview.h"
-#include "ui/pythonhighlighter.h"
 
 #include <QCloseEvent>
 #include <QComboBox>
-#include <QCoreApplication>
-#include <QFile>
-#include <QFileDialog>
+#include <QDir>
 #include <QFileInfo>
-#include <QFontDatabase>
-#include <QJsonDocument>
-#include <QLabel>
-#include <QListWidget>
+#include <QFileDialog>
 #include <QMenu>
-#include <QToolButton>
-#include <QMessageBox>
-#include <QPainter>
-#include <QPlainTextEdit>
-#include <QSaveFile>
-#include <QSplitter>
-#include <QStackedWidget>
 #include <QStatusBar>
-#include <QTimer>
+#include <QTabWidget>
 #include <QToolBar>
+#include <QToolButton>
+#include <QUndoGroup>
 #include <QUndoStack>
-#include <QVBoxLayout>
-
-namespace
-{
-
-// a colour stripe as the category's icon, as Blockly's toolbox shows it
-  QIcon stripe(const QColor &c)
-  {
-    QPixmap pm(8, 22);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.fillRect(QRect(0, 0, 6, 22), c);
-    return QIcon(pm);
-  }
-
-}
 
 AutomationWindow::AutomationWindow(const BlockRegistry *registry, QWidget *parent)
   : QMainWindow(parent),
-    m_model(new BlockModel(registry, this)),
-    m_undo(new QUndoStack(this))
+    m_registry(registry),
+    m_tabs(new QTabWidget(this)),
+    m_undoGroup(new QUndoGroup(this))
 {
-  m_pages = new QStackedWidget(this);
-  auto *split = new QSplitter(Qt::Horizontal, m_pages);
-  m_pages->addWidget(split);
-  // a script in Python: only its code, editable
-  m_python = new QPlainTextEdit(m_pages);
-  m_python->setLineWrapMode(QPlainTextEdit::NoWrap);
-  m_python->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-  m_python->setTabStopDistance(4 * m_python->fontMetrics().horizontalAdvance(' '));
-  m_highlighter = new PythonHighlighter(m_python->document());
-  m_highlighter->setDark(palette().color(QPalette::Base).lightness() < 128);
-  m_pages->addWidget(m_python);
-  connect(m_python->document(), &QTextDocument::modificationChanged, this, &AutomationWindow::updateTitle);
-
-  m_categories = new QListWidget(split);
-  m_categories->setIconSize(QSize(8, 22));
-  m_categories->setFrameShape(QFrame::NoFrame);
-  m_categories->setStyleSheet("QListWidget{background:#f0f2f5;font-weight:600;}"
-                              "QListWidget::item{padding:4px 6px;}"
-                              "QListWidget::item:selected{background:#d5dbe4;color:#1d2633;}");
-  for (const QString &c : registry->categories())
+  m_tabs->setTabsClosable(true);
+  m_tabs->setDocumentMode(true);
+  m_tabs->setMovable(true);
+  setCentralWidget(m_tabs);
+  connect(m_tabs, &QTabWidget::tabCloseRequested, this, &AutomationWindow::closeTab);
+  connect(m_tabs, &QTabWidget::currentChanged, this, [this]
   {
-    auto *item = new QListWidgetItem(stripe(QColor(registry->categoryColour(c))),
-                                     BlockTexts::tr(c), m_categories);
-    item->setData(Qt::UserRole, c);
-  }
-  m_categories->setFixedWidth(150);
-
-  m_workspace = new WorkspaceView(m_model, split);
-  m_flyout = new FlyoutView(registry, m_workspace, split);
-  split->insertWidget(1, m_flyout);
-
-  auto *right = new QWidget(split);
-  auto *layout = new QVBoxLayout(right);
-  layout->setContentsMargins(0, 0, 0, 0);
-  layout->setSpacing(0);
-  auto *caption = new QLabel(tr("PYTHON 3"), right);
-  caption->setStyleSheet("font-weight:700;color:#627084;padding:10px;background:#edf0f4;");
-  layout->addWidget(caption);
-  m_code = new QPlainTextEdit(right);
-  m_code->setReadOnly(true);
-  m_code->setLineWrapMode(QPlainTextEdit::NoWrap);
-  m_code->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-  m_code->setStyleSheet("QPlainTextEdit{background:#202733;color:#e7edf5;border:0;padding:12px;}");
-  layout->addWidget(m_code);
-
-  split->setStretchFactor(2, 3);
-  split->setStretchFactor(3, 1);
-  split->setCollapsible(0, false);
-  split->setCollapsible(2, false);
-  split->setSizes({150, 260, 820, 460});
-  setCentralWidget(m_pages);
-
-  connect(m_categories, &QListWidget::currentItemChanged, this, [this](QListWidgetItem * item)
-  {
-    if (item)
-      m_flyout->showCategory(item->data(Qt::UserRole).toString());
+    if (AutomationDocument *doc = current())
+    {
+      m_undoGroup->setActiveStack(doc->undoStack());
+      updateTab(doc);
+    }
+    updateActions();
   });
-  m_categories->setCurrentRow(0);
-
-  connect(m_model, &BlockModel::changed, this, &AutomationWindow::updateCode);
-  connect(m_model, &BlockModel::changed, m_flyout, &FlyoutView::refreshVariables);
-  connect(m_workspace, &WorkspaceView::committed, this, [this](const QJsonObject & before, const QString & text)
-  {
-    m_undo->push(new SnapshotCommand(m_model, before, m_model->toJson(), text));
-  });
-  connect(m_undo, &QUndoStack::cleanChanged, this, &AutomationWindow::updateTitle);
 
   buildActions();
   resize(1500, 860);
-  updateCode();
-  setMode(Mode::Blocks);
+  addDocument();
 }
 
 namespace
@@ -158,10 +73,11 @@ void AutomationWindow::buildActions()
   QAction *saveAsAct = action(this, "document-save-as", tr("Save as…"), QKeySequence::SaveAs);
   QAction *exportAct = action(this, "document-export", tr("Export Python…"), QKeySequence(Qt::CTRL | Qt::Key_E));
   QAction *quitAct = action(this, "application-exit", tr("Quit"), QKeySequence::Quit);
-  QAction *undo = m_undo->createUndoAction(this, tr("Undo"));
+  QAction *closeAct = action(this, "window-close", tr("Close tab"), QKeySequence(Qt::CTRL | Qt::Key_W));
+  QAction *undo = m_undoGroup->createUndoAction(this, tr("Undo"));
   undo->setIcon(QIcon::fromTheme("edit-undo"));
   undo->setShortcut(QKeySequence::Undo);
-  QAction *redo = m_undo->createRedoAction(this, tr("Redo"));
+  QAction *redo = m_undoGroup->createRedoAction(this, tr("Redo"));
   redo->setIcon(QIcon::fromTheme("edit-redo"));
   redo->setShortcut(QKeySequence::Redo);
   QAction *zoomIn = action(this, "zoom-in", tr("Zoom in"), QKeySequence::ZoomIn);
@@ -173,23 +89,30 @@ void AutomationWindow::buildActions()
 
   connect(newAct, &QAction::triggered, this, &AutomationWindow::newScript);
   connect(openAct, &QAction::triggered, this, &AutomationWindow::open);
-  connect(saveAct, &QAction::triggered, this, &AutomationWindow::save);
-  connect(saveAsAct, &QAction::triggered, this, &AutomationWindow::saveAs);
-  connect(exportAct, &QAction::triggered, this, &AutomationWindow::exportPython);
+  connect(saveAct, &QAction::triggered, this, [this] { current()->save(); });
+  connect(saveAsAct, &QAction::triggered, this, [this] { current()->saveAs(); });
+  connect(exportAct, &QAction::triggered, this, [this] { current()->exportPython(); });
+  connect(closeAct, &QAction::triggered, this, [this] { closeTab(m_tabs->currentIndex()); });
   connect(quitAct, &QAction::triggered, this, &QWidget::close);
-  connect(zoomIn, &QAction::triggered, m_workspace, [this] { m_workspace->zoomBy(1.2); });
-  connect(zoomOut, &QAction::triggered, m_workspace, [this] { m_workspace->zoomBy(1 / 1.2); });
-  connect(zoomReset, &QAction::triggered, m_workspace, &WorkspaceView::resetZoom);
-  connect(cleanAct, &QAction::triggered, m_workspace, &WorkspaceView::cleanUp);
-  connect(convertAct, &QAction::triggered, this, [this] { convertToPython(); });
+  connect(zoomIn, &QAction::triggered, this, [this] { current()->workspace()->zoomBy(1.2); });
+  connect(zoomOut, &QAction::triggered, this, [this] { current()->workspace()->zoomBy(1 / 1.2); });
+  connect(zoomReset, &QAction::triggered, this, [this] { current()->workspace()->resetZoom(); });
+  connect(cleanAct, &QAction::triggered, this, [this] { current()->workspace()->cleanUp(); });
+  connect(convertAct, &QAction::triggered, this, [this] { current()->convertToPython(); });
 
-  for (QAction *a : { newAct, openAct, saveAct })
+  for (QAction *a :
+       {
+         newAct, openAct, saveAct
+       })
     tb->addAction(a);
   QAction *sep1 = tb->addSeparator();
   tb->addAction(undo);
   tb->addAction(redo);
   QAction *sep2 = tb->addSeparator();
-  for (QAction *a : { zoomIn, zoomOut, zoomReset })
+  for (QAction *a :
+       {
+         zoomIn, zoomOut, zoomReset
+       })
     tb->addAction(a);
   QAction *sep3 = tb->addSeparator();
 
@@ -204,7 +127,7 @@ void AutomationWindow::buildActions()
   QAction *samplesAct = tb->addWidget(samples);
   connect(samples, &QComboBox::activated, this, [this, samples](int i)
   {
-    loadSample(samples->itemData(i).toString());
+    freeDocument()->openFile(samples->itemData(i).toString());
     samples->setCurrentIndex(-1);
   });
 
@@ -216,6 +139,7 @@ void AutomationWindow::buildActions()
   auto *more = new QMenu(this);
   more->addAction(saveAsAct);
   more->addAction(exportAct);
+  more->addAction(closeAct);
   more->addSeparator();
   more->addAction(cleanAct);
   more->addAction(convertAct);
@@ -232,204 +156,135 @@ void AutomationWindow::buildActions()
   tb->addWidget(menuButton);
 
   // the shortcuts of menu-only actions work without the menu open
-  addActions({saveAsAct, exportAct, quitAct, cleanAct});
-  // undo and redo of the Python are the editor's own
+  addActions({saveAsAct, exportAct, closeAct, quitAct, cleanAct});
+  // undo and redo of the Python are the text editor's own
   m_undoAct = undo;
   m_redoAct = redo;
   m_blockActions = { sep1, undo, redo, sep2, zoomIn, zoomOut, zoomReset, sep3, samplesAct, exportAct, cleanAct, convertAct };
 }
 
-void AutomationWindow::updateCode()
+AutomationDocument *AutomationWindow::current() const
 {
-  PythonGenerator gen;
-  const QString code = gen.generate(*m_model);
-  m_code->setPlainText(code.isEmpty() ? tr("# Drag blocks into the workspace to generate Python.") : code);
+  return qobject_cast<AutomationDocument *>(m_tabs->currentWidget());
 }
 
-void AutomationWindow::updateTitle()
+int AutomationWindow::count() const
 {
-  const QString name = m_fileName.isEmpty() ? tr("untitled") : QFileInfo(m_fileName).fileName();
-  setWindowTitle(name + (isModified() ? QStringLiteral("*") : QString()));   // the display name follows
+  return m_tabs->count();
 }
 
-bool AutomationWindow::isModified() const
+AutomationDocument *AutomationWindow::addDocument()
 {
-  return m_mode == Mode::Blocks ? !m_undo->isClean() : m_python->document()->isModified();
+  auto *doc = new AutomationDocument(m_registry, m_tabs);
+  m_undoGroup->addStack(doc->undoStack());
+  connect(doc, &AutomationDocument::titleChanged, this, [this, doc] { updateTab(doc); });
+  connect(doc, &AutomationDocument::modeChanged, this, &AutomationWindow::updateActions);
+  m_tabs->setCurrentIndex(m_tabs->addTab(doc, doc->title()));
+  updateTab(doc);
+  return doc;
 }
 
-void AutomationWindow::setUnmodified()
+AutomationDocument *AutomationWindow::freeDocument()
 {
-  m_undo->setClean();
-  m_python->document()->setModified(false);
-  updateTitle();
+  AutomationDocument *doc = current();
+  return doc && doc->isPristine() ? doc : addDocument();
 }
 
-void AutomationWindow::setMode(Mode mode)
+void AutomationWindow::updateTab(AutomationDocument *doc)
 {
-  m_mode = mode;
-  m_pages->setCurrentIndex(mode == Mode::Blocks ? 0 : 1);
-  // hidden actions keep their shortcuts unless disabled: Ctrl+Z must reach the editor
+  const int i = m_tabs->indexOf(doc);
+  if (i < 0)
+    return;
+  QString title = doc->title();
+  m_tabs->setTabText(i, (doc->isModified() ? "*" : "") + title.replace('&', "&&"));
+  m_tabs->setTabToolTip(i, doc->fileName().isEmpty() ? doc->title() : QDir::toNativeSeparators(doc->fileName()));
+  if (doc == current())
+    setWindowTitle(doc->title() + (doc->isModified() ? QStringLiteral("*") : QString()));   // the display name follows
+}
+
+void AutomationWindow::updateActions()
+{
+  AutomationDocument *doc = current();
+  const bool blocks = doc && doc->mode() == AutomationDocument::Mode::Blocks;
+  // hidden actions keep their shortcuts unless disabled: Ctrl+Z must reach the text editor
   for (QAction *a : std::as_const(m_blockActions))
   {
-    a->setVisible(mode == Mode::Blocks);
-    a->setEnabled(mode == Mode::Blocks);
+    a->setVisible(blocks);
+    a->setEnabled(blocks);
   }
-  if (mode == Mode::Blocks)
+  if (blocks)
   {
-    m_undoAct->setEnabled(m_undo->canUndo());   // as the stack says
-    m_redoAct->setEnabled(m_undo->canRedo());
+    m_undoGroup->setActiveStack(doc->undoStack());
+    m_undoAct->setEnabled(m_undoGroup->canUndo());   // as the stack says, not just "blocks"
+    m_redoAct->setEnabled(m_undoGroup->canRedo());
     statusBar()->showMessage(tr("Drag blocks from the left · click a field to edit it · drop on the trash or back on the left to delete"));
   }
   else
-  {
-    m_python->setFocus();
     statusBar()->showMessage(tr("Python script for QtDMM's Python package (import qtdmm)"));
-  }
-  updateTitle();
-}
-
-bool AutomationWindow::maybeSave()
-{
-  if (!isModified())
-    return true;
-  const auto answer = QMessageBox::question(this, tr("Unsaved script"), tr("Save the changes first?"),
-                      QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-  if (answer == QMessageBox::Save)
-    return save();
-  return answer == QMessageBox::Discard;
-}
-
-bool AutomationWindow::save()
-{
-  if (m_fileName.isEmpty())
-    return saveAs();
-  QSaveFile f(m_fileName);
-  const QByteArray data = m_mode == Mode::Blocks ? QJsonDocument(m_model->toJson()).toJson()
-                          : m_python->toPlainText().toUtf8();
-  if (!f.open(QIODevice::WriteOnly) || f.write(data) < 0 || !f.commit())
-  {
-    QMessageBox::warning(this, tr("Save"), tr("Could not save %1: %2").arg(m_fileName, f.errorString()));
-    return false;
-  }
-  setUnmodified();
-  return true;
-}
-
-bool AutomationWindow::saveAs()
-{
-  const bool blocks = m_mode == Mode::Blocks;
-  const QString ext = blocks ? QStringLiteral(".blocks.json") : QStringLiteral(".py");
-  const QString name = QFileDialog::getSaveFileName(this, blocks ? tr("Save blocks") : tr("Save Python script"), m_fileName.isEmpty() ? m_suggested : m_fileName,
-                       blocks ? tr("Blocks (*.blocks.json)") : tr("Python (*.py)"));
-  if (name.isEmpty())
-    return false;
-  m_fileName = name.endsWith(ext) ? name : name + ext;
-  m_suggested.clear();
-  return save();
 }
 
 bool AutomationWindow::openFile(const QString &fileName)
 {
-  QFile f(fileName);
-  if (!f.open(QIODevice::ReadOnly))
+  const QString path = fileName.startsWith(":") ? fileName : QFileInfo(fileName).absoluteFilePath();
+  for (int i = 0; i < m_tabs->count(); ++i)
   {
-    QMessageBox::warning(this, tr("Open"), tr("Could not open %1: %2").arg(fileName, f.errorString()));
-    return false;
+    auto *doc = qobject_cast<AutomationDocument *>(m_tabs->widget(i));
+    if (doc && !doc->fileName().isEmpty() && QFileInfo(doc->fileName()).absoluteFilePath() == path)
+    {
+      m_tabs->setCurrentIndex(i);
+      return true;
+    }
   }
-  m_fileName = fileName.startsWith(":") ? QString() : fileName;
-  m_suggested.clear();
-  if (!fileName.endsWith(".blocks.json"))
-  {
-    m_python->setPlainText(QString::fromUtf8(f.readAll()));
-    setMode(Mode::Python);
-    setUnmodified();
+  AutomationDocument *doc = freeDocument();
+  if (doc->openFile(path))
     return true;
-  }
-  QString error;
-  m_model->fromJson(QJsonDocument::fromJson(f.readAll()).object(), &error);
-  if (!error.isEmpty())
-    QMessageBox::warning(this, tr("Open"), error);
-  m_undo->clear();
-  setMode(Mode::Blocks);
-  QTimer::singleShot(0, m_workspace, &WorkspaceView::showBlocks);   // after the window has its size
-  setUnmodified();
-  return true;
+  if (m_tabs->count() > 1 && doc->isPristine())
+    closeTab(m_tabs->indexOf(doc));
+  return false;
 }
 
 void AutomationWindow::open()
 {
-  if (!maybeSave())
-    return;
-  const QString name = QFileDialog::getOpenFileName(this, tr("Open script"), m_fileName,
-                       tr("Scripts (*.blocks.json *.py);;Blocks (*.blocks.json);;Python (*.py)"));
-  if (!name.isEmpty())
+  const QString dir = current() ? QFileInfo(current()->fileName()).path() : QString();
+  const QStringList names = QFileDialog::getOpenFileNames(this, tr("Open script"), dir,
+                            tr("Scripts (*.blocks.json *.py);;Blocks (*.blocks.json);;Python (*.py)"));
+  for (const QString &name : names)
     openFile(name);
 }
 
 void AutomationWindow::newScript()
 {
-  if (!maybeSave())
-    return;
   NewScriptDlg dlg(this);
   if (dlg.exec() != QDialog::Accepted)
     return;
-  const bool python = dlg.choice() == NewScriptDlg::Python;
-  m_fileName.clear();
-  m_suggested.clear();
-  m_model->clear();
-  m_undo->clear();
-  m_python->setPlainText(python
-                         ? QStringLiteral("import qtdmm\n\nwith qtdmm.connect() as qd:\n    pass\n") : QString());
-  setMode(python ? Mode::Python : Mode::Blocks);
-  setUnmodified();
+  freeDocument()->newScript(dlg.choice() == NewScriptDlg::Python ? AutomationDocument::Mode::Python
+                            : AutomationDocument::Mode::Blocks);
 }
 
-bool AutomationWindow::convertToPython(bool ask)
+bool AutomationWindow::closeTab(int index)
 {
-  if (m_mode != Mode::Blocks)
+  auto *doc = qobject_cast<AutomationDocument *>(m_tabs->widget(index));
+  if (!doc || !doc->maybeSave())
     return false;
-  if (ask && QMessageBox::question(this, tr("Convert to Python"),
-                                   tr("Continue this script in Python?\n\nThe blocks cannot be made from the Python again. "
-                                      "A blocks file already saved stays as it is; the Python is saved as a file of its own."),
-                                   QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
-    return false;
-  PythonGenerator gen;
-  m_python->setPlainText(gen.generate(*m_model));
-  // Save asks for the file: a .py of that name may be there already
-  if (m_fileName.endsWith(".blocks.json"))
-    m_suggested = m_fileName.chopped(int(QStringLiteral(".blocks.json").size())) + ".py";
-  m_fileName.clear();
-  m_model->clear();
-  m_undo->clear();
-  setMode(Mode::Python);
-  m_python->document()->setModified(true);   // not saved yet: the .py does not exist
-  updateTitle();
+  m_undoGroup->removeStack(doc->undoStack());
+  m_tabs->removeTab(index);
+  doc->deleteLater();
+  if (m_tabs->count() == 0)
+    addDocument();   // always a tab to work in
   return true;
-}
-
-void AutomationWindow::loadSample(const QString &resource)
-{
-  if (maybeSave())
-    openFile(resource);
-}
-
-void AutomationWindow::exportPython()
-{
-  QString suggestion = m_fileName;
-  suggestion.replace(".blocks.json", ".py");
-  const QString name = QFileDialog::getSaveFileName(this, tr("Export Python"), suggestion, tr("Python (*.py)"));
-  if (name.isEmpty())
-    return;
-  QSaveFile f(name);
-  PythonGenerator gen;
-  if (!f.open(QIODevice::WriteOnly) || f.write(gen.generate(*m_model).toUtf8()) < 0 || !f.commit())
-    QMessageBox::warning(this, tr("Export Python"), tr("Could not write %1: %2").arg(name, f.errorString()));
 }
 
 void AutomationWindow::closeEvent(QCloseEvent *e)
 {
-  if (maybeSave())
-    e->accept();
-  else
-    e->ignore();
+  for (int i = 0; i < m_tabs->count(); ++i)
+  {
+    auto *doc = qobject_cast<AutomationDocument *>(m_tabs->widget(i));
+    m_tabs->setCurrentIndex(i);
+    if (doc && !doc->maybeSave())
+    {
+      e->ignore();
+      return;
+    }
+  }
+  e->accept();
 }

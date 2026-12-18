@@ -27,7 +27,9 @@ no code with `qtdmm_core`; the main build leaves `src/automation/` out
   - `PythonGenerator`: template substitution per block, operator
     precedence by `order`, imports collected at the top
 - `src/automation/ui/` (Qt Widgets, library `qtdmm_automation_ui`, no
-  `qtdmm_core`): `AutomationWindow`, `WorkspaceView` (drag, snap,
+  `qtdmm_core`): `AutomationWindow` (the tabs, one toolbar for the current
+  tab, undo via `QUndoGroup`), `AutomationDocument` (one script: model,
+  undo stack, file, blocks or Python), `WorkspaceView` (drag, snap,
   inline editing, zoom), `FlyoutView` (the palette), `BlockItem` (shapes and
   layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo).
   `automation.h` is what a host program calls: `initResources()`,
@@ -60,8 +62,10 @@ so the parser comes before `qtdmm.connect()`.
 
 ## Blocks or Python
 
-*New* asks how the script is written: with blocks, or in Python (then the
-window shows only the code, editable, with the highlighter of QtDMM's script
+Every script has its own tab, blocks and Python side by side. *New*, *Open*
+and the samples open a new tab, unless the tab shown is new and untouched; a
+file open already gets its tab shown. *New* asks how the script is written:
+with blocks, or in Python (then the tab shows only the code, editable, with the highlighter of QtDMM's script
 editor). *Convert to Python…* (menu) turns the blocks into their Python and
 goes on in Python; there is no way back. The blocks file stays as it was
 saved, the Python is saved as a `.py` of its own (Save as, `x.py` offered for
