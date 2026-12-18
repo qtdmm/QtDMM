@@ -64,7 +64,7 @@
 #include "ui/devicesettings.h"
 #include "ui/devicesidebar.h"
 #include "ui/valuemenu.h"
-#include "ui/tilebutton.h"
+#include "automation/ui/tilebutton.h"
 #include "ui/dialogs/adddevicedlg.h"
 #include "device/metersetup.h"
 #include "logic/formulanode.h"

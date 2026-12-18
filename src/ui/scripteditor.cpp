@@ -5,11 +5,11 @@
 #include "core/safefile.h"
 #include "core/settings.h"
 #include "service/scriptrunner.h"
-#include "ui/codeedit.h"
+#include "automation/ui/codeedit.h"
+#include "automation/ui/findbar.h"
 #include "ui/plaintext.h"
-#include "ui/pythonhighlighter.h"
+#include "automation/ui/pythonhighlighter.h"
 
-#include <QCheckBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDir>
@@ -21,12 +21,10 @@
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
-#include <QLineEdit>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QRegularExpression>
-#include <QShortcut>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QStringDecoder>
@@ -90,14 +88,22 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
   {
     const Tab *t = current();
     setWindowTitle(t ? tr("%1 - Script editor").arg(QFileInfo(t->path).fileName()) : tr("Script editor"));
-    markSearch();
+    if (m_findBar)
+      m_findBar->setEditor(t ? t->edit : nullptr);
     updateActions();
     updateStatus();
   });
   connect(m_watcher, &QFileSystemWatcher::fileChanged, this, &ScriptEditor::fileChanged);
 
   m_zoom = qBound(kMinZoom, m_settings->getInt(kZoomKey, 100), kMaxZoom);
-  buildFindBar();
+  m_findBar = new FindBar(this);
+  connect(m_findBar, &FindBar::message, this, [this](const QString &text)
+  {
+    if (text.isEmpty())
+      statusBar()->clearMessage();
+    else
+      statusBar()->showMessage(text, kMessageMs);
+  });
   auto *central = new QWidget(this);
   auto *layout = new QVBoxLayout(central);
   layout->setContentsMargins(0, 0, 0, 0);
@@ -117,55 +123,6 @@ ScriptEditor::ScriptEditor(Settings *settings, Runner runner, std::function<QStr
     restoreGeometry(geometry);
 }
 
-void ScriptEditor::buildFindBar()
-{
-  // the find bar below the tabs, hidden until Ctrl+F
-  m_findBar = new QWidget(this);
-  m_find = new QLineEdit(m_findBar);
-  m_find->setPlaceholderText(tr("Find"));
-  m_find->setClearButtonEnabled(true);
-  m_replace = new QLineEdit(m_findBar);
-  m_replace->setPlaceholderText(tr("Replace with"));
-  m_case = new QCheckBox(tr("Match &case"), m_findBar);
-  auto *next = new QToolButton(m_findBar);
-  next->setText(tr("&Next"));
-  auto *prev = new QToolButton(m_findBar);
-  prev->setText(tr("&Previous"));
-  auto *one = new QToolButton(m_findBar);
-  one->setText(tr("&Replace"));
-  auto *all = new QToolButton(m_findBar);
-  all->setText(tr("Replace a&ll"));
-  auto *hide = new QToolButton(m_findBar);
-  hide->setIcon(QIcon::fromTheme("window-close"));
-  hide->setAutoRaise(true);
-  auto *findRow = new QHBoxLayout;
-  findRow->addWidget(m_find, 1);
-  findRow->addWidget(prev);
-  findRow->addWidget(next);
-  findRow->addWidget(m_case);
-  findRow->addWidget(hide);
-  m_replaceRow = new QWidget(m_findBar);
-  auto *replaceRow = new QHBoxLayout(m_replaceRow);
-  replaceRow->setContentsMargins(0, 0, 0, 0);
-  replaceRow->addWidget(m_replace, 1);
-  replaceRow->addWidget(one);
-  replaceRow->addWidget(all);
-  auto *findLayout = new QVBoxLayout(m_findBar);
-  findLayout->setContentsMargins(4, 2, 4, 2);
-  findLayout->addLayout(findRow);
-  findLayout->addWidget(m_replaceRow);
-  m_findBar->hide();
-  connect(m_find, &QLineEdit::returnPressed, this, [this] { find(false); });
-  connect(next, &QToolButton::clicked, this, [this] { find(false); });
-  connect(prev, &QToolButton::clicked, this, [this] { find(true); });
-  connect(one, &QToolButton::clicked, this, [this] { replace(false); });
-  connect(all, &QToolButton::clicked, this, [this] { replace(true); });
-  connect(hide, &QToolButton::clicked, this, &ScriptEditor::hideFind);
-  connect(m_find, &QLineEdit::textChanged, this, &ScriptEditor::markSearch);
-  connect(m_case, &QCheckBox::toggled, this, &ScriptEditor::markSearch);
-  connect(new QShortcut(Qt::Key_Escape, this), &QShortcut::activated, this, &ScriptEditor::hideFind);
-}
-
 void ScriptEditor::buildToolBar()
 {
   // Save | Run Stop | Find | Device (arrow: the
@@ -183,7 +140,7 @@ void ScriptEditor::buildToolBar()
   m_stopAction = bar->addAction(QIcon::fromTheme("process-stop"), tr("S&top"), this, &ScriptEditor::stop);
   m_stopAction->setEnabled(false);
   bar->addSeparator();
-  m_findAction = bar->addAction(QIcon::fromTheme("edit-find"), tr("&Find"), this, [this] { showFind(false); });
+  m_findAction = bar->addAction(QIcon::fromTheme("edit-find"), tr("&Find"), this, [this] { m_findBar->showFind(false); });
   m_findAction->setShortcut(QKeySequence::Find);
   bar->addSeparator();
   // the open devices, filled as the menu opens
@@ -238,9 +195,9 @@ void ScriptEditor::buildMenus()
   editAction(edit, tr("Select &all"), QKeySequence::SelectAll, &CodeEdit::selectAll, false);
   edit->addSeparator();
   edit->addAction(m_findAction);
-  editAction(edit, tr("Find &next"), Qt::Key_F3, [this](CodeEdit *) { find(false); }, false);
-  editAction(edit, tr("Find pre&vious"), Qt::SHIFT | Qt::Key_F3, [this](CodeEdit *) { find(true); }, false);
-  editAction(edit, tr("R&eplace..."), Qt::CTRL | Qt::Key_H, [this](CodeEdit *) { showFind(true); });
+  editAction(edit, tr("Find &next"), Qt::Key_F3, [this](CodeEdit *) { m_findBar->find(false); }, false);
+  editAction(edit, tr("Find pre&vious"), Qt::SHIFT | Qt::Key_F3, [this](CodeEdit *) { m_findBar->find(true); }, false);
+  editAction(edit, tr("R&eplace..."), Qt::CTRL | Qt::Key_H, [this](CodeEdit *) { m_findBar->showFind(true); });
   editAction(edit, tr("&Go to line..."), Qt::CTRL | Qt::Key_G, [this](CodeEdit *) { chooseLine(); }, false);
   edit->addSeparator();
   editAction(edit, tr("C&omment in or out"), Qt::CTRL | Qt::Key_Slash, &CodeEdit::toggleComment);
@@ -432,24 +389,6 @@ void ScriptEditor::chooseLine()
                                         e->textCursor().blockNumber() + 1, 1, e->blockCount(), 1, &ok);
   if (ok)
     e->goToLine(line);
-}
-
-void ScriptEditor::markSearch()
-{
-  // only while the find bar is there
-  const QString text = m_findBar->isHidden() ? QString() : m_find->text();
-  for (const Tab *t : std::as_const(m_open))
-    t->edit->setSearch(t == current() ? text : QString(), m_case->isChecked());
-}
-
-void ScriptEditor::hideFind()
-{
-  if (m_findBar->isHidden())
-    return;
-  m_findBar->hide();
-  markSearch();
-  if (CodeEdit *e = currentEdit())
-    e->setFocus();
 }
 
 ScriptEditor::Tab *ScriptEditor::tabOf(int index) const
@@ -856,73 +795,6 @@ void ScriptEditor::appendOutput(Tab *tab, const QString &text, bool isError)
       c.insertText(line, f);
   }
   tab->output->ensureCursorVisible();
-}
-
-void ScriptEditor::showFind(bool replace)
-{
-  m_replaceRow->setVisible(replace);
-  m_findBar->show();
-  if (const CodeEdit *e = currentEdit(); e && e->textCursor().hasSelection())
-    m_find->setText(e->textCursor().selectedText());
-  markSearch();
-  m_find->setFocus();
-  m_find->selectAll();
-}
-
-void ScriptEditor::find(bool backwards)
-{
-  CodeEdit *e = currentEdit();
-  if (!e || m_find->text().isEmpty())
-    return;
-  QTextDocument::FindFlags flags;
-  if (backwards)
-    flags |= QTextDocument::FindBackward;
-  if (m_case->isChecked())
-    flags |= QTextDocument::FindCaseSensitively;
-  if (e->find(m_find->text(), flags))
-  {
-    statusBar()->clearMessage();
-    return;
-  }
-  // from the other end once
-  const QTextCursor before = e->textCursor();
-  QTextCursor c = before;
-  c.movePosition(backwards ? QTextCursor::End : QTextCursor::Start);
-  e->setTextCursor(c);
-  if (e->find(m_find->text(), flags))
-    statusBar()->showMessage(backwards ? tr("Search goes on at the end") : tr("Search goes on at the start"), kMessageMs);
-  else
-  {
-    e->setTextCursor(before);
-    statusBar()->showMessage(tr("Not found: %1").arg(m_find->text()), kMessageMs);
-  }
-}
-
-void ScriptEditor::replace(bool all)
-{
-  CodeEdit *e = currentEdit();
-  if (!e || e->isReadOnly() || m_find->text().isEmpty())
-    return;
-  const Qt::CaseSensitivity cs = m_case->isChecked() ? Qt::CaseSensitive : Qt::CaseInsensitive;
-  if (all)
-  {
-    QTextCursor c(e->document());
-    c.beginEditBlock();
-    QTextDocument::FindFlags flags;
-    if (cs == Qt::CaseSensitive)
-      flags |= QTextDocument::FindCaseSensitively;
-    int count = 0;
-    for (QTextCursor hit = e->document()->find(m_find->text(), 0, flags); !hit.isNull();
-         hit = e->document()->find(m_find->text(), hit, flags), ++count)
-      hit.insertText(m_replace->text());
-    c.endEditBlock();
-    statusBar()->showMessage(tr("Places replaced: %1").arg(count), kMessageMs);
-    return;
-  }
-  QTextCursor c = e->textCursor();
-  if (c.hasSelection() && c.selectedText().compare(m_find->text(), cs) == 0)
-    c.insertText(m_replace->text());
-  find(false);
 }
 
 void ScriptEditor::fillDeviceMenu(QMenu *menu)

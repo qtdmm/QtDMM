@@ -10,10 +10,9 @@
 
 class QMenu;
 class CodeEdit;
-class QCheckBox;
+class FindBar;
 class QFileSystemWatcher;
 class QLabel;
-class QLineEdit;
 class QTabWidget;
 class QToolButton;
 class QTextBrowser;
@@ -89,7 +88,6 @@ protected:
 
 private:
   struct Tab;
-  void        buildFindBar();
   void        buildToolBar();
   /// After the tool bar, whose actions the menus show too.
   void        buildMenus();
@@ -109,8 +107,6 @@ private:
   void        chooseFile();
   void        chooseSaveAs();
   void        chooseLine();
-  void        markSearch();
-  void        hideFind();
   Tab        *tabOf(int index) const;
   Tab        *current() const;
   bool        saveTab(Tab *tab);
@@ -119,9 +115,6 @@ private:
   void        closeTab(int index);
   void        updateTitle(Tab *tab);
   void        fileChanged(const QString &path);
-  void        find(bool backwards);
-  void        replace(bool all);
-  void        showFind(bool replace);
   void        appendOutput(Tab *tab, const QString &text, bool isError);
   /// Shows the output of @p runner, started for @p path, in @p t.
   void        attachRun(Tab *t, const QString &path, ScriptRunner *runner);
@@ -136,11 +129,7 @@ private:
   QTabWidget *m_tabs;
   QList<Tab *> m_open;
   QFileSystemWatcher *m_watcher;
-  QWidget    *m_findBar;
-  QLineEdit  *m_find;
-  QLineEdit  *m_replace;
-  QWidget    *m_replaceRow;
-  QCheckBox  *m_case;
+  FindBar    *m_findBar = nullptr;
   QAction    *m_saveAction = nullptr;
   QAction    *m_findAction = nullptr;
   QAction    *m_externalAction = nullptr;

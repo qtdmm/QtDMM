@@ -7,7 +7,7 @@
 #include "automation/ui/automationwindow.h"
 
 #include "automation/ui/findbar.h"
-#include "ui/codeedit.h"
+#include "automation/ui/codeedit.h"
 
 #include <QTabWidget>
 #include <QToolButton>

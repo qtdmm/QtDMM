@@ -32,7 +32,10 @@ no code with `qtdmm_core`; the main build leaves `src/automation/` out
   undo stack, file, blocks or Python), `WorkspaceView` (drag, snap,
   inline editing, zoom), `FlyoutView` (the palette), `BlockItem` (shapes and
   layout, sizes in `blockmetrics.h`), `SnapshotCommand` (undo), `FindBar`
-  (find and replace in a Python tab).
+  (find and replace in a Python tab), `CodeEdit` (the text of a Python
+  script), `PythonHighlighter`, `TileButton`. QtDMM's script editor and
+  *Add device* use these too: `qtdmm_core` links `qtdmm_automation_ui`,
+  never the other way round.
   `automation.h` is what a host program calls: `initResources()`,
   `installTranslator()`, `loadBlockSets()`. The resources and translations
   are in the library.

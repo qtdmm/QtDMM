@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/findbar.h"
 
-#include "ui/codeedit.h"
+#include "automation/ui/codeedit.h"
 
 #include <QCheckBox>
 #include <QHBoxLayout>
@@ -57,7 +57,9 @@ FindBar::FindBar(QWidget *parent)
   connect(close, &QToolButton::clicked, this, &FindBar::hideFind);
   connect(m_find, &QLineEdit::textChanged, this, &FindBar::markSearch);
   connect(m_case, &QCheckBox::toggled, this, &FindBar::markSearch);
-  auto *esc = new QShortcut(Qt::Key_Escape, this, nullptr, nullptr, Qt::WidgetWithChildrenShortcut);
+  // the window's Esc, only while the bar is shown (a hidden widget's
+  // shortcut does not fire)
+  auto *esc = new QShortcut(Qt::Key_Escape, this);
   connect(esc, &QShortcut::activated, this, &FindBar::hideFind);
 }
 

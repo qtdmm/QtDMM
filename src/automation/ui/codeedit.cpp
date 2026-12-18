@@ -1,8 +1,8 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "ui/codeedit.h"
+#include "automation/ui/codeedit.h"
 
-#include "ui/pythonhighlighter.h"
+#include "automation/ui/pythonhighlighter.h"
 
 #include <QFontDatabase>
 #include <QRegularExpression>

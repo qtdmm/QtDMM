@@ -1,6 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "ui/pythonhighlighter.h"
+#include "automation/ui/pythonhighlighter.h"
 
 PythonHighlighter::PythonHighlighter(QTextDocument *document) : QSyntaxHighlighter(document)
 {

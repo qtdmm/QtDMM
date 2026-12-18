@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "automation/ui/newscriptdlg.h"
 
-#include "ui/tilebutton.h"
+#include "automation/ui/tilebutton.h"
 
 #include <QDialogButtonBox>
 #include <QHBoxLayout>

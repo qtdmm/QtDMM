@@ -12,13 +12,13 @@
 #include "core/settings.h"
 #include "service/scriptrunner.h"
 #include "testutil.h"
-#include "ui/codeedit.h"
-#include "ui/pythonhighlighter.h"
+#include "automation/ui/codeedit.h"
+#include "automation/ui/findbar.h"
+#include "automation/ui/pythonhighlighter.h"
 #include "ui/plaintext.h"
 #include "ui/scripteditor.h"
 #include "ui/scriptsmenu.h"
 #include "ui/scriptargsdialog.h"
-#include <QLineEdit>
 #include "service/scpiserver.h"
 #include "recording/resulttable.h"
 #include "ui/resultswidget.h"
@@ -213,6 +213,16 @@ int main(int argc, char **argv)
     check(editor.currentEdit()->toPlainText() == "Ayz\n", "overwrite: the letter replaced");
     editor.setOverwrite(false);
     check(!editor.currentEdit()->overwriteMode() && statusHas(editor, "INS"), "Ins: back");
+
+    // find: the bar of the automation editor (FindBar), on the tab shown
+    auto *bar = editor.findChild<FindBar *>();
+    check(bar && bar->isHidden(), "find: the bar hidden at first");
+    bar->showFind(false);
+    auto *what = bar->findChild<QLineEdit *>();
+    what->setText("yz");
+    bar->find(false);
+    check(!bar->isHidden() && editor.currentEdit()->textCursor().selectedText() == "yz", "find: the place selected");
+    bar->hideFind();
 
     QTimer::singleShot(0, [] { if (QWidget *box = QApplication::activeModalWidget()) box->close(); });
     check(!editor.saveAs(crlf), "save as: not over a file open in another tab");
