@@ -142,6 +142,49 @@ private slots:
     checkSyntax(code);
   }
 
+  // every line of the code names the block it came from: imports and blank
+  // lines none, an empty body's "pass" its own block
+  void lineBlocks()
+  {
+    for (const char *name : { "hello.blocks.json", "diode_curve.blocks.json", "meter_log.blocks.json" })
+    {
+      BlockModel m(&m_registry);
+      QString error;
+      QVERIFY2(m.fromJson(sample(name), &error), qPrintable(error));
+      PythonGenerator gen;
+      const QStringList lines = gen.generate(m).split('\n');
+      const QVector<int> ids = gen.lineBlocks();
+      QCOMPARE(ids.size(), lines.size() - 1);   // the code ends with a newline
+      QSet<int> known;
+      for (const Block *b : m.blocks())
+        known << b->id;
+      for (int i = 0; i < ids.size(); ++i)
+      {
+        const bool code = !lines[i].isEmpty() && !lines[i].startsWith("import ");
+        QVERIFY2(code ? known.contains(ids[i]) : ids[i] == 0, qPrintable(QString("%1 line %2: %3").arg(name).arg(i + 1).arg(lines[i])));
+      }
+    }
+    // hello: the print in the else branch is the second print block
+    BlockModel m(&m_registry);
+    QVERIFY(m.fromJson(sample("hello.blocks.json")));
+    PythonGenerator gen;
+    gen.generate(m);
+    const QVector<int> ids = gen.lineBlocks();
+    QCOMPARE(ids.size(), 7);
+    QVERIFY(ids[2] != ids[0] && ids[3] != ids[2]);   // for, if: blocks of their own
+    QCOMPARE(ids[3], ids[5]);   // if ... else: one block
+    QVERIFY(ids[4] != ids[6]);
+    // an empty body: "pass" belongs to its block
+    BlockModel empty(&m_registry);
+    Block *loop = empty.create("controls_repeat", QPointF(0, 0));
+    QVERIFY(loop);
+    PythonGenerator gen2;
+    QVERIFY(gen2.generate(empty).contains("pass"));
+    QVERIFY(!gen2.lineBlocks().isEmpty());
+    for (int id : gen2.lineBlocks())
+      QCOMPARE(id, loop->id);
+  }
+
   // the form block: argparse before connect(), and QtDMM's describe run sees the arguments
   void form()
   {

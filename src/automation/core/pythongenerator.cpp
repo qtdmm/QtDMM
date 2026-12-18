@@ -139,12 +139,21 @@ QString PythonGenerator::statement(const Block *b, int level)
     {
       const int inner = level + int(m.captured(1).size()) / IndentWidth;
       const QString body = statements(b->statements.value(e->name), inner);
-      out += body.isEmpty() ? indent(inner) + "pass\n" : body;
+      if (body.isEmpty())
+        addLines(out, indent(inner) + "pass\n", b->id);
+      else
+        out += body;
     }
     else
-      out += indent(level) + substitute(b, line) + "\n";
+      addLines(out, indent(level) + substitute(b, line) + "\n", b->id);
   }
   return out;
+}
+
+void PythonGenerator::addLines(QString &out, const QString &text, int blockId)
+{
+  out += text;
+  m_lineBlocks.insert(m_lineBlocks.size(), text.count('\n'), blockId);
 }
 
 QString PythonGenerator::statements(const Block *first, int level)
@@ -158,16 +167,24 @@ QString PythonGenerator::statements(const Block *first, int level)
 QString PythonGenerator::generate(const BlockModel &model)
 {
   m_imports.clear();
+  m_lineBlocks.clear();
   QVector<Block *> roots = model.roots();
   std::sort(roots.begin(), roots.end(), readingOrder);
   QStringList parts;
+  QVector<int> lines;   // of the parts, with the blank line between them
   for (const Block *r : std::as_const(roots))
   {
     if (r->def->shape == BlockDefinition::Value)
       continue;
     const QString code = statements(r, 0);
     if (!code.isEmpty())
+    {
+      if (!parts.isEmpty())
+        lines << 0;
       parts << code;
+      lines << m_lineBlocks;
+    }
+    m_lineBlocks.clear();
   }
   QString out;
   QStringList imports(m_imports.begin(), m_imports.end());
@@ -176,6 +193,7 @@ QString PythonGenerator::generate(const BlockModel &model)
     out += "import " + i + "\n";
   if (!imports.isEmpty() && !parts.isEmpty())
     out += "\n";
+  m_lineBlocks = QVector<int>(int(out.count('\n')), 0) + lines;
   out += parts.join("\n");
   return out;
 }

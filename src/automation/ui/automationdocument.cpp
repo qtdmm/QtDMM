@@ -227,10 +227,20 @@ QByteArray AutomationDocument::contents() const
 
 QString AutomationDocument::python() const
 {
+  return python(nullptr);
+}
+
+QString AutomationDocument::python(QVector<int> *lineBlocks) const
+{
+  if (lineBlocks)
+    lineBlocks->clear();
   if (m_mode == Mode::Python)
     return m_python->toPlainText();
   PythonGenerator gen;
-  return gen.generate(*m_model);
+  const QString code = gen.generate(*m_model);
+  if (lineBlocks)
+    *lineBlocks = gen.lineBlocks();
+  return code;
 }
 
 bool AutomationDocument::saveTo(const QString &path)

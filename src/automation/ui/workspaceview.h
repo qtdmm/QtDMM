@@ -49,6 +49,8 @@ public:
   void cleanUp();
   /// Scrolls so the blocks are in view.
   void showBlocks();
+  /// Selects the block with @p id and scrolls to it; false if there is none.
+  bool showBlock(int id);
 
   /// The names a host offers for a field with "suggest" (its kind, such as
   /// "device"); typing something else stays possible.

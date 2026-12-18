@@ -81,6 +81,15 @@ trusts the `.py` when the blocks are trusted (`ScriptLibrary` hash; a new
 blocks script is trusted when written). The `.py` is what the Scripts menu,
 `QTDMM:SCRipt` and alarms see; `ScriptLibrary` knows no blocks.
 
+Tracebacks: `PythonGenerator::lineBlocks()` gives the block id of each line
+of the code (0 for imports and blank lines; a value block counts as its
+statement), `AutomationDocument::python(&lines)` passes it on. `writePython()`
+keeps that map and the `x.py` path in the tab as of the run, so later edits
+do not shift it. `appendOutput()` makes a line of that `x.py` (minus the
+three head lines) a `block:<id>` link; a click calls
+`WorkspaceView::showBlock()`, which selects and scrolls to it, or says in
+the status line that the block is gone. Other files stay file links.
+
 ## Blocks or Python
 
 Every script has its own tab, blocks and Python side by side. *New*, *Open*

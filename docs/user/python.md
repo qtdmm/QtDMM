@@ -160,7 +160,9 @@ is written from the blocks: it is the script in the Scripts menu, on the
 toolbar and for an alarm's *Script when raised*, and it is written anew with
 every run. Changed by hand (or another file of that name), F5 asks before
 replacing it. It is trusted as the blocks are: your own always, a project's
-once you trusted it, a new one of yours from the start.
+once you trusted it, a new one of yours from the start. A line of a
+traceback in `name.py` leads to the block it came from (selected and
+scrolled to); a block deleted since the run is reported in the status line.
 
 *Edit as Python* above the generated Python turns the tab into a Python
 script, not yet saved: `name.py` (when that is the one F5 wrote), else a
