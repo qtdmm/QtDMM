@@ -631,8 +631,8 @@ void MainWindow::createViews()
     const QString suffix = QFileInfo(path).suffix();
     if (suffix == kWorkspaceSuffix)
       loadWorkspaceFile(path);
-    else if (suffix.compare("py", Qt::CaseInsensitive) == 0)
-      m_scriptsMenu->edit(path);   // a script: into the script editor
+    else if (suffix.compare("py", Qt::CaseInsensitive) == 0 || path.endsWith(".blocks.json", Qt::CaseInsensitive))
+      m_scriptsMenu->edit(path);   // a script, also of blocks: into the script editor
     else if ((suffix.compare("csv", Qt::CaseInsensitive) == 0 || suffix == RecordingFile::kSuffix)
              && RecordingFile::read(path).has_value())
     {

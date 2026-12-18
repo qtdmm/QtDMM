@@ -31,7 +31,11 @@ NewScriptDlg::NewScriptDlg(QWidget *parent)
     button->setIconSize(QSize(48, 48));
     button->setText(t.text);
     button->setToolTip(t.toolTip);
-    button->setFixedSize(180, 120);
+    // wide enough for the longest line in this language and font
+    int width = 180;
+    for (const QString &line : QString(t.text).remove('&').split('\n'))
+      width = qMax(width, button->fontMetrics().horizontalAdvance(line) + 24);
+    button->setFixedSize(width, 120);
     const Choice choice = t.choice;
     connect(button, &QToolButton::clicked, this, [this, choice]
     {
@@ -43,7 +47,7 @@ NewScriptDlg::NewScriptDlg(QWidget *parent)
   row->addStretch(1);
   layout->addLayout(row);
 
-  auto *hint = new QLabel(tr("A script of blocks can become Python later (menu, Convert to Python), "
+  auto *hint = new QLabel(tr("A script of blocks can become Python later (Edit as Python, above its code), "
                              "but not the other way round."), this);
   hint->setWordWrap(true);
   hint->setEnabled(false);   // the grey of a note

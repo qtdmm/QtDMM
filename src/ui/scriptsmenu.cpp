@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/scriptsmenu.h"
 
+#include "automation/core/blockmodel.h"
+#include "automation/ui/newscriptdlg.h"
+
 #include "core/projectfolder.h"
 #include "core/safefile.h"
 #include "core/settings.h"
@@ -20,6 +23,9 @@
 #include <QGuiApplication>
 #include <QDialogButtonBox>
 #include <QInputDialog>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QKeySequenceEdit>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -380,19 +386,38 @@ ScriptRunner *ScriptsMenu::runWithForm(const ScriptLibrary::Entry &entry, const 
 
 void ScriptsMenu::newScript(QWidget *window)
 {
+  // blocks or Python, the tiles of the automation editor
+  NewScriptDlg how(window);
+  if (how.exec() != QDialog::Accepted)
+    return;
+  const bool blocks = how.choice() == NewScriptDlg::Blocks;
   bool ok = false;
   QString name = QInputDialog::getText(window, tr("New script"), tr("Name:"), QLineEdit::Normal, QString(), &ok).trimmed();
   if (!ok || name.isEmpty())
     return;
   name.replace(QRegularExpression(R"([/\\:*?"<>|])"), "_");
-  if (name.endsWith(".py", Qt::CaseInsensitive))
-    name.chop(3);
+  for (const QString &suffix : { QStringLiteral(".blocks.json"), QStringLiteral(".py") })
+    if (name.endsWith(suffix, Qt::CaseInsensitive))
+      name.chop(int(suffix.size()));
   const QString dir = targetDir();
   QDir().mkpath(dir);
-  const QString path = QDir(dir).filePath(name + ".py");
+  const QString path = QDir(dir).filePath(name + (blocks ? ".blocks.json" : ".py"));
   if (QFileInfo::exists(path))
   {
     QMessageBox::warning(window, tr("New script"), tr("%1 exists already.").arg(QDir::toNativeSeparators(path)));
+    return;
+  }
+  if (blocks)
+  {
+    // an empty workspace; F5 writes its Python next to it
+    QJsonObject empty{ { "format", BlockModel::FormatVersion }, { "blocks", QJsonArray() }, { "variables", QJsonArray() } };
+    if (!SafeFile::write(path, QJsonDocument(empty).toJson()))
+    {
+      QMessageBox::warning(window, tr("New script"), tr("Could not write %1.").arg(QDir::toNativeSeparators(path)));
+      return;
+    }
+    Q_EMIT scriptsChanged(dir);
+    edit(path);
     return;
   }
   QString devices;
