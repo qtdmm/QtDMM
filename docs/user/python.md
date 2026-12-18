@@ -152,6 +152,8 @@ file in your own editor; what you save there is read in again.
 A `.blocks.json` opens in the script editor as **blocks**, the way the
 QtDMM Automation Editor shows them: the
 categories, the blocks to drag, the workspace and the Python they make.
+The name of a device or an alarm in a block offers the open devices and
+their alarms to pick; any other name can be typed too.
 **F5** saves the blocks, writes their Python next to them as `name.py` and
 runs that, its output below the blocks. `name.py` says at its top that it
 is written from the blocks: it is the script in the Scripts menu, on the

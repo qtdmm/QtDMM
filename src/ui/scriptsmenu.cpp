@@ -84,6 +84,7 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   connect(m_editor, &ScriptEditor::newRequested, this, [this] { newScript(m_editor); });
   connect(m_editor, &ScriptEditor::settingsRequested, this, &ScriptsMenu::settingsRequested);
   m_editor->setFolder([this] { return targetDir(); });
+  m_editor->setAlarmNames([this] { return m_service->alarmNames(); });
   setTitle(tr("Scripts"));
   setToolTipsVisible(true);
   connect(this, &QMenu::aboutToShow, this, &ScriptsMenu::rebuild);

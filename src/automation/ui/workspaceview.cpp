@@ -11,8 +11,10 @@
 #include <QContextMenuEvent>
 #include <QCoreApplication>
 #include <QGraphicsPathItem>
+#include <QCompleter>
 #include <QInputDialog>
 #include <QLineEdit>
+#include <QTimer>
 #include <QStyle>
 #include <QMenu>
 #include <QMessageBox>
@@ -611,10 +613,30 @@ void WorkspaceView::startInlineEdit(BlockItem *item, const BlockElement *e, Edit
     m_model->setField(m_editBlock, m_editElement->name, text);
   });
   connect(edit, &QLineEdit::editingFinished, this, [this] { finishInlineEdit(true); });
+  // the host's names (open devices, alarms) to pick from
+  QCompleter *completer = nullptr;
+  if (!e->suggest.isEmpty() && m_suggestions)
+    if (const QStringList names = m_suggestions(e->suggest); !names.isEmpty())
+    {
+      completer = new QCompleter(names, edit);
+      completer->setCaseSensitivity(Qt::CaseInsensitive);
+      completer->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+      edit->setCompleter(completer);
+      connect(completer, qOverload<const QString &>(&QCompleter::activated), this, [this](const QString & text)
+      {
+        if (!m_editor)
+          return;
+        m_editor->setText(text);
+        m_model->setField(m_editBlock, m_editElement->name, text);
+        QTimer::singleShot(0, this, [this] { finishInlineEdit(true); });
+      });
+    }
   placeEditor();
   edit->show();
   edit->setFocus();
   edit->selectAll();
+  if (completer)
+    completer->complete();
 }
 
 void WorkspaceView::placeEditor()

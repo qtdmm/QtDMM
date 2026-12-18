@@ -6,9 +6,14 @@
 #include "automation/ui/automation.h"
 #include "automation/ui/automationwindow.h"
 
+#include "automation/core/blockmodel.h"
+#include "automation/ui/blockitem.h"
 #include "automation/ui/findbar.h"
+#include "automation/ui/workspaceview.h"
 #include "automation/ui/codeedit.h"
 
+#include <QCompleter>
+#include <QLineEdit>
 #include <QTabWidget>
 #include <QToolButton>
 #include <QTest>
@@ -141,6 +146,39 @@ private slots:
     QVERIFY(edit->font().pointSizeF() > before);
     w.current()->zoomBy(0);
     QCOMPARE(edit->font().pointSizeF(), before);
+  }
+
+  // a field with "suggest": a click offers the host's names, a pick sets it
+  void suggestedNames()
+  {
+    AutomationWindow w(&m_registry);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    AutomationDocument *doc = w.current();
+    QStringList asked;
+    doc->setSuggestions([&](const QString &kind)
+    {
+      asked << kind;
+      return kind == "device" ? QStringList{ "SPM6103", "UT61E" } : QStringList();
+    });
+    WorkspaceView *view = doc->workspace();
+    Block *block = view->model()->create("qtdmm_device", QPointF(40, 40));
+    QApplication::processEvents();
+    BlockItem *item = view->itemFor(block);
+    QVERIFY(item);
+    QRectF field;
+    for (const auto &part : item->parts())
+      if (part.element && part.element->name == "NAME")
+        field = part.rect;
+    QVERIFY(!field.isEmpty());
+    const QPoint at = view->mapFromScene(item->mapToScene(field.center()));
+    QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, at);
+    QTRY_COMPARE(asked, QStringList{ "device" });
+    auto *edit = view->viewport()->findChild<QLineEdit *>();
+    QVERIFY(edit && edit->completer());
+    QCOMPARE(edit->completer()->model()->rowCount(), 2);
+    emit edit->completer()->activated(QStringLiteral("SPM6103"));
+    QTRY_COMPARE(block->field("NAME"), QStringLiteral("SPM6103"));
   }
 
 private:

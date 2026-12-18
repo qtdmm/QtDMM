@@ -119,6 +119,15 @@ public:
     std::function<void()> clearLimitCount;
   };
   void setSources(Sources sources) { m_sources = std::move(sources); }
+  /// The names of the meter's alarms (the automation editor offers them).
+  QStringList alarmNames() const
+  {
+    QStringList names;
+    if (m_sources.alarms)
+      for (const AlarmState &a : m_sources.alarms())
+        names << a.name;
+    return names;
+  }
 
   explicit ScpiDevice(QObject *parent = nullptr) : QObject(parent) {}
 

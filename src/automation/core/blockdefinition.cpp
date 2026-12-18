@@ -51,6 +51,7 @@ namespace
       e.defaultValue = o.value("default").toVariant().toString();
       e.declares = o.value("declares").toString();
       e.refers = o.value("refers").toString();
+      e.suggest = o.value("suggest").toString();
       if (e.defaultValue.isEmpty() && !e.options.isEmpty())
         e.defaultValue = e.options.first().second;
     }

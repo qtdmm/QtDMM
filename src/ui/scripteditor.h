@@ -51,6 +51,8 @@ public:
   bool        saveAs(const QString &path);
   /// Saves every changed tab; false when one could not.
   bool        saveAll();
+  /// The names of the alarms, offered in the alarm fields of blocks.
+  void        setAlarmNames(std::function<QStringList()> names) { m_alarmNames = std::move(names); }
   /// The folder Open starts in without a file open.
   void        setFolder(std::function<QString()> folder) { m_folder = std::move(folder); }
   /// Typing replaces the text (Ins), in every tab.
@@ -149,6 +151,7 @@ private:
   Settings   *m_settings;
   Runner      m_runner;
   std::function<QStringList()> m_deviceNames;
+  std::function<QStringList()> m_alarmNames;
   std::function<QString()> m_folder;
   EditorOptions m_options;
   QTabWidget *m_tabs;

@@ -535,6 +535,15 @@ ScriptEditor::Tab *ScriptEditor::addTab(const QString &abs, bool blocks)
         qWarning() << "automation:" << error;
     }
     t->blocks = new AutomationDocument(m_registry.get(), t->page);
+    // the open devices and the alarms to pick in the blocks' fields
+    t->blocks->setSuggestions([this](const QString &kind)
+    {
+      if (kind == "device" && m_deviceNames)
+        return m_deviceNames();
+      if (kind == "alarm" && m_alarmNames)
+        return m_alarmNames();
+      return QStringList();
+    });
     t->page->addWidget(t->blocks);
     connect(t->blocks, &AutomationDocument::titleChanged, this, [this, t] { updateTitle(t); });
     connect(t->blocks->undoStack(), &QUndoStack::indexChanged, this, &ScriptEditor::updateActions);
