@@ -68,6 +68,13 @@ int main(int argc, char **argv)
   }
   const QString package = QString::fromLocal8Bit(argv[1]);
   ScriptNode::setRunnerSetup([package](ScriptRunner &r, const QString &) { r.setPackageDir(package); return QString(); });
+  // the script's stderr into the test log: a failing start on a CI runner says why
+  ScriptNode::setStarted([](ScriptRunner *r, const QString &) {
+    QObject::connect(r, &ScriptRunner::output, [](const QString &text, bool isError) {
+      if (isError)
+        qInfo().noquote() << "script:" << text.trimmed();
+    });
+  });
   QTemporaryDir tmp;
   const QDir dir(tmp.path());
 
