@@ -24,6 +24,7 @@
 #include <QtMath>
 
 #include <algorithm>
+#include <utility>
 #include <cmath>
 
 using namespace BlockMetrics;
@@ -202,6 +203,11 @@ void WorkspaceView::paintZoomButtons(QPainter *p) const
   }
 }
 
+QString WorkspaceView::trashTip()
+{
+  return tr("Drag blocks here to delete them");
+}
+
 bool WorkspaceView::pressZoomButton(QPoint viewPos)
 {
   // around the middle of the view, as the buttons are not where one looks
@@ -230,6 +236,11 @@ bool WorkspaceView::viewportEvent(QEvent *event)
   if (event->type() == QEvent::ToolTip)
   {
     const auto *help = static_cast<QHelpEvent *>(event);
+    if (trashRect().contains(help->pos()))
+    {
+      QToolTip::showText(help->globalPos(), trashTip(), viewport());
+      return true;
+    }
     const int b = zoomButtonAt(help->pos());
     if (b != NoZoomButton)
     {
@@ -279,6 +290,11 @@ void WorkspaceView::mousePressEvent(QMouseEvent *e)
     return;
   }
   if (pressZoomButton(e->pos()))
+    return;
+  // a click on the trash does nothing: on release it says what it is for
+  // (a tooltip shown on press goes with the release)
+  m_trashClicked = trashRect().contains(e->pos());
+  if (m_trashClicked)
     return;
   BlockItem *item = blockItemAt(e->pos());
   if (!item)
@@ -392,6 +408,12 @@ void WorkspaceView::drop(QPoint viewPos)
 
 void WorkspaceView::mouseReleaseEvent(QMouseEvent *e)
 {
+  if (std::exchange(m_trashClicked, false))
+  {
+    if (trashRect().contains(e->pos()))
+      QToolTip::showText(e->globalPosition().toPoint(), trashTip(), viewport());
+    return;
+  }
   if (dragMode() == ScrollHandDrag)
   {
     QGraphicsView::mouseReleaseEvent(e);

@@ -47,6 +47,8 @@ public:
   void resetZoom();
   /// Puts all root stacks below each other at the left.
   void cleanUp();
+  /// What the trash is for: a click on it shows it, as hovering does.
+  static QString trashTip();
   /// Scrolls so the blocks are in view.
   void showBlocks();
   /// Selects the block with @p id and scrolls to it; false if there is none.
@@ -130,6 +132,7 @@ private:
   bool m_spawned = false;
   QJsonObject m_before;
   Block *m_selected = nullptr;
+  bool m_trashClicked = false;
   qreal m_topZ = 1;
   bool m_trashHot = false;
 

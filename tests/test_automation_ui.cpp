@@ -15,6 +15,7 @@
 #include <QCompleter>
 #include <QLineEdit>
 #include <QTabWidget>
+#include <QToolTip>
 #include <QToolButton>
 #include <QTest>
 #include <QUndoGroup>
@@ -185,6 +186,42 @@ private slots:
     QCOMPARE(view->transform().m11(), 1.0);
     QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, at(0));
     QVERIFY(view->transform().m11() < 0.9);
+  }
+
+  // a block dragged onto the trash is deleted (undoable)
+  void dragToTrash()
+  {
+    AutomationWindow w(&m_registry);
+    w.resize(900, 600);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    AutomationDocument *doc = w.current();
+    WorkspaceView *view = doc->workspace();
+    Block *block = view->model()->create("text_print", QPointF(40, 40));
+    QApplication::processEvents();
+    BlockItem *item = view->itemFor(block);
+    QVERIFY(item);
+    const QPoint from = view->mapFromScene(item->mapToScene(QPointF(6, 6)));
+    const QRect v = view->viewport()->rect();
+    const QPoint to(v.right() - 18 - 22, v.bottom() - 18 - 22);
+    const auto send = [&](QEvent::Type type, QPoint pos, Qt::MouseButtons buttons)
+    {
+      QMouseEvent e(type, pos, view->viewport()->mapToGlobal(pos), Qt::LeftButton, buttons, Qt::NoModifier);
+      QApplication::sendEvent(view->viewport(), &e);
+    };
+    send(QEvent::MouseButtonPress, from, Qt::LeftButton);
+    for (int i = 1; i <= 10; ++i)
+      send(QEvent::MouseMove, from + (to - from) * i / 10, Qt::LeftButton);
+    send(QEvent::MouseButtonRelease, to, Qt::NoButton);
+    QApplication::processEvents();
+    QVERIFY(!view->model()->blocks().contains(block));
+    QVERIFY(doc->undoStack()->canUndo());
+    // a click on the trash deletes nothing, it says what the trash is for
+    const int count = int(view->model()->blocks().size());
+    QTest::mouseClick(view->viewport(), Qt::LeftButton, {}, to);
+    QCOMPARE(int(view->model()->blocks().size()), count);
+    QTRY_VERIFY(QToolTip::isVisible());
+    QCOMPARE(QToolTip::text(), WorkspaceView::trashTip());
   }
 
   void suggestedNames()
