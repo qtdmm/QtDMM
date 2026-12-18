@@ -261,7 +261,11 @@ QList<ScriptLibrary::Entry> ScriptService::catalog() const
 {
   if (!m_settings)
     return {};
-  return ScriptLibrary::list(m_project ? m_project() : QString(), m_settings->configDir());
+  // blocks only once their Python is written (F5 or the Scripts menu):
+  // without a window nobody could be asked before replacing a file
+  QList<ScriptLibrary::Entry> all = ScriptLibrary::list(m_project ? m_project() : QString(), m_settings->configDir());
+  all.removeIf([](const ScriptLibrary::Entry &e) { return !e.blocks.isEmpty() && !QFileInfo::exists(e.path); });
+  return all;
 }
 
 ScriptLibrary::Entry ScriptService::find(const QString &name) const

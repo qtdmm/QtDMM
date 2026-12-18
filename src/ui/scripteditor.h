@@ -78,6 +78,10 @@ public:
   static QString generatedPython(const QString &blocksName, const QString &code);
   /// @p path is a file generatedPython() wrote and nobody changed since.
   static bool isUntouchedGenerated(const QString &path);
+  /// The Scripts menu runs blocks: x.py from the saved @p blocksPath, as F5
+  /// writes it (asked before replacing a file that is not ours, on @p ask);
+  /// empty when not written.
+  QString writeBlocksPython(const QString &blocksPath, QWidget *ask);
   /// The line of a traceback that names @p file: its line number, else 0.
   static int  tracebackLine(const QString &line, const QString &file);
   /// Opens @p path in the system's editor; false when none opened it. On
@@ -122,6 +126,9 @@ private:
   /// F5 on blocks: x.py from x.blocks.json (asked before replacing a file
   /// that is not an untouched one of ours); empty when not written.
   QString     writePython(Tab *tab);
+  /// x.py next to @p blocksPath with @p code and the head; generated() then.
+  QString     writeGenerated(const QString &blocksPath, const QString &code, QWidget *ask);
+  BlockRegistry *registry();
   /// Reads the file of @p tab into its editor; false when it cannot be read.
   bool        load(Tab *tab);
   /// Writes the text of @p tab to @p path.

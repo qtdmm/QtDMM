@@ -465,6 +465,51 @@ int main(int argc, char **argv)
     menu.editor()->close();
   }
 
+  // blocks in the Scripts menu: one entry each, its Python written when it
+  // runs; an x.py changed by hand is a script of its own
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("menu-blocks", cfgDir.path());
+    ScpiServer scpi;
+    ScriptService service(&scpi);
+    QWidget window;
+    ScriptsMenu menu(&service, &cfg, [] { return QString(); }, &window);
+    const QString own = ScriptLibrary::ownDir(cfg.configDir());
+    QDir().mkpath(own);
+    const QString blocks = QDir(own).filePath("hello.blocks.json");
+    const QString py = QDir(own).filePath("hello.py");
+    check(QFile::copy(":/automation/samples/hello.blocks.json", blocks)
+          && QFile::setPermissions(blocks, QFile::ReadOwner | QFile::WriteOwner), "menu: wrote hello.blocks.json");
+    const auto ownOnes = [&]
+    {
+      QList<ScriptLibrary::Entry> out = ScriptLibrary::list(QString(), cfg.configDir());
+      out.removeIf([](const ScriptLibrary::Entry &e) { return e.origin != ScriptLibrary::Own; });
+      return out;
+    };
+    QList<ScriptLibrary::Entry> all = ownOnes();
+    check(all.size() == 1 && all[0].blocks == blocks && all[0].path == py && all[0].name == "hello",
+          "menu: blocks listed before they ever ran");
+    check(menu.entryFor(blocks).path == blocks && menu.entryFor(blocks).origin == ScriptLibrary::Own,
+          "menu: the blocks' own entry, to ask about trust");
+    Q_EMIT menu.aboutToShow();
+    QStringList titles;
+    for (QAction *a : menu.actions())
+      if (a->menu())
+        titles << a->text();
+    check(titles.contains("hello"), "menu: shown in the Scripts menu: " + titles.join(','));
+    check(menu.editor()->writeBlocksPython(blocks, &window) == py && ScriptLibrary::isGeneratedFromBlocks(py),
+          "menu: the Python of the blocks written");
+    all = ownOnes();
+    check(all.size() == 1 && all[0].blocks == blocks, "menu: the written x.py is no entry of its own");
+    {
+      QFile hand(py);
+      check(hand.open(QIODevice::Append) && hand.write("# by hand\n") > 0, "menu: hello.py changed by hand");
+    }
+    all = ownOnes();
+    check(all.size() == 2, "menu: a hand-changed x.py is a script of its own");
+    menu.editor()->close();
+  }
+
   // the Scripts menu's buttons: on the toolbar, a key, gone again
   {
     QTemporaryDir cfgDir;

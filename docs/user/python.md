@@ -89,7 +89,10 @@ The toolbar button **Scripts** runs scripts from inside QtDMM; no
 Each has *Run*, *Ask before running*, *May switch outputs*, *On the toolbar* (a button on the toolbar right after
 *Scripts*), *Key...* (a key that runs it; one another command has is
 refused), *Edit* and *Delete...* (to the trash, after asking; its button
-and key go too). In the project view the folder *Scripts* holds them: a
+and key go too). A script of blocks is one entry with the blocks' icon:
+*Run* writes its Python (`name.py`, as F5 does) and runs it, *Edit* opens
+the blocks, *Delete...* takes the blocks and that `name.py`. A `name.py`
+changed by hand is a script of its own. In the project view the folder *Scripts* holds them: a
 script opens in the script editor with a double click, and *Run script*
 runs it. *New script...* asks how you want to write it: with **blocks**
 (an empty `name.blocks.json`) or in **Python** (a small start with the names
