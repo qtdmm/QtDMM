@@ -149,6 +149,24 @@ private slots:
   }
 
   // a field with "suggest": a click offers the host's names, a pick sets it
+  // a traceback's block: selected and in view; an id that is not there: false
+  void showBlock()
+  {
+    AutomationWindow w(&m_registry);
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    QVERIFY(w.openFile(":/automation/samples/hello.blocks.json"));
+    WorkspaceView *view = w.current()->workspace();
+    const QVector<Block *> blocks = view->model()->blocks();
+    QVERIFY(blocks.size() > 2);
+    Block *target = blocks.last();
+    QVERIFY(view->showBlock(target->id));
+    QVERIFY(view->itemFor(target)->isSelected());
+    QVERIFY(!view->itemFor(blocks.first())->isSelected());
+    QVERIFY(!view->showBlock(0));
+    QVERIFY(!view->showBlock(99999));
+  }
+
   void suggestedNames()
   {
     AutomationWindow w(&m_registry);

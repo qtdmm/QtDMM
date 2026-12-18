@@ -14,6 +14,9 @@
 #include "testutil.h"
 #include "automation/ui/automation.h"
 #include "automation/ui/automationdocument.h"
+#include "automation/ui/workspaceview.h"
+#include "automation/core/blockmodel.h"
+#include "automation/core/blockdefinition.h"
 #include "automation/ui/codeedit.h"
 #include "automation/ui/findbar.h"
 #include "automation/ui/pythonhighlighter.h"
@@ -253,6 +256,53 @@ int main(int argc, char **argv)
     QFile mine(dir.filePath("b.py"));
     check(mine.open(QIODevice::ReadOnly) && mine.readAll() == "# mine\n", "edit as Python: b.py untouched");
     editor.currentEdit()->document()->setModified(false);
+    editor.close();
+  }
+
+  // blocks: a traceback line of their x.py links to the block it came from;
+  // a block deleted since the run: a note in the status line
+  {
+    QTemporaryDir cfgDir;
+    Settings cfg("editor-traceback", cfgDir.path());
+    ScriptRunner runner;
+    ScriptEditor editor(&cfg, [&](const QString &, auto started) { started(&runner); },
+                        [] { return QStringList(); }, nullptr);
+    const QString blocks = dir.filePath("tb.blocks.json");
+    check(QFile::copy(":/automation/samples/hello.blocks.json", blocks)
+          && QFile::setPermissions(blocks, QFile::ReadOwner | QFile::WriteOwner), "wrote tb.blocks.json");
+    check(editor.open(blocks) && editor.currentBlocks(), "traceback: blocks open");
+    editor.run();
+    const QString py = QFileInfo(dir.filePath("tb.py")).absoluteFilePath();
+    QFile pyFile(py);
+    check(pyFile.open(QIODevice::ReadOnly), "traceback: tb.py written");
+    const QStringList pyLines = QString::fromUtf8(pyFile.readAll()).split('\n');
+    const int answer = int(pyLines.indexOf("answer = 42")) + 1;
+    check(answer > 0, "traceback: the line in tb.py");
+    Q_EMIT runner.output(QString("Traceback (most recent call last):\n  File \"%1\", line %2, in <module>\n"
+                                 "  File \"/usr/lib/python3/x.py\", line 3, in f\nValueError: x\n").arg(py).arg(answer), true);
+    QTextBrowser *out = nullptr;
+    for (QTextBrowser *b : editor.findChildren<QTextBrowser *>())
+      if (!b->document()->isEmpty())
+        out = b;
+    QStringList hrefs;
+    for (QTextBlock tb = out ? out->document()->begin() : QTextBlock(); tb.isValid(); tb = tb.next())
+      for (auto it = tb.begin(); !it.atEnd(); ++it)
+        if (it.fragment().charFormat().isAnchor())
+          hrefs << it.fragment().charFormat().anchorHref();
+    check(hrefs.size() == 2 && hrefs[0].startsWith("block:") && hrefs[1].startsWith("file:"),
+          "traceback: our line a block link, the other file a file link: " + hrefs.join(' '));
+    WorkspaceView *view = editor.currentBlocks()->workspace();
+    Block *variable = nullptr;
+    for (Block *b : view->model()->blocks())
+      if (QString("block:%1").arg(b->id) == hrefs.value(0))
+        variable = b;
+    check(variable && variable->def->type == "variables_set", "traceback: the link names the set block");
+    Q_EMIT out->anchorClicked(QUrl(hrefs.value(0)));
+    check(variable && view->itemFor(variable)->isSelected(), "traceback: a click selects the block");
+    view->model()->remove(variable);
+    Q_EMIT out->anchorClicked(QUrl(hrefs.value(0)));
+    check(!editor.statusBar()->currentMessage().isEmpty(), "traceback: a deleted block: a note");
+    editor.currentBlocks()->undoStack()->setClean();
     editor.close();
   }
 

@@ -8,6 +8,7 @@
 #include "automation/core/blockregistry.h"
 #include "automation/ui/automation.h"
 #include "automation/ui/automationdocument.h"
+#include "automation/ui/workspaceview.h"
 #include "automation/ui/codeedit.h"
 #include "automation/ui/findbar.h"
 #include "ui/plaintext.h"
@@ -60,6 +61,8 @@ struct ScriptEditor::Tab
   QPointer<ScriptRunner> runner;
   bool           crlf = false;      ///< the file's lines end with CR LF (kept)
   bool           isUtf8 = true;     ///< else only to read: saving would spoil it
+  QString        runPython;         ///< blocks: the x.py of the last F5
+  QVector<int>   runLines;          ///< blocks: block id of each line of its code
 };
 
 namespace
@@ -576,6 +579,11 @@ ScriptEditor::Tab *ScriptEditor::addTab(const QString &abs, bool blocks)
     // line:<n> in this file, else the file at a line
     if (url.scheme() == "line" && t->edit)
       t->edit->goToLine(url.path().toInt());
+    else if (url.scheme() == "block" && t->blocks)
+    {
+      if (!t->blocks->workspace()->showBlock(url.path().toInt()))
+        statusBar()->showMessage(tr("This block is no longer there."), kMessageMs);
+    }
     else if (url.isLocalFile() && open(url.toLocalFile()))
       if (CodeEdit *e = currentEdit())
         e->goToLine(url.fragment().toInt());
@@ -933,12 +941,16 @@ QString ScriptEditor::writePython(Tab *tab)
       return QString();
     }
   QString why;
-  if (!SafeFile::write(path, generatedPython(QFileInfo(tab->path).fileName(), tab->blocks->python()).toUtf8(), &why))
+  QVector<int> lines;
+  const QString code = tab->blocks->python(&lines);
+  if (!SafeFile::write(path, generatedPython(QFileInfo(tab->path).fileName(), code).toUtf8(), &why))
   {
     QMessageBox::warning(this, tr("Script editor"),
                          plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), why)));
     return QString();
   }
+  tab->runPython = path;
+  tab->runLines = lines;
   Q_EMIT generated(tab->path, path);
   return path;
 }
@@ -1015,7 +1027,14 @@ void ScriptEditor::appendOutput(Tab *tab, const QString &text, bool isError)
       link.setFontUnderline(true);
       QUrl url = QUrl::fromLocalFile(m.captured(1));
       url.setFragment(m.captured(2));
-      link.setAnchorHref(n > 0 ? QString("line:%1").arg(n) : url.toString());
+      // blocks: a line of their x.py points at the block it came from
+      static const int head = int(generatedPython(QString(), QString()).count('\n'));
+      const int py = tab->blocks ? tracebackLine(line, tab->runPython) : 0;
+      const int block = py > head ? tab->runLines.value(py - head - 1) : 0;
+      if (block > 0)
+        link.setAnchorHref(QString("block:%1").arg(block));
+      else
+        link.setAnchorHref(n > 0 ? QString("line:%1").arg(n) : url.toString());
       c.insertText(m.captured(0), link);
       c.insertText(line.mid(m.capturedEnd()), f);
     }

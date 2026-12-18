@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <QVector>
 #include <QWidget>
 
 #include <functional>
@@ -75,6 +76,9 @@ public:
   QByteArray contents() const;
   /// The Python of the blocks (Blocks mode), or the text (Python mode).
   QString python() const;
+  /// Blocks mode: the Python and, in @p lineBlocks, the block id of each of
+  /// its lines (0: none); see PythonGenerator::lineBlocks().
+  QString python(QVector<int> *lineBlocks) const;
   /// Asks to save when modified; false if the user cancelled.
   bool maybeSave();
   void exportPython();

@@ -734,6 +734,18 @@ void WorkspaceView::select(Block *b)
     item->setSelected(true);
 }
 
+bool WorkspaceView::showBlock(int id)
+{
+  const QVector<Block *> all = m_model->blocks();
+  const auto it = std::find_if(all.begin(), all.end(), [id](const Block *b) { return b->id == id; });
+  if (id == 0 || it == all.end())
+    return false;
+  select(*it);
+  if (BlockItem *item = m_items.value(*it))
+    ensureVisible(item, 40, 40);
+  return true;
+}
+
 void WorkspaceView::deleteBlock(Block *b)
 {
   if (!b)

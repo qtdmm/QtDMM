@@ -651,7 +651,7 @@
     </message>
     <message>
         <location filename="../../../src/automation/ui/automationdocument.cpp" line="109"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="301"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="311"/>
         <source>Edit as Python</source>
         <translation>Editar como Python</translation>
     </message>
@@ -691,39 +691,39 @@
         <translation>No se pudo guardar %1: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="247"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="257"/>
         <source>Save blocks</source>
         <translation>Guardar bloques</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="247"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="257"/>
         <source>Save Python script</source>
         <translation>Guardar script de Python</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="248"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="258"/>
         <source>Blocks (*.blocks.json)</source>
         <translation>Bloques (*.blocks.json)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="248"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="346"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="258"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="356"/>
         <source>Python (*.py)</source>
         <translation>Python (*.py)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="261"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="277"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="271"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="287"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="261"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="271"/>
         <source>Could not open %1: %2</source>
         <translation>No se pudo abrir %1: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="302"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="312"/>
         <source>Edit this script as Python?
 
 There is no way back to the blocks: they cannot be made from the Python again. A blocks file already saved stays as it is; the Python is saved as a file of its own.</source>
@@ -732,13 +732,13 @@ There is no way back to the blocks: they cannot be made from the Python again. A
 No hay vuelta atrás a los bloques: no se pueden crear de nuevo a partir del Python. Un archivo de bloques ya guardado queda como está; el Python se guarda como un archivo propio.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="346"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="352"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="356"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="362"/>
         <source>Export Python</source>
         <translation>Exportar Python</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="352"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="362"/>
         <source>Could not write %1: %2</source>
         <translation>No se pudo escribir %1: %2</translation>
     </message>
@@ -1046,8 +1046,8 @@ No hay vuelta atrás a los bloques: no se pueden crear de nuevo a partir del Pyt
     <name>WorkspaceView</name>
     <message>
         <location filename="../../../src/automation/ui/workspaceview.cpp" line="270"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="758"/>
         <location filename="../../../src/automation/ui/workspaceview.cpp" line="770"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="782"/>
         <source>Delete block</source>
         <translation>Borrar bloque</translation>
     </message>
@@ -1134,39 +1134,39 @@ No hay vuelta atrás a los bloques: no se pueden crear de nuevo a partir del Pyt
     </message>
     <message>
         <location filename="../../../src/automation/ui/workspaceview.cpp" line="706"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="859"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="864"/>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="872"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="871"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="876"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="884"/>
         <source>New variable</source>
         <translation>Nueva variable</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="769"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="781"/>
         <source>Duplicate</source>
         <translation>Duplicar</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="777"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="789"/>
         <source>Duplicate block</source>
         <translation>Duplicar bloque</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="783"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="795"/>
         <source>Clean up blocks</source>
         <translation>Ordenar bloques</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="839"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="851"/>
         <source>Clean up</source>
         <translation>Ordenar</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="859"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="871"/>
         <source>Name:</source>
         <translation>Nombre:</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/workspaceview.cpp" line="865"/>
+        <location filename="../../../src/automation/ui/workspaceview.cpp" line="877"/>
         <source>“%1” is not a valid name: letters, digits and _, not starting with a digit.</source>
         <translation>«%1» no es un nombre válido: letras, dígitos y _, sin empezar por un dígito.</translation>
     </message>
