@@ -123,7 +123,7 @@
     {"type": "procedures_def", "category": "Functions", "colour": "#8e5ba6", "shape": "hat",
      "rows": [[{"label": "to", "context": "to do something: the function"}, {"field": "NAME", "kind": "identifier", "default": "do_something"}],
               [{"statements": "DO"}]],
-     "python": "def {NAME}():\n    {DO}"},
+     "python": "def {NAME}():\n    {GLOBALS}\n    {DO}"},
     {"type": "procedures_call", "category": "Functions", "colour": "#8e5ba6",
      "rows": [[{"label": "call"}, {"field": "NAME", "kind": "identifier", "default": "do_something"}]],
      "python": "{NAME}()"},

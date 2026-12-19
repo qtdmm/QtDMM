@@ -100,6 +100,7 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   // the service knows the same scripts and decisions (QTDMM:SCRipt);
   // a script started from outside shows its output here as well
   m_service->setContext(settings, m_project);
+  m_service->setBlocksWriter([this](const QString &blocks) { return !m_editor->writeBlocksPython(blocks, parentWidget()).isEmpty(); });
   connect(m_service, &ScriptService::runningChanged, this, &ScriptsMenu::updateButtonStates);
   connect(m_service, &ScriptService::remoteStarted, this,
           [this](ScriptRunner *runner, const QString &name) { m_console->addRun(runner, name); });

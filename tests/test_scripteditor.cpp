@@ -436,6 +436,26 @@ int main(int argc, char **argv)
       QFile::remove(theirs);
       QFile::remove(other);
     }
+    {
+      // a project's logic node of blocks, trusted: saved, its x.py is trusted
+      // too, so the node starts after a restart (R29-01)
+      const QString blocks = QDir(scripts).filePath("count.blocks.json");
+      const QString py = QDir(scripts).filePath("count.py");
+      QFile src(":/automation/samples/node_count.blocks.json");
+      QFile f(blocks);
+      // a blank line more: the editor writes it otherwise, a new hash
+      check(src.open(QIODevice::ReadOnly) && f.open(QIODevice::WriteOnly) && f.write(src.readAll() + "\n\n") > 0,
+            "wrote a project's node blocks");
+      f.close();
+      ScriptLibrary lib(&cfg);
+      lib.trust(blocks);
+      menu.edit(blocks);
+      check(menu.editor()->save() && QFileInfo::exists(py) && lib.isTrusted(menu.entryFor(py)),
+            "scripts: a trusted node of blocks, saved: its Python trusted");
+      menu.editor()->discard(blocks);
+      QFile::remove(blocks);
+      QFile::remove(py);
+    }
     // a name that is HTML shows as it is
     const QString html = "<b>measure<!--.py";
     QTextDocument shown;

@@ -2923,14 +2923,25 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   ScriptService *service = m_session->host()->scripts();
   Settings *settings = m_wid->settings();
   ScriptNodeEditor::Host host;
-  // the project's scripts and one's own, Python only (blocks are no node yet)
+  // the project's scripts and one's own; of blocks only logic nodes
   host.scripts = [settings]
   {
+    // a logic node block in them (R29-03)
+    const auto isNode = [](const QString &blocks)
+    {
+      QFile f(blocks);
+      return f.open(QIODevice::ReadOnly) && f.readAll().contains("\"qtdmm_node\"");
+    };
+    // an x.py changed by hand runs as it is: listed as itself, not as blocks
+    const auto ofBlocks = [&isNode](const ScriptLibrary::Entry &e)
+    {
+      return isNode(e.blocks) && (!QFileInfo::exists(e.path) || ScriptLibrary::isGeneratedFromBlocks(e.path));
+    };
     QList<ScriptNodeEditor::Script> out;
     for (const ScriptLibrary::Entry &e : ScriptLibrary::list(ProjectFolder::current(), settings->configDir()))
-      if (e.origin != ScriptLibrary::Example)
+      if (e.origin != ScriptLibrary::Example && (e.blocks.isEmpty() || ofBlocks(e)))
       {
-        // blocks: their x.py, written when they are saved
+        // blocks: their x.py, written before the node starts
         const QString name = e.blocks.isEmpty() ? e.name : tr("%1 (blocks)").arg(e.name);
         out << ScriptNodeEditor::Script { e.origin == ScriptLibrary::Project ? tr("%1 (project)").arg(name) : name, e.path };
       }
@@ -2983,9 +2994,12 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   host.edit = [this](const QString &path)
   {
     // a script of blocks: the blocks, not the Python written from them
-    const QString blocks = path.chopped(3) + QStringLiteral(".blocks.json");
+    // (also when x.py is not written yet)
+    const QString blocks = path.endsWith(".py") ? path.chopped(3) + QStringLiteral(".blocks.json") : QString();
+    const bool ofBlocks = !blocks.isEmpty() && QFileInfo::exists(blocks)
+                          && (!QFileInfo::exists(path) || ScriptLibrary::isGeneratedFromBlocks(path));
     if (m_scriptsMenu)
-      m_scriptsMenu->edit(path.endsWith(".py") && QFileInfo::exists(blocks) && ScriptLibrary::isGeneratedFromBlocks(path) ? blocks : path);
+      m_scriptsMenu->edit(ofBlocks ? blocks : path);
   };
   host.isTrusted = [service, settings](const QString &path) { return ScriptLibrary(settings).isTrusted(service->entryOf(path)); };
   host.trust = [settings](const QString &path) { ScriptLibrary(settings).trust(path); };

@@ -70,5 +70,21 @@ class NodeTest(unittest.TestCase):
         self.assertIn("not a dict", lines[1]["error"])
 
 
+class SetupPrint(unittest.TestCase):
+    def test_print_before_run(self):
+        """As QtDMM's node, a print() before run() goes to stderr, not into
+        the protocol (R29-04)."""
+        import os
+        import subprocess
+        script = ("import qtdmm.node as node\nprint('setup')\n"
+                  "@node.step\ndef s(v, t):\n    return {}\nnode.run(outputs={'y': ''})\n")
+        env = dict(os.environ, QTDMM_NODE="1",
+                   PYTHONPATH=str(Path(__file__).resolve().parent.parent))
+        p = subprocess.run([sys.executable, "-c", script], input="", capture_output=True,
+                           text=True, env=env, timeout=30)
+        self.assertEqual(p.stdout.splitlines(), ['{"outputs": [["y", ""]]}'])
+        self.assertIn("setup", p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

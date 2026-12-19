@@ -640,11 +640,12 @@ bool ScriptEditor::saveTab(Tab *tab)
     m_watcher->removePath(tab->path);
     m_watcher->addPath(tab->path);
     statusBar()->showMessage(tr("Saved %1").arg(QDir::toNativeSeparators(tab->path)), kMessageMs);
+    // saved first: it trusts the new blocks, which their Python then takes
+    Q_EMIT saved(tab->path);
     // a logic node of blocks: its x.py at once, the script node runs that
     // (a restart of the node takes the new one)
     if (const QString code = tab->blocks->python(); code.contains("import qtdmm.node as node"))
       writeGenerated(tab->path, code, this);
-    Q_EMIT saved(tab->path);
     return true;
   }
   if (tab->edit->isReadOnly())

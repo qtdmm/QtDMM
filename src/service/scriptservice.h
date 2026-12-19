@@ -47,6 +47,11 @@ public:
   /// The entry of the script at @p path: project, own or example by its
   /// folder; anywhere else a project's (asked about before it runs).
   ScriptLibrary::Entry entryOf(const QString &path) const;
+  /// Writes the Python of the blocks at the path given; false when it could
+  /// not. A script node runs x.py: brought up to date from x.blocks.json
+  /// before it starts (R29-02). Set by the UI, which holds the blocks.
+  using BlocksWriter = std::function<bool(const QString &blocksPath)>;
+  void setBlocksWriter(BlocksWriter writer) { m_blocksWriter = std::move(writer); }
 
   /// How a start without asking anyone went (QTDMM:SCRipt:RUN).
   enum class Start { Started, Unknown, NotApproved, Running, Failed };
@@ -97,6 +102,7 @@ Q_SIGNALS:
   void        remoteStarted(ScriptRunner *runner, const QString &name);
 
 private:
+  BlocksWriter m_blocksWriter;
   /// Folders a script may import from (ScriptRunner::setImportDirs()).
   QStringList importDirs() const;
   /// describe()'s start: the answer when there is one without asking the
