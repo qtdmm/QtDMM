@@ -66,4 +66,5 @@ private:
   DmmResponse displayed(const unsigned char *frame, const char *prefix);
   bool m_hold = false;   ///< HOLD of the last main frame, for the second display's frames
   bool m_loz = false;    ///< the last main frame was LoZ V (UT61+): REL does nothing there
+  bool m_lpfV = false;   ///< the last main frame was LPF V (UT61+): fixed on its top range
 };

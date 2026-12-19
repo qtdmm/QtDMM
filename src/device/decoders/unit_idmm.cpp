@@ -138,6 +138,7 @@ const Function kFunctions61Plus[] = {
 };
 constexpr int kFunctionCount61Plus = int(sizeof(kFunctions61Plus) / sizeof(kFunctions61Plus[0]));
 constexpr int kLozV61Plus = 21;   // LoZ V in kFunctions61Plus
+constexpr int kLpfV61Plus = 24;   // LPF V in kFunctions61Plus
 
 // The UT202BT clamp: no dial, colour keys pick the function. Its functions
 // and ranges as UNI-T's app has them (asset funOl1_UT202BT.json) with the
@@ -264,6 +265,11 @@ bool DecoderUniTiDMM::keyWorks(const QString &key, const QString &model, const R
     return !noRelMinMax && !reading.temperature() && !m_loz;
   if (key == QLatin1String("minmax"))
     return !noRelMinMax && q != Quantity::Capacitance;
+  // a UT61E+ in LPF V stays on 1000 V whatever RANGE or AUTO is sent
+  // (dmm-tools 6b2a502, family spec §3.1)
+  if (m_lpfV && (key == QLatin1String("range") || key == QLatin1String("auto"))
+      && (model.startsWith(QLatin1String("UT61E+")) || model.startsWith(QLatin1String("UT161E"))))
+    return false;
   return true;
 }
 
@@ -345,6 +351,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderUniTiDMM::decode(const QByteArray 
   }
   m_result.hold = m_hold = flagsA & 0x02;
   m_loz = plus && fn == kLozV61Plus;
+  m_lpfV = plus && fn == kLpfV61Plus;
   m_result.lowBat = flagsB & 0x02;   // B bit 1: low battery (UNI-T's app)
   // the meter's other keys: A bit3 MAX, bit2 MIN, bit0 REL; C bit2/bit1 peak
   // max/min
