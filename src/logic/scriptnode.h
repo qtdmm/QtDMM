@@ -44,6 +44,7 @@ public:
   void setRunning(bool running) override;
   void reset() override;
   QString problem() const override { return m_problem; }
+  QString problemBrief() const override { return m_brief; }
   QList<Control> controls() const override;
   bool checked(const QString &id) const override;
   void press(const QString &id) override;
@@ -99,12 +100,13 @@ private:
   void        ask(const Context &ctx);
   void        onLine(const QByteArray &line);
   void        onTimeout();
-  void        setProblem(const QString &problem);
+  void        setProblem(const QString &problem, const QString &brief = QString());
 
   QString     m_script;
   int         m_timeoutMs = kDefaultTimeoutMs;
   QList<Output> m_outputs;
   QString     m_problem;
+  QString     m_brief;
   QPointer<ScriptRunner> m_runner;
   std::unique_ptr<QObject> m_owner;   ///< parent of the runner and the timer
   QTimer     *m_timer = nullptr;

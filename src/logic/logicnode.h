@@ -101,6 +101,8 @@ public:
   /// What is wrong with the last computation besides old inputs (a reading
   /// in another unit than the integral's); the runner shows it as its state.
   virtual QString problem() const { return {}; }
+  /// problem() in a few words, for a display (empty: problem() itself).
+  virtual QString problemBrief() const { return {}; }
   /// The keys, switches and LEDs of its front panel, left to right; none
   /// by default (a formula: its panel has the status LED and the gear only).
   virtual QList<Control> controls() const { return {}; }

@@ -169,7 +169,7 @@ void ScriptNode::start()
   const QString path = scriptPath();
   if (path.isEmpty())
   {
-    setProblem(QCoreApplication::translate("ScriptNode", "No script chosen."));
+    setProblem(QCoreApplication::translate("ScriptNode", "No script chosen."), QCoreApplication::translate("ScriptNode", "No script"));
     return;
   }
   auto *runner = new ScriptRunner(m_owner.get());
@@ -177,13 +177,15 @@ void ScriptNode::start()
   if (const QString refused = runnerSetup() ? runnerSetup()(*runner, path) : QString(); !refused.isEmpty())
   {
     delete runner;
-    setProblem(refused);
+    // the setup's refusal: a brief first line, then the whole sentence
+    const qsizetype nl = refused.indexOf('\n');
+    setProblem(nl < 0 ? refused : refused.mid(nl + 1), nl < 0 ? QString() : refused.left(nl));
     return;
   }
   if (!QFileInfo::exists(path))
   {
     delete runner;
-    setProblem(QCoreApplication::translate("ScriptNode", "The script %1 is not there.").arg(QDir::toNativeSeparators(path)));
+    setProblem(QCoreApplication::translate("ScriptNode", "The script %1 is not there.").arg(QDir::toNativeSeparators(path)), QCoreApplication::translate("ScriptNode", "Script missing"));
     return;
   }
   runner->setLineMode(true);
@@ -201,7 +203,8 @@ void ScriptNode::start()
     m_ready = false;
     if (m_running)
     {
-      setProblem(crashed ? QCoreApplication::translate("ScriptNode", "The script crashed.") : QCoreApplication::translate("ScriptNode", "The script ended (exit code %1).").arg(code));
+      setProblem(crashed ? QCoreApplication::translate("ScriptNode", "The script crashed.") : QCoreApplication::translate("ScriptNode", "The script ended (exit code %1).").arg(code),
+                 QCoreApplication::translate("ScriptNode", "Script ended"));
       // what was asked: a gap
       if (const std::optional<Asked> asked = std::exchange(m_asked, std::nullopt))
         deliverLater({}, asked->t, asked->wall);
@@ -211,7 +214,7 @@ void ScriptNode::start()
   setProblem(QCoreApplication::translate("ScriptNode", "The script starts..."));
   if (!runner->start(path))
   {
-    setProblem(QCoreApplication::translate("ScriptNode", "The script does not start: %1").arg(runner->error()));
+    setProblem(QCoreApplication::translate("ScriptNode", "The script does not start: %1").arg(runner->error()), QCoreApplication::translate("ScriptNode", "Script does not start"));
     return;
   }
   if (startedHook())
@@ -297,7 +300,7 @@ void ScriptNode::onLine(const QByteArray &line)
   const Asked asked = *std::exchange(m_asked, std::nullopt);
   Values values;
   if (o.contains("error"))
-    setProblem(QCoreApplication::translate("ScriptNode", "Error in the script: %1").arg(o["error"].toString()));
+    setProblem(QCoreApplication::translate("ScriptNode", "Error in the script: %1").arg(o["error"].toString()), QCoreApplication::translate("ScriptNode", "Script error"));
   else
   {
     setProblem(QString());
@@ -320,15 +323,16 @@ void ScriptNode::onTimeout()
   const std::optional<Asked> asked = std::exchange(m_asked, std::nullopt);
   if (!asked)
     return;
-  setProblem(QCoreApplication::translate("ScriptNode", "No answer from the script within %1 ms.").arg(m_timeoutMs));
+  setProblem(QCoreApplication::translate("ScriptNode", "No answer from the script within %1 ms.").arg(m_timeoutMs), QCoreApplication::translate("ScriptNode", "Script too slow"));
   deliverLater({}, asked->t, asked->wall);
   if (std::optional<Context> waiting = std::exchange(m_waiting, std::nullopt))
     ask(*waiting);
 }
 
-void ScriptNode::setProblem(const QString &problem)
+void ScriptNode::setProblem(const QString &problem, const QString &brief)
 {
   m_problem = problem;
+  m_brief = brief;
 }
 
 QList<LogicNode::Control> ScriptNode::controls() const

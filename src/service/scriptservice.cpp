@@ -26,6 +26,7 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
   // a script node's process: the interpreter, package and folders of the
   // scripts, the connection with a token of its own; no outputs (S2: the
   // node's permission)
+  // a refusal may start with a brief first line (ScriptNode::problemBrief())
   ScriptNode::setRunnerSetup([self = QPointer<ScriptService>(this)](ScriptRunner &runner, const QString &script) -> QString
   {
     if (!self)
@@ -44,10 +45,10 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
       ScriptLibrary library(self->m_settings);
       const ScriptLibrary::Entry entry = self->entryOf(script);
       if (!library.isTrusted(entry))
-        return (library.wasTrusted(entry.path)
-                  ? tr("The script %1 was changed outside QtDMM: allow it again in the node's settings.")
-                  : tr("The script %1 came with the project and is not trusted yet: allow it in the node's settings."))
-                 .arg(entry.name);
+        // a brief first line for the display, then the whole sentence (R4-1)
+        return library.wasTrusted(entry.path)
+                 ? tr("Script changed") + '\n' + tr("The script %1 was changed outside QtDMM: allow it again in the node's settings.").arg(entry.name)
+                 : tr("Script not allowed") + '\n' + tr("The script %1 came with the project and is not trusted yet: allow it in the node's settings.").arg(entry.name);
       outputs = library.mayUseOutputs(entry.path);
     }
     runner.setInterpreter(self->m_interpreter);
