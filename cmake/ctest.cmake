@@ -52,6 +52,7 @@ if (BUILD_TESTING)
 	qtdmm_add_test(recording_store test_recordingstore tests/test_recordingstore.cpp "${TEST_DATA}/graph")
 
 	qtdmm_add_test(buffered_device test_buffereddevice tests/test_buffereddevice.cpp)
+	qtdmm_add_test(modbus test_modbus tests/test_modbus.cpp)
 
 	## the recorder against readings with given times: the grid export, the
 	## integral and the triggers, as recorded with the 100 ms sample clock
