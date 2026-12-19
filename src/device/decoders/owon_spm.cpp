@@ -43,7 +43,8 @@ constexpr int kMultimeterFields = 4;
 
 QStringList supplyFields(const QString &line)
 {
-  return line.split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
+  static const QRegularExpression kSeparators(QStringLiteral("[\\s,]+"));
+  return line.split(kSeparators, Qt::SkipEmptyParts);
 }
 
 bool isSupply(const QStringList &f)

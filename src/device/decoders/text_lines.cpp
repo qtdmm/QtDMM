@@ -144,10 +144,11 @@ QList<DecoderTextLines::Item> DecoderTextLines::parse(const QString &line)
     return {};   // Teleplot's log and 3D lines
   // only Teleplot has a unit, flags, several points or a time stamp
   const int colon = line.indexOf(QLatin1Char(':'));
+  static const QRegularExpression kCommaOrSpace(QStringLiteral("[,\\s]"));
   const bool teleplotOnly = line.contains(QChar(0x00A7)) || line.contains(QLatin1Char('|'))
                             || line.contains(QLatin1Char(';'))
                             || (colon > 0 && line.indexOf(QLatin1Char(':'), colon + 1) > 0
-                                && !line.contains(QRegularExpression(QStringLiteral("[,\\s]"))));
+                                && !line.contains(kCommaOrSpace));
   return teleplotOnly ? teleplot(line) : serialPlotter(line);
 }
 

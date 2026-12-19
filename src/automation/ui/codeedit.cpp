@@ -322,7 +322,8 @@ void CodeEdit::toggleComment()
     if (!t.trimmed().isEmpty())
     {
       all = all && t.trimmed().startsWith('#');
-      indent = qMin(indent, int(t.size() - QString(t).remove(QRegularExpression("^\\s+")).size()));
+      static const QRegularExpression kLeadingSpace("^\\s+");
+      indent = qMin(indent, int(t.size() - QString(t).remove(kLeadingSpace).size()));
     }
     if (b == last)
       break;
@@ -451,7 +452,8 @@ void CodeEdit::keyPressEvent(QKeyEvent *event)
     while (indent < line.size() && line[indent] == ' ')
       ++indent;
     QString code = line;
-    code.remove(QRegularExpression("#.*$"));
+    static const QRegularExpression kComment("#.*$");
+    code.remove(kComment);
     if (code.trimmed().endsWith(':'))
       indent += kIndent;
     c.insertText("\n" + QString(indent, ' '));
