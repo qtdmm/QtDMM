@@ -8897,7 +8897,7 @@ Czy multimetr jest podłączony i włączony?</translation>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="320"/>
         <location filename="../../src/device/meterconnection.cpp" line="549"/>
-        <location filename="../../src/device/meterconnection.cpp" line="641"/>
+        <location filename="../../src/device/meterconnection.cpp" line="642"/>
         <source>Retrying every %1 s.</source>
         <translation>Ponowna próba co %1 s.</translation>
     </message>
@@ -8918,28 +8918,28 @@ Czy multimetr jest podłączony i włączony?</translation>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="575"/>
-        <location filename="../../src/device/meterconnection.cpp" line="584"/>
+        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="585"/>
         <source>network</source>
         <translation>sieć</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="590"/>
+        <location filename="../../src/device/meterconnection.cpp" line="591"/>
         <source>serial port</source>
         <translation>port szeregowy</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="598"/>
+        <location filename="../../src/device/meterconnection.cpp" line="599"/>
         <source>connected (%1)</source>
         <translation>połączono (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="608"/>
+        <location filename="../../src/device/meterconnection.cpp" line="609"/>
         <source>Access denied for %1.</source>
         <translation>Odmowa dostępu do %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="620"/>
+        <location filename="../../src/device/meterconnection.cpp" line="621"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
@@ -8949,22 +8949,22 @@ Czy multimetr jest podłączony i włączony?</translation>
         <translation>Ten QtDMM zbudowano bez obsługi Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="657"/>
+        <location filename="../../src/device/meterconnection.cpp" line="658"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Łączenie z %1 przez Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="722"/>
+        <location filename="../../src/device/meterconnection.cpp" line="723"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 wysyła dane modelu %2: wybierz ten model w jego ustawieniach</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="728"/>
+        <location filename="../../src/device/meterconnection.cpp" line="729"/>
         <source>Capture only %1</source>
         <translation>Tylko zapis ramek %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="736"/>
+        <location filename="../../src/device/meterconnection.cpp" line="737"/>
         <source>Error %1</source>
         <translation>Błąd %1</translation>
     </message>
@@ -9119,31 +9119,36 @@ Czy multimetr jest podłączony i włączony?</translation>
     </message>
     <message>
         <location filename="../../src/ui/netaddressedit.cpp" line="33"/>
+        <source>Modbus TCP (gateway)</source>
+        <translation>Modbus TCP (bramka)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/netaddressedit.cpp" line="34"/>
         <source>Conn&amp;ection:</source>
         <translation>Połą&amp;czenie:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
         <source>Host name or IP address</source>
         <translation>Nazwa hosta lub adres IP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="41"/>
         <source>A VISA name (TCPIP0::host::5025::SOCKET) or host:port pasted here fills the fields</source>
         <translation>Nazwa VISA (TCPIP0::host::5025::SOCKET) lub host:port wklejone tutaj wypełniają pola</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="45"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="46"/>
         <source>P&amp;ort:</source>
         <translation>P&amp;ort:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="49"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="50"/>
         <source>&amp;Device:</source>
         <translation>U&amp;rządzenie:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="58"/>
         <source>&amp;Address:</source>
         <translation>Adr&amp;es:</translation>
     </message>
@@ -10749,7 +10754,7 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
         <translation>błąd gniazda</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/rfc2217serial.cpp" line="165"/>
+        <location filename="../../src/device/transports/rfc2217serial.cpp" line="176"/>
         <source>Network receive buffer limit exceeded.</source>
         <translation>Przekroczono limit sieciowego bufora odbiorczego.</translation>
     </message>

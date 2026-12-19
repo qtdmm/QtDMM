@@ -8822,7 +8822,7 @@ Die Formel bitte neu einrichten.</translation>
         <translation>Fehler beim Erzeugen des Ports %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="608"/>
+        <location filename="../../src/device/meterconnection.cpp" line="609"/>
         <source>Access denied for %1.</source>
         <translation>Zugriff auf %1 verweigert.</translation>
     </message>
@@ -8907,7 +8907,7 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="320"/>
         <location filename="../../src/device/meterconnection.cpp" line="549"/>
-        <location filename="../../src/device/meterconnection.cpp" line="641"/>
+        <location filename="../../src/device/meterconnection.cpp" line="642"/>
         <source>Retrying every %1 s.</source>
         <translation>Neuer Versuch alle %1 s.</translation>
     </message>
@@ -8917,43 +8917,43 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="575"/>
-        <location filename="../../src/device/meterconnection.cpp" line="584"/>
+        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="585"/>
         <source>network</source>
         <translation>Netzwerk</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="590"/>
+        <location filename="../../src/device/meterconnection.cpp" line="591"/>
         <source>serial port</source>
         <translation>serielle Schnittstelle</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="598"/>
+        <location filename="../../src/device/meterconnection.cpp" line="599"/>
         <source>connected (%1)</source>
         <translation>verbunden (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="620"/>
+        <location filename="../../src/device/meterconnection.cpp" line="621"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="657"/>
+        <location filename="../../src/device/meterconnection.cpp" line="658"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Verbinde mit %1 über Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="722"/>
+        <location filename="../../src/device/meterconnection.cpp" line="723"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 sendet die Daten eines %2: dieses Modell in seinen Einstellungen wählen</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="728"/>
+        <location filename="../../src/device/meterconnection.cpp" line="729"/>
         <source>Capture only %1</source>
         <translation>Nur Mitschnitt %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="736"/>
+        <location filename="../../src/device/meterconnection.cpp" line="737"/>
         <source>Error %1</source>
         <translation>Fehler %1</translation>
     </message>
@@ -9108,31 +9108,36 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
     </message>
     <message>
         <location filename="../../src/ui/netaddressedit.cpp" line="33"/>
+        <source>Modbus TCP (gateway)</source>
+        <translation>Modbus TCP (Gateway)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/netaddressedit.cpp" line="34"/>
         <source>Conn&amp;ection:</source>
         <translation>&amp;Verbindung:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
         <source>Host name or IP address</source>
         <translation>Hostname oder IP-Adresse</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="41"/>
         <source>A VISA name (TCPIP0::host::5025::SOCKET) or host:port pasted here fills the fields</source>
         <translation>Ein VISA-Name (TCPIP0::host::5025::SOCKET) oder host:port, hier eingefügt, füllt die Felder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="45"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="46"/>
         <source>P&amp;ort:</source>
         <translation>P&amp;ort:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="49"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="50"/>
         <source>&amp;Device:</source>
         <translation>&amp;Gerät:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="58"/>
         <source>&amp;Address:</source>
         <translation>Adr&amp;esse:</translation>
     </message>
@@ -10738,7 +10743,7 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
         <translation>Socket-Fehler</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/rfc2217serial.cpp" line="165"/>
+        <location filename="../../src/device/transports/rfc2217serial.cpp" line="176"/>
         <source>Network receive buffer limit exceeded.</source>
         <translation>Netzwerk-Empfangspufferlimit überschritten.</translation>
     </message>

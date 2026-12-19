@@ -3,8 +3,13 @@
 // Modbus framing against the examples of the Modbus Application Protocol
 // specification V1.1b3 (unit 0x11) and the RDTech poll.
 #include <QCoreApplication>
+#include <QElapsedTimer>
+#include <functional>
+#include <QTcpServer>
+#include <QTcpSocket>
 
 #include "device/modbus/modbus.h"
+#include "device/transports/modbustcp.h"
 #include "testutil.h"
 
 namespace
@@ -76,5 +81,42 @@ int main(int argc, char **argv)
 
   check(exceptionText(IllegalDataAddress) == "Illegal data address", "exception names");
   check(exceptionText(0x0C) == "exception 0x0c", "an unknown exception by its code");
+  // --- the Modbus TCP transport against a gateway on loopback ---
+  {
+    QTcpServer gateway;
+    check(gateway.listen(QHostAddress::LocalHost), "gateway: listening");
+    ModbusTcpDevice device(DmmDecoder::DMMInfo(), QStringLiteral("127.0.0.1:%1").arg(gateway.serverPort()));
+    check(device.open(QIODevice::ReadWrite), "transport: open");
+    auto waitFor = [&](const std::function<bool()> &done)
+    {
+      QElapsedTimer t;
+      t.start();
+      while (!done() && t.elapsed() < 3000)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+      return done();
+    };
+    check(waitFor([&] { return gateway.hasPendingConnections(); }), "transport: connects");
+    QTcpSocket *peer = gateway.nextPendingConnection();
+    check(waitFor([&] { return device.isOpen(); }), "transport: connected");
+    // the decoder's RTU poll goes out as a TCP frame, the CRC left behind
+    device.write(rtuFrame(0x01, readRequest(ReadHoldingRegisters, 0, 10)));
+    QByteArray got;
+    check(waitFor([&] { got += peer->readAll(); return got.size() >= 12; })
+            && got == hex("00 01 00 00 00 06 01 03 00 00 00 0A"),
+          "transport: RTU poll out as MBAP frame: " + got.toHex(' '));
+    // a wrong CRC is not sent on
+    device.write(hex("01 03 00 00 00 0A C5 CE"));
+    // the answer in two pieces comes back as one RTU frame with its CRC
+    const QByteArray answer = hex("00 01 00 00 00 07 01 03 04 04 B0 01 F4");
+    peer->write(answer.first(5));
+    peer->flush();
+    QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+    peer->write(answer.sliced(5));
+    QByteArray rtu;
+    check(waitFor([&] { rtu += device.readAll(); return rtu.size() >= 9; }), "transport: an answer arrives");
+    const auto r = parseRtu(rtu);
+    check(r && registers(*r) == QList<quint16>({ 0x04B0, 0x01F4 }), "transport: the answer as RTU: " + rtu.toHex(' '));
+    check(waitFor([&] { got = peer->readAll(); return true; }) && got.isEmpty(), "transport: a wrong CRC is not sent");
+  }
   return failed ? 1 : 0;
 }

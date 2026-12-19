@@ -42,6 +42,17 @@ Q_SIGNALS:
 
 protected:
   qint64 writeData(const char *data, qint64 len) override;
+  /// @name What a protocol on the same socket changes (ModbusTcpDevice)
+  /// @{
+  /// After connecting: the telnet and COM-PORT-OPTION negotiation.
+  virtual void negotiate() { sendRFC2217Negotiation(); }
+  /// The bytes the socket gets for @p data: IAC escaped.
+  virtual QByteArray encode(QByteArrayView data);
+  /// The socket's bytes @p raw: the meter's data goes to the buffer.
+  virtual void received(const QByteArray &raw) { filterTelnet(raw); }
+  /// The buffer is full: the connection ends (true when it could take @p data).
+  bool deliver(const QByteArray &data);
+  /// @}
 
 private Q_SLOTS:
   void onReadyRead();
