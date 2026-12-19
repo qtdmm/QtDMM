@@ -188,7 +188,7 @@ time, and again when it has changed.
 
 A script can also compute a value of its own from other values, as a
 device in *My devices*: `import qtdmm.node`, a function `@node.step`, see
-[Calculated values: Python script](calculated-values.md#python-script).
+[Calculated values: Logic node](calculated-values.md#logic-node-script).
 
 ## Examples
 

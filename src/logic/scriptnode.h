@@ -71,7 +71,11 @@ public:
   static QList<Template> templates();
   /// The text of the template @p file (tools/qtdmm-py/examples/nodes, in
   /// the binary); a switch with hysteresis on v1 when there is none.
+  /// The Python of template @p file, for a user's script: without the
+  /// copyright header, its docstring in the user's language.
   static QString templateScript(const QString &file = QStringLiteral("thermostat.py"));
+  /// A new script of blocks for a node: the start block Logic node.
+  static QString blocksTemplate();
   int         timeoutMs() const { return m_timeoutMs; }
   void        setTimeoutMs(int ms) { m_timeoutMs = qMax(10, ms); }
   void        setOutputs(const QList<Output> &outputs) { m_outputs = outputs; }

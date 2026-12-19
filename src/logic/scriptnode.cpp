@@ -77,18 +77,47 @@ QString ScriptNode::storedPath(const QString &path)
 QList<ScriptNode::Template> ScriptNode::templates()
 {
   return {
-    { "thermostat.py", QCoreApplication::translate("ScriptNode", "Two-point control (hysteresis)"), "thermostat" },
-    { "counter.py", QCoreApplication::translate("ScriptNode", "Counter: how often above a level"), "counter" },
-    { "dewpoint.py", QCoreApplication::translate("ScriptNode", "Dew point from temperature and humidity"), "dewpoint" },
-    { "moving_average.py", QCoreApplication::translate("ScriptNode", "Moving average, minimum and maximum"), "moving_average" },
-    { "charge_phase.py", QCoreApplication::translate("ScriptNode", "Charge and discharge phase of a battery"), "charge_phase" },
+    { "thermostat.py", QCoreApplication::translate("ScriptNode", "Two-point control (hysteresis)"), QCoreApplication::translate("ScriptNode", "thermostat", "file name of a new script") },
+    { "counter.py", QCoreApplication::translate("ScriptNode", "Counter: how often above a level"), QCoreApplication::translate("ScriptNode", "counter", "file name of a new script") },
+    { "dewpoint.py", QCoreApplication::translate("ScriptNode", "Dew point from temperature and humidity"), QCoreApplication::translate("ScriptNode", "dewpoint", "file name of a new script") },
+    { "moving_average.py", QCoreApplication::translate("ScriptNode", "Moving average, minimum and maximum"), QCoreApplication::translate("ScriptNode", "moving_average", "file name of a new script") },
+    { "charge_phase.py", QCoreApplication::translate("ScriptNode", "Charge and discharge phase of a battery"), QCoreApplication::translate("ScriptNode", "charge_phase", "file name of a new script") },
   };
+}
+
+QString ScriptNode::blocksTemplate()
+{
+  return QStringLiteral("{\n  \"format\": 1,\n  \"blocks\": [\n    {\"type\": \"qtdmm_node\", \"x\": 40, \"y\": 60}\n  ]\n}\n");
 }
 
 QString ScriptNode::templateScript(const QString &file)
 {
   if (QFile f(":/NodeTemplates/" + file); f.open(QIODevice::ReadOnly))
-    return QString::fromUtf8(f.readAll());
+  {
+    QString text = QString::fromUtf8(f.readAll());
+    // the user's script: no copyright header of QtDMM's
+    while (text.startsWith(QLatin1String("# Copyright")) || text.startsWith(QLatin1String("# SPDX")))
+      text.remove(0, text.indexOf('\n') + 1);
+    // the docstring: what it does in the user's language, the rest as a short help
+    if (text.startsWith(QLatin1String("\"\"\"")))
+    {
+      const qsizetype end = text.indexOf(QLatin1String("\"\"\""), 3);
+      QString title = file;
+      for (const Template &t : templates())
+        if (t.file == file)
+          title = t.title;
+      if (end > 0)
+        text = "\"\"\"" + title + "\n\n"
+               + QCoreApplication::translate("ScriptNode",
+                   "QtDMM calls step(v, t) with every reading of the leading input.\n"
+                   "v.v1 is the first input's main value, v.v1_2 its second value, v.v2 the\n"
+                   "second input's ... (None when there is none); t is the time in s.\n"
+                   "step() returns the outputs; a missing or None value is a gap.\n"
+                   "print() goes to the script console.")
+               + "\n" + text.mid(end);
+    }
+    return text;
+  }
   return QStringLiteral(
     "\"\"\"A logic node: QtDMM calls step() with every reading of the leading input.\n"
     "\n"
