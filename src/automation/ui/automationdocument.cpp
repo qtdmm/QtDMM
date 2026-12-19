@@ -12,6 +12,9 @@
 #include "automation/ui/codeedit.h"
 #include "automation/ui/pythonhighlighter.h"
 
+#include <memory>
+
+#include <QApplication>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -127,10 +130,22 @@ AutomationDocument::AutomationDocument(const BlockRegistry *registry, QWidget *p
   split->setCollapsible(2, false);
   split->setSizes({150, 260, 820, 460});
 
-  connect(m_categories, &QListWidget::currentItemChanged, this, [this](QListWidgetItem * item)
+  // another category: its blocks; a click on the current one hides or
+  // shows the column of blocks, as Blockly's toolbox does
+  auto changed = std::make_shared<bool>(false);
+  connect(m_categories, &QListWidget::currentItemChanged, this, [this, changed](QListWidgetItem * item)
   {
-    if (item)
-      m_flyout->showCategory(item->data(Qt::UserRole).toString());
+    if (!item)
+      return;
+    *changed = QApplication::mouseButtons() != Qt::NoButton;   // by a click, not by the keys
+    m_flyout->showCategory(item->data(Qt::UserRole).toString());
+    m_flyout->show();
+  });
+  connect(m_categories, &QListWidget::itemClicked, this, [this, changed](QListWidgetItem *)
+  {
+    if (!*changed)
+      m_flyout->setVisible(m_flyout->isHidden());
+    *changed = false;
   });
   m_categories->setCurrentRow(0);
 
