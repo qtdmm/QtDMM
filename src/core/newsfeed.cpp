@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/newsfeed.h"
 
-#include <QCoreApplication>
+#include "core/httpget.h"
+
 #include <QNetworkAccessManager>
-#include <QNetworkReply>
 #include <QXmlStreamReader>
 
 #include <algorithm>
@@ -83,15 +83,7 @@ void NewsFeed::fetch()
 {
   if (!m_net)
     m_net = new QNetworkAccessManager(this);
-  QNetworkRequest request(feedUrl());
-  request.setHeader(QNetworkRequest::UserAgentHeader, QString("QtDMM/%1").arg(QCoreApplication::applicationVersion()));
-  request.setTransferTimeout(15000);
-  QNetworkReply *reply = m_net->get(request);
-  connect(reply, &QNetworkReply::finished, this, [this, reply] {
-    reply->deleteLater();
-    if (reply->error() != QNetworkReply::NoError)
-      Q_EMIT failed(reply->errorString());
-    else
-      Q_EMIT fetched(parse(reply->readAll()));
-  });
+  HttpGet::fetch(m_net, feedUrl(), 15000, this,
+                 [this](const QByteArray &body) { Q_EMIT fetched(parse(body)); },
+                 [this](const QString &error) { Q_EMIT failed(error); });
 }
