@@ -37,6 +37,8 @@
 #include <QMenu>
 #include <cmath>
 
+#include "automation/ui/newscriptdlg.h"
+#include "core/safefile.h"
 #include "core/applog.h"
 #include "ui/scpiterminal.h"
 #include "ui/mainwindow.h"
@@ -2949,14 +2951,20 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   };
   host.create = [this, settings](QWidget *parent) -> QString
   {
-    // a template and a name; the name follows the template until typed in
+    // blocks or Python, the tiles of a new script
+    NewScriptDlg how(parent);
+    if (how.exec() != QDialog::Accepted)
+      return QString();
+    const bool blocks = how.choice() == NewScriptDlg::Blocks;
+    // Python: a template and a name; the name follows the template until typed in
     QDialog dlg(parent);
-    dlg.setWindowTitle(tr("New node script"));
+    dlg.setWindowTitle(tr("New logic node script"));
     auto *kind = new QComboBox(&dlg);
     for (const ScriptNode::Template &t : ScriptNode::templates())
       kind->addItem(t.title, QStringList { t.file, t.name });
+    kind->setVisible(!blocks);
     auto *nameEdit = new QLineEdit(&dlg);
-    nameEdit->setText(kind->currentData().toStringList().value(1));
+    nameEdit->setText(blocks ? tr("logic_node") : kind->currentData().toStringList().value(1));
     QObject::connect(kind, &QComboBox::currentIndexChanged, nameEdit, [kind, nameEdit]
     {
       if (!nameEdit->isModified())
@@ -2966,40 +2974,59 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     QObject::connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     auto *form = new QFormLayout(&dlg);
-    form->addRow(tr("&Template:"), kind);
+    if (!blocks)
+      form->addRow(tr("&Template:"), kind);
     form->addRow(tr("&Name of the script:"), nameEdit);
     form->addRow(buttons);
     const QString name = dlg.exec() == QDialog::Accepted ? nameEdit->text().trimmed() : QString();
     if (name.isEmpty())
       return QString();
-    const QString file = kind->currentData().toStringList().value(0);
     const QString dir = m_scriptsMenu ? m_scriptsMenu->targetDir() : ScriptLibrary::ownDir(settings->configDir());
     QDir().mkpath(dir);
-    QString path = QDir(dir).filePath(QString(name).replace(QRegularExpression("[^\\w.-]+"), "_") + ".py");
-    if (QFileInfo::exists(path))
+    const QString base = QDir(dir).filePath(QString(name).replace(QRegularExpression("[^\\w.-]+"), "_"));
+    // blocks: x.blocks.json with the start block; the node runs its x.py, written before it starts
+    const QString path = base + ".py";
+    const QString file = blocks ? base + ".blocks.json" : path;
+    if (QFileInfo::exists(path) || QFileInfo::exists(base + ".blocks.json"))
     {
-      QMessageBox::warning(parent, tr("New node script"), plainText(tr("%1 exists already.").arg(QDir::toNativeSeparators(path))));
+      QMessageBox::warning(parent, tr("New logic node script"), plainText(tr("%1 exists already.").arg(QDir::toNativeSeparators(file))));
       return QString();
     }
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly) || f.write(ScriptNode::templateScript(file).toUtf8()) < 0)
+    const QByteArray text = blocks ? ScriptNode::blocksTemplate().toUtf8()
+                                   : ScriptNode::templateScript(kind->currentData().toStringList().value(0)).toUtf8();
+    if (!SafeFile::write(file, text))
     {
-      QMessageBox::warning(parent, tr("New node script"), plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), f.errorString())));
+      QMessageBox::warning(parent, tr("New logic node script"), plainText(tr("Could not save %1.").arg(QDir::toNativeSeparators(file))));
       return QString();
     }
-    f.close();
-    ScriptLibrary(settings).trust(path);   // written here: no question about where it comes from
+    ScriptLibrary(settings).trust(file);   // written here: no question about where it comes from
+    if (blocks)
+      ScriptLibrary(settings).trust(path);
     return path;
   };
-  host.edit = [this](const QString &path)
+  host.edit = [this](const QString &path) -> bool
   {
     // a script of blocks: the blocks, not the Python written from them
     // (also when x.py is not written yet)
     const QString blocks = path.endsWith(".py") ? path.chopped(3) + QStringLiteral(".blocks.json") : QString();
     const bool ofBlocks = !blocks.isEmpty() && QFileInfo::exists(blocks)
                           && (!QFileInfo::exists(path) || ScriptLibrary::isGeneratedFromBlocks(path));
+    const QString target = ofBlocks ? blocks : path;
+    // a modal dialog (the node's settings) takes all input: the editor
+    // opens once it is closed
+    if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
+    {
+      QPointer<ScriptsMenu> menu = m_scriptsMenu;
+      connect(modal, &QDialog::finished, this, [menu, target]
+      {
+        if (menu)
+          menu->edit(target);
+      }, Qt::SingleShotConnection);
+      return false;
+    }
     if (m_scriptsMenu)
-      m_scriptsMenu->edit(ofBlocks ? blocks : path);
+      m_scriptsMenu->edit(target);
+    return true;
   };
   host.isTrusted = [service, settings](const QString &path) { return ScriptLibrary(settings).isTrusted(service->entryOf(path)); };
   host.trust = [settings](const QString &path) { ScriptLibrary(settings).trust(path); };
@@ -3032,7 +3059,7 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
     QMessageBox::warning(this, *name, plainText(tr("%1\nSet up its formula anew.").arg(why)));
   const QString type = stored ? stored->type() : QString::fromLatin1(FormulaNode::kType);
   const QString title = type == QLatin1String(IntegralNode::kType)    ? tr("Integral")
-                        : type == QLatin1String(ScriptNode::kType)    ? tr("Script node")
+                        : type == QLatin1String(ScriptNode::kType)    ? tr("Logic node")
                         : type == QLatin1String(GeneratorNode::kType) ? tr("Simulated values")
                         : type == QLatin1String(SimPsuNode::kType)    ? tr("Power supply")
                         : type == QLatin1String(SimGenNode::kType)    ? tr("Function generator")

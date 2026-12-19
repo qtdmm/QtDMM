@@ -701,85 +701,85 @@
 <context>
     <name>AutomationDocument</name>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="102"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="105"/>
         <source>PYTHON 3</source>
         <translation>PYTHON 3</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="109"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="311"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="112"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="326"/>
         <source>Edit as Python</source>
         <translation>Als Python bearbeiten</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="110"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="113"/>
         <source>Continue the script in Python; there is no way back to blocks</source>
         <translation>Das Skript in Python weiterführen; zurück zu Blöcken geht es nicht</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="158"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="173"/>
         <source># Drag blocks into the workspace to generate Python.</source>
         <translation># Blöcke in die Arbeitsfläche ziehen, um Python zu erzeugen.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="167"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="182"/>
         <source>untitled</source>
         <translation>unbenannt</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="202"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="217"/>
         <source>Unsaved script</source>
         <translation>Ungespeichertes Skript</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="202"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="217"/>
         <source>Save the changes to %1 first?</source>
         <translation>Änderungen an %1 zuerst speichern?</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="216"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="231"/>
         <source>Save</source>
         <translation>Speichern</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="216"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="231"/>
         <source>Could not save %1: %2</source>
         <translation>%1 konnte nicht gespeichert werden: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="257"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="272"/>
         <source>Save blocks</source>
         <translation>Blöcke speichern</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="257"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="272"/>
         <source>Save Python script</source>
         <translation>Python-Skript speichern</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="258"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="273"/>
         <source>Blocks (*.blocks.json)</source>
         <translation>Blöcke (*.blocks.json)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="258"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="356"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="273"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="371"/>
         <source>Python (*.py)</source>
         <translation>Python (*.py)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="271"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="287"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="286"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="302"/>
         <source>Open</source>
         <translation>Öffnen</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="271"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="286"/>
         <source>Could not open %1: %2</source>
         <translation>%1 konnte nicht geöffnet werden: %2</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="312"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="327"/>
         <source>Edit this script as Python?
 
 There is no way back to the blocks: they cannot be made from the Python again. A blocks file already saved stays as it is; the Python is saved as a file of its own.</source>
@@ -788,13 +788,13 @@ There is no way back to the blocks: they cannot be made from the Python again. A
 Zurück zu den Blöcken geht es danach nicht mehr: Aus dem Python lassen sie sich nicht wieder erzeugen. Eine schon gespeicherte Blockdatei bleibt, wie sie ist; das Python wird als eigene Datei gespeichert.</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="356"/>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="362"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="371"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="377"/>
         <source>Export Python</source>
         <translation>Python exportieren</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationdocument.cpp" line="362"/>
+        <location filename="../../../src/automation/ui/automationdocument.cpp" line="377"/>
         <source>Could not write %1: %2</source>
         <translation>%1 konnte nicht geschrieben werden: %2</translation>
     </message>

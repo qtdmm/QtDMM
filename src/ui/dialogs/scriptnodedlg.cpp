@@ -14,6 +14,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QVBoxLayout>
 
 #include "ui/plaintext.h"
@@ -34,8 +35,9 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   // the inputs, as a formula's
   auto *inputBox = new QGroupBox(tr("Inputs"), this);
   auto *inputLayout = new QVBoxLayout(inputBox);
-  auto *inputHint = new QLabel(tr("The script computes whenever the leading input brings a new reading; "
-                                  "it gets the inputs' values as v.v1, v.v1_2 ..."), inputBox);
+  auto *inputHint = new QLabel(tr("The script gets all values of the ticked devices; the leading input "
+                                  "decides when it computes."), inputBox);
+  inputHint->setToolTip(tr("In Python: v.v1 is the first input's main value, v.v1_2 its second value ..."));
   inputHint->setWordWrap(true);
   inputLayout->addWidget(inputHint);
   m_sources = new SourceList(SourceList::Devices, inputBox);
@@ -55,18 +57,24 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   scriptRow->addWidget(m_script, 1);
   m_new = new QPushButton(tr("Ne&w..."), scriptBox);
   m_new->setObjectName("ui_scriptNodeNew");
-  m_new->setToolTip(tr("A new script from one of the templates, opened in the script editor"));
+  m_new->setToolTip(tr("A new script of blocks or from a Python template, opened in the script editor"));
   scriptRow->addWidget(m_new);
   m_edit = new QPushButton(tr("&Edit"), scriptBox);
   m_edit->setObjectName("ui_scriptNodeEdit");
   m_edit->setToolTip(tr("Opens the script in the script editor"));
   scriptRow->addWidget(m_edit);
-  auto *scriptLabel = new QLabel(tr("&Python script:"), scriptBox);
+  auto *scriptLabel = new QLabel(tr("&Script:"), scriptBox);
   scriptLabel->setBuddy(m_script);
   scriptForm->addRow(scriptLabel, scriptRow);
+  m_scriptHint = new QLabel(tr("Scripts of blocks are listed once they have the start block Logic node."), scriptBox);
+  m_scriptHint->setObjectName("ui_scriptNodeScriptHint");
+  m_scriptHint->setWordWrap(true);
+  m_scriptHint->setEnabled(false);   // greyed: a hint
+  scriptForm->addRow(QString(), m_scriptHint);
   m_outputsShown = new QLabel(scriptBox);
   m_outputsShown->setObjectName("ui_scriptNodeOutputs");
   m_outputsShown->setWordWrap(true);
+  m_outputsShown->setToolTip(tr("The values the script names: in Python node.run(outputs=...), in blocks the outputs of Logic node"));
   scriptForm->addRow(tr("Values:"), m_outputsShown);
   m_trusted = new QCheckBox(tr("I know where this script comes from: &run it"), scriptBox);
   m_trusted->setObjectName("ui_scriptNodeTrusted");
@@ -92,15 +100,9 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
     if (path.isEmpty())
       return;
     refillScripts(path);
-    if (m_host.edit)
-      m_host.edit(path);
+    editScript(path);
   });
-  connect(m_edit, &QPushButton::clicked, this, [this]
-  {
-    const QString path = m_script->currentData().toString();
-    if (m_host.edit && !path.isEmpty())
-      m_host.edit(path);
-  });
+  connect(m_edit, &QPushButton::clicked, this, [this] { editScript(m_script->currentData().toString()); });
   connect(m_trusted, &QCheckBox::toggled, this, [this](bool on)
   {
     const QString path = m_script->currentData().toString();
@@ -127,14 +129,33 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   m_timeout->setValue(ScriptNode::kDefaultTimeoutMs / 1000.0);
   m_timeout->setToolTip(tr("No answer from the script within this time: a gap"));
   timing->addRow(tr("&Time limit of one computation:"), m_timeout);
+  // when it computes: with the leading input, or on a clock (also without inputs)
+  auto *when = new QVBoxLayout;
+  m_eachReading = new QRadioButton(tr("at each &reading of the leading input"), this);
+  m_eachReading->setObjectName("ui_scriptNodeEachReading");
+  m_eachReading->setChecked(true);
+  when->addWidget(m_eachReading);
+  auto *clockRow = new QHBoxLayout;
+  m_onClock = new QRadioButton(tr("e&very"), this);
+  m_onClock->setObjectName("ui_scriptNodeOnClock");
+  m_onClock->setToolTip(tr("A clock instead of the leading input: the script also computes without inputs, as a generator"));
+  clockRow->addWidget(m_onClock);
   m_period = new QDoubleSpinBox(this);
   m_period->setObjectName("ui_scriptNodePeriod");
-  m_period->setRange(0, 3600);
+  m_period->setRange(0.1, 3600);
   m_period->setDecimals(1);
   m_period->setSuffix(" s");
-  m_period->setSpecialValueText(tr("at each reading of the leading input"));
-  m_period->setToolTip(tr("A clock instead of the leading input: the script also computes without inputs, as a generator"));
-  timing->addRow(tr("&Computes:"), m_period);
+  m_period->setValue(1);
+  m_period->setEnabled(false);
+  clockRow->addWidget(m_period);
+  clockRow->addStretch(1);
+  when->addLayout(clockRow);
+  timing->addRow(tr("Computes:"), when);
+  connect(m_onClock, &QRadioButton::toggled, this, [this](bool on)
+  {
+    m_period->setEnabled(on);
+    validate();
+  });
   m_maxAge = new QDoubleSpinBox(this);
   m_maxAge->setObjectName("ui_scriptNodeMaxAge");
   m_maxAge->setRange(0.1, 3600);
@@ -143,7 +164,6 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   m_maxAge->setValue(3);
   m_maxAge->setToolTip(tr("An input whose last reading is older than this has no value: None in the script"));
   timing->addRow(tr("Maximum a&ge of an input:"), m_maxAge);
-  connect(m_period, &QDoubleSpinBox::valueChanged, this, &ScriptNodeEditor::validate);
 
   m_status = new QLabel(this);
   m_status->setObjectName("ui_scriptNodeStatus");
@@ -179,8 +199,8 @@ void ScriptNodeEditor::refillScripts(const QString &select)
 {
   m_updating = true;
   m_script->clear();
-  m_script->addItem(tr("(choose a script)"), QString());
   const QList<Script> scripts = m_host.scripts ? m_host.scripts() : QList<Script>();
+  m_script->addItem(scripts.isEmpty() ? tr("(no script yet: New...)") : tr("(choose a script)"), QString());
   bool found = select.isEmpty();
   for (const Script &s : scripts)
   {
@@ -205,7 +225,7 @@ QString ScriptNodeEditor::script() const
 void ScriptNodeEditor::updateTrust()
 {
   const QString path = script();
-  const bool known = !path.isEmpty() && QFileInfo::exists(path);
+  const bool known = scriptThere(path);
   const bool trusted = !known || !m_host.isTrusted || m_host.isTrusted(path);
   m_updating = true;
   m_needsTrust = known && !trusted;
@@ -214,9 +234,23 @@ void ScriptNodeEditor::updateTrust()
   m_outputs->setEnabled(known && trusted);
   m_outputs->setChecked(known && m_host.mayUseOutputs && m_host.mayUseOutputs(path));
   m_updating = false;
-  // blocks whose x.py is not written yet: their editor
-  m_edit->setEnabled(known || (path.endsWith(QLatin1String(".py"))
-                               && QFileInfo::exists(path.chopped(3) + QStringLiteral(".blocks.json"))));
+  m_edit->setEnabled(known);
+}
+
+bool ScriptNodeEditor::scriptThere(const QString &path)
+{
+  // blocks whose x.py is not written yet: written before the node starts
+  return !path.isEmpty()
+         && (QFileInfo::exists(path) || (path.endsWith(QLatin1String(".py"))
+                                         && QFileInfo::exists(path.chopped(3) + QStringLiteral(".blocks.json"))));
+}
+
+void ScriptNodeEditor::editScript(const QString &path)
+{
+  if (!m_host.edit || path.isEmpty() || m_host.edit(path))
+    return;
+  m_scriptHint->setText(tr("The script editor opens when you close this dialog."));
+  m_scriptHint->setEnabled(true);
 }
 
 void ScriptNodeEditor::load(const QString &name, const ScriptNode &node)
@@ -229,13 +263,15 @@ void ScriptNodeEditor::load(const QString &name, const ScriptNode &node)
     in << ref.source;
   m_sources->setInputs(in, node.leadingInput());
   m_timeout->setValue(node.timeoutMs() / 1000.0);
-  m_period->setValue(node.periodMs() / 1000.0);
+  if (node.periodMs() > 0)
+    m_period->setValue(node.periodMs() / 1000.0);
+  (node.periodMs() > 0 ? m_onClock : m_eachReading)->setChecked(true);
   m_maxAge->setValue(node.maxAgeMs() / 1000.0);
   refillScripts(node.scriptPath());
   QStringList outs;
   for (int i = 0; i < m_announced.size(); ++i)
     outs << (m_announced[i].unit.isEmpty() ? m_announced[i].name : QString("%1 [%2]").arg(m_announced[i].name, m_announced[i].unit));
-  m_outputsShown->setText(outs.isEmpty() ? tr("as the script names them in node.run(outputs=...), once it ran")
+  m_outputsShown->setText(outs.isEmpty() ? tr("appear once the script ran")
                                          : outs.join(", "));
   if (name.isEmpty())
     m_name->setFocus();
@@ -262,7 +298,7 @@ std::unique_ptr<ScriptNode> ScriptNodeEditor::node() const
   node->setLeadingInput(m_sources->leading());
   node->setScript(ScriptNode::storedPath(script()));
   node->setTimeoutMs(int(std::lround(m_timeout->value() * 1000)));
-  node->setPeriodMs(int(std::lround(m_period->value() * 1000)));
+  node->setPeriodMs(m_onClock->isChecked() ? int(std::lround(m_period->value() * 1000)) : 0);
   node->setMaxAgeMs(int(std::lround(m_maxAge->value() * 1000)));
   node->setOutputs(m_announced);
   node->setOn(m_on);
@@ -282,11 +318,11 @@ void ScriptNodeEditor::validate()
     why = tr("Give it a name.");
   else if (path.isEmpty())
     why = tr("Choose a script, or make a new one.");
-  else if (!QFileInfo::exists(path))
+  else if (!scriptThere(path))
     why = tr("The script %1 is not there.").arg(QDir::toNativeSeparators(path));
   else if (m_needsTrust)
     why = tr("The script came with the project: run it only if you know where it comes from.");
-  else if (m_sources->inputs().isEmpty() && m_period->value() <= 0)
+  else if (m_sources->inputs().isEmpty() && !m_onClock->isChecked())
     why = tr("Tick an input, or let it compute on a clock.");
   else if (m_makesLoop && m_makesLoop(inputs()))
     why = tr("These inputs take this script node's values: a loop.");
@@ -296,7 +332,7 @@ void ScriptNodeEditor::validate()
 }
 
 ScriptNodeDlg::ScriptNodeDlg(QWidget *parent) :
-  NodeDlg(new ScriptNodeEditor, tr("Script node"), parent)
+  NodeDlg(new ScriptNodeEditor, tr("Logic node"), parent)
 {
   setObjectName("ui_scriptNodeDlg");
   resize(640, 620);

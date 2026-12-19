@@ -36,7 +36,8 @@ int main(int argc, char **argv)
   ScriptNodeEditor::Host host;
   host.scripts = [&] { return QList<ScriptNodeEditor::Script> { { "mine", mine }, { "theirs (project)", theirs } }; };
   host.create = [&](QWidget *) { created = write("new.py"); trusted << created; return created; };
-  host.edit = [&](const QString &path) { edited << path; };
+  bool editNow = true;   // false: as under a modal dialog, the editor opens later
+  host.edit = [&](const QString &path) { edited << path; return editNow; };
   host.isTrusted = [&](const QString &path) { return trusted.contains(path); };
   host.trust = [&](const QString &path) { trusted << path; };
   host.mayUseOutputs = [&](const QString &path) { return outputs.value(path); };
@@ -61,11 +62,19 @@ int main(int argc, char **argv)
   check(!editor.valid() && status->text().contains("input"), "a script, no input: OK off: " + status->text());
   sources->setTicked("device:t", true);
   check(editor.valid(), "a script and an input: OK on: " + status->text());
-  editor.findChild<QDoubleSpinBox *>("ui_scriptNodePeriod")->setValue(1);
+  auto *period = editor.findChild<QDoubleSpinBox *>("ui_scriptNodePeriod");
+  auto *onClock = editor.findChild<QRadioButton *>("ui_scriptNodeOnClock");
+  auto *eachReading = editor.findChild<QRadioButton *>("ui_scriptNodeEachReading");
+  if (!period || !onClock || !eachReading)
+    return 1;
+  check(!period->isEnabled(), "at each reading: no period to set");
+  onClock->setChecked(true);
+  period->setValue(2);
   sources->setTicked("device:t", false);
-  check(editor.valid(), "no input but a clock: OK on");
+  check(editor.valid() && period->isEnabled() && editor.node()->periodMs() == 2000, "no input but a clock: OK on");
   sources->setTicked("device:t", true);
-  editor.findChild<QDoubleSpinBox *>("ui_scriptNodePeriod")->setValue(0);
+  eachReading->setChecked(true);
+  check(editor.node()->periodMs() == 0, "at each reading again: no clock");
 
   // a project's script: trusted first, then its outputs may be allowed
   combo->setCurrentIndex(combo->findData(theirs));
@@ -78,7 +87,12 @@ int main(int argc, char **argv)
 
   // edit, new from the template
   editor.findChild<QPushButton *>("ui_scriptNodeEdit")->click();
-  check(edited == QStringList { theirs }, "Edit opens the script");
+  check(edited.first() == theirs, "Edit opens the script");
+  auto *hint = editor.findChild<QLabel *>("ui_scriptNodeScriptHint");
+  editNow = false;
+  editor.findChild<QPushButton *>("ui_scriptNodeEdit")->click();
+  check(hint && hint->text().contains("close"), "under a modal dialog: says the editor opens when it is closed");
+  editNow = true;
   editor.findChild<QPushButton *>("ui_scriptNodeNew")->click();
   check(!created.isEmpty() && editor.script() == created && edited.last() == created, "New: made, chosen, opened");
 
@@ -98,6 +112,33 @@ int main(int argc, char **argv)
   // the template is a working node script (compiles; the protocol is tested in test_node.py)
   check(ScriptNode::templateScript().contains("@node.step") && ScriptNode::templateScript().contains("node.run("),
         "the template: a step and run");
+
+  // a user's copy of a template: no copyright header, a docstring
+  check(!ScriptNode::templateScript().contains("SPDX") && ScriptNode::templateScript().startsWith("\"\"\""),
+        "the template: no copyright header");
+  check(ScriptNode::blocksTemplate().contains("\"qtdmm_node\""), "the blocks template: the start block");
+
+  // a script of blocks whose x.py is not written yet: there, it can be chosen
+  {
+    const QString blocksPy = QDir(dir.path()).filePath("b.py");
+    QFile b(QDir(dir.path()).filePath("b.blocks.json"));
+    b.open(QIODevice::WriteOnly);
+    b.write(ScriptNode::blocksTemplate().toUtf8());
+    b.close();
+    host.scripts = [&] { return QList<ScriptNodeEditor::Script> { { "b (blocks)", blocksPy } }; };
+    trusted << blocksPy;
+    ScriptNodeEditor blocksEditor;
+    blocksEditor.setChoices({ SourceList::Source { "device:t", "Thermometer", { "Temperature" }, { "C" } } });
+    blocksEditor.setHost(host);
+    blocksEditor.load("Count", ScriptNode());
+    blocksEditor.findChild<QComboBox *>("ui_scriptNodeScript")->setCurrentIndex(1);
+    blocksEditor.findChild<SourceList *>("ui_scriptNodeSources")->setTicked("device:t", true);
+    check(blocksEditor.valid(), "blocks without x.py yet: OK on");
+    host.scripts = [] { return QList<ScriptNodeEditor::Script>(); };
+    blocksEditor.setHost(host);
+    check(blocksEditor.findChild<QComboBox *>("ui_scriptNodeScript")->itemText(0).contains("New"),
+          "no scripts: says to make a new one");
+  }
 
   // the templates offered: each one a file in examples/nodes (they are
   // tested in test_node_templates.py), the thermostat first

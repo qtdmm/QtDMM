@@ -188,8 +188,8 @@ QWidget *AddDeviceDlg::buildConnectionPage()
     { SimKinds,  "qtdmm-simulated",              tr("&Simulated") + '\n' + tr("Test signals, PSU ..."),
       tr("Simulated devices to try QtDMM without hardware: test signals (sine, square, noise, a formula over "
          "time) or a power supply") },
-    { NodeKinds, "qtdmm-calculated",             tr("C&alculated") + '\n' + tr("Formula, integral ..."),
-      tr("Values calculated from those of your devices: a formula, an integral ...") },
+    { NodeKinds, "qtdmm-calculated",             tr("C&alculated") + '\n' + tr("Formula, integral, script"),
+      tr("Values calculated from those of your devices: a formula, an integral, a logic node with a script ...") },
   };
   int column = 0;
   for (const auto &kind : kinds)
@@ -450,8 +450,8 @@ QWidget *AddDeviceDlg::buildKindPage()
          "<p><b>Input:</b> one value of one device.</p>"
          "<p><b>Example:</b> a load's power in W gives the energy it took in Wh, a battery's current in A "
          "the charge in Ah.</p>") },
-    { NodeKinds, Scripted, "text-x-python", tr("Calculate"), tr("Python script"),
-      tr("<p>Computes values with a Python script of your own, for what a formula cannot: conditions, "
+    { NodeKinds, Scripted, "text-x-python", tr("Calculate"), tr("Logic node (script)"),
+      tr("<p>Computes values with a script of your own, of blocks or in Python, for what a formula cannot: conditions, "
          "a switch with hysteresis, counting, states that last from one reading to the next.</p>"
          "<p><b>Inputs:</b> one or more devices, each with all its values (<tt>v.v1</tt>, <tt>v.v1_2</tt> ...).</p>"
          "<p><b>Example:</b> on above 25.5 &deg;C, off below 24.5 &deg;C - a thermostat's output 1 or 0.</p>") },

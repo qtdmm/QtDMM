@@ -279,18 +279,21 @@ V instead of W*.
 Each new reading of the value adds the trapezoid since the one before: the
 mean of both times the time between them.
 
-## Python script
+## Logic node (script)
 
 When a formula is not enough - a value with a memory (a switch with
 hysteresis, a counter, an average over time) or one with cases - let a
-small [Python](python.md) script compute it: *Add device*, the tile
-**Calculated**, in its list **Python script**.
+small script compute it, of blocks or in [Python](python.md): *Add device*,
+the tile **Calculated**, in its list **Logic node (script)**.
 
 - **Inputs** - as for a formula: v1, v2 ... The first one ticked leads:
   each of its readings calls the script once.
-- **Python script** - one of the project's or your own scripts. **New...**
-  makes one from a template and opens it in the script editor; **Edit**
-  opens the chosen one.
+- **Script** - one of the project's or your own scripts; scripts of blocks
+  are listed once they have the start block **logic node**. **New...**
+  asks for blocks or Python: blocks start with the start block, Python
+  from a template. The script editor opens when you close the dialog
+  (with **New...** or **Edit**); press **Restart** on the device after you
+  changed the script.
 - **I know where this script comes from: run it** - shown for a script that
   came with a project: it runs only after you ticked it, as from the
   *Scripts* menu.
@@ -298,8 +301,9 @@ small [Python](python.md) script compute it: *Add device*, the tile
   outputs** - for this script, as for one from the menu.
 - **Time limit of one computation** - a script that does not answer in
   time gives a gap and says so; it goes on with the next reading.
-- **Computes** - at each reading of the leading input, or on a clock: then
-  the script also computes without inputs, as a generator.
+- **Computes** - **at each reading of the leading input**, or **every**
+  so many seconds: then the script also computes without inputs, as a
+  generator.
 - **Maximum age of an input** - an older reading is no value: `None` in
   the script.
 

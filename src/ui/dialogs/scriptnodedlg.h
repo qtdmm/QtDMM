@@ -24,6 +24,7 @@ class QSpinBox;
 /// a template, opened in the script editor -, the time limit of one
 /// computation, a clock instead of the leading input, and, for a script
 /// that came with a project, whether it is trusted and may switch outputs.
+class QRadioButton;
 class ScriptNodeEditor : public NodeEditor
 {
   Q_OBJECT
@@ -41,7 +42,9 @@ public:
     std::function<QList<Script>()> scripts;
     /// A new script from a template, its name asked; empty when cancelled.
     std::function<QString(QWidget *parent)> create;
-    std::function<void(const QString &path)> edit;
+    /// Opens @p path in the script editor; false when it opens only once
+    /// this dialog is closed (a modal dialog takes all input until then).
+    std::function<bool(const QString &path)> edit;
     std::function<bool(const QString &path)> isTrusted;
     std::function<void(const QString &path)> trust;
     std::function<bool(const QString &path)> mayUseOutputs;
@@ -70,6 +73,9 @@ public:
 private:
   void        validate();
   void        updateTrust();
+  void        editScript(const QString &path);
+  /// The script or, of blocks, their x.blocks.json is there.
+  static bool scriptThere(const QString &path);
   QList<ValueRef> inputs() const;
 
   Host            m_host;
@@ -81,9 +87,12 @@ private:
   QCheckBox      *m_trusted;
   QCheckBox      *m_outputs;
   QDoubleSpinBox *m_timeout;
+  QRadioButton   *m_eachReading;
+  QRadioButton   *m_onClock;
   QDoubleSpinBox *m_period;
   QDoubleSpinBox *m_maxAge;
   QLabel         *m_outputsShown;
+  QLabel         *m_scriptHint;
   QLabel         *m_status;
   std::function<bool(const QList<ValueRef> &)> m_makesLoop;
   QList<LogicNode::Output> m_announced;   ///< as loaded: the script tells them when it runs
