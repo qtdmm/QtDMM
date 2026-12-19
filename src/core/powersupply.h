@@ -130,7 +130,9 @@ public:
   /// Sends @p value clamped to minimum()..maximum() and rounded to the
   /// channel's resolution; false when not sent (a channel not shown or
   /// external, not connected, not canSet(), no finite number).
-  bool    requestValue(int ch, Value v, double value);
+  /// @p owner: the one that claimExternal()ed the channel, which alone
+  /// sets it then.
+  bool    requestValue(int ch, Value v, double value, const void *owner = nullptr);
   /// The output (requestOutput()), allOff(), switchOff() and the timeout
   /// of a request (confirmTimeout()) are OutputDevice's; allOff() and a
   /// lost connection drop ARM too.

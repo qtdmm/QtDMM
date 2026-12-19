@@ -93,10 +93,32 @@ void OutputDevice::setConfirmTimeout(int ms)
   m_deadlines->setTimeout(ms);
 }
 
-bool OutputDevice::sendable(int ch) const
+bool OutputDevice::sendable(int ch, const void *owner) const
 {
-  return valid(ch) && commonSettings(ch).shown && common(ch).connected && !(blocksExternal() && common(ch).external)
-         && controlAllowed();
+  if (!valid(ch))
+    return false;
+  const bool lockedOut = common(ch).external && (owner == nullptr || owner != externalOwner(ch));
+  return commonSettings(ch).shown && common(ch).connected && !(blocksExternal() && lockedOut) && controlAllowed();
+}
+
+bool OutputDevice::claimExternal(int ch, const void *owner)
+{
+  if (!valid(ch) || !owner)
+    return false;
+  const void *had = externalOwner(ch);
+  if (had && had != owner)
+    return false;
+  m_owners.insert(ch, owner);
+  setExternal(ch, true);
+  return true;
+}
+
+void OutputDevice::releaseExternal(int ch, const void *owner)
+{
+  if (!owner || externalOwner(ch) != owner)
+    return;
+  m_owners.remove(ch);
+  setExternal(ch, false);
 }
 
 bool OutputDevice::requestOutput(int ch, bool on)
@@ -117,6 +139,7 @@ bool OutputDevice::requestOutput(int ch, bool on)
 void OutputDevice::allOff()
 {
   outputsDisarmed();
+  Q_EMIT disarmed();
   // off is always safe: also while set from outside or not released for
   // control (the emergency off, OutputRegistry)
   const QScopedValueRollback<bool> drop(m_dropOthers, true);
@@ -165,6 +188,7 @@ void OutputDevice::setConnected(bool connected)
   {
     outputsDisarmed();
     connectionLost();
+    Q_EMIT disarmed();
   }
   for (int ch = 0; ch < m_channels; ++ch)
     if (common(ch).connected != connected)
