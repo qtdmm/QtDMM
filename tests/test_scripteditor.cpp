@@ -30,7 +30,6 @@
 #include "ui/resultswidget.h"
 #include "ui/views/resultplot.h"
 #include "service/scriptlibrary.h"
-#include "logic/scriptnode.h"
 #include "service/scriptservice.h"
 
 namespace

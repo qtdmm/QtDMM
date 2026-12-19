@@ -52,7 +52,11 @@ Q_SIGNALS:
   void failed(const QString &what);
 
 private:
+  /// One message's lines; false when the link failed or stops.
+  bool        writeMessage(const QList<QByteArray> &parts, bool questionsOnly);
+
   std::unique_ptr<InstrumentLink> m_link;
+  QList<QByteArray> m_later;   ///< commands that came while connecting (R26-20)
   std::atomic<bool> m_stop{false};
   std::atomic<bool> m_hurry{false};   ///< a command waits behind the questions
   std::atomic<bool> m_cut{false};     ///< ends a read: stop or hurry

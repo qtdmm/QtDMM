@@ -65,24 +65,42 @@ void InstrumentWorker::send(const QByteArray &message)
     std::atomic<int> &count;
     ~Done() { --count; }
   } done { pending };
-  // a link that waits in an event loop of its own (TcpRawLink connecting)
-  // runs the next queued message inside this one: that one is dropped, the
-  // FrameReader asks again
-  if (m_busy)
-    return;
-  const QScopedValueRollback busy(m_busy, true);
-  const auto isQuestion = [](const QByteArray &l) { return l.trimmed().isEmpty() || Scpi::isQuery(l.trimmed()); };
   const QList<QByteArray> parts = message.split('\n');
-  // questions only, a command behind them: dropped, asked again later
-  if (m_hurry.load() && std::all_of(parts.cbegin(), parts.cend(), isQuestion))
+  const bool questionsOnly = std::all_of(parts.cbegin(), parts.cend(),
+                                         [](const QByteArray &l) { return l.trimmed().isEmpty() || Scpi::isQuery(l.trimmed()); });
+  // a link that waits in an event loop of its own (TcpRawLink connecting)
+  // runs the next queued message inside this one: a question is dropped
+  // (the FrameReader asks again), a command written after it - nobody
+  // sends it again, and its hurry() would stay (R26-20)
+  if (m_busy)
+  {
+    if (!questionsOnly)
+      m_later << message;
     return;
+  }
+  const QScopedValueRollback busy(m_busy, true);
+  if (writeMessage(parts, questionsOnly))
+    while (!m_later.isEmpty())
+    {
+      const QByteArray next = m_later.takeFirst();
+      if (!writeMessage(next.split('\n'), false))
+        break;
+    }
+  m_later.clear();
+}
+
+bool InstrumentWorker::writeMessage(const QList<QByteArray> &parts, bool questionsOnly)
+{
+  // questions only, a command behind them: dropped, asked again later
+  if (m_hurry.load() && questionsOnly)
+    return true;
   for (const QByteArray &part : parts)
   {
     const QByteArray line = part.trimmed();
     if (line.isEmpty())
       continue;
     if (m_stop.load())
-      return;
+      return false;
     if (!Scpi::isQuery(line))
     {
       // the command that hurried is here: reads wait again
@@ -92,7 +110,7 @@ void InstrumentWorker::send(const QByteArray &message)
     if (!m_link->write(line, m_stop))
     {
       Q_EMIT failed(m_link->error());
-      return;
+      return false;
     }
     // a command has no answer, and a read would wait for one; a "?" in a string asks nothing
     if (!Scpi::isQuery(line))
@@ -102,7 +120,7 @@ void InstrumentWorker::send(const QByteArray &message)
     if (gone)
     {
       Q_EMIT failed(m_link->error());
-      return;
+      return false;
     }
     if (bytes.isEmpty())
     {
@@ -114,6 +132,7 @@ void InstrumentWorker::send(const QByteArray &message)
       bytes.append('\n');
     Q_EMIT answer(bytes);
   }
+  return true;
 }
 
 // ---------------------------------------------------------------- device
