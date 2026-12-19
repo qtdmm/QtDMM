@@ -28,7 +28,10 @@ RFC2217SerialDevice::RFC2217SerialDevice(const DmmDecoder::DMMInfo &info, QStrin
 
   m_socket = new QTcpSocket(this);
   connect(m_socket, &QTcpSocket::readyRead, this, &RFC2217SerialDevice::onReadyRead);
-  connect(m_socket, &QTcpSocket::connected, this, &RFC2217SerialDevice::onConnected);
+  // queued: on FreeBSD a loopback connect can complete inside
+  // connectToHost(), still in this constructor, where negotiate() would be
+  // this class's and not a subclass's (ModbusTcpDevice sends no telnet)
+  connect(m_socket, &QTcpSocket::connected, this, &RFC2217SerialDevice::onConnected, Qt::QueuedConnection);
   connect(m_socket, &QTcpSocket::disconnected, this, &RFC2217SerialDevice::onDisconnected);
   connect(m_socket, &QTcpSocket::errorOccurred, this, &RFC2217SerialDevice::onError);
   m_socket->connectToHost(m_host, m_port);
