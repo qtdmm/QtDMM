@@ -572,6 +572,55 @@ int main(int argc, char **argv)
       if (rd->pollRequest().left(6) != QByteArray::fromHex("01030008000B") || rd->getPacketLength() != 27)
         bad("RD: registers 8-18, 27 bytes");
 
+      // setting: FC 06 writes before the next poll, confirmed by the read
+      // back (supplyState), an error answer names the write it refuses
+      {
+        auto *d = static_cast<DecoderRDTech *>(dps.get());
+        if (d->writeFrame(DecoderRDTech::Setting::Voltage, 12.0) != QByteArray::fromHex("0106000004b08abe"))
+          bad("DPS: USET 12.00 V is 01 06 00 00 04 B0");
+        if (static_cast<DecoderRDTech *>(rd.get())->writeFrame(DecoderRDTech::Setting::Output, 1)
+            != QByteArray::fromHex("010600120001e80f"))
+          bad("RD: output on is register 18");
+        d->queueWrite(DecoderRDTech::Setting::Voltage, 11.0);
+        d->queueWrite(DecoderRDTech::Setting::Voltage, 12.0);   // replaces the 11 V not sent yet
+        d->queueWrite(DecoderRDTech::Setting::Output, 1);
+        if (d->pollRequest() != QByteArray::fromHex("0106000004b08abe")
+            || d->pollRequest() != QByteArray::fromHex("0106000900019808")
+            || d->pollRequest() != QByteArray::fromHex("01030000000AC5CD"))
+          bad("DPS: queued writes (the newest of each) before the poll");
+        if (d->decode(QByteArray::fromHex("0106000900019808"), 0))
+          bad("DPS: a write's echo is no reading");
+        QString refused;
+        QObject::connect(d, &DecoderRDTech::writeRefused, d,
+                         [&](DecoderRDTech::Setting s, const QString &why)
+                         { refused = (s == DecoderRDTech::Setting::Current ? "I: " : "?: ") + why; });
+        d->queueWrite(DecoderRDTech::Setting::Current, 99);
+        d->pollRequest();
+        d->decode(QByteArray::fromHex("018602c3a1"), 0);
+        if (refused != "I: Illegal data address")
+          bad("DPS: an error answer refuses the write: " + refused.toLatin1());
+        double su = 0, si = 0;
+        bool out = false;
+        int mode = 0;
+        QObject::connect(d, &DecoderRDTech::supplyState, d, [&](double u, double i, bool o, int m)
+                         { su = u; si = i; out = o; mode = m; });
+        d->decode(frame, 0);
+        if (su != 12.0 || si != 0.5 || !out || mode != 1)
+          bad("DPS: setpoints 12 V 0.5 A, output on, CV read back");
+        d->queueWrite(DecoderRDTech::Setting::Voltage, 5);
+        d->queueOff(true);
+        if (d->urgentRequest() != QByteArray::fromHex("01060009000059c8")
+            || d->pollRequest() != QByteArray::fromHex("01030000000AC5CD"))
+          bad("DPS: off at once, the queued writes dropped");
+        double vmax = 0, imax = 0;
+        DecoderRDTech::ranges("RD6018 *", vmax, imax);
+        if (vmax != 60 || imax != 18)
+          bad("RD6018: 60 V 18 A");
+        DecoderRDTech::ranges("DPS5015 *", vmax, imax);
+        if (vmax != 50 || imax != 15)
+          bad("DPS5015: 50 V 15 A");
+      }
+
       auto jds = DmmDecoder::getInstance(FrameFormat::JDS6600);
       if (jds->pollRequest() != ":r23=0.\r\n")
         bad("JDS6600: :r23=0. with CR LF");

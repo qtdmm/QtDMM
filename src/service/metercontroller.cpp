@@ -37,6 +37,8 @@
 #include "service/devicelink.h"
 #include "service/jds6600generator.h"
 #include "service/scpifunctiongenerator.h"
+#include "device/decoders/rdtech.h"
+#include "service/rdtechpowersupply.h"
 #include "service/scpipowersupply.h"
 #include "service/siglentsdggenerator.h"
 #include "device/decoders/owon_sds.h"
@@ -440,6 +442,9 @@ QList<DeviceFunction> MeterController::functions() const
                 || m_dmm->format() == FrameFormat::OwonP4000))
     return { { QStringLiteral("psu"), tr("Power supply"), DeviceFunction::Kind::Supply,
                { DecoderOwonSPM::Voltage, DecoderOwonSPM::Current, DecoderOwonSPM::Power } } };
+  if (m_dmm && (m_dmm->format() == FrameFormat::RDTechDPS || m_dmm->format() == FrameFormat::RDTechRD))
+    return { { QStringLiteral("psu"), tr("Power supply"), DeviceFunction::Kind::Supply,
+               { DecoderRDTech::Voltage, DecoderRDTech::Current, DecoderRDTech::Power } } };
   if (m_dmm && m_dmm->format() == FrameFormat::OwonSPM)
     return { { QStringLiteral("psu"), tr("Power supply"), DeviceFunction::Kind::Supply,
                { DecoderOwonSPM::Voltage, DecoderOwonSPM::Current, DecoderOwonSPM::Power } },
@@ -486,6 +491,11 @@ void MeterController::setupPowerSupply()
   {
     m_powerSupply = new PolledPowerSupply(m_dmm, m_dmm->dmmInfo().model,
                                           m_dmm->format() == FrameFormat::Korad ? kKoradCommands : kOwonCommands, this);
+  }
+  else if (m_dmm && (m_dmm->format() == FrameFormat::RDTechDPS || m_dmm->format() == FrameFormat::RDTechRD))
+  {
+    // Modbus register writes, confirmed by the next read
+    m_powerSupply = new RdtechPowerSupply(m_dmm, m_dmm->dmmInfo().model, this);
   }
   else if (m_dmm && m_dmm->format() == FrameFormat::ScpiPsu)
   {
