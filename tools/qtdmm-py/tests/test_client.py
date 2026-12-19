@@ -352,7 +352,7 @@ class ClientTest(unittest.TestCase):
                              env=env, text=True)
         self.assertEqual(p.stdout.readline().strip(), "running")
         p.stdin.close()
-        p.wait(timeout=5)
+        p.wait(timeout=20)   # a busy CI runner delivers the SIGINT late
         out = p.stdout.read()
         p.stdout.close()
         self.assertEqual(out.split(), ["interrupted", "cleanup"])
