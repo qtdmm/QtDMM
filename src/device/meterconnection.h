@@ -93,6 +93,11 @@ public:
   /// capture window may talk through the same device.
   static quint64 nextScpiTag();
   bool    queueScpiOff(const QByteArray &query, const QByteArray &command, bool dropCommands);
+  /// A Modbus supply (RDTech): @p setting (DecoderRDTech::Setting) to
+  /// @p value before the next poll; false when the decoder is none.
+  bool    queueSupplyWrite(int setting, double value);
+  /// A Modbus supply's output off at once, as queueScpiOff().
+  bool    queueSupplyOff(bool dropWrites);
   /// The keys the meter has (DmmDecoder::keysOf());
   /// empty for a meter without.
   QStringList keys() const;
@@ -168,6 +173,10 @@ Q_SIGNALS:
   void    keysChanged();
   /// OWON power-supply output status and CV/CC/failure mode.
   void    powerStatus(bool output, int mode);
+  /// A Modbus supply's setpoints after each read (DecoderRDTech::supplyState()).
+  void    supplySetpoints(double voltage, double current);
+  /// A Modbus supply refused writing @p setting (DecoderRDTech::Setting).
+  void    supplyWriteRefused(int setting, const QString &why);
   /// One value of a decoded reading, once per DmmDecoder::DmmChannel of the
   /// frame; the parameters mirror the channel and the frame's annunciators.
   void    value(double dval, const QString &val, const QString &unit, const QString &special,

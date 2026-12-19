@@ -46,6 +46,7 @@
 #include "device/decoders/korad.h"
 #include "device/decoders/oksupply.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/rdtech.h"
 
 #include <stdio.h>
 #include <QTime>
@@ -177,6 +178,19 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
     }
     if (auto *owon = qobject_cast<DecoderOwonSPM *>(m_decoder.get()))
       connect(owon, &DecoderOwonSPM::powerStatus, this, &MeterConnection::powerStatus);
+    if (auto *rdtech = qobject_cast<DecoderRDTech *>(m_decoder.get()))
+    {
+      connect(rdtech, &DecoderRDTech::supplyState, this, [this](double u, double i, bool output, int mode)
+      {
+        Q_EMIT supplySetpoints(u, i);
+        Q_EMIT powerStatus(output, mode);
+      });
+      connect(rdtech, &DecoderRDTech::writeRefused, this, [this](DecoderRDTech::Setting setting, const QString &why)
+      {
+        Q_EMIT error(tr("The device did not take a command: %1").arg(why));
+        Q_EMIT supplyWriteRefused(int(setting), why);
+      });
+    }
     if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
     {
       connect(korad, &DecoderKorad::answerReceived, this, &MeterConnection::scpiAnswer);
@@ -242,6 +256,24 @@ bool MeterConnection::queueScpiOff(const QByteArray &query, const QByteArray &co
     korad->queueUrgent(query, command, dropCommands);
   else
     return false;
+  return true;
+}
+
+bool MeterConnection::queueSupplyWrite(int setting, double value)
+{
+  auto *rdtech = qobject_cast<DecoderRDTech *>(m_decoder.get());
+  if (!rdtech || !isOpen())
+    return false;
+  rdtech->queueWrite(DecoderRDTech::Setting(setting), value);
+  return true;
+}
+
+bool MeterConnection::queueSupplyOff(bool dropWrites)
+{
+  auto *rdtech = qobject_cast<DecoderRDTech *>(m_decoder.get());
+  if (!rdtech || !isOpen())
+    return false;
+  rdtech->queueOff(dropWrites);
   return true;
 }
 
