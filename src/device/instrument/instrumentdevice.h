@@ -21,7 +21,19 @@ public:
   explicit InstrumentWorker(std::unique_ptr<InstrumentLink> link) : m_link(std::move(link)) {}
   ~InstrumentWorker() override;
   /// Ends a wait for an answer at its next slice (100 ms); thread-safe.
-  void stop() { m_stop.store(true); }
+  void stop()
+  {
+    m_stop.store(true);
+    m_cut.store(true);
+  }
+  /// A command is on its way: the wait for an answer ends at its next slice
+  /// and the questions queued before it are dropped (the FrameReader asks
+  /// again), so an urgent Off is written first (R26-18). Thread-safe.
+  void hurry()
+  {
+    m_hurry.store(true);
+    m_cut.store(true);
+  }
   /// Closes the link, in the thread it works in.
   void closeLink();
   /// Messages handed over and not done yet; the device counts up before it
@@ -42,6 +54,8 @@ Q_SIGNALS:
 private:
   std::unique_ptr<InstrumentLink> m_link;
   std::atomic<bool> m_stop{false};
+  std::atomic<bool> m_hurry{false};   ///< a command waits behind the questions
+  std::atomic<bool> m_cut{false};     ///< ends a read: stop or hurry
   bool              m_busy = false;   ///< in send(): no second one inside it
 };
 

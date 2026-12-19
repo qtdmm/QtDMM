@@ -13,6 +13,8 @@
 #include <QLoggingCategory>
 #include <QScopedValueRollback>
 
+#include <algorithm>
+
 Q_LOGGING_CATEGORY(lcInstrument, "qtdmm.instrument", QtWarningMsg)
 
 namespace
@@ -69,13 +71,24 @@ void InstrumentWorker::send(const QByteArray &message)
   if (m_busy)
     return;
   const QScopedValueRollback busy(m_busy, true);
-  for (const QByteArray &part : message.split('\n'))
+  const auto isQuestion = [](const QByteArray &l) { return l.trimmed().isEmpty() || Scpi::isQuery(l.trimmed()); };
+  const QList<QByteArray> parts = message.split('\n');
+  // questions only, a command behind them: dropped, asked again later
+  if (m_hurry.load() && std::all_of(parts.cbegin(), parts.cend(), isQuestion))
+    return;
+  for (const QByteArray &part : parts)
   {
     const QByteArray line = part.trimmed();
     if (line.isEmpty())
       continue;
     if (m_stop.load())
       return;
+    if (!Scpi::isQuery(line))
+    {
+      // the command that hurried is here: reads wait again
+      m_hurry.store(false);
+      m_cut.store(m_stop.load());
+    }
     if (!m_link->write(line, m_stop))
     {
       Q_EMIT failed(m_link->error());
@@ -85,7 +98,7 @@ void InstrumentWorker::send(const QByteArray &message)
     if (!Scpi::isQuery(line))
       continue;
     bool gone = false;
-    QByteArray bytes = m_link->read(&gone, m_stop);
+    QByteArray bytes = m_link->read(&gone, m_cut);
     if (gone)
     {
       Q_EMIT failed(m_link->error());
@@ -185,6 +198,10 @@ qint64 InstrumentDevice::writeData(const char *data, qint64 len)
     if (std::all_of(lines.cbegin(), lines.cend(), [](const QByteArray &l) { return l.trimmed().isEmpty() || Scpi::isQuery(l.trimmed()); }))
       return len;
   }
+  const QList<QByteArray> lines = QByteArray(data, qsizetype(len)).split('\n');
+  if (m_worker->pending.load() > 0
+      && !std::all_of(lines.cbegin(), lines.cend(), [](const QByteArray &l) { return l.trimmed().isEmpty() || Scpi::isQuery(l.trimmed()); }))
+    m_worker->hurry();
   ++m_worker->pending;
   Q_EMIT sendRequested(QByteArray(data, int(len)));
   return len;

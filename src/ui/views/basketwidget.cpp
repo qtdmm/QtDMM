@@ -459,6 +459,7 @@ bool BasketWidget::setProjectValue(const QString &dir, const QString &key, const
 {
   if (!writeProjectFile(dir))
     return false;
+  const ProjectFolder::ProjectLock lock(dir);
   bool ok = false;
   QJsonObject project = readProject(dir, &ok);
   if (!ok)

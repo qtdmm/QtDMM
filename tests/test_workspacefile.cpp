@@ -81,6 +81,13 @@ int main(int argc, char **argv)
           "v2: sorted into layout, views, devices and other");
     const std::optional<WorkspaceFile> back = WorkspaceFile::read(path("v2.qtdmm-workspace"), &error);
     check(back.has_value(), "v2 read: " + error);
+    {
+      // saved again by a Windows editor, with a UTF-8 BOM (R27 N1)
+      QFile in(path("v2.qtdmm-workspace"));
+      const QByteArray bytes = in.open(QIODevice::ReadOnly) ? in.readAll() : QByteArray();
+      check(writeText(path("bom.qtdmm-workspace"), "\xEF\xBB\xBF" + bytes)
+            && WorkspaceFile::read(path("bom.qtdmm-workspace"), &error).has_value(), "v2 with a BOM read: " + error);
+    }
     if (back)
     {
       check(back->name == ws.name && back->description == ws.description && back->width == 1400 && back->height == 900

@@ -135,6 +135,23 @@ int main(int argc, char **argv)
   const QByteArray next = answerOf(device, "*IDN?\n");
   check(next == "ACME,SCOPE1,42,1.0\n", "a late answer is dropped, not taken for the next: " + next);
 
+  // a command behind silent questions: the wait ends, the queued question
+  // is dropped, the command goes first (an urgent Off, R26-18)
+  {
+    const qsizetype before = fake.received.size();
+    device.write("FOO?\n");
+    waitFor([&] { return fake.received.size() > before; }, 1000);
+    device.write("FOO?\n");
+    QElapsedTimer t;
+    t.start();
+    device.write("OUTP OFF\n");
+    check(waitFor([&] { return fake.received.contains("OUTP OFF"); }, 2000) && t.elapsed() < 600,
+          QString("a command behind silent questions: written at once, after %1 ms").arg(t.elapsed()));
+    check(fake.received.mid(before).count("FOO?") == 1, "... the queued question dropped");
+    waitFor([] { return false; }, 1200);
+    check(answerOf(device, "*IDN?\n") == "ACME,SCOPE1,42,1.0\n", "... then answers are their own again");
+  }
+
   // the instrument closes the connection
   fake.client->disconnectFromHost();
   device.write("*IDN?\n");

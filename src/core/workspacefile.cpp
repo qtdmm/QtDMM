@@ -256,13 +256,16 @@ std::optional<WorkspaceFile> WorkspaceFile::read(const QString &path, QString *e
     setError(error, tr("The workspace file is too large to import."));
     return std::nullopt;
   }
-  const QByteArray data = file.read(kMaxWorkspaceBytes + 1);
+  QByteArray data = file.read(kMaxWorkspaceBytes + 1);
   if (data.size() > kMaxWorkspaceBytes || !file.atEnd())
   {
     setError(error, tr("The workspace file is too large to import."));
     return std::nullopt;
   }
   file.close();
+  // saved by a Windows editor: a UTF-8 BOM before it (R27 N1)
+  if (data.startsWith("\xEF\xBB\xBF"))
+    data.remove(0, 3);
   // version 1 is an ini file
   if (!data.trimmed().startsWith('{'))
     return readVersion1(path, error);
