@@ -8,6 +8,7 @@
 
 #include <QFontMetricsF>
 #include <QPainter>
+#include <QTimer>
 #include <QPainterPath>
 #include <cmath>
 
@@ -249,11 +250,15 @@ void LcdPanel::drawDigit(QPainter &p, const QPointF &origin, double h, int mask)
   p.translate(origin);
   p.shear(-kSlant, 0.0);
   p.setPen(Qt::NoPen);
+  // the lit and the ghost segments each in one fill: two paths, not seven
+  // polygons (the segments never overlap)
+  QPainterPath lit, off;
   for (int i = 0; i < 7; ++i)
-  {
-    p.setBrush((mask & (1 << i)) ? ink() : ghost());
-    p.drawPolygon(segs[i]);
-  }
+    ((mask & (1 << i)) ? lit : off).addPolygon(segs[i]);
+  if (!off.isEmpty())
+    p.fillPath(off, ghost());
+  if (!lit.isEmpty())
+    p.fillPath(lit, ink());
   p.restore();
 }
 
@@ -575,8 +580,26 @@ void LcdPanel::resizeEvent(QResizeEvent *)
   m_staticDirty = true;
 }
 
+void LcdPanel::refresh()
+{
+  if (!m_painted.isValid() || m_painted.elapsed() >= kMinRepaintMs)
+  {
+    update();
+    return;
+  }
+  if (!m_refresh)
+  {
+    m_refresh = new QTimer(this);
+    m_refresh->setSingleShot(true);
+    connect(m_refresh, &QTimer::timeout, this, qOverload<>(&QWidget::update));
+  }
+  if (!m_refresh->isActive())
+    m_refresh->start(int(kMinRepaintMs - m_painted.elapsed()));
+}
+
 void LcdPanel::paintEvent(QPaintEvent *)
 {
+  m_painted.start();
   if (m_staticDirty || m_static.isNull())
     renderStatic();
 

@@ -4,11 +4,14 @@
 #pragma once
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QPixmap>
 #include <QString>
 #include <QWidget>
 
 #include "core/limittest.h"
+
+class QTimer;
 
 class QFontMetricsF;
 class QPainter;
@@ -91,6 +94,11 @@ public:
   static inline const QString kBatteryFlag = QStringLiteral("\x01" "battery");
 
 protected:
+  /// update(), but at most every kMinRepaintMs: several meters sending fast
+  /// would repaint the panel at each value (a real LCD shows a few a second).
+  void refresh();
+  static constexpr int kMinRepaintMs = 40;
+
   /// The width/height range the panel keeps; beyond it the panel stays
   /// centred with room around it.
   virtual double minAspect() const = 0;
@@ -167,4 +175,6 @@ private:
   double  m_plateReserve = 0;   ///< setPlateReserve()
   QPixmap m_static;
   bool m_staticDirty = true;
+  QElapsedTimer m_painted;          ///< since the last paintEvent()
+  QTimer *m_refresh = nullptr;      ///< refresh() later, created on first need
 };
