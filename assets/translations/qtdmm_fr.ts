@@ -9032,47 +9032,47 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <translation>en attente</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="742"/>
+        <location filename="../../src/service/metercontroller.cpp" line="743"/>
         <source>The meter shows %1</source>
         <translation>L’appareil affiche %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="793"/>
+        <location filename="../../src/service/metercontroller.cpp" line="794"/>
         <source>already recording, the recording goes on</source>
         <translation>enregistrement déjà en cours, il continue</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="795"/>
+        <location filename="../../src/service/metercontroller.cpp" line="796"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>démarrage ignoré, l’enregistrement affiché n’est pas encore sauvegardé</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="836"/>
+        <location filename="../../src/service/metercontroller.cpp" line="837"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI&#xa0;: enregistrement sauvegardé sous %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1002"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1003"/>
         <source>%1: %2 (%3)</source>
         <translation>%1&#xa0;: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1015"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1016"/>
         <source>no scripts here</source>
         <translation>pas de scripts ici</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1024"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1025"/>
         <source>there is no such script</source>
         <translation>ce script n’existe pas</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1026"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1027"/>
         <source>run it once from Scripts first, to approve it</source>
         <translation>lancez-le d’abord une fois depuis Scripts pour l’approuver</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1028"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1029"/>
         <source>it is still running</source>
         <translation>il est encore en cours</translation>
     </message>
@@ -12639,52 +12639,82 @@ print() va dans la console des scripts.</translation>
         <translation>Aucun script choisi.</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="186"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="172"/>
+        <source>No script</source>
+        <translation>Pas de script</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="188"/>
         <source>The script %1 is not there.</source>
         <translation>Le script %1 n’existe pas.</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="204"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="188"/>
+        <source>Script missing</source>
+        <translation>Script absent</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="206"/>
         <source>The script crashed.</source>
         <translation>Le script a planté.</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="204"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="206"/>
         <source>The script ended (exit code %1).</source>
         <translation>Le script s’est terminé (code de sortie %1).</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="211"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="207"/>
+        <source>Script ended</source>
+        <translation>Script terminé</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="214"/>
         <source>The script starts...</source>
         <translation>Le script démarre…</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="214"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="217"/>
         <source>The script does not start: %1</source>
         <translation>Le script ne démarre pas&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="300"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="217"/>
+        <source>Script does not start</source>
+        <translation>Le script ne démarre pas</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="303"/>
         <source>Error in the script: %1</source>
         <translation>Erreur dans le script&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="323"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="303"/>
+        <source>Script error</source>
+        <translation>Erreur du script</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="326"/>
         <source>No answer from the script within %1 ms.</source>
         <translation>Pas de réponse du script en %1&#xa0;ms.</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="336"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="326"/>
+        <source>Script too slow</source>
+        <translation>Script trop lent</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/scriptnode.cpp" line="340"/>
         <source>Lit while the script runs</source>
         <translation>Allumé tant que le script tourne</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="337"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="341"/>
         <source>Restart</source>
         <translation>Redémarrer</translation>
     </message>
     <message>
-        <location filename="../../src/logic/scriptnode.cpp" line="337"/>
+        <location filename="../../src/logic/scriptnode.cpp" line="341"/>
         <source>Starts the script anew: its state goes</source>
         <translation>Redémarre le script&#xa0;: son état est perdu</translation>
     </message>
@@ -13014,22 +13044,32 @@ print() va dans la console des scripts.</translation>
 <context>
     <name>ScriptService</name>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="48"/>
+        <location filename="../../src/service/scriptservice.cpp" line="50"/>
         <source>The script %1 was changed outside QtDMM: allow it again in the node&apos;s settings.</source>
         <translation>Le script %1 a été modifié en dehors de QtDMM&#xa0;: autorisez-le à nouveau dans les réglages du nœud.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="49"/>
+        <location filename="../../src/service/scriptservice.cpp" line="50"/>
+        <source>Script changed</source>
+        <translation>Script modifié</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptservice.cpp" line="51"/>
         <source>The script %1 came with the project and is not trusted yet: allow it in the node&apos;s settings.</source>
         <translation>Le script %1 est venu avec le projet et n’est pas encore approuvé&#xa0;: autorisez-le dans les réglages du nœud.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="98"/>
+        <location filename="../../src/service/scriptservice.cpp" line="51"/>
+        <source>Script not allowed</source>
+        <translation>Script non autorisé</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/scriptservice.cpp" line="99"/>
         <source>The script is running already.</source>
         <translation>Le script est déjà en cours d’exécution.</translation>
     </message>
     <message>
-        <location filename="../../src/service/scriptservice.cpp" line="104"/>
+        <location filename="../../src/service/scriptservice.cpp" line="105"/>
         <source>QtDMM could not open the connection for scripts.</source>
         <translation>QtDMM n’a pas pu ouvrir la connexion pour les scripts.</translation>
     </message>

@@ -593,12 +593,13 @@ void MeterController::setNodeInfo(const DmmDecoder::DMMInfo &info)
   m_nodeInfo = info;
 }
 
-void MeterController::setNodeState(MeterConnection::LinkState state, const QString &detail)
+void MeterController::setNodeState(MeterConnection::LinkState state, const QString &detail, const QString &brief)
 {
-  if (m_dmm || (state == m_nodeState && detail == m_nodeError))
+  if (m_dmm || (state == m_nodeState && detail == m_nodeError && brief == m_nodeBrief))
     return;
   m_nodeState = state;
   m_nodeError = detail;
+  m_nodeBrief = brief;
   Q_EMIT linkStateChanged(state, detail);
 }
 

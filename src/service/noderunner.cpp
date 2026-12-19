@@ -73,7 +73,7 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
     if (!m_running)
       return;
     if (const QString problem = m_node->problem(); !problem.isEmpty())
-      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem);
+      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem, m_node->problemBrief());
     else
       m_ctl->setNodeState(MeterConnection::LinkState::Connected);
     // the outputs as the script announced them: kept with its entry, so
@@ -407,7 +407,7 @@ void NodeRunner::compute(qint64 t, qint64 wall)
       m_ctl->setNodeState(MeterConnection::LinkState::Timeout, tr("No current value: %1").arg(old.join(", ")));
     // one that did not start (not trusted, not there) says why, not "waiting" (R3-1)
     else if (const QString problem = m_node->problem(); !problem.isEmpty())
-      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem);
+      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem, m_node->problemBrief());
     return;
   }
   const LogicNode::Values values = m_node->isOn() ? m_node->evaluate(ctx) : m_node->bypass(ctx);
@@ -415,7 +415,7 @@ void NodeRunner::compute(qint64 t, qint64 wall)
   if (!old.isEmpty())
     m_ctl->setNodeState(MeterConnection::LinkState::Timeout, tr("No current value: %1").arg(old.join(", ")));
   else if (const QString problem = m_node->problem(); !problem.isEmpty())
-    m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem);
+    m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem, m_node->problemBrief());
   else
     m_ctl->setNodeState(MeterConnection::LinkState::Connected);
   deliver(values, t, wall);

@@ -93,7 +93,7 @@ void ValueFeed::updateTexts()
     // a calculated value says why it has none: the input it waits for, a
     // unit that does not fit - also after it had values
     if (m_ctl->isNode() && m_ctl->linkState() == MeterConnection::LinkState::Timeout && !m_ctl->errorString().isEmpty())
-      notice = m_ctl->errorString();
+      notice = m_ctl->errorBrief();   // the whole sentence: the node bar's tooltip (R4-1)
     else if (!m_heard)
       switch (m_ctl->linkState())
       {

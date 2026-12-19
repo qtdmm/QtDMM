@@ -206,6 +206,7 @@ int main(int argc, char **argv)
     check(node && node->problem().contains("nope.py"), "a script that is not there: " + (node ? node->problem() : error));
     // said on the device too, not "waiting for data" (R3-1)
     check(m && waitFor([&] { return m->errorString().contains("nope.py"); }, 10000), "its problem on the device: " + (m ? m->errorString() : QString()));
+    check(m && m->errorBrief() == "Script missing", "on the display in a few words (R4-1): " + (m ? m->errorBrief() : QString()));
   }
   return failed ? 1 : 0;
 }

@@ -111,7 +111,10 @@ public:
   /// A node's model: vendor "QtDMM", model its kind, channels its outputs.
   void        setNodeInfo(const DmmDecoder::DMMInfo &info);
   /// A node's state and why (NodeRunner): linkStateChanged() on a change.
-  void        setNodeState(MeterConnection::LinkState state, const QString &detail = QString());
+  /// @p brief: @p detail in a few words, for the display (empty: @p detail).
+  void        setNodeState(MeterConnection::LinkState state, const QString &detail = QString(), const QString &brief = QString());
+  /// errorString() in a few words, as a display shows it.
+  QString     errorBrief() const { return m_nodeBrief.isEmpty() ? errorString() : m_nodeBrief; }
   /// A node's readings, as a decoder's frame would bring them (the leading
   /// input's time in received/receivedWall).
   void        deliver(const DmmDecoder::DmmResponse &response) { responseSLOT(response); }
@@ -364,6 +367,7 @@ private:
   DmmDecoder::DMMInfo             m_nodeInfo;
   MeterConnection::LinkState      m_nodeState = MeterConnection::LinkState::Closed;
   QString                         m_nodeError;
+  QString                         m_nodeBrief;
   bool                            m_nodeWanted = false;
   AlarmManager       *m_alarms;
   RecordingStore     *m_recorder;
