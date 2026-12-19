@@ -77,6 +77,7 @@
 #include "ui/dialogs/integralnodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
 #include "logic/scriptnode.h"
+#include "logic/setpointnode.h"
 #include "logic/legacynodes.h"
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
@@ -2758,6 +2759,8 @@ void MainWindow::addDevice(int start, const ValueRef &input)
       return makeNodeEditor(IntegralNode::kType, QString(), nullptr, QString(), input);
     if (kind == AddDeviceDlg::Scripted)
       return makeNodeEditor(ScriptNode::kType, QString(), nullptr, tr("Script"));
+    if (kind == AddDeviceDlg::Setpoint)
+      return makeNodeEditor(SetpointNode::kType, QString(), nullptr, QString(), input);
     return makeNodeEditor(FormulaNode::kType, QString(), nullptr, tr("Calculated"));
   });
   // straight to a calculated value's settings ("Integrate..." of a value)
@@ -2830,6 +2833,55 @@ QList<FormulaNodeDlg::Choice> MainWindow::formulaChoices(const QString &id) cons
   return out;
 }
 
+QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
+{
+  QList<SetpointNodeEditor::Target> out;
+  for (const MyDevice &device : m_wid->devices()->list())
+  {
+    SetpointNodeEditor::Target t;
+    t.source = "device:" + device.id;
+    t.name = device.name;
+    const MeterController *ctl = m_session->controller(t.source);
+    const NodeRunner *runner = ctl ? NodeRunner::of(ctl) : nullptr;
+    PowerSupply *supply = ctl ? ctl->powerSupply() : nullptr;
+    FunctionGenerator *generator = ctl ? ctl->functionGenerator() : nullptr;
+    if (runner && !supply && !generator)
+    {
+      supply = runner->node()->powerSupply();
+      generator = runner->node()->functionGenerator();
+    }
+    std::unique_ptr<LogicNode> node = nodeOf(device.keys);
+    if (node)
+    {
+      // a simulated supply or generator: also when it is not open
+      const bool psu = node->type() == QLatin1String(SimPsuNode::kType);
+      const bool gen = node->type() == QLatin1String(SimGenNode::kType);
+      if (!psu && !gen)
+        continue;
+      t.simulated = true;
+      t.generator = gen;
+    }
+    else if (supply || generator)
+      t.generator = !supply;
+    else
+    {
+      // not open: by the kind of its model
+      const DeviceType::Type type = DeviceType::of(MeterSetup::fromKeys(device.keys).info);
+      if (type != DeviceType::PowerSupply && type != DeviceType::FunctionGenerator)
+        continue;
+      t.generator = type == DeviceType::FunctionGenerator;
+    }
+    if (supply)
+      for (int ch = 0; ch < supply->channelCount(); ++ch)
+        t.channels << supply->channel(ch).name;
+    else if (generator)
+      for (int ch = 0; ch < generator->channelCount(); ++ch)
+        t.channels << generator->channel(ch).name;
+    out << t;
+  }
+  return out;
+}
+
 std::unique_ptr<LogicNode> MainWindow::nodeOf(const QVariantMap &keys, QString *why) const
 {
   if (keys.contains("Node/json"))
@@ -2864,6 +2916,21 @@ NodeEditor *MainWindow::makeNodeEditor(const QString &type, const QString &id, c
     if (!input.source.isEmpty())
       fresh.setInputs({ input });
     editor->load(name, integral ? *integral : fresh);
+    if (!id.isEmpty())
+      editor->setLoopCheck(loopCheck(id));
+    return editor;
+  }
+
+  if (type == QLatin1String(SetpointNode::kType))
+  {
+    auto *editor = new SetpointNodeEditor;
+    editor->setSources(formulaChoices(id));
+    const auto *setpoint = dynamic_cast<const SetpointNode *>(stored);
+    SetpointNode fresh;
+    if (!input.source.isEmpty())
+      fresh.setInputs({ input });
+    editor->load(name, setpoint ? *setpoint : fresh);
+    editor->setTargets(setpointTargets());
     if (!id.isEmpty())
       editor->setLoopCheck(loopCheck(id));
     return editor;
@@ -3100,6 +3167,7 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
   const QString type = stored ? stored->type() : QString::fromLatin1(FormulaNode::kType);
   const QString title = type == QLatin1String(IntegralNode::kType)    ? tr("Integral")
                         : type == QLatin1String(ScriptNode::kType)    ? tr("Logic node")
+                        : type == QLatin1String(SetpointNode::kType)  ? tr("Setpoint")
                         : type == QLatin1String(GeneratorNode::kType) ? tr("Simulated values")
                         : type == QLatin1String(SimPsuNode::kType)    ? tr("Power supply")
                         : type == QLatin1String(SimGenNode::kType)    ? tr("Function generator")
@@ -3109,6 +3177,7 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
              : type == QLatin1String(SimPsuNode::kType) ? QSize(720, 560)
              : type == QLatin1String(SimGenNode::kType) ? QSize(820, 640)
              : type == QLatin1String(ScriptNode::kType) ? QSize(680, 680)
+             : type == QLatin1String(SetpointNode::kType) ? QSize(640, 560)
                                                          : QSize(640, 480));
   if (dlg.exec() != QDialog::Accepted)
     return std::nullopt;
@@ -3123,6 +3192,7 @@ void MainWindow::addNode(const QString &type, const ValueRef &input)
             : type == QLatin1String(SimGenNode::kType)  ? AddDeviceDlg::SimulatedGen
             : type == QLatin1String(IntegralNode::kType) ? AddDeviceDlg::Integral
             : type == QLatin1String(ScriptNode::kType)  ? AddDeviceDlg::Scripted
+            : type == QLatin1String(SetpointNode::kType) ? AddDeviceDlg::Setpoint
                                                           : AddDeviceDlg::Calculated,
             input);
 }

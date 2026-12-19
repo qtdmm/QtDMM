@@ -32,6 +32,8 @@ class SetpointNode : public LogicNode
 public:
   static constexpr const char *kType = "setpoint";
   static constexpr int kDefaultPeriodMs = 500;
+  /// setLimits()'s "the device's".
+  static constexpr double kNoLimit = OutputDevice::kNone;
 
   enum class Gap { Hold, Fallback, Off };
 

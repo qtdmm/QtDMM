@@ -101,8 +101,9 @@ int main(int argc, char **argv)
         kinds.grab().save(shots + "/add_kinds.png");
       }
       check(kinds.page() == AddDeviceDlg::KindPage && !search->isHidden(), "Calculated: the kind page with its search");
-      check(kinds.nodeKinds() == QList<AddDeviceDlg::Connection>({ AddDeviceDlg::Calculated, AddDeviceDlg::Integral, AddDeviceDlg::Scripted }),
-            "the kinds: formula, integral and script, no generator");
+      check(kinds.nodeKinds() == QList<AddDeviceDlg::Connection>({ AddDeviceDlg::Calculated, AddDeviceDlg::Integral, AddDeviceDlg::Scripted,
+                                                                    AddDeviceDlg::Setpoint }),
+            "the kinds: formula, integral, script and setpoint, no generator");
       check(kinds.markedKind() == AddDeviceDlg::Calculated && kinds.canGoNext(), "the first marked, Next on");
       check(!kinds.findChild<QLabel *>("ui_kindAbout")->text().isEmpty(), "what it does beside the list");
       kinds.searchKinds("energy");
@@ -136,7 +137,8 @@ int main(int argc, char **argv)
             "the search within the tile's kinds: the power supply by its text");
       kinds.back();
       kinds.findChild<QToolButton *>("ui_connection" + QString::number(AddDeviceDlg::NodeKinds))->click();
-      check(kinds.nodeKinds() == QList<AddDeviceDlg::Connection>({ AddDeviceDlg::Calculated, AddDeviceDlg::Integral, AddDeviceDlg::Scripted }),
+      check(kinds.nodeKinds() == QList<AddDeviceDlg::Connection>({ AddDeviceDlg::Calculated, AddDeviceDlg::Integral, AddDeviceDlg::Scripted,
+                                                                    AddDeviceDlg::Setpoint }),
             "Calculated again: its kinds, the search of before gone");
     }
     // the kind page from the keyboard: typing goes into the search, the

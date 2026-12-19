@@ -26,6 +26,7 @@
 
 #include "ui/dialogs/formulanodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
+#include "ui/dialogs/setpointnodedlg.h"
 #include <QPointer>
 #include <functional>
 #include <optional>
@@ -494,6 +495,8 @@ protected:
   std::unique_ptr<LogicNode> nodeOf(const QVariantMap &keys, QString *why = nullptr) const;
   /// The values of My devices a formula may take (all but the entry @p id).
   QList<FormulaNodeDlg::Choice> formulaChoices(const QString &id) const;
+  /// The supplies and generators of My devices a setpoint node may set.
+  QList<SetpointNodeEditor::Target> setpointTargets() const;
   /// The entry @p id of My devices takes @p keys; a device connected takes
   /// them at once (connected anew, its panel as it was).
   void        applyEntryKeys(const QString &id, const QVariantMap &keys);
