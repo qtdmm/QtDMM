@@ -260,6 +260,58 @@ int main(int argc, char **argv)
     for (int fd : fds)
       ::close(fd);
   }
+  // a command while the first connection is made: written after it, and
+  // the questions after it are answered (R26-20)
+  {
+    QList<int> fds;
+    const quint16 port = fullListener(fds);
+    QList<int> accepted;
+    QByteArray got;
+    QTimer drain;
+    QObject::connect(&drain, &QTimer::timeout, [&]
+    {
+      for (int i = 1; i < fds.size(); ++i)
+        if (fds[i] >= 0)
+        {
+          ::close(fds[i]);
+          fds[i] = -1;
+        }
+      ::fcntl(fds[0], F_SETFL, O_NONBLOCK);
+      for (int c; (c = ::accept(fds[0], nullptr, nullptr)) >= 0;)
+      {
+        ::fcntl(c, F_SETFL, O_NONBLOCK);
+        accepted << c;
+      }
+      // the instrument: "1" to every question
+      for (int c : accepted)
+        for (char buf[256]; ;)
+        {
+          const ssize_t n = ::read(c, buf, sizeof buf);
+          if (n <= 0)
+            break;
+          const QByteArray in(buf, n);
+          got += in;
+          for (qsizetype q = in.count("?\n"); q > 0; --q)
+            (void)!::write(c, "1\n", 2);
+        }
+    });
+    QTimer::singleShot(300, &drain, [&drain] { drain.start(20); });
+    InstrumentDevice later(QString("TCPIP 127.0.0.1:%1").arg(port));
+    later.open(QIODevice::ReadWrite);
+    later.write("MEAS?\n");
+    waitFor([] { return false; }, 300);
+    later.write("OUTP OFF\n");
+    check(waitFor([&] { return got.contains("OUTP OFF\n"); }, 5000), "a command while connecting: written after it");
+    int answered = 0;
+    for (int i = 0; i < 5; ++i)
+      answered += answerOf(later, "MEAS?\n", 1500) == "1\n";
+    check(answered == 5, QString("... the questions after it answered: %1 of 5").arg(answered));
+    later.close();
+    drain.stop();
+    for (int fd : fds + accepted)
+      if (fd >= 0)
+        ::close(fd);
+  }
 #endif
 
   if (failed == 0)

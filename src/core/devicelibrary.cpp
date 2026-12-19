@@ -273,12 +273,23 @@ bool DeviceLibrary::lostSinceBackup() const
   if (lost == 0)
     return false;
   // kept under a name of its own; the next backup is of the list as it is now
-  const QString kept = backupFile() + QDateTime::currentDateTime().toString("-yyyyMMdd-HHmmss");
-  QFile::rename(backupFile(), kept);
+  // (a name not taken yet: twice in one second, R27-10)
+  const QString stamp = backupFile() + QDateTime::currentDateTime().toString("-yyyyMMdd-HHmmss");
+  QString kept = stamp;
+  for (int n = 2; QFileInfo::exists(kept); ++n)
+    kept = QString("%1-%2").arg(stamp).arg(n);
+  if (!QFile::rename(backupFile(), kept))
+  {
+    // the good one stays where it is, not replaced by the damaged list
+    qWarning().noquote() << QString("devices: %1 lost %2 of the %3 devices it had; the list before stays in %4")
+                              .arg(QDir::toNativeSeparators(m_file)).arg(lost).arg(backup->size())
+                              .arg(QDir::toNativeSeparators(backupFile()));
+    return true;
+  }
   qWarning().noquote() << QString("devices: %1 lost %2 of the %3 devices it had; the list before is kept in %4")
                             .arg(QDir::toNativeSeparators(m_file)).arg(lost).arg(backup->size())
                             .arg(QDir::toNativeSeparators(kept));
-  return true;
+  return false;
 }
 
 bool DeviceLibrary::write(const std::function<void(QSettings &)> &edit,
@@ -286,9 +297,11 @@ bool DeviceLibrary::write(const std::function<void(QSettings &)> &edit,
 {
   // the list as written here is the last good one; one damaged from
   // outside does not replace it (lostSinceBackup() keeps it aside)
-  lostSinceBackup();
+  const bool keepBackup = lostSinceBackup();
   const auto backUp = [&]
   {
+    if (keepBackup)
+      return;
     QFile::remove(backupFile());
     QFile::copy(m_file, backupFile());
   };

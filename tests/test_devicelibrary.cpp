@@ -353,6 +353,12 @@ int main(int argc, char **argv)
     check(before < 3 && kept.size() == 1, QString("backup: damaged, the good one kept aside (%1 read)").arg(before));
     QSettings good(QDir(own.path()).filePath(kept.value(0)), QSettings::IniFormat);
     check(good.allKeys().filter("/name").size() == 3, "backup: ... with all three");
+    // damaged again in the same second: a name of its own (R27-10)
+    check(f.open(QIODevice::ReadWrite), "backup: the list opened again");
+    f.resize(0);
+    f.close();
+    DeviceLibrary(own.path()).add("E", sim);
+    check(QDir(own.path()).entryList({ "devices.conf.bak-*" }).size() == 2, "backup: damaged twice, both kept");
   }
 
   if (failed)

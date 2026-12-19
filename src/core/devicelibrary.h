@@ -128,8 +128,9 @@ private:
   std::optional<QList<MyDevice>> onDisk(const QString &file = {}) const;
   /// The last good list, beside it (devices.conf.bak, R27-06).
   QString     backupFile() const { return m_file + QStringLiteral(".bak"); }
-  /// Whether the file lost entries of the backup (damaged from outside):
-  /// then logged, and the backup kept as devices.conf.bak-<time>.
+  /// When the file lost entries of the backup (damaged from outside): logged,
+  /// and the backup kept as devices.conf.bak-<time>. True when it could not
+  /// be moved there: then it must not be replaced.
   bool        lostSinceBackup() const;
   /// entryKeys() for every entry: snapshots of all meter keys from before
   /// are cut down (name, order and id stay).
