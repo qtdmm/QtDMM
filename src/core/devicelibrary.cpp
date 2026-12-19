@@ -6,6 +6,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -257,9 +258,40 @@ std::optional<MyDevice> findIn(const QList<MyDevice> &entries, const QString &id
 }
 }
 
+bool DeviceLibrary::lostSinceBackup() const
+{
+  if (!QFileInfo::exists(backupFile()))
+    return false;
+  const std::optional<QList<MyDevice>> backup = onDisk(backupFile());
+  const std::optional<QList<MyDevice>> now = QFileInfo::exists(m_file) ? onDisk() : QList<MyDevice>();
+  if (!backup)
+    return false;
+  int lost = 0;
+  for (const MyDevice &d : *backup)
+    if (!now || !findIn(*now, d.id))
+      ++lost;
+  if (lost == 0)
+    return false;
+  // kept under a name of its own; the next backup is of the list as it is now
+  const QString kept = backupFile() + QDateTime::currentDateTime().toString("-yyyyMMdd-HHmmss");
+  QFile::rename(backupFile(), kept);
+  qWarning().noquote() << QString("devices: %1 lost %2 of the %3 devices it had; the list before is kept in %4")
+                            .arg(QDir::toNativeSeparators(m_file)).arg(lost).arg(backup->size())
+                            .arg(QDir::toNativeSeparators(kept));
+  return true;
+}
+
 bool DeviceLibrary::write(const std::function<void(QSettings &)> &edit,
                           const std::function<bool(const QList<MyDevice> &)> &landed) const
 {
+  // the list as written here is the last good one; one damaged from
+  // outside does not replace it (lostSinceBackup() keeps it aside)
+  lostSinceBackup();
+  const auto backUp = [&]
+  {
+    QFile::remove(backupFile());
+    QFile::copy(m_file, backupFile());
+  };
   for (int attempt = 0; attempt < kAttempts; ++attempt)
   {
     if (attempt > 0)
@@ -269,7 +301,10 @@ bool DeviceLibrary::write(const std::function<void(QSettings &)> &edit,
       edit(s);
       s.sync();
       if (s.status() == QSettings::NoError)
+      {
+        backUp();
         return true;
+      }
     }
     // an error, and still in the file (Windows CI: the entry of a second
     // instance was there, add() said it failed) - the file itself, not
@@ -278,7 +313,10 @@ bool DeviceLibrary::write(const std::function<void(QSettings &)> &edit,
     {
       const std::optional<QList<MyDevice>> disk = onDisk();
       if (disk && landed(*disk))
+      {
+        backUp();
         return true;
+      }
     }
   }
   return false;
@@ -299,9 +337,9 @@ QList<MyDevice> DeviceLibrary::list() const
   return entries(s);
 }
 
-std::optional<QList<MyDevice>> DeviceLibrary::onDisk() const
+std::optional<QList<MyDevice>> DeviceLibrary::onDisk(const QString &path) const
 {
-  QFile file(m_file);
+  QFile file(path.isEmpty() ? m_file : path);
   QTemporaryDir dir;
   if (!dir.isValid() || !file.open(QIODevice::ReadOnly))
     return std::nullopt;

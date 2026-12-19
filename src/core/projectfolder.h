@@ -4,6 +4,10 @@
 
 #include <QString>
 
+#include <memory>
+
+class QLockFile;
+
 /// The open project basket's folder for the save dialogs: while one is open
 /// they all start there (BasketWidget sets it), so a file of the project is
 /// not put somewhere else by habit.
@@ -38,6 +42,20 @@ inline constexpr char kPackedSuffix[] = "qtdmm-project";
 QString projectFile(const QString &project);
 /// projectFile() to write: an old project.json renamed to project.qtdmm first.
 QString projectFileToWrite(const QString &project);
+/// Held while project.qtdmm is read, changed and written: two QtDMM in the
+/// same project do not lose each other's change (R27-08). The lock file is
+/// in the temp folder, not in the project. Waits up to 2 s, then goes on.
+class ProjectLock
+{
+public:
+  explicit ProjectLock(const QString &project);
+  ~ProjectLock();
+  ProjectLock(const ProjectLock &) = delete;
+  ProjectLock &operator=(const ProjectLock &) = delete;
+private:
+  std::unique_ptr<QLockFile> m_lock;
+};
+
 /// Whether @p name (a file name, no folder) is a project file, new or old.
 bool    isProjectFile(const QString &name);
 

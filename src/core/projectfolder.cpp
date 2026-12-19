@@ -8,6 +8,8 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QCryptographicHash>
+#include <QLockFile>
 
 #include <optional>
 
@@ -60,6 +62,7 @@ std::optional<QJsonObject> readJson(const QString &project)
 // enters the folder's names in project.qtdmm (made when missing)
 void enterFolder(const QString &project, const KindNames &k)
 {
+  const ProjectFolder::ProjectLock lock(project);
   const std::optional<QJsonObject> read = readJson(project);
   if (!read)
     return;
@@ -249,3 +252,14 @@ ProjectFolder::Proposal::~Proposal()
   else
     QDir().rmdir(m_made);
 }
+
+ProjectFolder::ProjectLock::ProjectLock(const QString &project)
+{
+  const QByteArray key = QCryptographicHash::hash(QFileInfo(project).absoluteFilePath().toUtf8(), QCryptographicHash::Sha1).toHex();
+  m_lock = std::make_unique<QLockFile>(QDir::temp().filePath(QStringLiteral("qtdmm-project-%1.lock").arg(QString::fromLatin1(key))));
+  m_lock->setStaleLockTime(5000);
+  // not got in time: on without it, as before
+  m_lock->tryLock(2000);
+}
+
+ProjectFolder::ProjectLock::~ProjectLock() = default;

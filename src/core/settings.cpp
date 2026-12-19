@@ -18,6 +18,8 @@
 
 #include "core/settings.h"
 
+#include <QDebug>
+#include <QDir>
 #include <QFileInfo>
 #include <QCoreApplication>
 
@@ -180,6 +182,12 @@ QStringList Settings::keysIn(const QString &group) const
 void Settings::sync()
 {
   m_qsettings->sync();
+  // a full disk: the old file stays, the new settings would be lost unseen (R27-09)
+  if (m_qsettings->status() != QSettings::NoError)
+    qWarning().noquote() << QString("settings: could not write %1 (%2)")
+                              .arg(QDir::toNativeSeparators(m_qsettings->fileName()),
+                                   m_qsettings->status() == QSettings::AccessError ? QStringLiteral("access error")
+                                                                                   : QStringLiteral("format error"));
 }
 
 

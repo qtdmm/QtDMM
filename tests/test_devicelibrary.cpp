@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QSettings>
 #include <QSignalSpy>
+#include <QFileInfo>
 #include <QTemporaryDir>
 
 #include "core/devicelibrary.h"
@@ -327,6 +328,31 @@ int main(int argc, char **argv)
     check(!again.isEmpty() && again != "ab12cd34", "the id taken: a new one");
     const QString odd = lib.add("Odd", sim, "x/y]");
     check(!odd.isEmpty() && odd != "x/y]" && lib.find(odd), "no plain word: a new one");
+  }
+
+  // the last good list beside it; a list damaged from outside is no
+  // backup: the one before is kept aside (R27-06)
+  {
+    QTemporaryDir own;
+    DeviceLibrary lib(own.path());
+    const QVariantMap sim{ { "DMM/model", "QtDMM Simulated meter" } };
+    const QString conf = QDir(own.path()).filePath("devices.conf");
+    for (const char *name : { "A", "B", "C" })
+      lib.add(name, sim);
+    check(QFileInfo::exists(conf + ".bak") && DeviceLibrary(own.path()).list().size() == 3, "backup: written");
+    // half the file gone (crash, file system)
+    QFile f(conf);
+    check(f.open(QIODevice::ReadWrite), "backup: the list opened");
+    const QByteArray all = f.readAll();
+    f.resize(all.size() / 3);
+    f.close();
+    DeviceLibrary after(own.path());
+    const qsizetype before = after.list().size();
+    after.add("D", sim);
+    const QStringList kept = QDir(own.path()).entryList({ "devices.conf.bak-*" });
+    check(before < 3 && kept.size() == 1, QString("backup: damaged, the good one kept aside (%1 read)").arg(before));
+    QSettings good(QDir(own.path()).filePath(kept.value(0)), QSettings::IniFormat);
+    check(good.allKeys().filter("/name").size() == 3, "backup: ... with all three");
   }
 
   if (failed)

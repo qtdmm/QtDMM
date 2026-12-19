@@ -580,7 +580,9 @@ timestamp;time (s);value;unit;status;value 2;unit 2;status 2
 Since 26.4 every column is named after its device, the graph's first
 device too: `Sim A: value;Sim A: unit;Sim A: status`, its second value
 `Sim A: value 2` ..., its PASS/FAIL verdict `Sim A: limit`; the values of
-the other devices follow the same way (`Sim B: value` ...). A recording is
+the other devices follow the same way (`Sim B: value` ...). A `;` in a
+device name is written as `,` (it is the CSV's separator), so after
+loading such a device is named with `,`. A recording is
 written whole: every device that recorded with all its values, whichever
 the graph shows - as `QTDMM:RECord:SAVE` at the meter that leads it writes
 it - and all of them count as saved then. *Export* while live, or of a file
