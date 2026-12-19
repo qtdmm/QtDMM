@@ -10,6 +10,7 @@
 
 #include "core/projectfolder.h"
 #include "core/settings.h"
+#include "logic/scriptnode.h"
 #include "service/scriptrunner.h"
 #include "testutil.h"
 #include "automation/ui/automation.h"
@@ -29,6 +30,7 @@
 #include "ui/resultswidget.h"
 #include "ui/views/resultplot.h"
 #include "service/scriptlibrary.h"
+#include "logic/scriptnode.h"
 #include "service/scriptservice.h"
 
 namespace
@@ -526,6 +528,26 @@ int main(int argc, char **argv)
       check(hand.open(QIODevice::Append) && hand.write("# by hand\n") > 0, "menu: hello.py changed by hand");
     }
     all = ownOnes();
+    {
+      // a node of blocks without its x.py: written when the node starts
+      // (R29-07); blocks broken: the node's problem says so, no box (R29-08)
+      const QString nodeBlocks = QDir(own).filePath("count.blocks.json");
+      const QString nodePy = QDir(own).filePath("count.py");
+      check(QFile::copy(":/automation/samples/node_count.blocks.json", nodeBlocks)
+            && QFile::setPermissions(nodeBlocks, QFile::ReadOwner | QFile::WriteOwner), "node: wrote count.blocks.json");
+      ScriptNode node;
+      node.setScript(nodePy);
+      node.setRunning(true);
+      check(QFileInfo::exists(nodePy) && ScriptLibrary::isGeneratedFromBlocks(nodePy) && !node.problem().contains("not there"),
+            "node: blocks only, x.py written at the start: " + node.problem());
+      node.setRunning(false);
+      QFile broken(nodeBlocks);
+      check(broken.open(QIODevice::WriteOnly) && broken.write("{\"blocks\": [") > 0, "node: blocks broken");
+      broken.close();
+      node.setRunning(true);
+      check(node.problem().contains("count.blocks.json"), "node: broken blocks, its problem: " + node.problem());
+      node.setRunning(false);
+    }
     check(all.size() == 2, "menu: a hand-changed x.py is a script of its own");
     menu.editor()->close();
   }

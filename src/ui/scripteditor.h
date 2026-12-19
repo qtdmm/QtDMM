@@ -81,7 +81,9 @@ public:
   /// The Scripts menu runs blocks: x.py from the saved @p blocksPath, as F5
   /// writes it (asked before replacing a file that is not ours, on @p ask);
   /// empty when not written.
-  QString writeBlocksPython(const QString &blocksPath, QWidget *ask);
+  /// With @p error: no message box and no question; why it failed goes
+  /// there (a script node starting while a bench loads, R29-08).
+  QString writeBlocksPython(const QString &blocksPath, QWidget *ask, QString *error = nullptr);
   /// The line of a traceback that names @p file: its line number, else 0.
   static int  tracebackLine(const QString &line, const QString &file);
   /// Opens @p path in the system's editor; false when none opened it. On
@@ -127,7 +129,7 @@ private:
   /// that is not an untouched one of ours); empty when not written.
   QString     writePython(Tab *tab);
   /// x.py next to @p blocksPath with @p code and the head; generated() then.
-  QString     writeGenerated(const QString &blocksPath, const QString &code, QWidget *ask);
+  QString     writeGenerated(const QString &blocksPath, const QString &code, QWidget *ask, QString *error = nullptr);
   BlockRegistry *registry();
   /// Reads the file of @p tab into its editor; false when it cannot be read.
   bool        load(Tab *tab);

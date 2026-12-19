@@ -934,48 +934,56 @@ BlockRegistry *ScriptEditor::registry()
   return m_registry.get();
 }
 
-QString ScriptEditor::writeBlocksPython(const QString &blocksPath, QWidget *ask)
+QString ScriptEditor::writeBlocksPython(const QString &blocksPath, QWidget *ask, QString *error)
 {
   QFile f(blocksPath);
-  QString error;
+  QString why;
   BlockModel model(registry());
   QJsonParseError parse{};
   const QJsonDocument doc = f.open(QIODevice::ReadOnly) ? QJsonDocument::fromJson(f.readAll(), &parse) : QJsonDocument();
-  if (!doc.isObject() || !model.fromJson(doc.object(), &error))
+  if (!doc.isObject() || !model.fromJson(doc.object(), &why))
   {
-    QMessageBox::warning(ask, tr("Script editor"),
-                         plainText(tr("Could not read %1: %2")
-                                   .arg(QDir::toNativeSeparators(blocksPath),
-                                        error.isEmpty() ? (f.error() != QFile::NoError ? f.errorString() : parse.errorString()) : error)));
+    const QString text = tr("Could not read %1: %2")
+                           .arg(QDir::toNativeSeparators(blocksPath),
+                                why.isEmpty() ? (f.error() != QFile::NoError ? f.errorString() : parse.errorString()) : why);
+    if (error)
+      *error = text;
+    else
+      QMessageBox::warning(ask, tr("Script editor"), plainText(text));
     return QString();
   }
   PythonGenerator gen;
-  return writeGenerated(QFileInfo(blocksPath).absoluteFilePath(), gen.generate(model), ask);
+  return writeGenerated(QFileInfo(blocksPath).absoluteFilePath(), gen.generate(model), ask, error);
 }
 
-QString ScriptEditor::writeGenerated(const QString &blocksPath, const QString &code, QWidget *ask)
+QString ScriptEditor::writeGenerated(const QString &blocksPath, const QString &code, QWidget *ask, QString *error)
 {
-  const QString path = blocksPath.chopped(int(kBlocksSuffix.size())) + ".py";
-  if (QFileInfo::exists(path) && !isUntouchedGenerated(path)
-      && QMessageBox::question(ask, tr("Script editor"),
-                               plainText(tr("%1 is there already and was not written from these blocks, or was changed since. "
-                                            "Replace it with the Python of the blocks?").arg(QFileInfo(path).fileName())),
-                               QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+  const auto fail = [&](const QString &text)
+  {
+    if (error)
+      *error = text;
+    else
+      QMessageBox::warning(ask, tr("Script editor"), plainText(text));
     return QString();
+  };
+  const QString path = blocksPath.chopped(int(kBlocksSuffix.size())) + ".py";
+  if (QFileInfo::exists(path) && !isUntouchedGenerated(path))
+  {
+    const QString text = tr("%1 is there already and was not written from these blocks, or was changed since. "
+                            "Replace it with the Python of the blocks?").arg(QFileInfo(path).fileName());
+    // nobody to ask: left as it is
+    if (error)
+      return fail(text);
+    if (QMessageBox::question(ask, tr("Script editor"), plainText(text),
+                              QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Yes)
+      return QString();
+  }
   for (const Tab *other : std::as_const(m_open))
     if (other->path == path && other->edit && other->edit->document()->isModified())
-    {
-      QMessageBox::warning(ask, tr("Script editor"),
-                           plainText(tr("%1 is open in the editor with changes. Close it first.").arg(QFileInfo(path).fileName())));
-      return QString();
-    }
+      return fail(tr("%1 is open in the editor with changes. Close it first.").arg(QFileInfo(path).fileName()));
   QString why;
   if (!SafeFile::write(path, generatedPython(QFileInfo(blocksPath).fileName(), code).toUtf8(), &why))
-  {
-    QMessageBox::warning(ask, tr("Script editor"),
-                         plainText(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), why)));
-    return QString();
-  }
+    return fail(tr("Could not save %1: %2").arg(QDir::toNativeSeparators(path), why));
   Q_EMIT generated(blocksPath, path);
   return path;
 }
