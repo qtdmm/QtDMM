@@ -450,7 +450,7 @@ QWidget *AddDeviceDlg::buildKindPage()
          "<p><b>Input:</b> one value of one device.</p>"
          "<p><b>Example:</b> a load's power in W gives the energy it took in Wh, a battery's current in A "
          "the charge in Ah.</p>") },
-    { NodeKinds, Scripted, "text-x-python", tr("Calculate"), tr("Logic node (script)"),
+    { NodeKinds, Scripted, ":/automation/script-blocks.svg", tr("Calculate"), tr("Logic node (script)"),
       tr("<p>Computes values with a script of your own, of blocks or in Python, for what a formula cannot: conditions, "
          "a switch with hysteresis, counting, states that last from one reading to the next.</p>"
          "<p><b>Inputs:</b> one or more devices, each with all its values (<tt>v.v1</tt>, <tt>v.v1_2</tt> ...).</p>"
@@ -469,7 +469,7 @@ QWidget *AddDeviceDlg::buildKindPage()
       group->setFont(0, font);
     }
     auto *item = new QTreeWidgetItem(group, { kind.name });
-    item->setIcon(0, QIcon::fromTheme(kind.icon));
+    item->setIcon(0, kind.icon[0] == ':' ? QIcon(QString::fromLatin1(kind.icon)) : QIcon::fromTheme(kind.icon));
     item->setData(0, Qt::UserRole, int(kind.id));
     item->setData(0, Qt::UserRole + 1, kind.about);
     item->setData(0, Qt::UserRole + 2, int(kind.tile));

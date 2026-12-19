@@ -40,8 +40,9 @@ public:
   struct Host
   {
     std::function<QList<Script>()> scripts;
-    /// A new script from a template, its name asked; empty when cancelled.
-    std::function<QString(QWidget *parent)> create;
+    /// A new script of blocks or from a template, its name asked
+    /// (suggested: @p nodeName); empty when cancelled.
+    std::function<QString(QWidget *parent, const QString &nodeName)> create;
     /// Opens @p path in the script editor; false when it opens only once
     /// this dialog is closed (a modal dialog takes all input until then).
     std::function<bool(const QString &path)> edit;

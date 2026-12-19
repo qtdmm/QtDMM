@@ -62,6 +62,12 @@ public:
   /// The settings were applied: interpreter and editor take them.
   void        applySettings();
 
+  /// The logic nodes running @p path started anew, their number (a node's
+  /// script runs as a node, not from the menu or F5).
+  void        setNodeRestart(std::function<int(const QString &path)> restart) { m_restartNodes = std::move(restart); }
+  /// Whether @p path is a logic node's script (it imports qtdmm.node).
+  static bool isNodeScript(const QString &path);
+
 Q_SIGNALS:
   /// buttons() changed: the toolbar takes them again.
   void        buttonsChanged();
@@ -72,6 +78,7 @@ Q_SIGNALS:
   void        scriptsChanged(const QString &dir);
 
 private:
+  std::function<int(const QString &)> m_restartNodes;
   static QString changedMeanwhile();
   /// run() once the arguments it asks for are known: the form, the start.
   ScriptRunner *runWithForm(const ScriptLibrary::Entry &entry, const ScriptArgs &form, bool toConsole);

@@ -168,17 +168,26 @@ void ScriptLibrary::forget(const QString &path)
   setState(s);
 }
 
+// a script of blocks whose x.py is not written yet: trusted as its blocks
+static QString trustedFile(const QString &path, const QString &blocks = QString())
+{
+  if (QFileInfo::exists(path) || !path.endsWith(QLatin1String(".py")))
+    return path;
+  const QString b = blocks.isEmpty() ? path.chopped(3) + QStringLiteral(".blocks.json") : blocks;
+  return QFileInfo::exists(b) ? b : path;
+}
+
 bool ScriptLibrary::isTrusted(const Entry &entry) const
 {
   if (entry.origin != Project)
     return true;
-  const QString hash = hashOf(entry.path);
+  const QString hash = hashOf(trustedFile(entry.path, entry.blocks));
   return !hash.isEmpty() && state().value(kTrustedKey).toStringList().contains(hash);
 }
 
 void ScriptLibrary::trust(const QString &path)
 {
-  const QString hash = hashOf(path);
+  const QString hash = hashOf(trustedFile(path));
   if (hash.isEmpty())
     return;
   QVariantMap s = state();

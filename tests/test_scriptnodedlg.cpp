@@ -35,7 +35,7 @@ int main(int argc, char **argv)
 
   ScriptNodeEditor::Host host;
   host.scripts = [&] { return QList<ScriptNodeEditor::Script> { { "mine", mine }, { "theirs (project)", theirs } }; };
-  host.create = [&](QWidget *) { created = write("new.py"); trusted << created; return created; };
+  host.create = [&](QWidget *, const QString &) { created = write("new.py"); trusted << created; return created; };
   bool editNow = true;   // false: as under a modal dialog, the editor opens later
   host.edit = [&](const QString &path) { edited << path; return editNow; };
   host.isTrusted = [&](const QString &path) { return trusted.contains(path); };
