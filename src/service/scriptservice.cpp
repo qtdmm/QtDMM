@@ -44,7 +44,9 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
       ScriptLibrary library(self->m_settings);
       const ScriptLibrary::Entry entry = self->entryOf(script);
       if (!library.isTrusted(entry))
-        return tr("The script %1 came with the project and is not trusted yet: allow it in the node's settings.")
+        return (library.wasTrusted(entry.path)
+                  ? tr("The script %1 was changed outside QtDMM: allow it again in the node's settings.")
+                  : tr("The script %1 came with the project and is not trusted yet: allow it in the node's settings."))
                  .arg(entry.name);
       outputs = library.mayUseOutputs(entry.path);
     }

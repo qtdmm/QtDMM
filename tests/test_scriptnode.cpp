@@ -141,6 +141,11 @@ int main(int argc, char **argv)
     }
     check(qAbs(y1 - 1.0) < 1e-9, QString("1 W from the script is 1000 mW, 1 W as the reading's base value: %1").arg(y1));
     check(calls >= 5, QString("its state stays between the calls: %1").arg(calls));
+    QString callsText;
+    for (const Reading &r : got)
+      if (r.id == 1)
+        callsText = r.text;
+    check(!callsText.isEmpty() && !callsText.contains('.'), "a whole number without a unit: shown as it is (R3-2): " + callsText);
     check(node->problem().isEmpty() && node->isAlive() && node->checked("alive"), "no problem, the LED lit: " + node->problem());
     session.close("h");
   }
@@ -199,6 +204,8 @@ int main(int argc, char **argv)
     MeterController *m = session.openNode("m", "Missing", nodeFor(dir.filePath("nope.py"), "device:u"), &error);
     auto *node = m ? static_cast<ScriptNode *>(NodeRunner::of(m)->node()) : nullptr;
     check(node && node->problem().contains("nope.py"), "a script that is not there: " + (node ? node->problem() : error));
+    // said on the device too, not "waiting for data" (R3-1)
+    check(m && waitFor([&] { return m->errorString().contains("nope.py"); }, 10000), "its problem on the device: " + (m ? m->errorString() : QString()));
   }
   return failed ? 1 : 0;
 }

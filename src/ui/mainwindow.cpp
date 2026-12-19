@@ -3069,6 +3069,7 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
   };
   host.isTrusted = [service, settings](const QString &path) { return ScriptLibrary(settings).isTrusted(service->entryOf(path)); };
   host.trust = [settings](const QString &path) { ScriptLibrary(settings).trust(path); };
+  host.wasTrusted = [settings](const QString &path) { return ScriptLibrary(settings).wasTrusted(path); };
   host.mayUseOutputs = [settings](const QString &path) { return ScriptLibrary(settings).mayUseOutputs(path); };
   host.setMayUseOutputs = [settings](const QString &path, bool on) { ScriptLibrary(settings).setMayUseOutputs(path, on); };
   return host;

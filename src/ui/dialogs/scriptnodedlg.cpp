@@ -96,7 +96,8 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   {
     if (!m_host.create)
       return;
-    const QString path = m_host.create(this, name());
+    // the node's name when given: not the preset of a new one (R3-3)
+    const QString path = m_host.create(this, m_name->isModified() || m_existing ? name() : QString());
     if (path.isEmpty())
       return;
     refillScripts(path);
@@ -229,6 +230,7 @@ void ScriptNodeEditor::updateTrust()
   const bool trusted = !known || !m_host.isTrusted || m_host.isTrusted(path);
   m_updating = true;
   m_needsTrust = known && !trusted;
+  m_changedOutside = m_needsTrust && m_host.wasTrusted && m_host.wasTrusted(path);
   m_trusted->setVisible(m_needsTrust);
   m_trusted->setChecked(false);
   m_outputs->setEnabled(known && trusted);
@@ -256,6 +258,7 @@ void ScriptNodeEditor::editScript(const QString &path)
 void ScriptNodeEditor::load(const QString &name, const ScriptNode &node)
 {
   m_name->setText(name);
+  m_existing = !node.scriptPath().isEmpty();
   m_on = node.isOn();
   m_announced = node.outputs();
   QStringList in;
@@ -321,7 +324,8 @@ void ScriptNodeEditor::validate()
   else if (!scriptThere(path))
     why = tr("The script %1 is not there.").arg(QDir::toNativeSeparators(path));
   else if (m_needsTrust)
-    why = tr("The script came with the project: run it only if you know where it comes from.");
+    why = m_changedOutside ? tr("The script was changed outside QtDMM: run it only if you know who changed it.")
+                           : tr("The script came with the project: run it only if you know where it comes from.");
   else if (m_sources->inputs().isEmpty() && !m_onClock->isChecked())
     why = tr("Tick an input, or let it compute on a clock.");
   else if (m_makesLoop && m_makesLoop(inputs()))
