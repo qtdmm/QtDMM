@@ -34,13 +34,13 @@ public:
   int pollInterval() const override { return 250; }
   void setModel(const QString &model) override;
 
-  /// Modbus CRC-16 (polynomial 0xA001, start 0xFFFF) of @p data.
-  static quint16 crc16(QByteArrayView data);
   /// Decimals of voltage and current of @p model (DMMInfo::model).
   static void decimals(const QString &model, int &voltage, int &current);
 
 private:
   int registers() const { return m_type == FrameFormat::RDTechRD ? 11 : 10; }
+  /// The read of the family's registers, as a Modbus PDU.
+  QByteArray pollPdu() const;
 
   int m_voltageDecimals = 2;
   int m_currentDecimals = 3;
