@@ -6,6 +6,7 @@
 #include "logic/integralnode.h"
 #include "logic/simgennode.h"
 #include "logic/scriptnode.h"
+#include "logic/setpointnode.h"
 #include "logic/simpsunode.h"
 
 #include <QJsonArray>
@@ -77,6 +78,8 @@ std::unique_ptr<LogicNode> LogicNode::create(const QString &type)
     return std::make_unique<SimGenNode>();
   if (type == QLatin1String(ScriptNode::kType))
     return std::make_unique<ScriptNode>();
+  if (type == QLatin1String(SetpointNode::kType))
+    return std::make_unique<SetpointNode>();
   return nullptr;
 }
 

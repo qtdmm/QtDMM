@@ -118,6 +118,7 @@ if (BUILD_TESTING)
 
 	## logic nodes: the common form, a node as a source of the session (triggered, inputs missing or old, bypass, loops)
 	qtdmm_add_test(logic_node test_logicnode tests/test_logicnode.cpp)
+	qtdmm_add_test(setpoint_node test_setpointnode tests/test_setpointnode.cpp)
 	## the update check and its banner, on the feed of tools/make-update-feed.py
 	qtdmm_add_test(update_check test_update tests/test_update.cpp "${TEST_DATA}/update")
 	## Update and build for builds from the sources, on a git repository of its own

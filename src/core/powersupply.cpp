@@ -120,9 +120,10 @@ QColor PowerSupply::defaultColor(int ch)
 
 // ---------------------------------------------------------------- requests
 
-bool PowerSupply::requestValue(int ch, Value v, double value)
+bool PowerSupply::requestValue(int ch, Value v, double value, const void *owner)
 {
-  if (!sendable(ch) || m_states[ch].external || !canSet(ch, v) || !std::isfinite(value))
+  if (!sendable(ch, owner) || (m_states[ch].external && (!owner || owner != externalOwner(ch))) || !canSet(ch, v)
+      || !std::isfinite(value))
     return false;
   const double r = limited(ch, v, value);
   Setting &s = m_states[ch].at(v);

@@ -5,6 +5,7 @@
 #include <QColor>
 #include <QJsonObject>
 #include <QList>
+#include <QHash>
 #include <QObject>
 #include <QString>
 
@@ -95,6 +96,18 @@ public:
   /// Whether QtDMM may set this device (the SCPI server's permission).
   virtual bool controlAllowed() const { return true; }
 
+  /// @name Set from outside (a setpoint node)
+  /// @{
+  /// @p owner takes @p ch: EXT, the knobs and SCPI locked, only @p owner's
+  /// requests pass (requestValue(..., owner)). False when another owner
+  /// has it, or the channel is not there.
+  bool    claimExternal(int ch, const void *owner);
+  /// @p owner lets @p ch go again; nothing when it is not the owner.
+  void    releaseExternal(int ch, const void *owner);
+  /// Who has @p ch, null for nobody.
+  const void *externalOwner(int ch) const { return m_owners.value(ch, nullptr); }
+  /// @}
+
 Q_SIGNALS:
   void    stateChanged(int ch);
   void    settingsChanged(int ch);
@@ -103,6 +116,9 @@ Q_SIGNALS:
   void    onRequested(int ch);
   /// What the device puts out changed (a set value, the generator's output).
   void    setpointChanged(int ch);
+  /// allOff() ran or the connection was lost: whoever sets it from outside
+  /// stops until a person switches it on again.
+  void    disarmed();
 
 protected:
   virtual void sendOutput(int ch, bool on) = 0;
@@ -117,7 +133,9 @@ protected:
   /// follow, settingsChanged() for each.
   void    channelsResized(int n);
   bool    valid(int ch) const { return ch >= 0 && ch < m_channels; }
-  bool    sendable(int ch) const;
+  /// Whether a request may go; @p owner: the one asking (a channel set from
+  /// outside passes its owner's only, if blocksExternal()).
+  bool    sendable(int ch, const void *owner = nullptr) const;
   /// The deadlines of the requests, requestsPerChannel for each channel in
   /// turn (channel * requestsPerChannel + request); the subclass connects
   /// their expiry.
@@ -148,6 +166,7 @@ protected:
 
 private:
   OffKeeper *m_off;
+  QHash<int, const void *> m_owners;   ///< claimExternal()
   RequestDeadlines *m_deadlines;
   bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
   int     m_channels = 0;

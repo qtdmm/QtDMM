@@ -9168,28 +9168,28 @@ DMM connected and switched on?</source>
 <context>
     <name>NodeRunner</name>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="151"/>
+        <location filename="../../src/service/noderunner.cpp" line="172"/>
         <source>%1, value %2</source>
         <translation>%1, valor %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="270"/>
+        <location filename="../../src/service/noderunner.cpp" line="291"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="274"/>
+        <location filename="../../src/service/noderunner.cpp" line="295"/>
         <source>Input not open: %1</source>
         <translation>Entrada no abierta: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="276"/>
+        <location filename="../../src/service/noderunner.cpp" line="297"/>
         <source>Waiting for %1</source>
         <translation>Esperando a %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="407"/>
-        <location filename="../../src/service/noderunner.cpp" line="416"/>
+        <location filename="../../src/service/noderunner.cpp" line="428"/>
+        <location filename="../../src/service/noderunner.cpp" line="437"/>
         <source>No current value: %1</source>
         <translation>Sin valor actual: %1</translation>
     </message>
@@ -9625,7 +9625,7 @@ DMM connected and switched on?</source>
 <context>
     <name>PowerSupply</name>
     <message>
-        <location filename="../../src/core/powersupply.cpp" line="151"/>
+        <location filename="../../src/core/powersupply.cpp" line="152"/>
         <source>No answer</source>
         <translation>Sin respuesta</translation>
     </message>
@@ -10738,12 +10738,12 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
         <translation>RFC2217: se esperaba host:puerto, se recibió &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/rfc2217serial.cpp" line="64"/>
+        <location filename="../../src/device/transports/rfc2217serial.cpp" line="67"/>
         <source>socket error</source>
         <translation>error de socket</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/rfc2217serial.cpp" line="176"/>
+        <location filename="../../src/device/transports/rfc2217serial.cpp" line="179"/>
         <source>Network receive buffer limit exceeded.</source>
         <translation>Se superó el límite del búfer de recepción de red.</translation>
     </message>
@@ -13457,6 +13457,104 @@ print() va a la consola de scripts.</translation>
         <location filename="../../src/service/servicehost.cpp" line="291"/>
         <source>Web view</source>
         <translation>Vista web</translation>
+    </message>
+</context>
+<context>
+    <name>SetpointNode</name>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="80"/>
+        <source>Setpoint</source>
+        <translation>Consigna</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="203"/>
+        <source>The device it sets is not open</source>
+        <translation>El equipo que ajusta no está abierto</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="203"/>
+        <source>Target not open</source>
+        <translation>Destino no abierto</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="208"/>
+        <source>Nothing chosen to set</source>
+        <translation>No se eligió qué ajustar</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="208"/>
+        <source>No setpoint</source>
+        <translation>Sin consigna</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="218"/>
+        <source>Stopped by all outputs off; switch the node off and on to set again</source>
+        <translation>Detenido por «Todas las salidas apagadas»; apague y encienda el nodo para volver a ajustar</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="218"/>
+        <source>Stopped (all off)</source>
+        <translation>Detenido (todo apagado)</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="223"/>
+        <source>Another node sets this channel</source>
+        <translation>Otro nodo ajusta este canal</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="223"/>
+        <source>Channel taken</source>
+        <translation>Canal ocupado</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="239"/>
+        <source>No input: the last value stays</source>
+        <translation>Sin entrada: el último valor se mantiene</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="239"/>
+        <source>Holding</source>
+        <translation>Manteniendo</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="243"/>
+        <source>No input: the fallback value is set</source>
+        <translation>Sin entrada: se ajusta el valor de reserva</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="243"/>
+        <source>Fallback</source>
+        <translation>Reserva</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="249"/>
+        <source>No input: the output was switched off</source>
+        <translation>Sin entrada: se apagó la salida</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="249"/>
+        <source>Output off</source>
+        <translation>Salida apagada</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="259"/>
+        <source>The input is beyond the limits: set to the limit</source>
+        <translation>La entrada está fuera de los límites: se ajusta al límite</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="259"/>
+        <source>Clamped</source>
+        <translation>Limitado</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="267"/>
+        <source>The device took no setpoint (not connected, or control not allowed)</source>
+        <translation>El equipo no aceptó la consigna (no conectado o control no permitido)</translation>
+    </message>
+    <message>
+        <location filename="../../src/logic/setpointnode.cpp" line="267"/>
+        <source>Not taken</source>
+        <translation>No aceptado</translation>
     </message>
 </context>
 <context>

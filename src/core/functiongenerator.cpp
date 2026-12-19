@@ -249,9 +249,9 @@ bool FunctionGenerator::requestShape(int ch, Shape shape, const QString &arbitra
   return true;
 }
 
-bool FunctionGenerator::requestValue(int ch, Value v, double value)
+bool FunctionGenerator::requestValue(int ch, Value v, double value, const void *owner)
 {
-  if (!sendable(ch) || std::isnan(value) || !takes(ch, v))
+  if (!sendable(ch, owner) || std::isnan(value) || !takes(ch, v))
     return false;
   const double r = limited(ch, v, value);
   m_states[ch].requested[size_t(v)] = r;

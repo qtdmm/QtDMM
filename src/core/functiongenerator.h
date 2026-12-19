@@ -118,7 +118,9 @@ public:
   /// Sends @p value clamped to minimum()..maximum() and rounded to the
   /// channel's resolution; false when not sent (as requestShape(), or a
   /// value the shape has not).
-  bool    requestValue(int ch, Value v, double value);
+  /// @p owner: the one that claimExternal()ed the channel, which alone
+  /// sets it then.
+  bool    requestValue(int ch, Value v, double value, const void *owner = nullptr);
   // requestOutput(), allOff(), switchOff(), offPending(), confirmTimeout(): OutputDevice
   /// @p value of @p v as channel @p ch would set it (clamped, rounded).
   double  limited(int ch, Value v, double value) const;

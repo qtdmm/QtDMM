@@ -13,6 +13,7 @@
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
 #include "core/siprefix.h"
+#include "logic/setpointnode.h"
 #include "service/devicesession.h"
 #include "service/metercontroller.h"
 
@@ -86,6 +87,26 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
     deliver(values, t, wall);
     Q_EMIT controlsChanged();   // its LED
   });
+  // a setpoint node finds the supply or generator it sets: a device's, or a
+  // simulated one's (a node of its own)
+  if (auto *setpoint = dynamic_cast<SetpointNode *>(m_node.get()))
+    setpoint->setFinder([session = m_session](const QString &source) -> OutputDevice *
+    {
+      const MeterController *target = session->controller(source);
+      if (!target)
+        return nullptr;
+      if (target->powerSupply())
+        return target->powerSupply();
+      if (target->functionGenerator())
+        return target->functionGenerator();
+      if (const NodeRunner *runner = NodeRunner::of(target))
+      {
+        if (runner->node()->powerSupply())
+          return runner->node()->powerSupply();
+        return runner->node()->functionGenerator();
+      }
+      return nullptr;
+    });
   // a simulated supply's setpoints and channel settings with its entry, a
   // moment after the knob stopped
   if (PowerSupply *supply = m_node->powerSupply())
