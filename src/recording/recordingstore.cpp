@@ -1393,8 +1393,10 @@ void RecordingStore::logRow(const LoggedReading &row)
 {
   if (m_readingsPaused)
     return;
+  // a full table drops a few percent at once, not one row per reading:
+  // each removal costs the views a pass over their rows
   if (m_readings.size() >= m_readingCapacity)
-    removeOldestReadings(m_readings.size() - m_readingCapacity + 1);
+    removeOldestReadings(int(m_readings.size()) - m_readingCapacity + qMax(1, m_readingCapacity / 50));
   const int at = m_readings.size();
   Q_EMIT readingsAboutToInsert(at, at);
   m_readings.append(row);

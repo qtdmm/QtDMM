@@ -77,6 +77,8 @@ private:
   QSpinBox *m_maxRows;
   QLabel *m_stats;
   QTimer *m_statsTimer;
+  QTimer *m_rowsTimer;   ///< measures and follows new rows in one go, not at each reading
+  int m_newRows = 0;     ///< rows inserted since m_rowsTimer started
   QWidget *m_barLeft;                     ///< pause and follow
   QWidget *m_barRight;                    ///< keep, export, clear
   QHBoxLayout *m_row1;              ///< both groups, or the left one

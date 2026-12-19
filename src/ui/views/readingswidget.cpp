@@ -170,9 +170,23 @@ ReadingsWidget::ReadingsWidget(QWidget *parent) :
   m_stats->setWordWrap(true);   // a long line must not dictate the width
   layout->addWidget(m_stats);
 
+  // several meters come fast: the new rows' widths and the scroll to the
+  // end at most every 100 ms, the table's own layout per row is enough
+  m_rowsTimer = new QTimer(this);
+  m_rowsTimer->setSingleShot(true);
+  m_rowsTimer->setInterval(100);
+  connect(m_rowsTimer, &QTimer::timeout, this, [this]
+  {
+    const int count = m_log->rowCount();
+    measureRows(qMax(0, count - m_newRows), count - 1);
+    m_newRows = 0;
+    followSLOT();
+  });
   connect(m_log, &QAbstractItemModel::rowsInserted, this, [this](const QModelIndex &, int first, int last)
   {
-    measureRows(first, last);
+    m_newRows += last - first + 1;
+    if (!m_rowsTimer->isActive())
+      m_rowsTimer->start();
   });
   connect(m_log, &QAbstractItemModel::dataChanged, this, [this](const QModelIndex &tl, const QModelIndex &br)
   {
@@ -188,7 +202,6 @@ ReadingsWidget::ReadingsWidget(QWidget *parent) :
     m_need.fill(0);
     measureRows(0, -1);
   });
-  connect(m_log, &QAbstractItemModel::rowsInserted, this, &ReadingsWidget::followSLOT);
   // the line goes over all rows: not at each reading, several meters come fast.
   // A running timer stays as it is, a steady stream must not put it off
   m_statsTimer = new QTimer(this);
@@ -255,7 +268,6 @@ void ReadingsWidget::applyFilter()
   // there, after the view took it (connected after setModel()), or the
   // newest row stays below the end
   if (created)
-    connect(m_filter, &QAbstractItemModel::rowsInserted, this, &ReadingsWidget::followSLOT);
   followSLOT();
 }
 

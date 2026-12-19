@@ -65,7 +65,7 @@ void LcdWidget::setPrimary(int id)
     return;
   m_primary = id;
   invalidateStatic();
-  update();
+  refresh();
 }
 
 int LcdWidget::primaryShown() const
@@ -79,7 +79,7 @@ void LcdWidget::setSecondaries(const std::optional<QList<int>> &ids)
     return;
   m_secondaries = ids;
   invalidateStatic();
-  update();
+  refresh();
 }
 
 void LcdWidget::setOwnValues(const QList<int> &ids)
@@ -88,7 +88,7 @@ void LcdWidget::setOwnValues(const QList<int> &ids)
     return;
   m_own = ids;
   invalidateStatic();
-  update();
+  refresh();
 }
 
 QList<int> LcdWidget::secondaries() const
@@ -180,7 +180,7 @@ void LcdWidget::setLook(const Look &look)
     return;
   m_look = look;
   invalidateStatic();
-  update();
+  refresh();
 }
 
 void LcdWidget::setDisplayMode(int counts, bool minMax, bool bar, int numValues)
@@ -197,7 +197,7 @@ void LcdWidget::setValueCount(int numValues)
   m_numValues = qBound(1, numValues, kMaxValues);
   invalidateStatic();
   updateGeometry();
-  update();
+  refresh();
 }
 
 void LcdWidget::setLimitTest(bool on)
@@ -208,14 +208,14 @@ void LcdWidget::setLimitTest(bool on)
   m_verdict = LimitTest::NoVerdict;
   invalidateStatic();
   updateGeometry();
-  update();
+  refresh();
 }
 
 void LcdWidget::setVerdict(LimitTest::Verdict verdict, double deviation)
 {
   m_verdict = verdict;
   m_deviation = deviation;
-  update();
+  refresh();
 }
 
 int LcdWidget::numDigits() const
@@ -565,7 +565,7 @@ void LcdWidget::setNotice(const QString &notice)
   if (notice == m_notice)
     return;
   m_notice = notice;
-  update();
+  refresh();
 }
 
 double LcdWidget::minAspect() const
@@ -617,21 +617,21 @@ void LcdWidget::showReading(const Reading &r)
   // again, an auto-hold (OpenOSC) takes the next stable one while HOLD stays
   setValue(r.id, r.text);
   setUnit(r.id, r.unit);
-  update();
+  refresh();
 }
 
 void LcdWidget::showMinimum(double, const QString &text, const QString &unit)
 {
   setMinUnit(unit);
   setMinValue(text);
-  update();
+  refresh();
 }
 
 void LcdWidget::showMaximum(double, const QString &text, const QString &unit)
 {
   setMaxUnit(unit);
   setMaxValue(text);
-  update();
+  refresh();
 }
 
 void LcdWidget::clearMinMax()
@@ -640,5 +640,5 @@ void LcdWidget::clearMinMax()
   setMaxValue("");
   setMinUnit("");
   setMaxUnit("");
-  update();
+  refresh();
 }

@@ -10,6 +10,7 @@
 #include <QSaveFile>
 #include <QTextStream>
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/limittest.h"
@@ -348,9 +349,16 @@ void ReadingsModel::setMaxRows(int rows)
 
 ReadingsModel::Stats ReadingsModel::stats(int id) const
 {
-  static const QRegularExpression letters("[A-Za-z]");
   Stats s;
   ValueRef target(id);
+  // valueOf(i) == target without building a ValueRef per row
+  auto isTarget = [this, &target](const LoggedReading &e)
+  {
+    if (e.id != target.id)
+      return false;
+    return target.source.isEmpty() ? e.source.isEmpty() || e.source == m_ownSource
+                                   : e.source != m_ownSource && e.source == target.source;
+  };
   if (id < 0)
   {
     // the window meter's first value shown; a table without its rows: the
@@ -360,7 +368,7 @@ ReadingsModel::Stats ReadingsModel::stats(int id) const
       target.id++;
     bool any = false;
     for (int i = 0; i < m_store->readingCount() && !any; ++i)
-      any = valueOf(i) == target;
+      any = isTarget(m_store->readingAt(i));
     for (int i = 0; i < m_store->readingCount() && !any; ++i)
       if (!m_hidden.contains(valueOf(i)))
       {
@@ -370,25 +378,30 @@ ReadingsModel::Stats ReadingsModel::stats(int id) const
   }
   s.id = target.id;
   s.source = target.source;
-  for (int i = 0; i < m_store->readingCount(); ++i)
-    if (valueOf(i) == target)
-      ++s.count;
-  // the function of the value's newest reading: the numbers are over its
-  // readings only - a table that holds volts and ohms has no minimum of both
-  int newest = m_store->readingCount() - 1;
-  while (newest >= 0 && valueOf(newest) != target)
-    --newest;
-  if (newest < 0)
-    return s;
-  const PortKey port = m_store->readingAt(newest).port;
-  s.unit = SiPrefix::split(m_store->readingAt(newest).unit).baseUnit;
+  auto hasLetter = [](const QString &text)
+  {
+    return std::any_of(text.cbegin(), text.cend(), [](QChar c) { return (c >= u'A' && c <= u'Z') || (c >= u'a' && c <= u'z'); });
+  };
+  // one pass from the newest: the function of the value's newest reading
+  // decides - the numbers are over its readings only, a table that holds
+  // volts and ohms has no minimum of both
+  PortKey port;
+  QString newestUnit;
   double sum = 0;
-  for (int i = 0; i <= newest; ++i)
+  for (int i = m_store->readingCount() - 1; i >= 0; --i)
   {
     const LoggedReading &e = m_store->readingAt(i);
-    if (valueOf(i) != target || e.text.contains(letters) || !std::isfinite(e.value))   // other values, OL
+    if (!isTarget(e))
       continue;
-    if (e.port != port || SiPrefix::split(e.unit).baseUnit != s.unit)
+    if (s.count++ == 0)
+    {
+      port = e.port;
+      newestUnit = e.unit;
+      s.unit = SiPrefix::split(e.unit).baseUnit;
+    }
+    if (!std::isfinite(e.value) || hasLetter(e.text))   // OL
+      continue;
+    if (e.port != port || (e.unit != newestUnit && SiPrefix::split(e.unit).baseUnit != s.unit))
       continue;
     if (s.numeric == 0)
       s.min = s.max = e.value;
