@@ -325,6 +325,14 @@ void ScriptsMenu::run(const ScriptLibrary::Entry &entry, bool toConsole, std::fu
   // blocks: their Python first, as F5 writes it; trusted when the blocks are
   if (!entry.blocks.isEmpty() && m_editor->writeBlocksPython(entry.blocks, window).isEmpty())
     return give(nullptr);
+  // a logic node's script waits for QtDMM's readings: its nodes start anew (R2-3)
+  if (isNodeScript(entry.path))
+  {
+    if (!m_restartNodes || m_restartNodes(entry.path) == 0)
+      QMessageBox::information(window, tr("Run %1").arg(entry.name),
+                               tr("This script runs as a logic node: Add device, the tile Calculated, Logic node (script)."));
+    return give(nullptr);
+  }
   // a project's script not trusted yet: asked first, before the form, which
   // starts the script to ask it. Whether it may switch outputs is asked
   // there too, else in the form, without one here.
@@ -480,6 +488,12 @@ void ScriptsMenu::newScript(QWidget *window)
   m_library.trust(path);   // written here: no question about where it comes from
   Q_EMIT scriptsChanged(dir);
   edit(path);
+}
+
+bool ScriptsMenu::isNodeScript(const QString &path)
+{
+  QFile f(path);
+  return f.open(QIODevice::ReadOnly) && f.readAll().contains("qtdmm.node");
 }
 
 ScriptLibrary::Entry ScriptsMenu::entryFor(const QString &path) const

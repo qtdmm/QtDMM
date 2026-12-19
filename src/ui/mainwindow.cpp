@@ -1956,6 +1956,20 @@ void MainWindow::fillViewToolbar()
   // Python scripts that drive the bench: run, stop, new; their output in a window of its own
   m_scriptsMenu = new ScriptsMenu(m_session->host()->scripts(), m_wid->settings(),
                                   [this] { return m_basket->folder(); }, this);
+  // F5 on a logic node's script: the nodes running it start anew
+  m_scriptsMenu->setNodeRestart([this](const QString &path)
+  {
+    int n = 0;
+    for (MeterController *ctl : m_session->controllers())
+      if (NodeRunner *runner = NodeRunner::of(ctl))
+        if (const auto *node = dynamic_cast<const ScriptNode *>(runner->node());
+            node && QFileInfo(node->scriptPath()) == QFileInfo(path))
+        {
+          runner->reset();
+          ++n;
+        }
+    return n;
+  });
   m_scriptsAction = m_scriptsMenu->menuAction();
   m_scriptsAction->setIcon(QIcon::fromTheme("text-x-python"));
   m_scriptsAction->setText(tr("Scripts"));
@@ -2944,12 +2958,16 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
       if (e.origin != ScriptLibrary::Example && (e.blocks.isEmpty() || ofBlocks(e)))
       {
         // blocks: their x.py, written before the node starts
-        const QString name = e.blocks.isEmpty() ? e.name : tr("%1 (blocks)").arg(e.name);
-        out << ScriptNodeEditor::Script { e.origin == ScriptLibrary::Project ? tr("%1 (project)").arg(name) : name, e.path };
+        QStringList shown { e.name };
+        if (!e.blocks.isEmpty())
+          shown << tr("blocks");
+        if (e.origin == ScriptLibrary::Project)
+          shown << tr("project");
+        out << ScriptNodeEditor::Script { shown.join(QStringLiteral(" \u00b7 ")), e.path };
       }
     return out;
   };
-  host.create = [this, settings](QWidget *parent) -> QString
+  host.create = [this, settings](QWidget *parent, const QString &nodeName) -> QString
   {
     // blocks or Python, the tiles of a new script
     NewScriptDlg how(parent);
@@ -2963,12 +2981,27 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
     for (const ScriptNode::Template &t : ScriptNode::templates())
       kind->addItem(t.title, QStringList { t.file, t.name });
     kind->setVisible(!blocks);
-    auto *nameEdit = new QLineEdit(&dlg);
-    nameEdit->setText(blocks ? tr("logic_node") : kind->currentData().toStringList().value(1));
-    QObject::connect(kind, &QComboBox::currentIndexChanged, nameEdit, [kind, nameEdit]
+    const QString dir = m_scriptsMenu ? m_scriptsMenu->targetDir() : ScriptLibrary::ownDir(settings->configDir());
+    // the name: the node's, else the template's; one not taken yet (R2-4)
+    const auto fileBase = [dir](const QString &n) { return QDir(dir).filePath(QString(n).replace(QRegularExpression("[^\\w.-]+"), "_")); };
+    const auto taken = [fileBase](const QString &n)
     {
-      if (!nameEdit->isModified())
-        nameEdit->setText(kind->currentData().toStringList().value(1));
+      return QFileInfo::exists(fileBase(n) + ".py") || QFileInfo::exists(fileBase(n) + ".blocks.json");
+    };
+    const auto free = [taken](const QString &n)
+    {
+      QString out = n;
+      for (int i = 2; taken(out) && i < 1000; ++i)
+        out = QString("%1_%2").arg(n).arg(i);
+      return out;
+    };
+    auto *nameEdit = new QLineEdit(&dlg);
+    const QString fromNode = nodeName.trimmed();
+    nameEdit->setText(free(!fromNode.isEmpty() ? fromNode : blocks ? tr("logic_node") : kind->currentData().toStringList().value(1)));
+    QObject::connect(kind, &QComboBox::currentIndexChanged, nameEdit, [kind, nameEdit, fromNode, free]
+    {
+      if (!nameEdit->isModified() && fromNode.isEmpty())
+        nameEdit->setText(free(kind->currentData().toStringList().value(1)));
     });
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
     QObject::connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
@@ -2981,9 +3014,8 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
     const QString name = dlg.exec() == QDialog::Accepted ? nameEdit->text().trimmed() : QString();
     if (name.isEmpty())
       return QString();
-    const QString dir = m_scriptsMenu ? m_scriptsMenu->targetDir() : ScriptLibrary::ownDir(settings->configDir());
     QDir().mkpath(dir);
-    const QString base = QDir(dir).filePath(QString(name).replace(QRegularExpression("[^\\w.-]+"), "_"));
+    const QString base = fileBase(name);
     // blocks: x.blocks.json with the start block; the node runs its x.py, written before it starts
     const QString path = base + ".py";
     const QString file = blocks ? base + ".blocks.json" : path;
@@ -3014,14 +3046,21 @@ ScriptNodeEditor::Host MainWindow::scriptNodeHost()
     const QString target = ofBlocks ? blocks : path;
     // a modal dialog (the node's settings) takes all input: the editor
     // opens once it is closed
+    // opens once it is closed, only the script asked for last (R2-2)
     if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget()))
     {
-      QPointer<ScriptsMenu> menu = m_scriptsMenu;
-      connect(modal, &QDialog::finished, this, [menu, target]
+      const bool hooked = modal->property("qtdmm_scriptToEdit").isValid();
+      modal->setProperty("qtdmm_scriptToEdit", target);
+      if (!hooked)
       {
-        if (menu)
-          menu->edit(target);
-      }, Qt::SingleShotConnection);
+        QPointer<ScriptsMenu> menu = m_scriptsMenu;
+        QPointer<QDialog> dlg = modal;
+        connect(modal, &QDialog::finished, this, [menu, dlg]
+        {
+          if (menu && dlg)
+            menu->edit(dlg->property("qtdmm_scriptToEdit").toString());
+        }, Qt::SingleShotConnection);
+      }
       return false;
     }
     if (m_scriptsMenu)

@@ -96,7 +96,7 @@ ScriptNodeEditor::ScriptNodeEditor(QWidget *parent) :
   {
     if (!m_host.create)
       return;
-    const QString path = m_host.create(this);
+    const QString path = m_host.create(this, name());
     if (path.isEmpty())
       return;
     refillScripts(path);

@@ -292,8 +292,9 @@ the tile **Calculated**, in its list **Logic node (script)**.
   are listed once they have the start block **logic node**. **New...**
   asks for blocks or Python: blocks start with the start block, Python
   from a template. The script editor opens when you close the dialog
-  (with **New...** or **Edit**); press **Restart** on the device after you
-  changed the script.
+  (with **New...** or **Edit**). After you changed the script, press
+  **Restart** on the device, or **F5** in the script editor: it starts the
+  logic nodes running the script anew.
 - **I know where this script comes from: run it** - shown for a script that
   came with a project: it runs only after you ticked it, as from the
   *Scripts* menu.

@@ -75,6 +75,7 @@ void DeviceSummary::showNode(const QString &name, const QString &model)
     { QStringLiteral("QtDMM Generator"), tr("QtDMM Generator") },
     { QStringLiteral("QtDMM Integral"), tr("QtDMM Integral") },
     { QStringLiteral("QtDMM Power supply"), tr("QtDMM Power supply") },
+    { QStringLiteral("QtDMM Script"), tr("QtDMM Logic node") },
   };
   m_symbol->setPixmap(DeviceSymbol::pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, kSymbolSize, devicePixelRatioF()));
   const QList<std::pair<QString, QString>> rows = {

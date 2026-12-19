@@ -457,6 +457,37 @@ int main(int argc, char **argv)
       QFile::remove(blocks);
       QFile::remove(py);
     }
+    {
+      // a new node of blocks, its x.py not written yet: trusted as its
+      // blocks, also when trusted by the x.py's name (R2-1)
+      const QString blocks = QDir(scripts).filePath("fresh.blocks.json");
+      const QString py = QDir(scripts).filePath("fresh.py");
+      QFile f(blocks);
+      check(f.open(QIODevice::WriteOnly) && f.write(ScriptNode::blocksTemplate().toUtf8()) > 0, "wrote new node blocks");
+      f.close();
+      ScriptLibrary lib(&cfg);
+      check(!lib.isTrusted(service.entryOf(py)), "scripts: new blocks of a project, not trusted yet");
+      lib.trust(py);
+      check(!QFileInfo::exists(py) && lib.isTrusted(service.entryOf(py)), "scripts: blocks without x.py trusted by its name");
+      QFile::remove(blocks);
+    }
+    {
+      // F5 on a logic node's script: its nodes start anew, it does not run
+      // as a script from the menu (R2-3)
+      const QString node = QDir(scripts).filePath("nodescript.py");
+      QFile f(node);
+      check(f.open(QIODevice::WriteOnly) && f.write(ScriptNode::templateScript().toUtf8()) > 0, "wrote a node script");
+      f.close();
+      ScriptLibrary(&cfg).trust(node);
+      check(ScriptsMenu::isNodeScript(node), "scripts: a node's script known as one");
+      QStringList restarted;
+      menu.setNodeRestart([&](const QString &path) { restarted << path; return 1; });
+      bool ran = true;
+      menu.run(menu.entryFor(node), false, [&](ScriptRunner *r) { ran = r != nullptr; });
+      check(restarted == QStringList { node } && !ran && !service.runnerOf(node), "scripts: F5 on a node's script restarts its nodes");
+      menu.setNodeRestart({});
+      QFile::remove(node);
+    }
     // a name that is HTML shows as it is
     const QString html = "<b>measure<!--.py";
     QTextDocument shown;
