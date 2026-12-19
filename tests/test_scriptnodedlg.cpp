@@ -124,7 +124,7 @@ int main(int argc, char **argv)
   {
     const QString blocksPy = QDir(dir.path()).filePath("b.py");
     QFile b(QDir(dir.path()).filePath("b.blocks.json"));
-    b.open(QIODevice::WriteOnly);
+    check(b.open(QIODevice::WriteOnly), "the blocks file can be written");
     b.write(ScriptNode::blocksTemplate().toUtf8());
     b.close();
     host.scripts = [&] { return QList<ScriptNodeEditor::Script> { { "b (blocks)", blocksPy } }; };
