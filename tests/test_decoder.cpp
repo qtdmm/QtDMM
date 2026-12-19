@@ -1213,7 +1213,8 @@ int main(int argc, char **argv)
       }
     }
     // REL does nothing in °C, °F and LoZ V on a UT161D, HOLD and MIN/MAX do
-    // (dmm-tools 94f2512, issue #7); DC V keeps REL
+    // (dmm-tools 94f2512, issue #7); DC V keeps REL. RANGE and AUTO are
+    // asked of a UT61E+, which ignores both in LPF V (function 24)
     {
       auto d = DmmDecoder::getInstance(ut61plus);
       auto keysIn = [&](int fn)
@@ -1236,9 +1237,12 @@ int main(int argc, char **argv)
         QString keys;
         for (const char *key : { "rel", "hold", "minmax" })
           keys += d->keyWorks(key, "UT161D (UT-D09 USB)", reading) ? key[0] : '-';
+        // RANGE and AUTO do nothing in LPF V on a UT61E+ (dmm-tools 6b2a502)
+        for (const char *key : { "range", "auto" })
+          keys += d->keyWorks(key, "UT61E+ (CP2110 USB)", reading) ? key[0] : '-';
         return keys;
       };
-      for (const auto &[fn, want] : { std::pair{ 2, "rhm" }, { 10, "-hm" }, { 11, "-hm" }, { 21, "-hm" } })
+      for (const auto &[fn, want] : { std::pair{ 2, "rhmra" }, { 10, "-hmra" }, { 11, "-hmra" }, { 21, "-hmra" }, { 24, "rhm--" } })
         if (keysIn(fn) != QLatin1String(want))
         {
           qWarning() << "UT161D keys in function" << fn << "give" << keysIn(fn) << "expected" << want;
