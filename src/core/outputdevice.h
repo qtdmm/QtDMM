@@ -101,11 +101,13 @@ public:
   /// @p owner takes @p ch: EXT, the knobs and SCPI locked, only @p owner's
   /// requests pass (requestValue(..., owner)). False when another owner
   /// has it, or the channel is not there.
-  bool    claimExternal(int ch, const void *owner);
+  bool    claimExternal(int ch, const void *owner, const QString &name = QString());
   /// @p owner lets @p ch go again; nothing when it is not the owner.
   void    releaseExternal(int ch, const void *owner);
   /// Who has @p ch, null for nobody.
   const void *externalOwner(int ch) const { return m_owners.value(ch, nullptr); }
+  /// The owner's name as it claimed ("Ramp"), for the locked knob's tooltip.
+  QString externalName(int ch) const { return m_ownerNames.value(ch); }
   /// @}
 
 Q_SIGNALS:
@@ -167,6 +169,7 @@ protected:
 private:
   OffKeeper *m_off;
   QHash<int, const void *> m_owners;   ///< claimExternal()
+  QHash<int, QString> m_ownerNames;
   RequestDeadlines *m_deadlines;
   bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
   int     m_channels = 0;

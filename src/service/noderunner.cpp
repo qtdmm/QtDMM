@@ -90,6 +90,8 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
   // a setpoint node finds the supply or generator it sets: a device's, or a
   // simulated one's (a node of its own)
   if (auto *setpoint = dynamic_cast<SetpointNode *>(m_node.get()))
+    setpoint->setOwnerName(m_ctl->deviceName());
+  if (auto *setpoint = dynamic_cast<SetpointNode *>(m_node.get()))
     setpoint->setFinder([session = m_session](const QString &source) -> OutputDevice *
     {
       const MeterController *target = session->controller(source);
@@ -438,7 +440,7 @@ void NodeRunner::compute(qint64 t, qint64 wall)
   else if (const QString problem = m_node->problem(); !problem.isEmpty())
     m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem, m_node->problemBrief());
   else
-    m_ctl->setNodeState(MeterConnection::LinkState::Connected);
+    m_ctl->setNodeState(MeterConnection::LinkState::Connected, m_node->note());   // a note: the value stays shown
   deliver(values, t, wall);
 }
 
@@ -473,6 +475,13 @@ void NodeRunner::deliver(const LogicNode::Values &values, qint64 t, qint64 wall)
       QString prefix;
       c.val = unit.prefix.isEmpty() ? shown(c.dval, unit.baseUnit, counts, &prefix) : fixed(*v, counts);
       c.unit = (unit.prefix.isEmpty() ? prefix : unit.prefix) + unit.baseUnit;
+      // a resolution of its own (a setpoint's): always in its unit, so the
+      // digits do not jump between 1.1800 V and 440.00 mV
+      if (out.decimals >= 0)
+      {
+        c.val = QString::number(*v, 'f', out.decimals);
+        c.unit = outUnit;
+      }
       // a script's whole number without a unit (a count, a state): as it
       // is, not 122.00 and 0.0000 (R3-2)
       if (m_node->deliversLater() && outUnit.isEmpty() && std::fabs(*v) < 1e9 && *v == std::round(*v))

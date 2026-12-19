@@ -139,7 +139,8 @@ void NodeBar::refresh()
   else
   {
     m_color = kGreen;
-    why = tr("Computing");
+    // a note of the node (a setpoint at its limit), else that it computes
+    why = m_ctl->errorString().isEmpty() ? tr("Computing") : m_ctl->errorString();
   }
   m_status->setPixmap(led(m_color, kLed));
   m_status->setToolTip(why);

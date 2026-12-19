@@ -47,6 +47,7 @@ public:
     QString    unit;   ///< with prefix as the decoders spell it ("W", "mA", "Ohm"); empty: none
     OutputKind kind = OutputKind::Value;
     QString    coupling;   ///< "DC", "AC" or empty, shown as a meter shows it
+    int        decimals = -1;   ///< fixed decimals in its unit as given (a setpoint's resolution); -1: as a meter autoranges
   };
   /// The inputs as they are when the node computes: the reading of each
   /// input, or none when it has none or one older than maxAgeMs().
@@ -103,6 +104,10 @@ public:
   virtual QString problem() const { return {}; }
   /// problem() in a few words, for a display (empty: problem() itself).
   virtual QString problemBrief() const { return {}; }
+  /// What is worth knowing about the last computation without being wrong
+  /// (a setpoint at its limit): the value is shown, this in the LED's
+  /// tooltip; empty: nothing.
+  virtual QString note() const { return {}; }
   /// The keys, switches and LEDs of its front panel, left to right; none
   /// by default (a formula: its panel has the status LED and the gear only).
   virtual QList<Control> controls() const { return {}; }

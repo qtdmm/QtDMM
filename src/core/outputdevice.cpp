@@ -101,7 +101,7 @@ bool OutputDevice::sendable(int ch, const void *owner) const
   return commonSettings(ch).shown && common(ch).connected && !(blocksExternal() && lockedOut) && controlAllowed();
 }
 
-bool OutputDevice::claimExternal(int ch, const void *owner)
+bool OutputDevice::claimExternal(int ch, const void *owner, const QString &name)
 {
   if (!valid(ch) || !owner)
     return false;
@@ -109,6 +109,7 @@ bool OutputDevice::claimExternal(int ch, const void *owner)
   if (had && had != owner)
     return false;
   m_owners.insert(ch, owner);
+  m_ownerNames.insert(ch, name);
   setExternal(ch, true);
   return true;
 }
@@ -118,6 +119,7 @@ void OutputDevice::releaseExternal(int ch, const void *owner)
   if (!owner || externalOwner(ch) != owner)
     return;
   m_owners.remove(ch);
+  m_ownerNames.remove(ch);
   setExternal(ch, false);
 }
 

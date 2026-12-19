@@ -74,6 +74,27 @@ int main(int argc, char **argv)
     again.grab().save(shots + "/setpoint_node.png");
   }
 
+  // the units follow what it sets (U5)
+  {
+    const QList<QLabel *> units = again.findChildren<QLabel *>("ui_setpointUnit");
+    check(units.size() == 4 && units.first()->text() == "A", "units after limits, step, fallback: A for the current");
+    again.findChild<QComboBox *>("ui_setpointQuantity")->setCurrentIndex(0);
+    check(units.first()->text() == "V", "voltage chosen: V");
+  }
+  // the value from the device it sets: a note, still valid (U3)
+  {
+    SetpointNodeEditor loop;
+    const QList<SourceList::Source> withPsu { { "device:psu", "Bench supply", { "Voltage" }, { "V" } } };
+    loop.setSources(withPsu);
+    SetpointNode n;
+    n.setInputs({ ValueRef(0, "device:psu") });
+    n.setTarget("device:psu", 0, "voltage");
+    loop.load("Loop", n);
+    loop.setTargets(targets);
+    check(loop.valid() && loop.findChild<QLabel *>("ui_setpointStatus")->text().contains("loop"),
+          "its own device as the value: a note, valid");
+  }
+
   // wrong: OK off
   auto *againMin = again.findChild<QLineEdit *>("ui_setpointMin");
   againMin->setText("5");

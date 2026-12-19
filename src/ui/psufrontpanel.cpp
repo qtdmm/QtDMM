@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/psufrontpanel.h"
 
+#include <QCoreApplication>
+
 #include <QDoubleSpinBox>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -20,6 +22,20 @@
 #include "ui/rotaryknob.h"
 #include "ui/plaintext.h"
 #include "ui/views/psulcdwidget.h"
+
+namespace
+{
+// a knob locked by a setpoint node says by whom; its own tooltip back after
+void lockedTip(QWidget *w, bool external, const QString &owner)
+{
+  if (!w->property("qtdmm_tip").isValid())
+    w->setProperty("qtdmm_tip", w->toolTip());
+  const QString own = w->property("qtdmm_tip").toString();
+  w->setToolTip(!external ? own
+                          : owner.isEmpty() ? QCoreApplication::translate("PsuFrontPanel", "Set from outside (EXT)")
+                                            : QCoreApplication::translate("PsuFrontPanel", "Set by %1 (EXT)").arg(owner));
+}
+}
 
 namespace
 {
@@ -332,6 +348,11 @@ void PsuFrontPanel::showState(int ch)
   const bool settable = st.connected && !st.external && (m_supply->channel(ch).caps & PowerSupply::SetVoltage);
 
   m_display->setValues(k, st.u, st.i, st.p);
+  // set by a node with the output off: its setpoint, not the 0 V measured
+  // (a value that holds would else show 0 V once SET has gone, B1)
+  if (st.external && !st.output)
+    m_display->setValues(k, std::isfinite(voltage.value) ? voltage.value : voltage.requested,
+                         (m_supply->channel(ch).caps & PowerSupply::SetCurrent) ? current.value : PsuLcdWidget::kNone);
   m_display->setSetpoints(k, voltage.value,
                            (m_supply->channel(ch).caps & PowerSupply::SetCurrent) ? current.value : PsuLcdWidget::kNone);
   m_display->setOutput(k, st.output);
@@ -358,12 +379,14 @@ void PsuFrontPanel::showState(int ch)
   showProblems();
 
   s.knob->setEnabled(settable);
+  lockedTip(s.knob, st.external, m_supply->externalName(ch));
   s.out->setEnabled(st.connected);
   s.out->setIcon(led(st.output));
   follow(s.knob, voltage, s.hasPending, s.turning);
   if (s.current)
   {
     s.current->setEnabled(st.connected && !st.external);
+    lockedTip(s.current, st.external, m_supply->externalName(ch));
     follow(s.current, current, s.hasPendingCurrent, s.turningCurrent);
   }
   // the thresholds as the device has them, unless one is being typed

@@ -72,6 +72,7 @@ private:
   QComboBox      *m_gap;
   QLineEdit      *m_fallback;
   QLabel         *m_status;
+  QList<QLabel *> m_units;   ///< after the limits, the step and the fallback
   QList<Target>   m_targets;
   QString         m_storedTarget;   ///< a target not in the list (not in My devices any more)
   int             m_storedChannel = 0;

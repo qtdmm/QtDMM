@@ -50,10 +50,16 @@ public:
   void    setRunning(bool running) override;
   QString problem() const override { return m_problem; }
   QString problemBrief() const override { return m_brief; }
+  QString note() const override { return m_note; }
+  /// "continue": after all off, sets again.
+  QList<Control> controls() const override;
+  void    press(const QString &id) override;
   QJsonObject parameters() const override;
   void    setParameters(const QJsonObject &p) override;
 
   void    setFinder(Finder finder) { m_find = std::move(finder); }
+  /// Its name, for the channel it holds ("set by Ramp").
+  void    setOwnerName(const QString &name) { m_ownerName = name; }
 
   /// @name What it sets
   /// @{
@@ -107,7 +113,9 @@ private:
   bool    m_locked = false;
   bool    m_gapOffDone = false;
   double  m_sent = kNone;   ///< the last value sent
-  QString m_problem, m_brief;
+  QString m_problem, m_brief, m_note;
+  QString m_ownerName;
+  int     m_decimals = -1;   ///< the target channel's resolution, once known
 
   static constexpr double kNone = OutputDevice::kNone;
 };

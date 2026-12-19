@@ -375,8 +375,8 @@ function generator: **Add device → Calculate → Setpoint**. Choose
   current limit of a supply, the frequency, amplitude, offset or duty
   cycle of a generator - a real one of My devices or a
   [simulated](#simulated-power-supply) one;
-- **limits**: below or above them it sets the limit (empty: the device's),
-  and the state says *Clamped*;
+- **limits**: below or above them it sets the limit (empty: the device's);
+  the display keeps the number, the LED's tooltip says it is at its limit;
 - a **step**: a new setpoint goes out only when it differs by this much
   from the last one sent (empty: any change);
 - **every**: how often it looks at its value (0.5 s by default); a reading
@@ -385,13 +385,18 @@ function generator: **Add device → Calculate → Setpoint**. Choose
   the output off.
 
 While the node runs, the channel shows **EXT** on the front panel: its
-knob and SCPI's `SOUR` commands are locked, only the node sets it. A second
-node on the same channel is refused (*Channel taken*). Switched off,
-closed or deleted, the node lets the channel go; the value stays.
+knob and SCPI's `SOUR` commands are locked, only the node sets it, and the
+knob's tooltip names the node. With the output off the supply's display
+shows the setpoint, not the 0 V it measures. A second node on the same
+channel is refused (*Channel taken*). Switched off, closed or deleted, the
+node lets the channel go; the value stays.
+
+For a ramp or a step, make a [formula](#formulas) first and choose its
+value here.
 
 The node **never switches an output on** - that stays with you. **All
-outputs off** (or a lost connection) stops it (*Stopped (all off)*) until
-you switch the node off and on again. Before a node sets a real device for
+outputs off** (or a lost connection) stops it (*Stopped - Continue*) until
+you press **Continue** on its front panel. Before a node sets a real device for
 the first time, QtDMM asks once; a simulated one is set without asking.
 
 ## Entries from before
