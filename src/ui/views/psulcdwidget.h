@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include <QElapsedTimer>
 #include <QList>
 #include <QSize>
 
 #include <limits>
 
-#include "ui/views/lcdpanel.h"
+#include "ui/views/channellcdpanel.h"
 
-class QTimer;
 
 /// The display of a power supply: one block per channel, in a fixed grid -
 /// 1 channel 1×1, 2 side by side, 3 and 4 as 2×2 (with 3 one cell stays
@@ -34,7 +32,7 @@ class QTimer;
 /// block. Proportions: a block keeps kBlockMinAspect..kBlockMaxAspect with
 /// a current, kBlockMinAspectU..kBlockMaxAspectU with the voltage alone;
 /// the panel's follow from the grid.
-class PsuLcdWidget : public LcdPanel
+class PsuLcdWidget : public ChannelLcdPanel
 {
   Q_OBJECT
 public:
@@ -69,7 +67,7 @@ public:
 
   /// The channels shown, in this order (at most kMaxChannels).
   void setChannels(const QList<Channel> &channels);
-  int channelCount() const { return int(m_ch.size()); }
+  int channelCount() const override { return int(m_ch.size()); }
   /// Whether the blocks have the I and P rows: one channel measures a current.
   bool hasCurrentRows() const;
   /// Columns × rows for @p channels: 1×1, 2×1, 2×2.
@@ -145,20 +143,12 @@ private:
     double deviation = kNone;
   };
   bool valid(int ch) const { return ch >= 0 && ch < int(m_ch.size()); }
-  /// Digits of a field for values up to @p max with @p decimals.
-  static int digits(double max, int decimals);
+  bool setLit(int ch) const override { return showsSetpoint(ch); }
   double flagsWidth(double fontPx, bool current) const;
   void drawBlock(QPainter &p, const Block &b, const State &s) const;
   void drawFlags(QPainter &p, const Block &b, const State &s) const;
-  /// Number and unit right-aligned in @p area.
-  QRectF valueRect(const QRectF &row, double h, int digits, const QString &unit) const;
   void drawValue(QPainter &p, const QRectF &area, double h, const QString &text, int digits, const QString &unit) const;
-  void blink();
 
   QList<State> m_ch;
-  int m_hold = kDefaultSetpointHold;
-  QElapsedTimer m_clock;
-  QTimer *m_blink;
-  bool m_blinkOn = true;
   bool m_pressed = false;
 };

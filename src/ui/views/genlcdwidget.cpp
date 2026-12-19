@@ -4,7 +4,6 @@
 
 #include <QFontMetricsF>
 #include <QPainter>
-#include <QTimer>
 
 #include <cmath>
 #include <numbers>
@@ -14,8 +13,6 @@ namespace
 // the annunciators; a generator's front speaks these words in every language
 const QString kOut = QStringLiteral("OUT");
 const QString kExt = QStringLiteral("EXT");
-const QString kSet = QStringLiteral("SET");
-const QString kErr = QStringLiteral("ERR");
 const QString kDuty = QStringLiteral("DUTY");
 const QString kSym = QStringLiteral("SYM");
 const QStringList kShapeWords = { QStringLiteral("SINE"), QStringLiteral("SQUARE"), QStringLiteral("RAMP"),
@@ -24,21 +21,9 @@ constexpr int kArbitraryLetters = 8;   ///< of an arbitrary shape's name
 
 // the rows of a block, parts of its height
 constexpr double kFlagsRow = 0.18, kFreqRow = 0.42, kSmallRow = 0.24, kExtraRow = 0.16;
-// the unit's size at a digit height of 1, as LcdPanel::drawUnit() draws it
-constexpr double kUnitFont = 0.62;
-
-QString format(double v, int decimals)
-{
-  return std::isnan(v) ? QString() : QString::number(v, 'f', decimals);
-}
 }
 
-GenLcdWidget::GenLcdWidget(QWidget *parent) : LcdPanel(parent), m_blink(new QTimer(this))
-{
-  m_clock.start();
-  m_blink->setInterval(250);
-  connect(m_blink, &QTimer::timeout, this, &GenLcdWidget::blink);
-}
+GenLcdWidget::GenLcdWidget(QWidget *parent) : ChannelLcdPanel(kDefaultHold, parent) {}
 
 void GenLcdWidget::setChannels(const QList<Channel> &channels)
 {
@@ -96,27 +81,13 @@ void GenLcdWidget::markSet(int ch)
 {
   if (!valid(ch))
     return;
-  m_ch[ch].setUntil = m_clock.elapsed() + m_hold;
-  // SET lit at once on every turn, blinking from there
-  m_blinkOn = true;
-  m_blink->start();
+  m_ch[ch].setUntil = startSet();   // SET lit at once on every turn, blinking from there
   update();
 }
 
 bool GenLcdWidget::setShown(int ch) const
 {
-  return valid(ch) && m_clock.elapsed() < m_ch[ch].setUntil;
-}
-
-void GenLcdWidget::blink()
-{
-  bool any = false;
-  for (int ch = 0; ch < channelCount(); ++ch)
-    any = any || setShown(ch);
-  m_blinkOn = !m_blinkOn || !any;
-  if (!any)
-    m_blink->stop();
-  update();
+  return valid(ch) && before(m_ch[ch].setUntil);
 }
 
 void GenLcdWidget::setChannelError(int ch, const QString &error)
@@ -177,28 +148,13 @@ QString GenLcdWidget::shapeWord(int ch) const
 
 // ---------------------------------------------------------------- layout
 
-int GenLcdWidget::digits(double max, int decimals)
-{
-  const int whole = max >= 1 ? int(QString::number(qint64(std::floor(max))).size()) : 1;
-  return whole + qMax(0, decimals);
-}
-
-QRectF GenLcdWidget::valueRect(const QRectF &row, double h, int digits, const QString &unit, Qt::Alignment align,
-                                bool signCell) const
-{
-  const QFontMetricsF fm(sansFont(h * kUnitFont));
-  const double w = numberWidth(h, digits, signCell) + h * 0.3 + fm.horizontalAdvance(unit) + 2;
-  const double x = align & Qt::AlignLeft ? row.left() : row.right() - w;
-  return QRectF(x, row.center().y() - h / 2, w, h);
-}
-
 double GenLcdWidget::flagsWidth(double fontPx) const
 {
   const QFontMetricsF fm(sansFont(fontPx));
   const double gap = fontPx * 0.8;
   double label = 0;
   for (const State &s : m_ch)
-    label = qMax(label, fm.horizontalAdvance(s.spec.label) + fontPx * 0.7);
+    label = qMax(label, labelWidth(s.spec.label, fontPx));
   // the widest shape word any channel could show
   double word = fm.horizontalAdvance(QString(kArbitraryLetters, QLatin1Char('M')));
   for (const QString &t : kShapeWords)
@@ -206,7 +162,7 @@ double GenLcdWidget::flagsWidth(double fontPx) const
   double w = label + gap + fontPx * 2.2 + gap * 0.5 + word + 2 + gap;
   for (const QString &t : { kOut, kExt })
     w += fm.horizontalAdvance(t) + 2 + gap;
-  return w + qMax(fm.horizontalAdvance(kSet), fm.horizontalAdvance(kErr)) + 2;
+  return w + setWidth(fontPx);
 }
 
 QList<GenLcdWidget::Block> GenLcdWidget::layout() const
@@ -342,18 +298,7 @@ void GenLcdWidget::drawFlags(QPainter &p, const Block &b, int ch) const
   const double gap = fontPx * 0.8;
   const QRectF &r = b.flags;
 
-  // the name on its colour, lettered light or dark to read on it
-  const QColor label = s.spec.color.isValid() ? s.spec.color : ink();
-  const double labelW = fm.horizontalAdvance(s.spec.label) + fontPx * 0.7;
-  const QRectF box(r.left(), r.center().y() - fontPx * 0.68, labelW, fontPx * 1.36);
-  p.save();
-  p.setPen(Qt::NoPen);
-  p.setBrush(label);
-  p.drawRoundedRect(box, fontPx * 0.2, fontPx * 0.2);
-  p.setFont(sansFont(fontPx));
-  p.setPen(segmentsOn(label));
-  p.drawText(box, Qt::AlignCenter, s.spec.label);
-  p.restore();
+  const QRectF box = drawLabel(p, r, fontPx, s.spec.label, s.spec.color);
 
   double x = box.right() + gap;
   drawShape(p, QRectF(x, r.center().y() - fontPx * 0.55, fontPx * 2.2, fontPx * 1.1), s.shape, true);
@@ -368,10 +313,7 @@ void GenLcdWidget::drawFlags(QPainter &p, const Block &b, int ch) const
   flag(kOut, s.out);
   flag(kExt, s.ext);
   // SET at the right end; ERR in its place while a request failed
-  const QString &last = s.error.isEmpty() ? kSet : kErr;
-  const double lastW = fm.horizontalAdvance(last);
-  drawAnnunciator(p, QRectF(r.right() - lastW - 2, r.top(), lastW + 2, r.height()), last,
-                  !s.error.isEmpty() || (setShown(ch) && m_blinkOn), fontPx);
+  drawSet(p, r, fontPx, s.error, setShown(ch) && blinkOn());
 }
 
 QPainterPath GenLcdWidget::shapePath(Shape shape, const QRectF &r)

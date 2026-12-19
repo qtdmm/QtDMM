@@ -7,7 +7,6 @@
 #include <QFontMetricsF>
 #include <QMouseEvent>
 #include <QPainter>
-#include <QTimer>
 
 #include <algorithm>
 #include <cmath>
@@ -20,28 +19,14 @@ const QString kOut = QStringLiteral("OUT");
 const QString kCv = QStringLiteral("CV");
 const QString kCc = QStringLiteral("CC");
 const QString kExt = QStringLiteral("EXT");
-const QString kSet = QStringLiteral("SET");
-const QString kErr = QStringLiteral("ERR");
 
 // the rows of a block, parts of its height
 constexpr double kFlagsRow = 0.17, kURow = 0.43, kIRow = 0.24, kPRow = 0.16;
 constexpr double kFlagsRowU = 0.25, kURowU = 0.75;   // the voltage alone
 
-// the unit's size at a digit height of 1, as LcdPanel::drawUnit() draws it
-constexpr double kUnitFont = 0.62;
-
-QString format(double v, int decimals)
-{
-  return std::isnan(v) ? QString() : QString::number(v, 'f', decimals);
-}
 }
 
-PsuLcdWidget::PsuLcdWidget(QWidget *parent) : LcdPanel(parent), m_blink(new QTimer(this))
-{
-  m_clock.start();
-  m_blink->setInterval(250);
-  connect(m_blink, &QTimer::timeout, this, &PsuLcdWidget::blink);
-}
+PsuLcdWidget::PsuLcdWidget(QWidget *parent) : ChannelLcdPanel(kDefaultSetpointHold, parent) {}
 
 void PsuLcdWidget::setChannels(const QList<Channel> &channels)
 {
@@ -105,10 +90,7 @@ void PsuLcdWidget::showSetpoint(int ch, double u)
   if (!valid(ch))
     return;
   m_ch[ch].setU = u;
-  m_ch[ch].setUntil = m_clock.elapsed() + m_hold;
-  // SET lit at once on every turn, blinking from there
-  m_blinkOn = true;
-  m_blink->start();
+  m_ch[ch].setUntil = startSet();   // SET lit at once on every turn, blinking from there
   update();
 }
 
@@ -123,18 +105,7 @@ void PsuLcdWidget::setSetpoints(int ch, double u, double i)
 
 bool PsuLcdWidget::showsSetpoint(int ch) const
 {
-  return valid(ch) && !std::isnan(m_ch[ch].setU) && (m_pressed || m_clock.elapsed() < m_ch[ch].setUntil);
-}
-
-void PsuLcdWidget::blink()
-{
-  bool any = false;
-  for (int ch = 0; ch < channelCount(); ++ch)
-    any = any || showsSetpoint(ch);
-  m_blinkOn = !m_blinkOn || !any;
-  if (!any)
-    m_blink->stop();   // the measured values again
-  update();
+  return valid(ch) && !std::isnan(m_ch[ch].setU) && (m_pressed || before(m_ch[ch].setUntil));
 }
 
 void PsuLcdWidget::setChannelAlert(int ch, const QColor &color)
@@ -192,19 +163,6 @@ QString PsuLcdWidget::text(int ch, int row) const
 
 // ---------------------------------------------------------------- layout
 
-int PsuLcdWidget::digits(double max, int decimals)
-{
-  const int whole = max >= 1 ? int(QString::number(qint64(std::floor(max))).size()) : 1;
-  return whole + qMax(0, decimals);
-}
-
-QRectF PsuLcdWidget::valueRect(const QRectF &row, double h, int digits, const QString &unit) const
-{
-  const QFontMetricsF fm(sansFont(h * kUnitFont));
-  const double w = numberWidth(h, digits, false) + h * 0.3 + fm.horizontalAdvance(unit) + 2;
-  return QRectF(row.right() - w, row.center().y() - h / 2, w, h);
-}
-
 double PsuLcdWidget::flagsWidth(double fontPx, bool current) const
 {
   const QFontMetricsF fm(sansFont(fontPx));
@@ -212,7 +170,7 @@ double PsuLcdWidget::flagsWidth(double fontPx, bool current) const
   // the widest name of the channels, on its label
   double label = 0;
   for (const State &s : m_ch)
-    label = qMax(label, fm.horizontalAdvance(s.spec.label) + fontPx * 0.7);
+    label = qMax(label, labelWidth(s.spec.label, fontPx));
   double w = label + gap;
   QStringList words = { kOut, kCv };
   if (current)
@@ -220,7 +178,7 @@ double PsuLcdWidget::flagsWidth(double fontPx, bool current) const
   words << kExt;
   for (const QString &t : words)
     w += fm.horizontalAdvance(t) + 2 + gap;
-  return w + qMax(fm.horizontalAdvance(kSet), fm.horizontalAdvance(kErr)) + 2;
+  return w + setWidth(fontPx);
 }
 
 QList<PsuLcdWidget::Block> PsuLcdWidget::layout() const
@@ -409,19 +367,7 @@ void PsuLcdWidget::drawFlags(QPainter &p, const Block &b, const State &s) const
   const double gap = fontPx * 0.8;
   const QRectF &r = b.flags;
 
-  // the name on its colour, lettered light or dark to read on it; on any
-  // LCD colour the label keeps its own background
-  const QColor label = s.spec.color.isValid() ? s.spec.color : ink();
-  const double labelW = fm.horizontalAdvance(s.spec.label) + fontPx * 0.7;
-  const QRectF box(r.left(), r.center().y() - fontPx * 0.68, labelW, fontPx * 1.36);
-  p.save();
-  p.setPen(Qt::NoPen);
-  p.setBrush(label);
-  p.drawRoundedRect(box, fontPx * 0.2, fontPx * 0.2);
-  p.setFont(sansFont(fontPx));
-  p.setPen(segmentsOn(label));
-  p.drawText(box, Qt::AlignCenter, s.spec.label);
-  p.restore();
+  const QRectF box = drawLabel(p, r, fontPx, s.spec.label, s.spec.color);
 
   double x = box.right() + gap;
   auto flag = [&](const QString &t, bool on)
@@ -436,8 +382,5 @@ void PsuLcdWidget::drawFlags(QPainter &p, const Block &b, const State &s) const
     flag(kCc, s.mode == Mode::CC);
   flag(kExt, s.ext);
   // SET at the right end; ERR in its place while a request failed
-  const QString &last = s.error.isEmpty() ? kSet : kErr;
-  const double lastW = fm.horizontalAdvance(last);
-  drawAnnunciator(p, QRectF(r.right() - lastW - 2, r.top(), lastW + 2, r.height()), last,
-                  !s.error.isEmpty() || (showsSetpoint(ch) && (m_pressed || m_blinkOn)), fontPx);
+  drawSet(p, r, fontPx, s.error, showsSetpoint(ch) && (m_pressed || blinkOn()));
 }

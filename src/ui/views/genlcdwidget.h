@@ -2,16 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include <QElapsedTimer>
 #include <QList>
 #include <QPainterPath>
 
 #include <limits>
 
 #include "core/functiongenerator.h"
-#include "ui/views/lcdpanel.h"
-
-class QTimer;
+#include "ui/views/channellcdpanel.h"
 
 /// The display of a function generator: one block per channel shown, side
 /// by side (the SDS215S has one). It shows what the generator is set to -
@@ -28,7 +25,7 @@ class QTimer;
 /// SET blinks while a request waits for its answer and for setHold() after
 /// the last turn of a knob (markSet()); a request the device did not take
 /// lights ERR in its place (setChannelError()).
-class GenLcdWidget : public LcdPanel
+class GenLcdWidget : public ChannelLcdPanel
 {
   Q_OBJECT
 public:
@@ -57,7 +54,7 @@ public:
   explicit GenLcdWidget(QWidget *parent = nullptr);
 
   void setChannels(const QList<Channel> &channels);
-  int  channelCount() const { return int(m_ch.size()); }
+  int  channelCount() const override { return int(m_ch.size()); }
 
   /// The shape of channel @p ch; @p arbitrary names one of the device's others.
   void setShape(int ch, Shape shape, const QString &arbitrary = QString());
@@ -116,19 +113,11 @@ private:
     QString error;
   };
   bool valid(int ch) const { return ch >= 0 && ch < int(m_ch.size()); }
-  static int digits(double max, int decimals);
+  bool setLit(int ch) const override { return setShown(ch); }
   double flagsWidth(double fontPx) const;
-  /// @p signCell: the offset's field has one, the others are never negative.
-  QRectF valueRect(const QRectF &row, double h, int digits, const QString &unit, Qt::Alignment align,
-                   bool signCell = false) const;
   void drawBlock(QPainter &p, const Block &b, int ch) const;
   void drawFlags(QPainter &p, const Block &b, int ch) const;
   void drawShape(QPainter &p, const QRectF &r, Shape shape, bool on) const;
-  void blink();
 
   QList<State> m_ch;
-  int m_hold = kDefaultHold;
-  QElapsedTimer m_clock;
-  QTimer *m_blink;
-  bool m_blinkOn = true;
 };
