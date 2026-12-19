@@ -12,7 +12,7 @@
 static QStringList getExistingUartTtyS()
 {
   QStringList result;
-  QRegularExpression re("ttyS\\d+");
+  static const QRegularExpression re("ttyS\\d+");
 
   QDirIterator it("/sys/devices/pnp0", QDirIterator::Subdirectories);
   while (it.hasNext()) {

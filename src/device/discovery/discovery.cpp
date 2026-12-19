@@ -131,7 +131,8 @@ QStringList Families::preferForUsbTmc(QStringList models, const QString &vendor,
   };
   QStringList named, own, others;
   // a whole word of the product: "DP832" matches "DP832", not "DP832A"
-  const QStringList words = product.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
+  static const QRegularExpression kNonWord(QStringLiteral("[^A-Z0-9]+"));
+  const QStringList words = product.toUpper().split(kNonWord, Qt::SkipEmptyParts);
   for (const QString &m : std::as_const(models))
   {
     const bool ofVendor = !vendor.isEmpty() && m.startsWith(vendor + ' ');
@@ -424,7 +425,8 @@ QStringList Families::modelsForIdn(const QString &response)
   // the model field names, as for a USB product
   QStringList named = ScpiDescription::modelsForIdn(response);
   const QStringList ordered = preferForUsbTmc(Families::scpiModels(), QString(), idn.model);
-  const QStringList words = idn.model.toUpper().split(QRegularExpression(QStringLiteral("[^A-Z0-9]+")), Qt::SkipEmptyParts);
+  static const QRegularExpression kNonWord(QStringLiteral("[^A-Z0-9]+"));
+  const QStringList words = idn.model.toUpper().split(kNonWord, Qt::SkipEmptyParts);
   // a model of several words ("SDG1032X Plus") only by all of them, and before
   // the one that is its first word
   for (const QString &m : ordered)

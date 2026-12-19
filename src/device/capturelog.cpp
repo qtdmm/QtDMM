@@ -137,7 +137,8 @@ QString CaptureLog::readingText(const Frame &frame, FrameFormat::DataFormat form
 QString CaptureLog::fileName(const QString &vendor, const QString &model, const QDateTime &date)
 {
   QString device = (vendor + ' ' + model).toLower();
-  device.replace(QRegularExpression("[^a-z0-9]+"), "-");
+  static const QRegularExpression kNonWord("[^a-z0-9]+");
+  device.replace(kNonWord, "-");
   device = device.mid(device.startsWith('-') ? 1 : 0);
   if (device.endsWith('-'))
     device.chop(1);

@@ -108,7 +108,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderBrymenBM25x::decode(const QByteArr
 
   // "0L" (digit 1 = 0, digit 2 = L) is the overload display
   const bool overload = digit(buf, 1) == '0' && digit(buf, 2) == 'L';
-  const bool numeric = !overload && !digits.contains(QRegularExpression("[^0-9 .-]"));
+  static const QRegularExpression kNotNumeric("[^0-9 .-]");
+  const bool numeric = !overload && !digits.contains(kNotNumeric);
 
   QString prefix;
   if (buf[11] & 0x02)      prefix = "M";

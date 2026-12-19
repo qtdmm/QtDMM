@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/updatedownload.h"
 
-#include <QCoreApplication>
+#include "core/httpget.h"
+
 #include <QDir>
 #include <QFileInfo>
 #include <QNetworkAccessManager>
@@ -46,10 +47,8 @@ void UpdateDownload::start(const UpdateFile &file, const QString &folder)
 
   if (!m_net)
     m_net = new QNetworkAccessManager(this);
-  QNetworkRequest request(file.url);
-  request.setHeader(QNetworkRequest::UserAgentHeader, QString("QtDMM/%1").arg(QCoreApplication::applicationVersion()));
+  QNetworkRequest request = HttpGet::request(file.url, 30000);
   request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
-  request.setTransferTimeout(30000);
   m_reply = m_net->get(request);
   connect(m_reply, &QNetworkReply::readyRead, this, [this] {
     const QByteArray chunk = m_reply->readAll();

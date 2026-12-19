@@ -2135,7 +2135,8 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
         if (s.shape == st.shape)
         {
           QString shortForm = QString::fromLatin1(s.scpi);   // the upper case letters: SIN, SQU, RAMP, PULS
-          shortForm.remove(QRegularExpression(QStringLiteral("[a-z]")));
+          static const QRegularExpression kLower(QStringLiteral("[a-z]"));
+          shortForm.remove(kLower);
           return shortForm;
         }
       return {};
