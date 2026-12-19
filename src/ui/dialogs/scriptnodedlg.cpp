@@ -214,7 +214,9 @@ void ScriptNodeEditor::updateTrust()
   m_outputs->setEnabled(known && trusted);
   m_outputs->setChecked(known && m_host.mayUseOutputs && m_host.mayUseOutputs(path));
   m_updating = false;
-  m_edit->setEnabled(known);
+  // blocks whose x.py is not written yet: their editor
+  m_edit->setEnabled(known || (path.endsWith(QLatin1String(".py"))
+                               && QFileInfo::exists(path.chopped(3) + QStringLiteral(".blocks.json"))));
 }
 
 void ScriptNodeEditor::load(const QString &name, const ScriptNode &node)

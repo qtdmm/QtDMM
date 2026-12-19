@@ -30,6 +30,13 @@ ScriptService::ScriptService(ScpiServer *scpi, QObject *parent)
   {
     if (!self)
       return QString();
+    // blocks next to it: their Python first, as a run from the menu writes it
+    // (not over a hand-changed x.py, which runs as it is)
+    if (const QString blocks = script.endsWith(QLatin1String(".py")) ? script.chopped(3) + QStringLiteral(".blocks.json") : QString();
+        self->m_blocksWriter && !blocks.isEmpty() && QFileInfo::exists(blocks)
+        && (!QFileInfo::exists(script) || ScriptLibrary::isGeneratedFromBlocks(script)))
+      if (const QString why = self->m_blocksWriter(blocks); !why.isEmpty())
+        return why;
     // as a script from the menu: a project's only once trusted
     bool outputs = false;
     if (self->m_settings)

@@ -142,6 +142,7 @@ void AutomationWindow::buildActions()
   samples->addItem(tr("Diode curve (QtDMM)"), ":/automation/samples/diode_curve.blocks.json");
   samples->addItem(tr("Meter log with form (QtDMM)"), ":/automation/samples/meter_log.blocks.json");
   samples->addItem(tr("Supply off when an alarm raises (QtDMM)"), ":/automation/samples/alarm_cutoff.blocks.json");
+  samples->addItem(tr("Logic node: counter (QtDMM)"), ":/automation/samples/node_count.blocks.json");
   samples->setCurrentIndex(-1);
   samples->setPlaceholderText(tr("Samples…"));
   samples->setToolTip(tr("Open a sample"));

@@ -917,47 +917,52 @@ Nie ma powrotu do bloków: nie da się ich ponownie utworzyć z kodu Python. Zap
         <translation>Zasilacz wył., gdy włączy się alarm (QtDMM)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="146"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="145"/>
+        <source>Logic node: counter (QtDMM)</source>
+        <translation>Węzeł logiczny: licznik (QtDMM)</translation>
+    </message>
+    <message>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="147"/>
         <source>Samples…</source>
         <translation>Przykłady…</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="147"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="148"/>
         <source>Open a sample</source>
         <translation>Otwórz przykład</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="177"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="178"/>
         <source>Menu</source>
         <translation>Menu</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="252"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="253"/>
         <source>Drag blocks from the left · click a field to edit it · drop on the trash or back on the left to delete</source>
         <translation>Przeciągnij bloki z lewej · kliknij pole, aby je edytować · upuść na kosz lub z powrotem po lewej, aby usunąć</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="255"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="256"/>
         <source>Python script for QtDMM&apos;s Python package (import qtdmm)</source>
         <translation>Skrypt Python dla pakietu Python QtDMM (import qtdmm)</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="265"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="266"/>
         <source>Go to line</source>
         <translation>Przejdź do wiersza</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="265"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="266"/>
         <source>Line (1 to %1):</source>
         <translation>Wiersz (1 do %1):</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="294"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="295"/>
         <source>Open script</source>
         <translation>Otwórz skrypt</translation>
     </message>
     <message>
-        <location filename="../../../src/automation/ui/automationwindow.cpp" line="295"/>
+        <location filename="../../../src/automation/ui/automationwindow.cpp" line="296"/>
         <source>Scripts (*.blocks.json *.py);;Blocks (*.blocks.json);;Python (*.py)</source>
         <translation>Skrypty (*.blocks.json *.py);;Bloki (*.blocks.json);;Python (*.py)</translation>
     </message>

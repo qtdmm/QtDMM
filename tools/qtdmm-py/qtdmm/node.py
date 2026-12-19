@@ -31,12 +31,20 @@ first it says {"outputs": [["y1", "W"]]}. The end of stdin ends it.
 
 import json
 import math
+import os
 import sys
 import traceback
 
 __all__ = ["step", "run", "Inputs"]
 
 _step = None
+
+# As QtDMM's node: stdout is the protocol from the start, so a print()
+# before run() (the script's setup) goes to its output too (R29-04)
+_protocol = None
+if os.environ.get("QTDMM_NODE"):
+    _protocol = sys.stdout
+    sys.stdout = sys.stderr
 
 
 def step(function):
@@ -103,9 +111,9 @@ def run(outputs, stdin=None, stdout=None):
     the outputs' names and units, in this order."""
     if _step is None:
         raise RuntimeError("no @node.step function")
-    channel = stdout or sys.stdout
+    channel = stdout or _protocol or sys.stdout
     source = stdin or sys.stdin
-    if stdout is None:
+    if stdout is None and _protocol is None:
         sys.stdout = sys.stderr   # print() of the script: its output, not the protocol
 
     def send(obj):

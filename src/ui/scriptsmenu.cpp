@@ -100,6 +100,13 @@ ScriptsMenu::ScriptsMenu(ScriptService *service, Settings *settings, std::functi
   // the service knows the same scripts and decisions (QTDMM:SCRipt);
   // a script started from outside shows its output here as well
   m_service->setContext(settings, m_project);
+  // a node starts while a bench loads: no box, its problem says why (R29-08)
+  m_service->setBlocksWriter([this](const QString &blocks)
+  {
+    QString why;
+    m_editor->writeBlocksPython(blocks, nullptr, &why);
+    return why;
+  });
   connect(m_service, &ScriptService::runningChanged, this, &ScriptsMenu::updateButtonStates);
   connect(m_service, &ScriptService::remoteStarted, this,
           [this](ScriptRunner *runner, const QString &name) { m_console->addRun(runner, name); });

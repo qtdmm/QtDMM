@@ -138,16 +138,23 @@ void ScriptNode::start()
   m_asked.reset();
   m_waiting.reset();
   const QString path = scriptPath();
-  if (path.isEmpty() || !QFileInfo::exists(path))
+  if (path.isEmpty())
   {
-    setProblem(path.isEmpty() ? QCoreApplication::translate("ScriptNode", "No script chosen.") : QCoreApplication::translate("ScriptNode", "The script %1 is not there.").arg(QDir::toNativeSeparators(path)));
+    setProblem(QCoreApplication::translate("ScriptNode", "No script chosen."));
     return;
   }
   auto *runner = new ScriptRunner(m_owner.get());
+  // the setup first: it writes x.py of blocks that has none yet (R29-07)
   if (const QString refused = runnerSetup() ? runnerSetup()(*runner, path) : QString(); !refused.isEmpty())
   {
     delete runner;
     setProblem(refused);
+    return;
+  }
+  if (!QFileInfo::exists(path))
+  {
+    delete runner;
+    setProblem(QCoreApplication::translate("ScriptNode", "The script %1 is not there.").arg(QDir::toNativeSeparators(path)));
     return;
   }
   runner->setLineMode(true);
