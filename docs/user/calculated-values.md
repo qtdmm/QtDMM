@@ -364,6 +364,36 @@ Variables keep their value from one reading to the next. Saving the blocks
 writes their Python next to them (*name*.py); choose *name* (blocks) as the
 script, and after a change **Restart** the node.
 
+## Setpoint
+
+A *setpoint* node turns a value into a setting of a power supply or a
+function generator: **Add device → Calculate → Setpoint**. Choose
+
+- the **value** that sets, in the target's unit - a formula (a ramp, a
+  step), a [logic node's](#logic-node-script) output or a meter's value;
+- the **device**, its **channel** and what it **sets**: the voltage or the
+  current limit of a supply, the frequency, amplitude, offset or duty
+  cycle of a generator - a real one of My devices or a
+  [simulated](#simulated-power-supply) one;
+- **limits**: below or above them it sets the limit (empty: the device's),
+  and the state says *Clamped*;
+- a **step**: a new setpoint goes out only when it differs by this much
+  from the last one sent (empty: any change);
+- **every**: how often it looks at its value (0.5 s by default); a reading
+  older than **gap after** counts as no input;
+- **without input**: hold the last value, set a fallback value, or switch
+  the output off.
+
+While the node runs, the channel shows **EXT** on the front panel: its
+knob and SCPI's `SOUR` commands are locked, only the node sets it. A second
+node on the same channel is refused (*Channel taken*). Switched off,
+closed or deleted, the node lets the channel go; the value stays.
+
+The node **never switches an output on** - that stays with you. **All
+outputs off** (or a lost connection) stops it (*Stopped (all off)*) until
+you switch the node off and on again. Before a node sets a real device for
+the first time, QtDMM asks once; a simulated one is set without asking.
+
 ## Entries from before
 
 The models **QtDMM / Simulated meter** (Virtual meter before 26.2) and

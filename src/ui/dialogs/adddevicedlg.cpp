@@ -21,6 +21,7 @@
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/integralnodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
+#include "ui/dialogs/setpointnodedlg.h"
 #include "automation/ui/tilebutton.h"
 
 #ifdef QTDMM_WITH_BLE
@@ -455,6 +456,11 @@ QWidget *AddDeviceDlg::buildKindPage()
          "a switch with hysteresis, counting, states that last from one reading to the next.</p>"
          "<p><b>Inputs:</b> one or more devices, each with all its values (<tt>v.v1</tt>, <tt>v.v1_2</tt> ...).</p>"
          "<p><b>Example:</b> on above 25.5 &deg;C, off below 24.5 &deg;C - a thermostat's output 1 or 0.</p>") },
+    { NodeKinds, Setpoint, "qtdmm-calculated", tr("Calculate"), tr("Setpoint"),
+      tr("<p>Sets a power supply's or a function generator's value from another value: the voltage, the "
+         "current limit, the frequency, the amplitude, the offset or the duty cycle of one channel.</p>"
+         "<p><b>Input:</b> one value of one device, e.g. a formula or a script node.</p>"
+         "<p><b>Example:</b> a formula ramps from 0 to 12 V over a minute, the node sets the supply.</p>") },
   };
   QHash<QString, QTreeWidgetItem *> groups;
   for (const auto &kind : nodeKinds)
@@ -537,6 +543,7 @@ bool AddDeviceDlg::offers(Connection connection, const DmmDecoder::DMMInfo &info
     case Calculated:
     case Integral:
     case Scripted:
+    case Setpoint:
     case NodeKinds:
     case SimKinds:  return false;   // logic nodes, on the node page
     case Cable:
@@ -553,7 +560,7 @@ bool AddDeviceDlg::hasPortPage(Connection connection)
 bool AddDeviceDlg::isNode(Connection connection)
 {
   return connection == Simulated || connection == SimulatedPsu || connection == SimulatedGen || connection == Calculated
-         || connection == Integral || connection == Scripted;
+         || connection == Integral || connection == Scripted || connection == Setpoint;
 }
 
 void AddDeviceDlg::chooseConnection(Connection connection)
@@ -609,6 +616,12 @@ void AddDeviceDlg::chooseConnection(Connection connection)
       {
         auto *e = new ScriptNodeEditor;
         e->load(tr("Script"), ScriptNode());
+        m_editor = e;
+      }
+      else if (connection == Setpoint)
+      {
+        auto *e = new SetpointNodeEditor;
+        e->load(QString(), SetpointNode());
         m_editor = e;
       }
       else
@@ -1211,6 +1224,7 @@ void AddDeviceDlg::showPage(Page page)
                        : m_connection == SimulatedGen ? tr("Which function generator?")
                        : m_connection == Integral     ? tr("Which value to integrate?")
                        : m_connection == Scripted     ? tr("Which script computes it?")
+                       : m_connection == Setpoint     ? tr("What does it set?")
                                                   : tr("What to calculate?"));
       break;
   }
@@ -1262,6 +1276,8 @@ void AddDeviceDlg::updateDeviceInfo()
 
 void AddDeviceDlg::finish(Target target)
 {
+  if (isNode(m_connection) && m_editor && !m_editor->confirmAccept(this))
+    return;
   stopSearch();
   m_target = target;
   accept();

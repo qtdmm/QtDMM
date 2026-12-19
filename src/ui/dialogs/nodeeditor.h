@@ -26,6 +26,9 @@ public:
   virtual QString model() const = 0;
   /// Everything set is right: OK, Next.
   bool        valid() const { return m_valid; }
+  /// Asked once more before it is taken (a setpoint node on a real
+  /// device); false: the dialog stays open.
+  virtual bool confirmAccept(QWidget *parent) { Q_UNUSED(parent); return true; }
 
 Q_SIGNALS:
   void        validChanged(bool valid);
@@ -44,6 +47,7 @@ class NodeDlg : public QDialog
 public:
   NodeDlg(NodeEditor *editor, const QString &title, QWidget *parent = nullptr);
   NodeEditor *editor() const { return m_editor; }
+  void        accept() override;
 
 private:
   NodeEditor  *m_editor;

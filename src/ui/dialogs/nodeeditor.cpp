@@ -31,3 +31,9 @@ NodeDlg::NodeDlg(NodeEditor *editor, const QString &title, QWidget *parent) :
   connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
   connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 }
+
+void NodeDlg::accept()
+{
+  if (m_editor->confirmAccept(this))
+    QDialog::accept();
+}

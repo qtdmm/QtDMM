@@ -1,0 +1,107 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// SetpointNodeEditor: a supply offers voltage and current, a generator
+// frequency to duty; a stored node there and back; what is missing or
+// wrong keeps OK off; a simulated target is set without a question.
+
+#include <QtWidgets>
+
+#include "ui/dialogs/setpointnodedlg.h"
+#include "ui/sourcelist.h"
+#include "testutil.h"
+
+int main(int argc, char **argv)
+{
+  if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+  QApplication app(argc, argv);
+
+  const QList<SourceList::Source> sources { { "device:f", "Ramp", { "Value" }, { "V" } } };
+  const QList<SetpointNodeEditor::Target> targets {
+    { "device:psu", "Bench supply", false, false, { "CH1", "CH2" } },
+    { "device:gen", "Sim generator", true, true, {} },
+  };
+
+  SetpointNodeEditor editor;
+  editor.setSources(sources);
+  editor.load(QString(), SetpointNode());
+  editor.setTargets(targets);
+  auto *target = editor.findChild<QComboBox *>("ui_setpointTarget");
+  auto *channel = editor.findChild<QComboBox *>("ui_setpointChannel");
+  auto *quantity = editor.findChild<QComboBox *>("ui_setpointQuantity");
+  auto *min = editor.findChild<QLineEdit *>("ui_setpointMin");
+  auto *max = editor.findChild<QLineEdit *>("ui_setpointMax");
+  auto *gap = editor.findChild<QComboBox *>("ui_setpointGap");
+  auto *fallback = editor.findChild<QLineEdit *>("ui_setpointFallback");
+  check(target && channel && quantity && min && max && gap && fallback, "its widgets");
+  check(editor.name() == "Setpoint" && !editor.valid(), "a new one: named, not valid without a value");
+
+  // the supply: two channels, voltage and current
+  check(target->currentData().toString() == "device:psu" && channel->count() == 2 && quantity->count() == 2
+            && quantity->currentData().toString() == "voltage",
+        "a supply: CH1/CH2, voltage and current");
+  // the generator: not open, CH1..CH4, four quantities
+  target->setCurrentIndex(1);
+  check(channel->count() == 4 && quantity->count() == 4 && quantity->currentData().toString() == "frequency",
+        "a generator: frequency, amplitude, offset, duty");
+  target->setCurrentIndex(0);
+
+  // a stored node there and back
+  SetpointNode stored;
+  stored.setInputs({ ValueRef(0, "device:f") });
+  stored.setTarget("device:psu", 1, "current");
+  stored.setLimits(0.1, 2);
+  stored.setStep(0.05);
+  stored.setPeriodMs(1000);
+  stored.setGap(SetpointNode::Gap::Fallback);
+  stored.setFallback(0.2);
+  SetpointNodeEditor again;
+  again.setSources(sources);
+  again.load("Charger", stored);
+  again.setTargets(targets);
+  std::unique_ptr<SetpointNode> back = again.node();
+  check(again.valid() && back->target() == "device:psu" && back->channel() == 1 && back->quantity() == "current"
+            && back->minimum() == 0.1 && back->maximum() == 2 && back->step() == 0.05 && back->periodMs() == 1000
+            && back->gap() == SetpointNode::Gap::Fallback && back->fallback() == 0.2 && again.name() == "Charger",
+        "a stored node there and back");
+  check(again.summary().contains("Bench supply") && again.summary().contains("CH2"), "the summary: " + again.summary());
+  if (const QString shots = qEnvironmentVariable("QTDMM_SHOT_DIR"); !shots.isEmpty())
+  {
+    again.resize(640, 520);
+    again.show();
+    QApplication::processEvents();
+    again.grab().save(shots + "/setpoint_node.png");
+  }
+
+  // wrong: OK off
+  auto *againMin = again.findChild<QLineEdit *>("ui_setpointMin");
+  againMin->setText("5");
+  check(!again.valid(), "the lower limit above the upper: not valid");
+  againMin->setText("abc");
+  check(!again.valid(), "a limit that is no number: not valid");
+  againMin->clear();
+  check(again.valid() && std::isnan(again.node()->minimum()), "no lower limit: the device's");
+
+  // a simulated target: no question
+  {
+    SetpointNodeEditor sim;
+    sim.setSources(sources);
+    SetpointNode n;
+    n.setInputs({ ValueRef(0, "device:f") });
+    n.setTarget("device:gen", 0, "amplitude");
+    sim.load("Sweep", n);
+    sim.setTargets(targets);
+    check(sim.valid() && sim.confirmAccept(nullptr), "a simulated generator: taken without a question");
+  }
+
+  // no supply or generator at all
+  {
+    SetpointNodeEditor none;
+    none.setSources(sources);
+    none.load(QString(), SetpointNode());
+    none.setTargets({});
+    check(!none.valid(), "no target in My devices: not valid");
+  }
+  return failed ? 1 : 0;
+}
