@@ -519,6 +519,10 @@ int main(int argc, char **argv)
               && net.entry() == "TCPIP0::scope.lan::hislip0,4881::INSTR", "net fields: HiSLIP: " + net.entry());
     net.setEntry("RFC2217 bench:4000");
     check(net.way() == NetAddressEdit::Bridge && net.entry() == "RFC2217 bench:4000", "net fields: bridge: " + net.entry());
+    net.setEntry("MODBUSTCP gateway:502");
+    check(net.way() == NetAddressEdit::ModbusTcp && port->value() == 502 && net.entry() == "MODBUSTCP gateway:502"
+              && NetAddressEdit::isNetEntry(net.entry()),
+          "net fields: Modbus TCP: " + net.entry());
     net.setEntry("TCPIP [fe80::1]:5025");
     check(host->text() == "fe80::1" && net.entry() == "TCPIP [fe80::1]:5025", "net fields: IPv6: " + net.entry());
     // a VISA name pasted into the address: over the fields
@@ -532,6 +536,9 @@ int main(int argc, char **argv)
     way->setCurrentIndex(NetAddressEdit::Bridge);
     Q_EMIT way->activated(NetAddressEdit::Bridge);
     check(port->value() == 4000 && net.entry() == "RFC2217 10.0.0.7:4000", "net fields: bridge port 4000: " + net.entry());
+    way->setCurrentIndex(NetAddressEdit::ModbusTcp);
+    Q_EMIT way->activated(NetAddressEdit::ModbusTcp);
+    check(port->value() == 502 && net.entry() == "MODBUSTCP 10.0.0.7:502", "net fields: Modbus TCP port 502: " + net.entry());
     // typed key by key: a ':' stays until the address is left (R23-01)
     way->setCurrentIndex(NetAddressEdit::ScpiSocket);
     Q_EMIT way->activated(NetAddressEdit::ScpiSocket);

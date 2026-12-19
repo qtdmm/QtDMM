@@ -10,9 +10,10 @@ class QLineEdit;
 class QSpinBox;
 
 /// A device on the network as single fields: the connection (SCPI socket,
-/// VXI-11, HiSLIP, qtdmm-bridge, RFC 2217), the address, the port and, for
+/// VXI-11, HiSLIP, qtdmm-bridge, RFC 2217, Modbus TCP), the address, the port and, for
 /// VXI-11 and HiSLIP, the device name. They stand for one port entry
-/// ("TCPIP host:5025", "TCPIP0::host::hislip0::INSTR", "RFC2217 host:4000"),
+/// ("TCPIP host:5025", "TCPIP0::host::hislip0::INSTR", "RFC2217 host:4000",
+/// "MODBUSTCP host:502"),
 /// which entry() writes and setEntry() reads. A VISA name or host:port
 /// pasted into the address is spread over the fields, one typed when the
 /// address is left.
@@ -20,7 +21,7 @@ class NetAddressEdit : public QWidget
 {
   Q_OBJECT
 public:
-  enum Way { ScpiSocket = 0, Vxi11, Hislip, Bridge, Rfc2217 };
+  enum Way { ScpiSocket = 0, Vxi11, Hislip, Bridge, Rfc2217, ModbusTcp };
 
   explicit NetAddressEdit(QWidget *parent = nullptr);
 
@@ -34,7 +35,7 @@ public:
   void    focusAddress();
   /// A widget after the port (the Test button).
   void    addTrailing(QWidget *widget);
-  /// Whether @p entry is one of these fields: a TCPIP/VISA network entry or RFC2217.
+  /// Whether @p entry is one of these fields: a TCPIP/VISA network entry, RFC2217 or MODBUSTCP.
   static bool isNetEntry(const QString &entry);
 
 Q_SIGNALS:

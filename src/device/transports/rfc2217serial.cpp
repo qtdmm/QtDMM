@@ -44,7 +44,7 @@ RFC2217SerialDevice::~RFC2217SerialDevice()
 void RFC2217SerialDevice::onConnected()
 {
   QIODevice::open(ReadWrite);
-  sendRFC2217Negotiation();
+  negotiate();
 }
 
 void RFC2217SerialDevice::onDisconnected()
@@ -103,13 +103,19 @@ static void appendEscaped(QByteArray &out, QByteArrayView data)
   }
 }
 
+QByteArray RFC2217SerialDevice::encode(QByteArrayView data)
+{
+  QByteArray escaped;
+  appendEscaped(escaped, data);
+  return escaped;
+}
+
 qint64 RFC2217SerialDevice::writeData(const char *data, qint64 len)
 {
   if (!m_socket || !m_socket->isOpen())
     return -1;
-  QByteArray escaped;
-  appendEscaped(escaped, QByteArrayView(data, len));
-  return m_socket->write(escaped) < 0 ? -1 : len;
+  const QByteArray out = encode(QByteArrayView(data, len));
+  return out.isEmpty() || m_socket->write(out) >= 0 ? len : -1;
 }
 
 void RFC2217SerialDevice::onReadyRead()
@@ -119,7 +125,7 @@ void RFC2217SerialDevice::onReadyRead()
     const QByteArray raw = m_socket->read(4096);
     if (raw.isEmpty())
       break;
-    filterTelnet(raw);
+    received(raw);
   }
   if (hasBufferedData())
     Q_EMIT readyRead();
@@ -160,14 +166,20 @@ void RFC2217SerialDevice::filterTelnet(const QByteArray &raw)
         break;
     }
   }
-  if (!appendToBuffer(payload))
-  {
-    setErrorString(tr("Network receive buffer limit exceeded."));
-    m_socket->disconnect(this);
-    m_socket->abort();
-    QIODevice::close();
-    Q_EMIT finished();
-  }
+  deliver(payload);
+}
+
+bool RFC2217SerialDevice::deliver(const QByteArray &data)
+{
+  if (appendToBuffer(data))
+    return true;
+  setErrorString(tr("Network receive buffer limit exceeded."));
+  m_socket->disconnect(this);
+  m_socket->abort();
+  QIODevice::close();
+  m_finished = true;
+  Q_EMIT finished();
+  return false;
 }
 
 

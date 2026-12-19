@@ -8886,7 +8886,7 @@ DMM connected and switched on?</source>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="320"/>
         <location filename="../../src/device/meterconnection.cpp" line="549"/>
-        <location filename="../../src/device/meterconnection.cpp" line="641"/>
+        <location filename="../../src/device/meterconnection.cpp" line="642"/>
         <source>Retrying every %1 s.</source>
         <translation>Reintentando cada %1 s.</translation>
     </message>
@@ -8907,28 +8907,28 @@ DMM connected and switched on?</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="575"/>
-        <location filename="../../src/device/meterconnection.cpp" line="584"/>
+        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="585"/>
         <source>network</source>
         <translation>red</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="590"/>
+        <location filename="../../src/device/meterconnection.cpp" line="591"/>
         <source>serial port</source>
         <translation>puerto serie</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="598"/>
+        <location filename="../../src/device/meterconnection.cpp" line="599"/>
         <source>connected (%1)</source>
         <translation>conectado (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="608"/>
+        <location filename="../../src/device/meterconnection.cpp" line="609"/>
         <source>Access denied for %1.</source>
         <translation>Acceso denegado a %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="620"/>
+        <location filename="../../src/device/meterconnection.cpp" line="621"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
     </message>
@@ -8938,22 +8938,22 @@ DMM connected and switched on?</source>
         <translation>Este QtDMM se compiló sin soporte Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="657"/>
+        <location filename="../../src/device/meterconnection.cpp" line="658"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Conectando con %1 por Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="722"/>
+        <location filename="../../src/device/meterconnection.cpp" line="723"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envía los datos de un %2: elija ese modelo en sus ajustes</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="728"/>
+        <location filename="../../src/device/meterconnection.cpp" line="729"/>
         <source>Capture only %1</source>
         <translation>Solo captura %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="736"/>
+        <location filename="../../src/device/meterconnection.cpp" line="737"/>
         <source>Error %1</source>
         <translation>Error %1</translation>
     </message>
@@ -9108,31 +9108,36 @@ DMM connected and switched on?</source>
     </message>
     <message>
         <location filename="../../src/ui/netaddressedit.cpp" line="33"/>
+        <source>Modbus TCP (gateway)</source>
+        <translation>Modbus TCP (pasarela)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/netaddressedit.cpp" line="34"/>
         <source>Conn&amp;ection:</source>
         <translation>Cone&amp;xión:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
         <source>Host name or IP address</source>
         <translation>Nombre de host o dirección IP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="41"/>
         <source>A VISA name (TCPIP0::host::5025::SOCKET) or host:port pasted here fills the fields</source>
         <translation>Un nombre VISA (TCPIP0::host::5025::SOCKET) o host:puerto pegado aquí rellena los campos</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="45"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="46"/>
         <source>P&amp;ort:</source>
         <translation>P&amp;uerto:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="49"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="50"/>
         <source>&amp;Device:</source>
         <translation>&amp;Dispositivo:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="58"/>
         <source>&amp;Address:</source>
         <translation>Dir&amp;ección:</translation>
     </message>
@@ -10738,7 +10743,7 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
         <translation>error de socket</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/rfc2217serial.cpp" line="165"/>
+        <location filename="../../src/device/transports/rfc2217serial.cpp" line="176"/>
         <source>Network receive buffer limit exceeded.</source>
         <translation>Se superó el límite del búfer de recepción de red.</translation>
     </message>

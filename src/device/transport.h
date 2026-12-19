@@ -21,7 +21,7 @@ class Transport : public QObject
     Q_OBJECT
 public:
     /// The kinds of port; the settings file stores them by name (str2portType()).
-    enum class PortType { None, Serial, Hid, HidHoltek, Sigrok, RFC2217, Ble, BleGatt, Instrument };
+    enum class PortType { None, Serial, Hid, HidHoltek, Sigrok, RFC2217, Ble, BleGatt, Instrument, ModbusTcp };
 
     explicit Transport(QObject *parent = nullptr) : QObject(parent) {}
     /// Closes and deletes the open port at once: at the end of the program
@@ -48,7 +48,7 @@ public:
     bool        init();
     bool        isOpen() const { return m_port != nullptr && m_port->isOpen(); };
 
-    /// "serial", "hid", "hidholtek", "sigrok", "rfc2217", "ble", "blegatt", "usbtmc" or "tcpip" (case-insensitive), or a VISA resource name, to PortType.
+    /// "serial", "hid", "hidholtek", "sigrok", "rfc2217", "modbustcp", "ble", "blegatt", "usbtmc" or "tcpip" (case-insensitive), or a VISA resource name, to PortType.
     static PortType str2portType(const QString str);
 private:
     QIODevice *m_port   = nullptr;

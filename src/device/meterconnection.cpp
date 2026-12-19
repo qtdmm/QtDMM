@@ -381,7 +381,7 @@ bool MeterConnection::openPort()
 
   if (m_portHandler->port() && !m_portHandler->port()->open(QIODevice::ReadWrite))
   {
-    if (m_portType == Transport::PortType::RFC2217
+    if (m_portType == Transport::PortType::RFC2217 || m_portType == Transport::PortType::ModbusTcp
         || m_portType == Transport::PortType::HidHoltek || m_portType == Transport::PortType::Ble || m_portType == Transport::PortType::BleGatt
         || m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::Instrument)
     {
@@ -572,6 +572,7 @@ QString MeterConnection::connectedMessage() const
       way = tr("Bluetooth");
       break;
     case Transport::PortType::RFC2217:
+    case Transport::PortType::ModbusTcp:
       way = tr("network");
       break;
     case Transport::PortType::Sigrok:

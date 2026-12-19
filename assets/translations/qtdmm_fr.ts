@@ -8886,7 +8886,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="320"/>
         <location filename="../../src/device/meterconnection.cpp" line="549"/>
-        <location filename="../../src/device/meterconnection.cpp" line="641"/>
+        <location filename="../../src/device/meterconnection.cpp" line="642"/>
         <source>Retrying every %1 s.</source>
         <translation>Nouvel essai toutes les %1 s.</translation>
     </message>
@@ -8907,28 +8907,28 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="575"/>
-        <location filename="../../src/device/meterconnection.cpp" line="584"/>
+        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="585"/>
         <source>network</source>
         <translation>réseau</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="590"/>
+        <location filename="../../src/device/meterconnection.cpp" line="591"/>
         <source>serial port</source>
         <translation>port série</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="598"/>
+        <location filename="../../src/device/meterconnection.cpp" line="599"/>
         <source>connected (%1)</source>
         <translation>connecté (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="608"/>
+        <location filename="../../src/device/meterconnection.cpp" line="609"/>
         <source>Access denied for %1.</source>
         <translation>Accès refusé pour %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="620"/>
+        <location filename="../../src/device/meterconnection.cpp" line="621"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
@@ -8938,22 +8938,22 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <translation>Ce QtDMM a été compilé sans prise en charge du Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="657"/>
+        <location filename="../../src/device/meterconnection.cpp" line="658"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Connexion à %1 par Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="722"/>
+        <location filename="../../src/device/meterconnection.cpp" line="723"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envoie les données d’un %2&#xa0;: choisir ce modèle dans ses réglages</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="728"/>
+        <location filename="../../src/device/meterconnection.cpp" line="729"/>
         <source>Capture only %1</source>
         <translation>Capture seule %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="736"/>
+        <location filename="../../src/device/meterconnection.cpp" line="737"/>
         <source>Error %1</source>
         <translation>Erreur %1</translation>
     </message>
@@ -9108,31 +9108,36 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
     </message>
     <message>
         <location filename="../../src/ui/netaddressedit.cpp" line="33"/>
+        <source>Modbus TCP (gateway)</source>
+        <translation>Modbus TCP (passerelle)</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/netaddressedit.cpp" line="34"/>
         <source>Conn&amp;ection:</source>
         <translation>Conne&amp;xion&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="39"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
         <source>Host name or IP address</source>
         <translation>Nom d’hôte ou adresse IP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="40"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="41"/>
         <source>A VISA name (TCPIP0::host::5025::SOCKET) or host:port pasted here fills the fields</source>
         <translation>Un nom VISA (TCPIP0::host::5025::SOCKET) ou hôte:port collé ici remplit les champs</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="45"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="46"/>
         <source>P&amp;ort:</source>
         <translation>P&amp;ort&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="49"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="50"/>
         <source>&amp;Device:</source>
         <translation>Appa&amp;reil&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/netaddressedit.cpp" line="57"/>
+        <location filename="../../src/ui/netaddressedit.cpp" line="58"/>
         <source>&amp;Address:</source>
         <translation>Adr&amp;esse&#xa0;:</translation>
     </message>
@@ -10738,7 +10743,7 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
         <translation>erreur de socket</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/rfc2217serial.cpp" line="165"/>
+        <location filename="../../src/device/transports/rfc2217serial.cpp" line="176"/>
         <source>Network receive buffer limit exceeded.</source>
         <translation>La limite du tampon de réception réseau est dépassée.</translation>
     </message>
