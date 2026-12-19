@@ -47,6 +47,8 @@ public:
   /// always, a project's once trusted as it is now.
   bool        isTrusted(const Entry &entry) const;
   void        trust(const QString &path);
+  /// Trusted once, in another form: changed outside QtDMM since.
+  bool        wasTrusted(const QString &path) const;
   /// A decision about outputs was made for @p path (asked once).
   bool        outputsDecided(const QString &path) const;
   bool        mayUseOutputs(const QString &path) const;

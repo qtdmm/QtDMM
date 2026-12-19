@@ -187,7 +187,8 @@ bool ScriptLibrary::isTrusted(const Entry &entry) const
 
 void ScriptLibrary::trust(const QString &path)
 {
-  const QString hash = hashOf(trustedFile(path));
+  const QString file = trustedFile(path);
+  const QString hash = hashOf(file);
   if (hash.isEmpty())
     return;
   QVariantMap s = state();
@@ -196,6 +197,18 @@ void ScriptLibrary::trust(const QString &path)
     trusted << hash;
   s.insert(kTrustedKey, trusted);
   setState(s);
+  // remembered: changed later outside QtDMM, it is said so (R3-1)
+  QVariantMap e = entryOf(file);
+  if (!e.value("trusted").toBool())
+  {
+    e.insert("trusted", true);
+    setEntry(file, e);
+  }
+}
+
+bool ScriptLibrary::wasTrusted(const QString &path) const
+{
+  return entryOf(trustedFile(path)).value("trusted").toBool();
 }
 
 bool ScriptLibrary::outputsDecided(const QString &path) const

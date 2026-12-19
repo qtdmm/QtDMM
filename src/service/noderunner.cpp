@@ -405,6 +405,9 @@ void NodeRunner::compute(qint64 t, qint64 wall)
     m_node->evaluate(ctx);
     if (!old.isEmpty())
       m_ctl->setNodeState(MeterConnection::LinkState::Timeout, tr("No current value: %1").arg(old.join(", ")));
+    // one that did not start (not trusted, not there) says why, not "waiting" (R3-1)
+    else if (const QString problem = m_node->problem(); !problem.isEmpty())
+      m_ctl->setNodeState(MeterConnection::LinkState::Timeout, problem);
     return;
   }
   const LogicNode::Values values = m_node->isOn() ? m_node->evaluate(ctx) : m_node->bypass(ctx);
@@ -449,6 +452,13 @@ void NodeRunner::deliver(const LogicNode::Values &values, qint64 t, qint64 wall)
       QString prefix;
       c.val = unit.prefix.isEmpty() ? shown(c.dval, unit.baseUnit, counts, &prefix) : fixed(*v, counts);
       c.unit = (unit.prefix.isEmpty() ? prefix : unit.prefix) + unit.baseUnit;
+      // a script's whole number without a unit (a count, a state): as it
+      // is, not 122.00 and 0.0000 (R3-2)
+      if (m_node->deliversLater() && outUnit.isEmpty() && std::fabs(*v) < 1e9 && *v == std::round(*v))
+      {
+        c.val = QString::number(qint64(*v));
+        c.unit.clear();
+      }
     }
     else
     {

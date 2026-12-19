@@ -35,7 +35,8 @@ int main(int argc, char **argv)
 
   ScriptNodeEditor::Host host;
   host.scripts = [&] { return QList<ScriptNodeEditor::Script> { { "mine", mine }, { "theirs (project)", theirs } }; };
-  host.create = [&](QWidget *, const QString &) { created = write("new.py"); trusted << created; return created; };
+  QString suggested = QStringLiteral("-");
+  host.create = [&](QWidget *, const QString &nodeName) { suggested = nodeName; created = write("new.py"); trusted << created; return created; };
   bool editNow = true;   // false: as under a modal dialog, the editor opens later
   host.edit = [&](const QString &path) { edited << path; return editNow; };
   host.isTrusted = [&](const QString &path) { return trusted.contains(path); };
@@ -95,6 +96,7 @@ int main(int argc, char **argv)
   editNow = true;
   editor.findChild<QPushButton *>("ui_scriptNodeNew")->click();
   check(!created.isEmpty() && editor.script() == created && edited.last() == created, "New: made, chosen, opened");
+  check(suggested.isEmpty(), "New: the preset name of a new node not taken for the file (R3-3): " + suggested);
 
   // the node as set, loaded back
   editor.findChild<QDoubleSpinBox *>("ui_scriptNodeTimeout")->setValue(0.5);

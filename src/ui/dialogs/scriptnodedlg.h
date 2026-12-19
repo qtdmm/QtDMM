@@ -48,6 +48,8 @@ public:
     std::function<bool(const QString &path)> edit;
     std::function<bool(const QString &path)> isTrusted;
     std::function<void(const QString &path)> trust;
+    /// Trusted once, changed outside QtDMM since.
+    std::function<bool(const QString &path)> wasTrusted;
     std::function<bool(const QString &path)> mayUseOutputs;
     std::function<void(const QString &path, bool on)> setMayUseOutputs;
   };
@@ -99,7 +101,9 @@ private:
   QList<LogicNode::Output> m_announced;   ///< as loaded: the script tells them when it runs
   bool            m_on = true;
   bool            m_updating = false;
-  bool            m_needsTrust = false;   ///< a project's script not trusted yet
+  bool            m_needsTrust = false;
+  bool            m_changedOutside = false;
+  bool            m_existing = false;         ///< a node set up before, not a new one   ///< trusted once, changed since   ///< a project's script not trusted yet
 };
 
 /// ScriptNodeEditor in a dialog of its own.
