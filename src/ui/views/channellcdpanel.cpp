@@ -66,10 +66,13 @@ double ChannelLcdPanel::labelWidth(const QString &label, double fontPx) const
   return QFontMetricsF(sansFont(fontPx)).horizontalAdvance(label) + fontPx * 0.7;
 }
 
-double ChannelLcdPanel::setWidth(double fontPx) const
+double ChannelLcdPanel::setWidth(double fontPx, const QStringList &codes) const
 {
   const QFontMetricsF fm(sansFont(fontPx));
-  return qMax(fm.horizontalAdvance(kSet), fm.horizontalAdvance(kErr)) + 2;
+  double w = qMax(fm.horizontalAdvance(kSet), fm.horizontalAdvance(kErr));
+  for (const QString &code : codes)
+    w = qMax(w, fm.horizontalAdvance(code));
+  return w + 2;
 }
 
 QRectF ChannelLcdPanel::drawLabel(QPainter &p, const QRectF &r, double fontPx, const QString &label,
@@ -89,9 +92,15 @@ QRectF ChannelLcdPanel::drawLabel(QPainter &p, const QRectF &r, double fontPx, c
   return box;
 }
 
-void ChannelLcdPanel::drawSet(QPainter &p, const QRectF &r, double fontPx, const QString &error, bool lit) const
+QString ChannelLcdPanel::setFlagText(const QString &error, const QString &code)
 {
-  const QString &last = error.isEmpty() ? kSet : kErr;
+  return error.isEmpty() ? kSet : code.isEmpty() ? kErr : code;
+}
+
+void ChannelLcdPanel::drawSet(QPainter &p, const QRectF &r, double fontPx, const QString &error, bool lit,
+                              const QString &code) const
+{
+  const QString last = setFlagText(error, code);
   const double w = QFontMetricsF(sansFont(fontPx)).horizontalAdvance(last);
   drawAnnunciator(p, QRectF(r.right() - w - 2, r.top(), w + 2, r.height()), last, !error.isEmpty() || lit, fontPx);
 }

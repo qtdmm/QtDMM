@@ -190,16 +190,18 @@ void testSiglent()
   device.mode = "RESISTANCE";
   check(waitFor([&] { return state().modeKnown() && state().mode() == Mode::CR; }, 5000), "CR chosen on the device");
   device.mode = "LED";
-  check(waitFor([&] { return !state().modeKnown() && state().at(Value::Mode).state == SetState::Failed; }, 5000)
-          && state().at(Value::Mode).error.contains("LED"),
-        "LED: no mode, and why");
+  check(waitFor([&] { return !state().modeKnown() && state().otherMode == "LED"; }, 5000)
+          && state().at(Value::Mode).state != SetState::Failed,
+        "LED: no mode, the load's own named, no error");
 
   // the front: no key pressed, CC asks although it was the last mode known
   {
     LoadFrontPanel panel(load);
     panel.show();
-    check(!panel.knob(0)->isEnabled() && panel.knob(0)->toolTip().contains("does not know") && panel.modeKey(0, Mode::CC)->isEnabled(),
+    check(!panel.knob(0)->isEnabled() && panel.knob(0)->toolTip().contains("LED runs") && panel.modeKey(0, Mode::CC)->isEnabled(),
           "LED: the knob locked and why, the mode keys not: " + panel.knob(0)->toolTip());
+    check(panel.display()->modeFlag(0) == "LED" && panel.display()->lastFlag(0) == "SET" && panel.display()->toolTip().contains("LED runs"),
+          "LED lit in place of the modes, no ERR: " + panel.display()->modeFlag(0) + " " + panel.display()->lastFlag(0));
     check(panel.display()->text(0, 3).isEmpty() && !panel.display()->text(0, 0).isEmpty(), "LED: no setpoint shown, the measured values are");
     check(!panel.modeKey(0, Mode::CC)->isChecked() && panel.modeKey(0, Mode::CR)->isHidden() && panel.armKey(), "the front in an unknown mode");
     device.commands.clear();
@@ -211,7 +213,9 @@ void testSiglent()
     check(waitFor([&] { return state().modeKnown() && state().mode() == Mode::CC && state().at(Value::Mode).state == SetState::Confirmed; })
             && panel.modeKey(0, Mode::CC)->isChecked() && panel.knob(0)->isEnabled(),
           "back in CC");
-    check(!panel.knob(0)->toolTip().contains("does not know") && panel.display()->text(0, 3) == "2.000", "its knob, tooltip and setpoint as before");
+    check(!panel.knob(0)->toolTip().contains("LED") && panel.display()->text(0, 3) == "2.000" && panel.display()->modeFlag(0) == "CC"
+            && state().otherMode.isEmpty(),
+          "its knob, tooltip, mode and setpoint as before");
     device.mode = "POWER";
     check(waitFor([&] { return state().mode() == Mode::CP; }, 5000) && !panel.knob(0)->isEnabled() && qFuzzyCompare(panel.knob(0)->value(), 20.0),
           "CP chosen on the device: shown, its knob locked");
@@ -227,7 +231,7 @@ void testSiglent()
     for (QMessageBox *box : panel.findChildren<QMessageBox *>())
       if (box->isVisible())
         on = box;
-    check(on && on->text().contains("mode not known") && !on->text().contains("CC"), "IN: asks without naming CC: " + (on ? on->text() : QString()));
+    check(on && on->text().contains("(LED)") && !on->text().contains("CC"), "IN: asks naming LED, not CC: " + (on ? on->text() : QString()));
     if (on)
       on->button(QMessageBox::No)->click();
     device.on = true;
@@ -329,7 +333,15 @@ void testRigol()
   load->requestOutput(0, true);
   check(waitFor([&] { return state().output; }, 4000), "Rigol: on");
   device.run = "LIST";
-  check(waitFor([&] { return !state().modeKnown(); }, 5000) && state().at(Value::Mode).error.contains("LIST"), "Rigol: a list runs: no mode, and why");
+  check(waitFor([&] { return !state().modeKnown(); }, 5000) && state().otherMode == "LIST" && state().at(Value::Mode).state != SetState::Failed,
+        "Rigol: a list runs: no mode, LIST, no error");
+  {
+    LoadFrontPanel panel(load);
+    // ERR here is the current refused above, the list is none
+    const QString tip = panel.display()->toolTip();
+    check(panel.display()->modeFlag(0) == "LIST" && tip.contains("LIST runs") && !tip.contains("mode was not set"),
+          "Rigol: LIST shown, not as an error: " + tip);
+  }
   bool known = false;
   const auto watch = QObject::connect(load, &ElectronicLoad::stateChanged, load, [&] { known = known || state().modeKnown(); });
   waitFor([] { return false; }, 2500);
@@ -352,6 +364,17 @@ void testRigol()
   check(waitFor([&] { return !state().output && state().fault == "OCP"; }, 5000), "Rigol: OCP: " + state().fault);
   device.status = 8192;
   check(waitFor([&] { return state().fault == "OTP"; }, 5000), "Rigol: protection without current and power: OTP, " + state().fault);
+  {
+    // the front: what tripped in place of ERR, and in the question
+    LoadFrontPanel panel(load);
+    panel.show();
+    check(panel.display()->lastFlag(0) == "OTP", "Rigol: OTP shown: " + panel.display()->lastFlag(0));
+    panel.inputKey(0)->click();
+    auto *question = panel.findChild<QMessageBox *>();
+    check(question && question->text().contains("OTP"), "Rigol: on again asks, with what tripped: " + (question ? question->text() : QString()));
+    if (question)
+      question->button(QMessageBox::No)->click();
+  }
   device.status = 16384;
   load->requestOutput(0, true);
   check(state().fault.isEmpty() && waitFor([&] { return state().output; }, 4000), "Rigol: on again, the fault gone");

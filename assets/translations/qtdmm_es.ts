@@ -7188,7 +7188,7 @@ No permission? The sensor needs a udev rule for USB ID %1:%2.</source>
         <translation>%1: la consigna de %2 en %3. Rueda o arrastrar: un paso, con Mayús uno más fino; doble clic: escribirla.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="347"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="350"/>
         <source>%1 was chosen on the load: QtDMM only shows it, its limits are not known.</source>
         <translation>%1 se eligió en la carga: QtDMM solo lo muestra, sus límites no se conocen.</translation>
     </message>
@@ -7198,32 +7198,47 @@ No permission? The sensor needs a udev rule for USB ID %1:%2.</source>
         <translation>La carga está en un modo que QtDMM no conoce. Las teclas de modo la devuelven a uno que sí ajusta.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="370"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="352"/>
+        <source>%1 runs, chosen on the load. The mode keys take it back to one QtDMM sets.</source>
+        <translation>%1 en marcha, elegido en la carga. Las teclas de modo la devuelven a uno que QtDMM ajusta.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="376"/>
         <source>%1: the load switched the input off: %2. IN switches it on again.</source>
         <translation>%1: la carga apagó la entrada: %2. IN la vuelve a encender.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="376"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="378"/>
+        <source>%1: %2 runs, chosen on the load. The mode keys take it back to one QtDMM sets.</source>
+        <translation>%1: %2 en marcha, elegido en la carga. Las teclas de modo la devuelven a uno que QtDMM ajusta.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="384"/>
         <source>%1: the mode was not set: %2</source>
         <translation>%1: no se ajustó el modo: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="377"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="385"/>
         <source>%1: the setpoint in %2 was not set: %3</source>
         <translation>%1: no se ajustó la consigna en %2: %3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="445"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="453"/>
         <source>mode not known</source>
         <translation>modo desconocido</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="451"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="462"/>
+        <source>The load switched the input off: %1. Switch it on again (%2)? The load draws from what is connected.</source>
+        <translation>La carga apagó la entrada: %1. ¿Encenderla de nuevo (%2)? La carga consume de lo que esté conectado.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="464"/>
         <source>Input on</source>
         <translation>Entrada encendida</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="452"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="461"/>
         <source>Switch the input on (%1)? The load draws from what is connected.</source>
         <translation>¿Encender la entrada (%1)? La carga consume de lo que esté conectado.</translation>
     </message>
@@ -11756,11 +11771,6 @@ Después cierre la sesión y vuelva a iniciarla para que la pertenencia al grupo
         <location filename="../../src/service/scpielectronicload.cpp" line="87"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
-    </message>
-    <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="139"/>
-        <source>The load is in a mode QtDMM does not know: %1</source>
-        <translation>La carga está en un modo que QtDMM no conoce: %1</translation>
     </message>
 </context>
 <context>

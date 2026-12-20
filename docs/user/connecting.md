@@ -586,8 +586,9 @@ changed on the load shows in QtDMM. ALL OFF and Ctrl+Pause switch the input
 off too.
 
 QtDMM leaves the ranges as chosen on the load. With another mode chosen there
-(LED, a list, a battery test) the display shows none, and no setpoint, until a
-mode is chosen in QtDMM.
+(LED, a list, a battery test) the display shows the load's name for it (LED,
+LIST, BATT) in place of CC CV CR CP, and no setpoint, until a mode is chosen
+in QtDMM.
 
 - **Siglent:** CC and CV are set; CR and CP are only shown, as Siglent's
   programming guide does not say how far power and resistance go. A
@@ -595,8 +596,8 @@ mode is chosen in QtDMM.
   load sets them as well.
 - **Rigol:** all four modes are set. A value outside the range chosen on the
   load is refused, with the reason as ERR. When the load switches its input
-  off by itself, the front says why: over voltage (OVP), current (OCP), power
-  (OPP) or temperature (OTP).
+  off by itself, the display says why in place of ERR: over voltage (OVP),
+  current (OCP), power (OPP) or temperature (OTP); IN asks again with it.
 
 Made from the programming guides; no load has been tried yet (the `*` in the
 model list).

@@ -57,6 +57,7 @@ public:
   {
     std::array<Setting, kValues> settings;   ///< per Value, see at()
     QString fault;               ///< what the device reports tripped (OCP, OPP, OVP, OTP), empty: none
+    QString otherMode;           ///< a mode set on the device that QtDMM does not set (LIST, BATT, LED), empty: none
     double  u = kNone, i = kNone, p = kNone;   ///< measured
     Setting &at(Value v) { return settings[size_t(v)]; }
     const Setting &at(Value v) const { return settings[size_t(v)]; }
@@ -122,6 +123,9 @@ protected:
   void    setMeasured(int ch, double u, double i, double p = kNone);
   /// What the device reports tripped, empty: none.
   void    setFault(int ch, const QString &fault);
+  /// A mode chosen on the device that QtDMM does not set, as the device
+  /// names it (LIST, BATT); empty: none. No mode is known meanwhile.
+  void    setOtherMode(int ch, const QString &mode);
   /// The channels changed: the states and settings follow.
   void    channelsChanged();
   /// @}
