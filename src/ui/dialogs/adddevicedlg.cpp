@@ -19,6 +19,7 @@
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
 #include "ui/dialogs/simloadnodedlg.h"
+#include "ui/dialogs/simrelaynodedlg.h"
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/integralnodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
@@ -445,6 +446,11 @@ QWidget *AddDeviceDlg::buildKindPage()
          "for the setpoint and IN. It loads a source of its own - a voltage behind an internal resistance - "
          "and gives the voltage, current and power a meter at its input reads.</p>"
          "<p><b>Example:</b> try a battery discharge test before the load is on the bench.</p>") },
+    { SimKinds, SimulatedRelay, "qtdmm-relay", tr("Simulate"), tr("Relay card"),
+      tr("<p>A card with 1 to 20 relays, each a tile on its front: a click switches it. Each relay is a value "
+         "(1 on, 0 off) for the graph, alarms and other nodes, and an alarm can switch it.</p>"
+         "<p>ALL OFF leaves the relays you exempt as they are (a fan); the emergency off switches them all off.</p>"
+         "<p><b>Example:</b> try the alarms that switch a pump before the card is on the bench.</p>") },
     { NodeKinds, Calculated, "qtdmm-calculated", tr("Calculate"), tr("Formula"),
       tr("<p>Computes up to 16 values from the readings of your devices with formulas of your own: "
          "a power from a voltage and a current, a resistance, a dew point.</p>"
@@ -547,6 +553,7 @@ bool AddDeviceDlg::offers(Connection connection, const DmmDecoder::DMMInfo &info
     case SimulatedPsu:
     case SimulatedGen:
     case SimulatedLoad:
+    case SimulatedRelay:
     case Calculated:
     case Integral:
     case Scripted:
@@ -567,7 +574,7 @@ bool AddDeviceDlg::hasPortPage(Connection connection)
 bool AddDeviceDlg::isNode(Connection connection)
 {
   return connection == Simulated || connection == SimulatedPsu || connection == SimulatedGen
-         || connection == SimulatedLoad || connection == Calculated
+         || connection == SimulatedLoad || connection == SimulatedRelay || connection == Calculated
          || connection == Integral || connection == Scripted || connection == Setpoint;
 }
 
@@ -618,6 +625,12 @@ void AddDeviceDlg::chooseConnection(Connection connection)
       {
         auto *e = new SimLoadNodeEditor;
         e->load(tr("Electronic load"), SimLoadNode());
+        m_editor = e;
+      }
+      else if (connection == SimulatedRelay)
+      {
+        auto *e = new SimRelayNodeEditor;
+        e->load(tr("Relay card"), SimRelayNode());
         m_editor = e;
       }
       else if (connection == Integral)
@@ -1237,6 +1250,7 @@ void AddDeviceDlg::showPage(Page page)
                        : m_connection == SimulatedPsu ? tr("Which power supply?")
                        : m_connection == SimulatedGen ? tr("Which function generator?")
                        : m_connection == SimulatedLoad ? tr("Which electronic load?")
+                       : m_connection == SimulatedRelay ? tr("Which relay card?")
                        : m_connection == Integral     ? tr("Which value to integrate?")
                        : m_connection == Scripted     ? tr("Which script computes it?")
                        : m_connection == Setpoint     ? tr("What does it set?")

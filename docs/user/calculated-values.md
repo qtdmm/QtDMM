@@ -267,8 +267,44 @@ its front panel:
 With the source of 12 V behind 0.5 Ω: CC 2 A gives 11 V, CV 10 V draws 4 A,
 CR 5.5 Ω draws 2 A; CV above the source's voltage draws nothing, CP takes
 at most E² / 4 Ri (72 W). Above 400 W the load switches its input off and
-shows `OPP` (ERR, the reason in the LCD's tooltip); IN switches it on again.
-Its values are `U`, `I` and `P`, as a meter's.
+shows `OPP` at the right end of the LCD; IN asks with it and switches the
+input on again. Its values are `U`, `I` and `P`, as a meter's.
+
+## Simulated relay card
+
+A relay card to try the alarms and scripts that switch a pump or a lamp
+before the card is on the bench: *Add device*, the tile **Simulated**, in
+its list **Relay card**. It has 1 to 20 relays (4 at first); they switch at
+once, nothing is behind them. Each relay is a value, 1 on and 0 off, named
+as the relay, for the graph, the table, alarms and other nodes; an alarm can
+switch it ([Alarms](alarms.md)).
+
+**The LCD is the front:** one tile per relay, with its number and name and
+its state - `ON` lit, `OFF` as a ghost. Up to 4 relays stand in one row,
+then 2 × 4, 3 × 4 and 4 × 5; from 9 relays a dot shows the state, from 13
+the name only where it fits (else in the tile's tooltip).
+
+- **A click** on a tile switches the relay, as does **Space** on the tile
+  with the focus frame (the arrow keys move it, F2 renames). Off never
+  asks. On asks first when *Ask before a relay goes on* is ticked in the
+  settings, unless **ARM** is on or the relay is left out of the question.
+- **ALL OFF** switches every relay shown off, but for those exempted - a
+  fan that must keep running. **E-Stop**, and the emergency off in the
+  status line (Ctrl+Pause), switch every relay off, the exempted ones too.
+- **The status row** above the tiles shows `ARM`, the relays that failed
+  (`ERR 1`) and those exempted (`⊘ 2`).
+- **A tile's states** are told apart without colour too: `? --` in a
+  dashed frame while it is not known (a real card before its first answer),
+  blinking while a request waits for the card's answer, `ERR` when it was
+  not switched (the reason in the tooltip), `⊘` before the state when ALL
+  OFF leaves it.
+- **The right click** on a tile: *Rename...*, *Exempt from ALL OFF*, *Ask
+  before on* and *Hide*.
+
+Its settings (the gear) have the name, the number of relays, *Ask before a
+relay goes on*, and a row per relay: name (empty: R1, R2 ...), shown,
+exempted from ALL OFF, asked before on. Every relay is off when the card is
+opened.
 
 ## Integral
 

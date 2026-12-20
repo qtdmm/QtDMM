@@ -256,7 +256,8 @@ power supply. Closed means the relay is on (its coil drawn):
 | `OUTPut[n] ON\|OFF`, `OUTPut[n]?` | one relay, as an output |
 
 `*OPC?` waits until the card gives back what was asked. The emergency off
-(`QTDMM:OUTPut:ALL:OFF`) leaves a relay alone that is exempted from it.
+(`QTDMM:OUTPut:ALL:OFF`) switches every relay off, also those exempted from
+the card's ALL OFF.
 
 ## Results
 

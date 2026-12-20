@@ -14,10 +14,11 @@
 /// - **State:** a request is sent and counts when the card gives it back
 ///   (confirmRelay()); without an answer within confirmTimeout() it failed.
 ///   Before the first read-back, and without a connection, it is not known.
-/// - **Emergency off:** every relay shown goes off, but for those the user
+/// - **ALL OFF:** every relay shown goes off, but for those the user
 ///   exempted (ChannelSettings::stays): off is not the safe state of a fan.
+///   The emergency off (OutputRegistry, E-Stop) drops them all the same.
 /// - **Before on:** a question or ARM, which the user can turn off for a
-///   card (setConfirm()).
+///   card (setConfirm()) and for single relays (ChannelSettings::ask).
 class RelayCard : public OutputDevice
 {
   Q_OBJECT
@@ -33,9 +34,10 @@ public:
   struct ChannelSettings : SettingsCommon   // shown, color
   {
     QString name;                ///< empty: the card's
-    bool    stays = false;       ///< left as it is by the emergency off
+    bool    stays = false;       ///< left as it is by ALL OFF
+    bool    ask = true;          ///< asked before on while the card asks (confirm())
     bool    operator==(const ChannelSettings &o) const
-    { return shown == o.shown && color == o.color && name == o.name && stays == o.stays; }
+    { return shown == o.shown && color == o.color && name == o.name && stays == o.stays && ask == o.ask; }
     QJsonObject toJson() const;
     static ChannelSettings fromJson(const QJsonObject &o);
   };
@@ -55,6 +57,9 @@ public:
   bool    confirm() const { return m_confirm; }
   void    setConfirm(bool confirm);
   bool    confirmOutputOn() const override { return m_confirm; }
+  /// Whether relay @p ch is asked before on (unless ARMed): the card asks
+  /// and the relay is not exempted.
+  bool    asksBeforeOn(int ch) const { return m_confirm && settings(ch).ask; }
 
   static QColor defaultColor(int ch);
 
