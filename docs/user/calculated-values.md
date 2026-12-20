@@ -393,15 +393,19 @@ script, and after a change **Restart** the node.
 
 ## Setpoint
 
-A *setpoint* node turns a value into a setting of a power supply or a
-function generator: **Add device → Calculate → Setpoint**. Choose
+A *setpoint* node turns a value into a setting of a power supply, a
+function generator or an electronic load: **Add device → Calculate →
+Setpoint**. Choose
 
 - the **value** that sets, in the target's unit - a formula (a ramp, a
   step), a [logic node's](#logic-node-script) output or a meter's value;
 - the **device**, its **channel** and what it **sets**: the voltage or the
   current limit of a supply, the frequency, amplitude, offset or duty
-  cycle of a generator - a real one of My devices or a
-  [simulated](#simulated-power-supply) one;
+  cycle of a generator, the setpoint of a load's mode (current, voltage,
+  resistance, power) - a real one of My devices or a
+  [simulated](#simulated-power-supply) one. A load keeps a setpoint per
+  mode and the node leaves its mode as it is: set in another mode, the
+  LED's tooltip says the load does not draw by it;
 - **limits**: below or above them it sets the limit (empty: the device's);
   the display keeps the number, the LED's tooltip says it is at its limit;
 - a **step**: a new setpoint goes out only when it differs by this much

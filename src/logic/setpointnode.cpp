@@ -8,6 +8,7 @@
 #include <cmath>
 #include <limits>
 
+#include "core/electronicload.h"
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
 
@@ -33,6 +34,25 @@ std::optional<FunctionGenerator::Value> generatorValue(const QString &quantity)
   if (quantity == QLatin1String("duty"))
     return FunctionGenerator::Value::Duty;
   return std::nullopt;
+}
+
+std::optional<ElectronicLoad::Value> loadValue(const QString &quantity)
+{
+  if (quantity == QLatin1String("current"))
+    return ElectronicLoad::Value::Current;
+  if (quantity == QLatin1String("voltage"))
+    return ElectronicLoad::Value::Voltage;
+  if (quantity == QLatin1String("resistance"))
+    return ElectronicLoad::Value::Resistance;
+  if (quantity == QLatin1String("power"))
+    return ElectronicLoad::Value::Power;
+  return std::nullopt;
+}
+
+/// The read-back value, else the one requested.
+double valueOf(double read, double requested)
+{
+  return std::isfinite(read) ? read : requested;
 }
 
 double numberOr(const QJsonObject &o, const char *key, double fallback)
@@ -62,6 +82,11 @@ QStringList SetpointNode::generatorQuantities()
   return { QStringLiteral("frequency"), QStringLiteral("amplitude"), QStringLiteral("offset"), QStringLiteral("duty") };
 }
 
+QStringList SetpointNode::loadQuantities()
+{
+  return { QStringLiteral("current"), QStringLiteral("voltage"), QStringLiteral("resistance"), QStringLiteral("power") };
+}
+
 QString SetpointNode::unitOf(const QString &quantity)
 {
   if (quantity == QLatin1String("current"))
@@ -72,6 +97,10 @@ QString SetpointNode::unitOf(const QString &quantity)
     return QStringLiteral("Vpp");
   if (quantity == QLatin1String("duty"))
     return QStringLiteral("%");
+  if (quantity == QLatin1String("resistance"))
+    return QStringLiteral("Ω");
+  if (quantity == QLatin1String("power"))
+    return QStringLiteral("W");
   return QStringLiteral("V");
 }
 
@@ -167,18 +196,48 @@ void SetpointNode::unbind()
   m_sent = kNone;
 }
 
+std::optional<SetpointNode::Access> SetpointNode::access() const
+{
+  const int ch = m_channel;
+  OutputDevice *device = m_device.data();
+  if (auto *supply = qobject_cast<PowerSupply *>(device); supply && supplyValue(m_quantity))
+  {
+    const PowerSupply::Value v = *supplyValue(m_quantity);
+    const PowerSupply::Setting s = supply->state(ch).at(v);
+    const PowerSupply::ChannelInfo info = supply->channel(ch);
+    return Access{ supply->minimum(ch, v), supply->maximum(ch, v),
+                   [this, supply, ch, v](double x) { return supply->requestValue(ch, v, x, this); },
+                   valueOf(s.value, s.requested), v == PowerSupply::Value::Current ? info.iDecimals : info.uDecimals };
+  }
+  if (auto *gen = qobject_cast<FunctionGenerator *>(device); gen && generatorValue(m_quantity))
+  {
+    const FunctionGenerator::Value v = *generatorValue(m_quantity);
+    const FunctionGenerator::ChannelState st = gen->state(ch);
+    return Access{ gen->minimum(ch, v), gen->maximum(ch, v),
+                   [this, gen, ch, v](double x) { return gen->requestValue(ch, v, x, this); },
+                   valueOf(st.value[size_t(v)], st.requested[size_t(v)]) };
+  }
+  if (auto *load = qobject_cast<ElectronicLoad *>(device); load && loadValue(m_quantity))
+  {
+    const ElectronicLoad::Value v = *loadValue(m_quantity);
+    const ElectronicLoad::Setting s = load->state(ch).at(v);
+    const ElectronicLoad::ChannelInfo info = load->channel(ch);
+    const int decimals = v == ElectronicLoad::Value::Current ? info.iDecimals : v == ElectronicLoad::Value::Voltage
+                         ? info.uDecimals : v == ElectronicLoad::Value::Resistance ? info.rDecimals : info.pDecimals;
+    return Access{ load->minimum(ch, v), load->maximum(ch, v),
+                   [this, load, ch, v](double x) { return load->requestValue(ch, v, x, this); },
+                   valueOf(s.value, s.requested), decimals };
+  }
+  return std::nullopt;
+}
+
 std::pair<double, double> SetpointNode::limits() const
 {
   double lo = -std::numeric_limits<double>::infinity(), hi = std::numeric_limits<double>::infinity();
-  if (auto *supply = qobject_cast<PowerSupply *>(m_device.data()); supply && supplyValue(m_quantity))
+  if (const std::optional<Access> a = access())
   {
-    lo = supply->minimum(m_channel, *supplyValue(m_quantity));
-    hi = supply->maximum(m_channel, *supplyValue(m_quantity));
-  }
-  else if (auto *gen = qobject_cast<FunctionGenerator *>(m_device.data()); gen && generatorValue(m_quantity))
-  {
-    lo = gen->minimum(m_channel, *generatorValue(m_quantity));
-    hi = gen->maximum(m_channel, *generatorValue(m_quantity));
+    lo = a->lo;
+    hi = a->hi;
   }
   if (std::isfinite(m_min))
     lo = std::isfinite(lo) ? qMax(lo, m_min) : m_min;
@@ -189,27 +248,14 @@ std::pair<double, double> SetpointNode::limits() const
 
 bool SetpointNode::send(double value)
 {
-  if (auto *supply = qobject_cast<PowerSupply *>(m_device.data()); supply && supplyValue(m_quantity))
-    return supply->requestValue(m_channel, *supplyValue(m_quantity), value, this);
-  if (auto *gen = qobject_cast<FunctionGenerator *>(m_device.data()); gen && generatorValue(m_quantity))
-    return gen->requestValue(m_channel, *generatorValue(m_quantity), value, this);
-  return false;
+  const std::optional<Access> a = access();
+  return a && a->request(value);
 }
 
 double SetpointNode::current() const
 {
-  double v = kNone;
-  if (auto *supply = qobject_cast<PowerSupply *>(m_device.data()); supply && supplyValue(m_quantity))
-  {
-    const PowerSupply::Setting s = supply->state(m_channel).at(*supplyValue(m_quantity));
-    v = std::isfinite(s.value) ? s.value : s.requested;
-  }
-  else if (auto *gen = qobject_cast<FunctionGenerator *>(m_device.data()); gen && generatorValue(m_quantity))
-  {
-    const FunctionGenerator::ChannelState st = gen->state(m_channel);
-    const auto i = size_t(*generatorValue(m_quantity));
-    v = std::isfinite(st.value[i]) ? st.value[i] : st.requested[i];
-  }
+  const std::optional<Access> a = access();
+  const double v = a ? a->value : kNone;
   return std::isfinite(v) ? v : m_sent;
 }
 
@@ -224,14 +270,14 @@ LogicNode::Values SetpointNode::evaluate(const Context &ctx)
     setProblem(QCoreApplication::translate("SetpointNode", "The device it sets is not open"), QCoreApplication::translate("SetpointNode", "Target not open"));
     return {};
   }
-  if (!supplyValue(m_quantity) && !generatorValue(m_quantity))
+  if (!supplyValue(m_quantity) && !generatorValue(m_quantity) && !loadValue(m_quantity))
   {
     setProblem(QCoreApplication::translate("SetpointNode", "Nothing chosen to set"), QCoreApplication::translate("SetpointNode", "No setpoint"));
     return {};
   }
   bind(device);
-  if (auto *supply = qobject_cast<PowerSupply *>(device); supply && supplyValue(m_quantity))
-    m_decimals = m_quantity == QLatin1String("current") ? supply->channel(m_channel).iDecimals : supply->channel(m_channel).uDecimals;
+  if (const std::optional<Access> a = access(); a && a->decimals >= 0)
+    m_decimals = a->decimals;
   if (m_locked)
   {
     // all off: until a person switches the node off and on again
@@ -290,6 +336,11 @@ LogicNode::Values SetpointNode::evaluate(const Context &ctx)
     else
       setProblem(QCoreApplication::translate("SetpointNode", "The device took no setpoint (not connected, or control not allowed)"), QCoreApplication::translate("SetpointNode", "Not taken"));
   }
+  // a load keeps a setpoint per mode: set, but drawn by only in its mode
+  if (auto *load = qobject_cast<ElectronicLoad *>(device); load && loadValue(m_quantity) && m_note.isEmpty())
+    if (const ElectronicLoad::Mode mode = load->state(m_channel).mode(); ElectronicLoad::valueOf(mode) != *loadValue(m_quantity))
+      m_note = QCoreApplication::translate("SetpointNode", "The load is in %1: it does not draw by this setpoint")
+                 .arg(ElectronicLoad::name(mode));
   return { current() };
 }
 

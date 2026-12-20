@@ -110,6 +110,8 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
       {
         if (runner->node()->powerSupply())
           return runner->node()->powerSupply();
+        if (runner->node()->electronicLoad())
+          return runner->node()->electronicLoad();
         return runner->node()->functionGenerator();
       }
       return nullptr;
