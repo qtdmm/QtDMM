@@ -695,8 +695,10 @@ placed:
   top, the graph takes the space below and the readings table a column on
   the right. Everything follows the size of the main window.
   Displays that do not fit beside each other get a second line. A supply,
-  generator or load keeps the height it needs to be read with its controls;
-  when the windows below do not fit then, the area scrolls.
+  generator or load keeps the height it needs to be read with its controls,
+  as long as the displays together leave the graph 40 % of the height. In a
+  lower window it folds its controls away; unfold them with the handle and
+  they stay, the area scrolls instead.
 - **Displays on the left**: the same with display and meter in a column on
   the left.
 - **Fixed**: keeps the layout as it is. From *Displays on top* or *on the
