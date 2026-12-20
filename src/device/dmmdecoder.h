@@ -198,9 +198,17 @@ public:
   /// How often pollRequest() is sent, in ms. Below a second the next request
   /// goes out at this pace once the meter has answered (OpenOSC: 3 readings
   /// a second); a request without a frame for an answer, or a lost one, is
-  /// asked again after two such ticks. Above a second it is the pause
+  /// asked again after two such ticks, or answerWaitMs(). Above a second it is the pause
   /// between two requests, but for one that waits (requestWaits()).
   virtual int                        pollInterval() const { return 1000; }
+  /// How long (ms) the device may take for the answer it owes before the
+  /// next pollRequest(), polled faster than once a second; FrameReader waits
+  /// two ticks at least.
+  virtual int                        answerWaitMs() const { return 0; }
+  /// How many answers given up may still come, before the one awaited: a
+  /// frame cannot tell then which question it answers. FrameReader keeps it
+  /// until the others came too, or none does for answerWaitMs().
+  virtual int                        lateAnswers() const { return 0; }
   /// Whether the next pollRequest() is one somebody waits for (a key
   /// pressed, the SCPI terminal) and the device owes no answer: FrameReader
   /// does not let a pollInterval() above a second hold it back.

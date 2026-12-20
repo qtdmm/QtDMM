@@ -5,6 +5,7 @@
 #include "device/instrument/tcpconnect.h"
 
 #include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QTcpSocket>
 
@@ -12,6 +13,7 @@ namespace
 {
 constexpr int kSliceMs = 100;   ///< a wait looks at stop() this often
 constexpr int kDrainMs = 50;    ///< after a question without answer: what still comes
+constexpr int kLateMs = 200;   ///< after the answer that may be a late one: for the one behind it
 }
 
 TcpRawLink::TcpRawLink(QString host, quint16 port, int timeoutMs)
@@ -39,6 +41,7 @@ bool TcpRawLink::connected(const std::atomic<bool> &stop)
   if (!m_socket)
     return false;
   m_pending.clear();
+  m_late = 0;
   m_wasConnected = true;
   return true;
 }
@@ -50,8 +53,8 @@ bool TcpRawLink::write(const QByteArray &line, const std::atomic<bool> &stop)
   // what came unasked - the late answer of a question given up - goes: it
   // must not answer this one (a question only is read after)
   if (m_socket->bytesAvailable() > 0 || m_socket->waitForReadyRead(0))
-    m_socket->readAll();
-  m_pending.clear();
+    m_pending += m_socket->readAll();
+  dropLate();
   if (m_socket->state() != QAbstractSocket::ConnectedState)
   {
     m_error = m_socket->errorString();
@@ -85,8 +88,24 @@ QByteArray TcpRawLink::read(bool *gone, const std::atomic<bool> &stop)
   {
     if (const qsizetype end = m_pending.indexOf('\n'); end >= 0)
     {
-      const QByteArray answer = m_pending.left(end + 1);
+      QByteArray answer = m_pending.left(end + 1);
       m_pending.remove(0, end + 1);
+      // a question before got no answer in time: this may be it, and the
+      // one asked for right behind it (a network that stalled)
+      for (; m_late > 0 && !stop.load(); --m_late)
+      {
+        QDeadlineTimer wait(kLateMs);
+        while (!m_pending.contains('\n') && m_pending.size() <= kMaxAnswer && !wait.hasExpired()
+               && m_socket->state() == QAbstractSocket::ConnectedState)
+          if (m_socket->waitForReadyRead(int(wait.remainingTime())))
+            m_pending += m_socket->readAll();
+        const qsizetype next = m_pending.indexOf('\n');
+        if (next < 0)
+          break;
+        answer = m_pending.left(next + 1);
+        m_pending.remove(0, next + 1);
+      }
+      m_late = 0;
       return answer;
     }
     if (m_pending.size() > kMaxAnswer || total.hasExpired(10 * qint64(m_timeoutMs)))
@@ -120,7 +139,14 @@ void TcpRawLink::noAnswer()
 {
   // no device clear in raw SCPI: a late answer arriving now goes, and
   // what came without its LF
+  ++m_late;
   if (m_socket && m_socket->waitForReadyRead(kDrainMs))
-    m_socket->readAll();
+    m_pending += m_socket->readAll();
+  dropLate();
+}
+
+void TcpRawLink::dropLate()
+{
+  m_late = qMax(0, m_late - int(m_pending.count('\n')));
   m_pending.clear();
 }

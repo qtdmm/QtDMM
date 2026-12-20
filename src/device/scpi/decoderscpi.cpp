@@ -28,6 +28,18 @@ void DecoderScpi::setPlan(const QList<Step> &plan)
   m_soon = -1;
   m_pending.reset();
   m_held.reset();
+  m_late = 0;
+  m_missedNow.clear();
+  m_unanswered.clear();
+}
+
+int DecoderScpi::answerWaitMs() const
+{
+  if (!m_pending || m_lineNoFrame)
+    return 0;
+  if (m_pending->step >= m_plan.size())
+    return kQueuedWaitMs;
+  return neverAnswered(m_pending->query) ? 0 : kAnswerWaitMs;
 }
 
 bool DecoderScpi::checkFormat(const char *data, size_t idx)
@@ -43,7 +55,9 @@ bool DecoderScpi::checkFormat(const char *data, size_t idx)
   if (line.isEmpty())
     return false;
   const bool queued = m_pending && m_pending->step >= m_plan.size();
-  return queued ? isQueuedAnswer(line) : isFrame(line);
+  const bool frame = queued ? isQueuedAnswer(line) : isFrame(line);
+  m_lineNoFrame |= !frame;
+  return frame;
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &data, int id)
@@ -66,8 +80,14 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
     {
       asked = m_pending.value_or(Asked());
       m_pending.reset();
+      m_late = 0;
       if (std::exchange(m_silent, 0) >= kSilentAnswers)
         m_started = false;   // it was off: as after connecting
+      else
+        for (const QByteArray &query : std::as_const(m_missedNow))
+          ++m_unanswered[query];
+      m_missedNow.clear();
+      m_unanswered.remove(asked.query);
       if (asked.terminal != 0)
       {
         // the terminal's: no reading, not for the controls
@@ -175,6 +195,9 @@ void DecoderScpi::connectionClosed()
   m_errorsSilent = false;
   m_queuedWaits = 0;
   m_silent = 0;
+  m_late = 0;
+  m_missedNow.clear();
+  m_unanswered.clear();
   m_started = false;
   lock.unlock();
   for (quint64 tag : std::as_const(lost))
@@ -207,7 +230,12 @@ QByteArray DecoderScpi::pollRequest() const
     if (++m_queuedWaits % 2 == 1)
       return {};
     if (m_queuedWaits / 2 <= kQueuedRetries)
+    {
+      ++m_late;   // both may be answered
+      m_lineNoFrame = false;
       return m_pending->query + m_terminator;
+    }
+    ++m_late;
     // pollRequest() is const for FrameReader; the signal changes nothing here
     if (const quint64 tag = m_pending->terminal)
       Q_EMIT const_cast<DecoderScpi *>(this)->terminalNoAnswer(tag);
@@ -224,6 +252,10 @@ QByteArray DecoderScpi::pollRequest() const
   {
     ++m_missed;
     ++m_silent;
+    if (answerWaitMs() > 0)
+      ++m_late;
+    if (!m_lineNoFrame && m_silent < kSilentAnswers)
+      m_missedNow << m_pending->query;
     // a question the device does not know leaves an entry of its own
     if (m_drain == Drain::None)
       m_drain = Drain::BeforeCommand;
@@ -322,6 +354,7 @@ QByteArray DecoderScpi::ask(const Asked &asked, const QByteArray &before, int se
     return before + m_terminator;
   }
   m_pending = asked;
+  m_lineNoFrame = false;
   return (before.isEmpty() ? QByteArray() : before + m_terminator) + asked.query + m_terminator;
 }
 
@@ -330,6 +363,7 @@ QByteArray DecoderScpi::followUp() const
   if (!m_held)
     return {};
   m_pending = m_held->asked;
+  m_lineNoFrame = false;
   m_held.reset();
   return m_pending->query + m_terminator;
 }

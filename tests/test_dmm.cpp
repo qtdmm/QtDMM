@@ -331,22 +331,136 @@ int main(int argc, char **argv)
 
   // --- 8c. FrameReader polling faster than once a second: a request whose
   //          answer is no frame (Keysight's CONF?) is followed by the next
-  //          two ticks later, not only on MeterConnection's next second ---
+  //          two ticks later; with no line at all the answer is waited for ---
   {
     FrameReader reader(nullptr);
     QBuffer port;
     port.open(QIODevice::ReadWrite);
     reader.setHandle(&port);
-    reader.setDecoder(DmmDecoder::getInstance(FrameFormat::KeysightU12xx));
+    const auto decoder = DmmDecoder::getInstance(FrameFormat::KeysightU12xx);
+    reader.setDecoder(decoder);
     reader.startRead();
     auto tick = [&] { QMetaObject::invokeMethod(&reader, "timer"); };
     auto sent = [&] { return QString::fromLatin1(port.data()).simplified(); };
     tick();
     check(sent() == "CONF?", "fast poll: CONF? first, sent " + sent());
+    const QByteArray conf = "\"V,0,DC\"\n";
+    check(!decoder->checkFormat(conf.constData(), size_t(conf.size() - 1)), "fast poll: the answer to CONF? ends no frame");
     tick();
     check(sent() == "CONF?", "fast poll: one tick later nothing yet, sent " + sent());
     tick();
     check(sent() == "CONF? FETC?", "fast poll: FETC? two ticks after CONF? without a frame, sent " + sent());
+    for (int i = 0; i < 5; ++i)
+      tick();
+    reader.startRead();   // MeterConnection's second
+    check(sent() == "CONF? FETC?", "fast poll: 1000 ms are not too late for an answer, sent " + sent());
+    tick();
+    check(sent() == "CONF? FETC? FETC?", "fast poll: after a second the next, sent " + sent());
+  }
+
+  // --- 8c1. an answer given up (a second) that comes after all is not taken
+  //           for the next question's; a question never answered does not
+  //           hold up the others ---
+  {
+    /// A port: what the reader wrote, and lines for it.
+    class Wire : public QIODevice
+    {
+    public:
+      QByteArrayList asked;
+      void answer(const QByteArray &line)
+      {
+        m_in += line + '\n';
+        Q_EMIT readyRead();
+      }
+      bool isSequential() const override { return true; }
+      qint64 bytesAvailable() const override { return m_in.size() + QIODevice::bytesAvailable(); }
+
+    protected:
+      qint64 readData(char *data, qint64 max) override
+      {
+        const qint64 n = qMin(max, qint64(m_in.size()));
+        std::copy_n(m_in.constData(), n, data);
+        m_in.remove(0, n);
+        return n;
+      }
+      qint64 writeData(const char *data, qint64 size) override
+      {
+        asked << QByteArray(data, size).trimmed();
+        return size;
+      }
+
+    private:
+      QByteArray m_in;
+    };
+    Wire wire;
+    wire.open(QIODevice::ReadWrite | QIODevice::Unbuffered);
+    FrameReader reader(nullptr);
+    const auto decoder = DmmDecoder::getInstance(FrameFormat::OwonXDM);   // FUNC? now and then, MEAS1?, every 200 ms
+    reader.setHandle(&wire);
+    reader.setDecoder(decoder);
+    QByteArrayList frames;
+    QObject::connect(&reader, &FrameReader::readEvent, [&](const QByteArray &data)
+    {
+      frames << data.trimmed();
+      decoder->decode(data, 0);
+    });
+    reader.startRead();
+    auto ticks = [&](int n) { while (n-- > 0) QMetaObject::invokeMethod(&reader, "timer"); };
+    ticks(1);
+    check(wire.asked == QByteArrayList { "FUNC?" }, "late: FUNC? first, " + wire.asked.join(' '));
+    ticks(5);
+    check(wire.asked.size() == 1, "late: 1000 ms are no reason to go on");
+    ticks(1);
+    check(wire.asked == QByteArrayList({ "FUNC?", "MEAS1?" }), "late: the next after a second, " + wire.asked.join(' '));
+    wire.answer("\"VOLT\"");
+    check(frames.isEmpty(), "late: whose answer is not known yet");
+    ticks(2);
+    check(wire.asked.size() == 2, "late: nothing asked meanwhile");
+    wire.answer("1.5");
+    check(frames == QByteArrayList { "1.5" }, "late: the second answers MEAS1?, " + frames.join(' '));
+
+    // lost for good: the one that comes is the right one
+    ticks(1);
+    wire.answer("1.6");
+    check(frames.size() == 2, "answered in time: at once");
+    ticks(1 + 6);
+    frames.clear();
+    const qsizetype asked = wire.asked.size();
+    wire.answer("1.7");
+    check(frames.isEmpty(), "lost: may be the one before");
+    ticks(6);
+    check(frames == QByteArrayList { "1.7" } && wire.asked.size() == asked + 1, "lost: none follows, so it is the last question's");
+
+    // the port is another one: nothing kept, asked at once
+    ticks(6);
+    wire.answer("1.8");
+    reader.setHandle(nullptr);
+    frames.clear();
+    wire.asked.clear();
+    reader.setHandle(&wire);
+    reader.startRead();
+    ticks(1);
+    check(frames.isEmpty() && wire.asked.size() == 1, "another port: the frame kept is gone, a question at once");
+  }
+  {
+    // a question the device does not know
+    const auto decoder = DmmDecoder::getInstance(FrameFormat::OwonXDM);
+    check(decoder->answerWaitMs() == 0, "nothing asked, nothing to wait for");
+    int waited = 0;
+    int asked = 0;
+    for (int i = 0; i < 200; ++i)
+      if (decoder->pollRequest() == "FUNC?\n")
+      {
+        ++asked;
+        waited += decoder->answerWaitMs() > 0;
+      }
+      else
+      {
+        check(decoder->answerWaitMs() >= 1000, "a question that is answered is waited for");
+        decoder->decode("1.5\n", 0);
+        check(decoder->lateAnswers() == 0, "an answer: none is late");
+      }
+    check(asked > 4 && waited == 3, QString("FUNC? never answered: waited for %1 times of %2").arg(waited).arg(asked));
   }
 
   // --- 8c2. a command that has to settle (the 34401A's function key): its
@@ -369,6 +483,7 @@ int main(int argc, char **argv)
     {
       tick();
       decoder->decode("0,\"No error\"\n", 0);
+      reader.setHandle(&port);   // as after its frame: the next request may go
       reader.startRead();
       port.buffer().clear();
       port.seek(0);
@@ -391,6 +506,7 @@ int main(int argc, char **argv)
     check(sent() == "CONF:RES OUTP OFF CONF?", "once, sent " + sent());
 
     scpi->connectionClosed();
+    reader.setHandle(&port);
     reader.startRead();
     check(scpi->pressKey("dcv"), "the key again");
     empty();

@@ -36,9 +36,11 @@
 ///   answers that cannot tell themselves ("MEAS:VOLT?" → "1.234"). Lines
 ///   before it in the frame, and a line the instrument sends unasked
 ///   (isUnasked()), answer none. A question without a frame for an answer
-///   when the next is due (FrameReader asks again after two ticks) counts
-///   in missedAnswers(), the plan goes on; an answer that comes that late
-///   is taken for the next question.
+///   after answerWaitMs() counts in missedAnswers(), the plan goes on. Its
+///   answer may still come, and nothing in it tells that it is not the next
+///   question's: lateAnswers() has FrameReader look whether another one
+///   follows. A question never answered while the others are (the device
+///   does not know it) is not waited for that long.
 /// - **Errors:** where asksErrors(), SYST:ERR? follows each command QtDMM
 ///   sent itself (a setpoint, a key) and its read-back, until the queue is
 ///   empty; the first entry is the reason in commandRefused(). Not polled:
@@ -88,6 +90,10 @@ public:
   QByteArray pollRequest() const override;
   /// Something queued, or what follows it, and no answer awaited.
   bool requestWaits() const override;
+  /// kAnswerWaitMs; 0 when a line came that is no frame (the Keysight's
+  /// CONF?), and for a question the device never answers.
+  int answerWaitMs() const override;
+  int lateAnswers() const override { return m_late; }
   /// Queue a one-off SCPI query, preceded by optional write-only commands.
   /// Used by controls that need an authoritative read-back.
   /// @p settleMs: the wait between the two.
@@ -191,6 +197,14 @@ private:
   mutable int m_soon = -1;     ///< askSoon()'s step, -1: none
   mutable int m_missed = 0;
   static constexpr int kSilentAnswers = 5;
+  static constexpr int kAnswerWaitMs = 1100;  ///< longer than an InstrumentDevice's own wait, or its questions pile up
+  static constexpr int kQueuedWaitMs = 500;   ///< sent kQueuedRetries times more, before the connection counts as silent
+  static constexpr int kNeverAnswered = 3;    ///< a question missed so often while others were answered
+  bool neverAnswered(const QByteArray &query) const { return m_unanswered.value(query) >= kNeverAnswered; }
+  mutable int m_late = 0;                     ///< lateAnswers()
+  mutable bool m_lineNoFrame = false;         ///< a line came since the question that ends no frame
+  mutable QByteArrayList m_missedNow;         ///< the plan's questions missed since the last answer
+  QHash<QByteArray, int> m_unanswered;        ///< how often a question of the plan got none, the others did
   mutable int m_silent = 0;          ///< the plan's questions without an answer since the last one
   mutable bool m_started = false;    ///< startCommands() queued on this connection
   mutable std::optional<Asked> m_pending;   ///< sent, not answered yet

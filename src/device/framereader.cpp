@@ -63,6 +63,8 @@ void FrameReader::setHandle(QIODevice *handle)
   m_followTimer->stop();
 
   m_readValue = false;
+  m_sendRequest = true;
+  m_lateFrame = {};
   m_ticksLeft = 0;
   m_gapFrame.clear();
   if (m_gapTimer)
@@ -80,6 +82,7 @@ void FrameReader::setDecoder(std::shared_ptr<DmmDecoder> decoder)
 {
   m_decoder = decoder;
   m_followTimer->stop();
+  m_lateFrame = {};
   if (m_pollTimer)
     m_pollTimer->setInterval(pollInterval() / ticksPerRequest());
   m_ticksLeft = 0;
@@ -91,6 +94,7 @@ void FrameReader::setDecoder(std::shared_ptr<DmmDecoder> decoder)
 void FrameReader::socketClose()
 {
   m_followTimer->stop();
+  m_lateFrame = {};
   m_id = 0;
   m_gapFrame.clear();
   if (m_gapTimer)
@@ -179,14 +183,17 @@ void FrameReader::timer()
   }
   // a meter polled faster than once a second is asked again as soon as it
   // has answered (m_sendRequest). A request without a frame for an answer
-  // (Keysight's CONF?) or a lost one: asked again after two ticks, not only
-  // on MeterConnection's second
+  // (Keysight's CONF?) or a lost one: asked again after two ticks, or as
+  // long as the decoder waits for an answer
   const bool fast = pollInterval() < 1000;
   if (fast && !m_sendRequest)
   {
     ++m_waitTicks;
-    if (m_waitTicks >= 2)
+    if (answerOverdue())
+    {
+      releaseLate();
       m_sendRequest = true;
+    }
   }
   sendReadRequest();
   if (!fast)
@@ -196,7 +203,42 @@ void FrameReader::timer()
 void FrameReader::startRead()
 {
   m_readValue = true;
-  m_sendRequest = true;
+  // polled faster, timer() knows how long an answer may take: asked here, the
+  // next question would go while one is still on its way
+  if (pollInterval() >= 1000)
+    m_sendRequest = true;
+}
+
+bool FrameReader::answerOverdue() const
+{
+  return m_waitTicks >= 2 && m_waitTicks * pollInterval() >= m_decoder->answerWaitMs();
+}
+
+void FrameReader::emitFrame(const QByteArray &frame, qint64 t, qint64 wall)
+{
+  Q_EMIT readEvent(frame, m_id, t, wall);
+  m_id = (m_id + 1) % m_framesPerReading;
+}
+
+bool FrameReader::keepLate(const QByteArray &frame, qint64 t, qint64 wall)
+{
+  const int late = m_decoder->lateAnswers();
+  if (late <= 0 || pollInterval() >= 1000 || m_lateFrame.count >= late)
+  {
+    m_lateFrame = {};   // the ones before answered questions given up
+    return false;
+  }
+  m_lateFrame = { frame, t, wall, m_lateFrame.count + 1 };
+  m_sendRequest = false;
+  m_waitTicks = 0;
+  return true;
+}
+
+void FrameReader::releaseLate()
+{
+  // none came after it: it answers the last question
+  if (const LateFrame frame = std::exchange(m_lateFrame, {}); frame.count > 0)
+    emitFrame(frame.data, frame.t, frame.wall);
 }
 
 
@@ -239,9 +281,8 @@ void FrameReader::socketNotifierSLOT()
       m_sendRequest = true;
       m_length = 0;
 
-      Q_EMIT readEvent( QByteArray(m_buffer,bytesToRead), m_id, t, wall);
-
-      m_id = (m_id + 1) % m_framesPerReading;
+      if (const QByteArray frame(m_buffer, bytesToRead); !keepLate(frame, t, wall))
+        emitFrame(frame, t, wall);
 
       if (m_port->bytesAvailable() < bytesToRead) {
         break;
