@@ -1,7 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/electronicload.h"
-#include "core/requestdeadlines.h"
 
 #include <cmath>
 
@@ -36,7 +35,6 @@ ElectronicLoad::ChannelSettings ElectronicLoad::ChannelSettings::fromJson(const 
 
 ElectronicLoad::ElectronicLoad(QObject *parent) : OutputDevice(parent, kValues)
 {
-  connect(deadlines(), &RequestDeadlines::expired, this, &ElectronicLoad::expired);
 }
 
 ElectronicLoad::~ElectronicLoad() = default;
@@ -157,12 +155,7 @@ bool ElectronicLoad::requestValue(int ch, Value v, double value, const void *own
   const double r = limited(ch, v, value);
   if (v == Value::Mode && !channel(ch).has(kAllModes[size_t(r)]))
     return false;
-  Setting &s = m_states[ch].at(v);
-  s.requested = r;
-  s.state = SetState::Pending;
-  s.error.clear();
-  deadlines()->start(slot(ch, v));
-  Q_EMIT stateChanged(ch);
+  startSetting(ch, int(v), r);
   sendValue(ch, v, r);
   return true;
 }
@@ -172,55 +165,18 @@ bool ElectronicLoad::requestMode(int ch, Mode mode, const void *owner)
   return requestValue(ch, Value::Mode, int(mode), owner);
 }
 
-void ElectronicLoad::expired(int slot)
-{
-  const int ch = slot / kValues;
-  const Value v = kAllValues[size_t(slot % kValues)];
-  if (valid(ch) && m_states[ch].at(v).state == SetState::Pending)
-    failValue(ch, v, tr("No answer"));
-}
-
 // ---------------------------------------------------------------- the backend's answers
 
 void ElectronicLoad::confirmValue(int ch, Value v, double value)
 {
-  if (!valid(ch))
-    return;
-  Setting &s = m_states[ch].at(v);
-  const bool changed = !same(s.value, value);
-  // the old value read back after a refusal: still not set, the reason stays
-  if (s.state == SetState::Failed && !changed && !same(s.requested, value))
-    return;
-  s.value = value;
-  s.state = SetState::Confirmed;
-  s.error.clear();
-  deadlines()->clear(slot(ch, v));
-  Q_EMIT stateChanged(ch);
   // what it draws changed: the mode, or the setpoint of the mode it is in
-  if (changed && (v == Value::Mode || v == valueOf(m_states[ch].mode())))
+  if (confirmSetting(ch, int(v), value).value_or(false) && (v == Value::Mode || v == valueOf(m_states[ch].mode())))
     Q_EMIT setpointChanged(ch);
 }
 
 void ElectronicLoad::failValue(int ch, Value v, const QString &error)
 {
-  if (!valid(ch))
-    return;
-  Setting &s = m_states[ch].at(v);
-  s.state = SetState::Failed;
-  s.error = error;
-  deadlines()->clear(slot(ch, v));
-  Q_EMIT stateChanged(ch);
-}
-
-void ElectronicLoad::connectionLost()
-{
-  for (ChannelState &state : m_states)
-    for (Value v : kAllValues)
-      if (Setting &s = state.at(v); s.state == SetState::Failed)
-      {
-        s.state = SetState::Idle;
-        s.error.clear();
-      }
+  failSetting(ch, int(v), error);
 }
 
 void ElectronicLoad::setMeasured(int ch, double u, double i, double p)

@@ -130,11 +130,9 @@ protected:
   QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
   void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
-  void    connectionLost() override;
+  Setting *settingOf(int ch, int index) override { return &m_states[ch].settings[size_t(index)]; }
 
 private:
-  static int slot(int ch, Value v) { return ch * kValues + int(v); }
-  void    expired(int slot);
 
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;

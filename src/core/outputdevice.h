@@ -10,6 +10,7 @@
 #include <QString>
 
 #include <limits>
+#include <optional>
 
 class OffKeeper;
 class RequestDeadlines;
@@ -162,9 +163,26 @@ protected:
   /// outside passes its owner's only, if blocksExternal()).
   bool    sendable(int ch, const void *owner = nullptr) const;
   /// The deadlines of the requests, requestsPerChannel for each channel in
-  /// turn (channel * requestsPerChannel + request); the subclass connects
-  /// their expiry.
+  /// turn (channel * requestsPerChannel + request); a subclass without
+  /// settingOf() connects their expiry.
   RequestDeadlines *deadlines() const { return m_deadlines; }
+
+  /// @name Values set and read back (PowerSupply, ElectronicLoad)
+  /// @{
+  /// The Setting of request @p index (0 .. requestsPerChannel - 1) of
+  /// channel @p ch, null when the device keeps none (FunctionGenerator).
+  /// With it the device does the rest: no answer in time fails it ("No
+  /// answer"), a lost connection forgets what failed.
+  virtual Setting *settingOf(int ch, int index) { Q_UNUSED(ch); Q_UNUSED(index); return nullptr; }
+  /// @p requested sent for request @p index of @p ch: pending, its deadline runs.
+  void    startSetting(int ch, int index, double requested);
+  /// @p value read back for request @p index of @p ch: confirmed. Nothing
+  /// when it is the old value read back after a refusal (the reason
+  /// stays); else whether the value changed.
+  std::optional<bool> confirmSetting(int ch, int index, double value);
+  /// Request @p index of @p ch refused or not answered: failed with @p error.
+  void    failSetting(int ch, int index, const QString &error);
+  /// @}
 
   virtual ChannelCommon &common(int ch) = 0;
   virtual const ChannelCommon &common(int ch) const = 0;

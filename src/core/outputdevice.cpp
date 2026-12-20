@@ -49,6 +49,53 @@ OutputDevice::OutputDevice(QObject *parent, int requestsPerChannel)
   m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
   connect(m_off, &OffKeeper::pendingChanged, this, &OutputDevice::offPendingChanged);
   m_deadlines->setTimeout(kDefaultConfirmTimeout);
+  // a value not read back in time (settingOf())
+  connect(m_deadlines, &RequestDeadlines::expired, this, [this](int slot)
+  {
+    const int ch = slot / m_requests;
+    if (const Setting *s = valid(ch) ? settingOf(ch, slot % m_requests) : nullptr; s && s->state == SetState::Pending)
+      failSetting(ch, slot % m_requests, tr("No answer"));
+  });
+}
+
+void OutputDevice::startSetting(int ch, int index, double requested)
+{
+  Setting *s = valid(ch) ? settingOf(ch, index) : nullptr;
+  if (!s)
+    return;
+  s->requested = requested;
+  s->state = SetState::Pending;
+  s->error.clear();
+  m_deadlines->start(ch * m_requests + index);
+  Q_EMIT stateChanged(ch);
+}
+
+std::optional<bool> OutputDevice::confirmSetting(int ch, int index, double value)
+{
+  Setting *s = valid(ch) ? settingOf(ch, index) : nullptr;
+  if (!s)
+    return std::nullopt;
+  const bool changed = !same(s->value, value);
+  // the old value read back after a refusal: still not set, the reason stays
+  if (s->state == SetState::Failed && !changed && !same(s->requested, value))
+    return std::nullopt;
+  s->value = value;
+  s->state = SetState::Confirmed;
+  s->error.clear();
+  m_deadlines->clear(ch * m_requests + index);
+  Q_EMIT stateChanged(ch);
+  return changed;
+}
+
+void OutputDevice::failSetting(int ch, int index, const QString &error)
+{
+  Setting *s = valid(ch) ? settingOf(ch, index) : nullptr;
+  if (!s)
+    return;
+  s->state = SetState::Failed;
+  s->error = error;
+  m_deadlines->clear(ch * m_requests + index);
+  Q_EMIT stateChanged(ch);
 }
 
 OutputDevice::~OutputDevice() = default;
@@ -203,6 +250,14 @@ void OutputDevice::setConnected(bool connected)
   {
     setArmed(false);
     outputsDisarmed();
+    // what failed before says nothing of the next connection
+    for (int ch = 0; ch < m_channels; ++ch)
+      for (int index = 0; index < m_requests; ++index)
+        if (Setting *st = settingOf(ch, index); st && st->state == SetState::Failed)
+        {
+          st->state = SetState::Idle;
+          st->error.clear();
+        }
     connectionLost();
     Q_EMIT disarmed();
   }

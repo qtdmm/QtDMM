@@ -4008,14 +4008,6 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
 </context>
 <context>
-    <name>ElectronicLoad</name>
-    <message>
-        <location filename="../../src/core/electronicload.cpp" line="180"/>
-        <source>No answer</source>
-        <translation>Sin respuesta</translation>
-    </message>
-</context>
-<context>
     <name>ExportDlg</name>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="50"/>
@@ -9352,6 +9344,14 @@ DMM connected and switched on?</source>
     </message>
 </context>
 <context>
+    <name>OutputDevice</name>
+    <message>
+        <location filename="../../src/core/outputdevice.cpp" line="57"/>
+        <source>No answer</source>
+        <translation>Sin respuesta</translation>
+    </message>
+</context>
+<context>
     <name>OutputFront</name>
     <message>
         <location filename="../../src/ui/outputfront.cpp" line="184"/>
@@ -9749,14 +9749,6 @@ DMM connected and switched on?</source>
         <location filename="../../src/service/metercontroller.cpp" line="146"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
-    </message>
-</context>
-<context>
-    <name>PowerSupply</name>
-    <message>
-        <location filename="../../src/core/powersupply.cpp" line="144"/>
-        <source>No answer</source>
-        <translation>Sin respuesta</translation>
     </message>
 </context>
 <context>
