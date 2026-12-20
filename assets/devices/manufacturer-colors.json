@@ -886,6 +886,7 @@
         "secondary": "#BFC4C9"
       },
       "types": [
+        "electronic_load",
         "function_generator",
         "power_supply"
       ]

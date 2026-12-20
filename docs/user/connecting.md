@@ -573,24 +573,32 @@ need an adapter that passes SCPI on over the network.
 Made from libsigrok's scpi-pps profiles; no supply has been tried yet (the
 `*` in the model list).
 
-### Electronic loads (Siglent SDL1000X)
+### Electronic loads (Siglent SDL1000X, Rigol DL3000)
 
-Siglent SDL1020X and SDL1030X, also the -E models, connect over USB as
-[USB-TMC instruments](#usb-tmc-instruments) or over the network. Voltage,
-current and power are their values. The front panel in QtDMM chooses CC or CV,
-sets the current or voltage and switches the input (IN asks first, or ARM;
-so does another mode while the input is on). Every setting is read back from
-the load, and what is changed on the load shows in QtDMM. ALL OFF and
-Ctrl+Pause switch the input off too.
+Siglent SDL1020X and SDL1030X, also the -E models, and Rigol DL3021 and
+DL3031, also the A models, connect over USB as
+[USB-TMC instruments](#usb-tmc-instruments) or over the network (an option on
+the Rigols without the A). Voltage, current and power are their values. The
+front panel in QtDMM chooses the mode, sets its current, voltage, resistance
+or power and switches the input (IN asks first, or ARM; so does another mode
+while the input is on). Every setting is read back from the load, and what is
+changed on the load shows in QtDMM. ALL OFF and Ctrl+Pause switch the input
+off too.
 
-CR and CP are only shown: Siglent's programming guide does not say how far
-power and resistance go. A [device description](#your-own-scpi-instrument)
-with the ratings of your load sets them as well. With another mode chosen on
-the load (LED) the display shows none, and no setpoint, until CC or CV is
-chosen. QtDMM leaves the current and
-voltage range (5 A or 30 A, 36 V or 150 V) as chosen on the load.
+QtDMM leaves the ranges as chosen on the load. With another mode chosen there
+(LED, a list, a battery test) the display shows none, and no setpoint, until a
+mode is chosen in QtDMM.
 
-Made from the programming guide; no load has been tried yet (the `*` in the
+- **Siglent:** CC and CV are set; CR and CP are only shown, as Siglent's
+  programming guide does not say how far power and resistance go. A
+  [device description](#your-own-scpi-instrument) with the ratings of your
+  load sets them as well.
+- **Rigol:** all four modes are set. A value outside the range chosen on the
+  load is refused, with the reason as ERR. When the load switches its input
+  off by itself, the front says why: over voltage (OVP), current (OCP), power
+  (OPP) or temperature (OTP).
+
+Made from the programming guides; no load has been tried yet (the `*` in the
 model list).
 
 ## Connecting

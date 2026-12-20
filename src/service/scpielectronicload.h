@@ -43,13 +43,24 @@ private:
   /// The command that sets @p v, empty when the load has none.
   const QByteArray &command(Value v) const;
   void gotMode(int ch, const QString &answer);
+  /// No mode QtDMM knows: @p answer instead.
+  void modeUnknown(int ch, const QString &answer);
+  /// Why the input is off, from the status bits; nothing while it is on.
+  void showTrip(int ch);
 
   struct Measured
   {
     double u = kNone, i = kNone;
   };
+  /// What else the load says of a channel.
+  struct Status
+  {
+    QString regulation;   ///< what runs it instead of its mode ("LIST"); empty: its mode
+    int     bits = 0;     ///< ScpiLoad::statusQuery
+  };
   MeterConnection *m_connection;
   ScpiLoad m_load;
   DeviceLink *m_link;
   std::array<Measured, kMaxChannels> m_measured {};
+  std::array<Status, kMaxChannels> m_status {};
 };

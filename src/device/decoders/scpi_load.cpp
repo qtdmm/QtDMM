@@ -5,6 +5,10 @@
 #include "device/decoders/scpi_psu.h"
 
 static const bool registered = []() {
+  DmmDecoder::addConfig({"Rigol", "DL3021 *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Rigol", "DL3021A *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Rigol", "DL3031 *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
+  DmmDecoder::addConfig({"Rigol", "DL3031A *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"Siglent", "SDL1020X *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"Siglent", "SDL1020X-E *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
   DmmDecoder::addConfig({"Siglent", "SDL1030X *", "", 115200, FrameFormat::ScpiLoad, 8, 1, 1, 0, 10000, 0, 0, 0, "", "", 3});
@@ -14,12 +18,29 @@ static const bool registered = []() {
 
 ScpiLoad DecoderScpiLoad::loadOf(const QString &model)
 {
-  Q_UNUSED(model);   // one guide for the series, the same ranges
+  // the two makers' commands are the same as far as QtDMM goes
   ScpiLoad s;
   ScpiLoad::Channel ch;
   ch.name = QStringLiteral("CH1");
-  ch.iMax = 30;    // the ranges 5 A and 30 A, 36 V and 150 V
   ch.uMax = 150;
+  if (model.contains(QLatin1String("DL30")))
+  {
+    // Rigol DL3000
+    const bool big = model.contains(QLatin1String("DL3031"));
+    ch.iMax = big ? 60 : 40;
+    ch.pMax = big ? 350 : 200;
+    ch.rMin = 0.08;   // the low range's, the high one starts at 2 Ohm
+    ch.rMax = 15000;
+    s.errors = true;
+    s.regulation = ":SOUR:FUNC:MODE";
+    s.regulationFixed = "FIX";
+    s.statusQuery = ":STAT:QUES:COND?";
+    // PS alone: over current and over power have bits of their own, the
+    // third cause is the temperature
+    s.trips = { { 4096, QStringLiteral("OVP") }, { 2, QStringLiteral("OCP") }, { 8, QStringLiteral("OPP") }, { 8192, QStringLiteral("OTP") } };
+  }
+  else
+    ch.iMax = 30;   // Siglent: the ranges 5 A and 30 A, 36 V and 150 V; no SYST:ERR? in the guide
   s.channels << ch;
   s.measureVoltage = ":MEAS:VOLT:DC?";
   s.measureCurrent = ":MEAS:CURR:DC?";
@@ -30,7 +51,7 @@ ScpiLoad DecoderScpiLoad::loadOf(const QString &model)
   s.inputQuery = ":SOUR:INP:STAT?";
   s.inputOn = ":SOUR:INP:STAT ON";
   s.inputOff = ":SOUR:INP:STAT OFF";
-  return s;   // SYST:ERR? is not in the guide
+  return s;
 }
 
 DecoderScpiLoad::DecoderScpiLoad(FrameFormat::DataFormat df) : DecoderScpi(df, {}), m_load(loadOf({}))

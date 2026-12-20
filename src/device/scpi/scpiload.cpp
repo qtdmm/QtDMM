@@ -45,9 +45,16 @@ std::optional<ScpiLoad::Mode> ScpiLoad::modeIn(const QString &answer) const
   QString said = answer.trimmed().toUpper();
   said.remove('"');
   for (Mode m : ElectronicLoad::kAllModes)
-    if (const QString word = QString::fromLatin1(words[size_t(m)]).toUpper(); !word.isEmpty() && said.startsWith(word))
+    if (const QString word = QString::fromLatin1(words[size_t(m)]).toUpper();
+        !word.isEmpty() && (said.startsWith(word) || said == ElectronicLoad::name(m)))
       return m;
   return std::nullopt;
+}
+
+QString ScpiLoad::tripped(int bits) const
+{
+  const auto trip = std::find_if(trips.cbegin(), trips.cend(), [bits](const Trip &t) { return (bits & t.bit) != 0; });
+  return trip == trips.cend() ? QString() : trip->name;
 }
 
 QList<DecoderScpi::Step> ScpiLoad::plan() const
@@ -64,6 +71,8 @@ QList<DecoderScpi::Step> ScpiLoad::plan() const
       plan << DecoderScpi::Step { ScpiChannel::selected(select, query), {}, 0, every, true, true };
   };
   control(inputQuery, 4);
+  control(statusQuery, 4);
+  control(readBack(regulation), 4);   // before the mode, which counts only then
   control(readBack(mode), 4);
   for (const QByteArray &setpoint : setpoints)
     control(readBack(setpoint), 8);

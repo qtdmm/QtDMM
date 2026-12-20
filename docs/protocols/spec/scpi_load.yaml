@@ -1,9 +1,11 @@
 protocol: ScpiLoad
 decoder: src/device/decoders/scpi_load.cpp
-devices: [Siglent SDL1020X *, Siglent SDL1020X-E *, Siglent SDL1030X *, Siglent SDL1030X-E *]
+devices: [Rigol DL3021 *, Rigol DL3021A *, Rigol DL3031 *, Rigol DL3031A *, Siglent SDL1020X *, Siglent SDL1020X-E *, Siglent SDL1030X *, Siglent SDL1030X-E *]
 frames_per_reading: 1
 sources:
   - "Siglent SDL1000X Programming Guide E02B, 2.5 Special instructions (ranges), 3.2 Measure, 3.3.1 to 3.3.5 Source"
+  - "Rigol DL3000 Programming Guide PGJ01102-1110 (Aug. 2017), 1 Questionable Status Register, 2 :MEASure, :[SOURce], :SYSTem:ERRor?"
+  - "Rigol DL3000 User Guide (Oct. 2025): models and ratings, resistance ranges"
 
 # SCPI electronic loads over USBTMC or the network, LF-ended, one channel.
 # Each round:
@@ -29,6 +31,22 @@ sources:
 #
 # An answer is a plain number and cannot be read without its question, hence
 # no vectors here; tests/test_scpiload.cpp asks and answers.
+#
+# Rigol DL3000: the same questions and commands, but
+#
+#   :SOUR:FUNC?        -> "CC" | "CV" | "CR" | "CP"
+#   :SOUR:FUNC:MODE?   -> "FIX" | "LIST" | "BATT", every 4th round: only with FIX
+#                         the mode counts; else QtDMM shows none and sends
+#                         :SOUR:FUNC:MODE FIX before :SOUR:FUNC <mode>
+#   :STAT:QUES:COND?   -> a decimal number, every 4th round: 2 OC, 8 OP, 4096 OV,
+#                         8192 PS (protection shutdown; alone: the temperature).
+#                         Shown while the input is off
+#   SYST:ERR?          -> -113,"Undefined header; keyword cannot be found"
+#
+# All four modes are set: 40 A 200 W (DL3021, DL3021A), 60 A 350 W (DL3031,
+# DL3031A), 150 V, 0.08 Ohm to 15 kOhm. The resistance has two ranges, 0.08 to
+# 15 Ohm and 2 Ohm to 15 kOhm: a value outside the one chosen is refused. The
+# DL3041 is in the user guide only.
 #
 # Open until a device is tried: how fast it answers, whether a setpoint above
 # the range chosen is taken, the USB VID/PID.

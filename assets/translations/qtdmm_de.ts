@@ -10500,8 +10500,8 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="104"/>
-        <source>variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X)</source>
-        <translation>variable Länge ASCII, SCPI über USBTMC abgefragt, elektronische Last (Siglent SDL1000X)</translation>
+        <source>variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X, Rigol DL3000)</source>
+        <translation>variable Länge ASCII, SCPI über USBTMC abgefragt, elektronische Last (Siglent SDL1000X, Rigol DL3000)</translation>
     </message>
 </context>
 <context>
@@ -11747,12 +11747,13 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
 <context>
     <name>ScpiElectronicLoad</name>
     <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="76"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="83"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="87"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
     <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="113"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="139"/>
         <source>The load is in a mode QtDMM does not know: %1</source>
         <translation>Die Last ist in einer Betriebsart, die QtDMM nicht kennt: %1</translation>
     </message>

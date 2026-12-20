@@ -72,12 +72,29 @@ void ScpiElectronicLoad::sendValue(int ch, Value v, double value)
   m_link->sent();
   // the command on its channel (1-based), then its question
   const QByteArray &set = command(v);
-  if (!m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(set)), m_load.onChannel(ch + 1, set + ' ' + argument)))
+  const QByteArray line = m_load.onChannel(ch + 1, set + ' ' + argument);
+  if (v == Value::Mode && !m_status[size_t(ch)].regulation.isEmpty())
+  {
+    // back from a list or battery test: both at once, so that it does not run
+    // by the mode before in between
+    const QByteArray fixed = m_load.onChannel(ch + 1, m_load.regulation + ' ' + m_load.regulationFixed);
+    if (!m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(m_load.regulation)), fixed + '\n' + line)
+        || !m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(set)), {}))
+      failValue(ch, v, tr("Not connected"));
+    return;
+  }
+  if (!m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(set)), line))
     failValue(ch, v, tr("Not connected"));
 }
 
 void ScpiElectronicLoad::sendOutput(int ch, bool on)
 {
+  if (on)
+  {
+    // on again: what tripped is read anew
+    m_status[size_t(ch)].bits = 0;
+    showTrip(ch);
+  }
   m_link->sent();
   m_connection->queueScpiQuery(m_load.onChannel(ch + 1, m_load.inputQuery),
                                m_load.onChannel(ch + 1, on ? m_load.inputOn : m_load.inputOff));
@@ -90,6 +107,11 @@ void ScpiElectronicLoad::sendOff(int ch, bool dropOthers)
 
 void ScpiElectronicLoad::gotRefusal(const QByteArray &query, const QString &message)
 {
+  if (const int ch = m_load.channelAsked(query, ScpiLoad::readBack(m_load.regulation)); ch > 0)
+  {
+    failValue(ch - 1, Value::Mode, message);
+    return;
+  }
   for (const Value v : kAllValues)
     if (const int ch = m_load.channelAsked(query, ScpiLoad::readBack(command(v))); ch > 0)
     {
@@ -100,17 +122,26 @@ void ScpiElectronicLoad::gotRefusal(const QByteArray &query, const QString &mess
 
 void ScpiElectronicLoad::gotMode(int ch, const QString &answer)
 {
-  if (const std::optional<Mode> mode = m_load.modeIn(answer))
-  {
+  const QString &regulation = m_status[size_t(ch)].regulation;
+  if (const std::optional<Mode> mode = m_load.modeIn(answer); mode && regulation.isEmpty())
     confirmValue(ch, Value::Mode, int(*mode));
-    return;
-  }
+  else
+    modeUnknown(ch, regulation.isEmpty() ? answer : regulation);
+}
+
+void ScpiElectronicLoad::modeUnknown(int ch, const QString &answer)
+{
   // a mode chosen on the device that QtDMM does not know (LED): no mode
   // then, with the reason; not while one QtDMM asked for is under way
   if (state(ch).at(Value::Mode).state == SetState::Pending)
     return;
   confirmValue(ch, Value::Mode, kNone);
   failValue(ch, Value::Mode, tr("The load is in a mode QtDMM does not know: %1").arg(answer.left(20)));
+}
+
+void ScpiElectronicLoad::showTrip(int ch)
+{
+  setFault(ch, state(ch).output ? QString() : m_load.tripped(m_status[size_t(ch)].bits));
 }
 
 void ScpiElectronicLoad::gotAnswer(const QByteArray &query, const QString &answer)
@@ -122,6 +153,24 @@ void ScpiElectronicLoad::gotAnswer(const QByteArray &query, const QString &answe
       confirmOutput(ch - 1, true);
     else if (reply.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0 || reply == QLatin1String("0"))
       confirmOutput(ch - 1, false);
+    showTrip(ch - 1);
+    return;
+  }
+  if (const int ch = m_load.channelAsked(query, m_load.statusQuery); ch > 0)
+  {
+    bool ok = false;
+    const double bits = reply.toDouble(&ok);
+    if (ok && bits >= 0 && bits < 65536)
+      m_status[size_t(ch - 1)].bits = int(bits);
+    showTrip(ch - 1);
+    return;
+  }
+  if (const int ch = m_load.channelAsked(query, ScpiLoad::readBack(m_load.regulation)); ch > 0)
+  {
+    const bool fixed = reply.startsWith(QString::fromLatin1(m_load.regulationFixed), Qt::CaseInsensitive);
+    m_status[size_t(ch - 1)].regulation = fixed ? QString() : reply;
+    if (!fixed)
+      modeUnknown(ch - 1, reply);
     return;
   }
   for (const Value v : kAllValues)
