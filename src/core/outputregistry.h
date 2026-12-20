@@ -28,8 +28,8 @@ public:
   void    remove(QObject *device);
   /// Devices with outputs open now.
   int     count() const;
-  /// Every output off: each device's allOff() - the channels shown, also
-  /// those set from outside (EXT); channels hidden in the settings stay
+  /// Every output off: each device's allOff(true) - the channels shown, also
+  /// those set from outside (EXT) and relays exempted from ALL OFF; channels hidden in the settings stay
   /// untouched, as always. Returns how many devices were asked.
   /// The devices say with allOffConfirmed() when their outputs are off; one
   /// that does not within kConfirmMs is named by allOffLate(), and the

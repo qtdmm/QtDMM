@@ -82,6 +82,7 @@
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
 #include "ui/dialogs/simloadnodedlg.h"
+#include "ui/dialogs/simrelaynodedlg.h"
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/limitdlg.h"
 #include "device/transport.h"
@@ -2753,6 +2754,8 @@ void MainWindow::addDevice(int start, const ValueRef &input)
       return makeNodeEditor(SimGenNode::kType, QString(), nullptr, tr("Function generator"));
     if (kind == AddDeviceDlg::SimulatedLoad)
       return makeNodeEditor(SimLoadNode::kType, QString(), nullptr, tr("Electronic load"));
+    if (kind == AddDeviceDlg::SimulatedRelay)
+      return makeNodeEditor(SimRelayNode::kType, QString(), nullptr, tr("Relay card"));
     if (kind == AddDeviceDlg::Integral)
       return makeNodeEditor(IntegralNode::kType, QString(), nullptr, QString(), input);
     if (kind == AddDeviceDlg::Scripted)
@@ -2813,6 +2816,7 @@ QList<FormulaNodeDlg::Choice> MainWindow::formulaChoices(const QString &id) cons
                : node->type() == QLatin1String(ScriptNode::kType)  ? QStringLiteral("text-x-python")
                : node->type() == QLatin1String(SetpointNode::kType) ? QStringLiteral("qtdmm-setpoint")
                : node->type() == QLatin1String(SimLoadNode::kType)   ? QStringLiteral("qtdmm-load")
+               : node->type() == QLatin1String(SimRelayNode::kType)  ? QStringLiteral("qtdmm-relay")
                : node->type() == QLatin1String(GeneratorNode::kType) || node->type() == QLatin1String(SimPsuNode::kType)
                    || node->type() == QLatin1String(SimGenNode::kType)
                  ? QStringLiteral("qtdmm-simulated")
@@ -2976,6 +2980,16 @@ NodeEditor *MainWindow::makeNodeEditor(const QString &type, const QString &id, c
     auto *editor = new GeneratorNodeEditor;
     const auto *generator = dynamic_cast<const GeneratorNode *>(stored);
     editor->load(name, generator ? *generator : GeneratorNode());
+    return editor;
+  }
+
+  if (type == QLatin1String(SimRelayNode::kType))
+  {
+    auto *editor = new SimRelayNodeEditor;
+    if (const auto *card = dynamic_cast<const SimRelayNode *>(stored))
+      editor->load(name, *card);
+    else
+      editor->load(name, SimRelayNode());
     return editor;
   }
 
@@ -3203,12 +3217,14 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
                         : type == QLatin1String(SimPsuNode::kType)    ? tr("Power supply")
                         : type == QLatin1String(SimGenNode::kType)    ? tr("Function generator")
                         : type == QLatin1String(SimLoadNode::kType)   ? tr("Electronic load")
+                        : type == QLatin1String(SimRelayNode::kType)  ? tr("Relay card")
                                                                        : tr("Calculated value");
   NodeDlg dlg(makeNodeEditor(type, id, stored.get(), *name), title, this);
   dlg.resize(type == QLatin1String(GeneratorNode::kType) ? QSize(760, 360)
              : type == QLatin1String(SimPsuNode::kType) ? QSize(720, 560)
              : type == QLatin1String(SimGenNode::kType) ? QSize(820, 640)
              : type == QLatin1String(SimLoadNode::kType) ? QSize(560, 360)
+             : type == QLatin1String(SimRelayNode::kType) ? QSize(640, 560)
              : type == QLatin1String(ScriptNode::kType) ? QSize(680, 680)
              : type == QLatin1String(SetpointNode::kType) ? QSize(640, 560)
                                                          : QSize(640, 480));
@@ -3224,6 +3240,7 @@ void MainWindow::addNode(const QString &type, const ValueRef &input)
             : type == QLatin1String(SimPsuNode::kType)  ? AddDeviceDlg::SimulatedPsu
             : type == QLatin1String(SimGenNode::kType)  ? AddDeviceDlg::SimulatedGen
             : type == QLatin1String(SimLoadNode::kType) ? AddDeviceDlg::SimulatedLoad
+            : type == QLatin1String(SimRelayNode::kType) ? AddDeviceDlg::SimulatedRelay
             : type == QLatin1String(IntegralNode::kType) ? AddDeviceDlg::Integral
             : type == QLatin1String(ScriptNode::kType)  ? AddDeviceDlg::Scripted
             : type == QLatin1String(SetpointNode::kType) ? AddDeviceDlg::Setpoint

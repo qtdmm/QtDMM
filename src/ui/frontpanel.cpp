@@ -20,6 +20,7 @@
 #include "ui/nodebar.h"
 #include "ui/genfrontpanel.h"
 #include "ui/loadfrontpanel.h"
+#include "ui/relayfrontpanel.h"
 #include "ui/psufrontpanel.h"
 #include "ui/views/lcdwidget.h"
 #include "ui/views/psulcdwidget.h"
@@ -247,6 +248,7 @@ void FrontPanel::followOutputs()
   PowerSupply *supply = nullptr;
   FunctionGenerator *generator = nullptr;
   ElectronicLoad *load = nullptr;
+  RelayCard *relays = nullptr;
   if (m_ctl && m_ctl->isNode())
   {
     if (NodeRunner *runner = NodeRunner::of(m_ctl))
@@ -254,6 +256,7 @@ void FrontPanel::followOutputs()
       supply = runner->node()->powerSupply();
       generator = runner->node()->functionGenerator();
       load = runner->node()->electronicLoad();
+      relays = runner->node()->relayCard();
     }
   }
   else if (m_ctl && !m_measurementOnly)
@@ -262,7 +265,10 @@ void FrontPanel::followOutputs()
     generator = m_ctl->functionGenerator();
     load = m_ctl->electronicLoad();
   }
-  QObject *device = supply ? static_cast<QObject *>(supply) : generator ? static_cast<QObject *>(generator) : load;
+  QObject *device = supply      ? static_cast<QObject *>(supply)
+                    : generator ? static_cast<QObject *>(generator)
+                    : load      ? static_cast<QObject *>(load)
+                                : static_cast<QObject *>(relays);
   if (m_output && m_outputDevice == device)
     return;
   delete m_output;
@@ -281,6 +287,12 @@ void FrontPanel::followOutputs()
   {
     m_output = new LoadFrontPanel(load, this);
     connect(load, &ElectronicLoad::settingsChanged, m_output, [this] { Q_EMIT keysChanged(); });
+  }
+  else if (relays)
+  {
+    m_output = new RelayFrontPanel(relays, this);
+    // relays hidden or shown: another grid, other proportions
+    connect(relays, &RelayCard::settingsChanged, m_output, [this] { Q_EMIT keysChanged(); });
   }
   else
   {
@@ -321,6 +333,9 @@ void FrontPanel::followOutputs()
   m_output->lcd()->setContextMenuPolicy(Qt::CustomContextMenu);
   connect(m_output->lcd(), &QWidget::customContextMenuRequested, this, [this](const QPoint &pos)
   {
+    // on a relay's tile: its own menu
+    if (auto *relayFront = qobject_cast<RelayFrontPanel *>(m_output); relayFront && relayFront->tileMenu(pos))
+      return;
     Q_EMIT menuRequested(m_output->lcd()->mapToGlobal(pos));
   });
   syncLook();

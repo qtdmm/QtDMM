@@ -17,7 +17,7 @@ class SimCard;
 /// - **Values:** 1 or 0 for each relay shown, named as the relay: in the
 ///   graph, the table, alarms and other nodes.
 /// - **All relays start off.** Stored with its entry (parameters()): the
-///   count and the channels' settings.
+///   count, the channels' settings and whether it asks before on.
 class SimRelayNode : public LogicNode
 {
 public:

@@ -10,6 +10,8 @@ QJsonObject RelayCard::ChannelSettings::toJson() const
     o.insert("name", name);
   if (stays)
     o.insert("stays", true);
+  if (!ask)
+    o.insert("ask", false);
   return o;
 }
 
@@ -19,6 +21,7 @@ RelayCard::ChannelSettings RelayCard::ChannelSettings::fromJson(const QJsonObjec
   s.readJson(o);
   s.name = o.value("name").toString().trimmed();
   s.stays = o.value("stays").toBool();
+  s.ask = o.value("ask").toBool(true);
   return s;
 }
 

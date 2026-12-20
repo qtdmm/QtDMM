@@ -1,0 +1,115 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include <QList>
+#include <QSize>
+
+#include "ui/views/channellcdpanel.h"
+
+/// The display of a relay card, and its controls at once: one tile per
+/// relay shown, a click on it (or Space on the one with the focus frame,
+/// the arrow keys move it) asks to switch it (tileActivated()); the front
+/// decides whether to ask first.
+///
+/// - **Grid:** by the number of tiles only, so it does not jump: up to 4
+///   in one row, then 2×4, 3×4 and 4×5 (rows × columns). Too narrow, the
+///   LCD gets smaller instead of breaking the rows.
+/// - **A tile:** the relay's number and name above, its state below: ON lit,
+///   OFF as a ghost; from 9 tiles a dot instead of the word, from 13 the
+///   name only where it fits (else in the tooltip). Unknown is "? --" in a
+///   dashed frame, so it is not taken for off without colour either; a
+///   request sent and not confirmed blinks, at most kPendingBlink; ERR in
+///   the tile when it failed; ⊘ before the state when ALL OFF leaves it.
+/// - **Status row:** ARM, the errors (ERR n) and the exempted relays (⊘ n),
+///   readable with 20 small tiles too.
+class RelayLcdWidget : public ChannelLcdPanel
+{
+  Q_OBJECT
+public:
+  static constexpr int kPendingBlink = 2000;   ///< ms
+  enum class State { Off, On, Unknown };
+  /// A tile as the display shows it.
+  struct Tile
+  {
+    int     number = 1;   ///< the relay's, from 1
+    QString name;
+  };
+
+  explicit RelayLcdWidget(QWidget *parent = nullptr);
+
+  void setTiles(const QList<Tile> &tiles);
+  int  channelCount() const override { return int(m_tiles.size()); }
+  /// Rows × columns for @p tiles (QSize: width columns, height rows).
+  static QSize grid(int tiles);
+
+  void setState(int k, State state);
+  /// A request sent and not confirmed yet: the state blinks, at most kPendingBlink.
+  void setPending(int k, bool pending);
+  void setError(int k, const QString &error);
+  /// Left on by ALL OFF: ⊘ before the state.
+  void setExempt(int k, bool exempt);
+  void setArmed(bool armed);
+
+  /// The tile at @p pos (widget coordinates), -1 for none.
+  int  tileAt(const QPointF &pos) const;
+  QRectF tileRect(int k) const;
+  /// The tile with the focus frame (the keyboard's), -1 without tiles.
+  int  current() const { return m_current; }
+  void setCurrent(int k);
+
+  /// For the tests: the state as shown ("ON", "OFF", "?", "ERR"), with "⊘ "
+  /// before it when exempted; the status row ("ARM ERR 1 ⊘ 2"); whether
+  /// the tile's name is written in it, and whether it blinks now.
+  QString stateText(int k) const;
+  QString statusText() const;
+  bool    namesShown() const;
+  bool    blinking(int k) const;
+
+  QSize sizeHint() const override;
+  QSize minimumSizeHint() const override;
+
+Q_SIGNALS:
+  /// Tile @p k clicked, or Space/Enter on it.
+  void tileActivated(int k);
+  /// F2 on tile @p k: rename it (not a double click: its first click
+  /// would switch the relay).
+  void tileRenameRequested(int k);
+
+protected:
+  double minAspect() const override;
+  double maxAspect() const override;
+  bool   setLit(int ch) const override;
+  void   paintContent(QPainter &p) override;
+  bool   event(QEvent *e) override;
+  void   mouseMoveEvent(QMouseEvent *e) override;
+  void   mouseReleaseEvent(QMouseEvent *e) override;
+  void   leaveEvent(QEvent *e) override;
+  void   keyPressEvent(QKeyEvent *e) override;
+  void   focusInEvent(QFocusEvent *e) override;
+  void   focusOutEvent(QFocusEvent *e) override;
+
+private:
+  struct Shown
+  {
+    Tile    tile;
+    State   state = State::Unknown;
+    qint64  pendingUntil = -1;   ///< startSet()'s, -1: not pending
+    QString error;
+    bool    exempt = false;
+  };
+  bool   valid(int k) const { return k >= 0 && k < int(m_tiles.size()); }
+  /// The status row and the tiles' area within the face.
+  QRectF statusRow() const;
+  QRectF tilesArea() const;
+  void   drawTile(QPainter &p, int k) const;
+  void   drawStatus(QPainter &p) const;
+  /// The name fits in a tile of @p r at @p fontPx.
+  bool   nameFits(const QRectF &r) const;
+  double tileFont(const QRectF &r) const;
+
+  QList<Shown> m_tiles;
+  bool m_armed = false;
+  int  m_current = -1;
+  int  m_hover = -1;
+};

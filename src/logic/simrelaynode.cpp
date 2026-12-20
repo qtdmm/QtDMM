@@ -83,7 +83,10 @@ LogicNode::Values SimRelayNode::evaluate(const Context &ctx)
 
 QJsonObject SimRelayNode::parameters() const
 {
-  return QJsonObject{ { "count", count() }, { "card", m_card->settingsJson() } };
+  QJsonObject p{ { "count", count() }, { "card", m_card->settingsJson() } };
+  if (m_card->confirm())
+    p.insert("confirm", true);   // a simulation asks nothing at first
+  return p;
 }
 
 void SimRelayNode::setParameters(const QJsonObject &p)
@@ -91,4 +94,5 @@ void SimRelayNode::setParameters(const QJsonObject &p)
   setCount(p.value("count").toInt(kDefaultCount));
   m_card->drop();
   m_card->setSettingsJson(p.value("card").toObject());
+  m_card->setConfirm(p.value("confirm").toBool());
 }

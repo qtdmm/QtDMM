@@ -76,13 +76,13 @@ void testCard()
   check(!card.offPending() && !card.outputOn(1) && card.state(1).relay.state == SetState::Confirmed, "off at last");
   card.silent = false;
 
-  // the emergency off: all but the exempted one; everyOne: that too
+  // ALL OFF: all but the exempted one; everyOne (the emergency off): that too
   for (int ch = 0; ch < 3; ++ch)
     card.requestOutput(ch, true);
   card.setSettings(1, { {}, "Fan", true });
   card.setArmed(true);
   card.allOff();
-  check(!card.outputOn(0) && card.outputOn(1) && !card.outputOn(2) && !card.armed(), "the emergency off, the fan stays, ARM off");
+  check(!card.outputOn(0) && card.outputOn(1) && !card.outputOn(2) && !card.armed(), "ALL OFF, the fan stays, ARM off");
   check(card.requestOutput(1, false) && !card.outputOn(1) && card.requestOutput(1, true), "by hand it goes off");
   card.allOff(true);
   check(!card.outputOn(1), "every one: the fan too");
@@ -95,9 +95,17 @@ void testCard()
   check(again.settings(1).name == "Fan" && again.settings(1).stays && !again.settings(0).stays && again.name(0) == "R1",
         "stored: " + QString::fromUtf8(QJsonDocument(stored).toJson(QJsonDocument::Compact)));
   check(card.confirmOutputOn(), "a real card asks");
+  // one relay not asked for (a lamp): stored, the others still asked
+  RelayCard::ChannelSettings lamp = card.settings(2);
+  lamp.ask = false;
+  card.setSettings(2, lamp);
+  check(card.asksBeforeOn(0) && !card.asksBeforeOn(2), "relay 3 is not asked for, relay 1 is");
+  TestCard third;
+  third.setSettingsJson(card.settingsJson());
+  check(!third.settings(2).ask && third.settings(0).ask, "not asked: stored");
   card.setArmed(true);
   card.setConfirm(false);
-  check(!card.confirmOutputOn() && !card.armed(), "unless told not to, ARM off with it");
+  check(!card.confirmOutputOn() && !card.armed() && !card.asksBeforeOn(0), "unless told not to, ARM off with it");
 
   // a connection lost: nobody knows
   card.requestOutput(0, true);
@@ -134,6 +142,10 @@ void testSimulated()
   check(back && back->relayCard() && back->relayCard()->channelCount() == 5 && back->relayCard()->name(2) == "Pump"
           && !back->relayCard()->outputOn(2) && back->outputs().size() == 4,
         "stored and back, every relay off: " + node.toJsonText());
+  check(!back->relayCard()->confirm(), "a simulation asks nothing at first");
+  card->setConfirm(true);
+  const std::unique_ptr<LogicNode> asks = LogicNode::fromJsonText(node.toJsonText());
+  check(asks && asks->relayCard()->confirm() && asks->relayCard()->asksBeforeOn(0), "asked to ask: stored");
 }
 
 void testSession()
@@ -162,8 +174,13 @@ void testSession()
   meter->setAlarms({ on });
   check(waitFor([&] { return card->outputOn(1); }, 8000) && !card->outputOn(0), "an alarm switches relay 2 on");
   check(waitFor([&] { return dev->lastReading(1).value == 1; }, 4000), "and its value is 1");
+  // exempted from ALL OFF, but not from the emergency off
+  auto *relayCard = qobject_cast<RelayCard *>(card);
+  RelayCard::ChannelSettings stays = relayCard->settings(1);
+  stays.stays = true;
+  relayCard->setSettings(1, stays);
   OutputRegistry::instance().allOff();
-  check(!card->outputOn(1), "the emergency off reaches it");
+  check(!card->outputOn(1), "the emergency off reaches it, exempted from ALL OFF or not");
   session.close(relays);
   check(OutputRegistry::instance().count() == 0, "closed: no device with outputs");
 }
