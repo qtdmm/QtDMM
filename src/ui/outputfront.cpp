@@ -3,9 +3,11 @@
 #include "ui/outputfront.h"
 
 #include <QEvent>
+#include <QCoreApplication>
 #include <QIcon>
 #include <QLabel>
 #include <QPainter>
+#include <QPixmap>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -159,6 +161,84 @@ void OutputFront::stopSending()
 }
 
 // ---------------------------------------------------------------- keys
+
+namespace
+{
+/// A toggle switch for ARM: the lever down (off) or up (on), the cap red when on.
+QIcon toggleSwitch(bool on, qreal dpr)
+{
+  const QSize size(16, 22);
+  QPixmap pm(size * dpr);
+  pm.setDevicePixelRatio(dpr);
+  pm.fill(Qt::transparent);
+  QPainter p(&pm);
+  p.setRenderHint(QPainter::Antialiasing);
+  // the plate with the bushing
+  p.setPen(QPen(QColor(0x30, 0x30, 0x30), 1));
+  p.setBrush(QColor(0x9a, 0x9d, 0xa2));
+  p.drawRoundedRect(QRectF(1.5, 6.5, 13, 9), 2, 2);
+  p.setBrush(QColor(0x50, 0x52, 0x56));
+  p.drawEllipse(QPointF(8, 11), 2.5, 2.5);
+  // the lever, from the bushing up or down, its tip a cap
+  const QPointF tip(8, on ? 2.5 : 19.5);
+  p.setPen(QPen(QColor(0xd8, 0xd8, 0xd8), 2.2, Qt::SolidLine, Qt::RoundCap));
+  p.drawLine(QPointF(8, 11), tip);
+  p.setPen(QPen(QColor(0x30, 0x30, 0x30), 1));
+  p.setBrush(on ? QColor(0xd8, 0x26, 0x26) : QColor(0x60, 0x62, 0x66));
+  p.drawEllipse(tip, 2.6, 2.6);
+  return QIcon(pm);
+}
+}
+
+QToolButton *OutputFront::makeArmKey(QWidget *parent, const QString &tip)
+{
+  auto *arm = new QToolButton(parent);
+  arm->setText(QStringLiteral("ARM"));
+  arm->setCheckable(true);
+  arm->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+  arm->setIconSize(QSize(16, 22));
+  arm->setStyleSheet(QStringLiteral("QToolButton { border: none; background: transparent; font-weight: bold; }"));
+  arm->setToolTip(tip);
+  connect(arm, &QToolButton::toggled, this, [this](bool on)
+  {
+    if (m_device)
+      m_device->setArmed(on);
+  });
+  return arm;
+}
+
+void OutputFront::showArmKey(QToolButton *arm, bool armed) const
+{
+  if (!arm)
+    return;
+  const QSignalBlocker block(arm);
+  arm->setChecked(armed);
+  arm->setIcon(toggleSwitch(armed, devicePixelRatioF()));
+}
+
+QString OutputFront::outKeyStyle(bool armed)
+{
+  return armed ? keyStyle() + QStringLiteral(" QToolButton { border: 2px solid #d82626; }") : keyStyle();
+}
+
+QToolButton *OutputFront::makeEmergencyStopKey(QWidget *parent)
+{
+  auto *stop = new QToolButton(parent);
+  stop->setText(QCoreApplication::translate("PsuFrontPanel", "E-Stop"));
+  stop->setToolTip(QCoreApplication::translate("PsuFrontPanel", "Switch the output off at once, without confirmation"));
+  stop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
+  return stop;
+}
+
+void OutputFront::lockedTip(QWidget *w, bool external, const QString &owner)
+{
+  if (!w->property("qtdmm_tip").isValid())
+    w->setProperty("qtdmm_tip", w->toolTip());
+  const QString own = w->property("qtdmm_tip").toString();
+  w->setToolTip(!external ? own
+                          : owner.isEmpty() ? QCoreApplication::translate("PsuFrontPanel", "Set from outside (EXT)")
+                                            : QCoreApplication::translate("PsuFrontPanel", "Set by %1 (EXT)").arg(owner));
+}
 
 QString OutputFront::keyStyle()
 {

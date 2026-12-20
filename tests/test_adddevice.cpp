@@ -129,9 +129,9 @@ int main(int argc, char **argv)
       kinds.findChild<QToolButton *>("ui_connection" + QString::number(AddDeviceDlg::SimKinds))->click();
       check(kinds.page() == AddDeviceDlg::KindPage
               && kinds.nodeKinds() == QList<AddDeviceDlg::Connection>({ AddDeviceDlg::Simulated, AddDeviceDlg::SimulatedPsu,
-                                                                        AddDeviceDlg::SimulatedGen })
+                                                                        AddDeviceDlg::SimulatedGen, AddDeviceDlg::SimulatedLoad })
               && kinds.markedKind() == AddDeviceDlg::Simulated,
-            "Simulated: test signals, the power supply and the generator, the signals marked");
+            "Simulated: test signals, the power supply, the generator and the load, the signals marked");
       kinds.searchKinds("ripple");
       check(kinds.nodeKinds() == QList<AddDeviceDlg::Connection>({ AddDeviceDlg::SimulatedPsu }),
             "the search within the tile's kinds: the power supply by its text");

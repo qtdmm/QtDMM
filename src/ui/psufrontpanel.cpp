@@ -25,20 +25,6 @@
 
 namespace
 {
-// a knob locked by a setpoint node says by whom; its own tooltip back after
-void lockedTip(QWidget *w, bool external, const QString &owner)
-{
-  if (!w->property("qtdmm_tip").isValid())
-    w->setProperty("qtdmm_tip", w->toolTip());
-  const QString own = w->property("qtdmm_tip").toString();
-  w->setToolTip(!external ? own
-                          : owner.isEmpty() ? QCoreApplication::translate("PsuFrontPanel", "Set from outside (EXT)")
-                                            : QCoreApplication::translate("PsuFrontPanel", "Set by %1 (EXT)").arg(owner));
-}
-}
-
-namespace
-{
 PsuLcdWidget::Mode lcdMode(PowerSupply::Mode mode)
 {
   return mode == PowerSupply::Mode::CV ? PsuLcdWidget::Mode::CV
@@ -46,30 +32,6 @@ PsuLcdWidget::Mode lcdMode(PowerSupply::Mode mode)
                                          : PsuLcdWidget::Mode::None;
 }
 
-/// A toggle switch for ARM: the lever down (off) or up (on), the cap red when on.
-QIcon toggleSwitch(bool on, qreal dpr)
-{
-  const QSize size(16, 22);
-  QPixmap pm(size * dpr);
-  pm.setDevicePixelRatio(dpr);
-  pm.fill(Qt::transparent);
-  QPainter p(&pm);
-  p.setRenderHint(QPainter::Antialiasing);
-  // the plate with the bushing
-  p.setPen(QPen(QColor(0x30, 0x30, 0x30), 1));
-  p.setBrush(QColor(0x9a, 0x9d, 0xa2));
-  p.drawRoundedRect(QRectF(1.5, 6.5, 13, 9), 2, 2);
-  p.setBrush(QColor(0x50, 0x52, 0x56));
-  p.drawEllipse(QPointF(8, 11), 2.5, 2.5);
-  // the lever, from the bushing up or down, its tip a cap
-  const QPointF tip(8, on ? 2.5 : 19.5);
-  p.setPen(QPen(QColor(0xd8, 0xd8, 0xd8), 2.2, Qt::SolidLine, Qt::RoundCap));
-  p.drawLine(QPointF(8, 11), tip);
-  p.setPen(QPen(QColor(0x30, 0x30, 0x30), 1));
-  p.setBrush(on ? QColor(0xd8, 0x26, 0x26) : QColor(0x60, 0x62, 0x66));
-  p.drawEllipse(tip, 2.6, 2.6);
-  return QIcon(pm);
-}
 }
 
 PsuFrontPanel::PsuFrontPanel(PowerSupply *supply, QWidget *parent)
@@ -277,20 +239,9 @@ void PsuFrontPanel::rebuild()
   }
   if (m_supply->confirmOutputOn())
   {
-    m_arm = new QToolButton(m_bottom);
-    m_arm->setText(QStringLiteral("ARM"));
-    m_arm->setCheckable(true);
-    m_arm->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_arm->setIconSize(QSize(16, 22));
-    m_arm->setStyleSheet(QStringLiteral("QToolButton { border: none; background: transparent; font-weight: bold; }"));
-    m_arm->setToolTip(tr("ARM: OUT switches the output on without asking. Not kept: off again after "
-                         "disconnecting, the emergency off or another bench."));
+    m_arm = makeArmKey(m_bottom, tr("ARM: OUT switches the output on without asking. Not kept: off again after "
+                                    "disconnecting, the emergency off or another bench."));
     bottom->addWidget(m_arm);
-    connect(m_arm, &QToolButton::toggled, this, [this](bool on)
-    {
-      if (m_supply)
-        m_supply->setArmed(on);
-    });
   }
   bottom->addStretch(1);
   if (shown.size() > 1)
@@ -300,10 +251,7 @@ void PsuFrontPanel::rebuild()
   else
   {
     // one channel: no All OUT off, an emergency stop instead
-    m_emergencyStop = new QToolButton(m_bottom);
-    m_emergencyStop->setText(tr("E-Stop"));
-    m_emergencyStop->setToolTip(tr("Switch the output off at once, without confirmation"));
-    m_emergencyStop->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white));
+    m_emergencyStop = makeEmergencyStopKey(m_bottom);
     bottom->addWidget(m_emergencyStop);
     connect(m_emergencyStop, &QToolButton::clicked, this, [this]
     {
@@ -322,16 +270,10 @@ void PsuFrontPanel::rebuild()
 
 void PsuFrontPanel::showArmed(bool armed)
 {
-  if (m_arm)
-  {
-    const QSignalBlocker block(m_arm);
-    m_arm->setChecked(armed);
-    m_arm->setIcon(toggleSwitch(armed, devicePixelRatioF()));
-  }
+  showArmKey(m_arm, armed);
   // armed: the OUT keys framed red, a click switches at once
-  const QString key = keyStyle();
   for (const Strip &s : std::as_const(m_strips))
-    s.out->setStyleSheet(armed ? key + QStringLiteral(" QToolButton { border: 2px solid #d82626; }") : key);
+    s.out->setStyleSheet(outKeyStyle(armed));
 }
 
 // ---------------------------------------------------------------- state

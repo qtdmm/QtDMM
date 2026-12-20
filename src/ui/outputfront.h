@@ -94,6 +94,18 @@ protected:
   bool    hasTerminal() const { return m_hasTerminal; }
   /// The key of the SCPI terminal, connected; the subclass places it (hasTerminal()).
   QToolButton *makeTerminalKey(QWidget *parent);
+  /// ARM, a toggle switch connected to the device's setArmed(), with
+  /// @p tip; the subclass places it and shows the device's ARM (showArmKey()).
+  QToolButton *makeArmKey(QWidget *parent, const QString &tip);
+  /// @p arm (may be null) as @p armed: the lever and the check, without a signal.
+  void    showArmKey(QToolButton *arm, bool armed) const;
+  /// An OUT (or IN) key's style: framed red while ARMed, a click switches at once.
+  static QString outKeyStyle(bool armed);
+  /// E-Stop, red: the subclass connects it (its pending values dropped, allOff()).
+  static QToolButton *makeEmergencyStopKey(QWidget *parent);
+  /// @p w locked by a setpoint node (@p external) says by whom (@p owner);
+  /// its own tooltip back after.
+  static void lockedTip(QWidget *w, bool external, const QString &owner);
 
   /// Where the strip of device channel @p ch is in @p strips; -1 without one.
   template <typename Strip>

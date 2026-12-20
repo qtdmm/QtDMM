@@ -18,6 +18,7 @@
 #include "ui/dialogs/formulanodedlg.h"
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
+#include "ui/dialogs/simloadnodedlg.h"
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/integralnodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
@@ -439,6 +440,11 @@ QWidget *AddDeviceDlg::buildKindPage()
          "frequency, mean - and up to 0.5 Hz the voltage itself as a curve.</p>"
          "<p>Ideal at first; frequency and amplitude errors, a cutoff and noise make it a worse one.</p>"
          "<p><b>Example:</b> the generator of the OWON SDS215S before it is there.</p>") },
+    { SimKinds, SimulatedLoad, "qtdmm-simulated", tr("Simulate"), tr("Electronic load"),
+      tr("<p>An electronic load operated on its front: constant current, voltage, resistance or power, a knob "
+         "for the setpoint and IN. It loads a source of its own - a voltage behind an internal resistance - "
+         "and gives the voltage, current and power a meter at its input reads.</p>"
+         "<p><b>Example:</b> try a battery discharge test before the load is on the bench.</p>") },
     { NodeKinds, Calculated, "qtdmm-calculated", tr("Calculate"), tr("Formula"),
       tr("<p>Computes up to 16 values from the readings of your devices with formulas of your own: "
          "a power from a voltage and a current, a resistance, a dew point.</p>"
@@ -540,6 +546,7 @@ bool AddDeviceDlg::offers(Connection connection, const DmmDecoder::DMMInfo &info
     case Simulated:
     case SimulatedPsu:
     case SimulatedGen:
+    case SimulatedLoad:
     case Calculated:
     case Integral:
     case Scripted:
@@ -559,7 +566,8 @@ bool AddDeviceDlg::hasPortPage(Connection connection)
 
 bool AddDeviceDlg::isNode(Connection connection)
 {
-  return connection == Simulated || connection == SimulatedPsu || connection == SimulatedGen || connection == Calculated
+  return connection == Simulated || connection == SimulatedPsu || connection == SimulatedGen
+         || connection == SimulatedLoad || connection == Calculated
          || connection == Integral || connection == Scripted || connection == Setpoint;
 }
 
@@ -604,6 +612,12 @@ void AddDeviceDlg::chooseConnection(Connection connection)
       {
         auto *e = new SimGenNodeEditor;
         e->load(tr("Function generator"), SimGenNode());
+        m_editor = e;
+      }
+      else if (connection == SimulatedLoad)
+      {
+        auto *e = new SimLoadNodeEditor;
+        e->load(tr("Electronic load"), SimLoadNode());
         m_editor = e;
       }
       else if (connection == Integral)
@@ -1222,6 +1236,7 @@ void AddDeviceDlg::showPage(Page page)
       m_title->setText(m_connection == Simulated      ? tr("Which values to simulate?")
                        : m_connection == SimulatedPsu ? tr("Which power supply?")
                        : m_connection == SimulatedGen ? tr("Which function generator?")
+                       : m_connection == SimulatedLoad ? tr("Which electronic load?")
                        : m_connection == Integral     ? tr("Which value to integrate?")
                        : m_connection == Scripted     ? tr("Which script computes it?")
                        : m_connection == Setpoint     ? tr("What does it set?")

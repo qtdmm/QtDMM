@@ -81,6 +81,7 @@
 #include "logic/legacynodes.h"
 #include "ui/dialogs/generatornodedlg.h"
 #include "ui/dialogs/simgennodedlg.h"
+#include "ui/dialogs/simloadnodedlg.h"
 #include "ui/dialogs/simpsunodedlg.h"
 #include "ui/dialogs/limitdlg.h"
 #include "device/transport.h"
@@ -894,7 +895,8 @@ void MainWindow::createViews()
     // meter for it; the one with nothing to show yet goes
     const NodeRunner *runner = NodeRunner::of(ctl);
     const bool outputs = ctl->powerSupply() || ctl->functionGenerator()
-                         || (runner && (runner->node()->powerSupply() || runner->node()->functionGenerator()));
+                         || (runner && (runner->node()->powerSupply() || runner->node()->functionGenerator()
+                                        || runner->node()->electronicLoad()));
     for (MeterView *meter : m_wid->meters())
       if (free(meter->value()) && !outputs)
         meter->setValue(ValueRef(0, ctl->source()));
@@ -2755,6 +2757,8 @@ void MainWindow::addDevice(int start, const ValueRef &input)
       return makeNodeEditor(SimPsuNode::kType, QString(), nullptr, tr("Power supply"));
     if (kind == AddDeviceDlg::SimulatedGen)
       return makeNodeEditor(SimGenNode::kType, QString(), nullptr, tr("Function generator"));
+    if (kind == AddDeviceDlg::SimulatedLoad)
+      return makeNodeEditor(SimLoadNode::kType, QString(), nullptr, tr("Electronic load"));
     if (kind == AddDeviceDlg::Integral)
       return makeNodeEditor(IntegralNode::kType, QString(), nullptr, QString(), input);
     if (kind == AddDeviceDlg::Scripted)
@@ -2815,7 +2819,7 @@ QList<FormulaNodeDlg::Choice> MainWindow::formulaChoices(const QString &id) cons
                : node->type() == QLatin1String(ScriptNode::kType)  ? QStringLiteral("text-x-python")
                : node->type() == QLatin1String(SetpointNode::kType) ? QStringLiteral("qtdmm-setpoint")
                : node->type() == QLatin1String(GeneratorNode::kType) || node->type() == QLatin1String(SimPsuNode::kType)
-                   || node->type() == QLatin1String(SimGenNode::kType)
+                   || node->type() == QLatin1String(SimGenNode::kType) || node->type() == QLatin1String(SimLoadNode::kType)
                  ? QStringLiteral("qtdmm-simulated")
                  : QStringLiteral("qtdmm-calculated");
     const QList<LogicNode::Output> outputs = node ? node->outputs() : QList<LogicNode::Output>();
@@ -2962,6 +2966,17 @@ NodeEditor *MainWindow::makeNodeEditor(const QString &type, const QString &id, c
     auto *editor = new GeneratorNodeEditor;
     const auto *generator = dynamic_cast<const GeneratorNode *>(stored);
     editor->load(name, generator ? *generator : GeneratorNode());
+    return editor;
+  }
+
+  if (type == QLatin1String(SimLoadNode::kType))
+  {
+    auto *editor = new SimLoadNodeEditor;
+    // no copy: the node keeps its load
+    if (const auto *load = dynamic_cast<const SimLoadNode *>(stored))
+      editor->load(name, *load);
+    else
+      editor->load(name, SimLoadNode());
     return editor;
   }
 
@@ -3177,11 +3192,13 @@ std::optional<QVariantMap> MainWindow::editNode(const QString &id, const QVarian
                         : type == QLatin1String(GeneratorNode::kType) ? tr("Simulated values")
                         : type == QLatin1String(SimPsuNode::kType)    ? tr("Power supply")
                         : type == QLatin1String(SimGenNode::kType)    ? tr("Function generator")
+                        : type == QLatin1String(SimLoadNode::kType)   ? tr("Electronic load")
                                                                        : tr("Calculated value");
   NodeDlg dlg(makeNodeEditor(type, id, stored.get(), *name), title, this);
   dlg.resize(type == QLatin1String(GeneratorNode::kType) ? QSize(760, 360)
              : type == QLatin1String(SimPsuNode::kType) ? QSize(720, 560)
              : type == QLatin1String(SimGenNode::kType) ? QSize(820, 640)
+             : type == QLatin1String(SimLoadNode::kType) ? QSize(560, 360)
              : type == QLatin1String(ScriptNode::kType) ? QSize(680, 680)
              : type == QLatin1String(SetpointNode::kType) ? QSize(640, 560)
                                                          : QSize(640, 480));
@@ -3196,6 +3213,7 @@ void MainWindow::addNode(const QString &type, const ValueRef &input)
   addDevice(type == QLatin1String(GeneratorNode::kType) ? AddDeviceDlg::Simulated
             : type == QLatin1String(SimPsuNode::kType)  ? AddDeviceDlg::SimulatedPsu
             : type == QLatin1String(SimGenNode::kType)  ? AddDeviceDlg::SimulatedGen
+            : type == QLatin1String(SimLoadNode::kType) ? AddDeviceDlg::SimulatedLoad
             : type == QLatin1String(IntegralNode::kType) ? AddDeviceDlg::Integral
             : type == QLatin1String(ScriptNode::kType)  ? AddDeviceDlg::Scripted
             : type == QLatin1String(SetpointNode::kType) ? AddDeviceDlg::Setpoint

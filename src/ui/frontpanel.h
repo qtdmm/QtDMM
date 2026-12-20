@@ -36,7 +36,8 @@ class ValueFeed;
 /// A logic node that is a device with outputs shows its own front instead
 /// of LCD and keys (OutputFront): a power supply (LogicNode::powerSupply(),
 /// PsuFrontPanel; its value k is block k, the verdict on it in that block)
-/// or a function generator (LogicNode::functionGenerator(), GenFrontPanel);
+/// or a function generator (LogicNode::functionGenerator(), GenFrontPanel)
+/// or an electronic load (LogicNode::electronicLoad(), LoadFrontPanel);
 /// colours, alarm colour, staleness, gear and fold as here.
 class FrontPanel : public QWidget
 {
