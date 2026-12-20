@@ -585,7 +585,9 @@ Ctrl+Pause switch the input off too.
 
 CR and CP are only shown: Siglent's programming guide does not say how far
 power and resistance go. A [device description](#your-own-scpi-instrument)
-with the ratings of your load sets them as well. QtDMM leaves the current and
+with the ratings of your load sets them as well. With another mode chosen on
+the load (LED) the display shows none, and no setpoint, until CC or CV is
+chosen. QtDMM leaves the current and
 voltage range (5 A or 30 A, 36 V or 150 V) as chosen on the load.
 
 Made from the programming guide; no load has been tried yet (the `*` in the

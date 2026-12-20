@@ -43,10 +43,10 @@ QSize LoadLcdWidget::grid(int channels)
   return channels <= 1 ? QSize(1, 1) : channels == 2 ? QSize(2, 1) : QSize(2, 2);
 }
 
-QString LoadLcdWidget::unitOf(Mode mode)
+QString LoadLcdWidget::unitOf(std::optional<Mode> mode)
 {
   static const QString units[] = { QStringLiteral("A"), QStringLiteral("V"), QStringLiteral("Ω"), QStringLiteral("W") };
-  return units[int(mode)];
+  return mode ? units[int(*mode)] : QString();
 }
 
 // ---------------------------------------------------------------- state
@@ -68,7 +68,7 @@ void LoadLcdWidget::setInput(int ch, bool on)
   update();
 }
 
-void LoadLcdWidget::setMode(int ch, Mode mode)
+void LoadLcdWidget::setMode(int ch, std::optional<Mode> mode)
 {
   if (valid(ch))
     m_ch[ch].mode = mode;
@@ -142,7 +142,7 @@ int LoadLcdWidget::setDigits(const Channel &c)
 
 int LoadLcdWidget::setDecimals(const State &s)
 {
-  switch (s.mode)
+  switch (s.mode.value_or(Mode::CC))
   {
     case Mode::CV: return s.spec.uDecimals;
     case Mode::CR: return s.spec.rDecimals;
@@ -162,7 +162,7 @@ QString LoadLcdWidget::text(int ch, int row) const
     case 0: return format(s.u, s.spec.uDecimals);
     case 1: return format(s.i, s.spec.iDecimals);
     case 2: return format(s.p, s.spec.pDecimals);
-    case 3: return format(showsSetpoint(ch) ? s.turned : s.setpoint, setDecimals(s));
+    case 3: return !s.mode ? QString() : format(showsSetpoint(ch) ? s.turned : s.setpoint, setDecimals(s));
     default: return QString();
   }
 }
@@ -334,7 +334,7 @@ void LoadLcdWidget::drawFlags(QPainter &p, const Block &b, const State &s) const
   };
   flag(kOn, s.input);
   for (int m = 0; m < 4; ++m)
-    flag(kModes[m], int(s.mode) == m);
+    flag(kModes[m], s.mode == Mode(m));
   flag(kExt, s.ext);
   drawSet(p, r, fontPx, s.error, showsSetpoint(ch) && blinkOn());
 }

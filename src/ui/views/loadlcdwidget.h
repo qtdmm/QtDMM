@@ -7,6 +7,8 @@
 
 #include <limits>
 
+#include <optional>
+
 #include "ui/views/channellcdpanel.h"
 
 /// The display of an electronic load: one block per channel, in the grid of
@@ -54,7 +56,8 @@ public:
   /// The measured values of channel @p ch; P from U·I when kNone.
   void setValues(int ch, double u, double i, double p = kNone);
   void setInput(int ch, bool on);
-  void setMode(int ch, Mode mode);
+  /// Nothing: a mode not known, no flag lit and no setpoint.
+  void setMode(int ch, std::optional<Mode> mode);
   void setExternal(int ch, bool on);
   /// The setpoint of the mode as the device has it.
   void setSetpoint(int ch, double value);
@@ -67,8 +70,8 @@ public:
   QString channelError(int ch) const { return valid(ch) ? m_ch[ch].error : QString(); }
   void setChannelVerdict(int ch, bool on, LimitTest::Verdict verdict = LimitTest::NoVerdict, double deviation = kNone);
 
-  /// The unit of @p mode's setpoint: "A", "V", "Ω", "W".
-  static QString unitOf(Mode mode);
+  /// The unit of @p mode's setpoint: "A", "V", "Ω", "W"; empty without one.
+  static QString unitOf(std::optional<Mode> mode);
   /// The text of row @p row (0 U, 1 I, 2 P, 3 the setpoint) of channel
   /// @p ch as shown now, empty when blank (for the tests).
   QString text(int ch, int row) const;
@@ -97,7 +100,7 @@ private:
     Channel spec;
     double u = kNone, i = kNone, p = kNone;
     bool   input = false;
-    Mode   mode = Mode::CC;
+    std::optional<Mode> mode = Mode::CC;
     bool   ext = false;
     double setpoint = kNone;     ///< the device's
     double turned = kNone;       ///< showSetpoint()

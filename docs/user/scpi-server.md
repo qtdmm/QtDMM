@@ -221,7 +221,7 @@ same setting as a power supply:
 
 | Command | What it does |
 |---|---|
-| `[SOURce[n]:]FUNCtion CURRent\|VOLTage\|RESistance\|POWer` | the mode: CC, CV, CR or CP. `FUNCtion?` answers `CURR`, `VOLT`, `RES` or `POW` |
+| `[SOURce[n]:]FUNCtion CURRent\|VOLTage\|RESistance\|POWer` | the mode: CC, CV, CR or CP. `FUNCtion?` answers `CURR`, `VOLT`, `RES` or `POW`; -230 and no answer while the load is in a mode QtDMM does not know (LED) |
 | `[SOURce[n]:]CURRent[:LEVel][:IMMediate] <A>\|MIN\|MAX` | the setpoint of CC: `CURR 2`, `CURR 2A`, `CURR 500mA` |
 | `[SOURce[n]:]VOLTage[...] <V>\|MIN\|MAX` | the setpoint of CV |
 | `[SOURce[n]:]RESistance[...] <Ω>\|MIN\|MAX` | the setpoint of CR: `RES 47`, `RES 47OHM`, `RES 4.7kOhm` (`MOHM` is mega) |

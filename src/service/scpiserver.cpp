@@ -2039,7 +2039,12 @@ QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
     if (rest.size() > 1)
       return refuse(isQuery, -113, "Undefined header");
     if (cmd.query)
-      return QString::fromLatin1(answers[int(load->state(ch).mode())]);
+    {
+      const ElectronicLoad::ChannelState st = load->state(ch);
+      if (!st.modeKnown())
+        return refuse(isQuery, -230, "Data corrupt or stale; the mode of the load is not known");
+      return QString::fromLatin1(answers[int(st.mode())]);
+    }
     if (!outputsAllowed())
       return refuseOutputs(isQuery);
     const std::optional<Mode> mode = modeOf(cmd.args.trimmed());
