@@ -92,6 +92,8 @@ public:
 
   /// Switches the output of @p ch; false when it may not be sent.
   bool    requestOutput(int ch, bool on);
+  /// Whether the output of @p ch is on, as confirmed.
+  bool    outputOn(int ch) const { return valid(ch) && common(ch).output; }
   /// Every shown output off, also while control is not allowed.
   void    allOff();
   /// The output of @p ch off, repeated until confirmed.

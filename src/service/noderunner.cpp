@@ -142,6 +142,7 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
   if (ElectronicLoad *load = m_node->electronicLoad())
   {
     OutputRegistry::instance().add(load);
+    m_ctl->setScpiElectronicLoad(load);   // FUNCtion, CURRent ..., INPut
     m_store.setSingleShot(true);
     m_store.setInterval(500);
     connect(&m_store, &QTimer::timeout, this, &NodeRunner::store, Qt::UniqueConnection);

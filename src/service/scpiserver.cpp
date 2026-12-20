@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/scpiserver.h"
 
+#include "core/electronicload.h"
 #include "core/photostore.h"
 #include "core/powersupply.h"
 #include "core/projectfolder.h"
@@ -1086,6 +1087,8 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
       supply->allOff();
     else if (FunctionGenerator *generator = dev().m_generator)
       generator->allOff();
+    else if (ElectronicLoad *load = dev().m_load)
+      load->allOff();
     return {};
   }
 
@@ -1477,7 +1480,10 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
 
   // setpoints and outputs of a power supply, as on Rigol / Keysight
   // supplies: SOURce is optional ("VOLT 5")
-  if (matches(head, "SOURce") || ((matches(head, "VOLTage") || matches(head, "CURRent")) && depth <= 4)
+  // an electronic load's RESistance and POWer the same way
+  if (matches(head, "SOURce")
+      || ((matches(head, "VOLTage") || matches(head, "CURRent") || matches(head, "RESistance") || matches(head, "POWer"))
+          && depth <= 4)
       || (matches(head, "FREQuency") && depth <= 2) || (matches(head, "FUNCtion") && depth <= 2))
     return handleSource(cmd, isQuery);
   if (matches(head, "OUTPut"))
@@ -1830,9 +1836,11 @@ int ScpiServer::channelOf(const Command &cmd, bool &isQuery, int count)
 
 QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
 {
-  // a generator (and no supply): its own commands
+  // a generator or a load (and no supply): their own commands
   if (!dev().m_supply && dev().m_generator)
     return handleGenerator(cmd, isQuery);
+  if (!dev().m_supply && dev().m_load)
+    return handleLoad(cmd, isQuery);
   // [SOURce[n]:]VOLTage|CURRent[:LEVel][:IMMediate][:AMPLitude]
   QStringList rest = cmd.path;
   if (matches(rest.first(), "SOURce"))
@@ -1910,44 +1918,150 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
 
 QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
 {
-  // OUTPut[n][:STATe] ON|OFF|1|0, of a supply or else a generator
+  // OUTPut[n][:STATe] ON|OFF|1|0, of a supply, else a generator, else a load's input
   if (cmd.path.size() > 2 || (cmd.path.size() == 2 && !matches(cmd.path[1], "STATe")))
     return refuse(isQuery, -113, "Undefined header");
-  QObject *device = nullptr;
-  int ch = -1;
-  bool current = false;
-  std::function<bool(bool)> request;
-  if (FunctionGenerator *gen = dev().m_supply ? nullptr : dev().m_generator.data())
-  {
-    ch = channelOf(cmd, isQuery, gen->channelCount());
-    if (ch < 0)
-      return {};
-    device = gen;
-    current = gen->state(ch).output;
-    request = [gen, ch](bool on) { return gen->requestOutput(ch, on); };
-  }
-  else
-  {
-    PowerSupply *supply = nullptr;
-    ch = supplyChannel(cmd, isQuery, supply);
-    if (ch < 0)
-      return {};
-    device = supply;
-    current = supply->state(ch).output;
-    request = [supply, ch](bool on) { return supply->requestOutput(ch, on); };
-  }
+  OutputDevice *device = dev().m_supply ? static_cast<OutputDevice *>(dev().m_supply.data())
+                         : dev().m_generator ? static_cast<OutputDevice *>(dev().m_generator.data())
+                                             : static_cast<OutputDevice *>(dev().m_load.data());
+  if (!device)
+    return refuse(isQuery, -241, "Hardware missing; no device with outputs");
+  const int ch = channelOf(cmd, isQuery, device->channelCount());
+  if (ch < 0)
+    return {};
+  return switchOutput(cmd, isQuery, device, ch);
+}
+
+QString ScpiServer::switchOutput(const Command &cmd, bool &isQuery, OutputDevice *device, int ch)
+{
   if (cmd.query)
-    return current ? QStringLiteral("1") : QStringLiteral("0");
+    return device->outputOn(ch) ? QStringLiteral("1") : QStringLiteral("0");
   const std::optional<bool> on = onOff(cmd.args, isQuery);
   if (!on)
     return {};
   // off is always safe; on only when allowed
   if (*on && !outputsAllowed())
     return refuseOutputs(isQuery);
-  if (!request(*on))
+  if (!device->requestOutput(ch, *on))
     return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
   dev().m_sent.insert(ch, *on ? 1 : 0);
   remember(device, ch, *on);
+  return {};
+}
+
+// ---------------------------------------------------------------------------
+// electronic loads: FUNCtion, CURRent, VOLTage, RESistance, POWer, INPut
+
+QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
+{
+  ElectronicLoad *load = dev().m_load;
+  using Mode = ElectronicLoad::Mode;
+  QStringList rest = cmd.path;
+  if (!rest.isEmpty() && matches(rest.first(), "SOURce"))
+    rest.removeFirst();
+  if (rest.isEmpty())
+    return refuse(isQuery, -113, "Undefined header");
+  const int ch = channelOf(cmd, isQuery, load->channelCount());
+  if (ch < 0)
+    return {};
+  // SOURce[n]:INPut[:STATe] ON|OFF, as on Siglent and Rigol loads (INPut
+  // alone connects the meter)
+  if (matches(rest.first(), "INPut"))
+  {
+    if (rest.size() > 2 || (rest.size() == 2 && !matches(rest[1], "STATe")))
+      return refuse(isQuery, -113, "Undefined header");
+    return switchOutput(cmd, isQuery, load, ch);
+  }
+  // the modes by the word of their setpoint
+  static const char *const words[] = { "CURRent", "VOLTage", "RESistance", "POWer" };
+  static const char *const answers[] = { "CURR", "VOLT", "RES", "POW" };
+  auto modeOf = [](const QString &word) -> std::optional<Mode>
+  {
+    for (Mode m : ElectronicLoad::kAllModes)
+      if (matches(word, words[int(m)]))
+        return m;
+    return std::nullopt;
+  };
+  // [SOURce[n]:]FUNCtion CURRent|VOLTage|RESistance|POWer
+  if (matches(rest.first(), "FUNCtion"))
+  {
+    if (rest.size() > 1)
+      return refuse(isQuery, -113, "Undefined header");
+    if (cmd.query)
+      return QString::fromLatin1(answers[int(load->state(ch).mode())]);
+    if (!outputsAllowed())
+      return refuseOutputs(isQuery);
+    const std::optional<Mode> mode = modeOf(cmd.args.trimmed());
+    if (!mode)
+      return refuse(isQuery, -224, "Illegal parameter value");
+    if (!load->channel(ch).has(*mode))
+      return refuse(isQuery, -241, "Hardware missing; the channel has no such mode");
+    if (!load->requestMode(ch, *mode))
+      return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+    remember(load, ch, std::nullopt);
+    dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
+    return {};
+  }
+  // [SOURce[n]:]CURRent|VOLTage|RESistance|POWer[:LEVel][:IMMediate]
+  const std::optional<Mode> mode = modeOf(rest.first());
+  if (!mode)
+    return refuse(isQuery, -113, "Undefined header");
+  static const char *const optional[] = { "LEVel", "IMMediate" };
+  int next = 0;
+  for (int i = 1; i < rest.size(); ++i)
+  {
+    while (next < 2 && !matches(rest[i], optional[next]))
+      ++next;
+    if (next == 2)
+      return refuse(isQuery, -113, "Undefined header");
+    ++next;
+  }
+  const ElectronicLoad::Value what = ElectronicLoad::valueOf(*mode);
+  const double lo = load->minimum(ch, what);
+  const double hi = load->maximum(ch, what);
+  const QString arg = cmd.args.trimmed().toUpper();
+  if (cmd.query && !arg.isEmpty())
+  {
+    if (matches(arg, "MINimum"))
+      return number(lo);
+    if (matches(arg, "MAXimum"))
+      return number(hi);
+    return refuse(isQuery, -224, "Illegal parameter value");
+  }
+  if (cmd.query)
+  {
+    const ElectronicLoad::Setting s = load->state(ch).at(what);
+    return number(std::isnan(s.value) ? s.requested : s.value);
+  }
+  if (!outputsAllowed())
+    return refuseOutputs(isQuery);
+  if (!load->canSet(ch, what))
+    return refuse(isQuery, -241, "Hardware missing; the channel cannot set it");
+  if (arg.isEmpty())
+    return refuse(isQuery, -109, "Missing parameter");
+  double value = 0;
+  if (matches(arg, "MINimum"))
+    value = lo;
+  else if (matches(arg, "MAXimum"))
+    value = hi;
+  else
+  {
+    // the number, with its unit if given (A, V, OHM, W)
+    static const char *const units[] = { "A", "V", "OHM", "W" };
+    QString num = arg;
+    if (num.endsWith(QLatin1String(units[int(*mode)])))
+      num.chop(int(qstrlen(units[int(*mode)])));
+    bool ok = false;
+    value = num.trimmed().toDouble(&ok);
+    if (!ok || !std::isfinite(value))
+      return refuse(isQuery, -224, "Illegal parameter value");
+  }
+  if (value < lo - 1e-9 || value > hi + 1e-9)
+    return refuse(isQuery, -222, "Data out of range");
+  if (!load->requestValue(ch, what, value))
+    return refuse(isQuery, -240, "Hardware error; the channel takes no setpoint now (hidden, external or not connected)");
+  remember(load, ch, std::nullopt);
+  dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};
 }
 
@@ -1958,9 +2072,12 @@ void ScpiServer::waitForOutputs()
   // we wait, d is not touched afterwards (the device may go meanwhile)
   const QPointer<PowerSupply> supply = d.m_supply;
   const QPointer<FunctionGenerator> generator = supply ? nullptr : d.m_generator.data();
+  const QPointer<ElectronicLoad> load = supply || generator ? nullptr : d.m_load.data();
   const QMap<int, int> sent = d.m_sent;
   d.m_sent.clear();
-  QObject *device = supply ? static_cast<QObject *>(supply.data()) : generator.data();
+  OutputDevice *device = supply ? static_cast<OutputDevice *>(supply.data())
+                         : generator ? static_cast<OutputDevice *>(generator.data())
+                                     : static_cast<OutputDevice *>(load.data());
   if (!device || sent.isEmpty())
     return;
   struct Channel
@@ -1998,6 +2115,23 @@ void ScpiServer::waitForOutputs()
       c.error = st.error;
       c.name = generator->channel(ch).name;
     }
+    else if (load)
+    {
+      const ElectronicLoad::ChannelState st = load->state(ch);
+      for (const ElectronicLoad::Value v : ElectronicLoad::kAllValues)
+      {
+        const ElectronicLoad::Setting &s = st.at(v);
+        c.pending = c.pending || s.state == ElectronicLoad::SetState::Pending;
+        if (s.state == ElectronicLoad::SetState::Failed && !c.failed)
+        {
+          c.failed = true;
+          c.error = s.error;
+        }
+      }
+      c.output = st.output;
+      c.connected = st.connected;
+      c.name = load->channel(ch).name;
+    }
     return c;
   };
   auto done = [&]
@@ -2018,17 +2152,14 @@ void ScpiServer::waitForOutputs()
     QTimer timeout;
     timeout.setSingleShot(true);
     connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
-    if (supply)
-      connect(supply, &PowerSupply::stateChanged, &loop, [&] { if (done()) loop.quit(); });
-    else
-      connect(generator, &FunctionGenerator::stateChanged, &loop, [&] { if (done()) loop.quit(); });
+    connect(device, &OutputDevice::stateChanged, &loop, [&] { if (done()) loop.quit(); });
     connect(device, &QObject::destroyed, &loop, &QEventLoop::quit);
-    timeout.start((supply ? supply->confirmTimeout() : generator->confirmTimeout()) + 500);
+    timeout.start(device->confirmTimeout() + 500);
     // another client's lines run meanwhile and set m_client; the errors below are this one's
     const quintptr client = m_client;
     loop.exec();
     m_client = client;
-    if (!supply && !generator)
+    if (!supply && !generator && !load)
     {
       pushError(-241, "Hardware missing; the device was closed");
       return;
@@ -2053,7 +2184,8 @@ void ScpiServer::waitForAllOff()
   {
     QStringList names;
     for (const auto &d : std::as_const(m_devices))
-      if (d && ((d->m_supply && d->m_supply->offPending()) || (d->m_generator && d->m_generator->offPending())))
+      if (d && ((d->m_supply && d->m_supply->offPending()) || (d->m_generator && d->m_generator->offPending())
+                || (d->m_load && d->m_load->offPending())))
         names << d->name();
     return names;
   };
@@ -2284,10 +2416,8 @@ void ScpiServer::outputsOffOf(quintptr client)
     {
       // off is always allowed, as the emergency off; also when it does not
       // read back as on yet: the "on" may still be on its way (R26-04)
-      if (auto *supply = qobject_cast<PowerSupply *>(device.data()))
-        supply->switchOff(ch);
-      else if (auto *gen = qobject_cast<FunctionGenerator *>(device.data()))
-        gen->switchOff(ch);
+      if (auto *out = qobject_cast<OutputDevice *>(device.data()))
+        out->switchOff(ch);
       else
         continue;
       ++off;

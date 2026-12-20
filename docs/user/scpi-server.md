@@ -213,6 +213,32 @@ $ lxi scpi -a localhost -p 5025 'INST:SEL "DG812";:FUNC SIN;:FREQ 10 kHz;:VOLT 1
 1
 ```
 
+## Electronic loads
+
+An electronic load QtDMM operates - for now the simulated one - takes the
+commands of a bench load (Siglent SDL, Rigol DL3000), under the same
+setting as a power supply:
+
+| Command | What it does |
+|---|---|
+| `[SOURce[n]:]FUNCtion CURRent\|VOLTage\|RESistance\|POWer` | the mode: CC, CV, CR or CP. `FUNCtion?` answers `CURR`, `VOLT`, `RES` or `POW` |
+| `[SOURce[n]:]CURRent[:LEVel][:IMMediate] <A>\|MIN\|MAX` | the setpoint of CC: `CURR 2`, `CURR 2A` |
+| `[SOURce[n]:]VOLTage[...] <V>\|MIN\|MAX` | the setpoint of CV |
+| `[SOURce[n]:]RESistance[...] <Ω>\|MIN\|MAX` | the setpoint of CR: `RES 47`, `RES 47OHM` |
+| `[SOURce[n]:]POWer[...] <W>\|MIN\|MAX` | the setpoint of CP |
+| `SOURce[n]:INPut[:STATe] ON\|OFF`, `OUTPut[n] ON\|OFF` | the input; `SOURce:INPut?`, `OUTPut?` |
+
+Each mode keeps its setpoint: setting another mode's changes nothing it
+draws until that mode is chosen. `INPut` alone, without `SOURce`, still
+connects the meter. The queries answer what the device read back;
+`*OPC?` waits for it; beyond the ratings a value is refused (-222). The
+emergency off and a client that goes switch the input off as an output.
+
+```
+$ lxi scpi -a localhost -p 5025 'INST:SEL "Electronic load";:FUNC CURR;:CURR 2;:SOUR:INP ON;*OPC?'
+1
+```
+
 ## Results
 
 A script that measures a characteristic (a diode's U/I curve, a

@@ -227,6 +227,13 @@ private:
   /// [SOURce[n]:]FREQuency, FUNCtion, VOLTage[:OFFSet] for a function
   /// generator, and its OUTPut.
   QString handleGenerator(const Command &cmd, bool &isQuery);
+  /// [SOURce[n]:]FUNCtion CURRent|VOLTage|RESistance|POWer, the setpoints
+  /// CURRent/VOLTage/RESistance/POWer[:LEVel][:IMMediate] and
+  /// SOURce[n]:INPut[:STATe] of an electronic load.
+  QString handleLoad(const Command &cmd, bool &isQuery);
+  /// Switches the input or output @p ch of @p device as OUTPut / INPut ask
+  /// (@p cmd's ON|OFF, or the state for a query).
+  QString switchOutput(const Command &cmd, bool &isQuery, OutputDevice *device, int ch);
   /// The channel of @p cmd (its largest numeric suffix) within @p count,
   /// 0-based, or -1 with -114 queued.
   int channelOf(const Command &cmd, bool &isQuery, int count);

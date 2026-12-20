@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <functional>
 
+#include "core/electronicload.h"
 #include "core/limittest.h"
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
@@ -188,6 +189,11 @@ public:
   /// VOLTage and OUTPut; none for one without.
   void setFunctionGenerator(FunctionGenerator *generator) { m_generator = generator; }
   FunctionGenerator *functionGenerator() const { return m_generator; }
+  /// The electronic load of the device, for [SOURce:]FUNCtion, the
+  /// setpoints CURRent/VOLTage/RESistance/POWer and SOURce:INPut or OUTPut
+  /// (its input); none for one without.
+  void setElectronicLoad(ElectronicLoad *load) { m_load = load; }
+  ElectronicLoad *electronicLoad() const { return m_load; }
 
 Q_SIGNALS:
   /// INITiate / ABORt: the client wants the recorder started or stopped.
@@ -218,6 +224,7 @@ private:
   Sources m_sources;
   QPointer<PowerSupply> m_supply;
   QPointer<FunctionGenerator> m_generator;
+  QPointer<ElectronicLoad> m_load;
   /// Channels (0-based) a client sent something to since the last *OPC?,
   /// with the output it asked for (-1: none, only a setpoint).
   QMap<int, int> m_sent;
