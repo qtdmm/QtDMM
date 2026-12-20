@@ -54,12 +54,15 @@ public:
   /// "continue": after all off, sets again.
   QList<Control> controls() const override;
   void    press(const QString &id) override;
+  /// Continue only while stopped by all outputs off (N1).
+  bool    enabled(const QString &id) const override { return id != QLatin1String("continue") || m_locked; }
   QJsonObject parameters() const override;
   void    setParameters(const QJsonObject &p) override;
 
   void    setFinder(Finder finder) { m_find = std::move(finder); }
-  /// Its name, for the channel it holds ("set by Ramp").
-  void    setOwnerName(const QString &name) { m_ownerName = name; }
+  /// Its name, for the channel it holds ("set by Ramp"); held already,
+  /// the channel says the new one.
+  void    setOwnerName(const QString &name);
 
   /// @name What it sets
   /// @{

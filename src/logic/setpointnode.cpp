@@ -135,6 +135,13 @@ void SetpointNode::press(const QString &id)
     m_locked = false;   // the next computation claims the channel again
 }
 
+void SetpointNode::setOwnerName(const QString &name)
+{
+  m_ownerName = name;
+  if (m_device && m_claimed)
+    m_device->claimExternal(m_channel, this, m_ownerName);
+}
+
 void SetpointNode::bind(OutputDevice *device)
 {
   if (device == m_device && (m_claimed || !device))

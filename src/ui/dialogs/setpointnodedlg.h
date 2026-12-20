@@ -5,6 +5,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 
 #include "core/valueref.h"
 #include "logic/setpointnode.h"
@@ -57,6 +58,8 @@ public:
   bool        confirmAccept(QWidget *parent) override;
 
 private:
+  /// The lower and upper limit as text, with the unit.
+  std::pair<QString, QString> limitTexts() const;
   void        fillChannels();
   void        fillQuantities();
   void        validate();

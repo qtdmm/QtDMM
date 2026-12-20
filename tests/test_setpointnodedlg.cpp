@@ -71,6 +71,8 @@ int main(int argc, char **argv)
   check(again.summary().contains("Bench supply") && again.summary().contains("CH2"), "the summary: " + again.summary());
   check(again.sets().contains("Bench supply") && again.sets().contains("CH2") && !again.sets().contains("Charger"),
         "what it sets, without its own name: " + again.sets());
+  check(again.sets().contains(QString("2") + QChar(0x00A0) + "A") && !again.sets().contains("2 A"),
+        "number and unit kept together (N4): " + again.sets());
   {
     DeviceSummary summary;
     summary.showNode(again.name(), again.model(), again.sets());

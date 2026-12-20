@@ -113,6 +113,9 @@ public:
   virtual QList<Control> controls() const { return {}; }
   /// A switch in, an LED lit.
   virtual bool checked(const QString &id) const { Q_UNUSED(id); return false; }
+  /// Whether a key or switch of controls() can be used now (a setpoint
+  /// node's Continue only while it is stopped).
+  virtual bool enabled(const QString &id) const { Q_UNUSED(id); return true; }
   /// A key or switch of controls() clicked.
   virtual void press(const QString &id) { Q_UNUSED(id); }
   /// Whether off (isOn() false) is a state of its own, kept with the entry
