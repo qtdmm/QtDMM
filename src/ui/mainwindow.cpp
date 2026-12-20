@@ -7239,7 +7239,7 @@ void MainWindow::updateControls()
     // the keys below the LCD are part of its window
     FrontPanel *panel = panelOf(win);
     m_arranger->setContentAspect(win, panel->minAspect(), panel->maxAspect(), panel->keysHeight(),
-                                 panel->readableHeight(), panel->foldHeight());
+                                 panel->readableHeight(), panel->foldHeight(), panel->isOutput());
     // the first time a panel's keys appear, the window grows for them
     if (panel->keysShown() && !m_grown.contains(panel))
     {

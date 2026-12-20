@@ -87,6 +87,8 @@ public:
   /// nullptr; as a power supply's or a generator's (else nullptr).
   OutputFront *outputPanel() const { return m_output; }
   PsuFrontPanel *supplyPanel() const;
+  /// Shows the front of a supply, generator or load, its controls folded or not.
+  bool        isOutput() const { return m_output != nullptr; }
   GenFrontPanel *generatorPanel() const;
   /// The LCD's colours (display()'s) onto the device's own LCD too.
   void        syncLook();

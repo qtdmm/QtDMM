@@ -8,6 +8,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRubberBand>
+#include <QScrollBar>
 #include <QTimer>
 #include <QtMath>
 
@@ -43,6 +44,13 @@ Node splitNode(Qt::Orientation orient, std::vector<Node> kids, std::vector<doubl
   n.kids = std::move(kids);
   n.ratios = ratios.empty() ? std::vector<double>(n.kids.size(), 1.0 / n.kids.size()) : std::move(ratios);
   return n;
+}
+
+// the same splits with the same leaves, whatever the ratios
+bool sameShape(const Node &a, const Node &b)
+{
+  return a.leaf == b.leaf && a.kids.size() == b.kids.size() && (a.isLeaf() || a.orient == b.orient)
+         && std::equal(a.kids.cbegin(), a.kids.cend(), b.kids.cbegin(), sameShape);
 }
 
 // leaf i becomes map[i]
@@ -550,20 +558,21 @@ void MdiArranger::setOrder(const QList<QMdiSubWindow *> &windows)
 }
 
 void MdiArranger::setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight,
-                                   int minHeight, int foldHeight)
+                                   int minHeight, int foldHeight, bool front)
 {
   const int i = int(m_order.indexOf(window));
   if (i < 0)
     return;
   Fit &f = m_fits[i];
   if (f.minAspect == minAspect && f.maxAspect == maxAspect && f.extraHeight == extraHeight
-      && f.minHeight == minHeight && f.foldHeight == foldHeight)
+      && f.minHeight == minHeight && f.foldHeight == foldHeight && f.front == front)
     return;
   f.minAspect = minAspect;
   f.maxAspect = maxAspect;
   f.extraHeight = extraHeight;
   f.minHeight = minHeight;
   f.foldHeight = foldHeight;
+  f.front = front;
   f.wanted = f.wanted && minHeight > 0;
   arrange();
 }
@@ -696,7 +705,7 @@ void MdiArranger::arrangeNow()
 // The instruments in a strip on top (or on the left) - as many lines as make
 // them biggest, at most 45 % of the height (40 % of the width) when there is
 // anything else - and the graph in the rest, with a table in a column on the
-// right.
+// right, or below it when that is too narrow for both.
 MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &roles, bool left, int headerHeight,
                                         int tableMinWidth, const QList<Fit> &fits, int graphMinWidth)
 {
@@ -712,12 +721,43 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
       kids.push_back(leafNode(id));
     return splitNode(o, std::move(kids));
   };
+  auto least = [&fits](const QList<int> &ids)
+  {
+    int width = 0;
+    for (int id : ids)
+      width = qMax(width, fits.value(id).leastWidth);
+    return width;
+  };
+  // whether the tables have no room beside the graph in @p width
+  const int tableLeast = least(tables);
+  auto tablesBelow = [&](int width)
+  { return !graphs.isEmpty() && tableLeast > 0 && graphMinWidth + kGap + tableLeast > width; };
   auto rest = [&](const QRect &r)
   {
     if (graphs.isEmpty())
       return line(Qt::Vertical, tables);
     if (tables.isEmpty())
       return line(Qt::Vertical, graphs);
+    if (tablesBelow(r.width()))
+    {
+      // as many beside each other as have their width
+      std::vector<Node> lines { line(Qt::Vertical, graphs) };
+      QList<int> beside;
+      int width = 0;
+      for (int id : tables)
+      {
+        const int w = fits.value(id).leastWidth;
+        if (!beside.isEmpty() && width + kGap + w > r.width())
+        {
+          lines.push_back(line(Qt::Horizontal, beside));
+          beside.clear();
+        }
+        width = beside.isEmpty() ? w : width + kGap + w;
+        beside << id;
+      }
+      lines.push_back(line(Qt::Horizontal, beside));
+      return splitNode(Qt::Vertical, std::move(lines));
+    }
     // the table's footer (buttons, statistics) must not be squeezed, but the
     // graph keeps at least half, and its own minimum (its row of buttons)
     const int tw = qMax(qMin(qMin(qMax(tableMinWidth, int(r.width() * 0.3)), r.width() / 2),
@@ -780,12 +820,17 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
   }
   // instruments on the left leave the graphs their minimum width (the row of
   // buttons above), as far as the instruments keep a useful size
+  const int per = (n + bestLines - 1) / bestLines;
   if (left && !graphs.isEmpty() && graphMinWidth > 0)
   {
-    const double room = all.width() - kGap - graphMinWidth - (tables.isEmpty() ? 0 : tableMinWidth + kGap);
-    bestExtent = qMax(qMin(bestExtent, room), qMin(bestExtent, 120.0 * bestLines));
+    int own = -kGap;   // the columns' own minimum
+    for (int first = 0; first < n; first += per)
+      own += least(inst.mid(first, per)) + kGap;
+    const bool below = tablesBelow(all.width() - kGap - own);
+    const int beside = below ? qMax(graphMinWidth, tableLeast) : graphMinWidth + (tables.isEmpty() ? 0 : tableMinWidth + kGap);
+    const double room = all.width() - kGap - beside;
+    bestExtent = qMax(qMin(bestExtent, room), qMax(qMin(bestExtent, 120.0 * bestLines), double(own)));
   }
-  const int per = (n + bestLines - 1) / bestLines;
   // the fronts with controls (a supply, a load) that get the height to be read:
   // all, as long as the graph keeps its share; else they fold them, but for
   // those the person unfolded
@@ -848,6 +893,10 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
     Node node = line(left ? Qt::Vertical : Qt::Horizontal, ids);
     if (node.isLeaf() || fits.isEmpty())
       return node;
+    // beside a supply, generator or load all alike: a display that may be wider
+    // (a setpoint) would be twice as big as what it belongs to
+    if (!left && std::any_of(ids.cbegin(), ids.cend(), [&fits](int id) { return fits.value(id).front || fits.value(id).minHeight > 0; }))
+      return node;
     const size_t n = size_t(ids.size());
     const double avail = extent - kGap * double(n - 1);
     std::vector<double> cap;
@@ -855,7 +904,7 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
     {
       const Fit f = fits.value(id);
       // its controls folded for want of height take none
-      const bool shown = readable || f.wanted || (!left && cross >= f.minHeight);
+      const bool shown = readable || f.wanted;
       const int extra = f.extraHeight - (shown ? 0 : f.foldHeight);
       double c = std::numeric_limits<double>::infinity();
       if (left && f.minAspect > 0)
@@ -902,28 +951,6 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
         if (cap[i] > cap[best])
           best = i;
       size[best] += rest;
-    }
-    if (!left)
-    {
-      // what a front with controls leaves of its even share goes to all alike,
-      // not to the display beside it alone (a setpoint with huge digits)
-      const double even = avail / double(n);
-      double leaves = 0;
-      double above = 0;
-      for (size_t i = 0; i < n; ++i)
-      {
-        if (size[i] > even)
-          above += size[i] - even;
-        else if (fits.value(ids[qsizetype(i)]).minHeight > 0)
-          leaves += even - size[i];
-      }
-      for (size_t i = 0; i < n && above > 0; ++i)
-      {
-        if (size[i] > even)
-          size[i] -= (size[i] - even) / above * leaves / double(n);
-        else if (fits.value(ids[qsizetype(i)]).minHeight > 0)
-          size[i] += (even - size[i]) / double(n);
-      }
     }
     for (size_t i = 0; i < n; ++i)
       node.ratios[i] = size[i] / avail;
@@ -1165,6 +1192,8 @@ int MdiArranger::minExtent(const Node &node, Qt::Orientation orient, Fronts fron
       if (fit.wanted || fronts == AllFronts || (fronts == LowFronts && need <= cellArea().height() * kMaxFrontShare))
         return qMax(min.height(), need);
     }
+    if (vert && fronts != NoFront && m_roles[node.leaf] == Graph)
+      return qMax(min.height(), m_graphLeast);
     return vert ? min.height() : min.width();
   }
   // along the split: all of them and the gaps; across it: the largest
@@ -1192,6 +1221,19 @@ int MdiArranger::frontsExtent(const Node &node) const
       most = qMax(most, h);
     }
   return node.orient == Qt::Vertical ? qMax(0, sum) : most;
+}
+
+bool MdiArranger::tablesBelow(const Node &node) const
+{
+  auto holds = [this](const Node &n, Role role)
+  {
+    const QList<int> ids = leaves(n);
+    return std::any_of(ids.cbegin(), ids.cend(), [this, role](int i) { return m_roles.value(i, Instrument) == role; });
+  };
+  return std::any_of(node.kids.cbegin(), node.kids.cend(), [&](const Node &kid)
+  {
+    return tablesBelow(kid) || (node.orient == Qt::Vertical && holds(kid, Table) && !holds(kid, Graph) && holds(node, Graph));
+  });
 }
 
 int MdiArranger::graphMinWidth(const QList<int> &visible) const
@@ -1255,8 +1297,18 @@ void MdiArranger::doArrange()
       f.leastHeight = minExtent(leafNode(i), Qt::Vertical);
       fits << f;
     }
-    m_root = ruleTree(m_area->viewport()->rect(), roles, left, headerHeight(), tableMinWidth(visible), fits,
-                      graphMinWidth(visible));
+    const int tableMin = tableMinWidth(visible);
+    const int graphMin = graphMinWidth(visible);
+    const QRect area = m_area->viewport()->rect();
+    m_root = ruleTree(area, roles, left, headerHeight(), tableMin, fits, graphMin);
+    // a scroll bar that comes makes the area narrower: not one arrangement
+    // with it and another one without it, back and forth
+    if (const QScrollBar *bar = m_area->verticalScrollBar();
+        m_area->verticalScrollBarPolicy() == Qt::ScrollBarAsNeeded && !bar->isVisible())
+      if (const Node narrow = ruleTree(area.adjusted(0, 0, -bar->sizeHint().width(), 0), roles, left, headerHeight(), tableMin,
+                                       fits, graphMin);
+          !sameShape(narrow, m_root))
+        m_root = narrow;
     remapLeaves(m_root, visible);
     m_hasTree = true;
   };
@@ -1311,6 +1363,10 @@ void MdiArranger::doArrange()
   const bool rule = m_mode != Fixed && !m_custom;
   const bool below = m_mode != DisplaysOnLeft
                      && std::any_of(visible.cbegin(), visible.cend(), [this](int i) { return m_roles[i] != Instrument; });
+  // tables below the graph: the area scrolls anyway, so the graph keeps its
+  // share instead of its minimum
+  const auto graphs = std::count_if(visible.cbegin(), visible.cend(), [this](int i) { return m_roles[i] == Graph; });
+  m_graphLeast = rule && tablesBelow(m_root) ? int(cellArea().height() * (1 - kMaxFrontShare) / double(graphs)) : 0;
   Fronts fronts = LowFronts;
   if (rule)
     fronts = frontsExtent(m_root) <= cellArea().height() * (below ? kMaxFrontShare : 1.0) ? AllFronts : WantedFronts;

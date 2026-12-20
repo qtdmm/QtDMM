@@ -694,6 +694,8 @@ placed:
 - **Displays on top** (the default): display and meter share a strip at the
   top, the graph takes the space below and the readings table a column on
   the right. Everything follows the size of the main window.
+  Where the table and the graph do not fit beside each other, the table
+  stands below the graph and the area scrolls.
   Displays that do not fit beside each other get a second line. A supply,
   generator or load keeps the height it needs to be read with its controls,
   as long as the displays together leave the graph 40 % of the height. In a
