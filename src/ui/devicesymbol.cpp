@@ -119,7 +119,7 @@ QPixmap unknown(QSize box, qreal devicePixelRatio, Design design)
 QPixmap ofDevice(const MyDevice &device, QSize box, qreal devicePixelRatio, Design design)
 {
   if (device.isNode() || LegacyNodes::isLegacy(device.keys))
-    return pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, box, devicePixelRatio, design);
+    return pixmap(QStringLiteral("QtDMM"), DeviceType::ofNodeModel(device.model()), box, devicePixelRatio, design);
   for (const DmmDecoder::DMMInfo &info : DmmDecoder::getDeviceConfigurations())
     if (DmmDecoder::sameModel(device.model(), info.name))
       return pixmap(info.vendor, DeviceType::of(info), box, devicePixelRatio, design);

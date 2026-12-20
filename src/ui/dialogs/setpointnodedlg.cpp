@@ -319,6 +319,17 @@ std::unique_ptr<LogicNode> SetpointNodeEditor::logicNode() const
   return node();
 }
 
+QString SetpointNodeEditor::sets() const
+{
+  if (!target())
+    return QString();
+  const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
+  const QString min = m_min->text().trimmed().isEmpty() ? tr("the device's minimum") : m_min->text().trimmed() + ' ' + unit;
+  const QString max = m_max->text().trimmed().isEmpty() ? tr("the device's maximum") : m_max->text().trimmed() + ' ' + unit;
+  return tr("%1 %2 of %3, from %4 to %5")
+    .arg(m_channel->currentText(), m_quantity->currentText(), m_target->currentText(), min, max);
+}
+
 QString SetpointNodeEditor::summary() const
 {
   const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());

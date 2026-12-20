@@ -51,6 +51,8 @@ public:
   /// What the node will do, for the question before a real device is set
   /// ("CH1 voltage of Bench supply, 0 V to 12 V").
   QString     summary() const;
+  /// The target's channel and quantity with the limits.
+  QString     sets() const override;
   /// A real device: asks whether the node may set it.
   bool        confirmAccept(QWidget *parent) override;
 
