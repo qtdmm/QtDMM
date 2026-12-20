@@ -2828,6 +2828,11 @@ QList<FormulaNodeDlg::Choice> MainWindow::formulaChoices(const QString &id) cons
       c.values << (value.isEmpty() ? tr("value %1").arg(i + 1) : value);
       c.units << (ctl ? ctl->lastReading(i).baseUnit : node ? SiPrefix::split(outputs[i].unit).baseUnit : QString());
     }
+    // the same name more than once (four "Voltage DC (V)"): told apart by number
+    const QStringList names = c.values;
+    for (int i = 0; i < c.values.size(); ++i)
+      if (names.count(names[i]) > 1)
+        c.values[i] = QStringLiteral("%1 · %2").arg(tr("value %1").arg(i + 1), names[i]);
     out << c;
   }
   return out;

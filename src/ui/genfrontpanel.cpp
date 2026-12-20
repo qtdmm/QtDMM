@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/genfrontpanel.h"
 
+#include <QCoreApplication>
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
@@ -14,6 +16,20 @@
 #include "ui/rotaryknob.h"
 #include "ui/plaintext.h"
 #include "ui/views/genlcdwidget.h"
+
+namespace
+{
+// a knob locked by a setpoint node says by whom; its own tooltip back after
+void lockedTip(QWidget *w, bool external, const QString &owner)
+{
+  if (!w->property("qtdmm_tip").isValid())
+    w->setProperty("qtdmm_tip", w->toolTip());
+  const QString own = w->property("qtdmm_tip").toString();
+  w->setToolTip(!external ? own
+                          : owner.isEmpty() ? QCoreApplication::translate("PsuFrontPanel", "Set from outside (EXT)")
+                                            : QCoreApplication::translate("PsuFrontPanel", "Set by %1 (EXT)").arg(owner));
+}
+}
 
 namespace
 {
@@ -317,6 +333,7 @@ void GenFrontPanel::showState(int ch)
     RotaryKnob *knob = s.knob[at(v)];
     s.knobBox[at(v)]->setVisible(m_generator->takes(ch, v));
     knob->setEnabled(settable);
+    lockedTip(knob, st.external, m_generator->externalName(ch));
     // the limits move with the other values (offset and amplitude) and the shape
     knob->setRange(m_generator->minimum(ch, v), m_generator->maximum(ch, v));
     // the knob follows the device once what was sent came back and nobody turns it

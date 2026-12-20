@@ -77,7 +77,8 @@ QString SetpointNode::unitOf(const QString &quantity)
 
 QList<LogicNode::Output> SetpointNode::outputs() const
 {
-  return { { QCoreApplication::translate("SetpointNode", "Setpoint"), unitOf(m_quantity), OutputKind::Value, QStringLiteral("DC") } };
+  return { { QCoreApplication::translate("SetpointNode", "Setpoint"), unitOf(m_quantity), OutputKind::Value, QStringLiteral("DC"),
+             m_decimals } };
 }
 
 void SetpointNode::setTarget(const QString &source, int channel, const QString &quantity)
@@ -122,6 +123,18 @@ void SetpointNode::setProblem(const QString &problem, const QString &brief)
   m_brief = brief;
 }
 
+QList<LogicNode::Control> SetpointNode::controls() const
+{
+  return { { QStringLiteral("continue"), QCoreApplication::translate("SetpointNode", "Continue"),
+             QCoreApplication::translate("SetpointNode", "After all outputs off: set the device again"), Control::Kind::Key } };
+}
+
+void SetpointNode::press(const QString &id)
+{
+  if (id == QLatin1String("continue"))
+    m_locked = false;   // the next computation claims the channel again
+}
+
 void SetpointNode::bind(OutputDevice *device)
 {
   if (device == m_device && (m_claimed || !device))
@@ -134,7 +147,7 @@ void SetpointNode::bind(OutputDevice *device)
       m_disarmed = QObject::connect(device, &OutputDevice::disarmed, device, [this] { m_locked = true; });
   }
   if (device && !m_locked)
-    m_claimed = device->claimExternal(m_channel, this);
+    m_claimed = device->claimExternal(m_channel, this, m_ownerName);
 }
 
 void SetpointNode::unbind()
@@ -196,6 +209,7 @@ double SetpointNode::current() const
 LogicNode::Values SetpointNode::evaluate(const Context &ctx)
 {
   setProblem(QString(), QString());
+  m_note.clear();
   OutputDevice *device = m_find ? m_find(m_target) : nullptr;
   if (!device)
   {
@@ -209,13 +223,16 @@ LogicNode::Values SetpointNode::evaluate(const Context &ctx)
     return {};
   }
   bind(device);
+  if (auto *supply = qobject_cast<PowerSupply *>(device); supply && supplyValue(m_quantity))
+    m_decimals = m_quantity == QLatin1String("current") ? supply->channel(m_channel).iDecimals : supply->channel(m_channel).uDecimals;
   if (m_locked)
   {
     // all off: until a person switches the node off and on again
     if (m_claimed)
       device->releaseExternal(m_channel, this);
     m_claimed = false;
-    setProblem(QCoreApplication::translate("SetpointNode", "Stopped by all outputs off; switch the node off and on to set again"), QCoreApplication::translate("SetpointNode", "Stopped (all off)"));
+    setProblem(QCoreApplication::translate("SetpointNode", "Stopped by all outputs off; press Continue to set again"),
+               QCoreApplication::translate("SetpointNode", "Stopped - Continue"));
     return { current() };
   }
   if (!m_claimed)
@@ -236,17 +253,17 @@ LogicNode::Values SetpointNode::evaluate(const Context &ctx)
     switch (m_gap)
     {
       case Gap::Hold:
-        setProblem(QCoreApplication::translate("SetpointNode", "No input: the last value stays"), QCoreApplication::translate("SetpointNode", "Holding"));
+        m_note = QCoreApplication::translate("SetpointNode", "No input: the last value stays");
         return { current() };
       case Gap::Fallback:
         wanted = m_fallback;
-        setProblem(QCoreApplication::translate("SetpointNode", "No input: the fallback value is set"), QCoreApplication::translate("SetpointNode", "Fallback"));
+        m_note = QCoreApplication::translate("SetpointNode", "No input: the fallback value is set");
         break;
       case Gap::Off:
         if (!m_gapOffDone)
           device->switchOff(m_channel);
         m_gapOffDone = true;
-        setProblem(QCoreApplication::translate("SetpointNode", "No input: the output was switched off"), QCoreApplication::translate("SetpointNode", "Output off"));
+        m_note = QCoreApplication::translate("SetpointNode", "No input: the output was switched off");
         return { current() };
     }
   }
@@ -255,8 +272,8 @@ LogicNode::Values SetpointNode::evaluate(const Context &ctx)
   if (wanted < lo || wanted > hi)
   {
     wanted = std::clamp(wanted, lo, hi);
-    if (m_problem.isEmpty())
-      setProblem(QCoreApplication::translate("SetpointNode", "The input is beyond the limits: set to the limit"), QCoreApplication::translate("SetpointNode", "Clamped"));
+    if (m_note.isEmpty())
+      m_note = QCoreApplication::translate("SetpointNode", "The input is beyond the limits: set to the limit");
   }
   const bool changed = !std::isfinite(m_sent) || (m_step > 0 ? std::abs(wanted - m_sent) >= m_step : wanted != m_sent);
   if (changed)

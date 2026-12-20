@@ -60,17 +60,24 @@ int main(int argc, char **argv)
   // sets the voltage, holds EXT; the knob is refused meanwhile
   {
     SetpointNode node;
+    node.setOwnerName("Ramp");
     node.setFinder(finder);
     node.setTarget("device:psu", 0, "voltage");
     const double out = run(node, 5.0);
     check(voltage(psu) == 5.0 && out == 5.0, "sets 5 V and gives it back: " + QString::number(out));
-    check(psu->state(0).external && psu->externalOwner(0) == &node, "EXT held by the node");
+    check(psu->state(0).external && psu->externalOwner(0) == &node && psu->externalName(0) == "Ramp",
+          "EXT held by the node, by its name (U8)");
+    check(node.outputs().value(0).decimals == psu->channel(0).uDecimals, "its digits: the channel's resolution (U9)");
     check(!psu->requestValue(0, PowerSupply::Value::Voltage, 7.0) && voltage(psu) == 5.0,
           "the knob (a request without the owner) is refused");
     // clamped to the node's limits
     node.setLimits(0, 6);
     run(node, 9.0);
-    check(voltage(psu) == 6.0 && node.problemBrief() == "Clamped", "9 V clamped to 6 V: " + node.problemBrief());
+    check(voltage(psu) == 6.0 && node.problem().isEmpty() && !node.note().isEmpty(),
+          "9 V clamped to 6 V: a note, no problem (U1): " + node.note());
+    run(node, 9.5);
+    run(node, 9.7);
+    check(voltage(psu) == 6.0, "still above: the limit stays (B1): " + QString::number(voltage(psu)));
     // the step: a smaller change is not sent
     node.setStep(0.5);
     run(node, 5.8);
@@ -79,7 +86,7 @@ int main(int argc, char **argv)
     check(voltage(psu) == 5.0, "a change of the step is sent");
     // a gap holds by default
     run(node, std::nullopt);
-    check(voltage(psu) == 5.0 && node.problemBrief() == "Holding", "a gap holds the last value");
+    check(voltage(psu) == 5.0 && node.problem().isEmpty() && !node.note().isEmpty(), "a gap holds the last value, a note");
     // fallback
     node.setGap(SetpointNode::Gap::Fallback);
     node.setFallback(1.0);
@@ -107,16 +114,22 @@ int main(int argc, char **argv)
     psu->allOff();
     run(node, 4.0);
     check(voltage(psu) == 3.0 && node.locked() && !psu->state(0).external, "all off stops it and frees EXT");
-    node.setOn(false);
-    run(node, 4.0);   // bypass
-    node.setOn(true);
+    check(node.problemBrief().contains("Continue"), "stopped: says Continue (U7): " + node.problemBrief());
+    node.press("continue");
     run(node, 4.0);
-    check(voltage(psu) == 4.0 && psu->state(0).external, "switched off and on: it sets again");
+    check(voltage(psu) == 4.0 && psu->state(0).external, "Continue: it sets again");
+    psu->allOff();
+    run(node, 4.5);
+    node.setOn(false);
+    run(node, 4.5);   // bypass
+    node.setOn(true);
+    run(node, 4.5);
+    check(voltage(psu) == 4.5 && psu->state(0).external, "switched off and on: it sets again too");
 
     // off: EXT let go, the value stays
     node.setOn(false);
     run(node, 2.0);
-    check(!psu->state(0).external && voltage(psu) == 4.0, "off: EXT free, the value stays");
+    check(!psu->state(0).external && voltage(psu) == 4.5, "off: EXT free, the value stays");
     check(psu->requestValue(0, PowerSupply::Value::Voltage, 2.5) && voltage(psu) == 2.5, "off: the knob works again");
   }
 

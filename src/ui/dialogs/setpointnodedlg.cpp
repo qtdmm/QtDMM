@@ -74,9 +74,19 @@ SetpointNodeEditor::SetpointNodeEditor(QWidget *parent) :
   }
   m_min->setToolTip(tr("Below it the node sets this value; empty: the device's minimum"));
   m_max->setToolTip(tr("Above it the node sets this value; empty: the device's maximum"));
+  // the unit of what it sets, after each number
+  auto unitLabel = [this]
+  {
+    auto *l = new QLabel(this);
+    l->setObjectName("ui_setpointUnit");
+    m_units << l;
+    return l;
+  };
   limits->addWidget(m_min);
+  limits->addWidget(unitLabel());
   limits->addWidget(new QLabel(tr("to"), this));
   limits->addWidget(m_max);
+  limits->addWidget(unitLabel());
   limits->addStretch(1);
   // a row of several fields: its label with the first of them as buddy
   auto *limitsLabel = new QLabel(tr("&Limits:"), this);
@@ -88,7 +98,13 @@ SetpointNodeEditor::SetpointNodeEditor(QWidget *parent) :
   m_step->setPlaceholderText(tr("any change"));
   m_step->setMaximumWidth(120);
   m_step->setToolTip(tr("A new setpoint goes to the device only when it differs by this much from the last one sent"));
-  form->addRow(tr("S&tep:"), m_step);
+  auto *stepRow = new QHBoxLayout;
+  stepRow->addWidget(m_step);
+  stepRow->addWidget(unitLabel());
+  stepRow->addStretch(1);
+  auto *stepLabel = new QLabel(tr("S&tep:"), this);
+  stepLabel->setBuddy(m_step);
+  form->addRow(stepLabel, stepRow);
 
   m_period = new QDoubleSpinBox(this);
   m_period->setObjectName("ui_setpointPeriod");
@@ -119,13 +135,19 @@ SetpointNodeEditor::SetpointNodeEditor(QWidget *parent) :
   m_fallback->setPlaceholderText(tr("e.g. 0"));
   gapRow->addWidget(m_gap);
   gapRow->addWidget(m_fallback);
+  gapRow->addWidget(unitLabel());
   gapRow->addStretch(1);
   auto *gapLabel = new QLabel(tr("Without &input:"), this);
   gapLabel->setBuddy(m_gap);
   form->addRow(gapLabel, gapRow);
 
+  auto *ramp = new QLabel(tr("A ramp or a step to set: make a formula first (Add device, Calculate, Formula) "
+                             "and choose its value here."),
+                          this);
+  ramp->setWordWrap(true);
+  top->addWidget(ramp);
   auto *note = new QLabel(tr("While the node runs, the channel shows EXT and its knob is locked. "
-                             "All outputs off stops the node until you switch it off and on again; "
+                             "All outputs off stops the node until you press Continue on it; "
                              "it never switches an output on."),
                           this);
   note->setWordWrap(true);
@@ -145,6 +167,12 @@ SetpointNodeEditor::SetpointNodeEditor(QWidget *parent) :
     validate();
   });
   connect(m_quantity, &QComboBox::currentIndexChanged, this, &SetpointNodeEditor::validate);
+  connect(m_quantity, &QComboBox::currentIndexChanged, this, [this]
+  {
+    const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
+    for (QLabel *l : std::as_const(m_units))
+      l->setText(unit);
+  });
   connect(m_gap, &QComboBox::currentIndexChanged, this, [this](int i)
   {
     m_fallback->setEnabled(i == int(SetpointNode::Gap::Fallback));
@@ -227,6 +255,9 @@ void SetpointNodeEditor::fillQuantities()
   }
   const int at = m_quantity->findData(keep);
   m_quantity->setCurrentIndex(at >= 0 ? at : 0);
+  const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
+  for (QLabel *l : std::as_const(m_units))
+    l->setText(unit);
 }
 
 void SetpointNodeEditor::load(const QString &name, const SetpointNode &node)
@@ -318,7 +349,11 @@ void SetpointNodeEditor::validate()
     problems << tr("The lower limit is above the upper one.");
   if (m_gap->currentIndex() == int(SetpointNode::Gap::Fallback) && !number(m_fallback->text()))
     problems << tr("The fallback value is no number.");
-  m_status->setText(problems.join("<br>"));
+  QStringList shown = problems;
+  // a note only: measured on the channel it sets, a control loop through the device
+  if (!m_input->value().source.isEmpty() && m_input->value().source == m_target->currentData().toString())
+    shown << tr("Note: the value comes from the device it sets - a control loop through the device.");
+  m_status->setText(shown.join("<br>"));
   setValid(problems.isEmpty());
 }
 
