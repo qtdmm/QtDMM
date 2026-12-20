@@ -1,0 +1,401 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "device/decoders/devantech.h"
+
+#include <QDateTime>
+
+#include <algorithm>
+
+#include "core/sampletypes.h"
+
+namespace
+{
+// the models (libsigrok devantech-eth008 api.c), not tried on hardware yet;
+// values: the outputs, then the inputs, at most kMaxValues
+const bool kRegistered = []
+{
+  DmmDecoder::addConfig({"Devantech", "ETH002 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 2});
+  DmmDecoder::addConfig({"Devantech", "ETH008 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 8});
+  DmmDecoder::addConfig({"Devantech", "ETH484 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 16});
+  DmmDecoder::addConfig({"Devantech", "ETH8020 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 16});
+  DmmDecoder::addConfig({"Devantech", "ETH1610 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 16});
+  DmmDecoder::addConfig({"Devantech", "WIFI002 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 2});
+  DmmDecoder::addConfig({"Devantech", "WIFI008 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 8});
+  DmmDecoder::addConfig({"Devantech", "WIFI484 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 16});
+  DmmDecoder::addConfig({"Devantech", "WIFI8020 *", "", 0, FrameFormat::DevantechEth, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 16});
+  return true;
+}();
+
+enum Command : quint8
+{
+  ModuleInfo = 0x10,
+  Active = 0x20,
+  Inactive = 0x21,
+  GetOutputs = 0x24,
+  GetInputs = 0x25,
+  AnalogInput = 0x32,
+  Password = 0x79,
+  UnlockTime = 0x7A,
+};
+constexpr int kNoPassword = 255;
+constexpr qint64 kLoginEveryMs = 20000;   ///< the card locks again after 30 s idle
+constexpr qint64 kOffAgainMs = 1000;      ///< an off sent: not again before its read
+
+qint64 now()
+{
+  return QDateTime::currentMSecsSinceEpoch();
+}
+}   // namespace
+
+QList<int> DecoderDevantech::Model::outputBits() const
+{
+  QList<int> bits;
+  for (int b = 0; b < outputs; ++b)
+    if (!(missing & (1u << b)))
+      bits << b;
+  return bits;
+}
+
+const QList<DecoderDevantech::Model> &DecoderDevantech::models()
+{
+  static const QList<Model> list = {
+    { 18, "ETH002", 2, 0, 0, 1, 0, 0 },
+    { 19, "ETH008", 8, 0, 0, 1, 0, 0 },
+    { 20, "ETH484", 16, 8, 4, 2, 2, 0x00f0 },
+    { 21, "ETH8020", 20, 8, 8, 3, 4, 0 },
+    { 22, "WIFI484", 16, 8, 4, 2, 2, 0x00f0 },
+    { 24, "WIFI8020", 20, 8, 8, 3, 4, 0 },
+    { 26, "WIFI002", 2, 0, 0, 1, 0, 0 },
+    { 28, "WIFI008", 8, 0, 0, 1, 0, 0 },
+    { 52, "ETH1610", 10, 16, 16, 2, 2, 0 },
+  };
+  return list;
+}
+
+const DecoderDevantech::Model *DecoderDevantech::modelNamed(const QString &name)
+{
+  // "Devantech ETH008 *", "ETH008 *" or "ETH008"
+  QString n = name.trimmed();
+  if (n.endsWith(QLatin1String(" *")))
+    n.chop(2);
+  n = n.section(' ', -1);
+  for (const Model &m : models())
+    if (n.compare(QLatin1String(m.name), Qt::CaseInsensitive) == 0)
+      return &m;
+  return nullptr;
+}
+
+const DecoderDevantech::Model *DecoderDevantech::modelOf(int id)
+{
+  for (const Model &m : models())
+    if (m.id == id)
+      return &m;
+  return nullptr;
+}
+
+DecoderDevantech::DecoderDevantech(FrameFormat::DataFormat df) : DmmDecoder(df)
+{
+  setModel(QString());
+}
+
+void DecoderDevantech::setModel(const QString &model)
+{
+  const Model *m = modelNamed(model);
+  QMutexLocker lock(&m_mutex);
+  m_model = m ? m : modelOf(19);   // the ETH008 when not told
+  m_analog = QList<int>(m_model->analogInputs, -1);
+}
+
+void DecoderDevantech::setPassword(const QString &password)
+{
+  QMutexLocker lock(&m_mutex);
+  m_password = password;
+  m_refused = false;
+}
+
+bool DecoderDevantech::checkFormat(const char *data, size_t idx)
+{
+  Q_UNUSED(data);
+  Q_UNUSED(idx);
+  return true;   // cut by the pause, any bytes
+}
+
+QByteArray DecoderDevantech::relayRequest(int bit, bool on)
+{
+  // relay n (from 1) for good: no pulse time
+  QByteArray request;
+  request.append(char(on ? Active : Inactive)).append(char(bit + 1)).append(char(0));
+  return request;
+}
+
+void DecoderDevantech::queueRelay(int bit, bool on)
+{
+  QMutexLocker lock(&m_mutex);
+  m_writes.removeIf([bit](const Request &r) { return r.bit == bit; });
+  m_writes.enqueue({ Asked::Relay, bit, relayRequest(bit, on) });
+}
+
+void DecoderDevantech::queueOff(int bit, bool dropWrites)
+{
+  QMutexLocker lock(&m_mutex);
+  m_writes.removeIf([dropWrites, bit](const Request &r) { return dropWrites || r.bit == bit; });
+  // one waiting keeps its place, and one sent within a second is not sent
+  // again: the offs repeated until confirmed (OffKeeper) must leave room
+  // for the read that confirms them
+  const bool waiting = std::any_of(m_urgent.cbegin(), m_urgent.cend(), [bit](const Request &r) { return r.bit == bit; });
+  if (!waiting && now() - m_offSent.value(bit, -kOffAgainMs) >= kOffAgainMs)
+    m_urgent.enqueue({ Asked::Relay, bit, relayRequest(bit, false) });
+}
+
+QByteArray DecoderDevantech::urgentRequest() const
+{
+  QMutexLocker lock(&m_mutex);
+  // after an off the read that confirms it, then the next off
+  if (m_urgent.isEmpty() || m_readDue)
+    return QByteArray();
+  // an off goes before everything, also before a login it may need: a
+  // card with a password refuses it then, and the off stays wanted
+  const Request off = m_urgent.dequeue();
+  m_offSent[off.bit] = now();
+  m_readDue = true;
+  return ask(off);
+}
+
+void DecoderDevantech::connectionClosed()
+{
+  // a relay asked before must not switch when the card is back
+  QMutexLocker lock(&m_mutex);
+  m_writes.clear();
+  m_urgent.clear();
+  m_asked.clear();
+  m_offSent.clear();
+  m_readDue = false;
+  m_identified = false;
+  m_unlockKnown = false;
+  m_locked = false;
+  m_loginAt = -1;
+  m_outputsKnown = false;
+}
+
+DecoderDevantech::Request DecoderDevantech::next() const
+{
+  // who it is first, then whether it wants a password
+  if (!m_identified)
+    return { Asked::Info, -1, QByteArray(1, char(ModuleInfo)) };
+  if (!m_unlockKnown)
+    return { Asked::Unlock, -1, QByteArray(1, char(UnlockTime)) };
+  if (m_locked && !m_password.isEmpty() && !m_refused && (m_loginAt < 0 || now() - m_loginAt > kLoginEveryMs))
+    return { Asked::Login, -1, QByteArray(1, char(Password)) + m_password.toLatin1() };
+  if (m_readDue)
+  {
+    m_readDue = false;
+    return { Asked::Outputs, -1, QByteArray(1, char(GetOutputs)) };
+  }
+  if (!m_writes.isEmpty())
+    return m_writes.dequeue();
+  // the outputs every other poll, the inputs in between
+  const int inputs = (m_model->digitalInputs > 0 ? 1 : 0) + m_model->analogInputs;
+  const int turn = inputs > 0 ? m_turn++ % (2 * inputs) : 0;
+  if (turn % 2 == 0)
+    return { Asked::Outputs, -1, QByteArray(1, char(GetOutputs)) };
+  int which = turn / 2;
+  if (m_model->digitalInputs > 0)
+  {
+    if (which == 0)
+      return { Asked::Inputs, -1, QByteArray(1, char(GetInputs)) };
+    --which;
+  }
+  QByteArray analog;
+  analog.append(char(AnalogInput)).append(char(which + 1));
+  return { Asked::Analog, which, analog };
+}
+
+QByteArray DecoderDevantech::ask(Request r) const
+{
+  r.at = now();
+  m_asked.enqueue(r);
+  return r.bytes;
+}
+
+QByteArray DecoderDevantech::pollRequest() const
+{
+  QMutexLocker lock(&m_mutex);
+  return ask(next());
+}
+
+int DecoderDevantech::answerLength(Asked asked) const
+{
+  switch (asked)
+  {
+    case Asked::Info:    return 3;
+    case Asked::Outputs: return m_model->outputBytes;
+    case Asked::Inputs:  return m_model->inputBytes;
+    case Asked::Analog:  return 2;
+    case Asked::Unlock:
+    case Asked::Login:
+    case Asked::Relay:   return 1;
+    case Asked::None:    break;
+  }
+  return 0;
+}
+
+DmmDecoder::DmmResponse DecoderDevantech::reading() const
+{
+  DmmResponse r;
+  r.channels.clear();
+  int id = 0;
+  for (int bit : m_model->outputBits())
+  {
+    DmmChannel c;
+    c.id = id++;
+    c.dval = (m_outputs >> bit) & 1;
+    c.val = QString::number(int(c.dval));
+    c.special = QStringLiteral("DC");
+    c.name = tr("Relay %1").arg(bit + 1);
+    r.channels << c;
+  }
+  for (int k = 0; k < m_model->digitalInputs; ++k)
+  {
+    DmmChannel c;
+    c.id = id++;
+    c.dval = (m_inputs >> k) & 1;
+    c.val = QString::number(int(c.dval));
+    c.special = QStringLiteral("DC");
+    c.name = tr("Input %1").arg(k + 1);
+    r.channels << c;
+  }
+  for (int k = 0; k < m_model->analogInputs; ++k)
+  {
+    DmmChannel c;
+    c.id = id++;
+    // raw ADC counts: the full scale differs by model and firmware
+    c.dval = m_analog.value(k, -1) < 0 ? 0 : m_analog[k];
+    c.val = m_analog.value(k, -1) < 0 ? QString() : QString::number(m_analog[k]);
+    c.special = QStringLiteral("DC");
+    c.name = tr("Analog %1").arg(k + 1);
+    r.channels << c;
+  }
+  r.channels = r.channels.mid(0, kMaxValues);   // the outputs first
+  return r;
+}
+
+std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray &data, int id)
+{
+  Q_UNUSED(id);
+  // the answers in the frame, to the questions in turn
+  QList<std::pair<Request, QByteArray>> answers;
+  {
+    QMutexLocker lock(&m_mutex);
+    // a question unanswered for a second was lost: asked again by the poll
+    while (!m_asked.isEmpty() && now() - m_asked.head().at > 1000)
+      m_asked.dequeue();
+    int pos = 0;
+    while (pos < data.size() && !m_asked.isEmpty())
+    {
+      const int length = answerLength(m_asked.head().asked);
+      if (length <= 0 || pos + length > data.size())
+        break;
+      answers << std::pair { m_asked.dequeue(), data.mid(pos, length) };
+      pos += length;
+    }
+    if (pos != data.size())
+    {
+      // does not fit what was asked: anew from the next question on
+      m_asked.clear();
+      return std::nullopt;
+    }
+  }
+  bool outputs = false;
+  for (const auto &[request, answer] : answers)
+    outputs = take(request, answer) || outputs;
+  if (!outputs)
+    return std::nullopt;
+  QMutexLocker lock(&m_mutex);
+  return reading();
+}
+
+bool DecoderDevantech::take(const Request &asked, const QByteArray &data)
+{
+  auto byte = [&data](int i) { return int(quint8(data.at(i))); };
+  switch (asked.asked)
+  {
+    case Asked::None:
+      return false;
+    case Asked::Info:
+    {
+      {
+        QMutexLocker lock(&m_mutex);
+        m_identified = true;
+        if (const Model *m = modelOf(byte(0)))
+        {
+          m_model = m;   // the card says what it is, whatever was chosen
+          m_analog = QList<int>(m->analogInputs, -1);
+        }
+      }
+      Q_EMIT identified(byte(0), byte(1), byte(2));
+      return false;
+    }
+    case Asked::Unlock:
+    {
+      QMutexLocker lock(&m_mutex);
+      m_unlockKnown = true;
+      m_locked = byte(0) != kNoPassword;
+      return false;
+    }
+    case Asked::Login:
+    {
+      QMutexLocker lock(&m_mutex);
+      m_loginAt = now();
+      m_refused = byte(0) != 1;
+      return false;
+    }
+    case Asked::Relay:
+    {
+      if (byte(0) != 0)
+      {
+        bool refused = false;
+        bool noPassword = false;
+        {
+          QMutexLocker lock(&m_mutex);
+          refused = m_refused;
+          noPassword = m_locked && m_password.isEmpty();
+        }
+        Q_EMIT relayRefused(asked.bit, refused      ? tr("the card refused the password")
+                                       : noPassword ? tr("the card wants a password (its TCP/IP password)")
+                                                    : tr("the card refused it"));
+      }
+      return false;   // done: the next read of the outputs confirms it
+    }
+    case Asked::Outputs:
+    {
+      quint32 bits = 0;
+      {
+        QMutexLocker lock(&m_mutex);
+        for (int i = 0; i < data.size(); ++i)
+          bits |= quint32(byte(i)) << (8 * i);   // little endian
+        bits &= ~m_model->missing;
+        m_outputs = bits;
+        m_outputsKnown = true;
+      }
+      Q_EMIT relayStates(bits);
+      return true;
+    }
+    case Asked::Inputs:
+    {
+      QMutexLocker lock(&m_mutex);
+      quint32 bits = 0;
+      for (int i = 0; i < data.size(); ++i)
+        bits = bits << 8 | quint32(byte(i));   // big endian
+      m_inputs = bits;
+      return false;
+    }
+    case Asked::Analog:
+    {
+      QMutexLocker lock(&m_mutex);
+      if (asked.bit >= 0 && asked.bit < m_analog.size())
+        m_analog[asked.bit] = byte(0) << 8 | byte(1);
+      return false;
+    }
+  }
+  return false;
+}

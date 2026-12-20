@@ -109,6 +109,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
       return FunctionGenerator;
     case FrameFormat::ScpiLoad:
       return ElectronicLoad;
+    case FrameFormat::DevantechEth:
+      return Relay;
     case FrameFormat::QtDMMRemote:
       return Virtual;
     case FrameFormat::Invalid:

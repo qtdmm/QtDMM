@@ -8,6 +8,7 @@
 #include "device/transports/hidserial.h"
 #include "device/transports/hidholtek.h"
 #include "device/transports/modbustcp.h"
+#include "device/transports/rawtcp.h"
 #include "device/transports/rfc2217serial.h"
 #include "device/transports/sigrok.h"
 #include "device/instrument/instrumentdevice.h"
@@ -31,6 +32,7 @@ bool Transport::create(const DmmDecoder::DMMInfo &spec, PortType t, QString devi
     case PortType::Sigrok: m_port = new SigrokDevice(spec,device);       break;
     case PortType::RFC2217:m_port = new RFC2217SerialDevice(spec,device);break;
     case PortType::ModbusTcp: m_port = new ModbusTcpDevice(spec, device); break;
+    case PortType::RawTcp: m_port = new RawTcpDevice(spec, device); break;
     case PortType::Instrument: m_port = new InstrumentDevice(device);     break;
 #ifdef QTDMM_WITH_BLE
     case PortType::Ble:    m_port = new BleAdvertisementDevice(spec, device); break;
@@ -86,6 +88,7 @@ Transport::PortType Transport::str2portType(const QString str)
   if (str.toLower() == "sigrok")  return PortType::Sigrok;
   if (str.toLower() == "rfc2217") return PortType::RFC2217;
   if (str.toLower() == "modbustcp") return PortType::ModbusTcp;
+  if (str.toLower() == "tcp")     return PortType::RawTcp;
   if (str.toLower() == "ble")     return PortType::Ble;
   if (str.toLower() == "blegatt") return PortType::BleGatt;
   if (InstrumentAddress::isInstrument(str)) return PortType::Instrument;   // "usbtmc", "tcpip", a VISA name

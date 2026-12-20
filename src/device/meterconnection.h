@@ -98,6 +98,11 @@ public:
   bool    queueSupplyWrite(int setting, double value);
   /// A Modbus supply's output off at once, as queueScpiOff().
   bool    queueSupplyOff(bool dropWrites);
+  /// A relay card (Devantech): output @p bit on or off before the next
+  /// poll; false when the decoder is none or the port closed.
+  bool    queueRelay(int bit, bool on);
+  /// A relay card's output @p bit off at once, as queueScpiOff().
+  bool    queueRelayOff(int bit, bool dropWrites);
   /// The keys the meter has (DmmDecoder::keysOf());
   /// empty for a meter without.
   QStringList keys() const;
@@ -177,6 +182,12 @@ Q_SIGNALS:
   void    supplySetpoints(double voltage, double current);
   /// A Modbus supply refused writing @p setting (DecoderRDTech::Setting).
   void    supplyWriteRefused(int setting, const QString &why);
+  /// A relay card's outputs after each read, one bit each (DecoderDevantech).
+  void    relayStates(quint32 bits);
+  /// A relay card refused to switch output @p bit.
+  void    relayRefused(int bit, const QString &why);
+  /// A relay card's module info: its id, hardware and firmware version.
+  void    relayCardIdentified(int id, int hardware, int firmware);
   /// One value of a decoded reading, once per DmmDecoder::DmmChannel of the
   /// frame; the parameters mirror the channel and the frame's annunciators.
   void    value(double dval, const QString &val, const QString &unit, const QString &special,

@@ -19,6 +19,7 @@ struct MyDevice
   QVariantMap keys;    ///< the meter keys that belong to it (DeviceLibrary::entryKeys())
   QString     alarms;     ///< its alarms (Alarm::listToJson()), empty when none were set
   QString     limitTest;  ///< its PASS/FAIL test (LimitTest::toJsonText()), empty when none was set
+  QString     outputs;    ///< its outputs' settings (a relay card's names ...), JSON; empty when none
 
   QString model() const { return keys.value("DMM/model").toString(); }
   /// A logic node (a formula ...), not a meter: its keys are the model and
@@ -77,6 +78,9 @@ public:
   /// (MyDevice::alarms, limitTest; empty removes them). They are not meter
   /// keys: update() and tidy() keep them.
   bool        setRules(const QString &id, const QString &alarms, const QString &limitTest);
+  /// The settings of the device's outputs (MyDevice::outputs: a relay
+  /// card's names, exemptions; empty removes them), kept as the rules are.
+  bool        setOutputs(const QString &id, const QString &outputs);
 
   /// Of the meter keys @p keys those that belong to a device: model, data
   /// format, display and the place always, then what the way of connecting

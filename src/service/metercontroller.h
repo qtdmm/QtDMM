@@ -89,8 +89,15 @@ public:
   FunctionGenerator      *functionGenerator() const { return m_generator; }
   /// The device's electronic load, if it is one (not a node's).
   ElectronicLoad         *electronicLoad() const { return m_load; }
-  /// Whichever of the three it has; nullptr: none.
+  /// The device's relay card, if it is one (not a node's).
+  RelayCard              *relayCard() const { return m_relays; }
+  /// Whichever of these it has; nullptr: none.
   OutputDevice           *outputDevice() const;
+  /// The settings of the relays (names, exempted ...) as stored with the
+  /// device's entry (RelayCard::settingsJson()); given to the card now and
+  /// to one made later (another model chosen).
+  void                    setRelaySettings(const QJsonObject &settings);
+  QJsonObject             relaySettings() const { return m_relaySettings; }
   /// An output of it was asked off and the device has not confirmed it:
   /// closing it now would drop the command.
   bool                    offPending() const;
@@ -271,6 +278,8 @@ public Q_SLOTS:
   void        acknowledgeAlarms();
 
 Q_SIGNALS:
+  /// The relays' settings changed on the card (the front, SCPI): for the entry.
+  void                    relaySettingsChanged(const QJsonObject &settings);
   /// A reading, after min/max; overload and prefix already worked out.
   void        reading(const Reading &reading);
   /// A new minimum (@p value in SI base units, @p text and @p unit as the
@@ -376,6 +385,8 @@ private:
   PowerSupply                     *m_powerSupply = nullptr; ///< child device output front, if supported
   FunctionGenerator               *m_generator = nullptr;   ///< child, the device's generator, if it has one
   ElectronicLoad                  *m_load = nullptr;        ///< child, the device's electronic load, if it is one
+  RelayCard                       *m_relays = nullptr;      ///< child, the device's relay card, if it is one
+  QJsonObject                      m_relaySettings;         ///< setRelaySettings()
   DmmDecoder::DMMInfo             m_nodeInfo;
   MeterConnection::LinkState      m_nodeState = MeterConnection::LinkState::Closed;
   QString                         m_nodeError;

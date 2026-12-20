@@ -197,6 +197,15 @@ QMenu *RelayFrontPanel::makeTileMenu(int k, QWidget *parent)
   {
     changeSettings(ch, [](RelayCard::ChannelSettings &c) { c.shown = false; });
   });
+  // a real card has no table of its relays in its settings: back from here
+  QAction *showAll = menu->addAction(tr("&Show all relays"));
+  showAll->setObjectName("ui_relayShowAll");
+  showAll->setEnabled(m_shown.size() < m_card->channelCount());
+  connect(showAll, &QAction::triggered, this, [this]
+  {
+    for (int c = 0; m_card && c < m_card->channelCount(); ++c)
+      changeSettings(c, [](RelayCard::ChannelSettings &s) { s.shown = true; });
+  });
   return menu;
 }
 

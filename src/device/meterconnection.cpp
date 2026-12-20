@@ -46,6 +46,7 @@
 #include "device/decoders/korad.h"
 #include "device/decoders/oksupply.h"
 #include "device/decoders/owon_spm.h"
+#include "device/decoders/devantech.h"
 #include "device/decoders/rdtech.h"
 
 #include <stdio.h>
@@ -191,6 +192,12 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
         Q_EMIT supplyWriteRefused(int(setting), why);
       });
     }
+    if (auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get()))
+    {
+      connect(relays, &DecoderDevantech::relayStates, this, &MeterConnection::relayStates);
+      connect(relays, &DecoderDevantech::relayRefused, this, &MeterConnection::relayRefused);
+      connect(relays, &DecoderDevantech::identified, this, &MeterConnection::relayCardIdentified);
+    }
     if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
     {
       connect(korad, &DecoderKorad::answerReceived, this, &MeterConnection::scpiAnswer);
@@ -274,6 +281,24 @@ bool MeterConnection::queueSupplyOff(bool dropWrites)
   if (!rdtech || !isOpen())
     return false;
   rdtech->queueOff(dropWrites);
+  return true;
+}
+
+bool MeterConnection::queueRelay(int bit, bool on)
+{
+  auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get());
+  if (!relays || !isOpen())
+    return false;
+  relays->queueRelay(bit, on);
+  return true;
+}
+
+bool MeterConnection::queueRelayOff(int bit, bool dropWrites)
+{
+  auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get());
+  if (!relays || !isOpen())
+    return false;
+  relays->queueOff(bit, dropWrites);
   return true;
 }
 
@@ -381,7 +406,7 @@ bool MeterConnection::openPort()
 
   if (m_portHandler->port() && !m_portHandler->port()->open(QIODevice::ReadWrite))
   {
-    if (m_portType == Transport::PortType::RFC2217 || m_portType == Transport::PortType::ModbusTcp
+    if (m_portType == Transport::PortType::RFC2217 || m_portType == Transport::PortType::ModbusTcp || m_portType == Transport::PortType::RawTcp
         || m_portType == Transport::PortType::HidHoltek || m_portType == Transport::PortType::Ble || m_portType == Transport::PortType::BleGatt
         || m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::Instrument)
     {
@@ -573,6 +598,7 @@ QString MeterConnection::connectedMessage() const
       break;
     case Transport::PortType::RFC2217:
     case Transport::PortType::ModbusTcp:
+    case Transport::PortType::RawTcp:
       way = tr("network");
       break;
     case Transport::PortType::Sigrok:

@@ -264,6 +264,7 @@ void FrontPanel::followOutputs()
     supply = m_ctl->powerSupply();
     generator = m_ctl->functionGenerator();
     load = m_ctl->electronicLoad();
+    relays = m_ctl->relayCard();
   }
   QObject *device = supply      ? static_cast<QObject *>(supply)
                     : generator ? static_cast<QObject *>(generator)

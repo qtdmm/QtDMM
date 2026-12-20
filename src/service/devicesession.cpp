@@ -5,6 +5,7 @@
 #include "logic/legacynodes.h"
 #include "service/noderunner.h"
 
+#include <QJsonDocument>
 #include <QDateTime>
 
 #include <algorithm>
@@ -453,6 +454,13 @@ void DeviceSession::applyRules(MeterController *ctl, const QString &id)
   };
   connect(ctl, &MeterController::alarmsChanged, this, store);
   connect(ctl, &MeterController::limitTestChanged, this, store);
+  // a relay card's names and exemptions
+  ctl->setRelaySettings(QJsonDocument::fromJson(entry ? entry->outputs.toUtf8() : QByteArray()).object());
+  connect(ctl, &MeterController::relaySettingsChanged, this, [this, id](const QJsonObject &settings)
+  {
+    if (m_library)
+      m_library->setOutputs(id, QString::fromUtf8(QJsonDocument(settings).toJson(QJsonDocument::Compact)));
+  });
 }
 
 bool DeviceSession::close(const QString &id, QString *error)

@@ -23,11 +23,13 @@ const QString kPrefix = QStringLiteral("device-");
 
 const QString kAlarmsKey = QStringLiteral("Alarms/list");
 const QString kLimitKey = QStringLiteral("Limits/test");
+const QString kOutputsKey = QStringLiteral("Outputs/settings");
 
 // the keys of an entry that are its own, not the meter's: also its rules
 bool ownKey(const QString &key)
 {
-  return key == QLatin1String("name") || key == QLatin1String("order") || key == kAlarmsKey || key == kLimitKey;
+  return key == QLatin1String("name") || key == QLatin1String("order") || key == kAlarmsKey || key == kLimitKey
+         || key == kOutputsKey;
 }
 
 std::function<QString(const QString &)> g_modelTransport;
@@ -382,6 +384,7 @@ QList<MyDevice> DeviceLibrary::entries(QSettings &s)
     d.order = s.value("order", 0).toInt();
     d.alarms = s.value(kAlarmsKey).toString();
     d.limitTest = s.value(kLimitKey).toString();
+    d.outputs = s.value(kOutputsKey).toString();
     for (const QString &key : s.allKeys())
       if (!ownKey(key))
         d.keys.insert(key, s.value(key));
@@ -460,6 +463,30 @@ bool DeviceLibrary::setRules(const QString &id, const QString &alarms, const QSt
   {
     const std::optional<MyDevice> e = findIn(disk, id);
     return e && e->alarms == alarms && e->limitTest == limitTest;
+  });
+  Q_EMIT changed();
+  return ok;
+}
+
+bool DeviceLibrary::setOutputs(const QString &id, const QString &outputs)
+{
+  const std::optional<MyDevice> d = find(id);
+  if (!d)
+    return false;
+  if (d->outputs == outputs)
+    return true;
+  const bool ok = write([&](QSettings &s)
+  {
+    s.beginGroup(kPrefix + id);
+    if (outputs.isEmpty())
+      s.remove(kOutputsKey);
+    else
+      s.setValue(kOutputsKey, outputs);
+    s.endGroup();
+  }, [&](const QList<MyDevice> &disk)
+  {
+    const std::optional<MyDevice> e = findIn(disk, id);
+    return e && e->outputs == outputs;
   });
   Q_EMIT changed();
   return ok;
@@ -550,6 +577,8 @@ QString DeviceLibrary::duplicate(const QString &id)
   const QString copy = add(uniqueName(d->name), d->keys);
   if (!copy.isEmpty() && (!d->alarms.isEmpty() || !d->limitTest.isEmpty()))
     setRules(copy, d->alarms, d->limitTest);
+  if (!copy.isEmpty() && !d->outputs.isEmpty())
+    setOutputs(copy, d->outputs);
   // right after the original
   QStringList ids;
   for (const MyDevice &e : list())

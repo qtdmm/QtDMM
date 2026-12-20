@@ -39,6 +39,7 @@
 #include "service/jds6600generator.h"
 #include "service/scpifunctiongenerator.h"
 #include "device/decoders/rdtech.h"
+#include "service/devantechrelaycard.h"
 #include "service/rdtechpowersupply.h"
 #include "service/scpipowersupply.h"
 #include "service/siglentsdggenerator.h"
@@ -433,7 +434,9 @@ OutputDevice *MeterController::outputDevice() const
     return m_powerSupply;
   if (m_generator)
     return m_generator;
-  return m_load;
+  if (m_load)
+    return m_load;
+  return m_relays;
 }
 
 bool MeterController::offPending() const
@@ -560,11 +563,27 @@ void MeterController::setupPowerSupply()
   else if (const ScpiLoad *described = describedLoad(m_dmm))
     m_load = new ScpiElectronicLoad(m_dmm, *described, this);
   m_scpiDevice->setElectronicLoad(m_load);   // FUNCtion, CURRent ..., INPut
+  delete m_relays;
+  m_relays = nullptr;
+  if (m_dmm && m_dmm->format() == FrameFormat::DevantechEth)
+  {
+    m_relays = new DevantechRelayCard(m_dmm, m_dmm->dmmInfo().model, this);
+    // the names and exemptions of the entry, and back to it when changed
+    m_relays->setSettingsJson(m_relaySettings);
+    connect(m_relays, &RelayCard::settingsChanged, this, [this]
+    {
+      m_relaySettings = m_relays->settingsJson();
+      Q_EMIT relaySettingsChanged(m_relaySettings);
+    });
+  }
+  if (m_dmm)   // a node's card is the node's (setScpiRelayCard())
+    m_scpiDevice->setRelayCard(m_relays);   // ROUTe, OUTPut
   // whichever it is: for the emergency off (ALL OFF, Ctrl+Pause, closing
   // the bench); it leaves the registry on its own when deleted (R21-01)
   OutputRegistry::instance().add(m_powerSupply);
   OutputRegistry::instance().add(m_generator);
   OutputRegistry::instance().add(m_load);
+  OutputRegistry::instance().add(m_relays);
 }
 
 bool MeterController::connectMeter(bool on, bool waitForDevice)
@@ -1249,6 +1268,16 @@ void MeterController::setScpiFunctionGenerator(FunctionGenerator *generator)
 void MeterController::setScpiElectronicLoad(ElectronicLoad *load)
 {
   m_scpiDevice->setElectronicLoad(load);
+}
+
+void MeterController::setRelaySettings(const QJsonObject &settings)
+{
+  m_relaySettings = settings;
+  if (m_relays)
+  {
+    const QSignalBlocker block(this);   // not back to the entry it came from
+    m_relays->setSettingsJson(settings);
+  }
 }
 
 void MeterController::setScpiRelayCard(RelayCard *relays)

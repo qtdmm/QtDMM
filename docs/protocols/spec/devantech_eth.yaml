@@ -1,0 +1,32 @@
+protocol: DevantechEth
+decoder: src/device/decoders/devantech.cpp
+devices: [Devantech ETH002 *, Devantech ETH008 *, Devantech ETH484 *, Devantech ETH8020 *, Devantech ETH1610 *, Devantech WIFI002 *, Devantech WIFI008 *, Devantech WIFI484 *, Devantech WIFI8020 *]
+frames_per_reading: 1
+sources:
+  - "Devantech ETH008 technical documentation (robot-electronics.co.uk/htm/eth008tech.htm): command set, TCP/IP password, port 17494"
+  - "libsigrok src/hardware/devantech-eth008 (api.c models, protocol.c widths and byte order)"
+
+# Relay cards on the network, a binary protocol over TCP, port 17494. Each
+# request is one packet, each answer comes in one, without a frame around
+# it: QtDMM cuts frames by the pause after them and reads each as the answer
+# to what it asked last.
+#
+#   10            -> id hw fw         module info (18 ETH002, 19 ETH008, 20 ETH484,
+#                                     21 ETH8020, 22 WIFI484, 24 WIFI8020, 26 WIFI002,
+#                                     28 WIFI008, 52 ETH1610)
+#   7A            -> t                unlock time: 255 no password, 0 locked, 1-30 s left
+#   79 <password> -> 1 | 2            login (1 ok, 2 wrong); the card locks again after
+#                                     30 s without traffic: QtDMM logs in every 20 s
+#   20 n 00       -> 0 | 1            relay n (from 1) on for good (0 done, 1 failed)
+#   21 n 00       -> 0 | 1            relay n off
+#   24            -> bits             the outputs: 1 byte (ETH002/008), 2 (ETH484, ETH1610),
+#                                     3 (ETH8020), little endian; ETH484 has no bits 5-8
+#   25            -> bits             the digital inputs: 2 or 4 bytes, big endian
+#   32 n          -> hi lo            analog input n, raw ADC counts (full scale by model)
+#
+# The poll asks the outputs every other time, the inputs in between; a
+# relay request goes before it, an off at once (urgentRequest()). Values:
+# each output 1 or 0, then the digital and the analog inputs, at most 16.
+# An answer is a byte or two that cannot be read without its question,
+# hence no vectors here; tests/test_devantech.cpp asks and answers.
+vectors: []
