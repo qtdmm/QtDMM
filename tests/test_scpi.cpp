@@ -14,6 +14,7 @@
 
 #include "service/mdnsbrowser.h"
 #include "service/mdnsresponder.h"
+#include "logic/simloadnode.h"
 #include "service/scpiserver.h"
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
@@ -783,6 +784,44 @@ int main(int argc, char **argv)
     g.setOutputControl(false);
     g.process("QTDMM:OUTP:ALL:OFF");
     check(ask(g, "OUTP?") == "0" && ask(g, "SYST:ERR?").startsWith("0,"), "the emergency off reaches it, control off");
+  }
+
+  // --- an electronic load: FUNCtion, its setpoints, SOURce:INPut / OUTPut ---
+  {
+    ScpiServer l;
+    ScpiDevice dev;
+    SimLoadNode node;
+    ElectronicLoad *load = node.electronicLoad();
+    dev.setElectronicLoad(load);
+    l.addDevice(&dev);
+    l.process("FUNC VOLT");
+    check(ask(l, "SYST:ERR?").startsWith("-203,") && node.mode() == ElectronicLoad::Mode::CC,
+          "load: off in the settings, the mode refused");
+    l.setOutputControl(true);
+    l.process("FUNC VOLT;:VOLT 10.5;:SOUR:INP ON");
+    check(node.mode() == ElectronicLoad::Mode::CV && node.setpoint(ElectronicLoad::Mode::CV) == 10.5 && node.input(),
+          "load: FUNC VOLT, VOLT 10.5, SOUR:INP ON");
+    check(ask(l, "FUNC?") == "VOLT" && ask(l, "VOLT?") == "+1.050000E+01" && ask(l, "SOUR:INP:STAT?") == "1"
+            && ask(l, "OUTP?") == "1" && ask(l, "*OPC?") == "1" && ask(l, "SYST:ERR?").startsWith("0,"),
+          "load: the queries answer what was read back");
+    l.process("SOURce1:FUNCtion RESistance;:RESistance:LEVel:IMMediate 47OHM;:POW 20W;:CURR 2A");
+    check(node.mode() == ElectronicLoad::Mode::CR && node.setpoint(ElectronicLoad::Mode::CR) == 47
+            && node.setpoint(ElectronicLoad::Mode::CP) == 20 && node.setpoint(ElectronicLoad::Mode::CC) == 2
+            && ask(l, "SYST:ERR?").startsWith("0,"),
+          "load: long forms, units, the setpoints of other modes");
+    check(ask(l, "RES? MIN") == "+5.000000E-02" && ask(l, "CURR? MAX") == "+4.000000E+01", "load: MIN and MAX");
+    l.process("CURR 41");
+    check(ask(l, "SYST:ERR?").startsWith("-222,"), "load: beyond its rating refused");
+    l.process("FUNC LED");
+    check(ask(l, "SYST:ERR?").startsWith("-224,"), "load: a mode it does not know");
+    l.process("SOUR2:CURR 1");
+    check(ask(l, "SYST:ERR?").startsWith("-114,"), "load: one channel only");
+    l.process("OUTP OFF");
+    check(!node.input(), "load: OUTP OFF switches the input");
+    l.process("SOUR:INP ON");
+    l.setOutputControl(false);
+    l.process("QTDMM:OUTP:ALL:OFF");
+    check(!node.input() && ask(l, "SYST:ERR?").startsWith("0,"), "load: the emergency off reaches it, control off");
   }
 
   // --- remote control: what a client switched on goes off when it goes ---

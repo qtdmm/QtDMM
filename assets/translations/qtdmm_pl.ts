@@ -4122,8 +4122,8 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="67"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="337"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="350"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="345"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="358"/>
         <source>Export</source>
         <translation>Eksport</translation>
     </message>
@@ -4149,7 +4149,7 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="76"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="274"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="282"/>
         <source>&amp;Columns...</source>
         <translation>&amp;Kolumny...</translation>
     </message>
@@ -4269,12 +4269,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         <translation>Wartości są zawsze zapisywane. Bez znacznika czasu, czasu, jednostki lub stanu import nie odczyta CSV.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="231"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="235"/>
         <source>The timestamp or the time is needed.</source>
         <translation>Potrzebny jest znacznik czasu lub czas.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="274"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="282"/>
         <source>&amp;Columns (%n left out)...</source>
         <translation>
             <numerusform>&amp;Kolumny (%n pominięta)...</numerusform>
@@ -4283,27 +4283,27 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="276"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="284"/>
         <source>Columns to choose for the recording only</source>
         <translation>Kolumny do wyboru tylko dla nagrania</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="277"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="285"/>
         <source>A QtDMM recording always has all columns, LabPlot&apos;s formats their own</source>
         <translation>Nagranie QtDMM ma zawsze wszystkie kolumny, formaty LabPlot własne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="278"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="286"/>
         <source>Which columns the CSV or spreadsheet has: all</source>
         <translation>Które kolumny ma CSV lub arkusz: wszystkie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="279"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="287"/>
         <source>Left out: %1</source>
         <translation>Pominięte: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="350"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="358"/>
         <source>%1 exists already. Replace it?</source>
         <translation>%1 już istnieje. Zastąpić?</translation>
     </message>
@@ -9422,28 +9422,28 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>NodeRunner</name>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="191"/>
+        <location filename="../../src/service/noderunner.cpp" line="192"/>
         <source>%1, value %2</source>
         <translation>%1, wartość %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="310"/>
+        <location filename="../../src/service/noderunner.cpp" line="311"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="314"/>
+        <location filename="../../src/service/noderunner.cpp" line="315"/>
         <source>Input not open: %1</source>
         <translation>Wejście nie jest otwarte: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="316"/>
+        <location filename="../../src/service/noderunner.cpp" line="317"/>
         <source>Waiting for %1</source>
         <translation>Czeka na %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="447"/>
-        <location filename="../../src/service/noderunner.cpp" line="456"/>
+        <location filename="../../src/service/noderunner.cpp" line="448"/>
+        <location filename="../../src/service/noderunner.cpp" line="457"/>
         <source>No current value: %1</source>
         <translation>Brak bieżącej wartości: %1</translation>
     </message>

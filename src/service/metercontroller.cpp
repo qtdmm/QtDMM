@@ -1219,6 +1219,11 @@ void MeterController::setScpiFunctionGenerator(FunctionGenerator *generator)
   m_scpiDevice->setFunctionGenerator(generator);
 }
 
+void MeterController::setScpiElectronicLoad(ElectronicLoad *load)
+{
+  m_scpiDevice->setElectronicLoad(load);
+}
+
 void MeterController::applyScpi(const ScpiConfig &config)
 {
   m_host->apply(config, m_instanceId, m_model);

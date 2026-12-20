@@ -57,7 +57,7 @@ QT_QPA_PLATFORM=offscreen qtdmm --config-dir /tmp/qtdmm-test --config-id mcp
 | Tool | SCPI | Answer |
 |---|---|---|
 | `identify` | `*IDN?` | `QtDMM,<meter>,0,<version>` |
-| `devices` | `INSTrument:CATalog?` | the names of the open devices, for `supply` and `generator` |
+| `devices` | `INSTrument:CATalog?` | the names of the open devices, for `supply`, `generator` and `load` |
 | `reading` | `READ? (@n)`, `UNIT? (@n)`, `CONFigure? (@n)` | value in base units, unit, function of `channel` (1 the main value, the default); `overload` (`-overload` for -OL) or `no reading` instead of the value; a channel the meter has not is an error with the server's `-222` |
 | `channels` | `QTDMM:CHANnel:CATalog?` | the meter's values as channels: number, what it measures (`voltage.dc`, `temperature` ...), unit; empty before the first reading; with a device of several functions also `part`, the function's name |
 | `parts` | `QTDMM:FUNCtion:CATalog?` | the functions of a device with several in one case (OWON SPM: power supply, multimeter): key, name, channels; empty for one |
@@ -109,6 +109,7 @@ device reads back.
 |---|---|---|
 | `supply` | `SOURce<n>:VOLTage`, `:CURRent`, `OUTPut<n>` | `voltage`, `current` limit, `output` of `channel` (1) |
 | `generator` | `SOURce<n>:FUNCtion`, `:FREQuency`, `:VOLTage`, `:VOLTage:OFFSet`, `OUTPut<n>` | `function` (SIN, SQU, RAMP, PULS or the device's own name), `frequency` in Hz, `amplitude` in Vpp, `offset`, `output` |
+| `load` | `SOURce<n>:FUNCtion`, `:CURRent`, `:VOLTage`, `:RESistance`, `:POWer`, `:INPut` | `mode` (CC, CV, CR, CP), the setpoint of each mode (`current` A, `voltage` V, `resistance` Ω, `power` W), `input` |
 
 Each tool call is a connection of its own, and QtDMM switches off what a
 connection switched on when it closes. The tools send

@@ -359,7 +359,7 @@ def command(cmd):
 
 @mcp.tool()
 def devices() -> list[str]:
-    """The names of the devices open in QtDMM (INSTrument:CATalog?), for supply and generator."""
+    """The names of the devices open in QtDMM (INSTrument:CATalog?), for supply, generator and load."""
     with Scpi() as s:
         return [n for n in split_list(s.query("INSTrument:CATalog?")) if n]
 
@@ -416,6 +416,34 @@ if args.allow_outputs:
             settings.append(f"OUTPut{ch} {'ON' if output else 'OFF'}")
         return set_outputs(device, ch, settings, [("voltage", f"SOURce{ch}:VOLTage?"),
                                                   ("current", f"SOURce{ch}:CURRent?"), ("output", f"OUTPut{ch}?")])
+
+    @mcp.tool()
+    def load(device: str, channel: int = 1, mode: str | None = None, current: float | None = None,
+             voltage: float | None = None, resistance: float | None = None, power: float | None = None,
+             input: bool | None = None) -> dict:
+        """Sets an electronic load open in QtDMM: mode CC, CV, CR or CP, the setpoint of each mode (current in A,
+        voltage in V, resistance in ohm, power in W) and the input; only what is given. Waits for the device's
+        confirmation and returns what it reads back. Needs "Remote control may switch outputs". An input switched
+        on stays on after the call; switch it off with input=false or all_off."""
+        ch = int(channel)
+        settings = []
+        if mode is not None:
+            modes = {"CC": "CURRent", "CV": "VOLTage", "CR": "RESistance", "CP": "POWer"}
+            if mode.upper() not in modes:
+                raise ToolError("mode is CC, CV, CR or CP")
+            settings.append(f"SOURce{ch}:FUNCtion {modes[mode.upper()]}")
+        for word, v in (("CURRent", current), ("VOLTage", voltage), ("RESistance", resistance), ("POWer", power)):
+            if v is not None:
+                settings.append(f"SOURce{ch}:{word} {float(v):.9g}")
+        if input is not None:
+            settings.append(f"SOURce{ch}:INPut {'ON' if input else 'OFF'}")
+        out = set_outputs(device, ch, settings, [("function", f"SOURce{ch}:FUNCtion?"),
+                                                 ("current", f"SOURce{ch}:CURRent?"), ("voltage", f"SOURce{ch}:VOLTage?"),
+                                                 ("resistance", f"SOURce{ch}:RESistance?"), ("power", f"SOURce{ch}:POWer?"),
+                                                 ("output", f"SOURce{ch}:INPut?")])
+        out["mode"] = {"CURR": "CC", "VOLT": "CV", "RES": "CR", "POW": "CP"}.get(out.pop("function"), "?")
+        out["input"] = out.pop("output")
+        return out
 
     @mcp.tool()
     def generator(device: str, channel: int = 1, function: str | None = None, frequency: float | None = None,

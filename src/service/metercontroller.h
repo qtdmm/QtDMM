@@ -31,6 +31,7 @@ class AlarmActions;
 class ScpiDevice;
 class PowerSupply;
 class FunctionGenerator;
+class ElectronicLoad;
 
 /// The meter session without any user interface: the connection (MeterConnection), the
 /// min/max memory, the alarms, its part in the SCPI server (ScpiDevice in a ServiceHost),
@@ -78,6 +79,8 @@ public:
   void                    setScpiPowerSupply(PowerSupply *supply);
   /// The same for a simulated function generator.
   void                    setScpiFunctionGenerator(FunctionGenerator *generator);
+  /// The same for a simulated electronic load.
+  void                    setScpiElectronicLoad(ElectronicLoad *load);
   /// The device's function generator (OWON SDS215S), if it has one.
   FunctionGenerator      *functionGenerator() const { return m_generator; }
   /// An output of it was asked off and the device has not confirmed it:
