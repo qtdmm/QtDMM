@@ -2856,18 +2856,21 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
     const NodeRunner *runner = ctl ? NodeRunner::of(ctl) : nullptr;
     PowerSupply *supply = ctl ? ctl->powerSupply() : nullptr;
     FunctionGenerator *generator = ctl ? ctl->functionGenerator() : nullptr;
+    ElectronicLoad *load = nullptr;
     if (runner && !supply && !generator)
     {
       supply = runner->node()->powerSupply();
       generator = runner->node()->functionGenerator();
+      load = runner->node()->electronicLoad();
     }
     std::unique_ptr<LogicNode> node = nodeOf(device.keys);
     if (node)
     {
-      // a simulated supply or generator: also when it is not open
+      // a simulated supply, generator or load: also when it is not open
       const bool psu = node->type() == QLatin1String(SimPsuNode::kType);
       const bool gen = node->type() == QLatin1String(SimGenNode::kType);
-      if (!psu && !gen)
+      t.load = node->type() == QLatin1String(SimLoadNode::kType);
+      if (!psu && !gen && !t.load)
         continue;
       t.simulated = true;
       t.generator = gen;
@@ -2878,9 +2881,10 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
     {
       // not open: by the kind of its model
       const DeviceType::Type type = DeviceType::of(MeterSetup::fromKeys(device.keys).info);
-      if (type != DeviceType::PowerSupply && type != DeviceType::FunctionGenerator)
+      if (type != DeviceType::PowerSupply && type != DeviceType::FunctionGenerator && type != DeviceType::ElectronicLoad)
         continue;
       t.generator = type == DeviceType::FunctionGenerator;
+      t.load = type == DeviceType::ElectronicLoad;
     }
     if (supply)
       for (int ch = 0; ch < supply->channelCount(); ++ch)
@@ -2888,6 +2892,9 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
     else if (generator)
       for (int ch = 0; ch < generator->channelCount(); ++ch)
         t.channels << generator->channel(ch).name;
+    else if (load)
+      for (int ch = 0; ch < load->channelCount(); ++ch)
+        t.channels << load->channel(ch).name;
     out << t;
   }
   return out;

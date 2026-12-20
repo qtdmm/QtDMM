@@ -32,6 +32,7 @@ public:
     bool        generator = false;
     bool        simulated = false;   ///< a simulated one: no question before it is set
     QStringList channels;      ///< their names; empty: not open, CH1..CH4 offered
+    bool        load = false;  ///< an electronic load (generator false)
   };
 
   explicit SetpointNodeEditor(QWidget *parent = nullptr);

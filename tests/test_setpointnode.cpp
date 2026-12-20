@@ -13,7 +13,9 @@
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
 #include "logic/setpointnode.h"
+#include "core/electronicload.h"
 #include "logic/simgennode.h"
+#include "logic/simloadnode.h"
 #include "logic/simpsunode.h"
 #include "testutil.h"
 
@@ -190,6 +192,37 @@ int main(int argc, char **argv)
               && b->maximum() == 2 && b->step() == 0.01 && b->gap() == SetpointNode::Gap::Fallback && b->fallback() == 0.5
               && b->outputs().value(0).unit == "A",
           "stored and read back");
+  }
+  // a load: the setpoint of a mode, the mode left as it is
+  {
+    SimLoadNode simLoad;
+    ElectronicLoad *load = simLoad.electronicLoad();
+    SetpointNode node;
+    node.setOwnerName("Discharge");
+    node.setFinder([load](const QString &source) -> OutputDevice * { return source == "device:load" ? load : nullptr; });
+    node.setTarget("device:load", 0, "current");
+    check(SetpointNode::loadQuantities().size() == 4 && SetpointNode::unitOf("resistance") == "Ω"
+            && SetpointNode::unitOf("power") == "W",
+          "a load's quantities and units");
+    const double out = run(node, 2.5);
+    check(simLoad.setpoint(ElectronicLoad::Mode::CC) == 2.5 && out == 2.5 && load->state(0).external
+            && load->externalName(0) == "Discharge" && node.note().isEmpty(),
+          "CC 2.5 A set, EXT by the node, in its mode: no note");
+    check(node.outputs().value(0).decimals == load->channel(0).iDecimals, "its digits: the load's for the current");
+    check(!load->requestValue(0, ElectronicLoad::Value::Current, 1), "the knob refused while the node holds it");
+    run(node, 99);
+    check(simLoad.setpoint(ElectronicLoad::Mode::CC) == SimLoadNode::kMaxCurrent && !node.note().isEmpty(),
+          "beyond its rating: the limit, a note");
+    // another mode: set, the mode stays, a note says it does not draw by it
+    node.setRunning(false);   // lets the channel go
+    check(!load->state(0).external, "the first node stopped: the channel free");
+    SetpointNode r;
+    r.setFinder([load](const QString &source) -> OutputDevice * { return source == "device:load" ? load : nullptr; });
+    r.setTarget("device:load", 0, "resistance");
+    run(r, 47);
+    check(simLoad.setpoint(ElectronicLoad::Mode::CR) == 47 && simLoad.mode() == ElectronicLoad::Mode::CC
+            && r.note().contains("CC"),
+          "CR 47 set in CC: the mode stays, a note: " + r.note());
   }
   return failed ? 1 : 0;
 }

@@ -24,6 +24,7 @@ int main(int argc, char **argv)
   const QList<SetpointNodeEditor::Target> targets {
     { "device:psu", "Bench supply", false, false, { "CH1", "CH2" } },
     { "device:gen", "Sim generator", true, true, {} },
+    { "device:load", "Sim load", false, true, { "CH1" }, true },
   };
 
   SetpointNodeEditor editor;
@@ -48,6 +49,11 @@ int main(int argc, char **argv)
   target->setCurrentIndex(1);
   check(channel->count() == 4 && quantity->count() == 4 && quantity->currentData().toString() == "frequency",
         "a generator: frequency, amplitude, offset, duty");
+  // the load: the setpoint of each mode
+  target->setCurrentIndex(2);
+  check(channel->count() == 1 && quantity->count() == 4 && quantity->currentData().toString() == "current"
+            && quantity->itemData(2).toString() == "resistance",
+        "a load: current, voltage, resistance, power");
   target->setCurrentIndex(0);
 
   // a stored node there and back

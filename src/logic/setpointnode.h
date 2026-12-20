@@ -2,6 +2,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <functional>
+#include <optional>
+
 #include <QMetaObject>
 #include <QPointer>
 
@@ -69,12 +72,15 @@ public:
   QString target() const { return m_target; }
   void    setTarget(const QString &source, int channel, const QString &quantity);
   int     channel() const { return m_channel; }
-  /// "voltage", "current" (supply), "frequency", "amplitude", "offset", "duty" (generator)
+  /// "voltage", "current" (supply), "frequency", "amplitude", "offset",
+  /// "duty" (generator), "current", "voltage", "resistance", "power" (the
+  /// setpoint of that mode of a load: it does not change the load's mode)
   QString quantity() const { return m_quantity; }
   /// The quantities a target can take, for the dialog.
   static QStringList supplyQuantities();
   static QStringList generatorQuantities();
-  /// @p quantity's unit ("V", "A", "Hz", "Vpp", "%").
+  static QStringList loadQuantities();
+  /// @p quantity's unit ("V", "A", "Hz", "Vpp", "%", "Ω", "W").
   static QString unitOf(const QString &quantity);
   double  minimum() const { return m_min; }
   double  maximum() const { return m_max; }
@@ -93,6 +99,16 @@ private:
   /// Holds @p device (claims, listens for all off), lets the one before go.
   void    bind(OutputDevice *device);
   void    unbind();
+  /// How the quantity is set on the device bound: its limits, a request,
+  /// the value it has, its digits; none for a quantity it does not have.
+  struct Access
+  {
+    double lo, hi;
+    std::function<bool(double)> request;
+    double value;    ///< read back, else requested; NaN: none
+    int    decimals = -1;
+  };
+  std::optional<Access> access() const;
   /// Sends @p value; false when the device took no request.
   bool    send(double value);
   /// The value the device has now: read back, else requested; NaN: none.

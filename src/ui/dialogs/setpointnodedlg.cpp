@@ -241,7 +241,15 @@ void SetpointNodeEditor::fillQuantities()
   const QSignalBlocker block(m_quantity);
   m_quantity->clear();
   const std::optional<Target> t = target();
-  if (t && t->generator)
+  if (t && t->load)
+  {
+    // the setpoint of each mode; it leaves the load's mode as it is
+    m_quantity->addItem(tr("Current, CC (A)"), "current");
+    m_quantity->addItem(tr("Voltage, CV (V)"), "voltage");
+    m_quantity->addItem(tr("Resistance, CR (Ω)"), "resistance");
+    m_quantity->addItem(tr("Power, CP (W)"), "power");
+  }
+  else if (t && t->generator)
   {
     m_quantity->addItem(tr("Frequency (Hz)"), "frequency");
     m_quantity->addItem(tr("Amplitude (Vpp)"), "amplitude");
@@ -352,7 +360,7 @@ void SetpointNodeEditor::validate()
   if (m_input->value().source.isEmpty())
     problems << tr("Choose the value that sets.");
   if (m_targets.isEmpty())
-    problems << tr("There is no power supply or function generator in My devices.");
+    problems << tr("There is no power supply, function generator or electronic load in My devices.");
   else if (!target())
     problems << tr("Choose the device it sets.");
   if (m_makesLoop && !m_input->value().source.isEmpty() && m_makesLoop({ m_input->value() }))
