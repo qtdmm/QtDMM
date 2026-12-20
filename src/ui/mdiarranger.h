@@ -62,6 +62,7 @@ public:
     int extraWidth = 0;
     int extraHeight = 0;
     int minHeight = 0;      ///< the content readable, with extraHeight; a row on top gets it, up to 60 % of the height
+    int leastWidth = 0;     ///< the window's minimum: instruments wider than the area together get another line
   };
 
   /// A node of the split tree. A leaf (no kids) holds the index of a window
@@ -151,8 +152,9 @@ public:
   /// coordinates); @p left: the instruments on the left instead of on top.
   static Node ruleTree(const QRect &area, const QList<Role> &roles, bool left, int headerHeight,
                        int tableMinWidth = 260, const QList<Fit> &fits = {}, int graphMinWidth = 0);
-  /// The least a cell may get along an orientation (minExtent()).
-  using MinOf = std::function<int(const Node &node, Qt::Orientation orient)>;
+  /// The least a cell may get along an orientation, of the @p given pixels
+  /// its ratio asks for (minExtent()).
+  using MinOf = std::function<int(const Node &node, Qt::Orientation orient, int given)>;
   /// Lays @p node out in @p area: the rect of each leaf (indexed by leaf)
   /// and, if wanted, the dividers. With @p minOf no cell below its least
   /// size: the others give way, or the cells go beyond the area.
@@ -207,7 +209,9 @@ private:
   /// The least a cell may get along @p orient: its windows' minimum sizes
   /// (a heatmap's colour scale, a graph's buttons), side by side summed with
   /// the gaps, one above the other the largest.
-  int minExtent(const Node &node, Qt::Orientation orient) const;
+  /// @p readable: a front with its controls counts with Fit::minHeight, unless
+  /// the area is too low for it (more than 60 %: then the front folds them).
+  int minExtent(const Node &node, Qt::Orientation orient, bool readable = false) const;
   QRect cellArea() const;
   Node *nodeAt(const std::vector<int> &path);
   // drag to swap

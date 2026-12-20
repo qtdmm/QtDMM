@@ -322,6 +322,71 @@ static void testMakeRoom()
   check(wins[0]->geometry() == alone, "nothing above or below: it stays");
 }
 
+// more windows below than fit (the area scrolls): the front keeps its height;
+// more instruments than fit beside each other: two lines
+static void testCrowded()
+{
+  QMdiArea area;
+  area.setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  area.setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  area.resize(1000, 800);
+  MdiArranger arranger(&area);
+  QList<QMdiSubWindow *> wins;
+  auto add = [&](const char *name, R role, const QSize &least)
+  {
+    auto *content = new QLabel(name);
+    content->setMinimumSize(least);
+    QMdiSubWindow *w = area.addSubWindow(content);
+    w->setObjectName(name);
+    wins << w;
+    arranger.addWindow(w, role);
+    return w;
+  };
+  QMdiSubWindow *load = add("load", R::Instrument, { 280, 120 });
+  QMdiSubWindow *meter = add("meter", R::Instrument, { 200, 100 });
+  QMdiSubWindow *graph = add("g", R::Graph, { 300, 200 });
+  for (const char *name : { "t1", "t2", "t3" })
+    add(name, R::Table, { 200, 250 });
+  area.show();
+  QTest::qWait(50);
+  const int squeezed = load->height();
+  check(squeezed < 180, QString("no controls: the row at its minimum: %1").arg(squeezed));
+  arranger.setContentAspect(load, 0, 0, 100, 300);
+  QTest::qWait(50);
+  check(qAbs(load->height() - 300) <= 4 && meter->height() == load->height() && wins[5]->height() >= 250
+          && graph->y() > load->geometry().bottom(),
+        QString("the front readable, the rest scrolls: %1").arg(load->height()));
+  // the user's tree: a row dragged low stays low, unfolded it grows
+  check(arranger.setLayoutText("V(0.2:H(0.5:load,0.5:meter),0.8:H(0.6:g,0.4:V(0.34:t1,0.33:t2,0.33:t3)))"), "the user's layout");
+  QTest::qWait(50);
+  check(load->height() < 180, QString("a row made low stays low: %1").arg(load->height()));
+  arranger.makeRoom(load);
+  QTest::qWait(50);
+  check(qAbs(load->height() - 300) <= 4, QString("unfolded: it grows, crowded or not: %1").arg(load->height()));
+  arranger.setLayoutText(QString());
+  // too low for it anyway: as before, the front folds its controls
+  area.resize(1000, 420);
+  QTest::qWait(50);
+  check(load->height() < 200, QString("a low window: %1").arg(load->height()));
+
+  // side by side they fit, a third and a fourth do not (in a window this
+  // low one line would make them bigger)
+  area.resize(1000, 560);
+  QMdiSubWindow *third = add("third", R::Instrument, { 300, 100 });
+  QMdiSubWindow *fourth = add("fourth", R::Instrument, { 300, 100 });
+  third->show();
+  fourth->show();
+  QTest::qWait(50);
+  check(load->y() == meter->y() && third->y() == fourth->y() && third->y() > load->geometry().bottom(), "two lines");
+  check(meter->geometry().right() < area.viewport()->width() && fourth->geometry().right() < area.viewport()->width(),
+        QString("nothing beyond the right edge: %1 of %2").arg(fourth->geometry().right()).arg(area.viewport()->width()));
+  check(qAbs(load->height() - 300) <= 4 && third->height() >= 100 && third->height() < 200,
+        QString("the front's line readable, the other as before: %1 and %2").arg(load->height()).arg(third->height()));
+  area.resize(1600, 800);
+  QTest::qWait(50);
+  check(load->y() == fourth->y(), "room enough: one line again");
+}
+
 // a front with controls (a load): the row as high as it asks, the graph keeps 40 %
 static void testFrontHeight()
 {
@@ -425,7 +490,7 @@ static void testMinimum()
   }
   row.ratios = { 0.6, 0.2, 0.2 };
   // leaf 1 needs 300 of 1000: from the others' room above their 100
-  auto mins = [](int need) { return [need](const Node &n, Qt::Orientation) { return n.leaf == 1 ? need : 100; }; };
+  auto mins = [](int need) { return [need](const Node &n, Qt::Orientation, int) { return n.leaf == 1 ? need : 100; }; };
   QList<QRect> r;
   MdiArranger::applyTree(row, QRect(0, 0, 1000, 400), r, nullptr, mins(300));
   check(r[1].width() >= 300 && r[0].width() >= 100 && r[2].width() >= 100 && r[2].right() <= 999,
@@ -917,6 +982,7 @@ int main(int argc, char **argv)
   testFit();
   testFrontHeight();
   testMakeRoom();
+  testCrowded();
   testText();
   testDerive();
   testMinimum();

@@ -147,7 +147,7 @@ void applyNode(const Node &n, const QRect &r, QList<QRect> &rects, std::vector<M
     int room = 0;
     for (int i = 0; i < k; ++i)
     {
-      mins[size_t(i)] = minOf(n.kids[size_t(i)], n.orient);
+      mins[size_t(i)] = minOf(n.kids[size_t(i)], n.orient, lens[size_t(i)]);
       lack += qMax(0, mins[size_t(i)] - lens[size_t(i)]);
       room += qMax(0, lens[size_t(i)] - mins[size_t(i)]);
     }
@@ -593,13 +593,10 @@ void MdiArranger::makeRoom(QMdiSubWindow *window)
     return;
   Node *split = nodeAt(found);
   const double avail = divider->avail;
-  int others = 0;
-  for (int i = 0; i < int(split->kids.size()); ++i)
-    if (i != at)
-      others += minExtent(split->kids[size_t(i)], Qt::Vertical);
   const int frame = window->widget() ? qMax(0, window->height() - window->widget()->height()) : 0;
   const double had = split->ratios[size_t(at)];
-  const double gets = std::min({ (m_fits[leaf].minHeight + frame) / avail, kMaxFrontShare, 1 - others / avail });
+  // the others below their minimum: the area scrolls (doArrange())
+  const double gets = qMin((m_fits[leaf].minHeight + frame) / avail, kMaxFrontShare);
   if (gets <= had || had >= 1)
     return;
   for (double &r : split->ratios)
@@ -727,11 +724,27 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
     return rest(all);
   const bool onlyInst = graphs.isEmpty() && tables.isEmpty();
   const double maxShare = onlyInst ? 1.0 : left ? 0.4 : 0.45;
+  // whether instruments side by side have their minimum widths, with @p per in a line
+  auto fitsBeside = [&](int per)
+  {
+    for (int first = 0; first < n; first += per)
+    {
+      int width = -kGap;
+      for (int id : inst.mid(first, per))
+        width += fits.value(id).leastWidth + kGap;
+      if (width > all.width())
+        return false;
+    }
+    return true;
+  };
   int bestLines = 1;
   double bestSize = 0, bestExtent = 0;
   for (int lines = 1; lines <= n; ++lines)
   {
     const int per = (n + lines - 1) / lines;
+    // rather another line than one that goes beyond the area
+    if (!left && lines < n && !fitsBeside(per))
+      continue;
     double size, extent;
     if (!left)
     {
@@ -1072,7 +1085,7 @@ int MdiArranger::tableMinWidth(const QList<int> &visible) const
   return w;
 }
 
-int MdiArranger::minExtent(const Node &node, Qt::Orientation orient) const
+int MdiArranger::minExtent(const Node &node, Qt::Orientation orient, bool readable) const
 {
   const bool vert = orient == Qt::Vertical;
   if (node.isLeaf())
@@ -1080,6 +1093,14 @@ int MdiArranger::minExtent(const Node &node, Qt::Orientation orient) const
     if (node.leaf < 0 || node.leaf >= m_order.size() || !m_order[node.leaf])
       return 0;
     const QSize min = m_order[node.leaf]->minimumSizeHint().expandedTo(m_order[node.leaf]->minimumSize());
+    const int front = m_fits[node.leaf].minHeight;
+    if (vert && readable && front > 0)
+    {
+      const QWidget *content = m_order[node.leaf]->widget();
+      const int need = front + (content ? qMax(0, m_order[node.leaf]->height() - content->height()) : 0);
+      if (need <= cellArea().height() * kMaxFrontShare)
+        return qMax(min.height(), need);
+    }
     return vert ? min.height() : min.width();
   }
   // along the split: all of them and the gaps; across it: the largest
@@ -1087,7 +1108,7 @@ int MdiArranger::minExtent(const Node &node, Qt::Orientation orient) const
   int most = 0;
   for (const Node &kid : node.kids)
   {
-    const int m = minExtent(kid, orient);
+    const int m = minExtent(kid, orient, readable);
     sum += m;
     most = qMax(most, m);
   }
@@ -1151,6 +1172,7 @@ void MdiArranger::doArrange()
         if (f.minHeight > 0)
           f.minHeight += frame;
       }
+      f.leastWidth = minExtent(leafNode(i), Qt::Horizontal);
       fits << f;
     }
     m_root = ruleTree(m_area->viewport()->rect(), roles, left, headerHeight(), tableMinWidth(visible), fits,
@@ -1202,9 +1224,18 @@ void MdiArranger::doArrange()
   m_treeFor = visible;
 
   QList<QRect> rects;
-  // no window below its minimum (a plot no stamp): the area scrolls instead
-  applyTree(m_root, cellArea(), rects, &m_dividers,
-            [this](const Node &node, Qt::Orientation orient) { return minExtent(node, orient); });
+  // no window below its minimum (a plot no stamp): the area scrolls instead.
+  // Nor a front with its controls below what it needs to be read - as far
+  // as the user's own tree gives it that
+  const bool rule = m_mode != Fixed && !m_custom;
+  applyTree(m_root, cellArea(), rects, &m_dividers, [this, rule](const Node &node, Qt::Orientation orient, int given)
+  {
+    const int least = minExtent(node, orient);
+    if (orient != Qt::Vertical)
+      return least;
+    const int readable = minExtent(node, orient, true);
+    return qMax(least, rule ? readable : qMin(readable, given));
+  });
   for (int i : visible)
     if (i < rects.size() && rects[i].isValid())
       m_order[i]->setGeometry(rects[i]);
