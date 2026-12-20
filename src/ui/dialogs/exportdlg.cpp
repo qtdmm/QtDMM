@@ -34,10 +34,10 @@ namespace
 // the columns as the dialog names them, in the order of Columns::ids()
 QStringList columnTexts()
 {
-  return { ExportDlg::tr("Timestamp (date and time)"), ExportDlg::tr("Time in seconds since the start"),
-           ExportDlg::tr("Unit of each value (else in the header, without SI prefix)"),
-           ExportDlg::tr("Status of each value (ok, OL, gap ...)"), ExportDlg::tr("Limit test verdict"),
-           ExportDlg::tr("Meter states (HOLD, REL ...)"), ExportDlg::tr("Marks and their notes") };
+  return { ExportDlg::tr("&Timestamp (date and time)"), ExportDlg::tr("Time in &seconds since the start"),
+           ExportDlg::tr("&Unit of each value (else in the header, without SI prefix)"),
+           ExportDlg::tr("St&atus of each value (ok, OL, gap ...)"), ExportDlg::tr("&Limit test verdict"),
+           ExportDlg::tr("&Meter states (HOLD, REL ...)"), ExportDlg::tr("Mar&ks and their notes") };
 }
 
 }
@@ -80,7 +80,10 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
   auto *formatRow = new QHBoxLayout;
   formatRow->addWidget(m_format, 1);
   formatRow->addWidget(m_columnsButton);
-  form->addRow(tr("&Format:"), formatRow);
+  // a label of its own: a row of a layout is no buddy, the "&" would show (C1)
+  auto *formatLabel = new QLabel(tr("&Format:"), this);
+  formatLabel->setBuddy(m_format);
+  form->addRow(formatLabel, formatRow);
   // the recording: every reading at its time, or one row per step of the grid
   m_rows = new QComboBox(this);
   m_rows->setObjectName("ui_exportRows");
@@ -209,8 +212,8 @@ void ExportDlg::chooseColumns()
   QDialog dlg(this);
   dlg.setWindowTitle(tr("Columns of the export"));
   auto *layout = new QVBoxLayout(&dlg);
-  auto *about = new QLabel(tr("The values are always written. A CSV with columns left out is for other programs; "
-                              "Import reads only a complete one."), &dlg);
+  auto *about = new QLabel(tr("The values are always written. Without the timestamp, the time, the unit or the "
+                              "status Import does not read the CSV back."), &dlg);
   about->setWordWrap(true);
   layout->addWidget(about);
   const QStringList texts = columnTexts();
@@ -224,11 +227,20 @@ void ExportDlg::chooseColumns()
     layout->addWidget(box);
     boxes << box;
   }
+  // why OK is off (C3)
+  auto *needTime = new QLabel(tr("The timestamp or the time is needed."), &dlg);
+  needTime->setObjectName("ui_exportColumnsNeedTime");
+  needTime->setVisible(false);
+  layout->addWidget(needTime);
   auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::RestoreDefaults, &dlg);
   layout->addWidget(buttons);
   // the rows need a time: the timestamp or the seconds
-  auto check = [&boxes, buttons]
-  { buttons->button(QDialogButtonBox::Ok)->setEnabled(boxes[0]->isChecked() || boxes[1]->isChecked()); };
+  auto check = [&boxes, buttons, needTime]
+  {
+    const bool time = boxes[0]->isChecked() || boxes[1]->isChecked();
+    buttons->button(QDialogButtonBox::Ok)->setEnabled(time);
+    needTime->setVisible(!time);
+  };
   for (QCheckBox *box : std::as_const(boxes))
     connect(box, &QCheckBox::toggled, &dlg, check);
   connect(buttons->button(QDialogButtonBox::RestoreDefaults), &QPushButton::clicked, &dlg, [&boxes]
@@ -258,10 +270,13 @@ void ExportDlg::updateNote()
   const auto switches = RecordingFile::Columns::switches();
   for (int i = 0; i < texts.size(); ++i)
     if (!(m_columns.*switches[i]))
-      out << texts[i];
+      out << QString(texts[i]).remove('&');
   m_columnsButton->setText(out.isEmpty() ? tr("&Columns...") : tr("&Columns (%n left out)...", nullptr, int(out.size())));
-  m_columnsButton->setToolTip(out.isEmpty() ? tr("Which columns the CSV or spreadsheet has: all")
-                                            : tr("Left out: %1").arg(out.join(", ")));
+  // greyed: says why (C5)
+  m_columnsButton->setToolTip(what() != Recording ? tr("Columns to choose for the recording only")
+                              : !hasColumns()     ? tr("A QtDMM recording always has all columns, LabPlot's formats their own")
+                              : out.isEmpty()     ? tr("Which columns the CSV or spreadsheet has: all")
+                                                  : tr("Left out: %1").arg(out.join(", ")));
 }
 
 void ExportDlg::setNote(const QString &note)
