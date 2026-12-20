@@ -19,20 +19,6 @@
 
 namespace
 {
-// a knob locked by a setpoint node says by whom; its own tooltip back after
-void lockedTip(QWidget *w, bool external, const QString &owner)
-{
-  if (!w->property("qtdmm_tip").isValid())
-    w->setProperty("qtdmm_tip", w->toolTip());
-  const QString own = w->property("qtdmm_tip").toString();
-  w->setToolTip(!external ? own
-                          : owner.isEmpty() ? QCoreApplication::translate("PsuFrontPanel", "Set from outside (EXT)")
-                                            : QCoreApplication::translate("PsuFrontPanel", "Set by %1 (EXT)").arg(owner));
-}
-}
-
-namespace
-{
 using Shape = FunctionGenerator::Shape;
 using Value = FunctionGenerator::Value;
 constexpr std::array<Shape, FunctionGenerator::kBasicShapes> kBasic { Shape::Sine, Shape::Square, Shape::Ramp, Shape::Pulse };

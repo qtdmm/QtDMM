@@ -19,6 +19,7 @@
 #include "ui/controlbar.h"
 #include "ui/nodebar.h"
 #include "ui/genfrontpanel.h"
+#include "ui/loadfrontpanel.h"
 #include "ui/psufrontpanel.h"
 #include "ui/views/lcdwidget.h"
 #include "ui/views/psulcdwidget.h"
@@ -245,12 +246,14 @@ void FrontPanel::followOutputs()
 {
   PowerSupply *supply = nullptr;
   FunctionGenerator *generator = nullptr;
+  ElectronicLoad *load = nullptr;
   if (m_ctl && m_ctl->isNode())
   {
     if (NodeRunner *runner = NodeRunner::of(m_ctl))
     {
       supply = runner->node()->powerSupply();
       generator = runner->node()->functionGenerator();
+      load = runner->node()->electronicLoad();
     }
   }
   else if (m_ctl && !m_measurementOnly)
@@ -258,7 +261,7 @@ void FrontPanel::followOutputs()
     supply = m_ctl->powerSupply();
     generator = m_ctl->functionGenerator();
   }
-  QObject *device = supply ? static_cast<QObject *>(supply) : generator;
+  QObject *device = supply ? static_cast<QObject *>(supply) : generator ? static_cast<QObject *>(generator) : load;
   if (m_output && m_outputDevice == device)
     return;
   delete m_output;
@@ -272,6 +275,11 @@ void FrontPanel::followOutputs()
     m_output = new PsuFrontPanel(supply, this);
     // channels shown or not: the LCD's proportions and the controls' height change
     connect(supply, &PowerSupply::settingsChanged, m_output, [this] { Q_EMIT keysChanged(); });
+  }
+  else if (load)
+  {
+    m_output = new LoadFrontPanel(load, this);
+    connect(load, &ElectronicLoad::settingsChanged, m_output, [this] { Q_EMIT keysChanged(); });
   }
   else
   {

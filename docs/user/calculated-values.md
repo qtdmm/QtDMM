@@ -243,6 +243,33 @@ knobs' **steps**; the **Values** each channel gives; and, all 0 at first,
 (%), a **cutoff** above which the amplitude falls (first order, -3 dB
 there) and **noise** on the voltages.
 
+## Simulated electronic load
+
+An electronic load to try a test before the real one is on the bench: *Add
+device*, the tile **Simulated**, in its list **Electronic load**. It draws
+from a source of its own - a voltage behind an internal resistance, 12 V
+and 0.5 Ω at first, set in its settings - so each mode does what a real
+load does. It has one channel of 40 A, 150 V and 400 W and is operated on
+its front panel:
+
+- **The LCD** has the channel's name, `ON` (the input), the mode `CC` `CV`
+  `CR` `CP` (one lit), `EXT` and `SET`; the voltage and the current big, and
+  below them the power at the left and the setpoint of the mode at the
+  right, in its unit (A, V, Ω, W).
+- **The mode keys** CC (constant current), CV (constant voltage), CR
+  (constant resistance) and CP (constant power); the mode in use is in the
+  channel's colour.
+- **The knob** sets the setpoint of the mode, in its unit; for CR it turns
+  in decades. Turning shows the setpoint with `SET` blinking.
+- **IN** switches the input; it is always off when the load is opened.
+  **E-Stop** and **ALL OFF** in the status line switch it off too.
+
+With the source of 12 V behind 0.5 Ω: CC 2 A gives 11 V, CV 10 V draws 4 A,
+CR 5.5 Ω draws 2 A; CV above the source's voltage draws nothing, CP takes
+at most E² / 4 Ri (72 W). Above 400 W the load switches its input off and
+shows `OPP` (ERR, the reason in the LCD's tooltip); IN switches it on again.
+Its values are `U`, `I` and `P`, as a meter's.
+
 ## Integral
 
 The energy a load took, the charge into a battery, the light a plant got:

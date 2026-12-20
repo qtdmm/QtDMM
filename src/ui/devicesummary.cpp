@@ -71,6 +71,7 @@ void DeviceSummary::showNode(const QString &name, const QString &model, const QS
   // the models of QtDMM's own nodes (the key in My devices stays English)
   const QHash<QString, QString> shown = {
     { QStringLiteral("QtDMM Formula"), tr("QtDMM Formula") },
+    { QStringLiteral("QtDMM Electronic load"), tr("QtDMM Electronic load") },
     { QStringLiteral("QtDMM Function generator"), tr("QtDMM Function generator") },
     { QStringLiteral("QtDMM Generator"), tr("QtDMM Generator") },
     { QStringLiteral("QtDMM Integral"), tr("QtDMM Integral") },
