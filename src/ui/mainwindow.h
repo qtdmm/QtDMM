@@ -41,6 +41,7 @@
 #include "core/projectfolder.h"
 #include "core/recentfiles.h"
 #include "core/valueref.h"
+#include "recording/recordingfile.h"
 #include "ui/devicesidebar.h"
 #include "ui/views/basketwidget.h"
 #include "ui/valuemenu.h"
@@ -315,7 +316,8 @@ protected:
   void      resetGraph(GraphView *view);
   /// What Export writes for a graph (QCP): the file it shows, else the
   /// recording of its values. False: not written, said why.
-  bool        writeGraphRecording(GraphView *view, const QString &path, bool everyReading);
+  bool        writeGraphRecording(GraphView *view, const QString &path, bool everyReading,
+                                  const RecordingFile::Columns &columns = {});
   QAction    *m_newHistogramAction = nullptr;
   QAction    *m_newHeatmapAction = nullptr;
   QAction    *m_heatmapAction = nullptr;

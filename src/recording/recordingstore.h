@@ -306,10 +306,11 @@ public:
                           const QString &device = QString(), const QJsonObject &info = {}) const;
   /// Writes the recording (CSV, .xlsx or .ods by suffix), on the grid or
   /// with @p raw every reading; clears dirty(), also of the @p foreign
-  /// stores. In Live: the live window up to now.
+  /// stores. In Live: the live window up to now. @p columns: those of a
+  /// CSV or spreadsheet (RecordingFile::Columns).
   bool        write(const QString &path, QString *error = nullptr, bool raw = false, const QList<int> &extras = {},
                     const QList<Foreign> &foreign = {}, const QString &device = QString(),
-                    const QJsonObject &info = {});
+                    const QJsonObject &info = {}, const RecordingFile::Columns &columns = {});
   /// Replaces the recording by @p rec: start, sample time and values, each
   /// at its time, and its other values as extra() (value 2 is id 1 ...);
   /// the store is in View then. A recording on the grid of its

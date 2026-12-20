@@ -8,6 +8,7 @@
 #include <QComboBox>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QPushButton>
 #include <QRadioButton>
 #include <QTemporaryDir>
 
@@ -135,6 +136,24 @@ int main(int argc, char **argv)
     check(note && note->isEnabled(), "a spreadsheet: the note");
     dlg.findChildren<QComboBox *>()[0]->setCurrentIndex(1);   // the readings table
     check(note && !note->isEnabled(), "the readings table: no note");
+  }
+  {
+    // the columns: for the CSV and spreadsheets of the recording, kept
+    ExportDlg dlg(ExportDlg::Recording, QString(), &cfg);
+    auto *button = dlg.findChild<QPushButton *>("ui_exportColumns");
+    auto *format = dlg.findChildren<QComboBox *>()[1];
+    format->setCurrentIndex(format->findData(QString("csv")));
+    check(button && button->isEnabled() && dlg.columns().complete(), "columns: all at first, the button there");
+    dlg.setColumns(RecordingFile::Columns::fromLeftOut("unit,status"));
+    check(!dlg.columns().unit && button && button->text().contains("2"), "two left out: " + (button ? button->text() : QString()));
+    format->setCurrentIndex(format->findData(QString(RecordingFile::kSuffix)));
+    check(button && !button->isEnabled() && dlg.columns().complete(), "a QtDMM recording: all columns");
+    format->setCurrentIndex(format->findData(QString("ods")));
+    dlg.findChild<QLineEdit *>()->setText(tmp.path() + "/cols");
+    dlg.findChildren<QRadioButton *>()[1]->setChecked(true);
+    dlg.accept();
+    ExportDlg again(ExportDlg::Recording, QString(), &cfg);
+    check(again.columns().leftOut() == "unit,status", "kept for the next time: " + again.columns().leftOut());
   }
   // the program set is taken as it is, a missing one is none
   const QString exe = QCoreApplication::applicationFilePath();

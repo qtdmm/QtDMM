@@ -519,9 +519,10 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
 }
 
 bool RecordingStore::write(const QString &path, QString *error, bool raw, const QList<int> &extras,
-                           const QList<Foreign> &foreign, const QString &device, const QJsonObject &info)
+                           const QList<Foreign> &foreign, const QString &device, const QJsonObject &info,
+                           const RecordingFile::Columns &columns)
 {
-  if (!RecordingFile::writeAny(toRecording(raw, extras, foreign, device, info), path, error))
+  if (!RecordingFile::writeAny(toRecording(raw, extras, foreign, device, info), path, error, columns))
     return false;
   m_dirty = false;
   for (const Foreign &f : foreign)

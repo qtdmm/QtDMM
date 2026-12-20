@@ -4,11 +4,14 @@
 
 #include <QDialog>
 
+#include "recording/recordingfile.h"
+
 class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
+class QPushButton;
 class QRadioButton;
 class Settings;
 
@@ -47,6 +50,11 @@ public:
   void        setNote(const QString &note);
   /// The note as edited; for the recording only, not in LabPlot's formats.
   QString     note() const;
+  /// The columns of a CSV or spreadsheet of the recording (Export/columns-off);
+  /// all for the other formats.
+  RecordingFile::Columns columns() const;
+  /// The columns chosen, whatever the format (for the test).
+  void        setColumns(const RecordingFile::Columns &columns);
 
   void        accept() override;
 
@@ -57,6 +65,8 @@ private:
   void        fillFormats();
   void        browse();
   void        updateNote();
+  void        chooseColumns();
+  bool        hasColumns() const;
 
   Settings     *m_cfg;
   QComboBox    *m_what;
@@ -68,4 +78,6 @@ private:
   QComboBox    *m_values;
   QComboBox    *m_rows;
   QPlainTextEdit *m_note;
+  QPushButton  *m_columnsButton;
+  RecordingFile::Columns m_columns;
 };

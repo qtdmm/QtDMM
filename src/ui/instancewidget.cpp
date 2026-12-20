@@ -443,16 +443,17 @@ void InstanceWidget::applyWebView()
   m_session->host()->applyWebView(web);
 }
 
-bool InstanceWidget::writeRecordingTo(const QString &file, bool everyReading, const QList<ValueRef> &values)
+bool InstanceWidget::writeRecordingTo(const QString &file, bool everyReading, const QList<ValueRef> &values,
+                                      const RecordingFile::Columns &columns)
 {
   // a file viewed: that file; else the session's recording (Live too),
   // every meter that recorded with all its values, as QTDMM:RECord:SAVE
   // writes it
   if (fileShown() && m_fileView.write)
-    return m_fileView.write(file, everyReading);   // it says why
+    return m_fileView.write(file, everyReading, columns);   // it says why
   QString err = tr("nothing recorded");
   QPointer<MeterController> lead = m_session->lead();
-  if (lead && lead->recorder()->count() > 0 && lead->writeRecording(file, everyReading, &err, values))
+  if (lead && lead->recorder()->count() > 0 && lead->writeRecording(file, everyReading, &err, values, columns))
     return true;
   AppLog::error("app", "Export failed: " + err);
   Q_EMIT error(tr("Export failed: %1").arg(err));
