@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>QtDMM electronic load</title>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6ee"/>
+    </linearGradient>
+  </defs>
+  <!-- an electronic load: current (arrow) goes into a card with a resistor -->
+  <rect x="17" y="5" width="27" height="38" rx="4" fill="url(#paper)" stroke="#4a5a6a" stroke-width="1.2"/>
+  <path d="M30.5 9 V13 L36 15.5 L25 20 L36 24.5 L25 29 L36 33.5 L30.5 35 V39" fill="none" stroke="#3a4652" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M3 24 H13" stroke="#1f6fb2" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M8.5 19.5 L13 24 L8.5 28.5" fill="none" stroke="#1f6fb2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

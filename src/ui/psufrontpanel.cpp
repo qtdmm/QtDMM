@@ -137,6 +137,8 @@ void PsuFrontPanel::rebuild()
     column->addLayout(row);
     const QColor color = m_supply->color(ch);
     QLabel *name = nameTag(info.name, color, s.box);
+    // one channel: its name is on the LCD already (L4)
+    name->setVisible(shown.size() > 1);
     s.knob = new RotaryKnob(s.box);
     s.knob->setRange(m_supply->minimum(ch, PowerSupply::Value::Voltage), m_supply->maximum(ch, PowerSupply::Value::Voltage));
     s.knob->setSteps(set.stepCoarse, set.stepFine);

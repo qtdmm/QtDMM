@@ -818,6 +818,29 @@ int main(int argc, char **argv)
     check(ask(l, "SYST:ERR?").startsWith("-114,"), "load: one channel only");
     l.process("OUTP OFF");
     check(!node.input(), "load: OUTP OFF switches the input");
+    // a real load drawing: another mode only with the input off (L2)
+    {
+      ScpiServer rl;
+      ScpiDevice rd;
+      struct Asking : ElectronicLoad
+      {
+        Asking() { channelsChanged(); }
+        int channelCount() const override { return 1; }
+        ChannelInfo channel(int) const override { return ChannelInfo(); }
+        bool confirmOutputOn() const override { return true; }
+        void sendValue(int ch, Value v, double value) override { confirmValue(ch, v, value); }
+        void sendOutput(int ch, bool on) override { confirmOutput(ch, on); }
+      } real;
+      rd.setElectronicLoad(&real);
+      rl.addDevice(&rd);
+      rl.setOutputControl(true);
+      rl.process("SOUR:INP ON;:FUNC VOLT");
+      check(ask(rl, "SYST:ERR?").startsWith("-221,") && real.state(0).mode() == ElectronicLoad::Mode::CC,
+            "real load, input on: the mode refused");
+      rl.process("SOUR:INP OFF;:FUNC VOLT");
+      check(ask(rl, "SYST:ERR?").startsWith("0,") && real.state(0).mode() == ElectronicLoad::Mode::CV,
+            "input off: the mode changes");
+    }
     l.process("SOUR:INP ON");
     l.setOutputControl(false);
     l.process("QTDMM:OUTP:ALL:OFF");

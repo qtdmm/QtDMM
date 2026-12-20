@@ -111,8 +111,11 @@ void OutputFront::fitControls()
 
 int OutputFront::controlsHeight() const
 {
+  // the room the controls want unless the person folded them: folded by
+  // itself for want of height, it would else never get it (L1, the
+  // windows' row of "Displays on top" is as high as its fronts ask)
   const int spacing = layout() ? layout()->spacing() : 0;
-  return (controlsShown() ? m_controls->sizeHint().height() + spacing : 0) + m_fold->sizeHint().height() + spacing;
+  return (!m_userFolded ? m_controls->sizeHint().height() + spacing : 0) + m_fold->sizeHint().height() + spacing;
 }
 
 QIcon OutputFront::led(bool on)

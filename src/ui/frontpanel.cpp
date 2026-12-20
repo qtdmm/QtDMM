@@ -435,8 +435,10 @@ std::optional<bool> FrontPanel::foldChosen() const
 
 bool FrontPanel::keysShown() const
 {
+  // a front's controls count as wanted unless folded by the person: the
+  // window grows for them the first time (MainWindow::updateControls())
   if (m_output)
-    return m_output->controlsShown();
+    return !m_output->isFolded();
   return m_keysSupported && !isFolded();
 }
 

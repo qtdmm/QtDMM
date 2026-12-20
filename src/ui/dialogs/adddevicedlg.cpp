@@ -440,7 +440,7 @@ QWidget *AddDeviceDlg::buildKindPage()
          "frequency, mean - and up to 0.5 Hz the voltage itself as a curve.</p>"
          "<p>Ideal at first; frequency and amplitude errors, a cutoff and noise make it a worse one.</p>"
          "<p><b>Example:</b> the generator of the OWON SDS215S before it is there.</p>") },
-    { SimKinds, SimulatedLoad, "qtdmm-simulated", tr("Simulate"), tr("Electronic load"),
+    { SimKinds, SimulatedLoad, "qtdmm-load", tr("Simulate"), tr("Electronic load"),
       tr("<p>An electronic load operated on its front: constant current, voltage, resistance or power, a knob "
          "for the setpoint and IN. It loads a source of its own - a voltage behind an internal resistance - "
          "and gives the voltage, current and power a meter at its input reads.</p>"

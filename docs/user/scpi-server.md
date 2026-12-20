@@ -229,7 +229,9 @@ setting as a power supply:
 | `SOURce[n]:INPut[:STATe] ON\|OFF`, `OUTPut[n] ON\|OFF` | the input; `SOURce:INPut?`, `OUTPut?` |
 
 Each mode keeps its setpoint: setting another mode's changes nothing it
-draws until that mode is chosen. `INPut` alone, without `SOURce`, still
+draws until that mode is chosen. A real load whose input is on changes
+its mode only after the input is off (-221 otherwise); its front panel
+asks instead. `INPut` alone, without `SOURce`, still
 connects the meter. The queries answer what the device read back;
 `*OPC?` waits for it; beyond the ratings a value is refused (-222). The
 emergency off and a client that goes switch the input off as an output.
