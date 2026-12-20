@@ -237,9 +237,11 @@ connects the meter. The queries answer what the device read back;
 emergency off and a client that goes switch the input off as an output.
 
 ```
-$ lxi scpi -a localhost -p 5025 'INST:SEL "Electronic load";:FUNC CURR;:CURR 2;:SOUR:INP ON;*OPC?'
+$ lxi scpi -a localhost -p 5025 'INST:SEL "Bench load";:FUNC CURR;:CURR 2;:SOUR:INP ON;*OPC?'
 1
 ```
+
+`Bench load` stands for the name your load has in *My devices*.
 
 ## Results
 

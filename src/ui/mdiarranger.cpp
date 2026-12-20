@@ -565,6 +565,50 @@ void MdiArranger::setContentAspect(QMdiSubWindow *window, double minAspect, doub
   arrange();
 }
 
+void MdiArranger::makeRoom(QMdiSubWindow *window)
+{
+  const int leaf = int(m_order.indexOf(window));
+  if (leaf < 0 || m_mode == Free || m_locked || m_held || !m_hasTree || m_fits[leaf].minHeight <= 0
+      || (m_mode != Fixed && !m_custom))
+    return;
+  // the innermost split on the way to the window that stacks its kids
+  std::vector<int> path, found;
+  int at = -1;
+  for (const Node *n = &m_root; !n->isLeaf();)
+  {
+    const auto kid = std::find_if(n->kids.cbegin(), n->kids.cend(), [leaf](const Node &k) { return leaves(k).contains(leaf); });
+    if (kid == n->kids.cend())
+      return;
+    const int i = int(kid - n->kids.cbegin());
+    if (n->orient == Qt::Vertical)
+    {
+      found = path;
+      at = i;
+    }
+    path.push_back(i);
+    n = &*kid;
+  }
+  const auto divider = std::find_if(m_dividers.cbegin(), m_dividers.cend(), [&found](const Divider &d) { return d.path == found; });
+  if (at < 0 || divider == m_dividers.cend() || divider->avail <= 0)
+    return;
+  Node *split = nodeAt(found);
+  const double avail = divider->avail;
+  int others = 0;
+  for (int i = 0; i < int(split->kids.size()); ++i)
+    if (i != at)
+      others += minExtent(split->kids[size_t(i)], Qt::Vertical);
+  const int frame = window->widget() ? qMax(0, window->height() - window->widget()->height()) : 0;
+  const double had = split->ratios[size_t(at)];
+  const double gets = std::min({ (m_fits[leaf].minHeight + frame) / avail, kMaxFrontShare, 1 - others / avail });
+  if (gets <= had || had >= 1)
+    return;
+  for (double &r : split->ratios)
+    r *= (1 - gets) / (1 - had);
+  split->ratios[size_t(at)] = gets;
+  m_savedValid = false;   // as a divider dragged
+  arrange();
+}
+
 void MdiArranger::setTableWidth(int width)
 {
   if (width == m_tableWidth)

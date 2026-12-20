@@ -983,7 +983,12 @@ QMdiSubWindow *MainWindow::makePanel(MeterController *ctl, const QString &name, 
   applyFrame(panel);
   QMdiSubWindow *win = addView(panel, title, MdiArranger::Instrument, name);
   applyLcdLook(win);
-  connect(panel, &FrontPanel::foldToggled, this, [this] { updateControls(); });
+  connect(panel, &FrontPanel::foldToggled, this, [this, win](bool folded)
+  {
+    updateControls();
+    if (!folded)
+      m_arranger->makeRoom(win);
+  });
   connect(panel, &FrontPanel::settingsRequested, this, [this](const QString &id) { deviceSettings(id); });
   connect(panel, &FrontPanel::terminalRequested, this, &MainWindow::showDeviceTerminal);
   connect(panel, &FrontPanel::keysChanged, this, [this] { updateControls(); });

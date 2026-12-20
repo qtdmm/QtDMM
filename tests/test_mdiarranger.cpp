@@ -267,6 +267,61 @@ static void testFit()
         QString("fit on top: LCD %1, meter %2 x %3").arg(top[0].width()).arg(top[1].width()).arg(top[1].height()));
 }
 
+// its controls unfolded in a tree the user made: the row grows as far as it needs
+static void testMakeRoom()
+{
+  QMdiArea area;
+  area.resize(1000, 700);
+  MdiArranger arranger(&area);
+  QList<QMdiSubWindow *> wins;
+  for (const char *name : { "load", "meter", "g" })
+  {
+    QMdiSubWindow *w = area.addSubWindow(new QLabel(name));
+    w->setObjectName(name);
+    wins << w;
+    arranger.addWindow(w, w->objectName() == "g" ? R::Graph : R::Instrument);
+  }
+  area.show();
+  QTest::qWait(50);
+  const QString low = "V(0.2:H(0.4:load,0.6:meter),0.8:g)";
+  auto unfold = [&](int need)
+  {
+    arranger.setContentAspect(wins[0], 0, 0, 100, need);
+    QTest::qWait(20);
+    arranger.makeRoom(wins[0]);
+    QTest::qWait(20);
+    return wins[0]->height();
+  };
+  check(arranger.setLayoutText(low), "a layout of the user's");
+  QTest::qWait(20);
+  const int width = wins[0]->width();
+  const int before = wins[0]->height();
+  check(before < 160, QString("its row is low: %1").arg(before));
+  const int after = unfold(300);
+  check(qAbs(after - 300) <= 2 && wins[1]->height() == after && wins[0]->width() == width && wins[2]->height() > 300,
+        QString("as high as it needs, the widths stay: %1").arg(after));
+  check(unfold(250) == after, "high enough: nothing moves");
+  check(qAbs(unfold(2000) - 0.6 * 682) <= 4, QString("at most 60 %: %1").arg(wins[0]->height()));
+  // locked: nothing moves
+  arranger.setLayoutText(low);
+  QTest::qWait(20);
+  arranger.setLocked(true);
+  QTest::qWait(20);
+  check(unfold(300) < 160, QString("locked: the row stays %1").arg(wins[0]->height()));
+  arranger.setLocked(false);
+  // Fixed likewise
+  arranger.setMode(MdiArranger::Fixed);
+  arranger.setLayoutText(low);
+  QTest::qWait(20);
+  check(qAbs(unfold(300) - 300) <= 2, QString("Fixed: it grows too: %1").arg(wins[0]->height()));
+  // beside each other only: no row to take from
+  arranger.setLayoutText("H(0.3:load,0.3:meter,0.4:g)");
+  QTest::qWait(20);
+  const QRect alone = wins[0]->geometry();
+  unfold(2000);
+  check(wins[0]->geometry() == alone, "nothing above or below: it stays");
+}
+
 // a front with controls (a load): the row as high as it asks, the graph keeps 40 %
 static void testFrontHeight()
 {
@@ -861,6 +916,7 @@ int main(int argc, char **argv)
   testLeft();
   testFit();
   testFrontHeight();
+  testMakeRoom();
   testText();
   testDerive();
   testMinimum();
