@@ -41,6 +41,8 @@ private:
   int     m_timeoutMs;
   std::unique_ptr<QTcpSocket> m_socket;
   QByteArray m_pending;   ///< bytes after the LF of the last answer
+  int m_late = 0;        ///< questions given up whose answer may still come
+  void dropLate();       ///< what came before the next question answers none
   bool    m_wasConnected = false;   ///< a link connects once; lost: gone
   QString m_error;
 };

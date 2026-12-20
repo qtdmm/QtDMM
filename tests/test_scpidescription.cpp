@@ -385,10 +385,17 @@ int main(int argc, char **argv)
     QTcpServer server;
     check(server.listen(QHostAddress::LocalHost, 0), "the server listens");
     QByteArrayList asked;
+    int late = 0;       // ms until an answer
+    int lateOnce = 0;   // only to the n-th question; 0: to all
+    qint64 free = 0;    // the device is busy until then
+    QByteArray mute;    // not answered at all
+    QElapsedTimer clock;
+    clock.start();
     QObject::connect(&server, &QTcpServer::newConnection, [&]
     {
       QTcpSocket *client = server.nextPendingConnection();
-      QObject::connect(client, &QTcpSocket::readyRead, client, [&asked, client]
+      const auto due = std::make_shared<QQueue<QByteArray>>();
+      QObject::connect(client, &QTcpSocket::readyRead, client, [&, client, due]
       {
         while (client->canReadLine())
         {
@@ -397,7 +404,15 @@ int main(int argc, char **argv)
                                                                 { "MEAS:ALL?", "5.0,100\n" }, { "MEAS:HUM?", "45\n" },
                                                                 { "READ?", "+4.70000000E+03\n" }, { "*OPC?", "1\n" },
                                                                 { "SYST:ERR?", "0,\"No error\"\n" } };
-          client->write(answers.value(asked.last()));
+          if (asked.last() == mute)
+            continue;
+          // in order, each as late as the test says
+          const int wait = !lateOnce ? late : asked.size() == lateOnce ? late : 0;
+          const qint64 now = clock.elapsed();
+          free = qMax(free, now + wait);
+          // two timers due at once may come in either order
+          due->enqueue(answers.value(asked.last()));
+          QTimer::singleShot(int(free - now), Qt::PreciseTimer, client, [client, due] { client->write(due->dequeue()); });
         }
       });
     });
@@ -420,6 +435,42 @@ int main(int argc, char **argv)
     check(waitFor([&] { return readings >= 6; }, 5000), QString("readings: %1, asked %2").arg(readings).arg(QString(asked.join(' '))));
     check(errors.filter("Error").isEmpty(), "no errors, also not by the answer to CONF?: " + errors.join(" | "));
     meter.close();
+
+    // a slow one, or a network that stalls: an answer later than two ticks
+    // (100 ms), and one given up, is never taken for the next question's
+    struct Late
+    {
+      const char *what;
+      int ms;
+      int once;
+      QByteArray mute;
+    };
+    for (const Late &l : { Late { "each 130 ms", 130, 0, {} }, Late { "each 400 ms", 400, 0, {} }, Late { "once 300 ms", 300, 3, {} },
+                           Late { "once 1.3 s", 1300, 4, {} }, Late { "once 2.4 s", 2400, 4, {} }, Late { "one never", 0, 0, "MEAS:HUM?" } })
+    {
+      asked.clear();
+      late = l.ms;
+      lateOnce = l.once;
+      mute = l.mute;
+      MeterConnection slow(nullptr);
+      configure(slow, "Acme Multi");
+      QSet<QString> seen;
+      QStringList said;
+      QObject::connect(&slow, &MeterConnection::value, [&](double, const QString &val, const QString &unit, const QString &, const QString &, bool, bool, int id)
+                       { seen << QString("%1: %2 %3").arg(id).arg(val, unit); });
+      QObject::connect(&slow, &MeterConnection::error, [&](const QString &text) { said << text; });
+      QSet<QString> right { "0: 5 V", "1: 100 mA", "3: 4.7 kOhm" };
+      if (l.mute.isEmpty())
+        right << "2: 45 %RH";
+      check(slow.open(), QString(l.what) + ": opens");
+      const bool all = waitFor([&] { return seen.size() >= right.size() && asked.size() >= 12; }, 12000);
+      check(all && seen == right, QString("%1: each value its own: %2").arg(l.what, QStringList(seen.values()).join(", ")));
+      check(said.filter("Error").isEmpty(), QString("%1: no errors: %2").arg(l.what, said.join(" | ")));
+      slow.close();
+      waitFor([&] { return clock.elapsed() > free; }, 3000);
+    }
+    late = lateOnce = 0;
+    mute.clear();
 
     // asked every 2.5 s: at that pace, no "no data" between, a key at once
     const auto slow = ScpiDescription::fromJson(R"({ "vendor": "Acme", "model": "Slow", "interval": 2500, "values": [ { "query": "MEAS:HUM?" } ],

@@ -100,6 +100,19 @@ private:
   QTimer    *m_followTimer = nullptr;  ///< runs while a question waits for its command to settle
   void       sendFollowUp();
   int        m_waitTicks = 0;        ///< poll ticks since the last request without its frame
+  /// DmmDecoder::lateAnswers(): the last frame that came, until it is clear which question it answers
+  struct LateFrame
+  {
+    QByteArray data;
+    qint64     t = 0;
+    qint64     wall = 0;
+    int        count = 0;            ///< frames since the question, this one too
+  };
+  LateFrame  m_lateFrame;
+  bool       keepLate(const QByteArray &frame, qint64 t, qint64 wall);
+  void       releaseLate();
+  void       emitFrame(const QByteArray &frame, qint64 t, qint64 wall);
+  bool       answerOverdue() const;  ///< waited two ticks and DmmDecoder::answerWaitMs()
   QByteArray m_gapFrame;             ///< frameGapMs(): the bytes since the last frame
   qint64     m_gapT = 0;             ///< frameGapMs(): Sample::now() of its first byte
   qint64     m_gapWall = 0;
