@@ -164,7 +164,8 @@ int main(int argc, char **argv)
     // the columns' own dialog: its letters, and why OK is off (C3, C4)
     QStringList inner;
     bool hint = false;
-    QTimer::singleShot(0, &again, [&inner, &hint]
+    bool aboutWhole = false;
+    QTimer::singleShot(0, &again, [&inner, &hint, &aboutWhole]
     {
       QWidget *open = QApplication::activeModalWidget();
       if (!open)
@@ -175,6 +176,10 @@ int main(int argc, char **argv)
           box->setChecked(false);
       auto *needTime = open->findChild<QLabel *>("ui_exportColumnsNeedTime");
       hint = needTime && needTime->isVisibleTo(open);
+      // the text above as high as its lines need at its width (D1)
+      QApplication::processEvents();
+      auto *about = open->findChild<QLabel *>("ui_exportColumnsAbout");
+      aboutWhole = about && about->height() >= about->heightForWidth(about->width());
       static_cast<QDialog *>(open)->reject();
     });
     if (auto *b = again.findChild<QPushButton *>("ui_exportColumns"))
@@ -185,6 +190,7 @@ int main(int argc, char **argv)
     }
     check(inner.isEmpty(), "columns dialog Alt letters: " + inner.join("; "));
     check(hint, "no time: says why OK is off");
+    check(aboutWhole, "the columns dialog's text not cut off");
     check(again.columns().leftOut() == "unit,status", "cancelled: the columns as they were");
   }
   // the program set is taken as it is, a missing one is none

@@ -215,6 +215,10 @@ void ExportDlg::chooseColumns()
   auto *about = new QLabel(tr("The values are always written. Without the timestamp, the time, the unit or the "
                               "status Import does not read the CSV back."), &dlg);
   about->setWordWrap(true);
+  about->setObjectName("ui_exportColumnsAbout");
+  // a width to wrap at, else its height is taken for a narrower one and the
+  // last line is cut off (D1)
+  about->setMinimumWidth(about->fontMetrics().averageCharWidth() * 45);
   layout->addWidget(about);
   const QStringList texts = columnTexts();
   const auto switches = RecordingFile::Columns::switches();
@@ -235,11 +239,15 @@ void ExportDlg::chooseColumns()
   auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::RestoreDefaults, &dlg);
   layout->addWidget(buttons);
   // the rows need a time: the timestamp or the seconds
-  auto check = [&boxes, buttons, needTime]
+  auto check = [&boxes, buttons, needTime, &dlg]
   {
     const bool time = boxes[0]->isChecked() || boxes[1]->isChecked();
     buttons->button(QDialogButtonBox::Ok)->setEnabled(time);
-    needTime->setVisible(!time);
+    if (needTime->isVisibleTo(&dlg) != !time)
+    {
+      needTime->setVisible(!time);
+      dlg.adjustSize();   // the hint's line, nothing cut off (D1)
+    }
   };
   for (QCheckBox *box : std::as_const(boxes))
     connect(box, &QCheckBox::toggled, &dlg, check);
