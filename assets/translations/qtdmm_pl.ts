@@ -10512,8 +10512,8 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="104"/>
-        <source>variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X)</source>
-        <translation>zmienna liczba bajtów ASCII, SCPI odpytywane przez USBTMC, obciążenie elektroniczne (Siglent SDL1000X)</translation>
+        <source>variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X, Rigol DL3000)</source>
+        <translation>zmienna liczba bajtów ASCII, SCPI odpytywane przez USBTMC, obciążenie elektroniczne (Siglent SDL1000X, Rigol DL3000)</translation>
     </message>
 </context>
 <context>
@@ -11759,12 +11759,13 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>ScpiElectronicLoad</name>
     <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="76"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="83"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="87"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
     <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="113"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="139"/>
         <source>The load is in a mode QtDMM does not know: %1</source>
         <translation>Obciążenie jest w trybie, którego QtDMM nie zna: %1</translation>
     </message>

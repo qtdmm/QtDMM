@@ -5,7 +5,7 @@
 // Siglent SDL is asked, and a load simulated on a socket: measured, set and
 // read back, what is not known of it left alone, a mode QtDMM does not know,
 // answers late and missing, the emergency off, the front panel and the SCPI
-// server on it; one from a device description that refuses.
+// server on it; the Rigol DL3000: all modes, run by a list, what tripped; one from a device description that refuses.
 
 #include <QApplication>
 #include <QMessageBox>
@@ -61,13 +61,16 @@ public:
     });
   }
   QString port() const { return QString("TCPIP 127.0.0.1:%1").arg(m_server.serverPort()); }
-  double amps() const { return on ? (mode == "CURRENT" ? set["CURR"] : 1.0) : 0.0; }
+  double amps() const { return on ? (mode == "CURRENT" || mode == "CC" ? set["CURR"] : 1.0) : 0.0; }
 
   QByteArray mode = "CURRENT";
   QMap<QByteArray, double> set { { "CURR", 1 }, { "VOLT", 5 }, { "RES", 100 }, { "POW", 20 } };
   bool on = false;
   int lateMs = 0;
   QByteArray mute;             ///< a question not answered
+  bool rigol = false;          ///< a DL3000
+  QByteArray run = "FIX";      ///< FUNC:MODE
+  int status = 16384;          ///< STAT:QUES:COND, here VON
   bool refuses = false;        ///< setpoints are not taken
   QByteArray error = "0,\"No error\"";
   QByteArrayList commands;     ///< all but questions
@@ -87,6 +90,10 @@ private:
       return on ? "1" : "0";
     if (c == ":SOUR:FUNC?")
       return mode;
+    if (rigol && c == ":SOUR:FUNC:MODE?")
+      return run;
+    if (rigol && c == ":STAT:QUES:COND?")
+      return QByteArray::number(status);
     if (c == "SYST:ERR?")
       return std::exchange(error, "0,\"No error\"");
     for (auto it = set.cbegin(); it != set.cend(); ++it)
@@ -97,6 +104,10 @@ private:
     commands << c;
     if (c == ":SOUR:INP:STAT ON" || c == ":SOUR:INP:STAT OFF")
       on = c.endsWith("ON");
+    else if (rigol && c == ":SOUR:FUNC:MODE FIX")
+      run = "FIX";
+    else if (rigol && c.startsWith(":SOUR:FUNC "))
+      mode = QMap<QByteArray, QByteArray> { { "CURR", "CC" }, { "VOLT", "CV" }, { "RES", "CR" }, { "POW", "CP" } }.value(c.mid(11), "?");
     else if (c.startsWith(":SOUR:FUNC "))
       mode = c.endsWith("CURR") ? "CURRENT" : c.endsWith("VOLT") ? "VOLTAGE" : "?";
     else
@@ -274,6 +285,83 @@ void testSiglent()
   check(waitFor([&] { return !state().connected; }), "closed: not connected");
 }
 
+void testRigol()
+{
+  for (const auto &[model, amps, watts] : { std::tuple<const char *, double, double>{ "DL3021 *", 40, 200 }, { "DL3021A *", 40, 200 },
+                                            { "DL3031 *", 60, 350 }, { "Rigol DL3031A *", 60, 350 } })
+  {
+    const ScpiLoad::Channel ch = DecoderScpiLoad::loadOf(model).channels.value(0);
+    check(ch.iMax == amps && ch.pMax == watts && ch.uMax == 150 && ch.rMin == 0.08 && ch.rMax == 15000, QString("the ratings of ") + model);
+  }
+  FakeLoad device;
+  device.rigol = true;
+  device.mode = "CC";
+  MeterController ctl;
+  configure(ctl, device, "Rigol DL3021A *");
+  ElectronicLoad *load = ctl.electronicLoad();
+  check(load && load->channel(0).modes == 0xf, "Rigol: all four modes");
+  if (!load)
+    return;
+  auto state = [load] { return load->state(0); };
+  check(ctl.dmm()->open() && waitFor([&] { return state().connected && state().modeKnown() && state().at(Value::Power).value == 20; }, 8000),
+        "Rigol: connected, the mode from \"CC\"");
+  check(device.commands.isEmpty(), "Rigol: nothing set by connecting: " + QString(device.commands.join('|')));
+
+  // each mode by the same words as Siglent's
+  for (const auto &[mode, word] : { std::pair<Mode, const char *>{ Mode::CR, "RES" }, { Mode::CP, "POW" }, { Mode::CV, "VOLT" }, { Mode::CC, "CURR" } })
+  {
+    device.commands.clear();
+    check(load->requestMode(0, mode) && waitFor([&] { return state().mode() == mode && state().at(Value::Mode).state == SetState::Confirmed; })
+            && device.commands == QByteArrayList { QByteArray(":SOUR:FUNC ") + word },
+          QString("Rigol: ") + word + ": " + QString(device.commands.join('|')));
+  }
+  check(load->requestValue(0, Value::Resistance, 0.01) && waitFor([&] { return device.set["RES"] == 0.08; }), "Rigol: not below 0.08 Ohm");
+  check(load->requestValue(0, Value::Power, 500) && waitFor([&] { return device.set["POW"] == 200; }), "Rigol: not above 200 W");
+
+  // not taken: SYST:ERR? says why
+  device.refuses = true;
+  load->requestValue(0, Value::Current, 30);
+  check(waitFor([&] { return state().at(Value::Current).state == SetState::Failed; }, 5000) && state().at(Value::Current).error.contains("out of range"),
+        "Rigol: refused, with its reason: " + state().at(Value::Current).error);
+  device.refuses = false;
+
+  // run by a list it answers CC all the same; a mode key ends that
+  load->requestOutput(0, true);
+  check(waitFor([&] { return state().output; }, 4000), "Rigol: on");
+  device.run = "LIST";
+  check(waitFor([&] { return !state().modeKnown(); }, 5000) && state().at(Value::Mode).error.contains("LIST"), "Rigol: a list runs: no mode, and why");
+  bool known = false;
+  const auto watch = QObject::connect(load, &ElectronicLoad::stateChanged, load, [&] { known = known || state().modeKnown(); });
+  waitFor([] { return false; }, 2500);
+  check(!known, "Rigol: no CC while the list runs");
+  QObject::disconnect(watch);
+  device.commands.clear();
+  check(load->requestMode(0, Mode::CC) && waitFor([&] { return state().modeKnown() && state().at(Value::Mode).state == SetState::Confirmed; }, 4000)
+          && device.commands == QByteArrayList({ ":SOUR:FUNC:MODE FIX", ":SOUR:FUNC CURR" }) && device.run == "FIX",
+        "Rigol: back from the list: " + QString(device.commands.join('|')));
+  device.commands.clear();
+  load->requestMode(0, Mode::CV);
+  check(waitFor([&] { return state().mode() == Mode::CV; }) && device.commands == QByteArrayList { ":SOUR:FUNC VOLT" }, "Rigol: then the mode alone again");
+
+  // it switches off by itself: over current, then the temperature
+  check(state().output && state().fault.isEmpty(), "Rigol: on, nothing tripped");
+  device.status = 2 | 8192;
+  waitFor([] { return false; }, 1500);
+  check(state().output && state().fault.isEmpty(), "Rigol: still on: no fault");
+  device.on = false;
+  check(waitFor([&] { return !state().output && state().fault == "OCP"; }, 5000), "Rigol: OCP: " + state().fault);
+  device.status = 8192;
+  check(waitFor([&] { return state().fault == "OTP"; }, 5000), "Rigol: protection without current and power: OTP, " + state().fault);
+  device.status = 16384;
+  load->requestOutput(0, true);
+  check(state().fault.isEmpty() && waitFor([&] { return state().output; }, 4000), "Rigol: on again, the fault gone");
+  load->requestOutput(0, false);
+  check(waitFor([&] { return !state().output; }, 4000), "Rigol: off");
+  waitFor([] { return false; }, 1500);
+  check(state().fault.isEmpty(), "Rigol: switched off by QtDMM is no fault: " + state().fault);
+  ctl.dmm()->close();
+}
+
 void testDescribed()
 {
   auto describe = [](const QString &model, const QString &ratings)
@@ -320,6 +408,7 @@ int main(int argc, char **argv)
   QApplication app(argc, argv);
   testPlan();
   testSiglent();
+  testRigol();
   testDescribed();
   if (failed)
     return 1;

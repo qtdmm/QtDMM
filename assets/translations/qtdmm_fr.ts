@@ -10500,8 +10500,8 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="104"/>
-        <source>variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X)</source>
-        <translation>octets variables ASCII, SCPI interrogé par USBTMC, charge électronique (Siglent SDL1000X)</translation>
+        <source>variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X, Rigol DL3000)</source>
+        <translation>octets variables ASCII, SCPI interrogé par USBTMC, charge électronique (Siglent SDL1000X, Rigol DL3000)</translation>
     </message>
 </context>
 <context>
@@ -11747,12 +11747,13 @@ Puis déconnectez-vous et reconnectez-vous pour que l’appartenance au groupe p
 <context>
     <name>ScpiElectronicLoad</name>
     <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="76"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="83"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="87"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="113"/>
+        <location filename="../../src/service/scpielectronicload.cpp" line="139"/>
         <source>The load is in a mode QtDMM does not know: %1</source>
         <translation>La charge est dans un mode que QtDMM ne connaît pas&#xa0;: %1</translation>
     </message>

@@ -40,6 +40,17 @@ struct ScpiLoad
   std::array<QByteArray, ElectronicLoad::kModes> setpoints;   ///< per mode: its setpoint, without the value; empty: none
   QByteArray inputQuery, inputOn, inputOff;   ///< empty: nothing is switched
   bool       errors = false;                  ///< it knows SYST:ERR?
+  /// What the load is run by, where that can be something else than its mode
+  /// (a list, a battery test): the command, and its word for the mode.
+  QByteArray regulation, regulationFixed;
+  /// A question for status bits, and those that say why the input went off.
+  struct Trip
+  {
+    int     bit = 0;
+    QString name;                             ///< "OCP"
+  };
+  QByteArray statusQuery;
+  QList<Trip> trips;                          ///< the first one set counts
 
   int channelCount() const { return int(channels.size()); }
   /// Whether @p m is set on channel @p ch (from 0): its word, its setpoint and its rating are known.
@@ -53,10 +64,13 @@ struct ScpiLoad
   /// The channel (from 1) whose question @p question @p query is; 0: none.
   int channelAsked(const QByteArray &query, const QByteArray &question) const;
   /// The mode in the answer to mode's question: its word, or the long form
-  /// of it ("CURRENT" for "CURR"); nothing for one it has no word for (LED).
+  /// of it ("CURRENT" for "CURR"), or its name ("CC"); nothing for one it has no word for (LED).
   std::optional<Mode> modeIn(const QString &answer) const;
 
+  /// What tripped by the status @p bits; empty: nothing.
+  QString tripped(int bits) const;
+
   /// The questions: voltage, current and power of every channel each round;
-  /// input and mode every 4th, the setpoints every 8th.
+  /// input, mode and status every 4th, the setpoints every 8th.
   QList<DecoderScpi::Step> plan() const;
 };
