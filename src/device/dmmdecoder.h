@@ -207,7 +207,8 @@ public:
   virtual int                        answerWaitMs() const { return 0; }
   /// How many answers given up may still come, before the one awaited: a
   /// frame cannot tell then which question it answers. FrameReader keeps it
-  /// until the others came too, or none does for answerWaitMs().
+  /// until the others came too, or none does for a little more
+  /// than answerWaitMs().
   virtual int                        lateAnswers() const { return 0; }
   /// Whether the next pollRequest() is one somebody waits for (a key
   /// pressed, the SCPI terminal) and the device owes no answer: FrameReader

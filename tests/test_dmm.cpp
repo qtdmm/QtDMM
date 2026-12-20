@@ -428,7 +428,9 @@ int main(int argc, char **argv)
     const qsizetype asked = wire.asked.size();
     wire.answer("1.7");
     check(frames.isEmpty(), "lost: may be the one before");
-    ticks(6);
+    ticks(8);
+    check(frames.isEmpty() && wire.asked.size() == asked, "lost: the other one may take as long as the wait for it, and some ticks");
+    ticks(1);
     check(frames == QByteArrayList { "1.7" } && wire.asked.size() == asked + 1, "lost: none follows, so it is the last question's");
 
     // the port is another one: nothing kept, asked at once
@@ -441,6 +443,27 @@ int main(int argc, char **argv)
     reader.startRead();
     ticks(1);
     check(frames.isEmpty() && wire.asked.size() == 1, "another port: the frame kept is gone, a question at once");
+
+    // a read-back asked again because its answer was late: both answers come,
+    // the second is not the next question's
+    wire.answer("1.9");
+    ticks(9);
+    qobject_cast<DecoderScpi *>(decoder.get())->queueQuery("SET?");
+    for (int i = 0; i < 12 && !wire.asked.endsWith("SET?"); ++i)
+    {
+      wire.answer(wire.asked.last() == "SYST:ERR?" ? "0,\"No error\"" : "1");
+      ticks(1);
+    }
+    check(wire.asked.last() == "SET?", "read-back: asked, " + wire.asked.join(' '));
+    wire.asked.clear();
+    frames.clear();
+    ticks(4);
+    check(wire.asked == QByteArrayList { "SET?" }, "read-back: asked again, " + wire.asked.join(' '));
+    wire.answer("7");
+    ticks(4);
+    check(frames.isEmpty() && wire.asked.size() == 1, "read-back: the answer kept until the second can be there");
+    wire.answer("7");
+    check(frames == QByteArrayList { "7" }, "read-back: one answer for it, " + frames.join(' '));
   }
   {
     // a question the device does not know

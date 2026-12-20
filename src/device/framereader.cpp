@@ -211,7 +211,11 @@ void FrameReader::startRead()
 
 bool FrameReader::answerOverdue() const
 {
-  return m_waitTicks >= 2 && m_waitTicks * pollInterval() >= m_decoder->answerWaitMs();
+  // a frame kept (keepLate()): the one behind it comes as long after it as its
+  // question went after the one before - the wait, a tick DecoderScpi skips
+  // before it asks again, and what the ticks round up
+  const int behind = m_lateFrame.count > 0 ? kLateTicks * pollInterval() : 0;
+  return m_waitTicks >= 2 && m_waitTicks * pollInterval() >= m_decoder->answerWaitMs() + behind;
 }
 
 void FrameReader::emitFrame(const QByteArray &frame, qint64 t, qint64 wall)
