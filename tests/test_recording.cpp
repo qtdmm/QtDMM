@@ -561,6 +561,83 @@ int main(int argc, char **argv)
     check(inner && inner->startsWith("timestamp;"), "the CSV in the archive without the note");
   }
 
+  // --- the columns of an export (RecordingFile::Columns) ---
+  {
+    using Columns = RecordingFile::Columns;
+    check(Columns().complete() && Columns().leftOut().isEmpty(), "columns: all at first");
+    const Columns some = Columns::fromLeftOut("unit, status,nonsense");
+    check(!some.unit && !some.status && some.timestamp && some.limits && some.leftOut() == "unit,status",
+          "columns: left out by id, unknown ignored: " + some.leftOut());
+    const Columns noTime = Columns::fromLeftOut("timestamp,time");
+    check(!noTime.timestamp && noTime.time, "columns: never without a time");
+    for (const QString &id : Columns::ids())
+      check(Columns::fromLeftOut(id).leftOut() == id && !Columns::fromLeftOut(id).complete(), "columns: " + id + " there and back");
+
+    Recording rec;
+    rec.start = QDateTime(QDate(2026, 12, 20), QTime(10, 0));
+    rec.sampleTimeTenths = 10;
+    rec.unit = "V";
+    rec.device = "Sim A";
+    rec.values = { 0.0123, qQNaN() };
+    rec.states = { CellState::Ok, CellState::Gap };
+    RecordingColumn amps;
+    amps.id = 1;
+    amps.unit = "A";
+    amps.values = { 2.0, 3.0 };
+    amps.states = { CellState::Ok, CellState::Ok };
+    rec.extra << amps;
+    auto lines = [&](const QString &name, const Columns &columns)
+    {
+      QString err;
+      const QString path = tmp.filePath(name);
+      check(RecordingFile::writeAny(rec, path, &err, columns), name + " written: " + err);
+      QFile f(path);
+      return f.open(QIODevice::ReadOnly | QIODevice::Text) ? QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts)
+                                                          : QStringList();
+    };
+    const QStringList all = lines("all.csv", Columns());
+    QString err;
+    check(RecordingFile::write(rec, tmp.filePath("plainall.csv"), &err), "the CSV as before");
+    QFile before(tmp.filePath("plainall.csv"));
+    check(before.open(QIODevice::ReadOnly | QIODevice::Text)
+            && QString::fromUtf8(before.readAll()).split('\n', Qt::SkipEmptyParts) == all,
+          "all columns: the CSV as before");
+    check(RecordingFile::read(tmp.filePath("all.csv"), &err).has_value(), "all columns: Import reads it: " + err);
+
+    const QStringList bare = lines("bare.csv", Columns::fromLeftOut("timestamp,unit,status"));
+    check(bare.value(0) == "time (s);Sim A: value [V];value 2 [A]", "no unit: in the header, no timestamp: " + bare.value(0));
+    check(bare.value(1) == "0;0.0123;2" && bare.value(2) == "1;;3", "values in their unit, a gap empty: " + bare.mid(1).join(" | "));
+    check(!RecordingFile::read(tmp.filePath("bare.csv"), &err) && err.contains("left out"), "Import refuses it: " + err);
+
+    const QStringList noStatus = lines("nostatus.csv", Columns::fromLeftOut("status"));
+    check(noStatus.value(0) == "timestamp;time (s);Sim A: value;Sim A: unit;value 2;unit 2"
+            && noStatus.value(2).endsWith(";1;;V;3;A"),
+          "no status: value and unit, a gap without nan: " + noStatus.value(0) + " | " + noStatus.value(2));
+    check(!RecordingFile::read(tmp.filePath("nostatus.csv"), &err) && err.contains("left out"), "Import refuses it too");
+
+    // without limit, flags and marks: as one that had none, read back
+    lines("nomarks.csv", Columns::fromLeftOut("limit,flags,marks"));
+    check(RecordingFile::read(tmp.filePath("nomarks.csv"), &err).has_value(), "no limit, flags, marks: Import reads it: " + err);
+    lines("notimestamp.csv", Columns::fromLeftOut("timestamp"));
+    check(!RecordingFile::read(tmp.filePath("notimestamp.csv"), &err), "no timestamp: Import refuses it");
+    lines("noseconds.csv", Columns::fromLeftOut("time"));
+    check(!RecordingFile::read(tmp.filePath("noseconds.csv"), &err) && err.contains("left out"), "no time: Import refuses it");
+    // a spreadsheet the same way
+    check(RecordingFile::writeAny(rec, tmp.filePath("bare.xlsx"), &err, Columns::fromLeftOut("timestamp,unit,status")),
+          "xlsx with columns left out: " + err);
+    QFile x(tmp.filePath("bare.xlsx"));
+    const std::optional<QByteArray> sheet = x.open(QIODevice::ReadOnly)
+                                              ? zipEntry(x.readAll(), QStringLiteral("xl/worksheets/sheet1.xml"), 1 << 20)
+                                              : std::nullopt;
+    check(sheet && sheet->contains("<t>Sim A: value [V]</t>") && !sheet->contains("<t>timestamp</t>")
+            && !sheet->contains("<t>ok</t>") && sheet->contains("<c r=\"C2\"><v>2</v>"),
+          "xlsx: the same columns");
+    // a QtDMM recording stays whole
+    check(RecordingFile::writeAny(rec, tmp.filePath("whole.qtdmm-rec"), &err, Columns::fromLeftOut("unit,status"))
+            && RecordingFile::read(tmp.filePath("whole.qtdmm-rec"), &err).has_value(),
+          "a QtDMM recording: always all columns: " + err);
+  }
+
   if (failed == 0)
     qInfo() << "All recording file tests passed.";
   else

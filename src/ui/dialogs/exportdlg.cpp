@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -25,6 +26,21 @@
 // "every" or "grid"; before 27.1 only the CSV had the choice, as a format of its own
 static const QString kRowsKey = QStringLiteral("Export/rows");
 static const QString kOldEveryReading = QStringLiteral("csv-raw");
+// the columns of the recording's CSV and spreadsheets left out (RecordingFile::Columns)
+static const QString kColumnsKey = QStringLiteral("Export/columns-off");
+
+namespace
+{
+// the columns as the dialog names them, in the order of Columns::ids()
+QStringList columnTexts()
+{
+  return { ExportDlg::tr("Timestamp (date and time)"), ExportDlg::tr("Time in seconds since the start"),
+           ExportDlg::tr("Unit of each value (else in the header, without SI prefix)"),
+           ExportDlg::tr("Status of each value (ok, OL, gap ...)"), ExportDlg::tr("Limit test verdict"),
+           ExportDlg::tr("Meter states (HOLD, REL ...)"), ExportDlg::tr("Marks and their notes") };
+}
+
+}
 
 QList<QPair<QString, QString>> ExportDlg::formats(What what)
 {
@@ -57,7 +73,14 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
   m_what->setCurrentIndex(m_what->findData(what));
   form->addRow(tr("&What:"), m_what);
   m_format = new QComboBox(this);
-  form->addRow(tr("&Format:"), m_format);
+  m_columnsButton = new QPushButton(tr("&Columns..."), this);
+  m_columnsButton->setObjectName("ui_exportColumns");
+  connect(m_columnsButton, &QPushButton::clicked, this, &ExportDlg::chooseColumns);
+  m_columns = RecordingFile::Columns::fromLeftOut(m_cfg->getString(kColumnsKey));
+  auto *formatRow = new QHBoxLayout;
+  formatRow->addWidget(m_format, 1);
+  formatRow->addWidget(m_columnsButton);
+  form->addRow(tr("&Format:"), formatRow);
   // the recording: every reading at its time, or one row per step of the grid
   m_rows = new QComboBox(this);
   m_rows->setObjectName("ui_exportRows");
@@ -164,12 +187,81 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
   updateNote();
 }
 
+bool ExportDlg::hasColumns() const
+{
+  const QString f = format();
+  return what() == Recording && (f == QLatin1String("csv") || f == QLatin1String("xlsx") || f == QLatin1String("ods"));
+}
+
+RecordingFile::Columns ExportDlg::columns() const
+{
+  return hasColumns() ? m_columns : RecordingFile::Columns();
+}
+
+void ExportDlg::setColumns(const RecordingFile::Columns &columns)
+{
+  m_columns = columns;
+  updateNote();
+}
+
+void ExportDlg::chooseColumns()
+{
+  QDialog dlg(this);
+  dlg.setWindowTitle(tr("Columns of the export"));
+  auto *layout = new QVBoxLayout(&dlg);
+  auto *about = new QLabel(tr("The values are always written. A CSV with columns left out is for other programs; "
+                              "Import reads only a complete one."), &dlg);
+  about->setWordWrap(true);
+  layout->addWidget(about);
+  const QStringList texts = columnTexts();
+  const auto switches = RecordingFile::Columns::switches();
+  QList<QCheckBox *> boxes;
+  for (int i = 0; i < texts.size(); ++i)
+  {
+    auto *box = new QCheckBox(texts[i], &dlg);
+    box->setObjectName("ui_exportColumn_" + RecordingFile::Columns::ids()[i]);
+    box->setChecked(m_columns.*switches[i]);
+    layout->addWidget(box);
+    boxes << box;
+  }
+  auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::RestoreDefaults, &dlg);
+  layout->addWidget(buttons);
+  // the rows need a time: the timestamp or the seconds
+  auto check = [&boxes, buttons]
+  { buttons->button(QDialogButtonBox::Ok)->setEnabled(boxes[0]->isChecked() || boxes[1]->isChecked()); };
+  for (QCheckBox *box : std::as_const(boxes))
+    connect(box, &QCheckBox::toggled, &dlg, check);
+  connect(buttons->button(QDialogButtonBox::RestoreDefaults), &QPushButton::clicked, &dlg, [&boxes]
+  {
+    for (QCheckBox *box : std::as_const(boxes))
+      box->setChecked(true);
+  });
+  connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+  connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+  if (dlg.exec() != QDialog::Accepted)
+    return;
+  for (int i = 0; i < boxes.size(); ++i)
+    m_columns.*switches[i] = boxes[i]->isChecked();
+  updateNote();
+}
+
 void ExportDlg::updateNote()
 {
   // LabPlot's files have numbers only; the readings table and a picture no note
   const QString f = format();
   m_note->setEnabled(what() == Recording && f != QLatin1String(RecordingFile::kLabPlotSuffix)
                      && f != QLatin1String(RecordingFile::kLabPlotProjectSuffix));
+  // the columns of a CSV or spreadsheet; the button says which are left out
+  m_columnsButton->setEnabled(hasColumns());
+  QStringList out;
+  const QStringList texts = columnTexts();
+  const auto switches = RecordingFile::Columns::switches();
+  for (int i = 0; i < texts.size(); ++i)
+    if (!(m_columns.*switches[i]))
+      out << texts[i];
+  m_columnsButton->setText(out.isEmpty() ? tr("&Columns...") : tr("&Columns (%n left out)...", nullptr, int(out.size())));
+  m_columnsButton->setToolTip(out.isEmpty() ? tr("Which columns the CSV or spreadsheet has: all")
+                                            : tr("Left out: %1").arg(out.join(", ")));
 }
 
 void ExportDlg::setNote(const QString &note)
@@ -250,6 +342,7 @@ void ExportDlg::accept()
   {
     m_cfg->setString("Export/values", m_values->currentData().toString());
     m_cfg->setString(kRowsKey, m_rows->currentData().toString());
+    m_cfg->setString(kColumnsKey, m_columns.leftOut());
   }
   if (what() == Recording)
     m_cfg->setBool("Export/labplot", openInLabPlot());

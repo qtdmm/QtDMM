@@ -8,6 +8,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <array>
 #include <optional>
 
 /// What a value is in a row of a recording file (the column `status`).
@@ -140,16 +141,53 @@ inline constexpr const char *kNoteKey = "note";
 inline constexpr const char *kLabPlotSuffix = "labplot.csv";
 /// The suffix of a LabPlot project.
 inline constexpr const char *kLabPlotProjectSuffix = "lml";
+/// Which columns an export of the recording has (Export dialog, "Columns"):
+/// all at first, the file as Import reads it back. The values are always
+/// written; at least one of timestamp and time stays. Without the unit a
+/// value is a number in its unit without SI prefix, the unit in its header
+/// (`value [V]`); without the status a value that is no number is an empty
+/// cell. Import reads only a complete CSV.
+struct Columns
+{
+  bool timestamp = true;   ///< `timestamp`, the date and time of the row
+  bool time = true;        ///< `time (s)` since the start
+  bool unit = true;        ///< `unit` of each value, with SI prefix
+  bool status = true;      ///< `status`: ok, OL, -OL, gap, none, fault
+  bool limits = true;      ///< `limit`: the limit test's verdict
+  bool flags = true;       ///< `flags`: HOLD, MIN, MAX, REL ... of the meter
+  bool marks = true;       ///< `mark;note`
+
+  /// Everything there: the file as Import reads it.
+  bool complete() const;
+  /// The ids of those left out, comma-separated ("unit,status"), for the
+  /// settings; empty: all.
+  QString leftOut() const;
+  /// From leftOut(); an unknown id is ignored, timestamp and time are never
+  /// both left out.
+  static Columns fromLeftOut(const QString &ids);
+  /// The ids, in the order of the file.
+  static QStringList ids();
+  /// The switches in the order of ids().
+  static std::array<bool Columns::*, 7> switches()
+  {
+    return { &Columns::timestamp, &Columns::time, &Columns::unit, &Columns::status, &Columns::limits, &Columns::flags,
+             &Columns::marks };
+  }
+  bool operator==(const Columns &) const = default;
+};
+
 /// Reads @p path; on failure returns nothing and sets @p error (translated).
 std::optional<Recording> read(const QString &path, QString *error = nullptr);
 /// Writes @p recording to @p path; false with @p error on failure or when
 /// there is nothing to write.
-bool write(const Recording &recording, const QString &path, QString *error = nullptr);
+/// @p columns: those to write (the note before the header comes with all).
+bool write(const Recording &recording, const QString &path, QString *error = nullptr, const Columns &columns = {});
 /// The same columns as an Excel (.xlsx) or OpenDocument (.ods) sheet, with
 /// real date and number cells (SpreadsheetWriter); the format follows the
 /// suffix; `.qtdmm-rec` writes a QtDMM recording, `.labplot.csv` a CSV for
 /// LabPlot, `.lml` a LabPlot project. Falls back to CSV for any other suffix.
-bool writeAny(const Recording &recording, const QString &path, QString *error = nullptr);
+/// @p columns for the CSV and the spreadsheets; the others are always whole.
+bool writeAny(const Recording &recording, const QString &path, QString *error = nullptr, const Columns &columns = {});
 
 /// A value of a recording as numbers alone, for LabPlot: its name ("value",
 /// "Sim B: value 2"), its unit without SI prefix and a number per row, NaN

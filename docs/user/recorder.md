@@ -528,6 +528,18 @@ numbers, so charts and formulas work without converting anything; the
 header row is bold and stays put when you scroll. CSV is what *Import*
 reads back (spreadsheets are not imported; save as CSV from there).
 
+**Columns...** beside the format chooses the columns of the CSV and the
+spreadsheets: the timestamp, the time in seconds, the unit and the status
+of each value, the limit test, the meter's states (HOLD, REL ...) and the
+marks. The values are always written, and one of timestamp and time
+stays. Without the unit column a value is a number in its unit without SI
+prefix and the unit is in its header (`value [V]`); without the status a
+value that is no number (OL, a gap) is an empty cell. The choice is kept;
+the button says how many are left out. A QtDMM recording always has all
+columns, LabPlot's formats their own. *Import* reads only a complete CSV:
+without timestamp, time, unit or status it says so (one without limit,
+states or marks reads as one that had none).
+
 **Note** is a note on the whole recording ("Battery discharge, cell #47"),
 on more lines if you like. The CSV has it before its header, a line
 `# note: …` for each line of the note; a spreadsheet in its first rows,

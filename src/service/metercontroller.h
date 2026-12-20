@@ -151,7 +151,7 @@ public:
   /// that recorded with it. The main value is the file's time base and is
   /// always written.
   bool        writeRecording(const QString &path, bool raw, QString *error = nullptr,
-                             const QList<ValueRef> &only = {});
+                             const QList<ValueRef> &only = {}, const RecordingFile::Columns &columns = {});
   /// The same recording as writeRecording() writes it, on the grid, without
   /// writing it (LabPlotLive follows it); not saved by that.
   Recording   recording() const;

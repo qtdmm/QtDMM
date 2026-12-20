@@ -30,6 +30,7 @@
 #include "core/limittest.h"
 #include "core/reading.h"
 #include "core/valueref.h"
+#include "recording/recordingfile.h"
 #include "ui/meterview.h"
 #include "ui/dialogs/printdlg.h"
 #include "ui/settings/recorderprefs.h"
@@ -120,7 +121,8 @@ public:
   {
     std::function<bool()> shown;    ///< that graph shows a file
     std::function<void()> leave;    ///< back to its meter
-    std::function<bool(const QString &path, bool everyReading)> write;   ///< writes the file's readings
+    /// writes the file's readings
+    std::function<bool(const QString &path, bool everyReading, const RecordingFile::Columns &columns)> write;
   };
   void        setFileView(const FileView &view) { m_fileView = view; }
   /// The session's recording state (RecordingStore::State): the leading
@@ -188,8 +190,10 @@ public Q_SLOTS:
   /// Writes what Export writes into @p file, without the dialog; the format
   /// by its suffix (csv, xlsx, ods), @p everyReading instead of the grid.
   /// @p values: only these (a graph's), empty all devices'. A file a graph
-  /// shows without a leading meter (setFileView()) is that file.
-  bool        writeRecordingTo(const QString &file, bool everyReading = false, const QList<ValueRef> &values = {});
+  /// shows without a leading meter (setFileView()) is that file. @p columns
+  /// of a CSV or spreadsheet.
+  bool        writeRecordingTo(const QString &file, bool everyReading = false, const QList<ValueRef> &values = {},
+                               const RecordingFile::Columns &columns = {});
   /// The file dialog of the export: CSV, Excel, OpenDocument, every reading
   /// or a QtDMM recording; empty when cancelled, @p raw for every reading.
   QString     askExportFile(bool *raw);

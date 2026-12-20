@@ -334,8 +334,8 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
   // file the graph used last shows
   m_wid->setFileView({ [this] { const GraphView *view = pictureGraph(); return view && view->showsFile(); },
                        [this] { if (GraphView *view = pictureGraph()) view->closeFile(); },
-                       [this](const QString &path, bool everyReading)
-                       { GraphView *view = pictureGraph(); return view && writeGraphRecording(view, path, everyReading); } });
+                       [this](const QString &path, bool everyReading, const RecordingFile::Columns &columns)
+                       { GraphView *view = pictureGraph(); return view && writeGraphRecording(view, path, everyReading, columns); } });
   // a file loaded without a device: the start page makes way for its graph
   connect(m_wid, &InstanceWidget::recorderState, this, &MainWindow::updateEmptyStart);
 
@@ -5905,17 +5905,18 @@ GraphView *MainWindow::pictureGraph() const
   return m_pictureGraph && m_pictureGraph->graph()->isVisibleTo(m_mdi) ? m_pictureGraph.data() : nullptr;
 }
 
-bool MainWindow::writeGraphRecording(GraphView *view, const QString &path, bool everyReading)
+bool MainWindow::writeGraphRecording(GraphView *view, const QString &path, bool everyReading,
+                                     const RecordingFile::Columns &columns)
 {
   if (!view->showsFile())
-    return m_wid->writeRecordingTo(path, everyReading, view->model()->values());
+    return m_wid->writeRecordingTo(path, everyReading, view->model()->values(), columns);
   // a file loaded into it: that recording, all its values
   RecordingStore *store = view->graph()->store();
   QString error = QCoreApplication::translate("InstanceWidget", "nothing recorded");
   QList<int> extras;
   for (int i = 0; store && i < store->extraCount(); ++i)
     extras << i;
-  if (store && store->count() > 0 && store->write(path, &error, everyReading, extras))
+  if (store && store->count() > 0 && store->write(path, &error, everyReading, extras, {}, QString(), {}, columns))
     return true;
   Q_EMIT m_wid->error(tr("Export failed: %1").arg(error));
   return false;
@@ -5990,8 +5991,9 @@ void MainWindow::exportDialogFor(int view, GraphView *graphView)
   {
     case ExportDlg::Recording:
       // says why itself
-      ok = graphView && (dlg.graphValuesOnly() || graphView->showsFile()) ? writeGraphRecording(graphView, path, dlg.everyReading())
-                                                                    : m_wid->writeRecordingTo(path, dlg.everyReading());
+      ok = graphView && (dlg.graphValuesOnly() || graphView->showsFile())
+             ? writeGraphRecording(graphView, path, dlg.everyReading(), dlg.columns())
+             : m_wid->writeRecordingTo(path, dlg.everyReading(), {}, dlg.columns());
       break;
     case ExportDlg::Table:
       ok = m_readings->log()->writeAny(path, &error);

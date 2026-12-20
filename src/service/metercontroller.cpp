@@ -876,13 +876,14 @@ void MeterController::recordingSources(QList<int> &extras, QList<RecordingStore:
   }
 }
 
-bool MeterController::writeRecording(const QString &path, bool raw, QString *error, const QList<ValueRef> &only)
+bool MeterController::writeRecording(const QString &path, bool raw, QString *error, const QList<ValueRef> &only,
+                                     const RecordingFile::Columns &columns)
 {
   QList<int> extras;
   QList<RecordingStore::Foreign> foreign;
   QJsonArray devices;
   recordingSources(extras, foreign, devices, only);
-  return m_recorder->write(path, error, raw, extras, foreign, m_deviceName, QJsonObject{ { "devices", devices } });
+  return m_recorder->write(path, error, raw, extras, foreign, m_deviceName, QJsonObject{ { "devices", devices } }, columns);
 }
 
 Recording MeterController::recording() const

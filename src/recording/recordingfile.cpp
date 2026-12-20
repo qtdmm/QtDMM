@@ -3,6 +3,7 @@
 #include "recording/recordingfile.h"
 
 #include <QBuffer>
+#include <QHash>
 #include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
@@ -12,7 +13,9 @@
 #include <QSaveFile>
 #include <QTextStream>
 
+#include <array>
 #include <cmath>
+#include <functional>
 #include <limits>
 
 #include "core/csvtext.h"
@@ -360,6 +363,19 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
   QStringList headerNames;
   QStringList limitNames;   // the limit and flags columns at the end: "limit", "limit 2", "flags" ...
   bool withMarks = false;   // mark;note at the very end (since 27.1)
+  // a CSV exported without timestamp, time, unit or status (Columns): not
+  // read back; without limit, flags or marks it reads as one that had none
+  auto leftOut = [](const QStringList &names)
+  {
+    return columnName(names.value(3)).word != QLatin1String("unit")
+           || (names.size() > 4 && columnName(names.value(4)).word != QLatin1String("status"));
+  };
+  if (line.startsWith("time (s)") || (line.startsWith("timestamp") && leftOut(csvFields(line))))
+  {
+    setError(error, tr("Columns were left out of this CSV when it was exported; Import reads a complete one. "
+                       "Export it with all columns, or as a QtDMM recording."));
+    return std::nullopt;
+  }
   if (line.startsWith("timestamp"))   // the CSV header
   {
     headerNames = line.split(';');
@@ -633,19 +649,6 @@ QString mainName(const QString &word, const Recording &rec)
   return device.isEmpty() ? word : QString("%1: %2").arg(device, word);
 }
 
-// the header of the columns of each value: value, unit, status, then value 2 ...
-QStringList columnNames(const Recording &rec, const QStringList &names)
-{
-  const QList<RecordingColumn> &extra = rec.extra;
-  QStringList out;
-  for (const QString &name : names)
-    out << mainName(name, rec);
-  for (int g = 0; g < extra.size(); ++g)
-    for (const QString &name : names)
-      out << columnName(name, extra[g], g);
-  return out;
-}
-
 // a CSV field: quoted where it holds the separator, a quote or a line break
 QString csvField(const QString &text)
 {
@@ -741,7 +744,6 @@ QString limitCell(const Recording &rec, int column, int row)
 }
 }
 
-// the CSV into @p device; false when it could not all be written (disk full)
 // the recording's note line by line, without the line ends of any system
 static QStringList noteLines(const Recording &recording)
 {
@@ -755,36 +757,113 @@ static QStringList noteLines(const Recording &recording)
   return lines;
 }
 
-static bool writeCsv(const Recording &recording, QIODevice &device, bool withMarks)
+bool RecordingFile::Columns::complete() const
+{
+  return *this == Columns();
+}
+
+QStringList RecordingFile::Columns::ids()
+{
+  return { "timestamp", "time", "unit", "status", "limit", "flags", "marks" };
+}
+
+QString RecordingFile::Columns::leftOut() const
+{
+  QStringList out;
+  const QStringList names = ids();
+  const auto members = switches();
+  for (int i = 0; i < names.size(); ++i)
+    if (!(this->*members[i]))
+      out << names[i];
+  return out.join(',');
+}
+
+RecordingFile::Columns RecordingFile::Columns::fromLeftOut(const QString &text)
+{
+  Columns c;
+  const QStringList names = ids();
+  const auto members = switches();
+  for (const QString &id : text.split(',', Qt::SkipEmptyParts))
+    if (const qsizetype i = names.indexOf(id.trimmed()); i >= 0)
+      c.*members[i] = false;
+  if (!c.timestamp && !c.time)
+    c.time = true;
+  return c;
+}
+
+namespace
+{
+// the header of a CSV or sheet with @p columns, each word through @p word
+// (as it is, or translated): timestamp, time, then each value's value
+// (with its unit when the column unit is left out), unit, status, then the
+// limit and flags columns, mark and note
+QStringList headerOf(const Recording &rec, const RecordingFile::Columns &columns, const QList<int> &limits,
+                     const QList<int> &flags, bool marks, const std::function<QString(const char *)> &word)
+{
+  QStringList head;
+  if (columns.timestamp)
+    head << word("timestamp");
+  if (columns.time)
+    head << word("time (s)");
+  auto group = [&](const std::function<QString(const QString &)> &name, const QString &unit)
+  {
+    head << (columns.unit || unit.isEmpty() ? name(word("value")) : QString("%1 [%2]").arg(name(word("value")), unit));
+    if (columns.unit)
+      head << name(word("unit"));
+    if (columns.status)
+      head << name(word("status"));
+  };
+  group([&rec](const QString &w) { return mainName(w, rec); }, rec.unit);
+  for (int g = 0; g < rec.extra.size(); ++g)
+    group([&rec, g](const QString &w) { return columnName(w, rec.extra[g], g); }, rec.extra[g].unit);
+  if (columns.limits)
+    for (int c : limits)
+      head << limitName(rec, c, word("limit"));
+  if (columns.flags)
+    for (int c : flags)
+      head << limitName(rec, c, word("flags"));
+  if (marks)
+    head << word("mark") << word("note");
+  return head;
+}
+}
+
+// the CSV into @p device; false when it could not all be written (disk full)
+static bool writeCsv(const Recording &recording, QIODevice &device, bool withMarks,
+                     const RecordingFile::Columns &columns = {})
 {
   QTextStream ts(&device);
   // the note before the header (the CSV of a .qtdmm-rec: in meta.json)
   if (withMarks)
     for (const QString &l : noteLines(recording))
       ts << "# note: " << l << '\n';
-  const QList<int> limits = limitColumns(recording);
-  const QList<int> flags = flagColumns(recording);
-  ts << "timestamp;time (s);" << columnNames(recording, { "value", "unit", "status" }).join(';');
-  for (int c : limits)
-    ts << ';' << limitName(recording, c, QStringLiteral("limit"));
-  for (int c : flags)
-    ts << ';' << limitName(recording, c, QStringLiteral("flags"));
-  const QList<QPair<QString, QString>> marks = withMarks ? rowMarks(recording) : QList<QPair<QString, QString>>();
-  if (!marks.isEmpty())
-    ts << ";mark;note";
-  ts << '\n';
+  const QList<int> limits = columns.limits ? limitColumns(recording) : QList<int>();
+  const QList<int> flags = columns.flags ? flagColumns(recording) : QList<int>();
+  const QList<QPair<QString, QString>> marks = withMarks && columns.marks ? rowMarks(recording)
+                                                                          : QList<QPair<QString, QString>>();
+  ts << headerOf(recording, columns, limits, flags, !marks.isEmpty(), [](const char *w) { return QString::fromLatin1(w); })
+          .join(';')
+     << '\n';
   // the separator, quotes and line breaks would break the row (R27-07)
   auto plainUnit = [](QString unit)
   {
     return unit.replace(';', ',').replace('"', QChar(0x2033)).replace('\n', ' ').replace('\r', ' ');   // inches
   };
+  // value;unit;status of one value, as many fields as columns has
+  const int fields = 1 + int(columns.unit) + int(columns.status);
   auto cell = [&](double v, CellState state, const QString &unit)
   {
     if (state == CellState::None)
-      return QString(";;");
+      return QString(fields - 1, ';');
     QString prefix;
-    const QString value = state == CellState::Ok ? SiPrefix::format(v, unit, &prefix) : QString("nan");
-    return QString("%1;%2;%3").arg(value, plainUnit(prefix + unit), QLatin1String(stateText(state)));
+    QString text = state != CellState::Ok ? (columns.status ? QStringLiteral("nan") : QString())
+                   : columns.unit         ? SiPrefix::format(v, unit, &prefix)
+                                          : QString::number(v, 'g', 12);
+    if (columns.unit)
+      text += ';' + plainUnit(prefix + unit);
+    if (columns.status)
+      text += ';' + QLatin1String(stateText(state));
+    return text;
   };
   // the local time asked once a minute, not for every row (the C library
   // looks at its zone file each time); a zone off by seconds (old local mean
@@ -810,8 +889,11 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
   for (int i = 0; i < recording.values.size(); ++i)
   {
     const qint64 ms = recording.timeAt(i);
-    ts << timestamp(startMs + ms) << ';' << QString::number(ms / 1000.0, 'g', 12) << ';'
-       << cell(recording.values[i], recording.stateAt(i), recording.unit);
+    if (columns.timestamp)
+      ts << timestamp(startMs + ms) << ';';
+    if (columns.time)
+      ts << QString::number(ms / 1000.0, 'g', 12) << ';';
+    ts << cell(recording.values[i], recording.stateAt(i), recording.unit);
     for (const RecordingColumn &col : recording.extra)
       ts << ';' << cell(col.values.value(i, qQNaN()), col.states.value(i, CellState::None), col.unit);
     for (int c : limits)
@@ -826,7 +908,7 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
   return ts.status() == QTextStream::Ok;
 }
 
-bool RecordingFile::write(const Recording &recording, const QString &path, QString *error)
+bool RecordingFile::write(const Recording &recording, const QString &path, QString *error, const Columns &columns)
 {
   if (recording.values.isEmpty())
   {
@@ -839,7 +921,7 @@ bool RecordingFile::write(const Recording &recording, const QString &path, QStri
     setError(error, tr("Cannot open file."));
     return false;
   }
-  if (!writeCsv(recording, file, true) || !file.commit())
+  if (!writeCsv(recording, file, true, columns) || !file.commit())
   {
     setError(error, tr("Cannot write the file."));
     return false;
@@ -948,7 +1030,7 @@ static bool writeLabPlot(const Recording &recording, const QString &path, QStrin
   return true;
 }
 
-bool RecordingFile::writeAny(const Recording &recording, const QString &path, QString *error)
+bool RecordingFile::writeAny(const Recording &recording, const QString &path, QString *error, const Columns &columns)
 {
   if (QFileInfo(path).suffix().compare(kSuffix, Qt::CaseInsensitive) == 0)
     return writeQtdmm(recording, path, error);
@@ -958,7 +1040,7 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
     return LabPlotProject::write(recording, path, error);
   const auto format = SpreadsheetWriter::formatForFile(path);
   if (!format)
-    return write(recording, path, error);
+    return write(recording, path, error, columns);
   if (recording.values.isEmpty())
   {
     setError(error, tr("Nothing to export."));
@@ -972,28 +1054,31 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
     return false;
   }
   SpreadsheetWriter sheet(tr("Recording"));
-  const QList<int> limits = limitColumns(recording);
-  QStringList head = QStringList{ tr("timestamp"), tr("time (s)") } + columnNames(recording, { tr("value"), tr("unit"), tr("status") });
-  for (int c : limits)
-    head << limitName(recording, c, tr("limit"));
-  const QList<int> flags = flagColumns(recording);
-  for (int c : flags)
-    head << limitName(recording, c, tr("flags"));
-  const QList<QPair<QString, QString>> marks = rowMarks(recording);
-  if (!marks.isEmpty())
-    head << tr("mark") << tr("note");
-  sheet.setHeader(head);
+  const QList<int> limits = columns.limits ? limitColumns(recording) : QList<int>();
+  const QList<int> flags = columns.flags ? flagColumns(recording) : QList<int>();
+  const QList<QPair<QString, QString>> marks = columns.marks ? rowMarks(recording) : QList<QPair<QString, QString>>();
+  // the words as in the CSV, translated: lupdate finds them here
+  const QHash<QString, QString> words = {
+    { "timestamp", tr("timestamp") }, { "time (s)", tr("time (s)") }, { "value", tr("value") }, { "unit", tr("unit") },
+    { "status", tr("status") }, { "limit", tr("limit") }, { "flags", tr("flags") }, { "mark", tr("mark") },
+    { "note", tr("note") },
+  };
+  sheet.setHeader(headerOf(recording, columns, limits, flags, !marks.isEmpty(),
+                           [&words](const char *w) { return words.value(QString::fromLatin1(w)); }));
   QList<QPair<QString, QString>> title;
   const QStringList lines = noteLines(recording);
   for (int i = 0; i < lines.size(); ++i)
     title.append({ i == 0 ? tr("note") : QString(), lines[i] });
   sheet.setTitle(title);
   // a value that is no number is an empty cell: a spreadsheet has no NaN
-  auto cells = [](QList<QVariant> &row, double v, CellState state, const QString &unit)
+  auto cells = [&columns](QList<QVariant> &row, double v, CellState state, const QString &unit)
   {
     const bool there = state != CellState::None;
-    row << (state == CellState::Ok ? QVariant(v) : QVariant()) << (there ? QVariant(unit) : QVariant())
-        << (there ? QVariant(QString::fromLatin1(stateText(state))) : QVariant());
+    row << (state == CellState::Ok ? QVariant(v) : QVariant());
+    if (columns.unit)
+      row << (there ? QVariant(unit) : QVariant());
+    if (columns.status)
+      row << (there ? QVariant(QString::fromLatin1(stateText(state))) : QVariant());
   };
   // the time of each row with the offset of its minute: a local time asks the
   // C library for every row, which looks at its zone file each time
@@ -1010,7 +1095,11 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
       minute = m;
       minuteZone = QTimeZone::fromSecondsAheadOfUtc(QDateTime::fromMSecsSinceEpoch(m * 60000, zone).offsetFromUtc());
     }
-    QList<QVariant> row{ QDateTime::fromMSecsSinceEpoch(at, minuteZone), ms / 1000.0 };
+    QList<QVariant> row;
+    if (columns.timestamp)
+      row << QDateTime::fromMSecsSinceEpoch(at, minuteZone);
+    if (columns.time)
+      row << ms / 1000.0;
     cells(row, recording.values[i], recording.stateAt(i), recording.unit);
     for (const RecordingColumn &col : recording.extra)
       cells(row, col.values.value(i, qQNaN()), col.states.value(i, CellState::None), col.unit);
