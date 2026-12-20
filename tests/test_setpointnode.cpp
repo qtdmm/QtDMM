@@ -67,6 +67,16 @@ int main(int argc, char **argv)
     check(voltage(psu) == 5.0 && out == 5.0, "sets 5 V and gives it back: " + QString::number(out));
     check(psu->state(0).external && psu->externalOwner(0) == &node && psu->externalName(0) == "Ramp",
           "EXT held by the node, by its name (U8)");
+    {
+      // its name set after the claim (N2: DeviceSession names it after making it)
+      int changes = 0;
+      const QMetaObject::Connection counting
+        = QObject::connect(psu, &OutputDevice::stateChanged, psu, [&changes] { ++changes; });
+      node.setOwnerName("Ramp 2");
+      check(psu->externalName(0) == "Ramp 2" && changes == 1, "renamed while held: the channel says the new name (N2)");
+      node.setOwnerName("Ramp");
+      QObject::disconnect(counting);
+    }
     check(node.outputs().value(0).decimals == psu->channel(0).uDecimals, "its digits: the channel's resolution (U9)");
     check(!psu->requestValue(0, PowerSupply::Value::Voltage, 7.0) && voltage(psu) == 5.0,
           "the knob (a request without the owner) is refused");
@@ -111,13 +121,15 @@ int main(int argc, char **argv)
     }
 
     // all off: stopped, EXT free, until switched off and on
+    check(!node.enabled("continue") && node.enabled("other"), "running: Continue greyed (N1)");
     psu->allOff();
     run(node, 4.0);
     check(voltage(psu) == 3.0 && node.locked() && !psu->state(0).external, "all off stops it and frees EXT");
     check(node.problemBrief().contains("Continue"), "stopped: says Continue (U7): " + node.problemBrief());
+    check(node.enabled("continue"), "stopped: Continue can be pressed (N1)");
     node.press("continue");
     run(node, 4.0);
-    check(voltage(psu) == 4.0 && psu->state(0).external, "Continue: it sets again");
+    check(voltage(psu) == 4.0 && psu->state(0).external && !node.enabled("continue"), "Continue: it sets again, Continue greyed");
     psu->allOff();
     run(node, 4.5);
     node.setOn(false);

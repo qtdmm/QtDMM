@@ -151,6 +151,7 @@ void NodeBar::refresh()
     {
       if (b->isCheckable())
         b->setChecked(on);
+      b->setEnabled(node->enabled(it.key()));
     }
     else if (auto *l = qobject_cast<QLabel *>(it.value()))
       l->setPixmap(led(on ? kGreen : kDark, kLed));

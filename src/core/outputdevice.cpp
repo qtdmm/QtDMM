@@ -108,9 +108,13 @@ bool OutputDevice::claimExternal(int ch, const void *owner, const QString &name)
   const void *had = externalOwner(ch);
   if (had && had != owner)
     return false;
+  // held already and renamed: the tooltips say the new name
+  const bool renamed = had == owner && m_ownerNames.value(ch) != name;
   m_owners.insert(ch, owner);
   m_ownerNames.insert(ch, name);
   setExternal(ch, true);
+  if (renamed)
+    Q_EMIT stateChanged(ch);
   return true;
 }
 

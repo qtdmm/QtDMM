@@ -319,22 +319,27 @@ std::unique_ptr<LogicNode> SetpointNodeEditor::logicNode() const
   return node();
 }
 
+std::pair<QString, QString> SetpointNodeEditor::limitTexts() const
+{
+  // "8 V" kept on one line (N4); empty: the device's own
+  const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
+  auto text = [&unit](const QLineEdit *e, const QString &none)
+  { return e->text().trimmed().isEmpty() ? none : e->text().trimmed() + QChar(0x00A0) + unit; };
+  return { text(m_min, tr("the device's minimum")), text(m_max, tr("the device's maximum")) };
+}
+
 QString SetpointNodeEditor::sets() const
 {
   if (!target())
     return QString();
-  const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
-  const QString min = m_min->text().trimmed().isEmpty() ? tr("the device's minimum") : m_min->text().trimmed() + ' ' + unit;
-  const QString max = m_max->text().trimmed().isEmpty() ? tr("the device's maximum") : m_max->text().trimmed() + ' ' + unit;
+  const auto [min, max] = limitTexts();
   return tr("%1 %2 of %3, from %4 to %5")
     .arg(m_channel->currentText(), m_quantity->currentText(), m_target->currentText(), min, max);
 }
 
 QString SetpointNodeEditor::summary() const
 {
-  const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
-  const QString min = m_min->text().trimmed().isEmpty() ? tr("the device's minimum") : m_min->text().trimmed() + ' ' + unit;
-  const QString max = m_max->text().trimmed().isEmpty() ? tr("the device's maximum") : m_max->text().trimmed() + ' ' + unit;
+  const auto [min, max] = limitTexts();
   return tr("%1 sets %2 %3 of %4, from %5 to %6.")
     .arg(name(), m_channel->currentText(), m_quantity->currentText(), m_target->currentText(), min, max);
 }

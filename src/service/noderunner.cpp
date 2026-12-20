@@ -89,8 +89,12 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
   });
   // a setpoint node finds the supply or generator it sets: a device's, or a
   // simulated one's (a node of its own)
+  // its name comes after it is made (DeviceSession::adopt()) and with a rename
   if (auto *setpoint = dynamic_cast<SetpointNode *>(m_node.get()))
+  {
     setpoint->setOwnerName(m_ctl->deviceName());
+    connect(m_ctl, &MeterController::deviceNameChanged, this, [setpoint](const QString &name) { setpoint->setOwnerName(name); });
+  }
   if (auto *setpoint = dynamic_cast<SetpointNode *>(m_node.get()))
     setpoint->setFinder([session = m_session](const QString &source) -> OutputDevice *
     {
