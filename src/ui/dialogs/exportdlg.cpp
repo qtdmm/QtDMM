@@ -12,6 +12,7 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRadioButton>
 #include <QStandardPaths>
@@ -77,6 +78,15 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
                           "always written"));
   m_values->setCurrentIndex(qMax(0, m_values->findData(m_cfg->getString("Export/values", "all"))));
   form->addRow(tr("&Values:"), m_values);
+  // a few words on the whole recording, at the head of the file
+  m_note = new QPlainTextEdit(this);
+  m_note->setObjectName("ui_exportNote");
+  m_note->setTabChangesFocus(true);
+  m_note->setFixedHeight(fontMetrics().lineSpacing() * 3 + 2 * m_note->frameWidth() + 8);
+  m_note->setPlaceholderText(tr("e.g. Battery discharge, cell #47"));
+  m_note->setToolTip(tr("A note on the whole recording: at the head of the CSV or the spreadsheet, in a QtDMM recording; "
+                        "it stays with the recording for the next export"));
+  form->addRow(tr("&Note:"), m_note);
 
   m_toBasket = new QRadioButton(tr("Into the &project"), this);
   m_toBasket->setEnabled(!basket.isEmpty());
@@ -149,6 +159,27 @@ ExportDlg::ExportDlg(What what, const QString &basket, Settings *cfg, QWidget *p
     if (format() != QLatin1String(RecordingFile::kLabPlotProjectSuffix))
       m_labPlot->setChecked(false);
   });
+  connect(m_format, &QComboBox::currentIndexChanged, this, &ExportDlg::updateNote);
+  connect(m_what, &QComboBox::currentIndexChanged, this, &ExportDlg::updateNote);
+  updateNote();
+}
+
+void ExportDlg::updateNote()
+{
+  // LabPlot's files have numbers only; the readings table and a picture no note
+  const QString f = format();
+  m_note->setEnabled(what() == Recording && f != QLatin1String(RecordingFile::kLabPlotSuffix)
+                     && f != QLatin1String(RecordingFile::kLabPlotProjectSuffix));
+}
+
+void ExportDlg::setNote(const QString &note)
+{
+  m_note->setPlainText(note);
+}
+
+QString ExportDlg::note() const
+{
+  return m_note->toPlainText().trimmed();
 }
 
 void ExportDlg::fillFormats()

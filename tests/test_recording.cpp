@@ -517,6 +517,50 @@ int main(int argc, char **argv)
     tzset();
   }
 
+  // --- the recording's note: "# note:" lines before the CSV header, in
+  //     meta.json of a QtDMM recording, first rows of a spreadsheet ---
+  {
+    Recording rec;
+    rec.start = QDateTime(QDate(2026, 12, 20), QTime(9, 0));
+    rec.sampleTimeTenths = 10;
+    rec.unit = "V";
+    rec.values = { 1.0, 2.0 };
+    rec.meta["note"] = QString("Battery discharge, cell #47\r\nsecond line; with \"quotes\"");
+    QString err;
+    check(RecordingFile::writeAny(rec, tmp.filePath("note.csv"), &err), "CSV with a note: " + err);
+    QFile c(tmp.filePath("note.csv"));
+    check(c.open(QIODevice::ReadOnly | QIODevice::Text), "the CSV with a note opens");
+    check(c.readLine() == "# note: Battery discharge, cell #47\n" && c.readLine() == "# note: second line; with \"quotes\"\n"
+            && c.readLine().startsWith("timestamp;"),
+          "a line # note: for each line of it, then the header");
+    c.close();
+    const auto back = RecordingFile::read(tmp.filePath("note.csv"), &err);
+    check(back && back->values == rec.values
+            && back->meta.value("note").toString() == "Battery discharge, cell #47\nsecond line; with \"quotes\"",
+          "the CSV: values and note read back: " + err);
+    // another comment before the header is skipped; without one, nothing new
+    QFile o(tmp.filePath("comment.csv"));
+    check(o.open(QIODevice::WriteOnly)
+            && o.write("# made by hand\ntimestamp;time (s);value;unit;status\n2026-12-20T09:00:00,000;0;1;V;ok\n") > 0,
+          "a CSV with another comment");
+    o.close();
+    const auto other = RecordingFile::read(tmp.filePath("comment.csv"), &err);
+    check(other && other->values.size() == 1 && !other->meta.contains("note"), "other comments: skipped, no note: " + err);
+    rec.meta.remove("note");
+    check(RecordingFile::writeAny(rec, tmp.filePath("plain.csv"), &err), "CSV without a note");
+    QFile p(tmp.filePath("plain.csv"));
+    check(p.open(QIODevice::ReadOnly) && p.readLine().startsWith("timestamp;"), "no note: the header first, as before");
+    rec.meta["note"] = QString("In the archive");
+    check(RecordingFile::writeAny(rec, tmp.filePath("note.qtdmm-rec"), &err), "QtDMM recording with a note: " + err);
+    const auto archived = RecordingFile::read(tmp.filePath("note.qtdmm-rec"), &err);
+    check(archived && archived->meta.value("note").toString() == "In the archive", "the QtDMM recording: the note in meta.json");
+    // its CSV has none: meta.json keeps it
+    QFile z(tmp.filePath("note.qtdmm-rec"));
+    check(z.open(QIODevice::ReadOnly), "the archive opens");
+    const std::optional<QByteArray> inner = zipEntry(z.readAll(), QStringLiteral("recording.csv"), 1 << 20);
+    check(inner && inner->startsWith("timestamp;"), "the CSV in the archive without the note");
+  }
+
   if (failed == 0)
     qInfo() << "All recording file tests passed.";
   else

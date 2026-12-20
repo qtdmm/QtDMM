@@ -5967,8 +5967,18 @@ void MainWindow::exportDialog(int view)
 void MainWindow::exportDialogFor(int view, GraphView *graphView)
 {
   ExportDlg dlg(static_cast<ExportDlg::What>(view), m_basket->folder(), m_wid->settings(), this);
+  // the recording that is written (as writeGraphRecording(), writeRecordingTo()):
+  // a file shown, else the leading meter's; its note to edit
+  const GraphView *fileView = graphView && graphView->showsFile() ? graphView
+                              : pictureGraph() && pictureGraph()->showsFile() ? pictureGraph() : nullptr;
+  const QPointer<MeterController> lead = m_session->lead();
+  RecordingStore *store = fileView ? fileView->graph()->store() : lead ? lead->recorder() : nullptr;
+  if (store)
+    dlg.setNote(store->note());
   if (dlg.exec() != QDialog::Accepted)
     return;
+  if (store && dlg.what() == ExportDlg::Recording && dlg.note() != store->note())
+    store->setNote(dlg.note());
   QString path = dlg.file();
   if (dlg.toBasket())
     path = basketName(dlg.what() == ExportDlg::Picture ? ProjectFolder::Images

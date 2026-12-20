@@ -67,7 +67,8 @@ struct Recording
   /// "devices" [{name, model, protocol, values [{id, unit, quantity, name}], alarms,
   /// limit-test}] (MeterController::recordingInfo()) and what the writer
   /// adds (format, qtdmm, written, start, end, sample-time in s). Empty for
-  /// a CSV.
+  /// a CSV, but for its marks and note ("note", RecordingFile::kNoteKey:
+  /// the note of the whole recording, RecordingStore::note()).
   QJsonObject meta;
 
   /// The time of value @p i, ms since start.
@@ -105,7 +106,11 @@ struct Recording
 /// text of the marks nearest to that row's time, several joined by ` | `,
 /// quoted as RFC 4180 where they hold `;`, `"` or a line break; read back
 /// they are notes at the row's time. Not in the CSV of a `.qtdmm-rec`, whose
-/// meta.json keeps them exactly.
+/// meta.json keeps them exactly. The note of the recording (meta "note")
+/// comes before the header, a line `# note: ...` for each of its lines;
+/// read back, lines starting with `#` before the header are skipped, those
+/// with `# note: ` are the note again. A spreadsheet has it in its first
+/// rows, then an empty row, then the header; a `.qtdmm-rec` in meta.json.
 /// Read: that format, the one before it without status
 /// (`timestamp;time (s);value;unit`, `nan` a gap), and the legacy
 /// tab-separated export of QtDMM < 0.9
@@ -129,6 +134,8 @@ inline constexpr const char *kSuffix = "qtdmm-rec";
 /// The colour of a note's mark (RecordingStore::kNoteColor); a CSV's marks
 /// come back as notes.
 inline constexpr quint32 kNoteColor = 0xff1e90ff;
+/// The key of the recording's note in Recording::meta and meta.json.
+inline constexpr const char *kNoteKey = "note";
 /// The suffix of a CSV for LabPlot, after the dot ("x.labplot.csv").
 inline constexpr const char *kLabPlotSuffix = "labplot.csv";
 /// The suffix of a LabPlot project.

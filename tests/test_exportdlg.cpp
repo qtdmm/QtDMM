@@ -7,10 +7,12 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QRadioButton>
 #include <QTemporaryDir>
 
 #include "core/settings.h"
+#include "recording/recordingfile.h"
 #include "ui/dialogs/exportdlg.h"
 #include "ui/labplot.h"
 #include "testutil.h"
@@ -115,6 +117,24 @@ int main(int argc, char **argv)
   {
     ExportDlg dlg(ExportDlg::Recording, QString(), &cfg);
     check(dlg.openInLabPlot(), "LabPlot kept as last choice");
+  }
+  {
+    // the note: shown to edit, trimmed, only for the recording outside LabPlot's formats
+    ExportDlg dlg(ExportDlg::Recording, QString(), &cfg);
+    auto *note = dlg.findChild<QPlainTextEdit *>("ui_exportNote");
+    check(note != nullptr, "a note field");
+    dlg.setNote("Cell #47");
+    check(note && note->toPlainText() == "Cell #47", "the recording's note shown");
+    if (note)
+      note->setPlainText("  Cell #48 \n");
+    check(dlg.note() == "Cell #48", "the note as edited, trimmed");
+    auto *format = dlg.findChildren<QComboBox *>()[1];
+    format->setCurrentIndex(format->findData(QString(RecordingFile::kLabPlotSuffix)));
+    check(note && !note->isEnabled(), "a CSV for LabPlot: no note");
+    format->setCurrentIndex(format->findData(QString("xlsx")));
+    check(note && note->isEnabled(), "a spreadsheet: the note");
+    dlg.findChildren<QComboBox *>()[0]->setCurrentIndex(1);   // the readings table
+    check(note && !note->isEnabled(), "the readings table: no note");
   }
   // the program set is taken as it is, a missing one is none
   const QString exe = QCoreApplication::applicationFilePath();

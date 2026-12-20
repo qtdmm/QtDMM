@@ -68,6 +68,23 @@ int main(int argc, char **argv)
   check(ods.contains("office:value-type=\"float\" office:value=\"12345.678\""), "ods number cell");
   check(ods.contains("<text:p>kV &amp; &lt;more&gt;</text:p>"), "ods text escaped");
   check(ods.contains("table:table-header-rows"), "ods header row");
+  check(sheet.contains("ySplit=\"1\" topLeftCell=\"A2\""), "xlsx without a title: the first row frozen");
+  {
+    // a title above: label and text, an empty row, the header frozen below it
+    SpreadsheetWriter t("Recording");
+    t.setHeader({ "timestamp", "value" });
+    t.setTitle({ { "note", "Cell #47 & more" }, { QString(), "line 2" } });
+    t.addRow({ t0, 1.0 });
+    const QString x = QString::fromUtf8(t.xlsxSheet());
+    check(x.contains("<c r=\"A1\" t=\"inlineStr\" s=\"1\"><is><t>note</t></is></c><c r=\"B1\" t=\"inlineStr\"><is><t>Cell #47 &amp; more</t>")
+            && x.contains("<c r=\"B2\" t=\"inlineStr\"><is><t>line 2</t>") && x.contains("<c r=\"A4\" t=\"inlineStr\" s=\"1\"><is><t>timestamp")
+            && x.contains("ySplit=\"4\" topLeftCell=\"A5\"") && x.contains("<c r=\"B5\"><v>1</v>"),
+          "xlsx title: rows 1-2, header in row 4, frozen there");
+    check(x.contains("<col min=\"2\" max=\"2\" width=\"7\""), "xlsx title not in the column widths");
+    const QString o = QString::fromUtf8(t.odsContent());
+    check(o.indexOf("Cell #47 &amp; more") > 0 && o.indexOf("Cell #47") < o.indexOf("table:table-header-rows"),
+          "ods title before the header rows");
+  }
 
   // --- 2. files ---
   QString error;
