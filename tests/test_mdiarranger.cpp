@@ -9,6 +9,7 @@
 #include <QLabel>
 #include <QMdiArea>
 #include <QMdiSubWindow>
+#include <QScrollBar>
 #include <QMouseEvent>
 #include <QSignalSpy>
 #include <QToolButton>
@@ -471,32 +472,107 @@ static void testSpare()
   {
     return MdiArranger::layout(QRect(0, 0, width, height), roles, 22, 0, false, { load, lcd, {} });
   };
-  // the spare width alike, then half of what the front still lacks to an even share
-  auto front = [](int width, double capLoad, double capLcd)
-  {
-    const double avail = width - 18;
-    const double filled = capLoad + (avail - capLoad - capLcd) / 2;
-    return filled + (avail / 2 - filled) / 2;
-  };
+  // a load: all alike, its controls shown, folded for want of height or by the person
   const QList<QRect> wide = top(1800, 612);
-  const double h = wide[0].height();
-  check(h >= 250 && qAbs(wide[0].width() - front(1800, (h - 100) * 1.5, h * 3)) <= 4,
-        QString("the spare width not to one: %1 and %2").arg(wide[0].width()).arg(wide[1].width()));
-  // too low for the controls (250 of 400): folded, only the handle's 20 px count
+  check(wide[0].height() >= 250 && qAbs(wide[0].width() - wide[1].width()) <= 1,
+        QString("beside a load: %1 and %2").arg(wide[0].width()).arg(wide[1].width()));
   const QList<QRect> low = top(1200, 412);
-  const double lowH = low[0].height();
-  check(lowH < 200 && qAbs(low[0].width() - front(1200, (lowH - 20) * 1.5, lowH * 3)) <= 4,
-        QString("folded: the width without the controls: %1 and %2").arg(low[0].width()).arg(low[1].width()));
-  // no controls: alike beside both, no more
+  check(low[0].height() < 200 && qAbs(low[0].width() - low[1].width()) <= 1,
+        QString("too low for its controls: %1 and %2").arg(low[0].width()).arg(low[1].width()));
   load.minHeight = load.foldHeight = 0;
+  load.front = true;
+  const QList<QRect> folded = top(1800, 612);
+  check(qAbs(folded[0].width() - folded[1].width()) <= 1, QString("folded: %1 and %2").arg(folded[0].width()).arg(folded[1].width()));
+  // meters only: as wide as each can fill, the rest beside both
+  load.front = false;
   const QList<QRect> plain = top(1800, 612);
   const double capLoad = (plain[0].height() - 100) * 1.5;
   const double capLcd = plain[1].height() * 3;
-  check(qAbs((plain[0].width() - capLoad) - (plain[1].width() - capLcd)) <= 4,
-        QString("no controls: %1 and %2").arg(plain[0].width()).arg(plain[1].width()));
+  check(qAbs((plain[0].width() - capLoad) - (plain[1].width() - capLcd)) <= 4 && plain[1].width() > plain[0].width() + 100,
+        QString("meters: %1 and %2").arg(plain[0].width()).arg(plain[1].width()));
   // never narrower than its minimum
   load.leastWidth = 900;
   check(top(1800, 612)[0].width() >= 900, QString("its minimum: %1").arg(top(1800, 612)[0].width()));
+}
+
+// tables that do not fit beside the graph stand below it
+static void testBelow()
+{
+  const QList<R> roles { R::Instrument, R::Graph, R::Table, R::Table, R::Table };
+  auto fit = [](int width)
+  {
+    MdiArranger::Fit f;
+    f.leastWidth = width;
+    return f;
+  };
+  const QList<MdiArranger::Fit> fits { fit(280), fit(400), fit(340), fit(340), fit(440) };
+  auto at = [&](int width, bool left)
+  {
+    return MdiArranger::layout(QRect(0, 0, width, 800), roles, 22, 440, left, fits, 400);
+  };
+  // on top: 400 + 6 + 440 and the edges
+  QList<QRect> r = at(860, false);
+  check(r[2].left() > r[1].right() && r[4].top() > r[2].bottom(), "room for both: a column on the right");
+  r = at(856, false);
+  check(r[2].top() > r[1].bottom() && r[1].width() == 844, "too narrow: below the graph, which has the whole width");
+  check(r[3].top() == r[2].top() && r[3].left() > r[2].right() && r[4].top() > r[2].bottom(), "two beside each other, the widest below");
+  // on the left the column counts too; it keeps its minimum
+  r = at(1160, true);
+  check(r[2].left() > r[1].right() && r[0].width() >= 280, QString("left, room for all: the column %1").arg(r[0].width()));
+  r = at(1140, true);
+  check(r[2].top() > r[1].bottom() && r[1].left() > r[0].right() && r[0].width() >= 280,
+        QString("left, too narrow: below the graph, the column %1").arg(r[0].width()));
+  // many instruments in a low area: the column would be narrower than they can be
+  QList<R> many(5, R::Instrument);
+  QList<MdiArranger::Fit> manyFits(5, fit(280));
+  many << R::Graph << R::Table;
+  manyFits << fit(400) << fit(440);
+  r = MdiArranger::layout(QRect(0, 0, 1140, 500), many, 22, 440, true, manyFits, 400);
+  check(r[0].width() >= 279, QString("left, low: the column keeps its minimum, %1").arg(r[0].width()));
+}
+
+// the scroll bar that comes with one arrangement and goes with the other:
+// it settles, at every width. Five tables beside the graph are higher than the
+// area, in two lines below it they are not
+static void testSettles()
+{
+  QMdiArea area;
+  area.setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  area.setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+  area.resize(900, 760);
+  MdiArranger arranger(&area);
+  QList<QMdiSubWindow *> wins;
+  for (const auto &[role, least] : { std::pair<R, QSize>{ R::Instrument, { 280, 100 } }, { R::Graph, { 400, 200 } },
+                                     { R::Table, { 195, 150 } }, { R::Table, { 195, 150 } }, { R::Table, { 195, 150 } },
+                                     { R::Table, { 195, 150 } }, { R::Table, { 195, 150 } } })
+  {
+    auto *content = new QLabel;
+    content->setMinimumSize(least);
+    QMdiSubWindow *w = area.addSubWindow(content);
+    wins << w;
+    arranger.addWindow(w, role);
+  }
+  area.show();
+  bool beside = false;
+  bool below = false;
+  for (int width = 610; width <= 650; width += 2)
+  {
+    area.resize(width, 760);
+    QTest::qWait(30);
+    const QRect first = wins[2]->geometry();
+    int moved = 0;
+    for (int i = 0; i < 5; ++i)
+    {
+      QTest::qWait(5);
+      moved += wins[2]->geometry() != first;
+    }
+    check(moved == 0, QString("settled at %1").arg(width));
+    const bool under = first.top() > wins[1]->geometry().bottom();
+    (under ? below : beside) = true;
+    check(!under || wins[1]->height() >= 0.4 * 740, QString("the graph keeps its share over the tables: %1").arg(wins[1]->height()));
+    check(!area.horizontalScrollBar()->isVisible(), QString("no horizontal scroll bar at %1").arg(width));
+  }
+  check(beside && below, "both arrangements seen");
 }
 
 static void testText()
@@ -1067,6 +1143,8 @@ int main(int argc, char **argv)
   testCrowded();
   testSecondLine();
   testSpare();
+  testBelow();
+  testSettles();
   testText();
   testDerive();
   testMinimum();

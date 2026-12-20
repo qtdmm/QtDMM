@@ -27,7 +27,7 @@ class QWidget;
 ///
 /// - "Displays on top" / "Displays on the left" build the tree by a rule: the
 ///   instruments share a strip, the graph takes the rest and a table gets a
-///   narrower column. The rule is redone when the area is resized or a window
+///   narrower column, or a place below the graph where both do not fit. The rule is redone when the area is resized or a window
 ///   is shown or hidden - until the user drags a divider or swaps two
 ///   windows; then the tree stays (and scales) until the set of windows
 ///   changes.
@@ -65,6 +65,7 @@ public:
     /// while the rows on top together leave the graph 40 % of the height.
     int minHeight = 0;
     int foldHeight = 0;     ///< the part of extraHeight the front folds away without minHeight
+    bool front = false;     ///< a supply, generator or load, also folded: its line on top has cells alike
     bool wanted = false;    ///< the person unfolded the controls: minHeight in any case, the area scrolls
     int leastWidth = 0;     ///< the window's minimum: instruments wider than the area together get another line
     int leastHeight = 0;    ///< the window's minimum
@@ -116,9 +117,9 @@ public:
   /// instruments a cell gets no more room than its content can fill, the
   /// rest goes to the others. @p extraHeight: pixels below or above the
   /// content (the meter keys); the frame is measured.
-  /// @p minHeight, @p foldHeight: see Fit.
+  /// @p minHeight, @p foldHeight, @p front: see Fit.
   void setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight = 0, int minHeight = 0,
-                        int foldHeight = 0);
+                        int foldHeight = 0, bool front = false);
   /// The person unfolded the controls of @p window: it gets Fit::minHeight
   /// also where the rule would rather keep them folded, until they are folded
   /// again (a minHeight of 0). In a tree the user changed its row takes it
@@ -227,6 +228,8 @@ private:
   int minExtent(const Node &node, Qt::Orientation orient, Fronts fronts = NoFront) const;
   /// The height the instruments in @p node need, the fronts with their controls.
   int frontsExtent(const Node &node) const;
+  /// Whether a table stands below or above a graph in @p node (the rule without room beside it).
+  bool tablesBelow(const Node &node) const;
   QRect cellArea() const;
   Node *nodeAt(const std::vector<int> &path);
   // drag to swap
@@ -247,6 +250,7 @@ private:
   QList<Role> m_roles;             ///< parallel to m_order
   QList<Fit> m_fits;               ///< parallel to m_order
   bool m_pending = false;
+  int m_graphLeast = 0;            ///< the height a graph keeps over tables, 0: its minimum
   int m_tableWidth = 0;            ///< see setTableWidth()
   bool m_held = false;             ///< see setHeld()
   bool m_locked = false;           ///< see setLocked()
