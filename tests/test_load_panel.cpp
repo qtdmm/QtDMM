@@ -131,8 +131,14 @@ int main(int argc, char **argv)
     QApplication::processEvents();
     check(!low.controlsShown() && !low.isFolded() && low.controlsHeight() > 30,
           "too low: folded by itself, the controls' height asked for: " + QString::number(low.controlsHeight()));
+    const QWidget &widget = low;
+    const int wide = widget.minimumSizeHint().width();
+    check(low.foldHeight() > 30 && low.foldHeight() < low.controlsHeight(), "the part that folds: all but the handle");
     low.setFolded(true);
-    check(low.controlsHeight() < 30, "folded by the person: only the handle");
+    check(low.controlsHeight() < 30 && low.foldHeight() == 0, "folded by the person: only the handle");
+    // folded by itself it keeps the controls' width, by the person not (R1)
+    check(widget.minimumSizeHint().width() < wide,
+          QString("folded by the person: narrower, %1 of %2").arg(widget.minimumSizeHint().width()).arg(wide));
   }
   {
     // the supply likewise: one channel, no name tag below the LCD (L4)

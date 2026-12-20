@@ -4284,6 +4284,8 @@ void MainWindow::windowMenu(QMdiSubWindow *win, const QPoint &globalPos)
           return;
         open->setFolded(on);
         updateControls();
+        if (auto *window = qobject_cast<QMdiSubWindow *>(open->parentWidget()); window && !on)
+          m_arranger->makeRoom(window);
       });
     }
     if (panel && panel->controller())
@@ -7237,7 +7239,7 @@ void MainWindow::updateControls()
     // the keys below the LCD are part of its window
     FrontPanel *panel = panelOf(win);
     m_arranger->setContentAspect(win, panel->minAspect(), panel->maxAspect(), panel->keysHeight(),
-                                 panel->readableHeight());
+                                 panel->readableHeight(), panel->foldHeight());
     // the first time a panel's keys appear, the window grows for them
     if (panel->keysShown() && !m_grown.contains(panel))
     {

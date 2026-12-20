@@ -61,8 +61,13 @@ public:
     double maxAspect = 0;   ///< 0: no limit
     int extraWidth = 0;
     int extraHeight = 0;
-    int minHeight = 0;      ///< the content readable, with extraHeight; a row on top gets it, up to 60 % of the height
+    /// The content readable, with extraHeight: a front with controls gets it
+    /// while the rows on top together leave the graph 40 % of the height.
+    int minHeight = 0;
+    int foldHeight = 0;     ///< the part of extraHeight the front folds away without minHeight
+    bool wanted = false;    ///< the person unfolded the controls: minHeight in any case, the area scrolls
     int leastWidth = 0;     ///< the window's minimum: instruments wider than the area together get another line
+    int leastHeight = 0;    ///< the window's minimum
   };
 
   /// A node of the split tree. A leaf (no kids) holds the index of a window
@@ -111,11 +116,13 @@ public:
   /// instruments a cell gets no more room than its content can fill, the
   /// rest goes to the others. @p extraHeight: pixels below or above the
   /// content (the meter keys); the frame is measured.
-  /// @p minHeight: Fit::minHeight.
-  void setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight = 0, int minHeight = 0);
-  /// The controls of @p window were unfolded: in a tree the user changed (the
-  /// rule does it by itself) its row gets Fit::minHeight from the ones above
-  /// and below, up to 60 % of their height. Not in Free mode, nor locked.
+  /// @p minHeight, @p foldHeight: see Fit.
+  void setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight = 0, int minHeight = 0,
+                        int foldHeight = 0);
+  /// The person unfolded the controls of @p window: it gets Fit::minHeight
+  /// also where the rule would rather keep them folded, until they are folded
+  /// again (a minHeight of 0). In a tree the user changed its row takes it
+  /// from the ones above and below. Not in Free mode, nor locked.
   void makeRoom(QMdiSubWindow *window);
   /// The table column in the automatic modes is at least this wide (still
   /// at most half the area): the width the main window grew by for it.
@@ -209,9 +216,17 @@ private:
   /// The least a cell may get along @p orient: its windows' minimum sizes
   /// (a heatmap's colour scale, a graph's buttons), side by side summed with
   /// the gaps, one above the other the largest.
-  /// @p readable: a front with its controls counts with Fit::minHeight, unless
-  /// the area is too low for it (more than 60 %: then the front folds them).
-  int minExtent(const Node &node, Qt::Orientation orient, bool readable = false) const;
+  /// @p fronts: which of the fronts with controls count with Fit::minHeight.
+  enum Fronts
+  {
+    NoFront,
+    WantedFronts,   ///< Fit::wanted
+    LowFronts,      ///< and those that alone take no more than 60 % of the height
+    AllFronts
+  };
+  int minExtent(const Node &node, Qt::Orientation orient, Fronts fronts = NoFront) const;
+  /// The height the instruments in @p node need, the fronts with their controls.
+  int frontsExtent(const Node &node) const;
   QRect cellArea() const;
   Node *nodeAt(const std::vector<int> &path);
   // drag to swap

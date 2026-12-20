@@ -75,6 +75,7 @@ void OutputFront::setFolded(bool folded)
   m_userFolded = folded;
   m_autoFolded = false;
   showControls();
+  updateGeometry();   // the minimum width, also when they were folded already
 }
 
 void OutputFront::showControls()
@@ -89,7 +90,10 @@ QSize OutputFront::minimumSizeHint() const
     return QWidget::minimumSizeHint();
   const int spacing = layout() ? layout()->spacing() : 0;
   const QSize lcd = m_lcd->minimumSizeHint();
-  return QSize(qMax(lcd.width(), m_controls->minimumSizeHint().width()), lcd.height() + m_fold->sizeHint().height() + spacing);
+  // folded for want of height the controls still count: they come back with
+  // it, and the window's width must not change with them
+  const int controls = m_userFolded ? 0 : m_controls->minimumSizeHint().width();
+  return QSize(qMax(lcd.width(), controls), lcd.height() + m_fold->sizeHint().height() + spacing);
 }
 
 void OutputFront::fitControls()
@@ -109,13 +113,18 @@ void OutputFront::fitControls()
   Q_EMIT controlsShownChanged();
 }
 
+int OutputFront::foldHeight() const
+{
+  return m_userFolded ? 0 : m_controls->sizeHint().height() + (layout() ? layout()->spacing() : 0);
+}
+
 int OutputFront::controlsHeight() const
 {
   // the room the controls want unless the person folded them: folded by
   // itself for want of height, it would else never get it (L1, the
   // windows' row of "Displays on top" is as high as its fronts ask)
   const int spacing = layout() ? layout()->spacing() : 0;
-  return (!m_userFolded ? m_controls->sizeHint().height() + spacing : 0) + m_fold->sizeHint().height() + spacing;
+  return foldHeight() + m_fold->sizeHint().height() + spacing;
 }
 
 QIcon OutputFront::led(bool on)

@@ -42,6 +42,8 @@ public:
   /// also while folded by itself for want of room: the window is asked
   /// for it (not while the person folded them).
   int     controlsHeight() const;
+  /// The part of it that goes while folded for want of room.
+  int     foldHeight() const;
   /// An OUT key's LED: green while the output is on.
   static QIcon led(bool on);
   /// The LCD on top (the subclass's, as an LcdPanel).
@@ -121,7 +123,8 @@ protected:
 
   bool    eventFilter(QObject *watched, QEvent *event) override;
   void    resizeEvent(QResizeEvent *event) override;
-  /// The LCD at its smallest and the handle: lower, the controls fold.
+  /// The LCD at its smallest and the handle: lower, the controls fold. As
+  /// wide as the controls need unless the person folded them.
   QSize   minimumSizeHint() const override;
 
 private:

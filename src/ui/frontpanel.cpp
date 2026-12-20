@@ -448,6 +448,11 @@ int FrontPanel::readableHeight() const
   return m_output && !m_output->isFolded() ? m_output->lcd()->sizeHint().height() * 3 / 4 + m_output->controlsHeight() : 0;
 }
 
+int FrontPanel::foldHeight() const
+{
+  return m_output ? m_output->foldHeight() : 0;
+}
+
 int FrontPanel::keysHeight() const
 {
   if (m_output)

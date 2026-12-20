@@ -301,7 +301,8 @@ static void testMakeRoom()
   check(qAbs(after - 300) <= 2 && wins[1]->height() == after && wins[0]->width() == width && wins[2]->height() > 300,
         QString("as high as it needs, the widths stay: %1").arg(after));
   check(unfold(250) == after, "high enough: nothing moves");
-  check(qAbs(unfold(2000) - 0.6 * 682) <= 4, QString("at most 60 %: %1").arg(wins[0]->height()));
+  check(qAbs(unfold(500) - 500) <= 2, QString("the person wants it: also more than 60 %: %1").arg(wins[0]->height()));
+  check(qAbs(unfold(2000) - 0.9 * 682) <= 4, QString("at most 90 %: %1").arg(wins[0]->height()));
   // locked: nothing moves
   arranger.setLayoutText(low);
   QTest::qWait(20);
@@ -364,7 +365,10 @@ static void testCrowded()
   QTest::qWait(50);
   check(qAbs(load->height() - 300) <= 4, QString("unfolded: it grows, crowded or not: %1").arg(load->height()));
   arranger.setLayoutText(QString());
-  // too low for it anyway: as before, the front folds its controls
+  // too low for it: the front folds its controls (folded and back: no longer
+  // what the person wants in any case)
+  arranger.setContentAspect(load, 0, 0, 20, 0);
+  arranger.setContentAspect(load, 0, 0, 100, 300);
   area.resize(1000, 420);
   QTest::qWait(50);
   check(load->height() < 200, QString("a low window: %1").arg(load->height()));
@@ -380,8 +384,29 @@ static void testCrowded()
   check(load->y() == meter->y() && third->y() == fourth->y() && third->y() > load->geometry().bottom(), "two lines");
   check(meter->geometry().right() < area.viewport()->width() && fourth->geometry().right() < area.viewport()->width(),
         QString("nothing beyond the right edge: %1 of %2").arg(fourth->geometry().right()).arg(area.viewport()->width()));
-  check(qAbs(load->height() - 300) <= 4 && third->height() >= 100 && third->height() < 200,
-        QString("the front's line readable, the other as before: %1 and %2").arg(load->height()).arg(third->height()));
+  // both lines together would leave the graph less than its 40 %: folded
+  check(load->height() < 180 && third->height() < 180 && graph->height() >= 200,
+        QString("too much for the graph: low lines %1 and %2").arg(load->height()).arg(third->height()));
+  // unfolded by the person it gets its height, the area scrolls
+  arranger.makeRoom(load);
+  QTest::qWait(50);
+  check(qAbs(load->height() - 300) <= 4 && third->height() >= 100 && third->height() < 200 && graph->height() >= 200,
+        QString("the person wants it: %1 and %2").arg(load->height()).arg(third->height()));
+  // and keeps it when the display is read anew, until it is folded
+  arranger.setContentAspect(load, 0, 0, 100, 290);
+  QTest::qWait(50);
+  check(qAbs(load->height() - 290) <= 4, QString("still wanted: %1").arg(load->height()));
+  arranger.setContentAspect(load, 0, 0, 20, 0);
+  QTest::qWait(50);
+  check(load->height() < 180, QString("folded: low again %1").arg(load->height()));
+  arranger.setContentAspect(load, 0, 0, 100, 300);
+  QTest::qWait(50);
+  check(load->height() < 180, QString("no longer wanted: %1").arg(load->height()));
+  // a little more height: both lines fit within the 60 %
+  area.resize(1000, 730);
+  QTest::qWait(50);
+  check(third->y() > load->geometry().bottom() && qAbs(load->height() - 300) <= 4,
+        QString("room for both lines: %1 and %2").arg(load->height()).arg(third->height()));
   area.resize(1600, 800);
   QTest::qWait(50);
   check(load->y() == fourth->y(), "room enough: one line again");
@@ -415,6 +440,63 @@ static void testFrontHeight()
                                                false, { front, {}, {} });
   check(qAbs(two[0].height() - 300) <= 2 && two[2].height() > 150 && two[2].top() > two[0].bottom() && two[2].bottom() < 500,
         QString("two lines: %1 and %2").arg(two[0].height()).arg(two[2].height()));
+}
+
+// four displays over a graph: a second line only for clearly bigger ones (R1)
+static void testSecondLine()
+{
+  const QList<R> roles { R::Instrument, R::Instrument, R::Instrument, R::Instrument, R::Graph };
+  auto lines = [](const QList<QRect> &r) { return r[3].top() > r[0].bottom() ? 2 : 1; };
+  auto at = [&](int width) { return lines(MdiArranger::layout(QRect(0, 0, width, 915), roles, 22)); };
+  check(at(1200) == 1 && at(1120) == 1, "7 % or 14 % bigger: one line");
+  check(at(1000) == 2, "28 % bigger: two lines");
+  const QList<R> alone = roles.first(4);
+  check(lines(MdiArranger::layout(QRect(0, 0, 1200, 560), alone, 22)) == 2, "no graph to take from: two lines");
+}
+
+// the width a line has too much: alike beside every window; a front whose
+// controls are folded for want of height may be as wide as without them
+static void testSpare()
+{
+  MdiArranger::Fit load;
+  load.maxAspect = 1.5;
+  load.extraHeight = 100;
+  load.minHeight = 250;
+  load.foldHeight = 80;
+  load.leastHeight = 100;
+  MdiArranger::Fit lcd;
+  lcd.maxAspect = 3;
+  const QList<R> roles { R::Instrument, R::Instrument, R::Graph };
+  auto top = [&](int width, int height)
+  {
+    return MdiArranger::layout(QRect(0, 0, width, height), roles, 22, 0, false, { load, lcd, {} });
+  };
+  // the spare width alike, then half of what the front still lacks to an even share
+  auto front = [](int width, double capLoad, double capLcd)
+  {
+    const double avail = width - 18;
+    const double filled = capLoad + (avail - capLoad - capLcd) / 2;
+    return filled + (avail / 2 - filled) / 2;
+  };
+  const QList<QRect> wide = top(1800, 612);
+  const double h = wide[0].height();
+  check(h >= 250 && qAbs(wide[0].width() - front(1800, (h - 100) * 1.5, h * 3)) <= 4,
+        QString("the spare width not to one: %1 and %2").arg(wide[0].width()).arg(wide[1].width()));
+  // too low for the controls (250 of 400): folded, only the handle's 20 px count
+  const QList<QRect> low = top(1200, 412);
+  const double lowH = low[0].height();
+  check(lowH < 200 && qAbs(low[0].width() - front(1200, (lowH - 20) * 1.5, lowH * 3)) <= 4,
+        QString("folded: the width without the controls: %1 and %2").arg(low[0].width()).arg(low[1].width()));
+  // no controls: alike beside both, no more
+  load.minHeight = load.foldHeight = 0;
+  const QList<QRect> plain = top(1800, 612);
+  const double capLoad = (plain[0].height() - 100) * 1.5;
+  const double capLcd = plain[1].height() * 3;
+  check(qAbs((plain[0].width() - capLoad) - (plain[1].width() - capLcd)) <= 4,
+        QString("no controls: %1 and %2").arg(plain[0].width()).arg(plain[1].width()));
+  // never narrower than its minimum
+  load.leastWidth = 900;
+  check(top(1800, 612)[0].width() >= 900, QString("its minimum: %1").arg(top(1800, 612)[0].width()));
 }
 
 static void testText()
@@ -983,6 +1065,8 @@ int main(int argc, char **argv)
   testFrontHeight();
   testMakeRoom();
   testCrowded();
+  testSecondLine();
+  testSpare();
   testText();
   testDerive();
   testMinimum();
