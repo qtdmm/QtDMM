@@ -28,6 +28,7 @@
 #include "testutil.h"
 #include "ui/loadfrontpanel.h"
 #include "ui/rotaryknob.h"
+#include "ui/views/loadlcdwidget.h"
 
 namespace
 {
@@ -186,6 +187,9 @@ void testSiglent()
   {
     LoadFrontPanel panel(load);
     panel.show();
+    check(!panel.knob(0)->isEnabled() && panel.knob(0)->toolTip().contains("does not know") && panel.modeKey(0, Mode::CC)->isEnabled(),
+          "LED: the knob locked and why, the mode keys not: " + panel.knob(0)->toolTip());
+    check(panel.display()->text(0, 3).isEmpty() && !panel.display()->text(0, 0).isEmpty(), "LED: no setpoint shown, the measured values are");
     check(!panel.modeKey(0, Mode::CC)->isChecked() && panel.modeKey(0, Mode::CR)->isHidden() && panel.armKey(), "the front in an unknown mode");
     device.commands.clear();
     panel.modeKey(0, Mode::CC)->click();
@@ -196,9 +200,28 @@ void testSiglent()
     check(waitFor([&] { return state().modeKnown() && state().mode() == Mode::CC && state().at(Value::Mode).state == SetState::Confirmed; })
             && panel.modeKey(0, Mode::CC)->isChecked() && panel.knob(0)->isEnabled(),
           "back in CC");
+    check(!panel.knob(0)->toolTip().contains("does not know") && panel.display()->text(0, 3) == "2.000", "its knob, tooltip and setpoint as before");
     device.mode = "POWER";
     check(waitFor([&] { return state().mode() == Mode::CP; }, 5000) && !panel.knob(0)->isEnabled() && qFuzzyCompare(panel.knob(0)->value(), 20.0),
           "CP chosen on the device: shown, its knob locked");
+    check(panel.knob(0)->toolTip().contains("CP") && panel.knob(0)->toolTip().contains("only shows") && panel.display()->text(0, 3) == "20.00",
+          "and why: " + panel.knob(0)->toolTip());
+
+    // the input off in an unknown mode: the question names no mode
+    device.on = false;
+    device.mode = "LED";
+    check(waitFor([&] { return !state().output && !state().modeKnown(); }, 5000), "off, LED");
+    panel.inputKey(0)->click();
+    QMessageBox *on = nullptr;
+    for (QMessageBox *box : panel.findChildren<QMessageBox *>())
+      if (box->isVisible())
+        on = box;
+    check(on && on->text().contains("mode not known") && !on->text().contains("CC"), "IN: asks without naming CC: " + (on ? on->text() : QString()));
+    if (on)
+      on->button(QMessageBox::No)->click();
+    device.on = true;
+    device.mode = "POWER";
+    check(waitFor([&] { return state().output && state().modeKnown() && state().mode() == Mode::CP; }, 5000), "CP again");
   }
 
   // over SCPI
@@ -211,6 +234,9 @@ void testSiglent()
     auto ask = [&scpi](const QByteArray &line) { return QString::fromLatin1(scpi.process(line)).trimmed(); };
     ask("FUNC CURR");
     check(ask("SYST:ERR?").startsWith("-221,"), "SCPI: no other mode with the input on");
+    check(ask("FUNC?") == "POW", "SCPI: the mode");
+    device.mode = "LED";
+    check(waitFor([&] { return !state().modeKnown(); }, 5000) && ask("FUNC?").isEmpty() && ask("SYST:ERR?").startsWith("-230,"), "SCPI: an unknown mode is no CURR");
     ask("POW 5");
     check(ask("SYST:ERR?").startsWith("-241,"), "SCPI: no setpoint without its rating");
     ask("CURR 3");
@@ -231,6 +257,7 @@ void testSiglent()
   check(waitFor([&] { return state().at(Value::Current).value == 6 && state().at(Value::Current).state == SetState::Confirmed; }, 10000), "read back later");
 
   // every answer late: none is taken for another's
+  check(waitFor([&] { return state().i == 0 && state().p == 0.5; }, 5000), "measured again since it is off");
   device.lateMs = 700;
   bool mixed = false;
   const auto watch = QObject::connect(load, &ElectronicLoad::stateChanged, load, [&]

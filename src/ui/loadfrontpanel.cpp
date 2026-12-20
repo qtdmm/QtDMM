@@ -312,7 +312,7 @@ void LoadFrontPanel::showState(int ch)
 
   m_display->setValues(k, st.u, st.i, st.p);
   m_display->setInput(k, st.output);
-  m_display->setMode(k, lcdMode(mode));
+  m_display->setMode(k, st.modeKnown() ? std::optional(lcdMode(mode)) : std::nullopt);
   m_display->setExternal(k, st.external);
   m_display->setChannelStale(k, !st.connected);
   m_display->setSetpoint(k, std::isfinite(setting.value) ? setting.value : setting.requested);
@@ -333,9 +333,20 @@ void LoadFrontPanel::showState(int ch)
     key->setEnabled(settable);
     lockedTip(key, st.external, m_load->externalName(ch));
   }
-  // a mode chosen on the device that is only read: no knob for it
-  s.knob->setEnabled(settable && m_load->canSet(ch, ElectronicLoad::valueOf(mode)));
+  // a mode chosen on the device that is only read, or not known: no knob for
+  // it, and why
+  const bool known = st.modeKnown();
+  const bool turnable = known && m_load->canSet(ch, ElectronicLoad::valueOf(mode));
+  s.knob->setEnabled(settable && turnable);
   lockedTip(s.knob, st.external, m_load->externalName(ch));
+  if (!turnable)
+  {
+    s.hasPending = false;
+    s.turning = false;
+    if (!st.external)
+      s.knob->setToolTip(plainText(known ? tr("%1 was chosen on the load: QtDMM only shows it, its limits are not known.").arg(ElectronicLoad::name(mode))
+                                         : tr("The load is in a mode QtDMM does not know. The mode keys take it back to one it sets.")));
+  }
   s.in->setEnabled(st.connected);
   s.in->setIcon(led(st.output));
   // the knob follows what the load has, unless it is being turned
@@ -431,10 +442,12 @@ void LoadFrontPanel::turnOn(int ch)
   const Mode mode = st.mode();
   const Value v = ElectronicLoad::valueOf(mode);
   const double set = st.at(v).value;
-  const QString what = std::isnan(set) ? ElectronicLoad::name(mode)
-                                       : QStringLiteral("%1 %2 %3").arg(ElectronicLoad::name(mode))
-                                           .arg(QString::number(set, 'f', decimalsOf(m_load->channel(ch), mode)))
-                                           .arg(ElectronicLoad::unitOf(v));
+  QString what = tr("mode not known");
+  if (st.modeKnown())
+    what = std::isnan(set) ? ElectronicLoad::name(mode)
+                           : QStringLiteral("%1 %2 %3").arg(ElectronicLoad::name(mode))
+                               .arg(QString::number(set, 'f', decimalsOf(m_load->channel(ch), mode)))
+                               .arg(ElectronicLoad::unitOf(v));
   auto *question = new QMessageBox(QMessageBox::Question, tr("Input on"),
                                    plainText(tr("Switch the input on (%1)? The load draws from what is connected.")
                                                .arg(what)),
