@@ -313,6 +313,7 @@ void LoadFrontPanel::showState(int ch)
   m_display->setValues(k, st.u, st.i, st.p);
   m_display->setInput(k, st.output);
   m_display->setMode(k, st.modeKnown() ? std::optional(lcdMode(mode)) : std::nullopt);
+  m_display->setOtherMode(k, st.otherMode);
   m_display->setExternal(k, st.external);
   m_display->setChannelStale(k, !st.connected);
   m_display->setSetpoint(k, std::isfinite(setting.value) ? setting.value : setting.requested);
@@ -322,7 +323,8 @@ void LoadFrontPanel::showState(int ch)
   for (Value v : ElectronicLoad::kAllValues)
     if (error.isEmpty() && st.at(v).state == ElectronicLoad::SetState::Failed)
       error = st.at(v).error;
-  m_display->setChannelError(k, error);
+  // what tripped by its name in place of ERR (OCP)
+  m_display->setChannelError(k, error, st.fault);
   showProblems();
 
   for (int m = 0; m < int(s.modes.size()); ++m)
@@ -343,9 +345,13 @@ void LoadFrontPanel::showState(int ch)
   {
     s.hasPending = false;
     s.turning = false;
+    QString why = tr("The load is in a mode QtDMM does not know. The mode keys take it back to one it sets.");
+    if (known)
+      why = tr("%1 was chosen on the load: QtDMM only shows it, its limits are not known.").arg(ElectronicLoad::name(mode));
+    else if (!st.otherMode.isEmpty())
+      why = tr("%1 runs, chosen on the load. The mode keys take it back to one QtDMM sets.").arg(st.otherMode);
     if (!st.external)
-      s.knob->setToolTip(plainText(known ? tr("%1 was chosen on the load: QtDMM only shows it, its limits are not known.").arg(ElectronicLoad::name(mode))
-                                         : tr("The load is in a mode QtDMM does not know. The mode keys take it back to one it sets.")));
+      s.knob->setToolTip(plainText(why));
   }
   s.in->setEnabled(st.connected);
   s.in->setIcon(led(st.output));
@@ -368,6 +374,8 @@ QStringList LoadFrontPanel::problems(int ch) const
   QStringList lines;
   if (!st.fault.isEmpty())
     lines << tr("%1: the load switched the input off: %2. IN switches it on again.").arg(name, st.fault);
+  if (!st.otherMode.isEmpty())
+    lines << tr("%1: %2 runs, chosen on the load. The mode keys take it back to one QtDMM sets.").arg(name, st.otherMode);
   for (Value v : ElectronicLoad::kAllValues)
   {
     const ElectronicLoad::Setting &setting = st.at(v);
@@ -442,15 +450,18 @@ void LoadFrontPanel::turnOn(int ch)
   const Mode mode = st.mode();
   const Value v = ElectronicLoad::valueOf(mode);
   const double set = st.at(v).value;
-  QString what = tr("mode not known");
+  QString what = st.otherMode.isEmpty() ? tr("mode not known") : st.otherMode;
   if (st.modeKnown())
     what = std::isnan(set) ? ElectronicLoad::name(mode)
                            : QStringLiteral("%1 %2 %3").arg(ElectronicLoad::name(mode))
                                .arg(QString::number(set, 'f', decimalsOf(m_load->channel(ch), mode)))
                                .arg(ElectronicLoad::unitOf(v));
-  auto *question = new QMessageBox(QMessageBox::Question, tr("Input on"),
-                                   plainText(tr("Switch the input on (%1)? The load draws from what is connected.")
-                                               .arg(what)),
+  // after a trip: why it is off, before it draws again
+  const QString text = st.fault.isEmpty()
+                         ? tr("Switch the input on (%1)? The load draws from what is connected.").arg(what)
+                         : tr("The load switched the input off: %1. Switch it on again (%2)? The load draws from what is connected.")
+                             .arg(st.fault, what);
+  auto *question = new QMessageBox(QMessageBox::Question, tr("Input on"), plainText(text),
                                    QMessageBox::Yes | QMessageBox::No, window());
   question->setAttribute(Qt::WA_DeleteOnClose);
   question->setDefaultButton(QMessageBox::No);

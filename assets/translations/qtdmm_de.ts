@@ -7188,7 +7188,7 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <translation>%1: der Sollwert von %2 in %3. Rad oder Ziehen: ein Schritt, mit Umschalt ein feinerer; Doppelklick: eintippen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="347"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="350"/>
         <source>%1 was chosen on the load: QtDMM only shows it, its limits are not known.</source>
         <translation>%1 ist an der Last gewählt: QtDMM zeigt es nur an, die Grenzen sind nicht bekannt.</translation>
     </message>
@@ -7198,32 +7198,47 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <translation>Die Last ist in einer Betriebsart, die QtDMM nicht kennt. Die Tasten für die Betriebsart bringen sie in eine zurück, die es einstellt.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="370"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="352"/>
+        <source>%1 runs, chosen on the load. The mode keys take it back to one QtDMM sets.</source>
+        <translation>%1 läuft, an der Last gewählt. Die Tasten für die Betriebsart bringen sie in eine zurück, die QtDMM einstellt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="376"/>
         <source>%1: the load switched the input off: %2. IN switches it on again.</source>
         <translation>%1: die Last hat den Eingang abgeschaltet: %2. IN schaltet ihn wieder ein.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="376"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="378"/>
+        <source>%1: %2 runs, chosen on the load. The mode keys take it back to one QtDMM sets.</source>
+        <translation>%1: %2 läuft, an der Last gewählt. Die Tasten für die Betriebsart bringen sie in eine zurück, die QtDMM einstellt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="384"/>
         <source>%1: the mode was not set: %2</source>
         <translation>%1: die Betriebsart wurde nicht gesetzt: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="377"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="385"/>
         <source>%1: the setpoint in %2 was not set: %3</source>
         <translation>%1: der Sollwert in %2 wurde nicht gesetzt: %3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="445"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="453"/>
         <source>mode not known</source>
         <translation>Betriebsart unbekannt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="451"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="462"/>
+        <source>The load switched the input off: %1. Switch it on again (%2)? The load draws from what is connected.</source>
+        <translation>Die Last hat den Eingang abgeschaltet: %1. Wieder einschalten (%2)? Die Last zieht Strom aus dem Angeschlossenen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="464"/>
         <source>Input on</source>
         <translation>Eingang an</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="452"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="461"/>
         <source>Switch the input on (%1)? The load draws from what is connected.</source>
         <translation>Den Eingang einschalten (%1)? Die Last zieht Strom aus dem Angeschlossenen.</translation>
     </message>
@@ -11756,11 +11771,6 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
         <location filename="../../src/service/scpielectronicload.cpp" line="87"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
-    </message>
-    <message>
-        <location filename="../../src/service/scpielectronicload.cpp" line="139"/>
-        <source>The load is in a mode QtDMM does not know: %1</source>
-        <translation>Die Last ist in einer Betriebsart, die QtDMM nicht kennt: %1</translation>
     </message>
 </context>
 <context>

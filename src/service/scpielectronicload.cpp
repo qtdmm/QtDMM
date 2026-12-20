@@ -124,19 +124,23 @@ void ScpiElectronicLoad::gotMode(int ch, const QString &answer)
 {
   const QString &regulation = m_status[size_t(ch)].regulation;
   if (const std::optional<Mode> mode = m_load.modeIn(answer); mode && regulation.isEmpty())
+  {
+    setOtherMode(ch, QString());
     confirmValue(ch, Value::Mode, int(*mode));
+  }
   else
     modeUnknown(ch, regulation.isEmpty() ? answer : regulation);
 }
 
 void ScpiElectronicLoad::modeUnknown(int ch, const QString &answer)
 {
-  // a mode chosen on the device that QtDMM does not know (LED): no mode
-  // then, with the reason; not while one QtDMM asked for is under way
+  // a mode chosen on the device that QtDMM does not set (LED, a list
+  // running): no mode then, but the device's name for it - no error, the
+  // load works as asked on it; not while one QtDMM asked for is under way
   if (state(ch).at(Value::Mode).state == SetState::Pending)
     return;
+  setOtherMode(ch, answer.trimmed().left(4).toUpper());
   confirmValue(ch, Value::Mode, kNone);
-  failValue(ch, Value::Mode, tr("The load is in a mode QtDMM does not know: %1").arg(answer.left(20)));
 }
 
 void ScpiElectronicLoad::showTrip(int ch)

@@ -17,6 +17,8 @@ namespace
 const QString kOn = QStringLiteral("ON");
 const QString kExt = QStringLiteral("EXT");
 const QString kModes[] = { QStringLiteral("CC"), QStringLiteral("CV"), QStringLiteral("CR"), QStringLiteral("CP") };
+const QStringList kTripCodes = { QStringLiteral("OVP"), QStringLiteral("OCP"), QStringLiteral("OPP"), QStringLiteral("OTP") };
+constexpr int kCodeLength = 4;   ///< what tripped, at most
 
 // the rows of a block, parts of its height
 constexpr double kFlagsRow = 0.16, kURow = 0.32, kIRow = 0.30, kBottomRow = 0.22;
@@ -75,6 +77,13 @@ void LoadLcdWidget::setMode(int ch, std::optional<Mode> mode)
   update();
 }
 
+void LoadLcdWidget::setOtherMode(int ch, const QString &mode)
+{
+  if (valid(ch))
+    m_ch[ch].other = mode;
+  update();
+}
+
 void LoadLcdWidget::setExternal(int ch, bool on)
 {
   if (valid(ch))
@@ -117,11 +126,29 @@ void LoadLcdWidget::setChannelStale(int ch, bool stale)
   update();
 }
 
-void LoadLcdWidget::setChannelError(int ch, const QString &error)
+void LoadLcdWidget::setChannelError(int ch, const QString &error, const QString &code)
 {
   if (valid(ch))
+  {
     m_ch[ch].error = error;
+    m_ch[ch].code = code.left(kCodeLength);   // shown only with an error
+  }
   update();
+}
+
+QString LoadLcdWidget::lastFlag(int ch) const
+{
+  if (!valid(ch))
+    return QString();
+  return ChannelLcdPanel::setFlagText(m_ch[ch].error, m_ch[ch].code);
+}
+
+QString LoadLcdWidget::modeFlag(int ch) const
+{
+  if (!valid(ch))
+    return QString();
+  const State &s = m_ch[ch];
+  return s.mode ? kModes[int(*s.mode)] : s.other;
 }
 
 void LoadLcdWidget::setChannelVerdict(int ch, bool on, LimitTest::Verdict verdict, double deviation)
@@ -179,7 +206,7 @@ double LoadLcdWidget::flagsWidth(double fontPx) const
   double w = label + gap;
   for (const QString &t : { kOn, kModes[0], kModes[1], kModes[2], kModes[3], kExt })
     w += fm.horizontalAdvance(t) + 2 + gap;
-  return w + setWidth(fontPx);
+  return w + setWidth(fontPx, kTripCodes);
 }
 
 QList<LoadLcdWidget::Block> LoadLcdWidget::layout() const
@@ -333,8 +360,19 @@ void LoadLcdWidget::drawFlags(QPainter &p, const Block &b, const State &s) const
     x += w + 2 + gap;
   };
   flag(kOn, s.input);
-  for (int m = 0; m < 4; ++m)
-    flag(kModes[m], s.mode == Mode(m));
+  if (!s.mode && !s.other.isEmpty())
+  {
+    // the load's own mode, lit where CC CV CR CP are
+    double modes = 0;
+    for (const QString &t : kModes)
+      modes += fm.horizontalAdvance(t) + 2 + gap;
+    const double w = qMin(fm.horizontalAdvance(s.other) + 2, modes - gap);
+    drawAnnunciator(p, QRectF(x, r.top(), w, r.height()), s.other, true, fontPx);
+    x += modes;
+  }
+  else
+    for (int m = 0; m < 4; ++m)
+      flag(kModes[m], s.mode == Mode(m));
   flag(kExt, s.ext);
-  drawSet(p, r, fontPx, s.error, showsSetpoint(ch) && blinkOn());
+  drawSet(p, r, fontPx, s.error, showsSetpoint(ch) && blinkOn(), s.code);
 }

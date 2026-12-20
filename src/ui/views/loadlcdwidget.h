@@ -18,7 +18,10 @@
 /// (the input), CC CV CR CP (the mode, one lit), EXT and SET (ERR while a
 /// request failed) at the right end - then the voltage and the current
 /// big, and a row below with the power at the left and the setpoint of
-/// the mode at the right, in its unit (A, V, Ω, W). The setpoint is always
+/// the mode at the right, in its unit (A, V, Ω, W). What tripped (OCP, OVP,
+/// OPP, OTP) is shown instead of ERR; a mode set on the load that QtDMM
+/// does not set (LIST, BATT) lit in the place of CC CV CR CP, not as an
+/// error. The setpoint is always
 /// there, as on a real load; while the knob turns (showSetpoint()) it shows
 /// the value turned to with SET blinking.
 ///
@@ -58,6 +61,9 @@ public:
   void setInput(int ch, bool on);
   /// Nothing: a mode not known, no flag lit and no setpoint.
   void setMode(int ch, std::optional<Mode> mode);
+  /// A mode QtDMM does not set, as the load names it (LIST); shown while
+  /// no mode is set, empty: none.
+  void setOtherMode(int ch, const QString &mode);
   void setExternal(int ch, bool on);
   /// The setpoint of the mode as the device has it.
   void setSetpoint(int ch, double value);
@@ -66,12 +72,17 @@ public:
   bool showsSetpoint(int ch) const;
   void setChannelAlert(int ch, const QColor &color);
   void setChannelStale(int ch, bool stale);
-  void setChannelError(int ch, const QString &error);
+  /// @p code (what tripped, OCP) is shown instead of ERR, @p error is why.
+  void setChannelError(int ch, const QString &error, const QString &code = {});
   QString channelError(int ch) const { return valid(ch) ? m_ch[ch].error : QString(); }
   void setChannelVerdict(int ch, bool on, LimitTest::Verdict verdict = LimitTest::NoVerdict, double deviation = kNone);
 
   /// The unit of @p mode's setpoint: "A", "V", "Ω", "W"; empty without one.
   static QString unitOf(std::optional<Mode> mode);
+  /// The annunciator shown at the right end: SET, ERR or what tripped; and
+  /// the mode lit, CC ... or the load's own; for the tests.
+  QString lastFlag(int ch) const;
+  QString modeFlag(int ch) const;
   /// The text of row @p row (0 U, 1 I, 2 P, 3 the setpoint) of channel
   /// @p ch as shown now, empty when blank (for the tests).
   QString text(int ch, int row) const;
@@ -107,7 +118,8 @@ private:
     qint64 setUntil = 0;
     QColor alert;
     bool   stale = false;
-    QString error;
+    QString error, code;
+    QString other;               ///< setOtherMode()
     bool   limitOn = false;
     LimitTest::Verdict verdict = LimitTest::NoVerdict;
     double deviation = kNone;

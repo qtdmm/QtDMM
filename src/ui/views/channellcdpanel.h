@@ -40,12 +40,18 @@ protected:
   /// The width the channel's name takes on its label.
   double labelWidth(const QString &label, double fontPx) const;
   /// The width SET or ERR takes at the right end.
-  double setWidth(double fontPx) const;
+  /// The width of SET / ERR, or of the widest of @p codes shown instead of ERR.
+  double setWidth(double fontPx, const QStringList &codes = {}) const;
   /// The channel's name on its colour, lettered light or dark to read on it,
   /// at the left of @p r; returns its box.
   QRectF drawLabel(QPainter &p, const QRectF &r, double fontPx, const QString &label, const QColor &color) const;
   /// SET at the right end of @p r, ERR in its place while @p error is set.
-  void drawSet(QPainter &p, const QRectF &r, double fontPx, const QString &error, bool lit) const;
+  /// The annunciator at the right end: SET, or with an @p error ERR - @p
+  /// code instead when given (OCP).
+  static QString setFlagText(const QString &error, const QString &code = {});
+  /// setFlagText(), lit with an error or when @p lit.
+  void drawSet(QPainter &p, const QRectF &r, double fontPx, const QString &error, bool lit,
+               const QString &code = {}) const;
 
   int m_hold;
 

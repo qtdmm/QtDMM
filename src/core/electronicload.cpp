@@ -202,6 +202,14 @@ void ElectronicLoad::setFault(int ch, const QString &fault)
   Q_EMIT stateChanged(ch);
 }
 
+void ElectronicLoad::setOtherMode(int ch, const QString &mode)
+{
+  if (!valid(ch) || m_states[ch].otherMode == mode)
+    return;
+  m_states[ch].otherMode = mode;
+  Q_EMIT stateChanged(ch);
+}
+
 void ElectronicLoad::channelsChanged()
 {
   const int n = qBound(0, channelCount(), kMaxChannels);

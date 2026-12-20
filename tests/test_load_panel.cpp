@@ -208,6 +208,28 @@ int main(int argc, char **argv)
     check(letters.isEmpty(), "settings Alt letters: " + letters.join("; "));
   }
 
+  {
+    // the display: what tripped in place of ERR, the load's own mode lit
+    // where CC CV CR CP are - and not as an error
+    LoadLcdWidget lcd;
+    lcd.setChannels({ LoadLcdWidget::Channel{ "CH1", Qt::red } });
+    lcd.resize(400, 260);
+    lcd.show();
+    check(lcd.lastFlag(0) == "SET" && lcd.modeFlag(0) == "CC", "the display at first: SET, CC");
+    lcd.setChannelError(0, "OCP", "OCP");
+    check(lcd.lastFlag(0) == "OCP", "tripped: OCP, not ERR: " + lcd.lastFlag(0));
+    lcd.setChannelError(0, "out of range");
+    check(lcd.lastFlag(0) == "ERR", "another error: ERR");
+    lcd.setChannelError(0, QString(), "OCP");
+    check(lcd.lastFlag(0) == "SET", "no error: SET, whatever the code");
+    lcd.setMode(0, std::nullopt);
+    lcd.setOtherMode(0, "LIST");
+    check(lcd.modeFlag(0) == "LIST" && lcd.lastFlag(0) == "SET", "a list runs: LIST, no ERR");
+    lcd.grab();   // painted with it
+    lcd.setMode(0, LoadLcdWidget::Mode::CR);
+    check(lcd.modeFlag(0) == "CR", "a mode set again: CR");
+  }
+
   if (failed == 0)
     qInfo() << "All load panel tests passed.";
   else
