@@ -24,6 +24,9 @@ public:
   virtual std::unique_ptr<LogicNode> logicNode() const = 0;
   /// Its entry's model in My devices ("QtDMM Formula").
   virtual QString model() const = 0;
+  /// What it sets on another device, for the summary of the assistant
+  /// ("CH1 voltage of Bench supply, 0 V to 12 V"); empty: nothing.
+  virtual QString sets() const { return QString(); }
   /// Everything set is right: OK, Next.
   bool        valid() const { return m_valid; }
   /// Asked once more before it is taken (a setpoint node on a real

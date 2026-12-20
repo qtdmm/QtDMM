@@ -2813,6 +2813,7 @@ QList<FormulaNodeDlg::Choice> MainWindow::formulaChoices(const QString &id) cons
     if (node)
       c.icon = node->type() == QLatin1String(IntegralNode::kType) ? QStringLiteral("qtdmm-integration")
                : node->type() == QLatin1String(ScriptNode::kType)  ? QStringLiteral("text-x-python")
+               : node->type() == QLatin1String(SetpointNode::kType) ? QStringLiteral("qtdmm-setpoint")
                : node->type() == QLatin1String(GeneratorNode::kType) || node->type() == QLatin1String(SimPsuNode::kType)
                    || node->type() == QLatin1String(SimGenNode::kType)
                  ? QStringLiteral("qtdmm-simulated")

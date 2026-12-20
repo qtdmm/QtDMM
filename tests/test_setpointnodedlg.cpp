@@ -3,10 +3,13 @@
 //
 // SetpointNodeEditor: a supply offers voltage and current, a generator
 // frequency to duty; a stored node there and back; what is missing or
-// wrong keeps OK off; a simulated target is set without a question.
+// wrong keeps OK off; a simulated target is set without a question; the
+// summary of Add device shows what it sets.
 
 #include <QtWidgets>
 
+#include "device/devicetype.h"
+#include "ui/devicesummary.h"
 #include "ui/dialogs/setpointnodedlg.h"
 #include "ui/sourcelist.h"
 #include "testutil.h"
@@ -66,6 +69,21 @@ int main(int argc, char **argv)
             && back->gap() == SetpointNode::Gap::Fallback && back->fallback() == 0.2 && again.name() == "Charger",
         "a stored node there and back");
   check(again.summary().contains("Bench supply") && again.summary().contains("CH2"), "the summary: " + again.summary());
+  check(again.sets().contains("Bench supply") && again.sets().contains("CH2") && !again.sets().contains("Charger"),
+        "what it sets, without its own name: " + again.sets());
+  {
+    DeviceSummary summary;
+    summary.showNode(again.name(), again.model(), again.sets());
+    const QString info = summary.findChild<QLabel *>("ui_deviceInfo")->text();
+    check(info.contains("<b>Sets</b>") && info.contains("CH2") && info.contains("QtDMM Setpoint"),
+          "the summary of Add device: a row Sets");
+    summary.showNode("Formula", "QtDMM Formula");
+    check(!summary.findChild<QLabel *>("ui_deviceInfo")->text().contains("<b>Sets</b>"), "a formula: no row Sets");
+  }
+  check(DeviceType::ofNodeModel("QtDMM Power supply") == DeviceType::PowerSupply
+            && DeviceType::ofNodeModel("QtDMM Function generator") == DeviceType::FunctionGenerator
+            && DeviceType::ofNodeModel("QtDMM Setpoint") == DeviceType::Virtual,
+        "a simulated supply or generator by its kind, other nodes virtual");
   if (const QString shots = qEnvironmentVariable("QTDMM_SHOT_DIR"); !shots.isEmpty())
   {
     again.resize(640, 520);
