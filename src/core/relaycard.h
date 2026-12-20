@@ -1,0 +1,87 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+
+#include "core/outputdevice.h"
+
+/// A card with relays QtDMM switches. The simulated one (SimRelayNode),
+/// later real ones. Without UI; its front panel works on this and nothing
+/// else.
+///
+/// - **Relays:** channelCount(), each on (the coil drawn) or off; an
+///   OutputDevice's outputs, so the emergency off, alarms and OUTPut over
+///   SCPI reach them. The name is the user's ("Pump"), else the card's ("R1").
+/// - **State:** a request is sent and counts when the card gives it back
+///   (confirmRelay()); without an answer within confirmTimeout() it failed.
+///   Before the first read-back, and without a connection, it is not known.
+/// - **Emergency off:** every relay shown goes off, but for those the user
+///   exempted (ChannelSettings::stays): off is not the safe state of a fan.
+/// - **Before on:** a question or ARM, which the user can turn off for a
+///   card (setConfirm()).
+class RelayCard : public OutputDevice
+{
+  Q_OBJECT
+public:
+  static constexpr int kMaxChannels = 32;
+  /// What a relay is doing; output is the coil drawn.
+  struct ChannelState : ChannelCommon
+  {
+    Setting relay;               ///< 0 or 1 as read back, and the last request
+    bool    known() const { return relay.value == 0 || relay.value == 1; }
+  };
+  /// The user's choices for a relay.
+  struct ChannelSettings : SettingsCommon   // shown, color
+  {
+    QString name;                ///< empty: the card's
+    bool    stays = false;       ///< left as it is by the emergency off
+    bool    operator==(const ChannelSettings &o) const
+    { return shown == o.shown && color == o.color && name == o.name && stays == o.stays; }
+    QJsonObject toJson() const;
+    static ChannelSettings fromJson(const QJsonObject &o);
+  };
+
+  explicit RelayCard(QObject *parent = nullptr);
+  ~RelayCard() override;
+
+  ChannelState state(int ch) const;
+  ChannelSettings settings(int ch) const;
+  void    setSettings(int ch, const ChannelSettings &settings);
+  /// The relay's name: the user's, else the card's.
+  QString name(int ch) const;
+  /// The card's own name of a relay, "R1".
+  virtual QString ownName(int ch) const;
+
+  /// Whether a relay goes on only after a question or with ARM.
+  bool    confirm() const { return m_confirm; }
+  void    setConfirm(bool confirm);
+  bool    confirmOutputOn() const override { return m_confirm; }
+
+  static QColor defaultColor(int ch);
+
+protected:
+  /// @name The backend
+  /// @{
+  /// Switch relay @p ch; answer with confirmRelay() or failRelay().
+  virtual void sendRelay(int ch, bool on) = 0;
+  void    confirmRelay(int ch, bool on);
+  void    failRelay(int ch, const QString &error);
+  /// The number of relays changed: the states and settings follow.
+  void    channelsChanged();
+  /// @}
+
+  void    sendOutput(int ch, bool on) final;
+  bool    dropsWithAllOff(int ch) const override;
+  void    connectionLost() override;
+  ChannelCommon &common(int ch) override { return m_states[ch]; }
+  const ChannelCommon &common(int ch) const override { return m_states[ch]; }
+  const SettingsCommon &commonSettings(int ch) const override { return m_settings[ch]; }
+  QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
+  void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
+  QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
+  Setting *settingOf(int ch, int index) override { Q_UNUSED(index); return &m_states[ch].relay; }
+
+private:
+  QList<ChannelState> m_states;
+  QList<ChannelSettings> m_settings;
+  bool    m_confirm = true;
+};

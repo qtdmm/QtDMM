@@ -893,10 +893,7 @@ void MainWindow::createViews()
       }
     // a supply or a generator is set and read on its front panel: no needle
     // meter for it; the one with nothing to show yet goes
-    const NodeRunner *runner = NodeRunner::of(ctl);
-    const bool outputs = ctl->outputDevice()
-                         || (runner && (runner->node()->powerSupply() || runner->node()->functionGenerator()
-                                        || runner->node()->electronicLoad()));
+    const bool outputs = NodeRunner::outputsOf(ctl) != nullptr;
     for (MeterView *meter : m_wid->meters())
       if (free(meter->value()) && !outputs)
         meter->setValue(ValueRef(0, ctl->source()));
@@ -2344,7 +2341,7 @@ bool MainWindow::waitUntil(const std::function<bool()> &done, int ms)
   return done();
 }
 
-QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &devices)
+QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &devices, bool everyOne)
 {
   struct Asked
   {
@@ -2363,7 +2360,7 @@ QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &de
     if (std::none_of(shown.cbegin(), shown.cend(), [device](int ch) { return device->isConnected(ch) || device->outputOn(ch); }))
       continue;
     asked << Asked{ ctl->deviceName(), device };
-    device->allOff();
+    device->allOff(everyOne);
   }
   waitUntil([&asked] { return std::none_of(asked.cbegin(), asked.cend(), [](const Asked &a) { return a.pending(); }); }, kOffWaitMs);
   QStringList names;
@@ -2429,7 +2426,7 @@ void MainWindow::removeFromBench(const QString &id)
     if (!still)
       return;
     if (answer == off)
-      notOff = outputsOffBeforeClose({ still });
+      notOff = outputsOffBeforeClose({ still }, true);
   }
   // what did not confirm has had its time
   if (notOff.isEmpty())

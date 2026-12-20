@@ -16,7 +16,7 @@ class OffKeeper;
 class RequestDeadlines;
 
 /// What a device with switchable outputs has, whatever it puts out: the
-/// base of PowerSupply, FunctionGenerator and ElectronicLoad.
+/// base of PowerSupply, FunctionGenerator, ElectronicLoad and RelayCard.
 ///
 /// - **Channels:** a subclass keeps its channel states and settings (which
 ///   extend ChannelCommon and SettingsCommon) and says how many it has with
@@ -96,8 +96,9 @@ public:
   bool    outputOn(int ch) const { return valid(ch) && common(ch).output; }
   /// Whether channel @p ch can be reached.
   bool    isConnected(int ch) const { return valid(ch) && common(ch).connected; }
-  /// Every shown output off, also while control is not allowed.
-  void    allOff();
+  /// Every shown output off, also while control is not allowed; but for
+  /// those that stay (dropsWithAllOff()), unless @p everyOne.
+  void    allOff(bool everyOne = false);
   /// The output of @p ch off, repeated until confirmed.
   void    switchOff(int ch);
   /// Whether an off waits for its confirmation.
@@ -196,6 +197,8 @@ protected:
   virtual void setChannelSettingsJson(int ch, const QJsonObject &o) = 0;
   virtual QColor defaultColorOf(int ch) const = 0;
 
+  /// Whether the emergency off switches @p ch off (a relay may be exempted).
+  virtual bool dropsWithAllOff(int ch) const { Q_UNUSED(ch); return true; }
   /// allOff() or the connection lost, after ARM went off.
   virtual void outputsDisarmed() {}
   /// The connection was lost, before stateChanged().

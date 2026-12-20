@@ -316,7 +316,7 @@ of the sources; copy one and change it.
 optional:
 
 - `type`: `bench_dmm` (the default), `handheld_dmm`, `thermometer`,
-  `environment`, `power_supply`, `function_generator`, `electronic_load`, `generic` ...; it chooses the picture.
+  `environment`, `power_supply`, `function_generator`, `electronic_load`, `relay`, `generic` ...; it chooses the picture.
 - `idn`: how the instrument's `*IDN?` answer starts, maker and model:
   `"ACME,DMM100,"` (with the last comma `DMM1000` is not meant), or a list
   of such texts. *Add device → Network* chooses the model by it. The

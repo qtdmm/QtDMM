@@ -13,6 +13,7 @@
 #include "core/functiongenerator.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
+#include "core/relaycard.h"
 #include "core/siprefix.h"
 #include "logic/setpointnode.h"
 #include "service/devicesession.h"
@@ -99,20 +100,7 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
   if (auto *setpoint = dynamic_cast<SetpointNode *>(m_node.get()))
     setpoint->setFinder([session = m_session](const QString &source) -> OutputDevice *
     {
-      const MeterController *target = session->controller(source);
-      if (!target)
-        return nullptr;
-      if (OutputDevice *device = target->outputDevice())
-        return device;
-      if (const NodeRunner *runner = NodeRunner::of(target))
-      {
-        if (runner->node()->powerSupply())
-          return runner->node()->powerSupply();
-        if (runner->node()->electronicLoad())
-          return runner->node()->electronicLoad();
-        return runner->node()->functionGenerator();
-      }
-      return nullptr;
+      return outputsOf(session->controller(source));
     });
   // a simulated supply's setpoints and channel settings with its entry, a
   // moment after the knob stopped
@@ -149,6 +137,16 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
     connect(load, &ElectronicLoad::setpointChanged, &m_store, qOverload<>(&QTimer::start));
     connect(load, &ElectronicLoad::settingsChanged, &m_store, qOverload<>(&QTimer::start));
   }
+  // a simulated relay card: its names with its entry, its relays start off
+  if (RelayCard *relays = m_node->relayCard())
+  {
+    OutputRegistry::instance().add(relays);
+    m_ctl->setScpiRelayCard(relays);   // ROUTe, OUTPut
+    m_store.setSingleShot(true);
+    m_store.setInterval(500);
+    connect(&m_store, &QTimer::timeout, this, &NodeRunner::store, Qt::UniqueConnection);
+    connect(relays, &RelayCard::settingsChanged, &m_store, qOverload<>(&QTimer::start));
+  }
   follow();
 }
 
@@ -173,12 +171,8 @@ NodeRunner::~NodeRunner()
   m_node->setDeliver({});
   m_node->setRunning(false);
   // closed: no longer a device with outputs
-  if (PowerSupply *supply = m_node->powerSupply())
-    OutputRegistry::instance().remove(supply);
-  if (FunctionGenerator *generator = m_node->functionGenerator())
-    OutputRegistry::instance().remove(generator);
-  if (ElectronicLoad *load = m_node->electronicLoad())
-    OutputRegistry::instance().remove(load);
+  if (OutputDevice *device = m_node->outputDevice())
+    OutputRegistry::instance().remove(device);
 }
 
 QString NodeRunner::inputName(const ValueRef &ref) const
@@ -190,6 +184,16 @@ QString NodeRunner::inputName(const ValueRef &ref) const
     if (const std::optional<MyDevice> d = library->find(ref.source.mid(7)))
       name = d->name;
   return m_node->takesDevices() || ref.id == 0 ? name : tr("%1, value %2").arg(name).arg(ref.id + 1);
+}
+
+OutputDevice *NodeRunner::outputsOf(const MeterController *ctl)
+{
+  if (!ctl)
+    return nullptr;
+  if (OutputDevice *device = ctl->outputDevice())
+    return device;
+  const NodeRunner *runner = of(ctl);
+  return runner ? runner->node()->outputDevice() : nullptr;
 }
 
 NodeRunner *NodeRunner::of(const MeterController *ctl)

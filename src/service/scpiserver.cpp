@@ -479,8 +479,7 @@ QString ScpiServer::function(const Reading &r) const
 QList<int> ScpiServer::channels(const Command &cmd, int suffix)
 {
   const int count = dev().channelCount();
-  const int open = cmd.args.indexOf("(@");
-  if (open < 0)
+  if (!cmd.args.contains("(@"))
   {
     if (suffix < 1 || suffix > count)
     {
@@ -489,10 +488,16 @@ QList<int> ScpiServer::channels(const Command &cmd, int suffix)
     }
     return { suffix };
   }
+  return channelList(cmd.args, count);
+}
+
+QList<int> ScpiServer::channelList(const QString &args, int count)
+{
   // (@1), (@1,3), (@1:3), (@1,2:3)
   static const QRegularExpression list(R"(^\(@\s*(\d+(?:\s*:\s*\d+)?(?:\s*,\s*\d+(?:\s*:\s*\d+)?)*)\s*\)$)");
-  const int close = cmd.args.indexOf(')', open);
-  const QRegularExpressionMatch m = list.match(close < 0 ? QString() : cmd.args.mid(open, close - open + 1));
+  const int open = args.indexOf("(@");
+  const int close = args.indexOf(')', qMax(0, open));
+  const QRegularExpressionMatch m = list.match(open < 0 || close < 0 ? QString() : args.mid(open, close - open + 1));
   if (!m.hasMatch())
   {
     pushError(-104, "Data type error; a channel list is (@1), (@1,3) or (@1:3)");
@@ -1083,12 +1088,8 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
     m_askedAllOff.insert(m_client);
     if (m_allOff)
       m_allOff();
-    else if (PowerSupply *supply = dev().m_supply)
-      supply->allOff();
-    else if (FunctionGenerator *generator = dev().m_generator)
-      generator->allOff();
-    else if (ElectronicLoad *load = dev().m_load)
-      load->allOff();
+    else if (OutputDevice *device = dev().outputDevice())
+      device->allOff();
     return {};
   }
 
@@ -1488,6 +1489,8 @@ QString ScpiServer::handleText(const Command &cmd, bool &isQuery)
     return handleSource(cmd, isQuery);
   if (matches(head, "OUTPut"))
     return handleOutput(cmd, isQuery);
+  if (matches(head, "ROUTe") && depth >= 2)
+    return handleRoute(cmd, isQuery);
 
   if (matches(head, "QTDMM"))
     return handleQtdmm(cmd, isQuery);
@@ -1969,12 +1972,10 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
 
 QString ScpiServer::handleOutput(const Command &cmd, bool &isQuery)
 {
-  // OUTPut[n][:STATe] ON|OFF|1|0, of a supply, else a generator, else a load's input
+  // OUTPut[n][:STATe] ON|OFF|1|0, of a supply, else a generator, else a load's input, else a relay
   if (cmd.path.size() > 2 || (cmd.path.size() == 2 && !matches(cmd.path[1], "STATe")))
     return refuse(isQuery, -113, "Undefined header");
-  OutputDevice *device = dev().m_supply ? static_cast<OutputDevice *>(dev().m_supply.data())
-                         : dev().m_generator ? static_cast<OutputDevice *>(dev().m_generator.data())
-                                             : static_cast<OutputDevice *>(dev().m_load.data());
+  OutputDevice *device = dev().outputDevice();
   if (!device)
     return refuse(isQuery, -241, "Hardware missing; no device with outputs");
   const int ch = channelOf(cmd, isQuery, device->channelCount());
@@ -1997,6 +1998,51 @@ QString ScpiServer::switchOutput(const Command &cmd, bool &isQuery, OutputDevice
     return refuseChannel(isQuery, device, ch);
   dev().m_sent.insert(ch, *on ? 1 : 0);
   remember(device, ch, *on);
+  return {};
+}
+
+// ---------------------------------------------------------------------------
+// relays: ROUTe, as on switch units (Keysight, Keithley)
+
+QString ScpiServer::handleRoute(const Command &cmd, bool &isQuery)
+{
+  RelayCard *relays = dev().m_relays;
+  if (!relays)
+    return refuse(isQuery, -241, "Hardware missing; no relays");
+  const bool close = matches(cmd.path[1], "CLOSe");
+  const bool all = cmd.path.size() == 3 && !close && !cmd.query && matches(cmd.path[2], "ALL");
+  if ((!close && !matches(cmd.path[1], "OPEN")) || (cmd.path.size() > 2 && !all))
+    return refuse(isQuery, -113, "Undefined header");
+  QList<int> list;
+  if (all)
+    for (int ch : relays->shownChannels())
+      list << ch + 1;
+  else if (cmd.args.trimmed().isEmpty())
+    return refuse(isQuery, -109, "Missing parameter; a channel list (@1,3)");
+  else
+    list = channelList(cmd.args, relays->channelCount());
+  if (list.isEmpty())
+  {
+    isQuery = false;   // the error is queued
+    return {};
+  }
+  if (cmd.query)
+  {
+    QStringList out;
+    for (int n : std::as_const(list))
+      out << (relays->outputOn(n - 1) == close ? QStringLiteral("1") : QStringLiteral("0"));
+    return out.join(',');
+  }
+  // open is always allowed, closed only when outputs may be switched
+  if (close && !outputsAllowed())
+    return refuseOutputs(isQuery);
+  for (int n : std::as_const(list))
+  {
+    if (!relays->requestOutput(n - 1, close))
+      return refuseChannel(isQuery, relays, n - 1);
+    dev().m_sent.insert(n - 1, close ? 1 : 0);
+    remember(relays, n - 1, close);
+  }
   return {};
 }
 
@@ -2127,11 +2173,10 @@ void ScpiServer::waitForOutputs()
   const QPointer<PowerSupply> supply = d.m_supply;
   const QPointer<FunctionGenerator> generator = supply ? nullptr : d.m_generator.data();
   const QPointer<ElectronicLoad> load = supply || generator ? nullptr : d.m_load.data();
+  const QPointer<RelayCard> relays = supply || generator || load ? nullptr : d.m_relays.data();
   const QMap<int, int> sent = d.m_sent;
   d.m_sent.clear();
-  OutputDevice *device = supply ? static_cast<OutputDevice *>(supply.data())
-                         : generator ? static_cast<OutputDevice *>(generator.data())
-                                     : static_cast<OutputDevice *>(load.data());
+  const QPointer<OutputDevice> device = d.outputDevice();
   if (!device || sent.isEmpty())
     return;
   struct Channel
@@ -2186,6 +2231,16 @@ void ScpiServer::waitForOutputs()
       c.connected = st.connected;
       c.name = load->channel(ch).name;
     }
+    else if (relays)
+    {
+      const RelayCard::ChannelState st = relays->state(ch);
+      c.pending = st.relay.state == RelayCard::SetState::Pending;
+      c.failed = st.relay.state == RelayCard::SetState::Failed;
+      c.output = st.output;
+      c.connected = st.connected;
+      c.error = st.relay.error;
+      c.name = relays->name(ch);
+    }
     return c;
   };
   auto done = [&]
@@ -2213,7 +2268,7 @@ void ScpiServer::waitForOutputs()
     const quintptr client = m_client;
     loop.exec();
     m_client = client;
-    if (!supply && !generator && !load)
+    if (!device)
     {
       pushError(-241, "Hardware missing; the device was closed");
       return;
@@ -2238,8 +2293,7 @@ void ScpiServer::waitForAllOff()
   {
     QStringList names;
     for (const auto &d : std::as_const(m_devices))
-      if (d && ((d->m_supply && d->m_supply->offPending()) || (d->m_generator && d->m_generator->offPending())
-                || (d->m_load && d->m_load->offPending())))
+      if (const OutputDevice *device = d ? d->outputDevice() : nullptr; device && device->offPending())
         names << d->name();
     return names;
   };

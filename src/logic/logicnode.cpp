@@ -7,7 +7,11 @@
 #include "logic/simgennode.h"
 #include "logic/scriptnode.h"
 #include "logic/setpointnode.h"
+#include "core/electronicload.h"
+#include "core/functiongenerator.h"
+#include "core/powersupply.h"
 #include "logic/simloadnode.h"
+#include "logic/simrelaynode.h"
 #include "logic/simpsunode.h"
 
 #include <QJsonArray>
@@ -65,6 +69,17 @@ bool LogicNode::makesLoop(const QString &source, const QList<ValueRef> &inputs,
   return false;
 }
 
+OutputDevice *LogicNode::outputDevice()
+{
+  if (PowerSupply *supply = powerSupply())
+    return supply;
+  if (FunctionGenerator *generator = functionGenerator())
+    return generator;
+  if (ElectronicLoad *load = electronicLoad())
+    return load;
+  return relayCard();
+}
+
 std::unique_ptr<LogicNode> LogicNode::create(const QString &type)
 {
   if (type == QLatin1String(FormulaNode::kType))
@@ -79,6 +94,8 @@ std::unique_ptr<LogicNode> LogicNode::create(const QString &type)
     return std::make_unique<SimGenNode>();
   if (type == QLatin1String(SimLoadNode::kType))
     return std::make_unique<SimLoadNode>();
+  if (type == QLatin1String(SimRelayNode::kType))
+    return std::make_unique<SimRelayNode>();
   if (type == QLatin1String(ScriptNode::kType))
     return std::make_unique<ScriptNode>();
   if (type == QLatin1String(SetpointNode::kType))
