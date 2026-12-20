@@ -33,6 +33,7 @@ class PowerSupply;
 class FunctionGenerator;
 class ElectronicLoad;
 class OutputDevice;
+class RelayCard;
 
 /// The meter session without any user interface: the connection (MeterConnection), the
 /// min/max memory, the alarms, its part in the SCPI server (ScpiDevice in a ServiceHost),
@@ -82,6 +83,8 @@ public:
   void                    setScpiFunctionGenerator(FunctionGenerator *generator);
   /// The same for a simulated electronic load.
   void                    setScpiElectronicLoad(ElectronicLoad *load);
+  /// The same for a simulated relay card.
+  void                    setScpiRelayCard(RelayCard *relays);
   /// The device's function generator (OWON SDS215S), if it has one.
   FunctionGenerator      *functionGenerator() const { return m_generator; }
   /// The device's electronic load, if it is one (not a node's).

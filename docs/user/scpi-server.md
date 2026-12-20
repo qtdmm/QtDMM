@@ -243,6 +243,21 @@ $ lxi scpi -a localhost -p 5025 'INST:SEL "Bench load";:FUNC CURR;:CURR 2;:SOUR:
 
 `Bench load` stands for the name your load has in *My devices*.
 
+## Relays
+
+A relay card takes the commands of a switch unit, under the same setting as a
+power supply. Closed means the relay is on (its coil drawn):
+
+| Command | What it does |
+|---|---|
+| `ROUTe:CLOSe (@<list>)` | switches relays on: `ROUT:CLOS (@1)`, `(@1,3)`, `(@1:4)` |
+| `ROUTe:OPEN (@<list>)`, `ROUTe:OPEN:ALL` | switches them off; always allowed |
+| `ROUTe:CLOSe? (@<list>)`, `ROUTe:OPEN? (@<list>)` | `1` or `0` for each, separated by commas |
+| `OUTPut[n] ON\|OFF`, `OUTPut[n]?` | one relay, as an output |
+
+`*OPC?` waits until the card gives back what was asked. The emergency off
+(`QTDMM:OUTPut:ALL:OFF`) leaves a relay alone that is exempted from it.
+
 ## Results
 
 A script that measures a characteristic (a diode's U/I curve, a

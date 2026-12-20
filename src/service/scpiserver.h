@@ -231,6 +231,9 @@ private:
   /// CURRent/VOLTage/RESistance/POWer[:LEVel][:IMMediate] and
   /// SOURce[n]:INPut[:STATe] of an electronic load.
   QString handleLoad(const Command &cmd, bool &isQuery);
+  /// ROUTe:CLOSe (@1,3), ROUTe:OPEN (@1), ROUTe:OPEN:ALL of a relay card, and
+  /// ROUTe:CLOSe? / ROUTe:OPEN? (@1,3).
+  QString handleRoute(const Command &cmd, bool &isQuery);
   /// Switches the input or output @p ch of @p device as OUTPut / INPut ask
   /// (@p cmd's ON|OFF, or the state for a query).
   QString switchOutput(const Command &cmd, bool &isQuery, OutputDevice *device, int ch);
@@ -276,6 +279,9 @@ private:
   /// The channels of a query: its channel list "(@1,3)", "(@1:3)" in the
   /// arguments, else @p suffix (READ2?). Empty with an error queued when the
   /// list is broken (-104) or names a channel the meter has not (-222).
+  /// The channels of a list "(@1,3:5)" in @p args, each from 1 to @p count;
+  /// empty with the error queued.
+  QList<int> channelList(const QString &args, int count);
   QList<int> channels(const Command &cmd, int suffix);
 
   QTcpServer *m_server;

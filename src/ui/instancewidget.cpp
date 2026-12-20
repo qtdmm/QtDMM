@@ -64,6 +64,7 @@
 #include "core/alarm.h"
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
+#include "service/noderunner.h"
 #include "core/siprefix.h"
 #include "core/settings.h"
 #include "service/devicesession.h"
@@ -114,7 +115,7 @@ InstanceWidget::InstanceWidget(QString instanceId, QString configPath, DeviceSes
     QList<AlarmPrefs::OutputTarget> outputs;
     for (const MeterController *ctl : m_session->controllers())
     {
-      if (const OutputDevice *dev = ctl->outputDevice())
+      if (const OutputDevice *dev = NodeRunner::outputsOf(ctl))
         outputs << AlarmPrefs::OutputTarget{ ctl->source(), ctl->deviceName(), dev->shownChannels() };
     }
     for (const MeterController *ctl : m_session->controllers())

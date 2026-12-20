@@ -508,7 +508,7 @@ void DeviceSession::switchOutput(MeterController *from, const QString &source, i
                                  const QString &alarmTitle)
 {
   const MeterController *target = controller(source);
-  OutputDevice *out = target ? target->outputDevice() : nullptr;
+  OutputDevice *out = NodeRunner::outputsOf(target);
   if (!out)
   {
     Q_EMIT from->error(tr("%1: no device with outputs named %2 is open").arg(alarmTitle, source));

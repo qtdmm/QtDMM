@@ -35,6 +35,8 @@ public:
   LogicNode   *node() const { return m_node.get(); }
   /// The runner of a node's controller, null for a device.
   static NodeRunner *of(const MeterController *ctl);
+  /// The outputs of @p ctl, a real device's or a simulated one's; none: nullptr.
+  static OutputDevice *outputsOf(const MeterController *ctl);
   /// Switches the node on or off (its LED): off gives its bypass().
   void        setOn(bool on);
   /// Clears its state (LogicNode::reset()).

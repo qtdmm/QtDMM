@@ -197,7 +197,7 @@ void OutputDevice::setArmed(bool armed)
   Q_EMIT armedChanged(armed);
 }
 
-void OutputDevice::allOff()
+void OutputDevice::allOff(bool everyOne)
 {
   setArmed(false);
   outputsDisarmed();
@@ -206,7 +206,8 @@ void OutputDevice::allOff()
   // control (the emergency off, OutputRegistry)
   const QScopedValueRollback<bool> drop(m_dropOthers, true);
   for (int ch : shownChannels())
-    switchOff(ch);
+    if (everyOne || dropsWithAllOff(ch))
+      switchOff(ch);
 }
 
 void OutputDevice::switchOff(int ch)

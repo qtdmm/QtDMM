@@ -1251,6 +1251,11 @@ void MeterController::setScpiElectronicLoad(ElectronicLoad *load)
   m_scpiDevice->setElectronicLoad(load);
 }
 
+void MeterController::setScpiRelayCard(RelayCard *relays)
+{
+  m_scpiDevice->setRelayCard(relays);
+}
+
 void MeterController::applyScpi(const ScpiConfig &config)
 {
   m_host->apply(config, m_instanceId, m_model);

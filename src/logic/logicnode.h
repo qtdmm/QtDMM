@@ -15,6 +15,8 @@
 #include "core/valueref.h"
 
 class ElectronicLoad;
+class OutputDevice;
+class RelayCard;
 class FunctionGenerator;
 class PowerSupply;
 
@@ -129,6 +131,10 @@ public:
   virtual FunctionGenerator *functionGenerator() { return nullptr; }
   /// The electronic load it simulates (SimLoadNode), likewise.
   virtual ElectronicLoad *electronicLoad() { return nullptr; }
+  /// The relay card it simulates (SimRelayNode), likewise.
+  virtual RelayCard *relayCard() { return nullptr; }
+  /// Whichever of them it simulates; none: nullptr.
+  OutputDevice *outputDevice();
   /// Its own parameters (formula, unit, ...), stored with the entry; the
   /// common ones (inputs, leading, max age, period, on) are the runner's.
   virtual QJsonObject parameters() const { return {}; }

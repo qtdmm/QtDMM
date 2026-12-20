@@ -79,8 +79,8 @@ What happens when an alarm raises; tick any of them:
   recording; and **in the
   readings table** - the row gets the colour.
 - **Recording** - start or stop a recording.
-- **Output switching** - switch an output of an open supply or generator
-  on or off when the alarm raises: one channel or all shown channels. It
+- **Output switching** - switch an output of an open supply or generator,
+  the input of a load or a relay, also of a simulated one, on or off when the alarm raises: one channel or all shown channels. It
   is not switched back when the alarm clears: a supply cut off for safety
   stays off until you switch it on again. Switching off works even while
   remote control is not allowed. An alarm from a workspace someone else

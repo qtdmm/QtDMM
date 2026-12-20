@@ -184,7 +184,7 @@ protected:
   /// Switches the outputs of @p devices off and waits for their answer,
   /// kOffWaitMs at most, before they are closed: closing drops a command
   /// still on its way. Returns the names of those that did not confirm it.
-  QStringList outputsOffBeforeClose(const QList<MeterController *> &devices);
+  QStringList outputsOffBeforeClose(const QList<MeterController *> &devices, bool everyOne = false);
   /// Closes device @p id; an output asked off and not confirmed yet gets
   /// kOffWaitMs first. Returns its name when it did not confirm in time,
   /// the outputs in @p channels.

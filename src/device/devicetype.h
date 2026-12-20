@@ -38,6 +38,7 @@ enum Type
   HandheldScope,   ///< a handheld oscilloscope (Zeeweii DSO3D12)
   FunctionGenerator, ///< a bench function generator (Rigol DG)
   ElectronicLoad,  ///< a DC electronic load (Siglent SDL, Kunkin KP184)
+  Relay,           ///< a card with relays (dcttech USBRelay, Devantech ETH008)
   Virtual,         ///< QtDMM's own: generators and formulas (logic nodes)
   Generic          ///< not one model: any sigrok SCPI meter, bare DTM0660 boards
 };

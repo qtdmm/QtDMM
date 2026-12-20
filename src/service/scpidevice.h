@@ -15,6 +15,7 @@
 #include <functional>
 
 #include "core/electronicload.h"
+#include "core/relaycard.h"
 #include "core/limittest.h"
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
@@ -194,6 +195,20 @@ public:
   /// (its input); none for one without.
   void setElectronicLoad(ElectronicLoad *load) { m_load = load; }
   ElectronicLoad *electronicLoad() const { return m_load; }
+  /// The relays of the device, for ROUTe and OUTPut; none for one without.
+  void setRelayCard(RelayCard *relays) { m_relays = relays; }
+  RelayCard *relayCard() const { return m_relays; }
+  /// Whichever of the four it has, for OUTPut; none: nullptr.
+  OutputDevice *outputDevice() const
+  {
+    if (m_supply)
+      return m_supply;
+    if (m_generator)
+      return m_generator;
+    if (m_load)
+      return m_load;
+    return m_relays;
+  }
 
 Q_SIGNALS:
   /// INITiate / ABORt: the client wants the recorder started or stopped.
@@ -225,6 +240,7 @@ private:
   QPointer<PowerSupply> m_supply;
   QPointer<FunctionGenerator> m_generator;
   QPointer<ElectronicLoad> m_load;
+  QPointer<RelayCard> m_relays;
   /// Channels (0-based) a client sent something to since the last *OPC?,
   /// with the output it asked for (-1: none, only a setpoint).
   QMap<int, int> m_sent;

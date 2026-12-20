@@ -15,6 +15,7 @@
 #include "service/mdnsbrowser.h"
 #include "service/mdnsresponder.h"
 #include "logic/simloadnode.h"
+#include "logic/simrelaynode.h"
 #include "service/scpiserver.h"
 #include "core/functiongenerator.h"
 #include "core/powersupply.h"
@@ -784,6 +785,44 @@ int main(int argc, char **argv)
     g.setOutputControl(false);
     g.process("QTDMM:OUTP:ALL:OFF");
     check(ask(g, "OUTP?") == "0" && ask(g, "SYST:ERR?").startsWith("0,"), "the emergency off reaches it, control off");
+  }
+
+  // --- a relay card: ROUTe and OUTPut ---
+  {
+    ScpiServer r;
+    ScpiDevice dev;
+    SimRelayNode node;
+    RelayCard *card = node.relayCard();
+    r.process("ROUT:CLOS (@1)");
+    check(ask(r, "SYST:ERR?").startsWith("-241,"), "relays: none there");
+    dev.setRelayCard(card);
+    r.addDevice(&dev);
+    r.process("ROUT:CLOS (@1)");
+    check(ask(r, "SYST:ERR?").startsWith("-203,") && !card->outputOn(0), "relays: off in the settings, refused");
+    r.process("ROUT:OPEN (@1)");
+    check(ask(r, "SYST:ERR?").startsWith("0,"), "relays: open is always allowed");
+    r.setOutputControl(true);
+    r.process("ROUTe:CLOSe (@1,3:4)");
+    check(card->outputOn(0) && !card->outputOn(1) && card->outputOn(2) && card->outputOn(3) && ask(r, "*OPC?") == "1"
+            && ask(r, "SYST:ERR?").startsWith("0,"), "relays: a list closed");
+    check(ask(r, "ROUT:CLOS? (@1:4)") == "1,0,1,1" && ask(r, "ROUT:OPEN? (@1:2)") == "0,1" && ask(r, "OUTP3?") == "1", "relays: read");
+    r.process("OUTP2 ON;:ROUT:OPEN (@1)");
+    check(ask(r, "ROUT:CLOS? (@1:4)") == "0,1,1,1", "relays: OUTPut2 and OPEN");
+    for (const auto &[line, error] : { std::pair<const char *, const char *>{ "ROUT:CLOS", "-109," }, { "ROUT:CLOS (@5)", "-222," },
+                                       { "ROUT:CLOS 1", "-104," }, { "ROUT:CLOS (@2,2)", "-224," }, { "ROUT:SCAN (@1)", "-113," },
+                                       { "ROUT:CLOS:ALL", "-113," }, { "OUTP5 ON", "-114," }, { "VOLT 1", "-241," } })
+    {
+      r.process(line);
+      const QString said = ask(r, "SYST:ERR?");
+      check(said.startsWith(QLatin1String(error)), QString("relays: %1 refused: %2").arg(line, said));
+    }
+    check(ask(r, "ROUT:CLOS? (@1:4)") == "0,1,1,1", "relays: nothing switched by what was refused");
+    // the emergency off leaves the exempted one, ROUTe:OPEN:ALL does not
+    card->setSettings(2, { {}, "Fan", true });
+    r.process("QTDMM:OUTP:ALL:OFF");
+    check(ask(r, "ROUT:CLOS? (@1:4)") == "0,0,1,0" && ask(r, "*OPC?") == "1", "relays: the emergency off, the fan stays");
+    r.process("ROUT:OPEN:ALL");
+    check(ask(r, "ROUT:CLOS? (@1:4)") == "0,0,0,0" && ask(r, "SYST:ERR?").startsWith("0,"), "relays: OPEN:ALL is all of them");
   }
 
   // --- an electronic load: FUNCtion, its setpoints, SOURce:INPut / OUTPut ---
