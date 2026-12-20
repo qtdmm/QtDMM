@@ -4040,38 +4040,38 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="37"/>
-        <source>Timestamp (date and time)</source>
-        <translation>Znacznik czasu (data i godzina)</translation>
+        <source>&amp;Timestamp (date and time)</source>
+        <translation>&amp;Znacznik czasu (data i godzina)</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="37"/>
-        <source>Time in seconds since the start</source>
-        <translation>Czas w sekundach od startu</translation>
+        <source>Time in &amp;seconds since the start</source>
+        <translation>&amp;Czas w sekundach od startu</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="38"/>
-        <source>Unit of each value (else in the header, without SI prefix)</source>
-        <translation>Jednostka każdej wartości (inaczej w nagłówku, bez przedrostka SI)</translation>
+        <source>&amp;Unit of each value (else in the header, without SI prefix)</source>
+        <translation>&amp;Jednostka każdej wartości (inaczej w nagłówku, bez przedrostka SI)</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="39"/>
-        <source>Status of each value (ok, OL, gap ...)</source>
-        <translation>Stan każdej wartości (ok, OL, luka …)</translation>
+        <source>St&amp;atus of each value (ok, OL, gap ...)</source>
+        <translation>&amp;Stan każdej wartości (ok, OL, luka …)</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="39"/>
-        <source>Limit test verdict</source>
-        <translation>Wynik testu granic</translation>
+        <source>&amp;Limit test verdict</source>
+        <translation>Wynik testu &amp;granic</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="40"/>
-        <source>Meter states (HOLD, REL ...)</source>
-        <translation>Stany miernika (HOLD, REL …)</translation>
+        <source>&amp;Meter states (HOLD, REL ...)</source>
+        <translation>Stany &amp;miernika (HOLD, REL …)</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="40"/>
-        <source>Marks and their notes</source>
-        <translation>Znaczniki i ich notatki</translation>
+        <source>Mar&amp;ks and their notes</source>
+        <translation>Znaczniki i ich &amp;notatki</translation>
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="57"/>
@@ -4095,8 +4095,8 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="67"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="322"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="335"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="337"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="350"/>
         <source>Export</source>
         <translation>Eksport</translation>
     </message>
@@ -4122,127 +4122,132 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
     </message>
     <message>
         <location filename="../../src/ui/dialogs/exportdlg.cpp" line="76"/>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="262"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="274"/>
         <source>&amp;Columns...</source>
         <translation>&amp;Kolumny...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="83"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="84"/>
         <source>&amp;Format:</source>
         <translation>&amp;Format:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="87"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="90"/>
         <source>Every reading</source>
         <translation>Każdy odczyt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="88"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="91"/>
         <source>On the grid, averaged</source>
         <translation>Na siatce, uśrednione</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="89"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="92"/>
         <source>Every reading at its own time, as the graph shows it, or one row per step of the grid set in Settings, Recording: the mean of the readings in it</source>
         <translation>Każdy odczyt w swoim czasie, jak pokazuje go wykres, albo jeden wiersz na krok siatki ustawionej w Ustawienia, Rejestracja: średnia odczytów w nim</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="94"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="97"/>
         <source>&amp;Rows:</source>
         <translation>&amp;Wiersze:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="98"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="101"/>
         <source>All devices</source>
         <translation>Wszystkie urządzenia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="99"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="102"/>
         <source>The values of this graph</source>
         <translation>Wartości tego wykresu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="100"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="103"/>
         <source>This graph: the one used last. The main value of the recording is its time base and is always written</source>
         <translation>Ten wykres: ostatnio używany. Wartość główna nagrania jest jego podstawą czasu i jest zawsze zapisywana</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="103"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="106"/>
         <source>&amp;Values:</source>
         <translation>War&amp;tości:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="109"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="112"/>
         <source>e.g. Battery discharge, cell #47</source>
         <translation>np. Rozładowanie akumulatora, ogniwo nr 47</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="110"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="113"/>
         <source>A note on the whole recording: at the head of the CSV or the spreadsheet, in a QtDMM recording; it stays with the recording for the next export</source>
         <translation>Notatka do całego nagrania: na początku pliku CSV lub arkusza, w nagraniu QtDMM; zostaje przy nagraniu na następny eksport</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="112"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="115"/>
         <source>&amp;Note:</source>
         <translation>&amp;Notatka:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="114"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="117"/>
         <source>Into the &amp;project</source>
         <translation>Do p&amp;rojektu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="116"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="119"/>
         <source>No project is open</source>
         <translation>Żaden projekt nie jest otwarty</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="117"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="120"/>
         <source>To a f&amp;ile:</source>
         <translation>Do p&amp;liku:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="122"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="125"/>
         <source>Choose the file</source>
         <translation>Wybierz plik</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="131"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="134"/>
         <source>Where to:</source>
         <translation>Dokąd:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="132"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="135"/>
         <source>Then open in &amp;LabPlot</source>
         <translation>Następnie otwórz w La&amp;bPlot</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="133"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="136"/>
         <source>LabPlot (labplot.org) opens the recording as a project with a graph, for analysis: fits, statistics, plots</source>
         <translation>LabPlot (labplot.org) otwiera nagranie jako projekt z wykresem, do analizy: dopasowania, statystyki, wykresy</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="138"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="141"/>
         <source>&amp;Export</source>
         <translation>&amp;Eksportuj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="158"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="161"/>
         <source>export</source>
         <translation>eksport</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="210"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="213"/>
         <source>Columns of the export</source>
         <translation>Kolumny eksportu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="212"/>
-        <source>The values are always written. A CSV with columns left out is for other programs; Import reads only a complete one.</source>
-        <translation>Wartości są zawsze zapisywane. CSV z pominiętymi kolumnami jest dla innych programów; import czyta tylko kompletny.</translation>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="215"/>
+        <source>The values are always written. Without the timestamp, the time, the unit or the status Import does not read the CSV back.</source>
+        <translation>Wartości są zawsze zapisywane. Bez znacznika czasu, czasu, jednostki lub stanu import nie odczyta CSV.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="231"/>
+        <source>The timestamp or the time is needed.</source>
+        <translation>Potrzebny jest znacznik czasu lub czas.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="262"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="274"/>
         <source>&amp;Columns (%n left out)...</source>
         <translation>
             <numerusform>&amp;Kolumny (%n pominięta)...</numerusform>
@@ -4251,17 +4256,27 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="263"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="276"/>
+        <source>Columns to choose for the recording only</source>
+        <translation>Kolumny do wyboru tylko dla nagrania</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="277"/>
+        <source>A QtDMM recording always has all columns, LabPlot&apos;s formats their own</source>
+        <translation>Nagranie QtDMM ma zawsze wszystkie kolumny, formaty LabPlot własne</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="278"/>
         <source>Which columns the CSV or spreadsheet has: all</source>
         <translation>Które kolumny ma CSV lub arkusz: wszystkie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="264"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="279"/>
         <source>Left out: %1</source>
         <translation>Pominięte: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="335"/>
+        <location filename="../../src/ui/dialogs/exportdlg.cpp" line="350"/>
         <source>%1 exists already. Replace it?</source>
         <translation>%1 już istnieje. Zastąpić?</translation>
     </message>

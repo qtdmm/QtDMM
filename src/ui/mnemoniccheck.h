@@ -22,4 +22,8 @@ namespace MnemonicCheck
 /// One line per conflict, empty when there is none. Builds the lazily
 /// created main menu first by triggering "action_Menu".
 QStringList run(QWidget *mainWindow);
+/// The same for one dialog @p window as it is shown now, for a test of a
+/// dialog made only when it is opened (ExportDlg). Also a label whose "&"
+/// leads nowhere (no buddy): Qt shows it.
+QStringList window(QWidget *window);
 }

@@ -6,9 +6,11 @@
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTimer>
 #include <QRadioButton>
 #include <QTemporaryDir>
 
@@ -16,6 +18,7 @@
 #include "recording/recordingfile.h"
 #include "ui/dialogs/exportdlg.h"
 #include "ui/labplot.h"
+#include "ui/mnemoniccheck.h"
 #include "testutil.h"
 
 int main(int argc, char **argv)
@@ -154,6 +157,35 @@ int main(int argc, char **argv)
     dlg.accept();
     ExportDlg again(ExportDlg::Recording, QString(), &cfg);
     check(again.columns().leftOut() == "unit,status", "kept for the next time: " + again.columns().leftOut());
+    // its Alt letters: none twice, no label showing its & (C1)
+    again.show();
+    const QStringList letters = MnemonicCheck::window(&again);
+    check(letters.isEmpty(), "export dialog Alt letters: " + letters.join("; "));
+    // the columns' own dialog: its letters, and why OK is off (C3, C4)
+    QStringList inner;
+    bool hint = false;
+    QTimer::singleShot(0, &again, [&inner, &hint]
+    {
+      QWidget *open = QApplication::activeModalWidget();
+      if (!open)
+        return;
+      inner = MnemonicCheck::window(open);
+      for (QCheckBox *box : open->findChildren<QCheckBox *>())
+        if (box->objectName() == "ui_exportColumn_timestamp" || box->objectName() == "ui_exportColumn_time")
+          box->setChecked(false);
+      auto *needTime = open->findChild<QLabel *>("ui_exportColumnsNeedTime");
+      hint = needTime && needTime->isVisibleTo(open);
+      static_cast<QDialog *>(open)->reject();
+    });
+    if (auto *b = again.findChild<QPushButton *>("ui_exportColumns"))
+    {
+      format = again.findChildren<QComboBox *>()[1];
+      format->setCurrentIndex(format->findData(QString("csv")));
+      b->click();
+    }
+    check(inner.isEmpty(), "columns dialog Alt letters: " + inner.join("; "));
+    check(hint, "no time: says why OK is off");
+    check(again.columns().leftOut() == "unit,status", "cancelled: the columns as they were");
   }
   // the program set is taken as it is, a missing one is none
   const QString exe = QCoreApplication::applicationFilePath();

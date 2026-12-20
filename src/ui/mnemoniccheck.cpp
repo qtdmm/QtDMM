@@ -59,6 +59,12 @@ void checkWindow(QWidget *window, const QString &tag, QStringList &out)
       text = b->text();
     else if (auto *l = qobject_cast<QLabel *>(w); l && l->buddy())
       text = l->text();
+    else if (l && l->textFormat() != Qt::RichText && !mnemonic(l->text()).isNull())
+    {
+      // without a buddy QLabel shows the "&" and Alt does nothing
+      out << QString("%1%2: '%3' shows its & (a label without buddy)").arg(window->metaObject()->className(), tag, l->text());
+      continue;
+    }
     else if (auto *g = qobject_cast<QGroupBox *>(w); g && g->isCheckable())
       text = g->title();
     if (QChar c = mnemonic(text); !c.isNull())
@@ -86,6 +92,13 @@ void checkWindow(QWidget *window, const QString &tag, QStringList &out)
         out << conflictLine(QString(window->metaObject()->className()) + " tabs", c, letters.values(c), letters.uniqueKeys());
   }
 }
+}
+
+QStringList MnemonicCheck::window(QWidget *window)
+{
+  QStringList out;
+  checkWindow(window, QString(), out);
+  return out;
 }
 
 QStringList MnemonicCheck::run(QWidget *mainWindow)
