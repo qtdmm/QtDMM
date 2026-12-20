@@ -271,6 +271,12 @@ public:
   /// not recording).
   int         remainingLength() const;
   QList<Mark> marks() const { return m_marks; }
+  /// The note of the whole recording ("Battery discharge, cell #47"): at
+  /// the head of its CSV and spreadsheets, in a QtDMM recording's meta.json;
+  /// read back with the file, gone with clear().
+  QString     note() const;
+  /// Sets note(), trimmed; empty removes it.
+  void        setNote(const QString &note);
   /// The recording on a grid of @p tenths (the sample time): step k is the
   /// time-weighted mean over the step that ends at k x step, step 0 the value
   /// at the start (NaN when the first reading came later). A value holds until the next reading; a step without one

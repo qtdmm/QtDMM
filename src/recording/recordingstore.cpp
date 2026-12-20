@@ -1247,6 +1247,21 @@ int RecordingStore::addNote(qint64 t, const QString &title, const QString &note,
   return index;
 }
 
+QString RecordingStore::note() const
+{
+  return m_fileInfo.value(QLatin1String(RecordingFile::kNoteKey)).toString();
+}
+
+void RecordingStore::setNote(const QString &note)
+{
+  // kept with what a file brought, written by toRecording() as Recording::meta
+  const QString text = note.trimmed();
+  if (text.isEmpty())
+    m_fileInfo.remove(QLatin1String(RecordingFile::kNoteKey));
+  else
+    m_fileInfo[QLatin1String(RecordingFile::kNoteKey)] = text;
+}
+
 void RecordingStore::setMarkText(int index, const QString &title, const QString &note)
 {
   if (index < 0 || index >= m_marks.size())

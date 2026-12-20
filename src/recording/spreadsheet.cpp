@@ -110,6 +110,11 @@ void SpreadsheetWriter::setHeader(const QStringList &header)
   m_header = header;
 }
 
+void SpreadsheetWriter::setTitle(const QList<QPair<QString, QString>> &rows)
+{
+  m_title = rows;
+}
+
 void SpreadsheetWriter::addRow(const QList<QVariant> &row)
 {
   m_rows << row;
@@ -122,7 +127,10 @@ QByteArray SpreadsheetWriter::xlsxSheet() const
   QString x;
   x += "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
        "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">";
-  x += "<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>";
+  // the title, an empty row, the header frozen
+  const int headRow = m_title.isEmpty() ? 1 : int(m_title.size()) + 2;
+  x += QString("<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"%1\" topLeftCell=\"A%2\" activePane=\"bottomLeft\" "
+               "state=\"frozen\"/></sheetView></sheetViews>").arg(headRow).arg(headRow + 1);
   const QList<int> widths = columnWidths(m_header, m_rows);
   if (!widths.isEmpty())
   {
@@ -133,6 +141,18 @@ QByteArray SpreadsheetWriter::xlsxSheet() const
   }
   x += "<sheetData>";
   int r = 1;
+  for (const auto &[label, text] : m_title)
+  {
+    x += QString("<row r=\"%1\">").arg(r);
+    if (!label.isEmpty())
+      x += QString("<c r=\"A%1\" t=\"inlineStr\" s=\"1\"><is><t>%2</t></is></c>").arg(r).arg(xmlEscape(label));
+    if (!text.isEmpty())
+      x += QString("<c r=\"B%1\" t=\"inlineStr\"><is><t>%2</t></is></c>").arg(r).arg(xmlEscape(text));
+    x += "</row>";
+    ++r;
+  }
+  if (!m_title.isEmpty())
+    ++r;   // the empty row
   if (!m_header.isEmpty())
   {
     x += QString("<row r=\"%1\">").arg(r);
@@ -191,6 +211,17 @@ QByteArray SpreadsheetWriter::odsContent() const
   x += QString("<office:body><office:spreadsheet><table:table table:name=\"%1\">").arg(xmlEscape(m_sheetName));
   for (int c = 0; c < widths.size(); ++c)
     x += QString("<table:table-column table:style-name=\"co%1\"/>").arg(c);
+  for (const auto &[label, text] : m_title)
+  {
+    x += "<table:table-row>";
+    x += label.isEmpty() ? QString("<table:table-cell/>")
+                         : QString("<table:table-cell table:style-name=\"ceHead\" office:value-type=\"string\"><text:p>%1</text:p></table:table-cell>").arg(xmlEscape(label));
+    if (!text.isEmpty())
+      x += QString("<table:table-cell office:value-type=\"string\"><text:p>%1</text:p></table:table-cell>").arg(xmlEscape(text));
+    x += "</table:table-row>";
+  }
+  if (!m_title.isEmpty())
+    x += "<table:table-row><table:table-cell/></table:table-row>";
   if (!m_header.isEmpty())
   {
     x += "<table:table-header-rows><table:table-row>";

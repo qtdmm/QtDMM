@@ -24,6 +24,9 @@ public:
   explicit SpreadsheetWriter(const QString &sheetName = QStringLiteral("Sheet1"));
 
   void setHeader(const QStringList &header);
+  /// Rows above the header, a bold label and a text each, then an empty
+  /// row; not part of the column widths (a long text runs on to the right).
+  void setTitle(const QList<QPair<QString, QString>> &rows);
   /// A row: QDateTime, double/int, or anything else as text (QString).
   void addRow(const QList<QVariant> &row);
   int rowCount() const { return m_rows.size(); }
@@ -38,5 +41,6 @@ public:
 private:
   QString m_sheetName;
   QStringList m_header;
+  QList<QPair<QString, QString>> m_title;
   QList<QList<QVariant>> m_rows;
 };

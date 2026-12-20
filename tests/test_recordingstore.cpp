@@ -682,6 +682,19 @@ int main(int argc, char **argv)
             "meta: the devices of a loaded file go along, not what the writer adds");
       const Recording over = file.toRecording(true, {}, {}, {}, QJsonObject{ { "devices", QJsonArray() } });
       check(over.meta.value("devices").toArray().isEmpty(), "meta: info given replaces the file's");
+      // the note of the recording: with the file, set, trimmed, gone with clear()
+      Recording noted = *rec;
+      noted.meta = QJsonObject{ { "note", "Cell #47" } };
+      RecordingStore withNote;
+      withNote.load(noted);
+      check(withNote.note() == "Cell #47", "note: read with the file");
+      withNote.setNote("  Cell #48\nsecond try \n");
+      check(withNote.toRecording(true).meta.value("note").toString() == "Cell #48\nsecond try", "note: set, trimmed, written");
+      withNote.setNote("  ");
+      check(!withNote.toRecording(true).meta.contains("note"), "note: empty removes it");
+      withNote.setNote("x");
+      withNote.clear();
+      check(withNote.note().isEmpty(), "note: a new recording has none");
       file.clear();
       check(file.toRecording().meta.isEmpty(), "meta: a new recording has none of the file's");
     }

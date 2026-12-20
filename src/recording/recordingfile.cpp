@@ -334,6 +334,20 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
   QTextStream ts(in);
 
   QString line = ts.readLine();
+  // comments before the header: "# note: ..." the recording's note (since 27.2)
+  QStringList readNote;
+  static const QString kNotePrefix = QStringLiteral("# note:");
+  while (line.startsWith('#'))
+  {
+    if (line.startsWith(kNotePrefix))
+    {
+      QString text = line.mid(kNotePrefix.size());
+      if (text.startsWith(' '))
+        text.remove(0, 1);
+      readNote << text;
+    }
+    line = ts.readLine();
+  }
   if (line.isNull())
   {
     setError(error, tr("Oops! Seems not to be a valid file"));
@@ -592,6 +606,8 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
   rec.meta = meta;
   if (!marks.isEmpty() && !rec.meta.contains("marks"))
     rec.meta["marks"] = marks;
+  if (!readNote.isEmpty() && !rec.meta.contains(QLatin1String(kNoteKey)))
+    rec.meta[QLatin1String(kNoteKey)] = readNote.join('\n').trimmed();
   return rec;
 }
 
@@ -726,9 +742,26 @@ QString limitCell(const Recording &rec, int column, int row)
 }
 
 // the CSV into @p device; false when it could not all be written (disk full)
+// the recording's note line by line, without the line ends of any system
+static QStringList noteLines(const Recording &recording)
+{
+  const QString note = recording.meta.value(QLatin1String(RecordingFile::kNoteKey)).toString().trimmed();
+  if (note.isEmpty())
+    return {};
+  QStringList lines = note.split('\n');
+  for (QString &l : lines)
+    if (l.endsWith('\r'))
+      l.chop(1);
+  return lines;
+}
+
 static bool writeCsv(const Recording &recording, QIODevice &device, bool withMarks)
 {
   QTextStream ts(&device);
+  // the note before the header (the CSV of a .qtdmm-rec: in meta.json)
+  if (withMarks)
+    for (const QString &l : noteLines(recording))
+      ts << "# note: " << l << '\n';
   const QList<int> limits = limitColumns(recording);
   const QList<int> flags = flagColumns(recording);
   ts << "timestamp;time (s);" << columnNames(recording, { "value", "unit", "status" }).join(';');
@@ -950,6 +983,11 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
   if (!marks.isEmpty())
     head << tr("mark") << tr("note");
   sheet.setHeader(head);
+  QList<QPair<QString, QString>> title;
+  const QStringList lines = noteLines(recording);
+  for (int i = 0; i < lines.size(); ++i)
+    title.append({ i == 0 ? tr("note") : QString(), lines[i] });
+  sheet.setTitle(title);
   // a value that is no number is an empty cell: a spreadsheet has no NaN
   auto cells = [](QList<QVariant> &row, double v, CellState state, const QString &unit)
   {

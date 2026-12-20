@@ -528,6 +528,15 @@ numbers, so charts and formulas work without converting anything; the
 header row is bold and stays put when you scroll. CSV is what *Import*
 reads back (spreadsheets are not imported; save as CSV from there).
 
+**Note** is a note on the whole recording ("Battery discharge, cell #47"),
+on more lines if you like. The CSV has it before its header, a line
+`# note: …` for each line of the note; a spreadsheet in its first rows,
+then an empty row, then the header; the QtDMM recording as `note` in its
+`meta.json`. *Import* reads it back, other lines with `#` before the header
+are skipped, and the next export shows it again. LabPlot's formats have no
+note. A CSV with a note is not read by QtDMM 27.1 and older; without one
+the file is as before.
+
 With marks, each row ends with **mark** and **note**: the title and text
 of the marks nearest to that row's time (several on one row joined by
 ` | `). A text with `;`, `"` or a line break is in quotes, as spreadsheets

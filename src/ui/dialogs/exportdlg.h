@@ -8,6 +8,7 @@ class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QPlainTextEdit;
 class QRadioButton;
 class Settings;
 
@@ -42,6 +43,10 @@ public:
   QString     file() const;
   /// Open the recording in LabPlot once written (as a LabPlot project).
   bool        openInLabPlot() const;
+  /// The note of the recording (RecordingStore::note()), shown to edit.
+  void        setNote(const QString &note);
+  /// The note as edited; for the recording only, not in LabPlot's formats.
+  QString     note() const;
 
   void        accept() override;
 
@@ -51,6 +56,7 @@ public:
 private:
   void        fillFormats();
   void        browse();
+  void        updateNote();
 
   Settings     *m_cfg;
   QComboBox    *m_what;
@@ -61,4 +67,5 @@ private:
   QCheckBox    *m_labPlot;
   QComboBox    *m_values;
   QComboBox    *m_rows;
+  QPlainTextEdit *m_note;
 };
