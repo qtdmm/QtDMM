@@ -10,10 +10,15 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
 #include <QToolButton>
 
 #include "core/electronicload.h"
 #include "logic/simloadnode.h"
+#include "logic/simpsunode.h"
+#include "ui/psufrontpanel.h"
 #include "ui/dialogs/simloadnodedlg.h"
 #include "ui/loadfrontpanel.h"
 #include "ui/mnemoniccheck.h"
@@ -65,6 +70,11 @@ int main(int argc, char **argv)
             && knob->maximum() == SimLoadNode::kMaxCurrent,
           "CC at first, the knob for the current");
     check(panel.emergencyStopKey() && !panel.armKey() && !panel.allOffKey(), "one channel, simulated: E-Stop, no ARM");
+    // one channel: its name on the LCD only (L4)
+    bool tagShown = false;
+    for (QLabel *l : panel.findChildren<QLabel *>())
+      tagShown = tagShown || (l->text() == "CH1" && l->isVisibleTo(&panel));
+    check(!tagShown, "one channel: no name tag below the LCD");
     // the mode keys: the mode sent, the knob for it
     panel.modeKey(0, Mode::CR)->click();
     check(load->state(0).mode() == Mode::CR && panel.modeKey(0, Mode::CR)->isChecked()
@@ -112,6 +122,28 @@ int main(int argc, char **argv)
   }
 
   {
+    // a window too low for the controls: folded by itself, their room still asked for (L1)
+    SimLoadNode node;
+    LoadFrontPanel low(node.electronicLoad());
+    low.resize(400, 120);
+    low.show();
+    QApplication::processEvents();
+    check(!low.controlsShown() && !low.isFolded() && low.controlsHeight() > 30,
+          "too low: folded by itself, the controls' height asked for: " + QString::number(low.controlsHeight()));
+    low.setFolded(true);
+    check(low.controlsHeight() < 30, "folded by the person: only the handle");
+  }
+  {
+    // the supply likewise: one channel, no name tag below the LCD (L4)
+    SimPsuNode psuNode;
+    PsuFrontPanel psu(psuNode.powerSupply());
+    bool tag = false;
+    for (QLabel *l : psu.findChildren<QLabel *>())
+      tag = tag || (l->text() == "CH1" && l->isVisibleTo(&psu));
+    check(!tag, "supply, one channel: no name tag below the LCD");
+  }
+
+  {
     TwoLoads load;
     LoadFrontPanel panel(&load);
     check(panel.display()->channelCount() == 2 && panel.allOffKey() && !panel.emergencyStopKey() && panel.armKey(),
@@ -123,6 +155,29 @@ int main(int argc, char **argv)
     check(load.state(1).output, "ARMed: IN without a question");
     panel.allOffKey()->click();
     check(!load.state(1).output && !load.armed(), "All IN off: off, ARM off");
+    // two channels: the name tags are there
+    int tags = 0;
+    for (QLabel *l : panel.findChildren<QLabel *>())
+      tags += l->text().startsWith("CH") && l->isVisibleTo(&panel) ? 1 : 0;
+    check(tags == 2, "two channels: two name tags");
+    // a real load drawing asks before another mode (L2)
+    panel.show();
+    load.setArmed(true);
+    panel.inputKey(0)->click();
+    load.setArmed(false);
+    panel.modeKey(0, Mode::CV)->click();
+    QMessageBox *ask = nullptr;
+    for (QWidget *w : QApplication::topLevelWidgets())
+      if (auto *box = qobject_cast<QMessageBox *>(w); box && box->isVisible())
+        ask = box;
+    check(ask && load.state(0).mode() == Mode::CC && panel.modeKey(0, Mode::CC)->isChecked(),
+          "input on: asked first, the mode as it was");
+    if (ask)
+      ask->button(QMessageBox::Yes)->click();
+    check(load.state(0).mode() == Mode::CV, "yes: the mode changed");
+    load.setArmed(true);
+    panel.modeKey(0, Mode::CR)->click();
+    check(load.state(0).mode() == Mode::CR, "ARMed: no question");
   }
 
   {

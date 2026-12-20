@@ -22,7 +22,8 @@ class RotaryKnob;
 /// name tag and the sending come from OutputFront, as on the supply's front.
 ///
 /// A mode key sends the mode; the knob then sets that mode's setpoint, with
-/// its range and digits. Turning shows the setpoint on the LCD at once and
+/// its range and digits. A real load drawing (input on) asks before it
+/// changes its mode, unless ARMed. Turning shows the setpoint on the LCD at once and
 /// sends it as the supply's front does: the first turn at once, then the
 /// last value once the load answered the one before. A request the load did
 /// not take lights ERR and says why in the LCD's tooltip. A channel set by a
@@ -68,6 +69,9 @@ private:
   void            setUpKnob(Strip &s, ElectronicLoad::Mode mode);
   void            turned(int ch, double value);
   void            turnOn(int ch);
+  /// The mode of @p ch to @p mode: a real load whose input is on asks
+  /// first, unless ARMed.
+  void            changeMode(int ch, ElectronicLoad::Mode mode);
   void            showArmed(bool armed);
   QStringList     problems(int ch) const;
   void            showProblems();

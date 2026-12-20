@@ -139,7 +139,10 @@ void LoadFrontPanel::rebuild()
     row->setSpacing(6);
     const QColor color = m_load->color(ch);
     row->addStretch(1);
-    row->addWidget(nameTag(info.name, color, s.box), 0, Qt::AlignVCenter);
+    // one channel: its name is on the LCD already (L4)
+    QLabel *name = nameTag(info.name, color, s.box);
+    name->setVisible(shown.size() > 1);
+    row->addWidget(name, 0, Qt::AlignVCenter);
     // the modes it has, one pressed
     auto *modes = new QHBoxLayout;
     modes->setSpacing(0);
@@ -158,12 +161,7 @@ void LoadFrontPanel::rebuild()
                                     QT_TR_NOOP("%1: constant power, the knob in W") };
       key->setToolTip(plainText(tr(tips[int(m)]).arg(info.name)));
       modes->addWidget(key);
-      connect(key, &QToolButton::clicked, this, [this, ch, m]
-      {
-        if (m_load)
-          m_load->requestMode(ch, m);
-        showState(ch);
-      });
+      connect(key, &QToolButton::clicked, this, [this, ch, m] { changeMode(ch, m); });
       s.modes << key;
     }
     row->addLayout(modes);
@@ -231,6 +229,41 @@ void LoadFrontPanel::rebuild()
   showArmed(m_load->armed());
   for (int c = 0; c < 2; ++c)
     m_grid->setColumnStretch(c, c < columns ? 1 : 0);
+}
+
+void LoadFrontPanel::changeMode(int ch, Mode mode)
+{
+  if (!m_load)
+    return;
+  const ElectronicLoad::ChannelState st = m_load->state(ch);
+  // a real load drawing: another mode draws at once by its own setpoint,
+  // asked first unless ARMed (L2); the simulation and an input off switch
+  if (!st.output || !m_load->confirmOutputOn() || m_load->armed() || st.mode() == mode)
+  {
+    m_load->requestMode(ch, mode);
+    showState(ch);
+    return;
+  }
+  showState(ch);   // the key back as it was until answered
+  const Value v = ElectronicLoad::valueOf(mode);
+  const double set = st.at(v).value;
+  const QString what = std::isnan(set) ? ElectronicLoad::name(mode)
+                                       : QStringLiteral("%1 %2 %3").arg(ElectronicLoad::name(mode))
+                                           .arg(QString::number(set, 'f', decimalsOf(m_load->channel(ch), mode)))
+                                           .arg(ElectronicLoad::unitOf(v));
+  auto *question = new QMessageBox(QMessageBox::Question, tr("Mode"),
+                                   plainText(tr("The input is on. Switch to %1? The load draws by it at once.").arg(what)),
+                                   QMessageBox::Yes | QMessageBox::No, window());
+  question->setAttribute(Qt::WA_DeleteOnClose);
+  question->setDefaultButton(QMessageBox::No);
+  connect(this, &QObject::destroyed, question, &QMessageBox::close);
+  connect(question, &QMessageBox::finished, this, [this, ch, mode](int answer)
+  {
+    if (answer == QMessageBox::Yes && m_load)
+      m_load->requestMode(ch, mode);
+    showState(ch);
+  });
+  question->open();
 }
 
 void LoadFrontPanel::setUpKnob(Strip &s, Mode mode)

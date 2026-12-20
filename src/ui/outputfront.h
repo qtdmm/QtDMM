@@ -38,7 +38,9 @@ public:
   /// The controls shown: not folded by the person, and the window has room
   /// for them (too low it folds them itself, back with room).
   bool    controlsShown() const { return !m_userFolded && !m_autoFolded; }
-  /// Pixels the controls and the handle take below the LCD.
+  /// Pixels the controls and the handle take below the LCD, the controls'
+  /// also while folded by itself for want of room: the window is asked
+  /// for it (not while the person folded them).
   int     controlsHeight() const;
   /// An OUT key's LED: green while the output is on.
   static QIcon led(bool on);

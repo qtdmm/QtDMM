@@ -23,9 +23,10 @@ SimLoadNodeEditor::SimLoadNodeEditor(QWidget *parent) : NodeEditor(parent), m_no
   // what it loads
   auto *source = new QGroupBox(tr("The source it loads"), this);
   auto *sourceForm = new QFormLayout(source);
-  auto *hint = new QLabel(tr("A battery or supply as a voltage behind an internal resistance: CC makes the voltage "
-                             "sag, CV draws nothing above the source's voltage, CP takes at most E² / 4 Ri. Above "
-                             "%1 W the load protects itself: the input goes off (OPP).")
+  // plain words (L5): what the numbers mean for the load
+  auto *hint = new QLabel(tr("A battery or a supply: its voltage sags the more current the load draws. The load "
+                             "takes at most the power the source gives (with 12 V and 0.5 Ω: 72 W). Above %1 W it "
+                             "protects itself and switches its input off (OPP).")
                             .arg(SimLoadNode::kMaxPower),
                           source);
   hint->setWordWrap(true);

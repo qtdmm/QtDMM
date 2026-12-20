@@ -1996,6 +1996,9 @@ QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
       return refuse(isQuery, -224, "Illegal parameter value");
     if (!load->channel(ch).has(*mode))
       return refuse(isQuery, -241, "Hardware missing; the channel has no such mode");
+    // a real load drawing: another mode only with the input off (the front asks)
+    if (*mode != load->state(ch).mode() && load->confirmOutputOn() && load->outputOn(ch))
+      return refuse(isQuery, -221, "Settings conflict; switch the input off before the mode");
     if (!load->requestMode(ch, *mode))
       return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
     remember(load, ch, std::nullopt);
