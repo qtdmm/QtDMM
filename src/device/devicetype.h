@@ -44,6 +44,9 @@ enum Type
 /// The kind of @p info: what its description says (ScpiDescription), its
 /// model's entry in the exceptions, else its protocol's.
 Type of(const DmmDecoder::DMMInfo &info);
+/// The kind of a logic node of My devices by its model: a simulated power
+/// supply or function generator is one, any other node Virtual.
+Type ofNodeModel(const QString &model);
 /// The kind a protocol's meters are unless listed otherwise.
 Type ofProtocol(FrameFormat::DataFormat protocol);
 /// The models listed one by one, as (vendor, model) - for the test that

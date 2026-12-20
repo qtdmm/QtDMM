@@ -66,7 +66,7 @@ QString DeviceSummary::connection(const DeviceSettings *settings)
   return text;
 }
 
-void DeviceSummary::showNode(const QString &name, const QString &model)
+void DeviceSummary::showNode(const QString &name, const QString &model, const QString &sets)
 {
   // the models of QtDMM's own nodes (the key in My devices stays English)
   const QHash<QString, QString> shown = {
@@ -76,14 +76,19 @@ void DeviceSummary::showNode(const QString &name, const QString &model)
     { QStringLiteral("QtDMM Integral"), tr("QtDMM Integral") },
     { QStringLiteral("QtDMM Power supply"), tr("QtDMM Power supply") },
     { QStringLiteral("QtDMM Script"), tr("QtDMM Logic node") },
+    { QStringLiteral("QtDMM Setpoint"), tr("QtDMM Setpoint") },
   };
-  m_symbol->setPixmap(DeviceSymbol::pixmap(QStringLiteral("QtDMM"), DeviceType::Virtual, kSymbolSize, devicePixelRatioF()));
-  const QList<std::pair<QString, QString>> rows = {
+  // a simulated power supply or generator as one, like in the sidebar
+  const DeviceType::Type type = DeviceType::ofNodeModel(model);
+  m_symbol->setPixmap(DeviceSymbol::pixmap(QStringLiteral("QtDMM"), type, kSymbolSize, devicePixelRatioF()));
+  QList<std::pair<QString, QString>> rows = {
     { tr("Name"), name },
     { tr("Model"), shown.value(model, model) },
-    { tr("Type"), DeviceType::displayName(DeviceType::Virtual) },
-    { tr("Connection"), tr("computed in QtDMM") },
+    { tr("Type"), DeviceType::displayName(type) },
   };
+  if (!sets.isEmpty())
+    rows.append({ tr("Sets"), sets });
+  rows.append({ tr("Connection"), tr("computed in QtDMM") });
   QString html = "<table cellspacing=\"0\" cellpadding=\"2\">";
   for (const auto &[label, value] : rows)
     html += QString("<tr><td><b>%1</b>&nbsp;&nbsp;</td><td>%2</td></tr>").arg(label.toHtmlEscaped(), value.toHtmlEscaped());

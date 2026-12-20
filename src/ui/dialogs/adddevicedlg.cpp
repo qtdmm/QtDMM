@@ -456,7 +456,7 @@ QWidget *AddDeviceDlg::buildKindPage()
          "a switch with hysteresis, counting, states that last from one reading to the next.</p>"
          "<p><b>Inputs:</b> one or more devices, each with all its values (<tt>v.v1</tt>, <tt>v.v1_2</tt> ...).</p>"
          "<p><b>Example:</b> on above 25.5 &deg;C, off below 24.5 &deg;C - a thermostat's output 1 or 0.</p>") },
-    { NodeKinds, Setpoint, "qtdmm-calculated", tr("Calculate"), tr("Setpoint"),
+    { NodeKinds, Setpoint, "qtdmm-setpoint", tr("Calculate"), tr("Setpoint"),
       tr("<p>Sets a power supply's or a function generator's value from another value: the voltage, the "
          "current limit, the frequency, the amplitude, the offset or the duty cycle of one channel.</p>"
          "<p><b>Input:</b> one value of one device, e.g. a formula or a script node.</p>"
@@ -1269,7 +1269,7 @@ void AddDeviceDlg::suggestName()
 void AddDeviceDlg::updateDeviceInfo()
 {
   if (isNode(m_connection) && m_editor)
-    m_summary->showNode(name(), m_editor->model());
+    m_summary->showNode(name(), m_editor->model(), m_editor->sets());
   else
     m_summary->show(m_settings, m_name->text().trimmed());
 }

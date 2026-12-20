@@ -226,6 +226,16 @@ std::optional<Type> fromId(const QString &name)
   return std::nullopt;
 }
 
+Type ofNodeModel(const QString &model)
+{
+  // the models NodeEditor::model() gives (SimPsuNodeEditor, SimGenNodeEditor)
+  if (model == QLatin1String("QtDMM Power supply"))
+    return PowerSupply;
+  if (model == QLatin1String("QtDMM Function generator"))
+    return FunctionGenerator;
+  return Virtual;
+}
+
 QString displayName(Type type)
 {
   switch (type)

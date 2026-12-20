@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
+  <style id="current-color-scheme" type="text/css">.ColorScheme-Text { color:#232629; } .ColorScheme-Highlight { color:#3daee9; }</style>
+  <!-- setpoint: a value (arrow) turns a knob -->
+  <g class="ColorScheme-Highlight" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="2.5" y1="11" x2="8" y2="11"/>
+    <polyline points="5.5,8.5 8,11 5.5,13.5"/>
+  </g>
+  <g class="ColorScheme-Text" fill="none" stroke="currentColor" stroke-linecap="round">
+    <circle cx="14.5" cy="11" r="5.5"/>
+    <line x1="14.5" y1="11" x2="17.5" y2="7.5"/>
+    <line x1="9" y1="18.5" x2="9.8" y2="17.7"/>
+    <line x1="20" y1="18.5" x2="19.2" y2="17.7"/>
+  </g>
+</svg>
