@@ -61,6 +61,7 @@ public:
     double maxAspect = 0;   ///< 0: no limit
     int extraWidth = 0;
     int extraHeight = 0;
+    int minHeight = 0;      ///< the content readable, with extraHeight; a row on top gets it, up to 60 % of the height
   };
 
   /// A node of the split tree. A leaf (no kids) holds the index of a window
@@ -109,7 +110,12 @@ public:
   /// instruments a cell gets no more room than its content can fill, the
   /// rest goes to the others. @p extraHeight: pixels below or above the
   /// content (the meter keys); the frame is measured.
-  void setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight = 0);
+  /// @p minHeight: Fit::minHeight.
+  void setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight = 0, int minHeight = 0);
+  /// The controls of @p window were unfolded: in a tree the user changed (the
+  /// rule does it by itself) its row gets Fit::minHeight from the ones above
+  /// and below, up to 60 % of their height. Not in Free mode, nor locked.
+  void makeRoom(QMdiSubWindow *window);
   /// The table column in the automatic modes is at least this wide (still
   /// at most half the area): the width the main window grew by for it.
   void setTableWidth(int width);

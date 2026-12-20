@@ -234,6 +234,10 @@ private:
   /// Switches the input or output @p ch of @p device as OUTPut / INPut ask
   /// (@p cmd's ON|OFF, or the state for a query).
   QString switchOutput(const Command &cmd, bool &isQuery, OutputDevice *device, int ch);
+  /// -240 for channel @p ch of @p device that takes no command; by whom it is set (EXT).
+  QString refuseChannel(bool &isQuery, const OutputDevice *device, int ch);
+  /// The channel MEASure:<word>? means: the first of that quantity, else 1.
+  int     channelMeasuring(const QString &word) const;
   /// The channel of @p cmd (its largest numeric suffix) within @p count,
   /// 0-based, or -1 with -114 queued.
   int channelOf(const Command &cmd, bool &isQuery, int count);

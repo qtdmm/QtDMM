@@ -14,11 +14,13 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <numeric>
 
 namespace
 {
 constexpr int kGap = 6;              // between windows and at the edges
 constexpr double kAspect = 1.75;     // width/height an instrument face looks right at
+constexpr double kMaxFrontShare = 0.6;   // of the height, for a row of fronts with controls beside a graph
 constexpr int kTableMinWidth = 260;
 constexpr int kGrip = 4;             // a divider can be taken this far into the windows
 
@@ -546,17 +548,64 @@ void MdiArranger::setOrder(const QList<QMdiSubWindow *> &windows)
   m_hasTree = false;
 }
 
-void MdiArranger::setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight)
+void MdiArranger::setContentAspect(QMdiSubWindow *window, double minAspect, double maxAspect, int extraHeight,
+                                   int minHeight)
 {
   const int i = int(m_order.indexOf(window));
   if (i < 0)
     return;
   Fit &f = m_fits[i];
-  if (f.minAspect == minAspect && f.maxAspect == maxAspect && f.extraHeight == extraHeight)
+  if (f.minAspect == minAspect && f.maxAspect == maxAspect && f.extraHeight == extraHeight
+      && f.minHeight == minHeight)
     return;
   f.minAspect = minAspect;
   f.maxAspect = maxAspect;
   f.extraHeight = extraHeight;
+  f.minHeight = minHeight;
+  arrange();
+}
+
+void MdiArranger::makeRoom(QMdiSubWindow *window)
+{
+  const int leaf = int(m_order.indexOf(window));
+  if (leaf < 0 || m_mode == Free || m_locked || m_held || !m_hasTree || m_fits[leaf].minHeight <= 0
+      || (m_mode != Fixed && !m_custom))
+    return;
+  // the innermost split on the way to the window that stacks its kids
+  std::vector<int> path, found;
+  int at = -1;
+  for (const Node *n = &m_root; !n->isLeaf();)
+  {
+    const auto kid = std::find_if(n->kids.cbegin(), n->kids.cend(), [leaf](const Node &k) { return leaves(k).contains(leaf); });
+    if (kid == n->kids.cend())
+      return;
+    const int i = int(kid - n->kids.cbegin());
+    if (n->orient == Qt::Vertical)
+    {
+      found = path;
+      at = i;
+    }
+    path.push_back(i);
+    n = &*kid;
+  }
+  const auto divider = std::find_if(m_dividers.cbegin(), m_dividers.cend(), [&found](const Divider &d) { return d.path == found; });
+  if (at < 0 || divider == m_dividers.cend() || divider->avail <= 0)
+    return;
+  Node *split = nodeAt(found);
+  const double avail = divider->avail;
+  int others = 0;
+  for (int i = 0; i < int(split->kids.size()); ++i)
+    if (i != at)
+      others += minExtent(split->kids[size_t(i)], Qt::Vertical);
+  const int frame = window->widget() ? qMax(0, window->height() - window->widget()->height()) : 0;
+  const double had = split->ratios[size_t(at)];
+  const double gets = std::min({ (m_fits[leaf].minHeight + frame) / avail, kMaxFrontShare, 1 - others / avail });
+  if (gets <= had || had >= 1)
+    return;
+  for (double &r : split->ratios)
+    r *= (1 - gets) / (1 - had);
+  split->ratios[size_t(at)] = gets;
+  m_savedValid = false;   // as a divider dragged
   arrange();
 }
 
@@ -713,12 +762,41 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
     bestExtent = qMax(qMin(bestExtent, room), qMin(bestExtent, 120.0 * bestLines));
   }
   const int per = (n + bestLines - 1) / bestLines;
+  // how much each line gets: alike, but one with a front and its controls (a
+  // supply, a load) as high as it needs to be read. The graph gives way, it
+  // keeps its share; then the other lines do
+  const double gaps = kGap * (bestLines - 1);
+  const double room = onlyInst ? (left ? all.width() : all.height()) : bestExtent;
+  const double alike = (room - gaps) / bestLines;
+  std::vector<double> cross(size_t(bestLines), alike);
+  if (!left)
+  {
+    double sum = 0;
+    for (int l = 0; l < bestLines; ++l)
+    {
+      for (int id : inst.mid(qsizetype(l) * per, per))
+        cross[size_t(l)] = qMax(cross[size_t(l)], double(fits.value(id).minHeight));
+      sum += cross[size_t(l)];
+    }
+    const double most = onlyInst ? room - gaps : qMax(room - gaps, qMin(sum, all.height() * kMaxFrontShare - gaps));
+    const int others = int(std::count(cross.begin(), cross.end(), alike));
+    const double less = others > 0 ? qMin((sum - most) / others, alike * 0.4) : 0;
+    if (sum > most)
+    {
+      for (double &c : cross)
+        if (c == alike)
+          c -= less;
+      sum -= less * others;
+    }
+    for (double &c : cross)
+      c *= qMin(1.0, most / sum);
+    if (!onlyInst)
+      bestExtent = qMin(sum, most) + gaps;
+  }
   // a line of instruments: no cell bigger than its content can fill (an LCD
   // in a tall cell leaves a hole), the rest shared by the others
-  const double cross = ((onlyInst ? (left ? all.width() : all.height()) : bestExtent) - kGap * (bestLines - 1))
-                       / bestLines;
   const double extent = left ? all.height() : all.width();
-  auto fittedLine = [&](const QList<int> &ids)
+  auto fittedLine = [&](const QList<int> &ids, double cross)
   {
     Node node = line(left ? Qt::Vertical : Qt::Horizontal, ids);
     if (node.isLeaf() || fits.isEmpty())
@@ -776,9 +854,13 @@ MdiArranger::Node MdiArranger::ruleTree(const QRect &area, const QList<Role> &ro
   };
   std::vector<Node> lines;
   for (int l = 0; l < bestLines; ++l)
-    lines.push_back(fittedLine(inst.mid(qsizetype(l) * per, per)));
+    lines.push_back(fittedLine(inst.mid(qsizetype(l) * per, per), cross[size_t(l)]));
   const Qt::Orientation outer = left ? Qt::Horizontal : Qt::Vertical;
-  Node strip = splitNode(outer, std::move(lines));
+  const double sumCross = std::accumulate(cross.begin(), cross.end(), 0.0);
+  std::vector<double> shares;
+  for (const double c : cross)
+    shares.push_back(sumCross > 0 ? c / sumCross : 1.0 / bestLines);
+  Node strip = splitNode(outer, std::move(lines), shares);
   if (onlyInst)
     return strip;
   const int full = left ? all.width() : all.height();
@@ -1064,7 +1146,10 @@ void MdiArranger::doArrange()
       if (QWidget *content = m_order[i]->widget())
       {
         f.extraWidth += qMax(0, m_order[i]->width() - content->width());
-        f.extraHeight += qMax(0, m_order[i]->height() - content->height());
+        const int frame = qMax(0, m_order[i]->height() - content->height());
+        f.extraHeight += frame;
+        if (f.minHeight > 0)
+          f.minHeight += frame;
       }
       fits << f;
     }

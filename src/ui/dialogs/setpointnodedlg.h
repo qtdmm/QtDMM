@@ -33,6 +33,7 @@ public:
     bool        simulated = false;   ///< a simulated one: no question before it is set
     QStringList channels;      ///< their names; empty: not open, CH1..CH4 offered
     bool        load = false;  ///< an electronic load (generator false)
+    QString     quantity = {};   ///< offered first: the setpoint of the mode a load is in
   };
 
   explicit SetpointNodeEditor(QWidget *parent = nullptr);
@@ -83,6 +84,7 @@ private:
   QString         m_storedTarget;   ///< a target not in the list (not in My devices any more)
   int             m_storedChannel = 0;
   QString         m_storedQuantity;
+  bool        m_quantityChosen = false;   ///< stored or picked: kept, else the one the target offers first
   bool            m_on = true;
   std::function<bool(const QList<ValueRef> &)> m_makesLoop;
 };

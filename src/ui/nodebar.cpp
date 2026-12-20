@@ -91,6 +91,7 @@ void NodeBar::setController(MeterController *ctl)
                                " border: 1px solid palette(mid); border-radius: 3px; padding: 2px 6px; }"
                                " QToolButton:hover { border-color: palette(highlight); }"
                                " QToolButton:pressed { background: palette(mid); }"
+                               " QToolButton:disabled { background: transparent; color: #8c9096; border-color: #5c6066; }"
                                " QToolButton:checked { background: %1; color: white; border: 1px solid %2;"
                                " border-top-color: %3; padding: 3px 6px 1px 6px; }")
                          .arg(on.name(), on.darker(150).name(), on.darker(220).name()));

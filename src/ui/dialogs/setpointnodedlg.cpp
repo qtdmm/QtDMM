@@ -167,6 +167,7 @@ SetpointNodeEditor::SetpointNodeEditor(QWidget *parent) :
     validate();
   });
   connect(m_quantity, &QComboBox::currentIndexChanged, this, &SetpointNodeEditor::validate);
+  connect(m_quantity, &QComboBox::activated, this, [this] { m_quantityChosen = true; });
   connect(m_quantity, &QComboBox::currentIndexChanged, this, [this]
   {
     const QString unit = SetpointNode::unitOf(m_quantity->currentData().toString());
@@ -237,10 +238,12 @@ void SetpointNodeEditor::fillChannels()
 
 void SetpointNodeEditor::fillQuantities()
 {
-  const QString keep = m_quantity->count() ? m_quantity->currentData().toString() : m_storedQuantity;
+  QString keep = m_quantity->count() ? m_quantity->currentData().toString() : m_storedQuantity;
   const QSignalBlocker block(m_quantity);
   m_quantity->clear();
   const std::optional<Target> t = target();
+  if (t && !t->quantity.isEmpty() && !m_quantityChosen)
+    keep = t->quantity;
   if (t && t->load)
   {
     // the setpoint of each mode; it leaves the load's mode as it is
@@ -280,6 +283,7 @@ void SetpointNodeEditor::load(const QString &name, const SetpointNode &node)
   m_storedTarget = node.target();
   m_storedChannel = node.channel();
   m_storedQuantity = node.quantity();
+  m_quantityChosen = !m_storedTarget.isEmpty();
   {
     const QSignalBlocker block(m_target);
     const int at = m_target->findData(m_storedTarget);

@@ -74,6 +74,9 @@ public:
   bool        keysShown() const;
   /// Pixels the keys take below the LCD, 0 while they are not shown.
   int         keysHeight() const;
+  /// The height a front with controls needs with its display still readable;
+  /// 0 for a meter, or with the controls folded away.
+  int     readableHeight() const;
   /// Reads the meter's keys anew (after its settings were applied).
   void        updateKeys();
   /// An alarm's colour blinks (Alarms/blink).

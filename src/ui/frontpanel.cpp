@@ -442,6 +442,12 @@ bool FrontPanel::keysShown() const
   return m_keysSupported && !isFolded();
 }
 
+int FrontPanel::readableHeight() const
+{
+  // three quarters of the display's own size: digits and flags still legible
+  return m_output && !m_output->isFolded() ? m_output->lcd()->sizeHint().height() * 3 / 4 + m_output->controlsHeight() : 0;
+}
+
 int FrontPanel::keysHeight() const
 {
   if (m_output)
