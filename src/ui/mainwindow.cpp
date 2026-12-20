@@ -2872,6 +2872,8 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
       t.load = node->type() == QLatin1String(SimLoadNode::kType);
       if (!psu && !gen && !t.load)
         continue;
+      if (const auto *sim = dynamic_cast<const SimLoadNode *>(node.get()))
+        t.quantity = SetpointNode::loadQuantities().value(int(sim->mode()));
       t.simulated = true;
       t.generator = gen;
     }
@@ -2893,8 +2895,11 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
       for (int ch = 0; ch < generator->channelCount(); ++ch)
         t.channels << generator->channel(ch).name;
     else if (load)
+    {
       for (int ch = 0; ch < load->channelCount(); ++ch)
         t.channels << load->channel(ch).name;
+      t.quantity = SetpointNode::loadQuantities().value(int(load->state(0).mode()));
+    }
     out << t;
   }
   return out;
@@ -7226,7 +7231,8 @@ void MainWindow::updateControls()
   {
     // the keys below the LCD are part of its window
     FrontPanel *panel = panelOf(win);
-    m_arranger->setContentAspect(win, panel->minAspect(), panel->maxAspect(), panel->keysHeight());
+    m_arranger->setContentAspect(win, panel->minAspect(), panel->maxAspect(), panel->keysHeight(),
+                                 panel->readableHeight());
     // the first time a panel's keys appear, the window grows for them
     if (panel->keysShown() && !m_grown.contains(panel))
     {

@@ -98,7 +98,8 @@ int main(int argc, char **argv)
     // set from outside: knob and keys locked
     int owner = 0;
     load->claimExternal(0, &owner, "Ramp");
-    check(!knob->isEnabled() && !panel.modeKey(0, Mode::CC)->isEnabled() && knob->toolTip().contains("Ramp"),
+    check(!knob->isEnabled() && !panel.modeKey(0, Mode::CC)->isEnabled() && knob->toolTip().contains("Ramp")
+            && panel.modeKey(0, Mode::CC)->toolTip().contains("Ramp") && panel.modeKey(0, Mode::CP)->toolTip().contains("Ramp"),
           "EXT: knob and mode keys locked, by whom");
     load->releaseExternal(0, &owner);
     check(knob->isEnabled() && !knob->toolTip().contains("Ramp"), "released: the knob back with its tooltip");

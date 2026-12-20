@@ -55,6 +55,29 @@ int main(int argc, char **argv)
             && quantity->itemData(2).toString() == "resistance",
         "a load: current, voltage, resistance, power");
   target->setCurrentIndex(0);
+  {
+    // a load in CR: its setpoint offered first, what was picked or stored stays (P1)
+    QList<SetpointNodeEditor::Target> inCr = targets;
+    inCr[2].quantity = "resistance";
+    SetpointNodeEditor e;
+    e.setSources(sources);
+    e.load(QString(), SetpointNode());
+    e.setTargets({ inCr[2], inCr[0] });
+    auto *what = e.findChild<QComboBox *>("ui_setpointQuantity");
+    auto *where = e.findChild<QComboBox *>("ui_setpointTarget");
+    check(what->currentData().toString() == "resistance", "a load in CR: the resistance first");
+    where->setCurrentIndex(1);
+    where->setCurrentIndex(0);
+    check(what->currentData().toString() == "resistance", "and again after another device");
+    what->setCurrentIndex(3);
+    Q_EMIT what->activated(3);
+    e.setTargets({ inCr[2] });
+    check(what->currentData().toString() == "power", "picked: stays");
+    SetpointNode n;
+    n.setTarget("device:load", 0, "voltage");
+    e.load("CV", n);
+    check(what->currentData().toString() == "voltage", "stored: stays");
+  }
 
   // a stored node there and back
   SetpointNode stored;

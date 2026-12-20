@@ -74,7 +74,7 @@ command after `;` continues at the level of the one before
 | Command | Answer |
 |---|---|
 | `*IDN?` | `QtDMM,QtDMM,0,<version>`; the devices: `INSTrument:CATalog?` |
-| `READ?` `FETCh?` `MEASure?` `MEASure:VOLTage:DC?` `[SENSe:]DATA?` `VALue1?` | the reading in SI base units as `+1.234500E+00`; `9.9E+37` for overload, `9.91E+37` (not a number) when nothing arrived in the last 5 s, or the meter shows no number (`----`, a fault word such as `FUSE`) |
+| `READ?` `FETCh?` `MEASure?` `MEASure:VOLTage:DC?` `[SENSe:]DATA?` `VALue1?` | the reading in SI base units as `+1.234500E+00`; `9.9E+37` for overload, `9.91E+37` (not a number) when nothing arrived in the last 5 s, or the meter shows no number (`----`, a fault word such as `FUSE`). A device of several values (a supply, a load: U, I, P) answers `MEASure:VOLTage?`, `MEASure:CURRent?` and `MEASure:POWer?` with the first of that quantity, `READ?` and `MEASure?` with its first value |
 | `READ? (@2)` `FETCh? (@1:3)` `READ? (@1,3)` | the meter's other values as channels, 1 the main value: one (`(@2)`), a list or a range; several answer in the list's order, separated by commas: `+8.0E+02,+2.25E+01,+4.5E+01`. The channels are the values on the meter's Device page; a channel it has not gives error -222, a broken list -104 |
 | `READ2?` `FETCh2?` `VALue2?` | short for `(@2)` (Victron, Fluke 45), same rules; `READ3?` ... alike |
 | `UNIT?` `UNIT2?` `UNIT? (@1:3)` | the base unit, `"V"` |
@@ -93,7 +93,7 @@ command after `;` continues at the level of the one before
 | `CALCulate:LIMit:LOWer[:DATA] <value>\|MIN\|MAX\|DEF`, `…:UPPer[:DATA] …`, and `…?` | the limits in SI base units (MIN/MAX ±1.0E+15, DEF 0). Setting one turns the test into *Lower and upper limit*, the other limit kept; the queries answer the limits as the test uses them, also for nominal ± tolerance |
 | `CALCulate:LIMit:CLEar` | resets the PASS/FAIL count |
 | `*RST` `*CLS` `*OPC?` `*TST?` `*ESR?` `*STB?` `SYSTem:VERSion?` | the usual IEEE 488.2 replies |
-| `INSTrument:CATalog?`, `INSTrument:CATalog:FULL?` | the meters of this QtDMM by name, `"UT61E_BENCH"`, with `FULL` also by number: `"UT61E_BENCH",1`. The name is the one in *My devices* (else the instance's), in upper case, other characters than letters and digits as `_`; two of the same name: the later one `_2`. A name stays with its meter while it is open |
+| `INSTrument:CATalog?`, `INSTrument:CATalog:FULL?` | the meters of this QtDMM by name, `"UT61E_BENCH"`, with `FULL` also by number: `"UT61E_BENCH",1`. The name is the one in *My devices* (else the instance's), in upper case, other characters than letters and digits as `_`; two of the same name: the later one `_2`. A name stays with its meter while it is open. `INSTrument:SELect` also takes the name as *My devices* shows it (`INST:SEL "UT61E bench"`) |
 | `INSTrument[:SELect] <name>`, `INSTrument:NSELect <n>`, `INSTrument?`, `INSTrument:NSELect?` | chooses the meter the other commands go to, by name or number, as on a multi-channel bench instrument; the first meter at first. One choice for all clients: two clients that choose in turn reach each other's meter, so send `INST SIM_B;MEAS?` in one line. When the meter chosen is closed, or a choice fails (an unknown name: -224), none is chosen - a command after it on the line goes nowhere, not to the meter chosen before: queries answer as without a meter (`9.91E+37`, `INST?` `""`), other commands error -241, until `INSTrument` chooses again or the first meter is connected after none |
 
 ### QtDMM's own commands
@@ -222,9 +222,9 @@ setting as a power supply:
 | Command | What it does |
 |---|---|
 | `[SOURce[n]:]FUNCtion CURRent\|VOLTage\|RESistance\|POWer` | the mode: CC, CV, CR or CP. `FUNCtion?` answers `CURR`, `VOLT`, `RES` or `POW` |
-| `[SOURce[n]:]CURRent[:LEVel][:IMMediate] <A>\|MIN\|MAX` | the setpoint of CC: `CURR 2`, `CURR 2A` |
+| `[SOURce[n]:]CURRent[:LEVel][:IMMediate] <A>\|MIN\|MAX` | the setpoint of CC: `CURR 2`, `CURR 2A`, `CURR 500mA` |
 | `[SOURce[n]:]VOLTage[...] <V>\|MIN\|MAX` | the setpoint of CV |
-| `[SOURce[n]:]RESistance[...] <Ω>\|MIN\|MAX` | the setpoint of CR: `RES 47`, `RES 47OHM` |
+| `[SOURce[n]:]RESistance[...] <Ω>\|MIN\|MAX` | the setpoint of CR: `RES 47`, `RES 47OHM`, `RES 4.7kOhm` (`MOHM` is mega) |
 | `[SOURce[n]:]POWer[...] <W>\|MIN\|MAX` | the setpoint of CP |
 | `SOURce[n]:INPut[:STATe] ON\|OFF`, `OUTPut[n] ON\|OFF` | the input; `SOURce:INPut?`, `OUTPut?` |
 

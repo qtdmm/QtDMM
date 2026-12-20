@@ -809,6 +809,57 @@ int main(int argc, char **argv)
             && node.setpoint(ElectronicLoad::Mode::CP) == 20 && node.setpoint(ElectronicLoad::Mode::CC) == 2
             && ask(l, "SYST:ERR?").startsWith("0,"),
           "load: long forms, units, the setpoints of other modes");
+    l.process("CURR 500mA");
+    check(node.setpoint(ElectronicLoad::Mode::CC) == 0.5, "load: CURR 500mA (S3)");
+    l.process("RES 0.2 kOhm;:POW 1500 mW;:VOLT 12");
+    check(node.setpoint(ElectronicLoad::Mode::CR) == 200 && node.setpoint(ElectronicLoad::Mode::CP) == 1.5
+            && node.setpoint(ElectronicLoad::Mode::CV) == 12 && ask(l, "SYST:ERR?").startsWith("0,"),
+          "load: kOhm, mW, no unit (S3)");
+    l.process("RES 1MOHM");
+    check(ask(l, "SYST:ERR?").startsWith("-222,"), "load: MOHM is mega, beyond its range");
+    l.process("CURR 5 mV");
+    check(ask(l, "SYST:ERR?").startsWith("-224,"), "load: volts are no current");
+    // the value MEASure names (S1): U, I, P
+    {
+      auto value = [](double v, Quantity q, const char *unit)
+      {
+        ScpiDevice::Reading r;
+        r.valid = true;
+        r.value = v;
+        r.port.quantity = q;
+        r.unit = unit;
+        r.msecs = QDateTime::currentMSecsSinceEpoch();
+        return r;
+      };
+      dev.setConnected(true);
+      dev.setReading(0, value(11.75, Quantity::Voltage, "V"));
+      dev.setReading(1, value(0.5, Quantity::Current, "A"));
+      dev.setReading(2, value(5.875, Quantity::Power, "W"));
+      check(ask(l, "MEAS:VOLT?") == "+1.175000E+01" && ask(l, "MEAS:CURR?") == "+5.000000E-01"
+              && ask(l, "MEAS:POW:DC?") == "+5.875000E+00",
+            "load: MEAS:VOLT?, CURR?, POW? each its own: " + ask(l, "MEAS:CURR?"));
+      check(ask(l, "READ?") == "+1.175000E+01" && ask(l, "MEAS:CURR? (@3)") == "+5.875000E+00"
+              && ask(l, "MEAS:TEMP?") == "+1.175000E+01",
+            "load: READ? the first, a channel list as it says, what it does not measure the first");
+    }
+    // its name as My devices shows it (S2)
+    dev.setName("Electronic load 1");
+    l.process("INST:SEL \"electronic LOAD 1\"");
+    check(ask(l, "INST?") == "ELECTRONIC_LOAD_1" && ask(l, "SYST:ERR?").startsWith("0,"), "load: chosen by its name as shown");
+    l.process("INST ELECTRONIC_LOAD_1");
+    check(ask(l, "SYST:ERR?").startsWith("0,"), "load: by its SCPI name");
+    // set by a node: refused with its name (P3)
+    {
+      const int owner = 0;
+      load->claimExternal(0, &owner, "Ramp");
+      l.process("CURR 1");
+      const QString value = ask(l, "SYST:ERR?");
+      l.process("FUNC POW");
+      check(value.startsWith("-240,") && value.contains("Ramp") && ask(l, "SYST:ERR?").contains("Ramp"),
+            "load: set by a node, the error names it " + value);
+      load->releaseExternal(0, &owner);
+    }
+    l.process("RES 47;:POW 20;:CURR 2");
     check(ask(l, "RES? MIN") == "+5.000000E-02" && ask(l, "CURR? MAX") == "+4.000000E+01", "load: MIN and MAX");
     l.process("CURR 41");
     check(ask(l, "SYST:ERR?").startsWith("-222,"), "load: beyond its rating refused");

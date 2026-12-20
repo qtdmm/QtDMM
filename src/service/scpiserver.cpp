@@ -1543,19 +1543,35 @@ QString ScpiServer::handleCommon(const Command &cmd, bool &isQuery)
 // READ? and its kin, UNIT?, CONFigure?: a channel list "(@1:3)" or a numeric
 // suffix (READ2?) picks the value, the main one (1) without; several answer
 // in the order of the list, separated by commas. MEASure:VOLTage:DC? style
-// sub-functions are accepted and ignored: the meter decides what it measures
+// sub-functions change nothing on the meter, it decides what it measures; a
+// device of several values (a supply, a load: U, I, P) answers the first of
+// that quantity
+int ScpiServer::channelMeasuring(const QString &word) const
+{
+  static const struct { const char *word; const char *unit; } kinds[] = {
+    { "VOLTage", "V" }, { "CURRent", "A" }, { "POWer", "W" }, { "RESistance", "Ohm" }, { "FREQuency", "Hz" } };
+  for (const auto &k : kinds)
+    if (matches(word, k.word))
+      for (int channel = 1; channel <= dev().channelCount(); ++channel)
+        if (unit(dev().m_readings.value(channel - 1).unit) == QLatin1String(k.unit))
+          return channel;
+  return 1;
+}
+
 QString ScpiServer::handleReading(const Command &cmd, bool &isQuery)
 {
   if (!queryOnly(cmd, isQuery))
     return {};
   const QString head = cmd.path.first();
   const int suffix = cmd.path.size() <= 2 && cmd.suffix.last() != 1 ? cmd.suffix.last() : cmd.suffix.first();
-  const QList<int> list = channels(cmd, suffix);
+  QList<int> list = channels(cmd, suffix);
   if (list.isEmpty())
   {
     isQuery = false;
     return {};
   }
+  if (matches(head, "MEASure") && cmd.path.size() > 1 && !cmd.args.contains("(@") && suffix == 1)
+    list.first() = channelMeasuring(cmd.path[1]);
   const qint64 now = QDateTime::currentMSecsSinceEpoch();
   bool stale = false;
   QStringList out;
@@ -1796,7 +1812,13 @@ QString ScpiServer::handleInstrument(const Command &cmd, bool &isQuery)
       index = -1;
   }
   else
+  {
     index = int(names.indexOf(arg.toUpper()));
+    // else the name as My devices shows it
+    for (int i = 0; index < 0 && i < m_devices.size(); ++i)
+      if (m_devices[i] && m_devices[i]->name().compare(arg, Qt::CaseInsensitive) == 0)
+        index = i;
+  }
   if (index < 0 || index >= names.size())
   {
     m_selected = -1;
@@ -1808,6 +1830,39 @@ QString ScpiServer::handleInstrument(const Command &cmd, bool &isQuery)
 
 // ---------------------------------------------------------------------------
 // power supplies: SOURce, OUTPut
+
+namespace
+{
+/// "2.5", "2.5 A", "500 MA": @p arg (upper case) in @p unit, with the prefixes
+/// of SCPI: U, M, K - M is milli, but mega before OHM. NaN: no number.
+double scaled(QString arg, QLatin1String unit)
+{
+  double scale = 1;
+  if (arg.endsWith(unit))
+  {
+    arg.chop(unit.size());
+    static const struct { char letter; double scale; } prefixes[] = { { 'U', 1e-6 }, { 'M', 1e-3 }, { 'K', 1e3 } };
+    for (const auto &p : prefixes)
+      if (arg.endsWith(QLatin1Char(p.letter)))
+      {
+        scale = p.letter == 'M' && unit == QLatin1String("OHM") ? 1e6 : p.scale;
+        arg.chop(1);
+        break;
+      }
+  }
+  bool ok = false;
+  const double v = arg.trimmed().toDouble(&ok);
+  return ok && std::isfinite(v) ? v * scale : qQNaN();
+}
+}   // namespace
+
+// who holds the channel is said by name: the node to stop or to change
+QString ScpiServer::refuseChannel(bool &isQuery, const OutputDevice *device, int ch)
+{
+  if (device->externalOwner(ch))
+    return refuse(isQuery, -240, QString("Hardware error; the channel is set by %1").arg(device->externalName(ch)));
+  return refuse(isQuery, -240, "Hardware error; the channel takes nothing now (hidden or not connected)");
+}
 
 int ScpiServer::supplyChannel(const Command &cmd, bool &isQuery, PowerSupply *&supply)
 {
@@ -1899,18 +1954,14 @@ QString ScpiServer::handleSource(const Command &cmd, bool &isQuery)
     value = hi;
   else
   {
-    bool ok = false;
-    QString num = arg;
-    if (num.endsWith(voltage ? 'V' : 'A'))
-      num.chop(1);
-    value = num.trimmed().toDouble(&ok);
-    if (!ok || !std::isfinite(value))
+    value = scaled(arg, voltage ? QLatin1String("V") : QLatin1String("A"));
+    if (std::isnan(value))
       return refuse(isQuery, -224, "Illegal parameter value");
   }
   if (value < lo - 1e-9 || value > hi + 1e-9)
     return refuse(isQuery, -222, "Data out of range");
   if (!supply->requestValue(ch, what, value))
-    return refuse(isQuery, -240, "Hardware error; the channel takes no setpoint now (hidden, external or not connected)");
+    return refuseChannel(isQuery, supply, ch);
   remember(supply, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};
@@ -1943,7 +1994,7 @@ QString ScpiServer::switchOutput(const Command &cmd, bool &isQuery, OutputDevice
   if (*on && !outputsAllowed())
     return refuseOutputs(isQuery);
   if (!device->requestOutput(ch, *on))
-    return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+    return refuseChannel(isQuery, device, ch);
   dev().m_sent.insert(ch, *on ? 1 : 0);
   remember(device, ch, *on);
   return {};
@@ -2000,7 +2051,7 @@ QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
     if (*mode != load->state(ch).mode() && load->confirmOutputOn() && load->outputOn(ch))
       return refuse(isQuery, -221, "Settings conflict; switch the input off before the mode");
     if (!load->requestMode(ch, *mode))
-      return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+      return refuseChannel(isQuery, load, ch);
     remember(load, ch, std::nullopt);
     dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
     return {};
@@ -2049,20 +2100,15 @@ QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
     value = hi;
   else
   {
-    // the number, with its unit if given (A, V, OHM, W)
     static const char *const units[] = { "A", "V", "OHM", "W" };
-    QString num = arg;
-    if (num.endsWith(QLatin1String(units[int(*mode)])))
-      num.chop(int(qstrlen(units[int(*mode)])));
-    bool ok = false;
-    value = num.trimmed().toDouble(&ok);
-    if (!ok || !std::isfinite(value))
+    value = scaled(arg, QLatin1String(units[int(*mode)]));
+    if (std::isnan(value))
       return refuse(isQuery, -224, "Illegal parameter value");
   }
   if (value < lo - 1e-9 || value > hi + 1e-9)
     return refuse(isQuery, -222, "Data out of range");
   if (!load->requestValue(ch, what, value))
-    return refuse(isQuery, -240, "Hardware error; the channel takes no setpoint now (hidden, external or not connected)");
+    return refuseChannel(isQuery, load, ch);
   remember(load, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};
@@ -2296,7 +2342,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
     if (!shape || (*shape != Gen::Shape::Arbitrary && !gen->channel(ch).shapes.contains(*shape)))
       return refuse(isQuery, -224, "Illegal parameter value");
     if (!gen->requestShape(ch, *shape, arbitrary))
-      return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+      return refuseChannel(isQuery, gen, ch);
     remember(gen, ch, std::nullopt);
     dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
     return {};
@@ -2365,7 +2411,7 @@ QString ScpiServer::handleGenerator(const Command &cmd, bool &isQuery)
   if (v < lo - 1e-9 * qMax(1.0, std::abs(lo)) || v > hi + 1e-9 * qMax(1.0, std::abs(hi)))
     return refuse(isQuery, -222, "Data out of range");
   if (!gen->requestValue(ch, *value, v))
-    return refuse(isQuery, -240, "Hardware error; the channel takes no command now (hidden, external or not connected)");
+    return refuseChannel(isQuery, gen, ch);
   remember(gen, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};

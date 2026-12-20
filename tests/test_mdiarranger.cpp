@@ -267,6 +267,36 @@ static void testFit()
         QString("fit on top: LCD %1, meter %2 x %3").arg(top[0].width()).arg(top[1].width()).arg(top[1].height()));
 }
 
+// a front with controls (a load): the row as high as it asks, the graph keeps 40 %
+static void testFrontHeight()
+{
+  const QList<R> roles { R::Instrument, R::Instrument, R::Graph };
+  auto rowHeight = [&](int area, int need)
+  {
+    MdiArranger::Fit front;
+    front.minAspect = 1.2;
+    front.maxAspect = 1.9;
+    front.extraHeight = 130;
+    front.minHeight = need;
+    return MdiArranger::layout(QRect(0, 0, 1200, area), roles, 22, 0, false, { {}, front })[1].height();
+  };
+  const int before = rowHeight(600, 0);
+  check(before < 280, QString("a low window: 45 %, %1").arg(before));
+  check(qAbs(rowHeight(600, 320) - 320) <= 2, QString("the front's height: %1").arg(rowHeight(600, 320)));
+  check(rowHeight(400, 320) <= 400 * 0.6, QString("the graph keeps its share: %1").arg(rowHeight(400, 320)));
+  check(rowHeight(900, 320) == rowHeight(900, 0), "room enough: as before");
+  // only instruments, two lines: the front's line takes from the other
+  MdiArranger::Fit front;
+  front.minAspect = 1.2;
+  front.maxAspect = 1.9;
+  front.extraHeight = 130;
+  front.minHeight = 300;
+  const QList<QRect> two = MdiArranger::layout(QRect(0, 0, 800, 500), { R::Instrument, R::Instrument, R::Instrument }, 22, 0,
+                                               false, { front, {}, {} });
+  check(qAbs(two[0].height() - 300) <= 2 && two[2].height() > 150 && two[2].top() > two[0].bottom() && two[2].bottom() < 500,
+        QString("two lines: %1 and %2").arg(two[0].height()).arg(two[2].height()));
+}
+
 static void testText()
 {
   const QStringList names { "display", "meter", "graph", "readings" };
@@ -830,6 +860,7 @@ int main(int argc, char **argv)
   testCtrlDrag();
   testLeft();
   testFit();
+  testFrontHeight();
   testText();
   testDerive();
   testMinimum();
