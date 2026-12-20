@@ -307,22 +307,22 @@ SCPI model.
     { "query": "MEAS:TEMP?", "unit": "°C", "every": 5 } ] }
 ```
 
-Complete files, a multimeter with function keys, an electronic load with
-four values, a power supply and a function generator, are in
+Complete files, a multimeter with function keys, a power supply and a
+function generator, are in
 [assets/scpi-devices](https://github.com/qtdmm/QtDMM/tree/master/assets/scpi-devices)
 of the sources; copy one and change it.
 
-`vendor`, `model` and `values` (or `supply` or `generator`, below) are needed, the rest is
+`vendor`, `model` and `values` (or `supply`, `generator` or `load`, below) are needed, the rest is
 optional:
 
 - `type`: `bench_dmm` (the default), `handheld_dmm`, `thermometer`,
-  `environment`, `power_supply`, `function_generator`, `generic` ...; it chooses the picture.
+  `environment`, `power_supply`, `function_generator`, `electronic_load`, `generic` ...; it chooses the picture.
 - `idn`: how the instrument's `*IDN?` answer starts, maker and model:
   `"ACME,DMM100,"` (with the last comma `DMM1000` is not meant), or a list
   of such texts. *Add device → Network* chooses the model by it. The
   [SCPI terminal](#scpi-terminal) shows the answer.
 - `interval`: milliseconds between two questions, 50 to 10000, 500 without
-  it (a supply or generator: see below). An instrument that needs longer than twice this for an answer needs a
+  it (a supply, generator or load: see below). An instrument that needs longer than twice this for an answer needs a
   larger one, or its answers are taken for the wrong question.
 - `serial`: `baud`, `bits`, `stopBits` and `parity` (`none`, `even`, `odd`),
   for an instrument on a serial port; 9600 8N1 without it.
@@ -461,6 +461,39 @@ Setting needs `fMax`, `ampMax` and `offsetMax` of every channel, `shape`,
 log says which one is missing. Look at the output of a new file with an
 oscilloscope before anything is connected to it.
 
+**An electronic load** has `load` instead of `values`, and the same front
+panel as the [simulated one](calculated-values.md#simulated-electronic-load).
+QtDMM measures voltage, current and power of each channel and sets what the
+file has a command for.
+
+```json
+{ "vendor": "Acme", "model": "EL300", "idn": "ACME,EL300,", "errors": true,
+  "load": {
+    "channels": [ { "name": "CH1", "iMax": 30, "uMax": 150, "pMax": 300, "rMin": 0.1, "rMax": 5000 } ],
+    "measure": { "voltage": "MEAS:VOLT?", "current": "MEAS:CURR?", "power": "MEAS:POW?" },
+    "mode": { "set": "FUNC", "cc": "CURR", "cv": "VOLT", "cr": "RES", "cp": "POW" },
+    "current": "CURR", "voltage": "VOLT", "resistance": "RES", "power": "POW",
+    "input": { "query": "INP?", "on": "INP ON", "off": "INP OFF" } } }
+```
+
+- `channels`: 1 to 4, each with its ratings in A, V, W and Ω. QtDMM never
+  asks for more than that.
+- `measure`: without `power` it is voltage times current.
+- `mode`: `set` is the command for the mode, `cc`, `cv`, `cr` and `cp` the
+  word behind it for each mode the load has. `FUNC?` has to answer the same
+  word or a longer form of it (`CURRENT`).
+- `current`, `voltage`, `resistance`, `power`: the command for the setpoint of
+  CC, CV, CR and CP, without a value, read back with a `?` behind it.
+- `input`: `query` has to answer `ON` or `1`, `OFF` or `0`.
+- `select` and `interval` as for a supply.
+
+Setting needs `set`, all three of `input` and at least one setpoint, each
+setpoint with its word and its rating in every channel (`iMax`, `uMax`,
+`rMax`, `pMax`). Leave out the setpoint of a mode whose rating you do not
+know; with one missing the load is only measured, and the log says which.
+Switching the input on asks first, or ARM; ALL OFF and Ctrl+Pause switch it
+off.
+
 **From TestController:** its device files (folder `Devices`) describe many
 SCPI instruments too. The Python script
 [testcontroller2qtdmm.py](https://github.com/qtdmm/QtDMM/blob/master/tools/testcontroller2qtdmm.py)
@@ -539,6 +572,24 @@ need an adapter that passes SCPI on over the network.
 
 Made from libsigrok's scpi-pps profiles; no supply has been tried yet (the
 `*` in the model list).
+
+### Electronic loads (Siglent SDL1000X)
+
+Siglent SDL1020X and SDL1030X, also the -E models, connect over USB as
+[USB-TMC instruments](#usb-tmc-instruments) or over the network. Voltage,
+current and power are their values. The front panel in QtDMM chooses CC or CV,
+sets the current or voltage and switches the input (IN asks first, or ARM;
+so does another mode while the input is on). Every setting is read back from
+the load, and what is changed on the load shows in QtDMM. ALL OFF and
+Ctrl+Pause switch the input off too.
+
+CR and CP are only shown: Siglent's programming guide does not say how far
+power and resistance go. A [device description](#your-own-scpi-instrument)
+with the ratings of your load sets them as well. QtDMM leaves the current and
+voltage range (5 A or 30 A, 36 V or 150 V) as chosen on the load.
+
+Made from the programming guide; no load has been tried yet (the `*` in the
+model list).
 
 ## Connecting
 

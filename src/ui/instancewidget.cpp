@@ -114,9 +114,7 @@ InstanceWidget::InstanceWidget(QString instanceId, QString configPath, DeviceSes
     QList<AlarmPrefs::OutputTarget> outputs;
     for (const MeterController *ctl : m_session->controllers())
     {
-      const OutputDevice *dev = ctl->powerSupply() ? static_cast<const OutputDevice *>(ctl->powerSupply())
-                                                   : static_cast<const OutputDevice *>(ctl->functionGenerator());
-      if (dev)
+      if (const OutputDevice *dev = ctl->outputDevice())
         outputs << AlarmPrefs::OutputTarget{ ctl->source(), ctl->deviceName(), dev->shownChannels() };
     }
     for (const MeterController *ctl : m_session->controllers())

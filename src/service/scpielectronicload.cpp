@@ -1,0 +1,158 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "service/scpielectronicload.h"
+
+#include <cmath>
+
+#include "device/decoders/scpi_psu.h"
+#include "device/meterconnection.h"
+#include "service/devicelink.h"
+
+ScpiElectronicLoad::ScpiElectronicLoad(MeterConnection *connection, const ScpiLoad &load, QObject *parent)
+  : ElectronicLoad(parent)
+  , m_connection(connection)
+  , m_load(load)
+{
+  if (m_load.channelCount() > kMaxChannels)
+    m_load.channels.resize(kMaxChannels);
+  channelsChanged();
+  connect(connection, &MeterConnection::scpiAnswer, this, &ScpiElectronicLoad::gotAnswer);
+  connect(connection, &MeterConnection::scpiRefused, this, &ScpiElectronicLoad::gotRefusal);
+  connect(connection, &MeterConnection::response, this, &ScpiElectronicLoad::gotReading);
+  m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
+}
+
+ElectronicLoad::ChannelInfo ScpiElectronicLoad::channel(int ch) const
+{
+  const ScpiLoad::Channel r = m_load.channels.value(ch);
+  ChannelInfo info;
+  info.name = r.name;
+  // a rating not known keeps the usual one for the display's digits; its
+  // mode is not set
+  if (r.iMax > 0)
+    info.iMax = r.iMax;
+  if (r.uMax > 0)
+    info.uMax = r.uMax;
+  if (r.pMax > 0)
+    info.pMax = r.pMax;
+  if (r.rMax > 0)
+  {
+    info.rMin = r.rMin;
+    info.rMax = r.rMax;
+  }
+  info.modes = 0;
+  for (Mode m : kAllModes)
+    if (m_load.sets(ch, m))
+      info.modes |= 1 << int(m);
+  return info;
+}
+
+const QByteArray &ScpiElectronicLoad::command(Value v) const
+{
+  if (v == Value::Mode)
+    return m_load.mode;
+  for (Mode m : kAllModes)
+    if (valueOf(m) == v)
+      return m_load.setpoints[size_t(m)];
+  return m_load.mode;
+}
+
+void ScpiElectronicLoad::sendValue(int ch, Value v, double value)
+{
+  const ChannelInfo info = channel(ch);
+  QByteArray argument;
+  switch (v)
+  {
+    case Value::Mode:       argument = m_load.words[size_t(value)]; break;
+    case Value::Current:    argument = QByteArray::number(value, 'f', info.iDecimals); break;
+    case Value::Voltage:    argument = QByteArray::number(value, 'f', info.uDecimals); break;
+    case Value::Resistance: argument = QByteArray::number(value, 'f', info.rDecimals); break;
+    case Value::Power:      argument = QByteArray::number(value, 'f', info.pDecimals); break;
+  }
+  m_link->sent();
+  // the command on its channel (1-based), then its question
+  const QByteArray &set = command(v);
+  if (!m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(set)), m_load.onChannel(ch + 1, set + ' ' + argument)))
+    failValue(ch, v, tr("Not connected"));
+}
+
+void ScpiElectronicLoad::sendOutput(int ch, bool on)
+{
+  m_link->sent();
+  m_connection->queueScpiQuery(m_load.onChannel(ch + 1, m_load.inputQuery),
+                               m_load.onChannel(ch + 1, on ? m_load.inputOn : m_load.inputOff));
+}
+
+void ScpiElectronicLoad::sendOff(int ch, bool dropOthers)
+{
+  m_connection->queueScpiOff(m_load.onChannel(ch + 1, m_load.inputQuery), m_load.onChannel(ch + 1, m_load.inputOff), dropOthers);
+}
+
+void ScpiElectronicLoad::gotRefusal(const QByteArray &query, const QString &message)
+{
+  for (const Value v : kAllValues)
+    if (const int ch = m_load.channelAsked(query, ScpiLoad::readBack(command(v))); ch > 0)
+    {
+      failValue(ch - 1, v, message);
+      return;
+    }
+}
+
+void ScpiElectronicLoad::gotMode(int ch, const QString &answer)
+{
+  if (const std::optional<Mode> mode = m_load.modeIn(answer))
+  {
+    confirmValue(ch, Value::Mode, int(*mode));
+    return;
+  }
+  // a mode chosen on the device that QtDMM does not know (LED): no mode
+  // then, with the reason; not while one QtDMM asked for is under way
+  if (state(ch).at(Value::Mode).state == SetState::Pending)
+    return;
+  confirmValue(ch, Value::Mode, kNone);
+  failValue(ch, Value::Mode, tr("The load is in a mode QtDMM does not know: %1").arg(answer.left(20)));
+}
+
+void ScpiElectronicLoad::gotAnswer(const QByteArray &query, const QString &answer)
+{
+  const QString reply = answer.trimmed();
+  if (const int ch = m_load.channelAsked(query, m_load.inputQuery); ch > 0)
+  {
+    if (reply.compare(QLatin1String("ON"), Qt::CaseInsensitive) == 0 || reply == QLatin1String("1"))
+      confirmOutput(ch - 1, true);
+    else if (reply.compare(QLatin1String("OFF"), Qt::CaseInsensitive) == 0 || reply == QLatin1String("0"))
+      confirmOutput(ch - 1, false);
+    return;
+  }
+  for (const Value v : kAllValues)
+  {
+    const int ch = m_load.channelAsked(query, ScpiLoad::readBack(command(v)));
+    if (ch <= 0)
+      continue;
+    bool ok = false;
+    const double value = reply.toDouble(&ok);
+    if (v == Value::Mode)
+      gotMode(ch - 1, reply);
+    else if (ok && std::isfinite(value))
+      confirmValue(ch - 1, v, value);
+    return;
+  }
+}
+
+void ScpiElectronicLoad::gotReading(const DmmDecoder::DmmResponse &r)
+{
+  // the decoder's ids: U, I, P of channel 1, then of channel 2 ...
+  for (const DmmDecoder::DmmChannel &c : r.channels)
+  {
+    const int ch = c.id / DecoderScpiPsu::kValuesPerChannel;
+    if (c.id < 0 || ch >= channelCount() || c.val.isEmpty())
+      continue;
+    Measured &m = m_measured[size_t(ch)];
+    switch (c.id % DecoderScpiPsu::kValuesPerChannel)
+    {
+      case 0: m.u = c.dval; break;
+      case 1: m.i = c.dval; break;
+      default: setMeasured(ch, m.u, m.i, c.dval); break;   // the power comes last
+    }
+  }
+}

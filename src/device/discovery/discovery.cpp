@@ -393,6 +393,7 @@ bool Families::isScpi(FrameFormat::DataFormat format)
     case FrameFormat::RigolDG:
     case FrameFormat::SiglentSDG:
     case FrameFormat::ScpiPsu:
+    case FrameFormat::ScpiLoad:
     case FrameFormat::OwonVDS:
     case FrameFormat::QtDMMRemote:
     case FrameFormat::ScpiCapture:

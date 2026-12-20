@@ -166,19 +166,19 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::parseAnswer(const Asked &
   return result;
 }
 
-std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::reading(const ScpiSupply &supply, QList<double> &voltages, const Asked &asked,
-                                                               const QString &line)
+std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::reading(int channels, bool power, QList<double> &voltages,
+                                                               const Asked &asked, const QString &line)
 {
   // a bare number cannot tell what it is: only with its question
-  if (!asked.isValid() || asked.step > ScpiSupply::MeasureCurrent)
+  if (!asked.isValid() || asked.step > (power ? ScpiSupply::MeasurePower : ScpiSupply::MeasureCurrent))
     return std::nullopt;
   const Scpi::Number n = Scpi::number(line);
   if (!n.isValue())
     return std::nullopt;
-  voltages.resize(supply.channelCount());
-  const int ch = qBound(1, asked.channel, supply.channelCount());
+  voltages.resize(channels);
+  const int ch = qBound(1, asked.channel, channels);
   const int base = (ch - 1) * kValuesPerChannel;
-  const QString suffix = supply.channelCount() > 1 ? QStringLiteral(" %1").arg(ch) : QString();
+  const QString suffix = channels > 1 ? QStringLiteral(" %1").arg(ch) : QString();
 
   DmmResponse result;
   if (asked.step == ScpiSupply::MeasureVoltage)
@@ -187,7 +187,13 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpiPsu::reading(const ScpiSupply 
     fill(result.main(), base, n.value, QStringLiteral("V"), tr("Voltage") + suffix);
     return result;
   }
+  if (asked.step == ScpiSupply::MeasurePower)
+  {
+    fill(result.main(), base + 2, n.value, QStringLiteral("W"), tr("Power") + suffix);
+    return result;
+  }
   fill(result.main(), base + 1, n.value, QStringLiteral("A"), tr("Current") + suffix);
-  fill(result.addChannel(base + 2), base + 2, voltages[ch - 1] * n.value, QStringLiteral("W"), tr("Power") + suffix);
+  if (!power)
+    fill(result.addChannel(base + 2), base + 2, voltages[ch - 1] * n.value, QStringLiteral("W"), tr("Power") + suffix);
   return result;
 }

@@ -107,6 +107,8 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::SiglentSDG:
     case FrameFormat::JDS6600:
       return FunctionGenerator;
+    case FrameFormat::ScpiLoad:
+      return ElectronicLoad;
     case FrameFormat::QtDMMRemote:
       return Virtual;
     case FrameFormat::Invalid:

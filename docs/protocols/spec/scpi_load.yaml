@@ -1,0 +1,35 @@
+protocol: ScpiLoad
+decoder: src/device/decoders/scpi_load.cpp
+devices: [Siglent SDL1020X *, Siglent SDL1020X-E *, Siglent SDL1030X *, Siglent SDL1030X-E *]
+frames_per_reading: 1
+sources:
+  - "Siglent SDL1000X Programming Guide E02B, 2.5 Special instructions (ranges), 3.2 Measure, 3.3.1 to 3.3.5 Source"
+
+# SCPI electronic loads over USBTMC or the network, LF-ended, one channel.
+# Each round:
+#
+#   :MEAS:VOLT:DC?   -> "7.924678"    V
+#   :MEAS:CURR:DC?   -> "3.986634"    A
+#   :MEAS:POW:DC?    -> "31.867329"   W
+#
+# Read back, input and mode every 4th round, the setpoints every 8th:
+#
+#   :SOUR:INP:STAT?      -> "0" | "1"
+#   :SOUR:FUNC?          -> "RESISTANCE" (CURRENT, VOLTAGE, POWER, LED): the static mode
+#   :SOUR:CURR:LEV:IMM?  -> "2.674"   likewise VOLT, RES, POW: the setpoint of each mode
+#
+# Setting (ScpiElectronicLoad), each followed by its question:
+# :SOUR:INP:STAT ON|OFF, :SOUR:FUNC CURR|VOLT, :SOUR:CURR:LEV:IMM <A>,
+# :SOUR:VOLT:LEV:IMM <V>. A value outside the range is not taken (2.3); the
+# question shows what the load has.
+#
+# The guide gives the ranges for current (5 A, 30 A) and voltage (36 V,
+# 150 V), none for power and resistance: CP and CR are read, not set. It has
+# no SYST:ERR?. QtDMM leaves the ranges (IRANGe, VRANGe) as they are.
+#
+# An answer is a plain number and cannot be read without its question, hence
+# no vectors here; tests/test_scpiload.cpp asks and answers.
+#
+# Open until a device is tried: how fast it answers, whether a setpoint above
+# the range chosen is taken, the USB VID/PID.
+vectors: []

@@ -638,6 +638,7 @@
       },
       "types": [
         "bench_dmm",
+        "electronic_load",
         "function_generator"
       ]
     },

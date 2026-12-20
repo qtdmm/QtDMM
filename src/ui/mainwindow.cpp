@@ -894,7 +894,7 @@ void MainWindow::createViews()
     // a supply or a generator is set and read on its front panel: no needle
     // meter for it; the one with nothing to show yet goes
     const NodeRunner *runner = NodeRunner::of(ctl);
-    const bool outputs = ctl->powerSupply() || ctl->functionGenerator()
+    const bool outputs = ctl->outputDevice()
                          || (runner && (runner->node()->powerSupply() || runner->node()->functionGenerator()
                                         || runner->node()->electronicLoad()));
     for (MeterView *meter : m_wid->meters())
@@ -2349,29 +2349,21 @@ QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &de
   struct Asked
   {
     QString name;
-    QPointer<PowerSupply> supply;
-    QPointer<FunctionGenerator> generator;
-    bool pending() const { return (supply && supply->offPending()) || (generator && generator->offPending()); }
+    QPointer<OutputDevice> device;
+    bool pending() const { return device && device->offPending(); }
   };
   QList<Asked> asked;
   for (const MeterController *ctl : devices)
   {
+    OutputDevice *device = ctl->outputDevice();
+    if (!device)
+      continue;
     // one that is away and was off when last seen has nothing to confirm
-    auto matters = [](const auto *device)
-    {
-      const QList<int> shown = device->shownChannels();
-      return std::any_of(shown.cbegin(), shown.cend(), [device](int ch) { return device->state(ch).connected || device->state(ch).output; });
-    };
-    if (PowerSupply *supply = ctl->powerSupply(); supply && matters(supply))
-    {
-      asked << Asked{ ctl->deviceName(), supply, nullptr };
-      supply->allOff();
-    }
-    if (FunctionGenerator *generator = ctl->functionGenerator(); generator && matters(generator))
-    {
-      asked << Asked{ ctl->deviceName(), nullptr, generator };
-      generator->allOff();
-    }
+    const QList<int> shown = device->shownChannels();
+    if (std::none_of(shown.cbegin(), shown.cend(), [device](int ch) { return device->isConnected(ch) || device->outputOn(ch); }))
+      continue;
+    asked << Asked{ ctl->deviceName(), device };
+    device->allOff();
   }
   waitUntil([&asked] { return std::none_of(asked.cbegin(), asked.cend(), [](const Asked &a) { return a.pending(); }); }, kOffWaitMs);
   QStringList names;
@@ -2410,16 +2402,16 @@ void MainWindow::removeFromBench(const QString &id)
     return;
   // one asked off already is waited for in closeDevice()
   const QList<int> goingOff = ctl->offPendingChannels();
-  auto isOn = [&goingOff](const auto *device)
+  auto isOn = [&goingOff](const OutputDevice *device)
   {
     if (!device)
       return false;
     const QList<int> shown = device->shownChannels();
     return std::any_of(shown.cbegin(), shown.cend(),
-                       [device, &goingOff](int ch) { return device->state(ch).output && !goingOff.contains(ch); });
+                       [device, &goingOff](int ch) { return device->outputOn(ch) && !goingOff.contains(ch); });
   };
   QStringList notOff;
-  if (isOn(ctl->powerSupply()) || isOn(ctl->functionGenerator()))
+  if (isOn(ctl->outputDevice()))
   {
     QMessageBox box(QMessageBox::Question, tr("QtDMM: Remove from bench"),
                     plainText(tr("An output of %1 is on. Left on, it goes on without QtDMM.").arg(ctl->deviceName())),
@@ -2461,7 +2453,7 @@ void MainWindow::endRemoteControl()
   QStringList names;
   for (const QObject *device : pending())
     for (const MeterController *ctl : m_session->controllers())
-      if (ctl->powerSupply() == device || ctl->functionGenerator() == device)
+      if (ctl->outputDevice() == device)
         names << ctl->deviceName();
   warnNotOff(names);
 }
@@ -2483,7 +2475,7 @@ void MainWindow::showOffPending()
   QStringList names;
   for (const QObject *device : OutputRegistry::instance().offPending())
     for (const MeterController *ctl : m_session->controllers())
-      if (ctl->powerSupply() == device || ctl->functionGenerator() == device)
+      if (ctl->outputDevice() == device)
         names << ctl->deviceName();
   m_offWarning->setVisible(!names.isEmpty());
   const QString text = tr("NOT CONFIRMED OFF: %1").arg(names.join(", "));
@@ -2861,7 +2853,7 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
     const NodeRunner *runner = ctl ? NodeRunner::of(ctl) : nullptr;
     PowerSupply *supply = ctl ? ctl->powerSupply() : nullptr;
     FunctionGenerator *generator = ctl ? ctl->functionGenerator() : nullptr;
-    ElectronicLoad *load = nullptr;
+    ElectronicLoad *load = ctl ? ctl->electronicLoad() : nullptr;
     if (runner && !supply && !generator)
     {
       supply = runner->node()->powerSupply();
@@ -2882,8 +2874,11 @@ QList<SetpointNodeEditor::Target> MainWindow::setpointTargets() const
       t.simulated = true;
       t.generator = gen;
     }
-    else if (supply || generator)
-      t.generator = !supply;
+    else if (supply || generator || load)
+    {
+      t.generator = generator && !supply;
+      t.load = load && !supply && !generator;
+    }
     else
     {
       // not open: by the kind of its model

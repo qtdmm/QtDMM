@@ -94,6 +94,8 @@ public:
   bool    requestOutput(int ch, bool on);
   /// Whether the output of @p ch is on, as confirmed.
   bool    outputOn(int ch) const { return valid(ch) && common(ch).output; }
+  /// Whether channel @p ch can be reached.
+  bool    isConnected(int ch) const { return valid(ch) && common(ch).connected; }
   /// Every shown output off, also while control is not allowed.
   void    allOff();
   /// The output of @p ch off, repeated until confirmed.

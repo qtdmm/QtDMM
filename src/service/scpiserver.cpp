@@ -2048,7 +2048,7 @@ QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
     if (!load->channel(ch).has(*mode))
       return refuse(isQuery, -241, "Hardware missing; the channel has no such mode");
     // a real load drawing: another mode only with the input off (the front asks)
-    if (*mode != load->state(ch).mode() && load->confirmOutputOn() && load->outputOn(ch))
+    if ((!load->state(ch).modeKnown() || *mode != load->state(ch).mode()) && load->confirmOutputOn() && load->outputOn(ch))
       return refuse(isQuery, -221, "Settings conflict; switch the input off before the mode");
     if (!load->requestMode(ch, *mode))
       return refuseChannel(isQuery, load, ch);

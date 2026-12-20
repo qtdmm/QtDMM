@@ -1,6 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "service/metercontroller.h"
+#include "device/decoders/scpi_load.h"
 #include "device/decoders/scpi_psu.h"
 #include "device/scpi/scpi.h"
 #include "device/scpi/scpidescription.h"
@@ -43,6 +44,7 @@
 #include "service/siglentsdggenerator.h"
 #include "device/decoders/owon_sds.h"
 #include "service/owonsdsgenerator.h"
+#include "service/scpielectronicload.h"
 
 
 
@@ -56,6 +58,16 @@ const ScpiGenerator *describedGenerator(const MeterConnection *dmm)
     return nullptr;
   const ScpiDescription *d = ScpiDescription::of(dmm->dmmInfo().model);
   return d && d->generator && d->generator->settable() ? &*d->generator : nullptr;
+}
+
+/// The load of @p dmm's device description; nullptr: none, or one that is
+/// only measured.
+const ScpiLoad *describedLoad(const MeterConnection *dmm)
+{
+  if (!dmm || dmm->format() != FrameFormat::ScpiCustom)
+    return nullptr;
+  const ScpiDescription *d = ScpiDescription::of(dmm->dmmInfo().model);
+  return d && d->load && d->load->settable() ? &*d->load : nullptr;
 }
 
 /// OWON SPM's one physical channel. All I/O enters MeterConnection's serialized
@@ -415,25 +427,32 @@ void MeterController::configure(const MeterSetup &setup)
   setupPowerSupply();
 }
 
+OutputDevice *MeterController::outputDevice() const
+{
+  if (m_powerSupply)
+    return m_powerSupply;
+  if (m_generator)
+    return m_generator;
+  return m_load;
+}
+
 bool MeterController::offPending() const
 {
-  return (m_powerSupply && m_powerSupply->offPending()) || (m_generator && m_generator->offPending());
+  const OutputDevice *device = outputDevice();
+  return device && device->offPending();
 }
 
 QList<int> MeterController::offPendingChannels() const
 {
-  return m_powerSupply ? m_powerSupply->offPendingChannels() : m_generator ? m_generator->offPendingChannels() : QList<int>();
+  const OutputDevice *device = outputDevice();
+  return device ? device->offPendingChannels() : QList<int>();
 }
 
 void MeterController::switchOff(const QList<int> &channels)
 {
-  for (int ch : channels)
-  {
-    if (m_powerSupply)
-      m_powerSupply->switchOff(ch);
-    else if (m_generator)
-      m_generator->switchOff(ch);
-  }
+  if (OutputDevice *device = outputDevice())
+    for (int ch : channels)
+      device->switchOff(ch);
 }
 
 QList<DeviceFunction> MeterController::functions() const
@@ -534,10 +553,18 @@ void MeterController::setupPowerSupply()
     m_generator = new ScpiFunctionGenerator(m_dmm, *described, this);
   }
   m_scpiDevice->setFunctionGenerator(m_generator);   // SOURce, OUTPut
+  delete m_load;
+  m_load = nullptr;
+  if (m_dmm && m_dmm->format() == FrameFormat::ScpiLoad)
+    m_load = new ScpiElectronicLoad(m_dmm, DecoderScpiLoad::loadOf(m_dmm->dmmInfo().model), this);
+  else if (const ScpiLoad *described = describedLoad(m_dmm))
+    m_load = new ScpiElectronicLoad(m_dmm, *described, this);
+  m_scpiDevice->setElectronicLoad(m_load);   // FUNCtion, CURRent ..., INPut
   // whichever it is: for the emergency off (ALL OFF, Ctrl+Pause, closing
   // the bench); it leaves the registry on its own when deleted (R21-01)
   OutputRegistry::instance().add(m_powerSupply);
   OutputRegistry::instance().add(m_generator);
+  OutputRegistry::instance().add(m_load);
 }
 
 bool MeterController::connectMeter(bool on, bool waitForDevice)

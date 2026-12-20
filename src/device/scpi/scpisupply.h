@@ -47,7 +47,7 @@ struct ScpiSupply
   int channelAsked(const QByteArray &query, const QByteArray &question) const;
 
   /// The first steps of plan(): the measurements.
-  enum Step { MeasureVoltage = 0, MeasureCurrent = 1 };
+  enum Step { MeasureVoltage = 0, MeasureCurrent = 1, MeasurePower = 2 /* ScpiLoad's */ };
   /// The questions: voltage and current of every channel each round; output
   /// and mode every 4th, the setpoints every 8th. What has no command is
   /// left out.

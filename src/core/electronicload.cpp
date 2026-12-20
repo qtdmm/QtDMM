@@ -12,6 +12,11 @@ ElectronicLoad::Mode ElectronicLoad::ChannelState::mode() const
   return std::isnan(m) ? Mode::CC : kAllModes[size_t(qBound(0, int(m), kModes - 1))];
 }
 
+bool ElectronicLoad::ChannelState::modeKnown() const
+{
+  return !std::isnan(at(Value::Mode).value);
+}
+
 double ElectronicLoad::ChannelState::r() const
 {
   return std::isfinite(u) && std::isfinite(i) && i > 1e-9 ? u / i : kNone;

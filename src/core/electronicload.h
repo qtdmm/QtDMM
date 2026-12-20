@@ -8,8 +8,8 @@
 
 /// An electronic load QtDMM operates: a DC sink that draws a constant
 /// current (CC), holds a voltage (CV), is a resistance (CR) or takes a
-/// power (CP). The simulated one (SimLoadNode), later real ones (SCPI,
-/// Modbus). Without UI; its front panel works on this and nothing else.
+/// power (CP). The simulated one (SimLoadNode) and SCPI loads
+/// (ScpiElectronicLoad). Without UI; its front panel works on this and nothing else.
 ///
 /// - **Channels:** channelCount(), most loads have one; each with its
 ///   ratings and the modes it has (ChannelInfo).
@@ -62,6 +62,8 @@ public:
     const Setting &at(Value v) const { return settings[size_t(v)]; }
     /// The mode as read back, CC while none is known.
     Mode    mode() const;
+    /// Whether the mode was read back and is one of these.
+    bool    modeKnown() const;
     /// The resistance seen, U / I; none without current.
     double  r() const;
   };
