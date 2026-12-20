@@ -136,14 +136,6 @@ bool PowerSupply::requestValue(int ch, Value v, double value, const void *owner)
   return true;
 }
 
-void PowerSupply::setArmed(bool armed)
-{
-  if (m_armed == armed)
-    return;
-  m_armed = armed;
-  Q_EMIT armedChanged(armed);
-}
-
 void PowerSupply::expired(int slot)
 {
   const int ch = slot / kValues;

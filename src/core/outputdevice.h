@@ -15,7 +15,7 @@ class OffKeeper;
 class RequestDeadlines;
 
 /// What a device with switchable outputs has, whatever it puts out: the
-/// base of PowerSupply and FunctionGenerator.
+/// base of PowerSupply, FunctionGenerator and ElectronicLoad.
 ///
 /// - **Channels:** a subclass keeps its channel states and settings (which
 ///   extend ChannelCommon and SettingsCommon) and says how many it has with
@@ -48,6 +48,14 @@ public:
     Pending,    ///< sent, not read back yet
     Confirmed,  ///< read back
     Failed      ///< refused or no answer: error says why
+  };
+  /// One value of a supply or load that can be set, and where its last request stands.
+  struct Setting
+  {
+    double  value = kNone;       ///< as read back
+    double  requested = kNone;   ///< sent last
+    SetState state = SetState::Idle;
+    QString error;               ///< why the last request failed
   };
   /// What every channel's state has.
   struct ChannelCommon
@@ -96,6 +104,19 @@ public:
   /// Whether QtDMM may set this device (the SCPI server's permission).
   virtual bool controlAllowed() const { return true; }
 
+  /// @name ARM (power supplies, electronic loads)
+  /// @{
+  /// Whether an output goes on only after the user confirmed it (the front
+  /// asks); real supplies and loads, not the simulations.
+  virtual bool confirmOutputOn() const { return false; }
+  /// ARM: while on, an output goes on without the question of
+  /// confirmOutputOn(). Kept only in memory: off again when the device
+  /// is disconnected, after allOff() (the emergency off) and for a new
+  /// connection (a new device, as when the bench changes).
+  bool    armed() const { return m_armed; }
+  void    setArmed(bool armed);
+  /// @}
+
   /// @name Set from outside (a setpoint node)
   /// @{
   /// @p owner takes @p ch: EXT, the knobs and SCPI locked, only @p owner's
@@ -121,6 +142,8 @@ Q_SIGNALS:
   /// allOff() ran or the connection was lost: whoever sets it from outside
   /// stops until a person switches it on again.
   void    disarmed();
+  /// ARM was switched (setArmed(), or off by itself).
+  void    armedChanged(bool armed);
 
 protected:
   virtual void sendOutput(int ch, bool on) = 0;
@@ -151,7 +174,7 @@ protected:
   virtual void setChannelSettingsJson(int ch, const QJsonObject &o) = 0;
   virtual QColor defaultColorOf(int ch) const = 0;
 
-  /// allOff() or the connection lost (the supply drops its arming).
+  /// allOff() or the connection lost, after ARM went off.
   virtual void outputsDisarmed() {}
   /// The connection was lost, before stateChanged().
   virtual void connectionLost() {}
@@ -172,6 +195,7 @@ private:
   QHash<int, QString> m_ownerNames;
   RequestDeadlines *m_deadlines;
   bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
+  bool    m_armed = false;        ///< armed()
   int     m_channels = 0;
   const int m_requests;           ///< per channel
 };

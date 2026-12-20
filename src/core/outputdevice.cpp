@@ -142,8 +142,17 @@ bool OutputDevice::requestOutput(int ch, bool on)
   return true;
 }
 
+void OutputDevice::setArmed(bool armed)
+{
+  if (m_armed == armed)
+    return;
+  m_armed = armed;
+  Q_EMIT armedChanged(armed);
+}
+
 void OutputDevice::allOff()
 {
+  setArmed(false);
   outputsDisarmed();
   Q_EMIT disarmed();
   // off is always safe: also while set from outside or not released for
@@ -192,6 +201,7 @@ void OutputDevice::setConnected(bool connected)
 {
   if (!connected)
   {
+    setArmed(false);
     outputsDisarmed();
     connectionLost();
     Q_EMIT disarmed();

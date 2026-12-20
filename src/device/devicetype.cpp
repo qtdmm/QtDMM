@@ -214,7 +214,7 @@ QString id(Type type)
 {
   static const char *const ids[] = { "handheld_dmm", "bench_dmm", "clamp_meter", "thermometer", "luxmeter",
                                      "environment", "sound_level", "anemometer", "tachometer", "microcontroller", "battery_monitor",
-                                     "solar_charger", "inverter", "power_supply", "bench_scope", "handheld_scope", "function_generator", "virtual", "generic" };
+                                     "solar_charger", "inverter", "power_supply", "bench_scope", "handheld_scope", "function_generator", "electronic_load", "virtual", "generic" };
   return QString::fromLatin1(ids[type]);
 }
 
@@ -233,6 +233,8 @@ Type ofNodeModel(const QString &model)
     return PowerSupply;
   if (model == QLatin1String("QtDMM Function generator"))
     return FunctionGenerator;
+  if (model == QLatin1String("QtDMM Electronic load"))
+    return ElectronicLoad;
   return Virtual;
 }
 
@@ -257,6 +259,7 @@ QString displayName(Type type)
     case BenchScope:     return QCoreApplication::translate("DeviceType", "Bench oscilloscope");
     case HandheldScope:  return QCoreApplication::translate("DeviceType", "Handheld oscilloscope");
     case FunctionGenerator: return QCoreApplication::translate("DeviceType", "Function generator");
+    case ElectronicLoad: return QCoreApplication::translate("DeviceType", "Electronic load");
     case Virtual:        return QCoreApplication::translate("DeviceType", "Virtual meter");
     case Generic:        return QCoreApplication::translate("DeviceType", "Generic");
   }
