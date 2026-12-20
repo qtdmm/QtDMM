@@ -242,6 +242,59 @@ int main(int argc, char **argv)
     refused(generator(limits, sets, R"("supply": {}, )"), "supply");
   }
 
+  // 2d. an electronic load: the same rules
+  {
+    const QByteArray ratings = R"({ "iMax": 30, "uMax": 150, "pMax": 300, "rMin": 0.1, "rMax": 5000 })";
+    const QByteArray measure = R"("measure": { "voltage": "MEAS:VOLT?", "current": "MEAS:CURR?" })";
+    const QByteArray mode = R"("mode": { "set": "FUNC", "cc": "CURR", "cr": "RES" })";
+    const QByteArray input = R"("input": { "query": "INP?", "on": "INP ON", "off": "INP OFF" })";
+    const QByteArray sets = R"("current": "CURR", "resistance": "RES", )" + mode + ", " + input;
+    auto load = [&](const QByteArray &channels, const QByteArray &more, const QByteArray &root = {})
+    {
+      return R"({ "vendor": "Acme", "model": "EL", )" + root + R"("load": { "channels": [ )" + channels + " ], " + measure
+             + (more.isEmpty() ? "" : ", ") + more + " } }";
+    };
+    using Mode = ElectronicLoad::Mode;
+    QString error;
+    const auto d = ScpiDescription::fromJson(load(ratings + ", " + ratings, R"("select": "INST:NSEL {ch}", )" + sets), &error);
+    check(d && d->load && d->load->settable() && d->readOnly.isEmpty(), "a load that is set: " + error);
+    if (d && d->load)
+    {
+      check(d->type == DeviceType::ElectronicLoad && d->interval == 200 && d->info().valueCount() == 6, "its kind, interval and U, I, P per channel");
+      check(d->load->sets(1, Mode::CC) && d->load->sets(1, Mode::CR) && !d->load->sets(1, Mode::CV) && !d->load->sets(2, Mode::CC), "the modes it sets");
+      check(d->load->modeIn("CURRENT") == Mode::CC && d->load->modeIn("\"res\"") == Mode::CR && !d->load->modeIn("LED") && !d->load->modeIn(""), "the mode in an answer");
+      check(d->load->onChannel(2, "CURR 3") == ":INST:NSEL 2;:CURR 3", "a command for a channel");
+    }
+    auto readOnly = [&](const QByteArray &json, const QString &why)
+    {
+      const auto r = ScpiDescription::fromJson(json, &error);
+      const bool nothing = r && r->load && !r->load->settable() && r->load->plan().size() == 2;
+      check(nothing && r->readOnly.contains(why) && r->readOnly.isEmpty() == why.isEmpty(), "only measured, \"" + why + "\": " + (r ? r->readOnly : error));
+    };
+    readOnly(load("{}", ""), "");
+    readOnly(load(R"({ "iMax": 30 })", sets), "rMax");
+    readOnly(load(ratings + ", {}", R"("select": "INST:NSEL {ch}", )" + sets), "channel 2 \"iMax\"");
+    readOnly(load(ratings, R"("power": "POW", )" + sets), "cp");
+    readOnly(load(ratings, R"("current": "CURR", "mode": { "cc": "CURR" }, )" + input), "set");
+    readOnly(load(ratings, mode + ", " + input), "current");
+    readOnly(load(ratings, R"("current": "CURR", )" + mode), "query");
+    readOnly(load(ratings, R"("current": "CURR", )" + mode + R"(, "input": { "query": "INP?", "on": "INP ON" })"), "off");
+    // mistakes
+    refused(load("", sets), "channels");
+    refused(load(ratings + "," + ratings, sets), "{ch}");
+    refused(load(R"({ "iMax": 0 })", sets), "iMax");
+    refused(load(R"({ "rMin": 5, "rMax": 5 })", sets), "rMax");
+    refused(load(ratings, R"("current": "CURR?")"), "current");
+    refused(load(ratings, R"("input": { "query": "INP?", "on": "INP ON", "off": "INP ON" })"), "off");
+    refused(load(ratings, sets, R"("supply": {}, )"), "load");
+    refused(load(ratings, sets, R"("values": [ { "query": "V?" } ], )"), "values");
+    refused(R"({ "vendor": "Acme", "model": "EL", "load": { "channels": [ {} ] } })", "measure");
+    QTemporaryDir folder;
+    write(folder.filePath("el.json"), load(R"({ "iMax": 30 })", sets));
+    const QStringList said = ScpiDescription::loadDir(folder.path());
+    check(said.size() == 1 && said[0].contains("the load is only measured") && said[0].contains("rMax") && ScpiDescription::of("EL"), "told: " + said.join(" | "));
+  }
+
   // 3. the folder: good files in the device table, a message for the others
   QTemporaryDir dir;
   const size_t before = DmmDecoder::getDeviceConfigurations().size();
@@ -364,7 +417,9 @@ int main(int argc, char **argv)
             && ps30->supply->onChannel(2, "VOLT 1") == ":INST OUT2;:VOLT 1",
           "a converted supply is set");
     check(Families::modelsForIdn("KEITHLEY INSTRUMENTS INC., MODEL 2010 ,0612345,A09 /A02").value(0) == "Keithley 2010", "the Keithley by its answer");
-    check(Families::modelsForIdn("Siglent Technologies,SDL1020X-E,SDL13,1.1").value(0) == "Siglent SDL1020X", "the second of two answers");
+    check(Families::modelsForIdn("Siglent Technologies,SDL1020X-E,SDL13,1.1").value(0) == "Siglent SDL1020X-E *", "QtDMM's own load by its answer");
+    const auto two = ScpiDescription::fromJson(R"({ "vendor": "Acme", "model": "Two", "idn": [ "ACME,TWO-A,", "ACME,TWO-B," ], "values": [ { "query": "V?" } ] })");
+    check(two && ScpiDescription::add(*two) && Families::modelsForIdn("ACME,TWO-B,1,1").value(0) == "Acme Two", "the second of two answers");
     check(Families::modelsForIdn("KEITHLEY INSTRUMENTS INC.,MODEL 20100,1,1").isEmpty(), "another model with the same start is not it");
     for (const char *idn : { "ACME,X", "ACME,X1," })
     {

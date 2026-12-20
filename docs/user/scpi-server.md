@@ -215,9 +215,9 @@ $ lxi scpi -a localhost -p 5025 'INST:SEL "DG812";:FUNC SIN;:FREQ 10 kHz;:VOLT 1
 
 ## Electronic loads
 
-An electronic load QtDMM operates - for now the simulated one - takes the
-commands of a bench load (Siglent SDL, Rigol DL3000), under the same
-setting as a power supply:
+An electronic load QtDMM operates - the simulated one, a Siglent SDL1000X or
+one from a device description - takes the commands of a bench load, under the
+same setting as a power supply:
 
 | Command | What it does |
 |---|---|

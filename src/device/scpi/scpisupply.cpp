@@ -2,35 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/scpi/scpisupply.h"
 
-#include "device/scpi/scpi.h"
-
-namespace
-{
-/// The channel's choice @p select and @p command in one line, the second
-/// header from the root again (";:"), so an R&S "VOLT" is not taken as
-/// INST:VOLT.
-QByteArray selected(const QByteArray &select, const QByteArray &command)
-{
-  if (select.isEmpty())
-    return command;
-  auto rooted = [](const QByteArray &c) { return c.startsWith(':') ? c.mid(1) : c; };
-  return ':' + rooted(select) + ";:" + rooted(command);
-}
-}   // namespace
+#include "device/scpi/scpichannel.h"
 
 QByteArray ScpiSupply::onChannel(int ch, const QByteArray &command) const
 {
-  return selected(select, command).replace("{ch}", QByteArray::number(ch));
+  return ScpiChannel::line(select, ch, command);
 }
 
 int ScpiSupply::channelAsked(const QByteArray &query, const QByteArray &question) const
 {
-  if (question.isEmpty())
-    return 0;
-  for (int ch = 1; ch <= channelCount(); ++ch)
-    if (Scpi::sameCommand(query, onChannel(ch, question)))
-      return ch;
-  return 0;
+  return ScpiChannel::asked(select, channelCount(), query, question);
 }
 
 QList<DecoderScpi::Step> ScpiSupply::plan() const
@@ -42,7 +23,7 @@ QList<DecoderScpi::Step> ScpiSupply::plan() const
   auto control = [&](const QByteArray &query, int every)
   {
     if (!query.isEmpty())
-      plan << DecoderScpi::Step { selected(select, query), {}, 0, every, true, true };
+      plan << DecoderScpi::Step { ScpiChannel::selected(select, query), {}, 0, every, true, true };
   };
   control(outputQuery, 4);
   control(mode, 4);

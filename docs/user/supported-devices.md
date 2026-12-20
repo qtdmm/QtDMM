@@ -364,6 +364,10 @@ meter working, please report it on the
 | Siglent | SDG6022X ¹ | Function generator | - | `SiglentSDG` | USB-TMC, network | - | 10000 |
 | Siglent | SDG6032X ¹ | Function generator | - | `SiglentSDG` | USB-TMC, network | - | 10000 |
 | Siglent | SDG6052X ¹ | Function generator | - | `SiglentSDG` | USB-TMC, network | - | 10000 |
+| Siglent | SDL1020X ¹ | Electronic load | - | `ScpiLoad` | USB-TMC, network | - | 10000 |
+| Siglent | SDL1020X-E ¹ | Electronic load | - | `ScpiLoad` | USB-TMC, network | - | 10000 |
+| Siglent | SDL1030X ¹ | Electronic load | - | `ScpiLoad` | USB-TMC, network | - | 10000 |
+| Siglent | SDL1030X-E ¹ | Electronic load | - | `ScpiLoad` | USB-TMC, network | - | 10000 |
 | Siglent | SDM3055 (sigrok) ¹ | Bench multimeter | - | `Sigrok` | sigrok-cli | - | 200000 |
 | Siglent | SDM3055 ¹ | Bench multimeter | - | `ScpiDmm` | 9600 8N1 | - | 200000 |
 | sigrok | SCPI DMM (any scpi-dmm model) ¹ | Generic | - | `Sigrok` | sigrok-cli | - | 100000 |
@@ -516,6 +520,6 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-483 devices across 71 vendors.
+487 devices across 71 vendors.
 
-By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Thermometer 8, Luxmeter 5, Air quality meter 4, Electronic load 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.

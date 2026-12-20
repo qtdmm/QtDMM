@@ -102,10 +102,8 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
       const MeterController *target = session->controller(source);
       if (!target)
         return nullptr;
-      if (target->powerSupply())
-        return target->powerSupply();
-      if (target->functionGenerator())
-        return target->functionGenerator();
+      if (OutputDevice *device = target->outputDevice())
+        return device;
       if (const NodeRunner *runner = NodeRunner::of(target))
       {
         if (runner->node()->powerSupply())

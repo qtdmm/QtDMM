@@ -60,7 +60,13 @@ public:
   /// The reading in @p line, the answer to @p asked of @p supply's plan():
   /// ids and names as above. @p voltages keeps each channel's last voltage,
   /// for P. Also for a supply from a device description (DecoderScpiCustom).
-  static std::optional<DmmResponse> reading(const ScpiSupply &supply, QList<double> &voltages, const Asked &asked, const QString &line);
+  static std::optional<DmmResponse> reading(const ScpiSupply &supply, QList<double> &voltages, const Asked &asked, const QString &line)
+  {
+    return reading(supply.channelCount(), false, voltages, asked, line);
+  }
+  /// The same for a device with @p channels channels; @p power: the third
+  /// question is for the power (ScpiLoad), else it is U times I.
+  static std::optional<DmmResponse> reading(int channels, bool power, QList<double> &voltages, const Asked &asked, const QString &line);
 
   /// Values per channel: U, I, P.
   static constexpr int kValuesPerChannel = 3;

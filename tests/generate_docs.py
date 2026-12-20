@@ -40,7 +40,7 @@ ADD_CONFIG = re.compile(
 SCPI_SUPPLY = re.compile(r'\{\s*"(?P<vendor>[^"]+)"\s*,\s*"(?P<model>[^"]+)"\s*,\s*F::\w+\s*,\s*\d')
 # Protocols of instruments without a serial line: their baud rate means nothing.
 SCPI_BUS = {"OwonSDS": "USB-TMC, network", "RigolDG": "USB-TMC, network", "SiglentSDG": "USB-TMC, network", "ScpiPsu": "USB-TMC, network",
-            "OwonVDS": "network", "QtDMMRemote": "network"}
+            "ScpiLoad": "USB-TMC, network",            "OwonVDS": "network", "QtDMMRemote": "network"}
 PARITY = {"0": "N", "1": "E", "2": "O"}
 
 # The chip behind a protocol, where it is known: lets a user match an

@@ -26,6 +26,9 @@
 /// A generator ("generator") has ScpiGenerator's plan and DecoderRigolDG's
 /// readings; ScpiFunctionGenerator sets it.
 ///
+/// A load ("load") has ScpiLoad's plan and the supplies' readings;
+/// ScpiElectronicLoad sets it.
+///
 /// Without a description (its file is gone) the plan is empty and nothing
 /// is asked; MeterConnection does not open the port then.
 class DecoderScpiCustom : public DecoderScpi

@@ -35,7 +35,12 @@ using Value = ElectronicLoad::Value;
 class TwoLoads : public ElectronicLoad
 {
 public:
-  TwoLoads() { channelsChanged(); }
+  TwoLoads()
+  {
+    channelsChanged();
+    confirmValue(0, Value::Mode, int(Mode::CC));   // read back, as from a device
+    confirmValue(1, Value::Mode, int(Mode::CC));
+  }
   int channelCount() const override { return 2; }
   ChannelInfo channel(int ch) const override
   {

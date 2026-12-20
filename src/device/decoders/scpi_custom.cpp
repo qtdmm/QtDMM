@@ -43,6 +43,11 @@ void DecoderScpiCustom::setModel(const QString &model)
     setPlan(m_description.generator->plan());
     return;
   }
+  if (m_description.load)
+  {
+    setPlan(m_description.load->plan());
+    return;
+  }
   QList<Step> plan;
   for (const ScpiDescription::Value &v : std::as_const(m_description.values))
     if (!v.function.isEmpty() && !m_functionQueries.contains(v.function))
@@ -59,6 +64,8 @@ int DecoderScpiCustom::planChannels() const
 {
   if (m_description.supply)
     return m_description.supply->channelCount();
+  if (m_description.load)
+    return m_description.load->channelCount();
   return m_description.generator ? m_description.generator->channelCount() : 1;
 }
 
@@ -125,6 +132,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpiCustom::parseAnswer(const Aske
     return DecoderScpiPsu::reading(*m_description.supply, m_voltages, asked, line);
   if (m_description.generator)
     return DecoderRigolDG::reading(*m_description.generator, m_amplitudeUnits, asked, line);
+  if (const auto &load = m_description.load)
+    return DecoderScpiPsu::reading(load->channelCount(), !load->measurePower.isEmpty(), m_voltages, asked, line);
   // a bare number cannot tell what it is: only with its question
   if (!asked.isValid())
     return std::nullopt;

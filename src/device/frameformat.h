@@ -126,6 +126,7 @@ public:
     ScpiDmm,
     ScpiCustom,            ///< an SCPI instrument described in a JSON file of the user's (ScpiDescription)
     SiglentSDG,
+    ScpiLoad,
     EndOfList              // new stuff always before!
   };
 

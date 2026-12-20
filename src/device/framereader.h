@@ -109,6 +109,7 @@ private:
     int        count = 0;            ///< frames since the question, this one too
   };
   LateFrame  m_lateFrame;
+  static constexpr int kLateTicks = 3;   ///< kept longer than answerWaitMs() by these
   bool       keepLate(const QByteArray &frame, qint64 t, qint64 wall);
   void       releaseLate();
   void       emitFrame(const QByteArray &frame, qint64 t, qint64 wall);

@@ -238,7 +238,7 @@ void LoadFrontPanel::changeMode(int ch, Mode mode)
   const ElectronicLoad::ChannelState st = m_load->state(ch);
   // a real load drawing: another mode draws at once by its own setpoint,
   // asked first unless ARMed (L2); the simulation and an input off switch
-  if (!st.output || !m_load->confirmOutputOn() || m_load->armed() || st.mode() == mode)
+  if (!st.output || !m_load->confirmOutputOn() || m_load->armed() || (st.modeKnown() && st.mode() == mode))
   {
     m_load->requestMode(ch, mode);
     showState(ch);
@@ -329,11 +329,12 @@ void LoadFrontPanel::showState(int ch)
   {
     QToolButton *key = s.modes[m];
     const QSignalBlocker block(key);
-    key->setChecked(m == int(mode));
+    key->setChecked(st.modeKnown() && m == int(mode));
     key->setEnabled(settable);
     lockedTip(key, st.external, m_load->externalName(ch));
   }
-  s.knob->setEnabled(settable);
+  // a mode chosen on the device that is only read: no knob for it
+  s.knob->setEnabled(settable && m_load->canSet(ch, ElectronicLoad::valueOf(mode)));
   lockedTip(s.knob, st.external, m_load->externalName(ch));
   s.in->setEnabled(st.connected);
   s.in->setIcon(led(st.output));
