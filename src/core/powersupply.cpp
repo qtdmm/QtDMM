@@ -1,7 +1,6 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/powersupply.h"
-#include "core/requestdeadlines.h"
 
 #include <cmath>
 
@@ -39,7 +38,6 @@ PowerSupply::ChannelSettings PowerSupply::ChannelSettings::fromJson(const QJsonO
 
 PowerSupply::PowerSupply(QObject *parent) : OutputDevice(parent, kValues)
 {
-  connect(deadlines(), &RequestDeadlines::expired, this, &PowerSupply::expired);
 }
 
 PowerSupply::~PowerSupply() = default;
@@ -126,72 +124,22 @@ bool PowerSupply::requestValue(int ch, Value v, double value, const void *owner)
       || !std::isfinite(value))
     return false;
   const double r = limited(ch, v, value);
-  Setting &s = m_states[ch].at(v);
-  s.requested = r;
-  s.state = SetState::Pending;
-  s.error.clear();
-  deadlines()->start(slot(ch, v));
-  Q_EMIT stateChanged(ch);
+  startSetting(ch, int(v), r);
   sendValue(ch, v, r);
   return true;
-}
-
-void PowerSupply::setArmed(bool armed)
-{
-  if (m_armed == armed)
-    return;
-  m_armed = armed;
-  Q_EMIT armedChanged(armed);
-}
-
-void PowerSupply::expired(int slot)
-{
-  const int ch = slot / kValues;
-  const Value v = kAllValues[size_t(slot % kValues)];
-  if (valid(ch) && m_states[ch].at(v).state == SetState::Pending)
-    failValue(ch, v, tr("No answer"));
 }
 
 // ---------------------------------------------------------------- the backend's answers
 
 void PowerSupply::confirmValue(int ch, Value v, double value)
 {
-  if (!valid(ch))
-    return;
-  Setting &s = m_states[ch].at(v);
-  const bool changed = !same(s.value, value);
-  // the old value read back after a refusal: still not set, the reason stays
-  if (s.state == SetState::Failed && !changed && !same(s.requested, value))
-    return;
-  s.value = value;
-  s.state = SetState::Confirmed;
-  s.error.clear();
-  deadlines()->clear(slot(ch, v));
-  Q_EMIT stateChanged(ch);
-  if (changed && v == Value::Voltage)
+  if (confirmSetting(ch, int(v), value).value_or(false) && v == Value::Voltage)
     Q_EMIT setpointChanged(ch);
-}
-
-void PowerSupply::connectionLost()
-{
-  for (ChannelState &state : m_states)
-    for (Value v : kAllValues)
-      if (Setting &s = state.at(v); s.state == SetState::Failed)
-      {
-        s.state = SetState::Idle;
-        s.error.clear();
-      }
 }
 
 void PowerSupply::failValue(int ch, Value v, const QString &error)
 {
-  if (!valid(ch))
-    return;
-  Setting &s = m_states[ch].at(v);
-  s.state = SetState::Failed;
-  s.error = error;
-  deadlines()->clear(slot(ch, v));
-  Q_EMIT stateChanged(ch);
+  failSetting(ch, int(v), error);
 }
 
 void PowerSupply::setMeasured(int ch, double u, double i, double p)

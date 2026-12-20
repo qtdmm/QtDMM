@@ -14,6 +14,7 @@
 #include "core/sampletypes.h"
 #include "core/valueref.h"
 
+class ElectronicLoad;
 class FunctionGenerator;
 class PowerSupply;
 
@@ -126,6 +127,8 @@ public:
   virtual PowerSupply *powerSupply() { return nullptr; }
   /// The function generator it simulates (SimGenNode), likewise.
   virtual FunctionGenerator *functionGenerator() { return nullptr; }
+  /// The electronic load it simulates (SimLoadNode), likewise.
+  virtual ElectronicLoad *electronicLoad() { return nullptr; }
   /// Its own parameters (formula, unit, ...), stored with the entry; the
   /// common ones (inputs, leading, max age, period, on) are the runner's.
   virtual QJsonObject parameters() const { return {}; }

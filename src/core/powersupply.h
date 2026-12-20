@@ -69,14 +69,6 @@ public:
 
   enum class Mode { None, CV, CC };
 
-  /// One value that can be set, and where its last request stands.
-  struct Setting
-  {
-    double  value = kNone;       ///< as read back
-    double  requested = kNone;   ///< sent last
-    SetState state = SetState::Idle;
-    QString error;               ///< why the last request failed
-  };
 
   /// What a channel is doing.
   struct ChannelState : ChannelCommon   // output, external (the knob locked), connected
@@ -136,23 +128,12 @@ public:
   /// The output (requestOutput()), allOff(), switchOff() and the timeout
   /// of a request (confirmTimeout()) are OutputDevice's; allOff() and a
   /// lost connection drop ARM too.
-  /// For real devices later: an output goes on only after the user
-  /// confirmed it (the front asks), and only while the project lets QtDMM
-  /// control devices. The simulation needs neither.
-  virtual bool confirmOutputOn() const { return false; }
-  /// ARM: while on, an output goes on without the question of
-  /// confirmOutputOn(). Kept only in memory: off again when the device
-  /// is disconnected, after allOff() (the emergency off) and for a new
-  /// connection (a new supply, as when the bench changes).
-  bool    armed() const { return m_armed; }
-  void    setArmed(bool armed);
+  /// ARM and confirmOutputOn() are OutputDevice's.
   /// @}
 
-Q_SIGNALS:
-  // stateChanged(), settingsChanged(), offPendingChanged(), onRequested()
-  // and setpointChanged() (the voltage read back changed) are OutputDevice's.
-  /// ARM was switched (setArmed(), or off by itself).
-  void    armedChanged(bool armed);
+  // Signals: stateChanged(), settingsChanged(), offPendingChanged(),
+  // onRequested(), armedChanged() and setpointChanged() (the voltage read
+  // back changed) are OutputDevice's.
 
 protected:
   /// @name The backend
@@ -179,18 +160,12 @@ protected:
   QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
   void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
-  void    outputsDisarmed() override { setArmed(false); }
-  /// What failed before says nothing of the next connection.
-  void    connectionLost() override;
+  Setting *settingOf(int ch, int index) override { return &m_states[ch].settings[size_t(index)]; }
 
 private:
-  /// The place of @p v's request among the deadlines, and its expiry.
-  static int slot(int ch, Value v) { return ch * kValues + int(v); }
-  void    expired(int slot);
 
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
-  bool    m_armed = false;                ///< armed()
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(PowerSupply::Capabilities)

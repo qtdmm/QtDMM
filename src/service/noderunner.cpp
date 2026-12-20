@@ -9,6 +9,7 @@
 #include <QJsonObject>
 
 #include "core/devicelibrary.h"
+#include "core/electronicload.h"
 #include "core/functiongenerator.h"
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
@@ -137,6 +138,16 @@ NodeRunner::NodeRunner(DeviceSession *session, MeterController *ctl, std::unique
     connect(generator, &FunctionGenerator::setpointChanged, &m_store, qOverload<>(&QTimer::start));
     connect(generator, &FunctionGenerator::settingsChanged, &m_store, qOverload<>(&QTimer::start));
   }
+  // a simulated load likewise; its front and SCPI come with their own steps
+  if (ElectronicLoad *load = m_node->electronicLoad())
+  {
+    OutputRegistry::instance().add(load);
+    m_store.setSingleShot(true);
+    m_store.setInterval(500);
+    connect(&m_store, &QTimer::timeout, this, &NodeRunner::store, Qt::UniqueConnection);
+    connect(load, &ElectronicLoad::setpointChanged, &m_store, qOverload<>(&QTimer::start));
+    connect(load, &ElectronicLoad::settingsChanged, &m_store, qOverload<>(&QTimer::start));
+  }
   follow();
 }
 
@@ -165,6 +176,8 @@ NodeRunner::~NodeRunner()
     OutputRegistry::instance().remove(supply);
   if (FunctionGenerator *generator = m_node->functionGenerator())
     OutputRegistry::instance().remove(generator);
+  if (ElectronicLoad *load = m_node->electronicLoad())
+    OutputRegistry::instance().remove(load);
 }
 
 QString NodeRunner::inputName(const ValueRef &ref) const

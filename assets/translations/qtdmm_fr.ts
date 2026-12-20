@@ -3688,97 +3688,102 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="243"/>
+        <location filename="../../src/device/devicetype.cpp" line="245"/>
         <source>Handheld multimeter</source>
         <translation>Multimètre portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="244"/>
+        <location filename="../../src/device/devicetype.cpp" line="246"/>
         <source>Bench multimeter</source>
         <translation>Multimètre de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="245"/>
+        <location filename="../../src/device/devicetype.cpp" line="247"/>
         <source>Clamp meter</source>
         <translation>Pince ampèremétrique</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="246"/>
+        <location filename="../../src/device/devicetype.cpp" line="248"/>
         <source>Thermometer</source>
         <translation>Thermomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="247"/>
+        <location filename="../../src/device/devicetype.cpp" line="249"/>
         <source>Luxmeter</source>
         <translation>Luxmètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="248"/>
+        <location filename="../../src/device/devicetype.cpp" line="250"/>
         <source>Air quality meter</source>
         <translation>Mesureur de qualité de l’air</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="249"/>
+        <location filename="../../src/device/devicetype.cpp" line="251"/>
         <source>Sound level meter</source>
         <translation>Sonomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="250"/>
+        <location filename="../../src/device/devicetype.cpp" line="252"/>
         <source>Anemometer</source>
         <translation>Anémomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="251"/>
+        <location filename="../../src/device/devicetype.cpp" line="253"/>
         <source>Tachometer</source>
         <translation>Tachymètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="252"/>
+        <location filename="../../src/device/devicetype.cpp" line="254"/>
         <source>Microcontroller</source>
         <translation>Microcontrôleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="253"/>
+        <location filename="../../src/device/devicetype.cpp" line="255"/>
         <source>Battery monitor</source>
         <translation>Contrôleur de batterie</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="254"/>
+        <location filename="../../src/device/devicetype.cpp" line="256"/>
         <source>Solar charge controller</source>
         <translation>Régulateur de charge solaire</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="255"/>
+        <location filename="../../src/device/devicetype.cpp" line="257"/>
         <source>Inverter</source>
         <translation>Onduleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="256"/>
+        <location filename="../../src/device/devicetype.cpp" line="258"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="257"/>
+        <location filename="../../src/device/devicetype.cpp" line="259"/>
         <source>Bench oscilloscope</source>
         <translation>Oscilloscope de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="258"/>
+        <location filename="../../src/device/devicetype.cpp" line="260"/>
         <source>Handheld oscilloscope</source>
         <translation>Oscilloscope portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="259"/>
+        <location filename="../../src/device/devicetype.cpp" line="261"/>
         <source>Function generator</source>
         <translation>Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="260"/>
+        <location filename="../../src/device/devicetype.cpp" line="262"/>
+        <source>Electronic load</source>
+        <translation>Charge électronique</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/devicetype.cpp" line="263"/>
         <source>Virtual meter</source>
         <translation>Appareil virtuel</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="261"/>
+        <location filename="../../src/device/devicetype.cpp" line="264"/>
         <source>Generic</source>
         <translation>Générique</translation>
     </message>
@@ -9299,28 +9304,28 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>NodeRunner</name>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="178"/>
+        <location filename="../../src/service/noderunner.cpp" line="191"/>
         <source>%1, value %2</source>
         <translation>%1, valeur %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="297"/>
+        <location filename="../../src/service/noderunner.cpp" line="310"/>
         <source>%1: %2</source>
         <translation>%1&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="301"/>
+        <location filename="../../src/service/noderunner.cpp" line="314"/>
         <source>Input not open: %1</source>
         <translation>Entrée non ouverte&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="303"/>
+        <location filename="../../src/service/noderunner.cpp" line="316"/>
         <source>Waiting for %1</source>
         <translation>En attente de %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/noderunner.cpp" line="434"/>
-        <location filename="../../src/service/noderunner.cpp" line="443"/>
+        <location filename="../../src/service/noderunner.cpp" line="447"/>
+        <location filename="../../src/service/noderunner.cpp" line="456"/>
         <source>No current value: %1</source>
         <translation>Pas de valeur actuelle&#xa0;: %1</translation>
     </message>
@@ -9351,6 +9356,14 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <location filename="../../src/ui/dialogs/notedlg.cpp" line="30"/>
         <source>Te&amp;xt:</source>
         <translation>Te&amp;xte&#xa0;:</translation>
+    </message>
+</context>
+<context>
+    <name>OutputDevice</name>
+    <message>
+        <location filename="../../src/core/outputdevice.cpp" line="57"/>
+        <source>No answer</source>
+        <translation>Pas de réponse</translation>
     </message>
 </context>
 <context>
@@ -9751,14 +9764,6 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <location filename="../../src/service/metercontroller.cpp" line="146"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
-    </message>
-</context>
-<context>
-    <name>PowerSupply</name>
-    <message>
-        <location filename="../../src/core/powersupply.cpp" line="152"/>
-        <source>No answer</source>
-        <translation>Pas de réponse</translation>
     </message>
 </context>
 <context>
