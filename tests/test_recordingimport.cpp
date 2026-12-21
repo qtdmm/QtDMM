@@ -125,6 +125,7 @@ int main(int argc, char **argv)
     check(seen.size() > 10 && !falls && *std::max_element(seen.cbegin(), seen.cend()) >= 90, QString("%1: %2 steps").arg(name).arg(seen.size()));
     for (const int from : { 0, 30, 94 })
     {
+      qInfo() << name << "cancelled from" << from;
       QString why = "none";
       Loaded none = got;
       importer.start(file(name), [&](const Loaded &loaded, const QString &text) { none = loaded; why = text; });

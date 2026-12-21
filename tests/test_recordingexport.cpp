@@ -194,6 +194,7 @@ int main(int argc, char **argv)
     old.close();
     for (const int from : { 0, 20, 60 })
     {
+      qInfo() << name << "cancelled from" << from;
       RecordingExport exporter;
       bool good = true;
       QString why = "none";
@@ -239,7 +240,6 @@ int main(int argc, char **argv)
     a.store.stop();
     RecordingExport exporter;
     bool good = true;
-    exporter.start(a.job(file("waited.csv")), [&good](bool ok, const QString &) { good = ok; });
     ExportWaitDialog dialog(&exporter);
     dialog.show();
     check(!dialog.emergencyStopKey()->isVisible(), "no outputs, no E-Stop");
@@ -253,6 +253,8 @@ int main(int argc, char **argv)
     QTest::keyClick(&dialog, Qt::Key_Return);
     dialog.close();
     check(stops == 1 && dialog.isVisible() && dialog.cancelKey()->isEnabled(), "E-Stop pressed; Esc, Enter and X do nothing");
+    // only now: a fast machine is done before a dialog has shown
+    exporter.start(a.job(file("waited.csv")), [&good](bool ok, const QString &) { good = ok; });
     dialog.cancelKey()->click();
     check(!dialog.cancelKey()->isEnabled() && waitFor([&] { return !exporter.running(); }, 20000) && !good
             && !QFile::exists(file("waited.csv")), "cancelled from the dialog");

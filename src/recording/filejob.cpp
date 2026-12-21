@@ -53,6 +53,7 @@ bool FileJob::begin(const std::function<void(FileProgress *)> &work, const std::
 void FileJob::finish()
 {
   m_look->stop();
+  m_thread->wait();   // finished() comes a moment before the thread has ended
   m_thread->deleteLater();
   m_thread = nullptr;
   const auto after = std::exchange(m_after, {});
