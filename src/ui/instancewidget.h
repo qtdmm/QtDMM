@@ -155,6 +155,8 @@ Q_SIGNALS:
   void        info(const QString &);
   /// Message for the status bar's connection field (from MeterConnection::error()).
   void        error(const QString &);
+  /// The same about a file: @p text names it, all of @p path is for the tooltip.
+  void        fileMessage(const QString &text, const QString &path);
   /// The "icons with text" preference changed.
   void        useTextLabel(bool);
   /// The symbols chosen: "colored", "plain" or "system" (Designs::IconSet).

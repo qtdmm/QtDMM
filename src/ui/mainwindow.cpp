@@ -394,7 +394,7 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
         qWarning().noquote() << "--connect" << id << ":" << error.section(',', 1);
         // one that does not connect said why in the status bar already
         if (!error.startsWith("-240,"))
-          m_error->setText(tr("--connect %1: %2").arg(id, error.section(',', 1)));
+          m_error->setFullText(tr("--connect %1: %2").arg(id, error.section(',', 1)));
       }
     }
   });
@@ -608,7 +608,7 @@ void MainWindow::createViews()
     m_wid->settings()->setString("Basket/folder", folder);
     // a message of before belongs to the project of before (a bench
     // switching it says so after this)
-    for (QLabel *l : { m_error, m_info })
+    for (ElidedLabel *l : { m_error, m_info })
     {
       l->clear();
       l->setToolTip(QString());
@@ -2540,12 +2540,13 @@ QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
 void MainWindow::addFileProgress(FileJob *job, const QString &text, const QString &cancelTip)
 {
   auto *box = new QWidget(statusBar());
-  box->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);   // else it takes the room of the fields a message hides
+  box->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);   // else it takes the room of the fields a message hides
   auto *row = new QHBoxLayout(box);
   row->setContentsMargins(0, 0, 0, 0);
   auto *bar = new QProgressBar(box);
   bar->setRange(0, 100);
-  bar->setFixedWidth(140);
+  bar->setMinimumWidth(60);   // two of them and the emergency off in a narrow window
+  bar->setMaximumWidth(140);
   bar->setFormat(text);
   auto *cancel = new QToolButton(box);
   cancel->setAutoRaise(true);
@@ -2573,6 +2574,17 @@ void MainWindow::addFileProgress(FileJob *job, const QString &text, const QStrin
   });
 }
 
+void MainWindow::showStatus(const QString &text, const QString &tip, bool stays)
+{
+  m_error->setFullText(text);
+  m_error->setToolTip(tip);
+  // "Exported to ..." has been read after a while
+  if (stays)
+    m_errorAge.stop();
+  else
+    m_errorAge.start();
+}
+
 void MainWindow::showOffMessage(const QString &text, int ms)
 {
   m_offMessage = text;
@@ -2593,23 +2605,22 @@ void MainWindow::showOffPending()
   const QString text = tr("NOT CONFIRMED OFF: %1").arg(names.join(", "));
   if (names.isEmpty())
     m_offWarning->clear();   // the next time it is logged again
-  if (names.isEmpty() || text == m_offWarning->text())
+  if (names.isEmpty() || text == m_offWarning->fullText())
     return;
-  m_offWarning->setText(text);
+  m_offWarning->setFullText(text);
   AppLog::warning("app", "outputs not confirmed off: " + names.join(", "));
 }
 
 // The readings dot, the connection and the info field, and what feeds them.
 void MainWindow::createStatusBar()
 {
-  m_error = new QLabel(statusBar());
-  m_error->setTextFormat(Qt::PlainText);   // names from files and from the network
+  // elided: a long message must not push the emergency off out of the window
+  m_error = new ElidedLabel(statusBar());
   m_error->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_error, 20);
   m_error->setLineWidth(1);
 
-  m_info = new QLabel(statusBar());
-  m_info->setTextFormat(Qt::PlainText);
+  m_info = new ElidedLabel(statusBar());
   m_info->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_info, 10);
   m_info->setLineWidth(1);
@@ -2647,8 +2658,8 @@ void MainWindow::createStatusBar()
   connect(&OutputRegistry::instance(), &OutputRegistry::changed, m_allOffButton,
           [this] { m_allOffButton->setVisible(OutputRegistry::instance().count() > 0); });
   // red until the device says so, or is closed: switched off at the device
-  m_offWarning = new QLabel(statusBar());
-  m_offWarning->setTextFormat(Qt::PlainText);
+  m_offWarning = new ElidedLabel(statusBar());
+  m_offWarning->setLeast(90);
   m_offWarning->setObjectName("offWarning");
   m_offWarning->setStyleSheet("background: #c82020; color: white; font-weight: bold; padding: 1px 6px;");
   m_offWarning->setToolTip(tr("This device did not answer that its output is off: switch it off at the device. QtDMM goes on "
@@ -2730,25 +2741,21 @@ void MainWindow::createStatusBar()
   // shows the first one and keeps the rest in the tooltip
   m_errorAge.setSingleShot(true);
   m_errorAge.setInterval(30000);
-  connect(&m_errorAge, &QTimer::timeout, m_error, &QLabel::clear);
+  connect(&m_errorAge, &QTimer::timeout, m_error, &ElidedLabel::clear);
   connect(m_wid, &InstanceWidget::error, this, [this](const QString &text)
   {
-    const QString firstLine = text.section('\n', 0, 0);
-    m_error->setText(firstLine);
-    m_error->setToolTip(text.contains('\n') ? plainText(text) : QString());
-    // "Exported to ..." has been read after a while; a hint of several lines
-    // (what to do about a permission) stays until the next message
-    if (text.contains('\n'))
-      m_errorAge.stop();
-    else
-      m_errorAge.start();
+    // a hint of several lines (what to do about a permission) stays until the next message
+    const bool several = text.contains('\n');
+    showStatus(text.section('\n', 0, 0), several ? plainText(text) : QString(), several);
   });
+  connect(m_wid, &InstanceWidget::fileMessage, this, [this](const QString &text, const QString &path)
+          { showStatus(text, plainText(QDir::toNativeSeparators(path)), false); });
   connect(m_wid, &InstanceWidget::info, this, [this](const QString &text)
   {
     // without a device Live says nothing
     if (m_session->controllers().isEmpty() && m_wid->recordingState() == RecordingStore::Live)
       return;
-    m_info->setText(text.section('\n', 0, 0));
+    m_info->setFullText(text.section('\n', 0, 0));
     m_info->setToolTip(plainText(text.section('\n', 1)));
   });
   connect(m_wid, &InstanceWidget::useTextLabel, this, &MainWindow::setUseTextLabel);
@@ -2835,7 +2842,7 @@ void MainWindow::updateEmptyStart()
   {
     // the last device closed: its messages go with it
     if (m_emptyStart->isHidden())
-      for (QLabel *l : { m_error, m_info })
+      for (ElidedLabel *l : { m_error, m_info })
       {
         l->clear();
         l->setToolTip(QString());
@@ -5398,7 +5405,7 @@ void MainWindow::openBeside(const QString &id, bool waitForDevice)
     statusBar()->showMessage(tr("%1 connected").arg(device->name), 4000);
   // one that does not connect said why in the status bar already
   else if (!error.startsWith("-240,"))
-    m_error->setText(error.section(',', 1));
+    m_error->setFullText(error.section(',', 1));
 }
 
 void MainWindow::syncArrangeActions()
@@ -6197,7 +6204,7 @@ void MainWindow::exportDialogFor(int view, GraphView *graphView)
     if (open && !LabPlot::open(path, m_wid->settings()->getString("Programs/labplot"), &error))
       Q_EMIT m_wid->error(error);
     else
-      Q_EMIT m_wid->error(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
+      Q_EMIT m_wid->fileMessage(tr("Exported to %1").arg(QFileInfo(path).fileName()), path);
   };
   bool ok = false;
   QString error;

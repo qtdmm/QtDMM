@@ -45,6 +45,7 @@
 #include "core/valueref.h"
 #include "recording/recordingfile.h"
 #include "ui/devicesidebar.h"
+#include "ui/elidedlabel.h"
 #include "ui/views/basketwidget.h"
 #include "ui/valuemenu.h"
 
@@ -214,6 +215,9 @@ protected:
   void      showOffMessage(const QString &text, int ms);
   /// Takes @p text away when the status bar still shows it.
   void      endStatusMessage(const QString &text);
+  /// In the connection field of the status bar, @p tip on it; one that is
+  /// not @p stays goes after a while.
+  void      showStatus(const QString &text, const QString &tip, bool stays);
   void      placeWindow();
   /// @}
 
@@ -439,7 +443,7 @@ protected:
   QToolButton *m_lockButton = nullptr;      ///< shown while the layout is locked; a click asks to unlock
   QToolButton *m_toolbarButton = nullptr;   ///< toolbar on/off, at the end of the status line
   QToolButton *m_allOffButton = nullptr;    ///< the emergency off, while a device with outputs is open
-  QLabel      *m_offWarning = nullptr;      ///< devices that did not confirm it
+  ElidedLabel *m_offWarning = nullptr;      ///< devices that did not confirm it
   QToolButton *m_remoteLock = nullptr;      ///< SCPI clients locked by it, a click allows them again
   QMdiSubWindow *m_meterWin;
   QMdiSubWindow *m_graphWin;
@@ -596,10 +600,10 @@ protected:
   QAction    *m_noteAction;   ///< a note in the graph (Ctrl+Shift+N)
   ShortcutRegistry *m_shortcuts = nullptr;
   bool        m_running;
-  QLabel     *m_error;
+  ElidedLabel *m_error;
   QString     m_offMessage;   ///< the last showOffMessage()
   QTimer      m_errorAge;   ///< a message of one line goes after a while
-  QLabel     *m_info;
+  ElidedLabel *m_info;
   QMenu      *m_menu;
   QAction    *m_arrangeEntry = nullptr;   ///< Arrange in m_menu, shown while the toolbar is hidden
   HelpDlg    *m_helpDlg;
