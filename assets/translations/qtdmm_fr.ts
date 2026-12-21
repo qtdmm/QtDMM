@@ -2771,12 +2771,12 @@
 <context>
     <name>DecoderDcttech</name>
     <message>
-        <location filename="../../src/device/decoders/dcttech.cpp" line="143"/>
+        <location filename="../../src/device/decoders/dcttech.cpp" line="131"/>
         <source>USBRelay%1, serial number %2</source>
         <translation>USBRelay%1, numéro de série %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/dcttech.cpp" line="168"/>
+        <location filename="../../src/device/decoders/dcttech.cpp" line="156"/>
         <source>Relay %1</source>
         <translation>Relais %1</translation>
     </message>
@@ -2895,6 +2895,14 @@
         <location filename="../../src/device/decoders/korad.cpp" line="181"/>
         <source>Power</source>
         <translation>Puissance</translation>
+    </message>
+</context>
+<context>
+    <name>DecoderLcus</name>
+    <message>
+        <location filename="../../src/device/decoders/lcus.cpp" line="188"/>
+        <source>Relay %1</source>
+        <translation>Relais %1</translation>
     </message>
 </context>
 <context>
@@ -3823,107 +3831,107 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="253"/>
+        <location filename="../../src/device/devicetype.cpp" line="254"/>
         <source>Handheld multimeter</source>
         <translation>Multimètre portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="254"/>
+        <location filename="../../src/device/devicetype.cpp" line="255"/>
         <source>Bench multimeter</source>
         <translation>Multimètre de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="255"/>
+        <location filename="../../src/device/devicetype.cpp" line="256"/>
         <source>Clamp meter</source>
         <translation>Pince ampèremétrique</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="256"/>
+        <location filename="../../src/device/devicetype.cpp" line="257"/>
         <source>Thermometer</source>
         <translation>Thermomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="257"/>
+        <location filename="../../src/device/devicetype.cpp" line="258"/>
         <source>Luxmeter</source>
         <translation>Luxmètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="258"/>
+        <location filename="../../src/device/devicetype.cpp" line="259"/>
         <source>Air quality meter</source>
         <translation>Mesureur de qualité de l’air</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="259"/>
+        <location filename="../../src/device/devicetype.cpp" line="260"/>
         <source>Sound level meter</source>
         <translation>Sonomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="260"/>
+        <location filename="../../src/device/devicetype.cpp" line="261"/>
         <source>Anemometer</source>
         <translation>Anémomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="261"/>
+        <location filename="../../src/device/devicetype.cpp" line="262"/>
         <source>Tachometer</source>
         <translation>Tachymètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="262"/>
+        <location filename="../../src/device/devicetype.cpp" line="263"/>
         <source>Microcontroller</source>
         <translation>Microcontrôleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="263"/>
+        <location filename="../../src/device/devicetype.cpp" line="264"/>
         <source>Battery monitor</source>
         <translation>Contrôleur de batterie</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="264"/>
+        <location filename="../../src/device/devicetype.cpp" line="265"/>
         <source>Solar charge controller</source>
         <translation>Régulateur de charge solaire</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="265"/>
+        <location filename="../../src/device/devicetype.cpp" line="266"/>
         <source>Inverter</source>
         <translation>Onduleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="266"/>
+        <location filename="../../src/device/devicetype.cpp" line="267"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="267"/>
+        <location filename="../../src/device/devicetype.cpp" line="268"/>
         <source>Bench oscilloscope</source>
         <translation>Oscilloscope de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="268"/>
+        <location filename="../../src/device/devicetype.cpp" line="269"/>
         <source>Handheld oscilloscope</source>
         <translation>Oscilloscope portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="269"/>
+        <location filename="../../src/device/devicetype.cpp" line="270"/>
         <source>Function generator</source>
         <translation>Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="270"/>
+        <location filename="../../src/device/devicetype.cpp" line="271"/>
         <source>Electronic load</source>
         <translation>Charge électronique</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="271"/>
+        <location filename="../../src/device/devicetype.cpp" line="272"/>
         <source>Relay card</source>
         <translation>Carte à relais</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="272"/>
+        <location filename="../../src/device/devicetype.cpp" line="273"/>
         <source>Virtual meter</source>
         <translation>Appareil virtuel</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="273"/>
+        <location filename="../../src/device/devicetype.cpp" line="274"/>
         <source>Generic</source>
         <translation>Générique</translation>
     </message>
@@ -9715,17 +9723,17 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>OutputFront</name>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="311"/>
+        <location filename="../../src/ui/outputfront.cpp" line="317"/>
         <source>%1: output on or off</source>
         <translation>%1&#xa0;: sortie activée ou désactivée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="320"/>
+        <location filename="../../src/ui/outputfront.cpp" line="326"/>
         <source>All OUT off</source>
         <translation>Couper OUT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="321"/>
+        <location filename="../../src/ui/outputfront.cpp" line="327"/>
         <source>Every output of this device shown off</source>
         <translation>Couper toutes les sorties affichées de cet appareil</translation>
     </message>
@@ -10732,6 +10740,11 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <source>1 byte binary, sent only, relay module (ICStation ICSE012A/013A/014A)</source>
         <translation>1 octet binaire, envoi seul, module de relais (ICStation ICSE012A/013A/014A)</translation>
     </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="108"/>
+        <source>4 bytes binary, polled, relay module (LC Tech LCUS)</source>
+        <translation>4 octets binaires, interrogés, module de relais (LC Tech LCUS)</translation>
+    </message>
 </context>
 <context>
     <name>PsuChannelsEditor</name>
@@ -10789,7 +10802,7 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <translation>%1&#xa0;: protection contre les surintensités, au-delà la sortie se coupe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="275"/>
+        <location filename="../../src/ui/outputfront.cpp" line="281"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Coupe la sortie immédiatement, sans confirmation</translation>
     </message>
@@ -10810,7 +10823,7 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="2534"/>
-        <location filename="../../src/ui/outputfront.cpp" line="274"/>
+        <location filename="../../src/ui/outputfront.cpp" line="280"/>
         <source>E-Stop</source>
         <translation>ARRÊT D’URGENCE</translation>
     </message>
@@ -10860,12 +10873,12 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <translation>Activer la sortie&#xa0;? La tension arrive à ce qui est branché.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="286"/>
+        <location filename="../../src/ui/outputfront.cpp" line="292"/>
         <source>Set from outside (EXT)</source>
         <translation>Réglé de l’extérieur (EXT)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="287"/>
+        <location filename="../../src/ui/outputfront.cpp" line="293"/>
         <source>Set by %1 (EXT)</source>
         <translation>Réglé par %1 (EXT)</translation>
     </message>

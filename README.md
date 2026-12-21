@@ -336,6 +336,10 @@ meter working, please report it on the
 | KPS | DMM3500BT ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 6000 |
 | KPS | DMM9000BT (Bluetooth) ¹ | Handheld multimeter | - | `AppaDmm` | Bluetooth LE | - | 50000 |
 | KPS | DMM9000BT ¹ | Handheld multimeter | - | `AppaDmm` | 9600 8N1 | - | 50000 |
+| LC Tech | LCUS-1 ¹ | Relay card | - | `LcusRelay` | 9600 8N1 | - | 0 |
+| LC Tech | LCUS-2 ¹ | Relay card | - | `LcusRelay` | 9600 8N1 | - | 0 |
+| LC Tech | LCUS-4 ¹ | Relay card | - | `LcusRelay` | 9600 8N1 | - | 0 |
+| LC Tech | LCUS-8 ¹ | Relay card | - | `LcusRelay` | 9600 8N1 | - | 0 |
 | Manson | HCS-3100 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
 | Manson | HCS-3102 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
 | Manson | HCS-3104 ¹ | Power supply | - | `Manson` | 9600 8N1 | - | 6000 |
@@ -666,9 +670,9 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-507 devices across 74 vendors.
+511 devices across 75 vendors.
 
-By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Relay card 16, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Relay card 20, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
 
 ## Command line
 

@@ -37,9 +37,6 @@ public:
   void queueRelay(int bit, bool on) override;
   void queueOff(int bit, bool dropWrites) override;
 
-  /// The relays of a model or USB product name: the number it ends with
-  /// ("dcttech USBRelay4 *" 4), 0 for none or more than 8.
-  static int  relaysOf(const QString &name);
   /// Whether @p report is a state: 8 bytes, a serial number that can be read.
   static bool isState(QByteArrayView report);
   /// The command that switches output @p bit (from 0).
