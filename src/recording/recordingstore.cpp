@@ -197,120 +197,7 @@ void RecordingStore::setPreTrigger(int ms)
 
 QVector<GridPoint> RecordingStore::grid(int tenths) const
 {
-  return gridOf(m_series, tenths);
-}
-
-QVector<GridPoint> RecordingStore::gridOf(const RecordingSeries &series, int tenths, qint64 start) const
-{
-  QVector<GridPoint> out;
-  const int n = series.count();
-  // a loaded file on this grid: its rows are the steps already (each one the
-  // mean over the step before it), holding them on would shift them by one
-  if (m_loadedGrid > 0 && m_loadedGrid == tenths)
-  {
-    out.reserve(n);
-    for (int i = 0; i < n; ++i)
-    {
-      const RawPoint &p = series.at(i);
-      out.append({ p.t, p.value, p.quality, p.flags & (SampleFlag::Limit | SampleFlag::State) });
-    }
-    return out;
-  }
-
-  const qint64 step = qint64(qMax(1, tenths)) * 100;
-  const qint64 end = duration();
-  const qint64 kFirst = (qMax<qint64>(0, origin() - start) + step - 1) / step;
-  const qint64 kLast = (end - start) / step;
-  if (end < start || kLast < kFirst)
-    return out;
-  out.reserve(int(qMin<qint64>(kLast - kFirst + 1, 10000000)));
-
-  // the worse of two qualities: an overload says more than a fault, a fault
-  // more than no number shown, that more than a gap
-  auto worse = [](Quality a, Quality b)
-  {
-    for (Quality q : { Quality::Overload, Quality::Fault, Quality::NoValue, Quality::Stale })
-      if (a == q || b == q)
-        return q;
-    return Quality::Valid;
-  };
-  // the value at the moment t: the last reading before it (one that comes
-  // at t counts from t on), the first one at the start
-  auto before = [&](qint64 t)
-  {
-    const int j = series.lowerBound(t);
-    return j > 0 ? j - 1 : j < n && series.at(j).t == t ? j : -1;
-  };
-
-  for (qint64 k = kFirst; k <= kLast; ++k)
-  {
-    GridPoint g;
-    g.t = start + k * step;
-    if (k == 0)
-    {
-      // the first step is the value at the start, none before the first reading
-      const int j = before(start);
-      g.value = j < 0 ? qQNaN() : series.at(j).value;
-      g.quality = j < 0 ? Quality::Stale : series.at(j).quality;
-      g.limit = j < 0 ? 0 : series.at(j).flags & (SampleFlag::Limit | SampleFlag::State);
-    }
-    else
-    {
-      // the mean over (t - step, t], each value weighted with how long it held
-      const qint64 a = g.t - step, b = g.t;
-      double sum = 0, held = 0;
-      Quality q = Quality::Valid;
-      double overload = qQNaN();   // the last one in the step, with its sign
-      int j = series.holding(a);
-      if (j < 0)
-      {
-        q = Quality::Stale;   // before the first reading: no value
-        j = 0;
-      }
-      for (; j < n && series.at(j).t < b; ++j)
-      {
-        const RawPoint &p = series.at(j);
-        const qint64 until = j + 1 < n ? series.at(j + 1).t : qMax(end, p.t);
-        const qint64 from = qMax(p.t, a), to = qMin(until, b);
-        if (to <= from)
-          continue;
-        g.limit |= p.flags & (SampleFlag::Limit | SampleFlag::State);   // a FAIL in the step is not hidden by a PASS
-        if (p.gap())
-        {
-          q = worse(q, p.quality == Quality::Valid ? Quality::Stale : p.quality);
-          if (p.quality == Quality::Overload)
-            overload = p.value;
-        }
-        else
-        {
-          sum += p.value * double(to - from);
-          held += double(to - from);
-        }
-      }
-      g.value = held > 0 ? sum / held : q == Quality::Overload ? overload : qQNaN();
-      // no value without a reason: the main value went stale
-      g.quality = held > 0 || q != Quality::Valid ? q : Quality::Stale;
-    }
-    out.append(g);
-  }
-  return out;
-}
-
-namespace
-{
-// what the file says of a point: a number, OL or -OL (the NaN's sign), or a gap
-CellState cellState(double value, Quality quality)
-{
-  if (std::isfinite(value))
-    return CellState::Ok;
-  if (quality == Quality::Overload)
-    return std::signbit(value) ? CellState::NegativeOverload : CellState::Overload;
-  if (quality == Quality::NoValue)
-    return CellState::NoValue;
-  if (quality == Quality::Fault)
-    return CellState::Fault;
-  return CellState::Gap;
-}
+  return base().gridOf(m_series, tenths);
 }
 
 qint64 RecordingStore::offsetOf(const RecordingStore &other) const
@@ -320,47 +207,43 @@ qint64 RecordingStore::offsetOf(const RecordingStore &other) const
   return other.m_t0 - m_t0;
 }
 
-Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const QList<Foreign> &foreign,
-                                       const QString &device, const QJsonObject &info) const
+RecordingSnapshot RecordingStore::base() const
 {
-  Recording rec;
-  rec.meta = m_fileInfo;
+  RecordingSnapshot snap;
+  snap.series = m_series;
+  snap.unit = m_unit;
+  snap.startTime = m_start;
+  snap.origin = origin();
+  snap.duration = duration();
+  snap.sampleTime = m_sampleTime;
+  snap.loadedGrid = m_loadedGrid;
+  snap.holdOrigin = m_holdOrigin;
+  return snap;
+}
+
+RecordingSnapshot RecordingStore::snapshot(bool raw, const QList<int> &extras, const QList<Foreign> &foreign,
+                                           const QString &device, const QJsonObject &info) const
+{
+  RecordingSnapshot snap = base();
+  snap.raw = raw;
+  snap.device = device;
+  snap.meta = m_fileInfo;
   for (auto it = info.begin(); it != info.end(); ++it)
-    rec.meta[it.key()] = it.value();
-  rec.sampleTimeTenths = m_sampleTime;
-  rec.unit = m_unit;
-  rec.device = device;
-  QList<const RecordingSeries *> others;
-  QStringList devices;   // of each of others
+    snap.meta[it.key()] = it.value();
   for (int e : extras)
     if (e >= 0 && e < m_extra.size() && !m_extra[e].isEmpty())
-    {
-      others << &m_extra[e];
-      devices << device;
-    }
-  // another meter's series on this time, as if they were this one's
-  std::vector<RecordingSeries> shifted;
+      snap.more << RecordingSnapshot::Other{ m_extra[e], device };
   for (const Foreign &f : foreign)
   {
     if (!f.store)
       continue;
-    const qint64 offset = offsetOf(*f.store);
-    auto add = [&](const RecordingSeries &s, const QString &unit)
+    auto add = [&](RecordingSeries s, const QString &unit)
     {
       if (s.isEmpty())
         return;
-      RecordingSeries copy;
-      copy.id = f.id;
-      copy.unit = unit;
-      copy.reserve(s.count());
-      for (int i = 0; i < s.count(); ++i)
-      {
-        RawPoint p = s.at(i);
-        p.t = qMax<qint64>(0, p.t + offset);
-        copy.append(p);
-      }
-      shifted.push_back(std::move(copy));
-      devices << f.device;
+      s.id = f.id;
+      s.unit = unit;
+      snap.more << RecordingSnapshot::Other{ s, f.device, true, offsetOf(*f.store) };
     };
     if (f.id == 0)
       add(f.store->series(), f.store->unit());
@@ -369,153 +252,25 @@ Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const 
         if (s.id == f.id)
           add(s, s.unit);
   }
-  for (const RecordingSeries &s : shifted)
-    others << &s;
-  rec.extra.resize(others.size());
-  for (int c = 0; c < others.size(); ++c)
+  for (const Mark &m : m_marks)
   {
-    rec.extra[c].id = others[c]->id;
-    rec.extra[c].unit = others[c]->unit;
-    rec.extra[c].device = devices[c];
+    QJsonObject o{ { "color", QString("#%1").arg(m.color, 8, 16, QChar('0')) }, { "name", m.name } };
+    // an alarm's mark as before: older QtDMM read it the same
+    if (!m.note.isEmpty())
+      o["note"] = m.note;
+    if (m.kind != MarkKind::Alarm)
+      o["kind"] = m.kind == MarkKind::Note ? "note" : "trigger";
+    if (!m.photo.isEmpty())
+      o["photo"] = m.photo;
+    snap.marks << RecordingSnapshot::Mark{ m.t, o };
   }
-  // what the columns do not keep, for a QtDMM recording: from @p shift on, the file's start
-  auto addMarks = [this, &rec](qint64 shift)
-  {
-    QJsonArray marks;
-    for (const Mark &m : m_marks)
-    {
-      QJsonObject o{ { "t", double(qMax<qint64>(0, m.t - shift)) }, { "color", QString("#%1").arg(m.color, 8, 16, QChar('0')) }, { "name", m.name } };
-      // an alarm's mark as before: older QtDMM read it the same
-      if (!m.note.isEmpty())
-        o["note"] = m.note;
-      if (m.kind != MarkKind::Alarm)
-        o["kind"] = m.kind == MarkKind::Note ? "note" : "trigger";
-      if (!m.photo.isEmpty())
-        o["photo"] = m.photo;
-      marks.append(o);
-    }
-    if (!marks.isEmpty())
-      rec.meta["marks"] = marks;
-  };
-  if (raw)
-  {
-    // from the reading that holds at the origin on, a row at every reading
-    // of any of the values; each value holds until its next one
-    const int n = m_series.count();
-    const int first = qMax(0, m_series.holding(origin()));
-    qint64 t0 = first < n ? m_series.at(first).t : 0;
-    // several meters on one time base: from the first reading of any of them,
-    // the main value may come later (R26-10)
-    if (m_holdOrigin)
-      for (const RecordingSeries *s : std::as_const(others))
-        if (const int j = qMax(0, s->holding(origin())); j < s->count())
-          t0 = qMin(t0, s->at(j).t);
-    rec.start = m_start.addMSecs(t0);
-    if (n == 0)
-      return rec;
-    QVector<qint64> times;
-    times.reserve(n - first);
-    for (int i = first; i < n; ++i)
-      times << m_series.at(i).t;
-    for (const RecordingSeries *s : std::as_const(others))
-    {
-      QVector<qint64> merged;
-      merged.reserve(times.size() + s->count());
-      int i = 0, j = qMax(0, s->lowerBound(t0));
-      while (i < times.size() || j < s->count())
-      {
-        const qint64 t = j >= s->count() || (i < times.size() && times[i] <= s->at(j).t) ? times[i] : s->at(j).t;
-        merged << t;
-        while (i < times.size() && times[i] == t)
-          ++i;
-        while (j < s->count() && s->at(j).t == t)
-          ++j;
-      }
-      times = merged;
-    }
-    rec.values.reserve(times.size());
-    rec.states.reserve(times.size());
-    rec.times.reserve(times.size());
-    for (qint64 t : std::as_const(times))
-    {
-      // the last of the readings at this time
-      const int at = m_series.holding(t);
-      if (at < 0 && t < m_series.first().t)
-      {
-        // before its first reading: a gap, as on the grid
-        rec.values << qQNaN();
-        rec.states << cellState(qQNaN(), Quality::Stale);
-        rec.limits << 0u;
-      }
-      else
-      {
-        const RawPoint &p = m_series.at(qMax(0, at));
-        rec.values << p.value;
-        rec.states << cellState(p.value, p.quality);
-        rec.limits << (p.flags & (SampleFlag::Limit | SampleFlag::State));
-      }
-      rec.times << t - t0;
-      for (int c = 0; c < others.size(); ++c)
-      {
-        const int j = others[c]->holding(t);
-        rec.extra[c].values << (j < 0 ? qQNaN() : others[c]->at(j).value);
-        rec.extra[c].states << (j < 0 ? CellState::None : cellState(others[c]->at(j).value, others[c]->at(j).quality));
-        rec.extra[c].limits << (j < 0 ? 0u : others[c]->at(j).flags & (SampleFlag::Limit | SampleFlag::State));
-      }
-    }
-    addMarks(t0);
-    return rec;
-  }
-  const bool asLoaded = m_loadedGrid > 0 && m_loadedGrid == m_sampleTime;
-  // from the first reading of any of them on, as with every reading, unless
-  // a mark is before it; what is kept from a later origin() on has its steps
-  qint64 start = 0;
-  if (!asLoaded && origin() == 0 && !m_series.isEmpty())
-  {
-    start = m_series.first().t;
-    if (m_holdOrigin)
-      for (const RecordingSeries *s : std::as_const(others))
-        start = qMin(start, s->first().t);
-    for (const Mark &m : m_marks)
-      start = qBound<qint64>(0, m.t, start);
-  }
-  const QVector<GridPoint> steps = gridOf(m_series, m_sampleTime, start);
-  const qint64 shift = steps.isEmpty() ? 0 : steps.first().t;
-  rec.start = m_start.addMSecs(shift);
-  rec.values.reserve(steps.size());
-  rec.states.reserve(steps.size());
-  for (const GridPoint &g : steps)
-  {
-    rec.values << g.value;
-    rec.states << cellState(g.value, g.quality);
-    rec.limits << g.limit;
-  }
-  // the other values on the same steps; a step before one began (all of it
-  // before its first reading) has none, nor has a row a loaded file had
-  // without it (gridOf() gives its rows as they were)
-  for (int c = 0; c < others.size(); ++c)
-  {
-    const RecordingSeries &s = *others[c];
-    const QVector<GridPoint> own = gridOf(s, m_sampleTime, start);
-    RecordingColumn &col = rec.extra[c];
-    col.values.reserve(steps.size());
-    col.states.reserve(steps.size());
-    int j = 0;
-    for (const GridPoint &g : steps)
-    {
-      while (j < own.size() && own[j].t < g.t)
-        ++j;
-      // the step ends at g.t: one that ends when the value comes has none
-      // of it (but the first, the value at the start)
-      const bool begun = asLoaded || s.first().t < g.t || s.first().t == start;
-      const bool there = begun && j < own.size() && own[j].t == g.t;
-      col.values << (there ? own[j].value : qQNaN());
-      col.states << (there ? cellState(own[j].value, own[j].quality) : CellState::None);
-      col.limits << (there ? own[j].limit : 0u);
-    }
-  }
-  addMarks(shift);
-  return rec;
+  return snap;
+}
+
+Recording RecordingStore::toRecording(bool raw, const QList<int> &extras, const QList<Foreign> &foreign,
+                                       const QString &device, const QJsonObject &info) const
+{
+  return snapshot(raw, extras, foreign, device, info).toRecording();
 }
 
 bool RecordingStore::write(const QString &path, QString *error, bool raw, const QList<int> &extras,
@@ -524,10 +279,10 @@ bool RecordingStore::write(const QString &path, QString *error, bool raw, const 
 {
   if (!RecordingFile::writeAny(toRecording(raw, extras, foreign, device, info), path, error, columns))
     return false;
-  m_dirty = false;
+  saved(m_changes);
   for (const Foreign &f : foreign)
     if (f.store)
-      f.store->m_dirty = false;
+      f.store->saved(f.store->m_changes);
   return true;
 }
 
@@ -598,6 +353,7 @@ void RecordingStore::load(const Recording &rec)
   m_fromFile = true;
   m_stopT = -1;
   m_dirty = false;
+  ++m_changes;
   // a QtDMM recording brings its marks back, and keeps what it says of its
   // devices for the next export
   m_fileInfo = rec.meta;
@@ -746,7 +502,7 @@ void RecordingStore::appendExtraPoint(int i, RawPoint p)
     p.t = qMax(p.t, s.last().t);
   s.append(p);
   if (m_state == Record)
-    m_dirty = true;
+    touch();
 }
 
 // A value that stops coming while the main one goes on (a second display
@@ -1219,6 +975,7 @@ void RecordingStore::clear()
   m_fromFile = false;
   m_fileInfo = QJsonObject();
   m_dirty = false;
+  ++m_changes;
   Q_EMIT cleared();
   if (hadMarks)
     Q_EMIT marksChanged();
@@ -1306,7 +1063,7 @@ void RecordingStore::append(const RawPoint &p)
   appendPoint(p);
   // the live window is no recording: nothing to lose
   if (m_state == Record)
-    m_dirty = true;
+    touch();
   Q_EMIT appended(trim());
 }
 

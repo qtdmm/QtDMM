@@ -337,7 +337,7 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
   m_wid->setFileView({ [this] { const GraphView *view = pictureGraph(); return view && view->showsFile(); },
                        [this] { if (GraphView *view = pictureGraph()) view->closeFile(); },
                        [this](const QString &path, bool everyReading, const RecordingFile::Columns &columns)
-                       { GraphView *view = pictureGraph(); return view && writeGraphRecording(view, path, everyReading, columns); } });
+                       { return fileJob(pictureGraph(), path, everyReading, columns); } });
   // a file loaded without a device: the start page makes way for its graph
   connect(m_wid, &InstanceWidget::recorderState, this, &MainWindow::updateEmptyStart);
 
@@ -1649,7 +1649,7 @@ void MainWindow::setPanelLcdVariant(const QString &key, std::optional<int> varia
 
 bool MainWindow::keepRecordingOf(const QString &id, const QString &text)
 {
-  const QStringList unsaved = m_session->unsavedRecordings(id);
+  const QStringList unsaved = m_wid->unsavedRecordings(id);
   if (unsaved.isEmpty())
     return true;
   return QMessageBox::question(this, tr("QtDMM: Unsaved data"), plainText(tr("%1: %2").arg(unsaved.first(), text)),
@@ -3853,6 +3853,11 @@ void MainWindow::closeEvent(QCloseEvent *ev)
     return;
   }
   const QScopedValueRollback<bool> quitting(m_quitting, true);
+  {
+    // an export under way is finished first, a signal meanwhile waits too
+    const QScopedValueRollback<bool> ending(m_ending, true);
+    m_wid->finishExport();
+  }
   if (m_bySignal)
   {
     // the bench as at Ctrl+Q with "Save the bench on exit" (R22-08)
@@ -3860,7 +3865,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
       AppLog::warning("app", QString("Quit by signal: the bench %1 changed, not saved%2")
                                .arg(QFileInfo(m_workspaceFile).completeBaseName(),
                                     autoSaveBench() ? QString(": writing it failed") : QString(" (Save the bench on exit is off)")));
-    if (const QStringList unsaved = m_session->unsavedRecordings(); !unsaved.isEmpty())
+    if (const QStringList unsaved = m_wid->unsavedRecordings(); !unsaved.isEmpty())
       AppLog::warning("app", "Quit by signal: recordings not saved: " + unsaved.join(", "));
   }
   else if (const int n = int(m_session->host()->scripts()->running().size()); n > 0 && !confirmQuitScripts(n))
@@ -3868,7 +3873,7 @@ void MainWindow::closeEvent(QCloseEvent *ev)
     ev->ignore();
     return;
   }
-  else if (!leaveBench(tr("QtDMM: Quit"), m_session->unsavedRecordings(), tr("Quit without saving")))
+  else if (!leaveBench(tr("QtDMM: Quit"), m_wid->unsavedRecordings(), tr("Quit without saving")))
   {
     ev->ignore();
     return;
@@ -5967,7 +5972,7 @@ void MainWindow::resetGraph(GraphView *view)
     {
       sources << v.source;
       if (const MeterController *ctl = m_session->controller(v.source))
-        unsaved = unsaved || !m_session->unsavedRecordings(ctl->deviceId()).isEmpty();
+        unsaved = unsaved || !m_wid->unsavedRecordings(ctl->deviceId()).isEmpty();
     }
   if (unsaved && !m_wid->keepUnsavedData(QCoreApplication::translate("InstanceWidget", "Clear deletes it."),
                                          QCoreApplication::translate("InstanceWidget", "Clear without saving")))
@@ -5988,34 +5993,51 @@ GraphView *MainWindow::pictureGraph() const
   return m_pictureGraph && m_pictureGraph->graph()->isVisibleTo(m_mdi) ? m_pictureGraph.data() : nullptr;
 }
 
-bool MainWindow::writeGraphRecording(GraphView *view, const QString &path, bool everyReading,
-                                     const RecordingFile::Columns &columns)
+void MainWindow::writeGraphRecording(GraphView *view, const QString &path, bool everyReading,
+                                     const RecordingFile::Columns &columns, const std::function<void(bool)> &done)
 {
-  if (!view->showsFile())
-    return m_wid->writeRecordingTo(path, everyReading, view->model()->values(), columns);
-  // a file loaded into it: that recording, all its values
-  RecordingStore *store = view->graph()->store();
-  QString error = QCoreApplication::translate("InstanceWidget", "nothing recorded");
+  if (view->showsFile())
+    m_wid->exportJob(fileJob(view, path, everyReading, columns), done);   // that recording, all its values
+  else
+    m_wid->writeRecordingTo(path, everyReading, view->model()->values(), columns, done);
+}
+
+std::optional<RecordingExport::Job> MainWindow::fileJob(const GraphView *view, const QString &path, bool everyReading,
+                                                        const RecordingFile::Columns &columns)
+{
+  RecordingStore *store = view ? view->graph()->store() : nullptr;
+  if (!store || store->count() == 0)
+    return std::nullopt;
   QList<int> extras;
-  for (int i = 0; store && i < store->extraCount(); ++i)
+  for (int i = 0; i < store->extraCount(); ++i)
     extras << i;
-  if (store && store->count() > 0 && store->write(path, &error, everyReading, extras, {}, QString(), {}, columns))
-    return true;
-  Q_EMIT m_wid->error(tr("Export failed: %1").arg(error));
-  return false;
+  RecordingExport::Job job;
+  job.snapshot = store->snapshot(everyReading, extras);
+  job.path = path;
+  job.columns = columns;
+  job.add(store);
+  return job;
 }
 
 void MainWindow::graphToBasketOf(GraphView *view)
 {
   const QString csv = basketName(ProjectFolder::Recordings, "csv");
-  if (!writeGraphRecording(view, csv, true))
-    return;
   const QString png = BasketWidget::freeName(ProjectFolder::dirFor(m_basket->folder(), ProjectFolder::Images),
                                              QFileInfo(csv).completeBaseName() + ".png");
-  if (!view->graph()->exportImageFile(png))
-    Q_EMIT m_wid->error(tr("Project: cannot write %1").arg(QDir::toNativeSeparators(png)));
-  else
-    Q_EMIT m_wid->error(tr("Into the project: %1").arg(QFileInfo(csv).completeBaseName()));
+  // the picture now, of the same readings; gone again without the recording
+  const bool pictured = view->graph()->exportImageFile(png);
+  writeGraphRecording(view, csv, true, {}, [this, csv, png, pictured](bool ok)
+  {
+    if (!ok)
+    {
+      if (pictured)
+        QFile::remove(png);
+    }
+    else if (!pictured)
+      Q_EMIT m_wid->error(tr("Project: cannot write %1").arg(QDir::toNativeSeparators(png)));
+    else
+      Q_EMIT m_wid->error(tr("Into the project: %1").arg(QFileInfo(csv).completeBaseName()));
+  });
 }
 
 // The dialog of a graph's picture, with its last place
@@ -6068,16 +6090,32 @@ void MainWindow::exportDialogFor(int view, GraphView *graphView)
     path = basketName(dlg.what() == ExportDlg::Picture ? ProjectFolder::Images
                       : dlg.format() == QLatin1String(RecordingFile::kLabPlotProjectSuffix) ? ProjectFolder::Analysis
                                                         : ProjectFolder::Recordings, dlg.format());
+  auto exported = [this, path, open = dlg.openInLabPlot()]
+  {
+    QString error;
+    if (open && !LabPlot::open(path, m_wid->settings()->getString("Programs/labplot"), &error))
+      Q_EMIT m_wid->error(error);
+    else
+      Q_EMIT m_wid->error(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
+  };
   bool ok = false;
   QString error;
   switch (dlg.what())
   {
     case ExportDlg::Recording:
-      // says why itself
-      ok = graphView && (dlg.graphValuesOnly() || graphView->showsFile())
-             ? writeGraphRecording(graphView, path, dlg.everyReading(), dlg.columns())
-             : m_wid->writeRecordingTo(path, dlg.everyReading(), {}, dlg.columns());
-      break;
+    {
+      // in the background; says itself why not
+      auto done = [exported](bool written)
+      {
+        if (written)
+          exported();
+      };
+      if (graphView && (dlg.graphValuesOnly() || graphView->showsFile()))
+        writeGraphRecording(graphView, path, dlg.everyReading(), dlg.columns(), done);
+      else
+        m_wid->writeRecordingTo(path, dlg.everyReading(), {}, dlg.columns(), done);
+      return;
+    }
     case ExportDlg::Table:
       ok = m_readings->log()->writeAny(path, &error);
       break;
@@ -6085,13 +6123,9 @@ void MainWindow::exportDialogFor(int view, GraphView *graphView)
       ok = graphView && graphView->graph()->exportImageFile(path);
       break;
   }
-  QString labPlotError;
-  if (ok && dlg.openInLabPlot()
-      && !LabPlot::open(path, m_wid->settings()->getString("Programs/labplot"), &labPlotError))
-    Q_EMIT m_wid->error(labPlotError);
-  else if (ok)
-    Q_EMIT m_wid->error(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
-  else if (dlg.what() != ExportDlg::Recording)
+  if (ok)
+    exported();
+  else
     Q_EMIT m_wid->error(tr("Export failed: %1").arg(error.isEmpty() ? QDir::toNativeSeparators(path) : error));
 }
 
@@ -6479,12 +6513,12 @@ bool MainWindow::leaveProject(BasketWidget::Leave why)
       else if (question.clickedButton() != discard)
         return false;
       // its recordings: asked about when they go
-      else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard")))
+      else if (!leaveBench(tr("QtDMM: New project"), m_wid->unsavedRecordings(), tr("Discard")))
         return false;
     }
     // moved along only out of the default project: one of a named project
     // stays there, the new project starts empty [E 29.11.]
-    else if (!leaveBench(tr("QtDMM: New project"), m_session->unsavedRecordings(), tr("Discard"),
+    else if (!leaveBench(tr("QtDMM: New project"), m_wid->unsavedRecordings(), tr("Discard"),
                          ProjectFolder::isDefault(BasketWidget::projectOf(m_workspaceFile, m_basket->folder()))
                            ? m_workspaceName
                            : QString(),
@@ -6506,7 +6540,7 @@ bool MainWindow::leaveProject(BasketWidget::Leave why)
 
 bool MainWindow::closeBench(const QString &title, bool ask)
 {
-  if (ask && !leaveBench(title, m_session->unsavedRecordings(), tr("Discard")))
+  if (ask && !leaveBench(title, m_wid->unsavedRecordings(), tr("Discard")))
     return false;
   // the outputs off first, as the emergency off: nothing left driving the set-up
   const QStringList notOff = outputsOffBeforeClose(m_session->controllers());

@@ -16,16 +16,8 @@
 #include "core/valueref.h"
 #include "recording/recordingfile.h"
 #include "recording/recordingseries.h"
+#include "recording/recordingsnapshot.h"
 #include "core/sampletypes.h"
-
-/// A step of the grid: the recording at the sample time, for the export.
-struct GridPoint
-{
-  qint64  t = 0;            ///< ms since the start of the recording, a multiple of the step
-  double  value = 0;        ///< the time-weighted mean over the step (the value at t for the first); NaN = none
-  Quality quality = Quality::Valid;   ///< the worst in the step
-  quint32 limit = 0;        ///< the limit test's verdicts and the meter's states in the step (SampleFlag::Limit*, State)
-};
 
 /// One row of the readings series: a reading as the meter delivered it,
 /// whichever value it was and whether or not a recording runs.
@@ -304,6 +296,13 @@ public:
   /// marks, then @p info over it (MeterController::recordingInfo()).
   Recording   toRecording(bool raw = false, const QList<int> &extras = {}, const QList<Foreign> &foreign = {},
                           const QString &device = QString(), const QJsonObject &info = {}) const;
+  /// What toRecording() makes its rows from, as it is now, for another thread.
+  RecordingSnapshot snapshot(bool raw = false, const QList<int> &extras = {}, const QList<Foreign> &foreign = {},
+                             const QString &device = QString(), const QJsonObject &info = {}) const;
+  /// Counts what is recorded, cleared or loaded: with the one from the time
+  /// of the snapshot() written, saved() clears dirty() unless more came.
+  quint64     changes() const { return m_changes; }
+  void        saved(quint64 changes) { m_dirty = m_dirty && changes != m_changes; }
   /// Writes the recording (CSV, .xlsx or .ods by suffix), on the grid or
   /// with @p raw every reading; clears dirty(), also of the @p foreign
   /// stores. In Live: the live window up to now. @p columns: those of a
@@ -503,8 +502,14 @@ private:
   /// Drops the extra points older than the main series keeps, and series
   /// that ended before it; true when anything went.
   bool        trimExtras();
-  /// grid() of @p series, its first step at @p start.
-  QVector<GridPoint> gridOf(const RecordingSeries &series, int tenths, qint64 start = 0) const;
+  /// The main value and the times for snapshot().
+  RecordingSnapshot base() const;
+  /// Something recorded that no file has.
+  void        touch()
+  {
+    m_dirty = true;
+    ++m_changes;
+  }
   /// An overload has no value: NaN, with the sign of -OL that the
   /// ReadingAdapter put on @p value.
   static double overloadValue(double value) { return std::copysign(qQNaN(), value); }
@@ -538,6 +543,7 @@ private:
   qint64      m_preUsed = 0;          ///< ms the current recording reaches back before its trigger
   State       m_state = View;
   bool        m_dirty = false;
+  quint64     m_changes = 0;   ///< changes()
   QDateTime   m_start;
   QString     m_unit;
 

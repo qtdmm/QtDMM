@@ -21,6 +21,7 @@
 #include "core/reading.h"
 #include "core/sampletypes.h"
 #include "core/stalerule.h"
+#include "recording/recordingexport.h"
 #include "recording/recordingstore.h"
 #include "service/servicehost.h"
 
@@ -170,6 +171,9 @@ public:
   /// always written.
   bool        writeRecording(const QString &path, bool raw, QString *error = nullptr,
                              const QList<ValueRef> &only = {}, const RecordingFile::Columns &columns = {});
+  /// The same for RecordingExport, which writes it in its own thread.
+  RecordingExport::Job exportJob(const QString &path, bool raw, const QList<ValueRef> &only = {},
+                                 const RecordingFile::Columns &columns = {}) const;
   /// The same recording as writeRecording() writes it, on the grid, without
   /// writing it (LabPlotLive follows it); not saved by that.
   Recording   recording() const;

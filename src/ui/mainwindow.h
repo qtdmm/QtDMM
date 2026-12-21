@@ -24,6 +24,7 @@
 
 #pragma once
 
+#include "recording/recordingexport.h"
 #include "ui/dialogs/formulanodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
 #include "ui/dialogs/setpointnodedlg.h"
@@ -321,9 +322,13 @@ protected:
   /// graph's only; a recording under way goes as a whole (toolbar Clear).
   void      resetGraph(GraphView *view);
   /// What Export writes for a graph (QCP): the file it shows, else the
-  /// recording of its values. False: not written, said why.
-  bool        writeGraphRecording(GraphView *view, const QString &path, bool everyReading,
-                                  const RecordingFile::Columns &columns = {});
+  /// recording of its values. In the background, @p done at the end; when
+  /// it failed, why was said.
+  void        writeGraphRecording(GraphView *view, const QString &path, bool everyReading,
+                                  const RecordingFile::Columns &columns, const std::function<void(bool ok)> &done);
+  /// What writes the file @p view shows; nothing when it has no readings.
+  static std::optional<RecordingExport::Job> fileJob(const GraphView *view, const QString &path, bool everyReading,
+                                                     const RecordingFile::Columns &columns);
   QAction    *m_newHistogramAction = nullptr;
   QAction    *m_newHeatmapAction = nullptr;
   QAction    *m_heatmapAction = nullptr;

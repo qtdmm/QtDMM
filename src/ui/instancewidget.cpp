@@ -79,6 +79,7 @@ InstanceWidget::InstanceWidget(QString instanceId, QString configPath, DeviceSes
   setWindowIcon(QPixmap(":/Symbols/icon.xpm"));
 
   m_session = session;
+  m_export = new RecordingExport(this);
   // the views' values: of a meter of the session
   connect(session, &DeviceSession::error, this, &InstanceWidget::error);
   connect(session, &DeviceSession::info, this, &InstanceWidget::info);
@@ -259,7 +260,7 @@ bool InstanceWidget::alertsUnsavedData() const
 bool InstanceWidget::keepUnsavedData(const QString &reason, const QString &discard)
 {
   // the recording is the session's: any meter's not saved
-  const QStringList unsaved = m_session->unsavedRecordings();
+  const QStringList unsaved = unsavedRecordings();
   if (unsaved.isEmpty() || !m_configDlg->generalPage()->alertUnsavedData())
     return true;
   const QString text = tr("Not saved: %1.").arg(unsaved.join(", ")) + ' ' + reason;
@@ -442,21 +443,85 @@ void InstanceWidget::applyWebView()
   m_session->host()->applyWebView(web);
 }
 
-bool InstanceWidget::writeRecordingTo(const QString &file, bool everyReading, const QList<ValueRef> &values,
-                                      const RecordingFile::Columns &columns)
+void InstanceWidget::writeRecordingTo(const QString &file, bool everyReading, const QList<ValueRef> &values,
+                                      const RecordingFile::Columns &columns, const std::function<void(bool)> &done)
 {
   // a file viewed: that file; else the session's recording (Live too),
   // every meter that recorded with all its values, as QTDMM:RECord:SAVE
   // writes it
-  if (fileShown() && m_fileView.write)
-    return m_fileView.write(file, everyReading, columns);   // it says why
-  QString err = tr("nothing recorded");
-  QPointer<MeterController> lead = m_session->lead();
-  if (lead && lead->recorder()->count() > 0 && lead->writeRecording(file, everyReading, &err, values, columns))
-    return true;
-  AppLog::error("app", "Export failed: " + err);
-  Q_EMIT error(tr("Export failed: %1").arg(err));
-  return false;
+  std::optional<RecordingExport::Job> job;
+  if (fileShown() && m_fileView.job)
+    job = m_fileView.job(file, everyReading, columns);
+  else if (const MeterController *lead = m_session->lead(); lead && lead->recorder()->count() > 0)
+    job = lead->exportJob(file, everyReading, values, columns);
+  exportJob(job, done);
+}
+
+void InstanceWidget::exportJob(const std::optional<RecordingExport::Job> &job, const std::function<void(bool)> &done)
+{
+  auto failed = [this, done](const QString &why)
+  {
+    AppLog::error("app", "Export failed: " + why);
+    Q_EMIT error(tr("Export failed: %1").arg(why));
+    done(false);
+  };
+  if (!job)
+    return failed(tr("nothing recorded"));
+  const bool started = m_export->start(*job, [done, failed](bool ok, const QString &why)
+  {
+    if (ok)
+      done(true);
+    else
+      failed(why);
+  });
+  if (!started)
+    return failed(tr("another export is still running"));
+  Q_EMIT error(tr("Exporting to %1 ...").arg(QDir::toNativeSeparators(job->path)));
+}
+
+QStringList InstanceWidget::unsavedRecordings(const QString &id)
+{
+  if (!m_session->unsavedRecordings(id).isEmpty())
+    finishExport();
+  return m_session->unsavedRecordings(id);
+}
+
+namespace
+{
+/// Up while a file is written: nothing to answer, not to be closed.
+class WaitDialog : public QProgressDialog
+{
+public:
+  using QProgressDialog::QProgressDialog;
+  void reject() override {}
+
+protected:
+  void closeEvent(QCloseEvent *event) override { event->ignore(); }
+};
+}
+
+void InstanceWidget::finishExport()
+{
+  if (!m_export->running())
+    return;
+  QEventLoop loop;
+  connect(m_export, &RecordingExport::runningChanged, &loop, [&loop](bool running)
+  {
+    if (!running)
+      loop.quit();
+  });
+  // most are written before anybody could read the dialog
+  QTimer::singleShot(400, &loop, &QEventLoop::quit);
+  loop.exec(QEventLoop::ExcludeUserInputEvents);
+  if (!m_export->running())
+    return;
+  WaitDialog dialog(tr("Writing the recording ..."), QString(), 0, 0, window());
+  dialog.setWindowTitle(tr("QtDMM: Export"));
+  dialog.setWindowModality(Qt::ApplicationModal);
+  dialog.setMinimumDuration(0);
+  dialog.show();
+  if (m_export->running())
+    loop.exec();
 }
 
 QString InstanceWidget::askExportFile(bool *raw)
@@ -506,14 +571,13 @@ bool InstanceWidget::exportRecording()
     Q_EMIT error(tr("Export failed: the device was closed meanwhile"));
     return false;
   }
-  QString err;
-  if (!lead->writeRecording(file, raw, &err))
-  {
-    AppLog::error("app", "Export failed: " + err);
-    Q_EMIT error(tr("Export failed: %1").arg(err));
+  finishExport();   // one under way
+  if (!lead)
     return false;
-  }
-  return true;
+  bool written = false;
+  exportJob(lead->exportJob(file, raw), [&written](bool ok) { written = ok; });
+  finishExport();
+  return written;
 }
 
 void InstanceWidget::printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print,

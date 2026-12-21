@@ -50,6 +50,7 @@ if (BUILD_TESTING)
 
 	## the recorder's store on its own
 	qtdmm_add_test(recording_store test_recordingstore tests/test_recordingstore.cpp "${TEST_DATA}/graph")
+	qtdmm_add_test(recording_export test_recordingexport tests/test_recordingexport.cpp)
 
 	qtdmm_add_test(buffered_device test_buffereddevice tests/test_buffereddevice.cpp)
 	qtdmm_add_test(modbus test_modbus tests/test_modbus.cpp)
