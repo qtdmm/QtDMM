@@ -1075,7 +1075,7 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
   }
 
   // QTDMM:OUTPut:ALL:OFF - the emergency off: every output of every
-  // device, as ALL OFF in the status bar; always allowed
+  // device, as E-Stop in the status bar; always allowed
   if (matches(sub, "OUTPut") && depth == 4 && matches(leaf, "ALL") && matches(cmd.path[3], "OFF"))
   {
     if (!commandOnly(cmd, isQuery))

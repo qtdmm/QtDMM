@@ -150,7 +150,7 @@ supply. Choose it with `INSTrument:SELect`, then:
 | `VOLTage?`, `CURRent?` | the setpoint as the device read it back (the one sent while it has not) |
 | `OUTPut[n][:STATe] ON\|OFF`, `OUTPut[n]?` | switches the output, `1` / `0` as the device reports it |
 | `*OPC?` | answers `1` once every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
-| `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *ALL OFF* in the status bar; `*OPC?` after it waits until all have confirmed it, 2.5 s at most, then error -240 names each that has not |
+| `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *E-Stop* in the status line; `*OPC?` after it waits until all have confirmed it, 2.5 s at most, then error -240 names each that has not |
 | `QTDMM:REMote:HOLD ON\|OFF`, `QTDMM:REMote:HOLD?` | keeps what this connection switched on when it closes (off by default) |
 | `QTDMM:REMote:TOKen "<token>"` | sent by a script QtDMM runs (the package does it, from `QTDMM_TOKEN`; without it the scripts' own connection takes no command): whether it may switch outputs is then decided per script, not by the setting below |
 
@@ -172,7 +172,7 @@ settings, one set by a logic node or a device not connected takes no
 command (-240). For a real supply the setting replaces the question the
 front asks before an output goes on.
 
-After **ALL OFF** or **Ctrl+Pause** in QtDMM the clients are locked: the
+After **E-Stop** in the status line or **Ctrl+Pause** in QtDMM the clients are locked: the
 same commands and `QTDMM:SCRipt:RUN` answer -203 until *Remote control
 locked* in the status line is clicked. `QTDMM:OUTPut:ALL:OFF` sent by a
 client does not lock.
@@ -257,7 +257,7 @@ power supply. Closed means the relay is on (its coil drawn):
 
 `*OPC?` waits until the card gives back what was asked. The emergency off
 (`QTDMM:OUTPut:ALL:OFF`) switches every relay off, also those exempted from
-the card's ALL OFF.
+the card's *All off*.
 
 ## Results
 

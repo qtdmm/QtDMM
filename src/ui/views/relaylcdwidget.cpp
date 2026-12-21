@@ -31,7 +31,7 @@ constexpr double kGap = 0.06;   ///< between tiles, of a tile's height
 // from this many tiles a dot instead of the word, the name only where it fits
 constexpr int kDotFrom = 9;
 constexpr int kNameOptionalFrom = 13;
-constexpr double kMinNamePx = 7;
+constexpr double kMinNamePx = 12;
 }
 
 RelayLcdWidget::RelayLcdWidget(QWidget *parent) : ChannelLcdPanel(kPendingBlink, parent)
@@ -192,9 +192,15 @@ bool RelayLcdWidget::nameFits(const QRectF &r) const
 {
   if (channelCount() < kNameOptionalFrom)
     return true;
-  // from 13 tiles: only where a name of eight letters is readable
-  const double px = tileFont(r) * 0.8;
+  // from 13 tiles: only where a name of eight letters is easy to read, else
+  // the number has the whole tile
+  const double px = compactNameFont(r);
   return px >= kMinNamePx && QFontMetricsF(sansFont(px, false)).horizontalAdvance(QStringLiteral("Heizung1")) < r.width() * 0.9;
+}
+
+double RelayLcdWidget::compactNameFont(const QRectF &r)
+{
+  return qMax(6.0, qMin(r.height() * 0.32, r.width() * 0.17));
 }
 
 bool RelayLcdWidget::namesShown() const
@@ -310,8 +316,6 @@ double RelayLcdWidget::stateFont(const QRectF &r) const
 {
   const QRectF body = stateArea(r);
   double px = qMin(body.height() * 0.6, tileFont(r) * 1.5);
-  if (channelCount() >= kDotFrom)
-    return px;
   // ⊘, the lamp and the wider word within the tile; the same for all the
   // tiles, so one ⊘ makes room in each
   const bool exempt = std::any_of(m_tiles.cbegin(), m_tiles.cend(), [](const Shown &s) { return s.exempt; });
@@ -331,12 +335,25 @@ double RelayLcdWidget::compactFont(const QRectF &r)
   return qMax(6.0, qMin(r.height() * 0.6, r.width() * 0.24));
 }
 
-// many small tiles: the number, ⊘ and a dot in one line, as large as fits
-void RelayLcdWidget::drawCompact(QPainter &p, int k, const QRectF &r) const
+// from kDotFrom tiles: the number, ⊘ and a ring in one line, the name below
+// it where it fits, all as large as the tile allows
+void RelayLcdWidget::drawCompact(QPainter &p, int k, const QRectF &tile) const
 {
   const Shown &s = m_tiles[k];
   const bool shown = !setLit(k) || blinkOn();
-  const double px = compactFont(r);
+  QRectF r = tile;
+  double px = compactFont(tile);
+  if (nameFits(tile))
+  {
+    const double namePx = compactNameFont(tile);
+    r.setHeight(tile.height() * 0.56);
+    px = qMax(6.0, qMin(tile.height() * 0.42, tile.width() * 0.22));
+    const QRectF below(tile.left() + px * 0.3, r.bottom(), tile.width() - px * 0.6, tile.height() * 0.4);
+    p.setPen(ink());
+    p.setFont(sansFont(namePx, false));
+    p.drawText(below, Qt::AlignLeft | Qt::AlignVCenter,
+               QFontMetricsF(p.font()).elidedText(s.tile.name, Qt::ElideRight, below.width()));
+  }
   const QRectF line = r.adjusted(px * 0.3, 0, -px * 0.3, 0);
   p.setPen(ink());
   p.setFont(sansFont(px));
@@ -377,7 +394,6 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   const QRectF r = tileRect(k);
   const double px = tileFont(r);
   const double line = qMax(1.0, r.height() * 0.03);
-  const bool dot = channelCount() >= kDotFrom;
 
   // the frame: dashed while not known, a button's under the mouse, thicker
   // with the keyboard's focus
@@ -395,7 +411,7 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   p.setBrush(Qt::NoBrush);
   p.drawRoundedRect(r, r.height() * 0.08, r.height() * 0.08);
 
-  if (dot && !nameFits(r))
+  if (channelCount() >= kDotFrom)
   {
     drawCompact(p, k, r);
     return;
@@ -407,16 +423,13 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   p.setFont(sansFont(px * 0.8));
   const QString number = QString::number(s.tile.number);
   p.drawText(head, Qt::AlignLeft | Qt::AlignVCenter, number);
-  if (nameFits(r))
-  {
-    const double numberW = QFontMetricsF(sansFont(px * 0.8)).horizontalAdvance(number) + px * 0.4;
-    const QRectF nameRect(head.left() + numberW, head.top(), head.width() - numberW, head.height());
-    p.setFont(sansFont(px * 0.8, false));
-    p.drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
-               QFontMetricsF(p.font()).elidedText(s.tile.name, Qt::ElideRight, nameRect.width()));
-  }
+  const double numberW = QFontMetricsF(sansFont(px * 0.8)).horizontalAdvance(number) + px * 0.4;
+  const QRectF nameRect(head.left() + numberW, head.top(), head.width() - numberW, head.height());
+  p.setFont(sansFont(px * 0.8, false));
+  p.drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter,
+             QFontMetricsF(p.font()).elidedText(s.tile.name, Qt::ElideRight, nameRect.width()));
 
-  // the state below: the word (or a dot), ⊘ before it
+  // the state below: the word, ⊘ before it
   const QRectF body = stateArea(r);
   const bool shown = !setLit(k) || blinkOn();   // blinking while sent
   const double statePx = stateFont(r);
@@ -439,16 +452,10 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   {
     // "? --": not known, never mistaken for off
     drawAnnunciator(p, QRectF(stateRect.left(), stateRect.top(), stateRect.width(), stateRect.height()),
-                    dot ? kUnknown : QStringLiteral("? --"), shown, statePx);
+                    QStringLiteral("? --"), shown, statePx);
     return;
   }
   const bool on = s.state == State::On && shown;
-  if (dot)
-  {
-    const double d = statePx * 0.9;
-    drawDot(p, QRectF(stateRect.left(), stateRect.center().y() - d / 2, d, d), on);
-    return;
-  }
   // a lit block and ON, or both as ghosts and OFF lit
   const double block = statePx * 1.1;
   const QRectF lamp(stateRect.left(), stateRect.center().y() - block / 2, block * 1.4, block);
@@ -478,7 +485,7 @@ bool RelayLcdWidget::event(QEvent *e)
               : s.state == State::Off     ? tr("Off")
                                           : tr("Not known yet"));
     if (s.exempt)
-      lines << tr("Stays as it is with ALL OFF; the emergency off switches it off.");
+      lines << tr("Stays as it is with “All off”; the emergency off switches it off.");
     lines << tr("Click or Space: switch. Right click: rename, exempt, hide.");
     QToolTip::showText(help->globalPos(), plainText(lines.join('\n')), this, tileRect(k).toRect());
     return true;

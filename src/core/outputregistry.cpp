@@ -91,7 +91,7 @@ int OutputRegistry::allOff()
   for (const auto &p : m_devices)
     if (p)
     {
-      p->allOff(true);   // the emergency off: also what stays with ALL OFF
+      p->allOff(true);   // the emergency off: also what stays with All off
       ++n;
     }
   if (n > 0)

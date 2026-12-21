@@ -125,9 +125,9 @@ front panel:
   (also **Hide controls** in the right-click menu). In a window too low
   for them they fold away by themselves and come back with room; folded
   with the handle they stay folded. The generator's front does the same.
-- **ALL OFF**, red at the right end of the status line, is there while a
+- **E-Stop**, red at the right end of the status line, is there while a
   device with outputs is open: the emergency off. It switches every output
-  of every power supply (and generator) off at once, also one set by a
+  of every power supply, generator, load and relay card off at once, also one set by a
   logic node (`EXT`); **Ctrl+Pause** does the same from every window of
   QtDMM, also while a dialog is open (but not in the file dialog of the
   system). Channels hidden in the settings stay untouched, as always. Scripts
@@ -222,7 +222,7 @@ channels and is operated on its front panel:
   (*Amplitude step*, *Offset step*), with Shift in fine ones. Offset and
   amplitude leave room for each other: the output stays within ±3 V.
 - **OUT** switches the output; the outputs are always off when the
-  generator is opened. **ALL OFF** in the status line (see above) reaches
+  generator is opened. **E-Stop** in the status line (see above) reaches
   it too.
 
 QtDMM reads every 250 ms and cannot show a 1 kHz sine. So the generator
@@ -262,7 +262,7 @@ its front panel:
 - **The knob** sets the setpoint of the mode, in its unit; for CR it turns
   in decades. Turning shows the setpoint with `SET` blinking.
 - **IN** switches the input; it is always off when the load is opened.
-  **E-Stop** and **ALL OFF** in the status line switch it off too.
+  **E-Stop**, on the front and in the status line, switches it off too.
 
 With the source of 12 V behind 0.5 Ω: CC 2 A gives 11 V, CV 10 V draws 4 A,
 CR 5.5 Ω draws 2 A; CV above the source's voltage draws nothing, CP takes
@@ -275,9 +275,9 @@ input on again. Its values are `U`, `I` and `P`, as a meter's.
 A relay card to try the alarms and scripts that switch a pump or a lamp
 before the card is on the bench: *Add device*, the tile **Simulated**, in
 its list **Relay card**. It has 1 to 20 relays (4 at first); they switch at
-once, nothing is behind them. Each relay is a value, 1 on and 0 off, named
-as the relay, for the graph, the table, alarms and other nodes; an alarm can
-switch it ([Alarms](alarms.md)).
+once, nothing is behind them. The first 16 relays are values too, 1 on and 0
+off, named as the relay, for the graph, the table, alarms and other nodes; an
+alarm can switch any of them ([Alarms](alarms.md)).
 
 **The LCD is the front:** one tile per relay, with its number and name and
 its state - `ON` lit, `OFF` as a ghost. Up to 4 relays stand in one row
@@ -289,22 +289,22 @@ name only where it fits (else in the tile's tooltip).
   with the focus frame (the arrow keys move it, F2 renames). Off never
   asks. On asks first when *Ask before a relay goes on* is ticked in the
   settings, unless **ARM** is on or the relay is left out of the question.
-- **ALL OFF** switches every relay shown off, but for those exempted - a
-  fan that must keep running. **E-Stop**, and the emergency off in the
-  status line (Ctrl+Pause), switch every relay off, the exempted ones too.
+- **All off** switches every relay shown off, but for those exempted - a
+  fan that must keep running. **E-Stop**, on the card and in the status line
+  (Ctrl+Pause), switches every relay off, the exempted ones too.
 - **The status row** above the tiles shows `ARM`, the relays that failed
   (`ERR 1`) and those exempted (`⊘ 2`).
 - **A tile's states** are told apart without colour too: `? --` in a
   dashed frame while it is not known (a real card before its first answer),
   blinking while a request waits for the card's answer, `ERR` when it was
   not switched (the reason in the status line and the tooltip), `⊘` before
-  the state when ALL OFF leaves it.
-- **The right click** on a tile: *Rename...*, *Exempt from ALL OFF*, *Ask
+  the state when *All off* leaves it.
+- **The right click** on a tile: *Rename...*, *Exempt from “All off”*, *Ask
   before on* and *Hide*.
 
 Its settings (the gear) have the name, the number of relays, *Ask before a
 relay goes on*, and a row per relay: name (empty: R1, R2 ...), shown,
-exempted from ALL OFF, asked before on. Every relay is off when the card is
+exempted from *All off*, asked before on. Every relay is off when the card is
 opened.
 
 ## Integral

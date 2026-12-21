@@ -13,7 +13,7 @@ class QLineEdit;
 
 /// The relays of a card in its settings, one row each: its number, its
 /// name (empty: the card's own, "R1"), shown on the front, exempted from
-/// ALL OFF, asked before on. At least one relay stays shown.
+/// All off, asked before on. At least one relay stays shown.
 class RelayChannelsEditor : public QWidget
 {
   Q_OBJECT

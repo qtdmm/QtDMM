@@ -579,7 +579,7 @@ void MeterController::setupPowerSupply()
   }
   if (m_dmm)   // a node's card is the node's (setScpiRelayCard())
     m_scpiDevice->setRelayCard(m_relays);   // ROUTe, OUTPut
-  // whichever it is: for the emergency off (ALL OFF, Ctrl+Pause, closing
+  // whichever it is: for the emergency off (E-Stop in the status bar, Ctrl+Pause, closing
   // the bench); it leaves the registry on its own when deleted (R21-01)
   OutputRegistry::instance().add(m_powerSupply);
   OutputRegistry::instance().add(m_generator);

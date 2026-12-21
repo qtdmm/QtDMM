@@ -177,11 +177,11 @@ QMenu *RelayFrontPanel::makeTileMenu(int k, QWidget *parent)
   QAction *rename = menu->addAction(tr("&Rename..."));
   rename->setObjectName("ui_relayRename");
   connect(rename, &QAction::triggered, this, [this, ch] { this->rename(ch); });
-  QAction *stays = menu->addAction(tr("&Exempt from ALL OFF"));
+  QAction *stays = menu->addAction(tr("&Exempt from “All off”"));
   stays->setObjectName("ui_relayStays");
   stays->setCheckable(true);
   stays->setChecked(s.stays);
-  stays->setToolTip(tr("ALL OFF leaves it as it is (a fan); the emergency off switches it off all the same"));
+  stays->setToolTip(tr("“All off” leaves it as it is (a fan); the emergency off switches it off all the same"));
   connect(stays, &QAction::toggled, this, [this, ch](bool on)
   {
     changeSettings(ch, [on](RelayCard::ChannelSettings &c) { c.stays = on; });
@@ -198,7 +198,7 @@ QMenu *RelayFrontPanel::makeTileMenu(int k, QWidget *parent)
   QAction *hide = menu->addAction(tr("&Hide"));
   hide->setObjectName("ui_relayHide");
   hide->setEnabled(m_shown.size() > 1);   // one stays shown
-  hide->setToolTip(tr("Gone from the front, the values and ALL OFF; the settings show it again"));
+  hide->setToolTip(tr("Gone from the front, the values and “All off”; the settings show it again"));
   connect(hide, &QAction::triggered, this, [this, ch]
   {
     changeSettings(ch, [](RelayCard::ChannelSettings &c) { c.shown = false; });

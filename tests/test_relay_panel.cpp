@@ -151,6 +151,9 @@ void testSmallTiles()
   const int off = inkIn(lcd, 3);
   const int on = inkIn(lcd, 4);
   check(!lcd.namesShown() && off > 12, QString("20 small tiles: off is a ring that can be seen, %1 pixels").arg(off));
+  lcd.setTiles(tiles.first(12));
+  lcd.resize(420, 260);
+  check(lcd.namesShown() && inkIn(lcd, 3) > off, QString("12 tiles: with their names, the ring at the right, %1 pixels").arg(inkIn(lcd, 3)));
   check(on > off * 3 / 2, QString("on is filled: %1 against %2").arg(on).arg(off));
 }
 

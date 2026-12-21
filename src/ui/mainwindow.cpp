@@ -2520,12 +2520,13 @@ void MainWindow::createStatusBar()
   });
 
   // the emergency off: red, at the right, while a device with outputs
-  // (power supply, generator) is open; Ctrl+Pause from every window
+  // (power supply, generator, load, relay card) is open; Ctrl+Pause from every window
   m_allOffButton = new QToolButton(statusBar());
   m_allOffButton->setObjectName("allOffButton");
-  m_allOffButton->setText(tr("ALL OFF"));
-  m_allOffButton->setToolTip(tr("Every output off: all power supplies and generators, also those set by a logic node "
-                                "(Ctrl+Pause)"));
+  // the same word as on the fronts; "All off" there spares exempted relays
+  m_allOffButton->setText(QCoreApplication::translate("PsuFrontPanel", "E-Stop"));
+  m_allOffButton->setToolTip(tr("The emergency off (Ctrl+Pause): every output of all power supplies, generators, loads and "
+                                "relay cards, also those set by a logic node and relays exempted from “All off”"));
   m_allOffButton->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white)
                                 + QStringLiteral(" QToolButton { font-weight: bold; padding: 1px 8px; }"));
   m_allOffButton->setVisible(OutputRegistry::instance().count() > 0);
