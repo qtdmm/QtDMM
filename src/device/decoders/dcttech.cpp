@@ -27,18 +27,6 @@ DecoderDcttech::DecoderDcttech(FrameFormat::DataFormat df) : RelayDecoder(df)
   m_name = "DcttechRelay";
 }
 
-int DecoderDcttech::relaysOf(const QString &name)
-{
-  QString n = name.trimmed();
-  if (n.endsWith(QLatin1String(" *")))
-    n.chop(2);
-  qsizetype digits = n.size();
-  while (digits > 0 && n[digits - 1].isDigit())
-    --digits;
-  const int relays = n.mid(digits).toInt();
-  return relays <= kMaxRelays ? relays : 0;
-}
-
 void DecoderDcttech::setModel(const QString &model)
 {
   const int relays = relaysOf(model);

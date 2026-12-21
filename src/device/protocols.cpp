@@ -105,6 +105,7 @@ const std::vector<ProtocolInfo> &protocols()
     { FrameFormat::DevantechEth,          "DevantechEth",          QT_TRANSLATE_NOOP("Protocols", "variable bytes binary, polled over TCP, relay card (Devantech ETH/WIFI)"), "", "TCP", make<DecoderDevantech> },
     { FrameFormat::DcttechRelay,          "DcttechRelay",          QT_TRANSLATE_NOOP("Protocols", "8 bytes binary, polled over USB-HID, relay card (dcttech USBRelay)"), "", "USB-HID (relay card)", make<DecoderDcttech> },
     { FrameFormat::IcstationRelay,        "IcstationRelay",        QT_TRANSLATE_NOOP("Protocols", "1 byte binary, sent only, relay module (ICStation ICSE012A/013A/014A)"), "", "", make<DecoderIcstation> },
+    { FrameFormat::LcusRelay,             "LcusRelay",             QT_TRANSLATE_NOOP("Protocols", "4 bytes binary, polled, relay module (LC Tech LCUS)"), "", "", make<DecoderLcus> },
   };
   return table;
 }

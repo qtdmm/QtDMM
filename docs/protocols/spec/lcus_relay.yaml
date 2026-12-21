@@ -1,0 +1,17 @@
+protocol: LcusRelay
+decoder: src/device/decoders/lcus.cpp
+devices: [LC Tech LCUS-1 *, LC Tech LCUS-2 *, LC Tech LCUS-4 *, LC Tech LCUS-8 *]
+frames_per_reading: 1
+sources:
+  - "TestController device definition LC Tech LCUS-x 1.03 by Flash2b (tested there on LCUS-2 and LCUS-4)"
+
+# USB relay modules with a CH340, serial 9600 8N1. Four bytes, the last is the
+# sum of the three before (low byte):
+#
+#   A0 n 00 sum   -> nothing           relay n (from 1) off
+#   A0 n 01 sum   -> nothing           relay n on
+#   A0 n 05 sum   -> A0 n 00|01 sum    how is relay n
+#
+# QtDMM asks one relay after the other and gives a reading when all have
+# answered; hence no vectors, tests/test_lcus.cpp plays the module.
+vectors: []

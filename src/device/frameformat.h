@@ -130,6 +130,7 @@ public:
     DevantechEth,
     DcttechRelay,
     IcstationRelay,
+    LcusRelay,
     EndOfList              // new stuff always before!
   };
 

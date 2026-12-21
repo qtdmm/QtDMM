@@ -652,6 +652,19 @@ them.
 Other devices with the same USB numbers are left alone. Made from libsigrok;
 no card has been tried yet (the `*`).
 
+### USB relay modules (LC Tech LCUS)
+
+The LCUS-1, -2, -4 and -8 and their many clones show up as a USB serial port
+with a CH340 chip: *Add device → Cable*, their port, then the model by hand.
+They have the front of the other cards; a relay counts as switched when the
+module says so, and one after the other is asked all the time.
+
+If the status line says *Timeout*, the module may be one of the older ones
+that switch but do not answer; QtDMM does not support those.
+
+Made from TestController's description; no module has been tried yet (the
+`*`).
+
 ### USB relay modules (ICStation)
 
 The ICSE013A (2 relays), ICSE012A (4) and ICSE014A (8) are serial devices:

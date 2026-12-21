@@ -32,6 +32,20 @@ public:
   /// false: it runs since before.
   virtual void start(bool poweredOn) { Q_UNUSED(poweredOn); }
 
+  /// The relays of a model whose name ends with their number, a USB product
+  /// name too ("dcttech USBRelay4 *" 4); 0 for none or more than @p most.
+  static int relaysOf(const QString &name, int most = 8)
+  {
+    QString n = name.trimmed();
+    if (n.endsWith(QLatin1String(" *")))
+      n.chop(2);
+    qsizetype digits = n.size();
+    while (digits > 0 && n[digits - 1].isDigit())
+      --digits;
+    const int relays = n.mid(digits).toInt();
+    return relays <= most ? relays : 0;
+  }
+
 Q_SIGNALS:
   /// After each read of the outputs: one bit per output. @p settled: those
   /// the read was asked for after the last request to them; it says nothing
