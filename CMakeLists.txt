@@ -399,6 +399,9 @@ endif()
 ## otherwise read them in the system code page and mangle those literals
 if(MSVC)
 	add_compile_options(/utf-8)
+	# debug info in the objects; only the tests link it (/DEBUG), so that a
+	# crash in the CI names functions and lines (tests/crashtrace_win.cpp)
+	add_compile_options(/Z7)
 endif()
 
 ## compile the application
