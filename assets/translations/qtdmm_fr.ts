@@ -2906,6 +2906,24 @@
     </message>
 </context>
 <context>
+    <name>DecoderModbusRelay</name>
+    <message>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="288"/>
+        <source>this module is an %1: choose its model in the device&apos;s settings</source>
+        <translation>ce module est un %1&#xa0;: choisissez son modèle dans les réglages de l’appareil</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="371"/>
+        <source>Relay %1</source>
+        <translation>Relais %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="373"/>
+        <source>Input %1</source>
+        <translation>Entrée %1</translation>
+    </message>
+</context>
+<context>
     <name>DecoderOkSupply</name>
     <message>
         <location filename="../../src/device/decoders/oksupply.cpp" line="150"/>
@@ -3107,7 +3125,7 @@
 <context>
     <name>DeviceLibrary</name>
     <message>
-        <location filename="../../src/core/devicelibrary.cpp" line="422"/>
+        <location filename="../../src/core/devicelibrary.cpp" line="425"/>
         <source>Meter</source>
         <translation>Multimètre</translation>
     </message>
@@ -3151,209 +3169,219 @@
 <context>
     <name>DeviceSettings</name>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="516"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="525"/>
         <source>Value %1:</source>
         <translation>Valeur %1&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="68"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="69"/>
         <source>Values</source>
         <translation>Valeurs</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="76"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="77"/>
         <source>Automatic</source>
         <translation>Automatique</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="79"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="80"/>
         <source>No unit</source>
         <translation>Sans unité</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="80"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="81"/>
         <source>The unit of value %1. Automatic: the unit its label names (&quot;V:&quot;, &quot;mA:&quot;), else none. A unit chosen here takes the number as sent.</source>
         <translation>L’unité de la valeur %1. Automatique&#xa0;: l’unité que nomme son étiquette («&#xa0;V:&#xa0;», «&#xa0;mA:&#xa0;»), sinon aucune. Une unité choisie ici prend le nombre tel qu’il arrive.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="146"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="154"/>
         <source>The program the device is read through. Empty: the one installed for it.</source>
         <translation>Le programme par lequel l’appareil est lu. Vide&#xa0;: celui installé pour lui.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="147"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="155"/>
         <source>Start w&amp;hen connecting</source>
         <translation>Démarrer à la conne&amp;xion</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="149"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="157"/>
         <source>Starts the program when the device is connected and the program is not running yet (only for an address of this computer).</source>
         <translation>Démarre le programme quand l’appareil est connecté et que le programme ne tourne pas encore (seulement pour une adresse de cet ordinateur).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="153"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="161"/>
         <source>Program:</source>
         <translation>Programme&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="177"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="185"/>
         <source>not found - enter the command</source>
         <translation>introuvable – saisir la commande</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="289"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="297"/>
         <source>Manual settings</source>
         <translation>Réglages manuels</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="290"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="298"/>
         <source>All vendors</source>
         <translation>Tous les fabricants</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="516"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="525"/>
         <source>Value %1 (%2):</source>
         <translation>Valeur %1 (%2)&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="942"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="973"/>
         <source>none</source>
         <translation>aucune</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="94"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="95"/>
         <source>Relay card</source>
         <translation>Carte de relais</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="100"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="101"/>
         <source>none</source>
         <comment>no password</comment>
         <translation>aucun</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="101"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="102"/>
         <source>The TCP/IP password set in the card&apos;s own settings, not the one of its web page. Empty: the card has none. Kept with the device on this computer as plain text, not in a bench file.</source>
         <translation>Le mot de passe TCP/IP défini dans les réglages de la carte, pas celui de sa page web. Vide&#xa0;: la carte n’en a pas. Enregistré en clair avec l’appareil sur cet ordinateur, pas dans un fichier de banc.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="104"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="105"/>
         <source>Pass&amp;word:</source>
         <translation>Mot de &amp;passe&#xa0;:</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1007"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="109"/>
+        <source>The address set on the module, by its switches or its own software. Without an answer from it the device shows no data.</source>
+        <translation>L’adresse réglée sur le module, par ses interrupteurs ou son propre logiciel. Sans réponse à cette adresse, l’appareil n’affiche aucune donnée.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/devicesettings.cpp" line="111"/>
+        <source>&amp;Modbus address:</source>
+        <translation>Adresse &amp;Modbus&#xa0;:</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/devicesettings.cpp" line="1038"/>
         <source>%1 was not found or does not run. Install sigrok-cli, or set its path in the settings, page General.</source>
         <translation>%1 est introuvable ou ne fonctionne pas. Installez sigrok-cli ou indiquez son chemin dans les réglages, page Général.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1010"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1041"/>
         <source>%1 has no driver &quot;%2&quot;; see sigrok-cli --list-supported.</source>
         <translation>%1 n’a pas de pilote «&#xa0;%2&#xa0;»&#xa0;; voir sigrok-cli --list-supported.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1012"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1043"/>
         <source>%1 found.</source>
         <translation>%1 trouvé.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1022"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1053"/>
         <source>Running %1 --driver %2 --scan ...</source>
         <translation>%1 --driver %2 --scan en cours...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1044"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1075"/>
         <source>No meter answered within 30 s (a serial port without a SCPI meter keeps sigrok-cli waiting).</source>
         <translation>Aucun appareil n’a répondu en 30 s (un port série sans appareil SCPI fait attendre sigrok-cli indéfiniment).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1046"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1077"/>
         <source>Found: %1</source>
         <translation>Trouvé&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1048"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1079"/>
         <source>No meter answered.</source>
         <translation>Aucun appareil n’a répondu.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1058"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1089"/>
         <source>This QtDMM was built without Bluetooth support, so it cannot connect to this meter.</source>
         <translation>Ce QtDMM a été compilé sans prise en charge du Bluetooth, il ne peut donc pas se connecter à ce multimètre.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1064"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1095"/>
         <source>Search for the device (a few seconds)</source>
         <translation>Rechercher l’appareil (quelques secondes)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1074"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1105"/>
         <source>Pick the device or type its Bluetooth address.</source>
         <translation>Choisissez l’appareil ou saisissez son adresse Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1077"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1108"/>
         <source>Switch the meter&apos;s Bluetooth on (it shows the Bluetooth symbol) before scanning or connecting.</source>
         <translation>Activez le Bluetooth du multimètre (le symbole Bluetooth s’affiche) avant de rechercher ou de connecter.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1083"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1114"/>
         <source>The board or sensor sends BTHome v2 without encryption; no key is needed. Its values come in the order it sends them.</source>
         <translation>La carte ou le capteur envoie BTHome v2 sans chiffrement&#xa0;; aucune clé n’est nécessaire. Ses valeurs arrivent dans l’ordre où il les envoie.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1088"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1119"/>
         <source>The key is the 32-digit &quot;Encryption key&quot; VictronConnect shows under Product info, Instant readout via Bluetooth.</source>
         <translation>La clé est la «&#xa0;clé de chiffrement&#xa0;» à 32 chiffres que VictronConnect affiche sous Infos produit, Lecture instantanée via Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1101"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1132"/>
         <source>Scanning for %1 (%2 s)...</source>
         <translation>Recherche de %1 (%2 s)...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1102"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1133"/>
         <source>Scanning for BTHome devices (%1 s)...</source>
         <translation>Recherche d’appareils BTHome (%1 s)...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1103"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1134"/>
         <source>Scanning for Victron devices (%1 s)...</source>
         <translation>Recherche d’appareils Victron (%1 s)...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1116"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1147"/>
         <source>The search failed: %1</source>
         <translation>La recherche a échoué&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1121"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1152"/>
         <source>No meter found. Is its Bluetooth switched on, and no other program connected to it?</source>
         <translation>Aucun multimètre trouvé. Son Bluetooth est-il activé, et aucun autre programme n’y est-il connecté&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1122"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1153"/>
         <source>No BTHome device found. Does the board send (BTHome v2, UUID 0xFCD2)?</source>
         <translation>Aucun appareil BTHome trouvé. La carte envoie-t-elle (BTHome v2, UUID 0xFCD2)&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1123"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1154"/>
         <source>No Victron device found. Is Bluetooth on, and Instant readout enabled on the device?</source>
         <translation>Aucun appareil Victron trouvé. Le Bluetooth est-il activé, et la lecture instantanée activée sur l’appareil&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1137"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1168"/>
         <source>Load DMM description</source>
         <translation>Charger une description de multimètre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1137"/>
-        <location filename="../../src/ui/devicesettings.cpp" line="1163"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1168"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1194"/>
         <source>DMM description (*.cfg)</source>
         <translation>Description de multimètre (*.cfg)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesettings.cpp" line="1163"/>
+        <location filename="../../src/ui/devicesettings.cpp" line="1194"/>
         <source>Save DMM description</source>
         <translation>Enregistrer la description du multimètre</translation>
     </message>
@@ -3831,107 +3859,107 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="254"/>
+        <location filename="../../src/device/devicetype.cpp" line="255"/>
         <source>Handheld multimeter</source>
         <translation>Multimètre portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="255"/>
+        <location filename="../../src/device/devicetype.cpp" line="256"/>
         <source>Bench multimeter</source>
         <translation>Multimètre de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="256"/>
+        <location filename="../../src/device/devicetype.cpp" line="257"/>
         <source>Clamp meter</source>
         <translation>Pince ampèremétrique</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="257"/>
+        <location filename="../../src/device/devicetype.cpp" line="258"/>
         <source>Thermometer</source>
         <translation>Thermomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="258"/>
+        <location filename="../../src/device/devicetype.cpp" line="259"/>
         <source>Luxmeter</source>
         <translation>Luxmètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="259"/>
+        <location filename="../../src/device/devicetype.cpp" line="260"/>
         <source>Air quality meter</source>
         <translation>Mesureur de qualité de l’air</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="260"/>
+        <location filename="../../src/device/devicetype.cpp" line="261"/>
         <source>Sound level meter</source>
         <translation>Sonomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="261"/>
+        <location filename="../../src/device/devicetype.cpp" line="262"/>
         <source>Anemometer</source>
         <translation>Anémomètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="262"/>
+        <location filename="../../src/device/devicetype.cpp" line="263"/>
         <source>Tachometer</source>
         <translation>Tachymètre</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="263"/>
+        <location filename="../../src/device/devicetype.cpp" line="264"/>
         <source>Microcontroller</source>
         <translation>Microcontrôleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="264"/>
+        <location filename="../../src/device/devicetype.cpp" line="265"/>
         <source>Battery monitor</source>
         <translation>Contrôleur de batterie</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="265"/>
+        <location filename="../../src/device/devicetype.cpp" line="266"/>
         <source>Solar charge controller</source>
         <translation>Régulateur de charge solaire</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="266"/>
+        <location filename="../../src/device/devicetype.cpp" line="267"/>
         <source>Inverter</source>
         <translation>Onduleur</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="267"/>
+        <location filename="../../src/device/devicetype.cpp" line="268"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="268"/>
+        <location filename="../../src/device/devicetype.cpp" line="269"/>
         <source>Bench oscilloscope</source>
         <translation>Oscilloscope de table</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="269"/>
+        <location filename="../../src/device/devicetype.cpp" line="270"/>
         <source>Handheld oscilloscope</source>
         <translation>Oscilloscope portable</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="270"/>
+        <location filename="../../src/device/devicetype.cpp" line="271"/>
         <source>Function generator</source>
         <translation>Générateur de fonctions</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="271"/>
+        <location filename="../../src/device/devicetype.cpp" line="272"/>
         <source>Electronic load</source>
         <translation>Charge électronique</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="272"/>
+        <location filename="../../src/device/devicetype.cpp" line="273"/>
         <source>Relay card</source>
         <translation>Carte à relais</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="273"/>
+        <location filename="../../src/device/devicetype.cpp" line="274"/>
         <source>Virtual meter</source>
         <translation>Appareil virtuel</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="274"/>
+        <location filename="../../src/device/devicetype.cpp" line="275"/>
         <source>Generic</source>
         <translation>Générique</translation>
     </message>
@@ -9284,160 +9312,160 @@ Configurez à nouveau sa formule.</translation>
 <context>
     <name>MeterConnection</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="435"/>
+        <location filename="../../src/device/meterconnection.cpp" line="442"/>
         <source>Error creating port %1.</source>
         <translation>Erreur à la création du port %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="461"/>
+        <location filename="../../src/device/meterconnection.cpp" line="468"/>
         <source>Missing Permission</source>
         <translation>Permission manquante</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="467"/>
+        <location filename="../../src/device/meterconnection.cpp" line="474"/>
         <source>No such device %1.</source>
         <translation>Périphérique %1 introuvable.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="470"/>
+        <location filename="../../src/device/meterconnection.cpp" line="477"/>
         <source>Error opening %1.
 DMM connected and switched on?</source>
         <translation>Erreur à l’ouverture de %1.
 Le multimètre est-il branché et allumé&#xa0;?</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="482"/>
+        <location filename="../../src/device/meterconnection.cpp" line="489"/>
         <source>Error configuring serial port %1.</source>
         <translation>Erreur de configuration du port série %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="532"/>
+        <location filename="../../src/device/meterconnection.cpp" line="539"/>
         <source>Connecting ...</source>
         <translation>Connexion...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="552"/>
+        <location filename="../../src/device/meterconnection.cpp" line="559"/>
         <source>Waiting for %1 to start ...</source>
         <translation>En attente du démarrage de %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="568"/>
+        <location filename="../../src/device/meterconnection.cpp" line="575"/>
         <source>not connected</source>
         <translation>non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="569"/>
+        <location filename="../../src/device/meterconnection.cpp" line="576"/>
         <source>connecting ...</source>
         <translation>connexion...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="571"/>
+        <location filename="../../src/device/meterconnection.cpp" line="578"/>
         <source>no data</source>
         <translation>pas de données</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="572"/>
+        <location filename="../../src/device/meterconnection.cpp" line="579"/>
         <source>no connection</source>
         <translation>pas de connexion</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="572"/>
+        <location filename="../../src/device/meterconnection.cpp" line="579"/>
         <source>starting program ...</source>
         <translation>démarrage du programme ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="605"/>
+        <location filename="../../src/device/meterconnection.cpp" line="612"/>
         <source>Lost connection to %1.</source>
         <translation>Connexion à %1 perdue.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="378"/>
-        <location filename="../../src/device/meterconnection.cpp" line="609"/>
-        <location filename="../../src/device/meterconnection.cpp" line="703"/>
+        <location filename="../../src/device/meterconnection.cpp" line="385"/>
+        <location filename="../../src/device/meterconnection.cpp" line="616"/>
+        <location filename="../../src/device/meterconnection.cpp" line="710"/>
         <source>Retrying every %1 s.</source>
         <translation>Nouvel essai toutes les %1 s.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="179"/>
-        <location filename="../../src/device/meterconnection.cpp" line="194"/>
+        <location filename="../../src/device/meterconnection.cpp" line="180"/>
+        <location filename="../../src/device/meterconnection.cpp" line="195"/>
         <source>The device did not take a command: %1</source>
         <translation>L’appareil n’a pas accepté une commande&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="424"/>
+        <location filename="../../src/device/meterconnection.cpp" line="431"/>
         <source>No device description for &quot;%1&quot; in the folder scpi-devices.</source>
         <translation>Aucune description d’appareil pour «&#xa0;%1&#xa0;» dans le dossier scpi-devices.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="632"/>
+        <location filename="../../src/device/meterconnection.cpp" line="639"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="637"/>
-        <location filename="../../src/device/meterconnection.cpp" line="646"/>
+        <location filename="../../src/device/meterconnection.cpp" line="644"/>
+        <location filename="../../src/device/meterconnection.cpp" line="653"/>
         <source>network</source>
         <translation>réseau</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="652"/>
+        <location filename="../../src/device/meterconnection.cpp" line="659"/>
         <source>serial port</source>
         <translation>port série</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="660"/>
+        <location filename="../../src/device/meterconnection.cpp" line="667"/>
         <source>connected (%1)</source>
         <translation>connecté (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="670"/>
+        <location filename="../../src/device/meterconnection.cpp" line="677"/>
         <source>Access denied for %1.</source>
         <translation>Accès refusé pour %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="682"/>
+        <location filename="../../src/device/meterconnection.cpp" line="689"/>
         <source>Not connected</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="434"/>
+        <location filename="../../src/device/meterconnection.cpp" line="441"/>
         <source>This QtDMM was built without Bluetooth support.</source>
         <translation>Ce QtDMM a été compilé sans prise en charge du Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="712"/>
+        <location filename="../../src/device/meterconnection.cpp" line="719"/>
         <source>An answer is missing.</source>
         <translation>Il manque une réponse.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="725"/>
+        <location filename="../../src/device/meterconnection.cpp" line="732"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Connexion à %1 par Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="790"/>
+        <location filename="../../src/device/meterconnection.cpp" line="797"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envoie les données d’un %2&#xa0;: choisir ce modèle dans ses réglages</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="796"/>
+        <location filename="../../src/device/meterconnection.cpp" line="803"/>
         <source>Capture only %1</source>
         <translation>Capture seule %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="804"/>
+        <location filename="../../src/device/meterconnection.cpp" line="811"/>
         <source>Error %1</source>
         <translation>Erreur %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="583"/>
+        <location filename="../../src/device/meterconnection.cpp" line="590"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>Le câble USB répond, mais le multimètre n’envoie rien.
 Activez la sortie série du multimètre (sur les UNI-T&#xa0;: maintenez la touche RS232/USB).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="585"/>
+        <location filename="../../src/device/meterconnection.cpp" line="592"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Délai dépassé sur %1.
@@ -9473,80 +9501,80 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <translation>SCPI&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="466"/>
-        <location filename="../../src/service/metercontroller.cpp" line="469"/>
-        <location filename="../../src/service/metercontroller.cpp" line="472"/>
+        <location filename="../../src/service/metercontroller.cpp" line="467"/>
+        <location filename="../../src/service/metercontroller.cpp" line="470"/>
+        <location filename="../../src/service/metercontroller.cpp" line="473"/>
         <source>Power supply</source>
         <translation>Alimentation</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="474"/>
+        <location filename="../../src/service/metercontroller.cpp" line="475"/>
         <source>Multimeter</source>
         <translation>Multimètre</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="478"/>
-        <location filename="../../src/service/metercontroller.cpp" line="484"/>
+        <location filename="../../src/service/metercontroller.cpp" line="479"/>
+        <location filename="../../src/service/metercontroller.cpp" line="485"/>
         <source>Generator</source>
         <translation>Générateur</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="479"/>
+        <location filename="../../src/service/metercontroller.cpp" line="480"/>
         <source>Oscilloscope</source>
         <translation>Oscilloscope</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="637"/>
+        <location filename="../../src/service/metercontroller.cpp" line="638"/>
         <source>off</source>
         <translation>arrêté</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="638"/>
+        <location filename="../../src/service/metercontroller.cpp" line="639"/>
         <source>waiting</source>
         <translation>en attente</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="800"/>
+        <location filename="../../src/service/metercontroller.cpp" line="801"/>
         <source>The meter shows %1</source>
         <translation>L’appareil affiche %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="851"/>
+        <location filename="../../src/service/metercontroller.cpp" line="852"/>
         <source>already recording, the recording goes on</source>
         <translation>enregistrement déjà en cours, il continue</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="853"/>
+        <location filename="../../src/service/metercontroller.cpp" line="854"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>démarrage ignoré, l’enregistrement affiché n’est pas encore sauvegardé</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="894"/>
+        <location filename="../../src/service/metercontroller.cpp" line="895"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI&#xa0;: enregistrement sauvegardé sous %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1061"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1062"/>
         <source>%1: %2 (%3)</source>
         <translation>%1&#xa0;: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1074"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1075"/>
         <source>no scripts here</source>
         <translation>pas de scripts ici</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1083"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1084"/>
         <source>there is no such script</source>
         <translation>ce script n’existe pas</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1085"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1086"/>
         <source>run it once from Scripts first, to approve it</source>
         <translation>lancez-le d’abord une fois depuis Scripts pour l’approuver</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1087"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1088"/>
         <source>it is still running</source>
         <translation>il est encore en cours</translation>
     </message>
@@ -10745,6 +10773,11 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <source>4 bytes binary, polled, relay module (LC Tech LCUS)</source>
         <translation>4 octets binaires, interrogés, module de relais (LC Tech LCUS)</translation>
     </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="109"/>
+        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02)</source>
+        <translation>octets variables binaires, interrogés avec Modbus, module de relais (Ebyte ME31, MA01, MA02)</translation>
+    </message>
 </context>
 <context>
     <name>PsuChannelsEditor</name>
@@ -10886,12 +10919,12 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="98"/>
+        <location filename="../../src/device/meterconnection.cpp" line="99"/>
         <source>No permission to access %1.</source>
         <translation>Pas de permission d’accès à %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="102"/>
+        <location filename="../../src/device/meterconnection.cpp" line="103"/>
         <source>
 
 On this system the device is typically accessible via group &apos;%1&apos;.</source>
@@ -10900,7 +10933,7 @@ On this system the device is typically accessible via group &apos;%1&apos;.</sou
 Sur ce système, le périphérique est généralement accessible via le groupe «&#xa0;%1&#xa0;».</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="105"/>
+        <location filename="../../src/device/meterconnection.cpp" line="106"/>
         <source>
 Add your user with:
 
@@ -10911,7 +10944,7 @@ Ajoutez votre utilisateur avec&#xa0;:
 sudo pw groupmod %1 -m $USER</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="108"/>
+        <location filename="../../src/device/meterconnection.cpp" line="109"/>
         <source>
 Add your user with:
 
@@ -10922,7 +10955,7 @@ Ajoutez votre utilisateur avec&#xa0;:
 sudo usermod -aG %1 $USER</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="111"/>
+        <location filename="../../src/device/meterconnection.cpp" line="112"/>
         <source>
 
 Then log out and back in so the new group membership becomes active.</source>

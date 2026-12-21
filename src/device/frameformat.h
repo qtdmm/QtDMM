@@ -131,6 +131,7 @@ public:
     DcttechRelay,
     IcstationRelay,
     LcusRelay,
+    ModbusRelay,
     EndOfList              // new stuff always before!
   };
 

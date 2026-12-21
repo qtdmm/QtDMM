@@ -108,6 +108,7 @@ MeterSetup MeterSetup::fromKeys(const QVariantMap &keys, const QString &sigrokEx
   s.companionCommand = cfgString("Port settings/companion-command").trimmed();
   s.companionAutostart = cfgBool("Port settings/companion-autostart");
   s.password = cfgString("Port settings/password");
+  s.modbusAddress = qBound(0, cfgInt("Port settings/modbus-address", 0), 247);
   s.format = s.info.protocol;
   s.valueCount = s.info.valueCount();
 

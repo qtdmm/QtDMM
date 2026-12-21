@@ -36,6 +36,8 @@ struct MeterSetup
   bool    companionAutostart = false;
   /// The password the device asks for (a relay card's TCP/IP password), empty: none.
   QString password;
+  /// The Modbus address of a relay module (DecoderModbusRelay), 0: the one it is sold with.
+  int     modbusAddress = 0;
 
   /// Reads @p keys; @p sigrokExe is the sigrok-cli path ("Port settings/sigrok_exe",
   /// which is not one of the meter's keys).

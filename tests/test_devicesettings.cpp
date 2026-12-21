@@ -14,6 +14,7 @@
 #endif
 #include "device/dmmdecoder.h"
 #include "testutil.h"
+#include "ui/mnemoniccheck.h"
 
 static bool shown(DeviceSettings &w, const char *name)
 {
@@ -105,6 +106,21 @@ int main(int argc, char **argv)
   w.findChild<QLineEdit *>("ui_password")->setText("pear");
   w.load({{"DMM/model", "Uni-Trend UT61E"}, {"Port settings/device", "SERIAL /dev/ttyUSB0"}});
   check(!shown(w, "ui_cardGroup") && !w.keys().contains("Port settings/password"), "a meter: no password");
+
+  // 5b. a relay module on Modbus: its address instead of the password
+  {
+    auto *address = w.findChild<QSpinBox *>("ui_modbusAddress");
+    w.load({{"DMM/model", "Ebyte MA01-XXCX0080 *"}, {"Port settings/device", "SERIAL /dev/ttyUSB0"}});
+    check(shown(w, "ui_cardGroup") && shown(w, "ui_modbusAddress") && !shown(w, "ui_password") && address->value() == 32
+            && !w.keys().contains("Port settings/modbus-address"), "MA01: the address it is sold with, 32, no key");
+    w.load({{"DMM/model", "Ebyte ME31-XXAX0060 *"}, {"Port settings/device", "SERIAL /dev/ttyUSB0"}, {"Port settings/modbus-address", 7}});
+    check(address->value() == 7 && w.keys().value("Port settings/modbus-address") == 7, "ME31 with address 7");
+    w.load({{"DMM/model", "Ebyte ME31-XXAX0060 *"}, {"Port settings/device", "SERIAL /dev/ttyUSB0"}});
+    check(address->value() == 1, "the same without: 1, not the 7 of the one before");
+    w.load({{"DMM/model", "Devantech ETH008 *"}, {"Port settings/device", "TCP 192.168.0.200:17494"}});
+    check(shown(w, "ui_password") && !shown(w, "ui_modbusAddress") && !w.keys().contains("Port settings/modbus-address"),
+          "Devantech: the password again, no address");
+  }
 
   // 6. Victron: the Bluetooth group instead of the port, the key only here
   w.load({{"DMM/model", "Victron SmartShunt"}, {"Port settings/device", "ble AA:BB:CC:DD:EE:FF"},
@@ -200,6 +216,29 @@ int main(int argc, char **argv)
   check(w.keys().value("DMM/rts").toBool() && !w.keys().value("DMM/dtr").toBool(), "default: RTS on, DTR off");
   w.load({{"DMM/model", "Uni-Trend UT61E"}, {"DMM/rts", true}});
   check(!w.rts() && w.dtr(), "UT61E: RTS/DTR of the model");
+
+  // 8. the Alt letters of a relay card on the network, in every language
+  // (the translations lie beside the test)
+  for (const QString &language : { QString(), QString("de"), QString("es"), QString("fr"), QString("pl") })
+  {
+    QTranslator translator;
+    if (!language.isEmpty() && !translator.load(QCoreApplication::applicationDirPath() + "/qtdmm_" + language + ".qm"))
+    {
+      qInfo() << "no translation" << language << "here, not checked";
+      continue;
+    }
+    if (!language.isEmpty())
+      QCoreApplication::installTranslator(&translator);
+    DeviceSettings t;
+    t.show();
+    for (const auto &[model, device] : { std::pair<QString, QString> { "Ebyte ME31-XXAX0060 *", "MODBUSTCP 192.168.1.30:502" },
+                                         { "Devantech ETH008 *", "TCP 192.168.0.200:17494" } })
+    {
+      t.load({{"DMM/model", model}, {"Port settings/device", device}});
+      const QStringList letters = MnemonicCheck::window(&t);
+      check(letters.isEmpty(), "Alt letters, " + model + " " + language + ": " + letters.join("; "));
+    }
+  }
 
   if (failed)
     qWarning() << failed << "check(s) failed";

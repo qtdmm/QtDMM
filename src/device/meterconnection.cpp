@@ -49,6 +49,7 @@
 #include "device/decoders/oksupply.h"
 #include "device/decoders/owon_spm.h"
 #include "device/decoders/devantech.h"
+#include "device/decoders/modbusrelay.h"
 #include "device/decoders/rdtech.h"
 
 #include <stdio.h>
@@ -291,6 +292,12 @@ void MeterConnection::setPassword(const QString &password)
 {
   if (auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get()))
     relays->setPassword(password);
+}
+
+void MeterConnection::setModbusAddress(int address)
+{
+  if (auto *relays = qobject_cast<DecoderModbusRelay *>(m_decoder.get()))
+    relays->setAddress(address);
 }
 
 QList<int> MeterConnection::relayOutputs() const

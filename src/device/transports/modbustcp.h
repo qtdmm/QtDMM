@@ -25,7 +25,8 @@ protected:
   void negotiate() override {}
   /// An RTU frame (unit, PDU, CRC) as a TCP frame; empty for anything else.
   QByteArray encode(QByteArrayView data) override;
-  /// TCP frames, also split over reads, as RTU frames into the buffer.
+  /// TCP frames, also split over reads, as RTU frames into the buffer; only
+  /// the answer to the last request: an RTU frame does not tell which it answers.
   void received(const QByteArray &raw) override;
 
 private:

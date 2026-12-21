@@ -28,6 +28,7 @@ void ModbusTcpDevice::received(const QByteArray &raw)
   while (m_pending.size() >= kHeader)
   {
     const int length = quint8(m_pending[4]) << 8 | quint8(m_pending[5]);   // unit and PDU
+    const int transaction = quint8(m_pending[0]) << 8 | quint8(m_pending[1]);
     const bool modbus = m_pending[2] == 0 && m_pending[3] == 0;
     if (!modbus || length < 2 || kHeader + length > kMaxFrame)
     {
@@ -38,6 +39,8 @@ void ModbusTcpDevice::received(const QByteArray &raw)
       return;   // the rest comes with the next read
     const QByteArray unitAndPdu = m_pending.mid(kHeader, length);
     m_pending.remove(0, kHeader + length);
+    if (transaction != m_transaction)
+      continue;   // late, to a request before the last one
     QByteArray rtu = unitAndPdu;
     const quint16 crc = Modbus::crc16(rtu);
     rtu.append(char(crc & 0xFF)).append(char(crc >> 8));

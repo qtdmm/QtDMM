@@ -1,0 +1,23 @@
+protocol: ModbusRelay
+decoder: src/device/decoders/modbusrelay.cpp
+devices: [Ebyte ME31-XXAX0060 *, Ebyte ME31-XAAX0440 *, Ebyte ME31-AXAX4040 *, Ebyte ME31-AAAX2240 *, Ebyte ME31-AAAX4220 *, Ebyte MA01-XXCX0080 *, Ebyte MA02-XXCX0080 *, Ebyte MA01-AXCX4040 *, Ebyte MA02-AXCX4040 *, Ebyte MA01-XACX0440 *, Ebyte MA02-XACX0440 *, Ebyte MA01-AACX2240 *, Ebyte MA02-AACX2240 *, Ebyte MA01-AXCX4020 *, Ebyte MA02-AXCX4020 *, Ebyte MA01-XACX0420 *, Ebyte MA02-XACX0420 *, Ebyte MA01-AACX2220 *, Ebyte MA02-AACX2220 *]
+frames_per_reading: 1
+sources:
+  - "TestController device definition Ebyte ME31-DIAIDOAO 1.02 by Flash2b (tested there on ME31-XXAX0060, RTU and TCP)"
+  - "TestController device definition Ebyte MA0x-xxCXxxx0 1.07 by Flash2b (tested there on MA01-XACX0440)"
+  - "Modbus Application Protocol V1.1b3"
+
+# Modbus RTU, 9600 8N1, or Modbus TCP on port 502. Address: ME31 1, MA01/MA02
+# 32 as sold.
+#
+#   FC 01 from 0, count      -> bits     the relays
+#   FC 05 n, FF00 | 0000     -> echo     relay n (from 0) on | off
+#   FC 15 from 0, all 0      -> echo     all off
+#   FC 02 from 0, count      -> bits     the digital inputs
+#   FC 03 from 07D0, 10 | 7  -> text     the model, ME31 10 registers, MA01/MA02 7
+#
+# FC 15 is not in the sources (they switch one by one); refused or without
+# effect, QtDMM sends the offs one by one. Values: the relays, then the
+# digital inputs. The answers depend on the question before, hence no vectors;
+# tests/test_modbusrelay.cpp plays the module.
+vectors: []
