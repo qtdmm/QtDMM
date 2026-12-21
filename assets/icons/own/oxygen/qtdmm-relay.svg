@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>QtDMM relay card</title>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe6ee"/>
+    </linearGradient>
+  </defs>
+  <!-- a relay card: the coil (left) moves the contact (right) -->
+  <rect x="3" y="5" width="42" height="38" rx="4" fill="url(#paper)" stroke="#4a5a6a" stroke-width="1.2"/>
+  <path d="M8.5 17.5 H20.5 V30.5 H8.5 Z M8.5 30.5 L20.5 17.5 M14.5 10 V17.5 M14.5 30.5 V38" fill="none" stroke="#1f6fb2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24 24 H31" fill="none" stroke="#3a4652" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.5 3.5"/>
+  <path d="M38 10 V16 M38 38 V31 L29.5 17.5" fill="none" stroke="#3a4652" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
