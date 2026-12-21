@@ -103,6 +103,10 @@ public:
   /// A relay card: output @p bit on or off before the next
   /// poll; false when the decoder is none or the port closed.
   bool    queueRelay(int bit, bool on);
+  /// RelayDecoder::readsBack(), needsStart() and start().
+  bool    relaysReadBack() const;
+  bool    relaysNeedStart() const;
+  void    startRelays(bool poweredOn);
   /// A relay card's output @p bit off at once, as queueScpiOff().
   bool    queueRelayOff(int bit, bool dropWrites);
   /// The keys the meter has (DmmDecoder::keysOf());

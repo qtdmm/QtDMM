@@ -61,6 +61,15 @@ public:
   /// and the relay is not exempted.
   bool    asksBeforeOn(int ch) const { return m_confirm && settings(ch).ask; }
 
+  /// Whether the card says how its relays are; false: shown is what was
+  /// sent, whether they switched nobody knows (ICStation).
+  virtual bool readsBack() const { return true; }
+  /// Whether the card must be told to listen before a relay goes on, and
+  /// only the user knows whether it was powered on since it did (start()).
+  virtual bool needsStart() const { return false; }
+  /// The user's answer: @p poweredOn, or it runs since before.
+  virtual void start(bool poweredOn) { Q_UNUSED(poweredOn); }
+
   static QColor defaultColor(int ch);
 
 protected:

@@ -22,6 +22,7 @@ const QString kOff = QStringLiteral("OFF");
 const QString kUnknown = QStringLiteral("?");
 const QString kErr = QStringLiteral("ERR");
 const QString kArm = QStringLiteral("ARM");
+const QString kSent = QStringLiteral("SENT");
 const QString kExempt = QStringLiteral("\u2298");   // ⊘
 
 // a tile's proportions (width / height) and the status row's part of the face
@@ -121,6 +122,12 @@ void RelayLcdWidget::setExempt(int k, bool exempt)
 void RelayLcdWidget::setArmed(bool armed)
 {
   m_armed = armed;
+  update();
+}
+
+void RelayLcdWidget::setSentOnly(bool sentOnly)
+{
+  m_sentOnly = sentOnly;
   update();
 }
 
@@ -266,6 +273,8 @@ QString RelayLcdWidget::statusText() const
     parts << QStringLiteral("%1 %2").arg(kErr).arg(errors);
   if (exempt > 0)
     parts << QStringLiteral("%1 %2").arg(kExempt).arg(exempt);
+  if (m_sentOnly)
+    parts << kSent;
   return parts.join(' ');
 }
 
@@ -303,6 +312,8 @@ void RelayLcdWidget::drawStatus(QPainter &p) const
   flag(kArm, m_armed);
   flag(errors > 0 ? QStringLiteral("%1 %2").arg(kErr).arg(errors) : kErr, errors > 0);
   flag(exempt > 0 ? QStringLiteral("%1 %2").arg(kExempt).arg(exempt) : kExempt, exempt > 0);
+  if (m_sentOnly)
+    flag(kSent, true);
 }
 
 QRectF RelayLcdWidget::stateArea(const QRectF &r)
@@ -484,6 +495,8 @@ bool RelayLcdWidget::event(QEvent *e)
               : s.state == State::On      ? tr("On")
               : s.state == State::Off     ? tr("Off")
                                           : tr("Not known yet"));
+    if (m_sentOnly)
+      lines << tr("The card does not answer: shown is what was sent, not whether it switched.");
     if (s.exempt)
       lines << tr("Stays as it is with “All off”; the emergency off switches it off.");
     lines << tr("Click or Space: switch. Right click: rename, exempt, hide.");

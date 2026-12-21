@@ -1,0 +1,24 @@
+protocol: IcstationRelay
+decoder: src/device/decoders/icstation.cpp
+devices: [ICStation ICSE012A *, ICStation ICSE013A *, ICStation ICSE014A *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/icstation-usbrelay (api.c models, protocol.c commands)"
+
+# Relay modules on a USB serial port, 9600 8N1.
+#
+#   50      -> AB | AD | AC    who: ICSE012A (4 relays), ICSE013A (2), ICSE014A (8);
+#                              only after power-on
+#   51      -> nothing         start: from here on every byte is a state
+#   state   -> nothing         all relays, bit 0 = relay 1, 0 = on, the bits above
+#                              the last relay 0
+#
+# There is no way back but a power cycle, and no way to ask: a 50 or 51 to a
+# module that runs already is taken for a state. QtDMM therefore sends nothing on
+# connecting, asks the user before the first relay goes on, and shows what it
+# sent. After 50 it waits half a second: no answer means that the module runs,
+# and the wanted state goes at once.
+#
+# Nothing comes from the module that could be read as a frame, hence no
+# vectors; tests/test_icstation.cpp plays the module.
+vectors: []

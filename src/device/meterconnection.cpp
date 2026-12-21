@@ -299,6 +299,24 @@ QList<int> MeterConnection::relayOutputs() const
   return relays ? relays->outputBits() : QList<int>();
 }
 
+bool MeterConnection::relaysReadBack() const
+{
+  const auto *relays = qobject_cast<const RelayDecoder *>(m_decoder.get());
+  return !relays || relays->readsBack();
+}
+
+bool MeterConnection::relaysNeedStart() const
+{
+  const auto *relays = qobject_cast<const RelayDecoder *>(m_decoder.get());
+  return relays && relays->needsStart();
+}
+
+void MeterConnection::startRelays(bool poweredOn)
+{
+  if (auto *relays = qobject_cast<RelayDecoder *>(m_decoder.get()); relays && isOpen())
+    relays->start(poweredOn);
+}
+
 bool MeterConnection::queueRelay(int bit, bool on)
 {
   auto *relays = qobject_cast<RelayDecoder *>(m_decoder.get());

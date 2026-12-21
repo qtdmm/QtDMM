@@ -27,8 +27,29 @@ QString MeterRelayCard::ownName(int ch) const
   return ch >= 0 && ch < int(m_bits.size()) ? QStringLiteral("R%1").arg(m_bits[ch] + 1) : RelayCard::ownName(ch);
 }
 
+bool MeterRelayCard::readsBack() const
+{
+  return m_connection->relaysReadBack();
+}
+
+bool MeterRelayCard::needsStart() const
+{
+  return m_connection->relaysNeedStart();
+}
+
+void MeterRelayCard::start(bool poweredOn)
+{
+  m_connection->startRelays(poweredOn);
+}
+
 void MeterRelayCard::sendRelay(int ch, bool on)
 {
+  if (on && needsStart())
+  {
+    // an alarm, a script, SCPI: nobody there to ask
+    failRelay(ch, tr("the card is not started yet: switch a relay on its front first"));
+    return;
+  }
   m_link->sent();
   if (ch < 0 || ch >= int(m_bits.size()) || !m_connection->queueRelay(m_bits[ch], on))
     failRelay(ch, tr("Not connected"));
