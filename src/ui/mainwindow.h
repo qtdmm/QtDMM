@@ -204,6 +204,10 @@ protected:
   QStringList outputNames(const QList<QObject *> &devices) const;
   /// The red field in the status line with the devices that have not.
   void      showOffPending();
+  /// In the status bar until an output is asked on again.
+  void      showOffMessage(const QString &text, int ms);
+  /// Takes @p text away when the status bar still shows it.
+  void      endStatusMessage(const QString &text);
   void      placeWindow();
   /// @}
 
@@ -574,6 +578,7 @@ protected:
   ShortcutRegistry *m_shortcuts = nullptr;
   bool        m_running;
   QLabel     *m_error;
+  QString     m_offMessage;   ///< the last showOffMessage()
   QTimer      m_errorAge;   ///< a message of one line goes after a while
   QLabel     *m_info;
   QMenu      *m_menu;

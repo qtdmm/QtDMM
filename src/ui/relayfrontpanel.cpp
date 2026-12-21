@@ -9,6 +9,7 @@
 #include <QPushButton>
 #include <QToolButton>
 
+#include "core/outputregistry.h"
 #include "ui/plaintext.h"
 #include "ui/views/relaylcdwidget.h"
 
@@ -31,7 +32,9 @@ RelayFrontPanel::RelayFrontPanel(RelayCard *card, QWidget *parent)
     connect(m_card, &OutputDevice::armedChanged, this, &RelayFrontPanel::showArmed);
     connect(m_card, &OutputDevice::requestFailed, this, [this](int ch, const QString &error)
     {
-      Q_EMIT relayFailed(tr("Relay %1 (%2): %3").arg(QString::number(ch + 1), m_card->name(ch), error));
+      const QString text = tr("Relay %1 (%2): %3").arg(QString::number(ch + 1), m_card->name(ch), error);
+      m_failures.insert(ch, text);
+      Q_EMIT relayFailed(text);
     });
   }
   rebuild();
@@ -82,7 +85,7 @@ void RelayFrontPanel::rebuild()
   connect(m_emergencyStop, &QToolButton::clicked, this, [this]
   {
     if (m_card)
-      m_card->allOff(true);
+      OutputRegistry::instance().stop(m_card);
   });
   showArmed(m_card->armed());
   for (int ch : std::as_const(m_shown))
@@ -105,6 +108,8 @@ void RelayFrontPanel::showState(int ch)
       showState(c);
     return;
   }
+  if (m_failures.contains(ch) && m_card->state(ch).relay.state != SetState::Failed)
+    Q_EMIT relayFailureOver(m_failures.take(ch));
   const int k = int(m_shown.indexOf(ch));
   if (k < 0)
     return;

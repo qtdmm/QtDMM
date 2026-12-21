@@ -4,6 +4,7 @@
 
 #include <functional>
 
+#include <QHash>
 #include <QPointer>
 
 #include "core/relaycard.h"
@@ -59,6 +60,8 @@ protected:
 Q_SIGNALS:
   /// A relay did not switch: which and why, for the status bar.
   void    relayFailed(const QString &text);
+  /// What relayFailed() said with @p text is over: asked again, or it answers.
+  void    relayFailureOver(const QString &text);
 
 private:
   void            showArmed(bool armed);
@@ -71,5 +74,6 @@ private:
   QHBoxLayout    *m_row;
   QToolButton    *m_arm = nullptr;
   QToolButton    *m_emergencyStop = nullptr;
+  QHash<int, QString> m_failures;   ///< said with relayFailed(), by channel
   QList<int>      m_shown;   ///< the relay of each tile
 };

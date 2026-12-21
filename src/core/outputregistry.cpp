@@ -26,7 +26,12 @@ void OutputRegistry::add(OutputDevice *device)
   m_devices << device;
   connect(device, &QObject::destroyed, this, &OutputRegistry::forget);
   connect(device, &OutputDevice::offPendingChanged, this, &OutputRegistry::check);
-  connect(device, &OutputDevice::onRequested, this, [this] { m_allOff = false; });
+  connect(device, &OutputDevice::onRequested, this, [this, device]
+  {
+    m_allOff = false;
+    m_stopping.remove(device);
+    Q_EMIT switchedOn();
+  });
   Q_EMIT changed();
 }
 
@@ -44,6 +49,7 @@ void OutputRegistry::forget(QObject *device)
     return;
   // closed while it is awaited: nobody can say any more that all are off,
   // the others are waited for all the same (R26-15)
+  m_stopping.remove(device);
   if (m_unconfirmed.remove(device))
     m_allOff = false;
   check();
@@ -90,12 +96,31 @@ void OutputRegistry::check()
         Q_EMIT allOffConfirmed(asked);
     }
   }
+  for (const auto &p : QList<QPointer<OutputDevice>>(m_devices))
+    if (p && !p->offPending() && m_stopping.remove(p))
+      Q_EMIT stopConfirmed(p);
+  if (m_asked == 0 && m_stopping.isEmpty())
+    m_late->stop();
   Q_EMIT offPendingChanged();
+}
+
+void OutputRegistry::stop(OutputDevice *device)
+{
+  if (!device)
+    return;
+  m_stopping.remove(device);
+  device->allOff(true);
+  if (!m_devices.contains(device))
+    return;
+  m_stopping.insert(device);
+  m_late->start();
+  check();   // a simulated one has answered
 }
 
 int OutputRegistry::allOff()
 {
   int n = 0;
+  m_stopping.clear();   // said for all of them
   m_asked = 0;   // check() waits until all are asked
   for (const auto &p : m_devices)
     if (p)

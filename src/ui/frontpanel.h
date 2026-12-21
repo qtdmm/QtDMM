@@ -107,6 +107,8 @@ Q_SIGNALS:
   void        keyFailed();
   /// A relay did not switch (RelayFrontPanel::relayFailed()).
   void        relayFailed(const QString &text);
+  /// That is over (RelayFrontPanel::relayFailureOver()).
+  void        relayFailureOver(const QString &text);
   /// The gear: the settings of the meter shown (its id in My devices).
   void        settingsRequested(const QString &id);
   /// The SCPI terminal of the meter shown (its id in My devices).

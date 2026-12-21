@@ -665,12 +665,14 @@ that switch but do not answer; QtDMM does not support those.
 Made from TestController's description; no module has been tried yet (the
 `*`).
 
-### Modbus relay modules (Ebyte)
+### Modbus relay modules (Ebyte, Eletechsup)
 
 The Ebyte **ME31** modules with relays (ME31-XXAX0060, -XAAX0440, -AXAX4040,
 -AAAX2240, -AAAX4220) and the **MA01** (RS-485) and **MA02** (RS-232) ones
-have the front of the other relay cards. Their digital inputs are values too,
-1 or 0; their analog inputs are not read.
+have the front of the other relay cards, and so have the Eletechsup
+**10IOA01**, **10IOA02**, **10IOA04** and **10IOA08** (RS-485, as many inputs as
+relays). Their digital inputs are values too, 1 or 0; their analog inputs are
+not read.
 
 - **On a cable:** *Add device → Cable*, the port of the RS-485 or RS-232
   adapter, then the model by hand; 9600 baud, as they are sold.
@@ -680,13 +682,17 @@ have the front of the other relay cards. Their digital inputs are values too,
   software. With its *protocol switching* off, take the plain *TCP*
   connection instead.
 - **Modbus address:** *Relay card → Modbus address* in the device's settings.
-  An ME31 is sold with 1, an MA01 or MA02 with 32 (its switches plus one).
+  An ME31 or 10IOA is sold with 1, an MA01 or MA02 with 32 (its switches plus one).
   With a wrong address the module does not answer and the status line says
   *Timeout*.
 - **Another model than chosen:** the module says which it is; choose that one
-  in the device's settings.
+  in the device's settings. Until then the front has only the chosen model's
+  relays; the emergency off switches all of the module's off.
 - A module can be set to switch its outputs by its own inputs. The front shows
   that, but QtDMM cannot keep such a relay off.
+- **10IOA:** the module takes all its relays in one command. QtDMM reads them
+  right before, so one switched by something else stays as it is; only if
+  that happens in the same moment, it is put back.
 
 One device per port: QtDMM does not share an RS-485 line between several
 modules. Made from TestController's descriptions; no module has been tried

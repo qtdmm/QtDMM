@@ -185,6 +185,45 @@ int main(int argc, char **argv)
       QObject::disconnect(c);
   }
 
+  // the E-Stop of one device: only that one, said for it alone
+  {
+    int all = 0, late = 0, on = 0;
+    QList<QObject *> stopped;
+    auto c1 = QObject::connect(&reg, &OutputRegistry::allOffConfirmed, [&all](int) { ++all; });
+    auto c2 = QObject::connect(&reg, &OutputRegistry::allOffLate, [&late] { ++late; });
+    auto c3 = QObject::connect(&reg, &OutputRegistry::stopConfirmed, [&stopped](QObject *d) { stopped << d; });
+    auto c4 = QObject::connect(&reg, &OutputRegistry::switchedOn, [&on] { ++on; });
+    supply->requestOutput(0, true);
+    gen->requestOutput(0, true);
+    check(on == 2, "asked on: said each time");
+    reg.stop(supply.get());
+    check(stopped == QList<QObject *>{ supply.get() } && all == 0 && !supply->state(0).output && gen->state(0).output,
+          "stop: the supply off and said so, the generator stays");
+    waitFor([] { return false; }, OutputRegistry::kConfirmMs + 300);
+    check(late == 0 && stopped.size() == 1, "stop: confirmed, never late");
+    supply->requestOutput(0, true);
+    supply->deaf = true;
+    reg.stop(supply.get());
+    check(waitFor([&] { return late == 1; }, 4000) && stopped.size() == 1, "stop: silent, said to be late");
+    supply->deaf = false;
+    check(waitFor([&] { return stopped.size() == 2; }, 2000), "stop: it answers, confirmed");
+    supply->requestOutput(0, true);
+    supply->deaf = true;
+    reg.stop(supply.get());
+    supply->requestOutput(0, true);
+    check(stopped.size() == 2 && !supply->offPending(), "stop: on again meanwhile, nothing said");
+    reg.stop(supply.get());
+    reg.allOff();
+    supply->deaf = false;
+    check(waitFor([&] { return all == 1; }, 2000) && stopped.size() == 2, "stop, then all off: said once, for all");
+    TestSupply stranger;
+    stranger.force(0, true);
+    reg.stop(&stranger);
+    check(!stranger.state(0).output && stopped.size() == 2, "one not in the registry goes off, nothing said");
+    for (const auto &c : { c1, c2, c3, c4 })
+      QObject::disconnect(c);
+  }
+
   // gone: destroyed or removed
   changes = 2;
   gen.reset();

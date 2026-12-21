@@ -293,6 +293,7 @@ void FrontPanel::followOutputs()
   {
     auto *front = new RelayFrontPanel(relays, this);
     connect(front, &RelayFrontPanel::relayFailed, this, &FrontPanel::relayFailed);
+    connect(front, &RelayFrontPanel::relayFailureOver, this, &FrontPanel::relayFailureOver);
     m_output = front;
     // relays hidden or shown: another grid, other proportions
     connect(relays, &RelayCard::settingsChanged, m_output, [this] { Q_EMIT keysChanged(); });

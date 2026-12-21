@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cmath>
 
+#include "core/outputregistry.h"
 #include "ui/controlbar.h"
 #include "ui/rotaryknob.h"
 #include "ui/plaintext.h"
@@ -262,7 +263,7 @@ void PsuFrontPanel::rebuild()
       for (Strip &strip : m_strips)
         strip.hasPending = strip.hasPendingCurrent = false;
       stopSending();
-      m_supply->allOff();
+      OutputRegistry::instance().stop(m_supply);
     });
   }
   showArmed(m_supply->armed());

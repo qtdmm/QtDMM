@@ -792,7 +792,7 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
     Q_EMIT response(*r);
     for (const DmmDecoder::DmmChannel &c : r->channels)
       Q_EMIT value(c.dval, c.val, c.unit, c.special, r->range, r->hold, r->showBar, c.id);
-    setState(LinkState::Connected, !r->error.isEmpty() ? QString("%1 %2").arg(r->error, deviceName())
+    setState(LinkState::Connected, !r->error.isEmpty() ? QString("%1 (%2)").arg(r->error, deviceName())
                                    : !m_otherModels.isEmpty()
                                      ? tr("%1 sends the data of a %2: choose that model in its settings")
                                          .arg(deviceName(), m_otherModels.join(QLatin1String(" / ")))
