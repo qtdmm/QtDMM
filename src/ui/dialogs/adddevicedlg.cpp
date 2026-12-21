@@ -447,9 +447,9 @@ QWidget *AddDeviceDlg::buildKindPage()
          "and gives the voltage, current and power a meter at its input reads.</p>"
          "<p><b>Example:</b> try a battery discharge test before the load is on the bench.</p>") },
     { SimKinds, SimulatedRelay, "qtdmm-relay", tr("Simulate"), tr("Relay card"),
-      tr("<p>A card with 1 to 20 relays, each a tile on its front: a click switches it. Each relay is a value "
-         "(1 on, 0 off) for the graph, alarms and other nodes, and an alarm can switch it.</p>"
-         "<p>ALL OFF leaves the relays you exempt as they are (a fan); the emergency off switches them all off.</p>"
+      tr("<p>A card with 1 to 20 relays, each a tile on its front: a click switches it. The first 16 relays "
+         "are values too (1 on, 0 off) for the graph, alarms and other nodes; an alarm can switch any of them.</p>"
+         "<p>“All off” leaves the relays you exempt as they are (a fan); the emergency off switches them all off.</p>"
          "<p><b>Example:</b> try the alarms that switch a pump before the card is on the bench.</p>") },
     { NodeKinds, Calculated, "qtdmm-calculated", tr("Calculate"), tr("Formula"),
       tr("<p>Computes up to 16 values from the readings of your devices with formulas of your own: "

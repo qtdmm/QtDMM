@@ -420,7 +420,7 @@ file has a command for.
 
 Setting needs `uMax` and `iMax` of every channel, `voltage` and all three of
 `output`. Without one of them the supply is only measured, and the log says
-which one is missing. Switching an output on asks first, or ARM; ALL OFF and
+which one is missing. Switching an output on asks first, or ARM; E-Stop and
 Ctrl+Pause switch it off.
 
 Try a new file with nothing connected to the supply, and compare its display
@@ -491,7 +491,7 @@ Setting needs `set`, all three of `input` and at least one setpoint, each
 setpoint with its word and its rating in every channel (`iMax`, `uMax`,
 `rMax`, `pMax`). Leave out the setpoint of a mode whose rating you do not
 know; with one missing the load is only measured, and the log says which.
-Switching the input on asks first, or ARM; ALL OFF and Ctrl+Pause switch it
+Switching the input on asks first, or ARM; E-Stop and Ctrl+Pause switch it
 off.
 
 **From TestController:** its device files (folder `Devices`) describe many
@@ -562,7 +562,7 @@ Schwarz HMC804x, NGE102B/103B and HMP2020-4040 connect over USB as
 values (12 on the HMP4040). Their front panel in QtDMM shows all channels
 and sets each one's voltage and current limit, its output (ON asks first,
 or ARM), the OVP threshold (Rigol also OCP) and shows CV/CC on a Rigol;
-every setting is read back from the supply. ALL OFF and Ctrl+Pause switch
+every setting is read back from the supply. E-Stop and Ctrl+Pause switch
 their outputs off too. QtDMM sends no remote command, the keys on the
 supply stay usable.
 
@@ -582,7 +582,7 @@ the Rigols without the A). Voltage, current and power are their values. The
 front panel in QtDMM chooses the mode, sets its current, voltage, resistance
 or power and switches the input (IN asks first, or ARM; so does another mode
 while the input is on). Every setting is read back from the load, and what is
-changed on the load shows in QtDMM. ALL OFF and Ctrl+Pause switch the input
+changed on the load shows in QtDMM. E-Stop and Ctrl+Pause switch the input
 off too.
 
 QtDMM leaves the ranges as chosen on the load. With another mode chosen there
@@ -614,13 +614,13 @@ model.
 - **Relays:** named as the card numbers them (R1 ... R8; the ETH484 has
   R1-R4 and the outputs R9-R16). A relay counts as switched when the card
   gives it back; one switched on the card's web page shows a moment later.
-  The names, the relays exempted from ALL OFF and those not asked for are
+  The names, the relays exempted from *All off* and those not asked for are
   stored with the device in *My devices*; the right click on a tile sets
   them, *Show all relays* brings hidden ones back.
 - **Values:** each relay 1 or 0, then the digital inputs (1/0) and the
   analog inputs as the card's raw counts (the full scale differs by model).
   At most 16 values: on the ETH8020 and ETH1610 the relays first.
-- **Before on:** a question, or ARM. **ALL OFF** leaves exempted relays
+- **Before on:** a question, or ARM. **All off** leaves exempted relays
   alone, the emergency off switches every relay off: with one command, or
   relay after relay while a hidden one is on.
 - **Password:** with a TCP/IP password set on the card, enter it in the
@@ -646,7 +646,7 @@ them.
 - **Serial number:** QtDMM finds the card by it when it is plugged into
   another USB port. Another card is never switched in its place: with a
   different number, or with two cards of the same number, connecting says so.
-- **Before on, ALL OFF, emergency off, names:** as with the [network
+- **Before on, All off, E-Stop, names:** as with the [network
   cards](#relay-cards-devantech-eth-and-wifi).
 
 Other devices with the same USB numbers are left alone. Made from libsigrok;

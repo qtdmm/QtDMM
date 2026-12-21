@@ -20,7 +20,7 @@
 ///   name only where it fits (else in the tooltip). Unknown is "? --" in a
 ///   dashed frame, so it is not taken for off without colour either; a
 ///   request sent and not confirmed blinks, at most kPendingBlink; ERR in
-///   the tile when it failed; ⊘ before the state when ALL OFF leaves it.
+///   the tile when it failed; ⊘ before the state when All off leaves it.
 /// - **Status row:** ARM, the errors (ERR n) and the exempted relays (⊘ n),
 ///   readable with 20 small tiles too.
 class RelayLcdWidget : public ChannelLcdPanel
@@ -50,7 +50,7 @@ public:
   /// A request sent and not confirmed yet: the state blinks, at most kPendingBlink.
   void setPending(int k, bool pending);
   void setError(int k, const QString &error);
-  /// Left on by ALL OFF: ⊘ before the state.
+  /// Left on by All off: ⊘ before the state.
   void setExempt(int k, bool exempt);
   void setArmed(bool armed);
 
@@ -115,7 +115,8 @@ private:
   static QRectF stateArea(const QRectF &r);
   double stateFont(const QRectF &r) const;
   static double compactFont(const QRectF &r);
-  void   drawCompact(QPainter &p, int k, const QRectF &r) const;
+  static double compactNameFont(const QRectF &r);
+  void   drawCompact(QPainter &p, int k, const QRectF &tile) const;
   void   drawDot(QPainter &p, const QRectF &circle, bool on) const;
 
   QList<Shown> m_tiles;

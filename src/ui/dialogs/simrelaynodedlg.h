@@ -15,7 +15,7 @@ class RelayChannelsEditor;
 /// The settings of a simulated relay card (SimRelayNode), "Simulate →
 /// Relay card" in the assistant and its gear: its name, how many relays (1
 /// to 20), whether a relay goes on only after a question or ARM, and the
-/// relays (RelayChannelsEditor: name, shown, exempted from ALL OFF, asked
+/// relays (RelayChannelsEditor: name, shown, exempted from All off, asked
 /// before on). The relays' states stay as they were.
 class SimRelayNodeEditor : public NodeEditor
 {

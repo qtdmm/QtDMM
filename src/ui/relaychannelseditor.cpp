@@ -24,8 +24,8 @@ RelayChannelsEditor::RelayChannelsEditor(QWidget *parent) : QWidget(parent), m_g
   };
   head(Number, tr("Relay"), QString());
   head(Name, tr("Name"), tr("On the tile, in the values and alarms; empty: the card's own (R1)"));
-  head(Shown, tr("Shown"), tr("On the front, as a value and for ALL OFF; at least one relay stays shown"));
-  head(Stays, tr("Exempt from ALL OFF"), tr("ALL OFF leaves it as it is (a fan); the emergency off switches it off all the same"));
+  head(Shown, tr("Shown"), tr("On the front, as a value and for “All off”; at least one relay stays shown"));
+  head(Stays, tr("Exempt from “All off”"), tr("“All off” leaves it as it is (a fan); the emergency off switches it off all the same"));
   head(Ask, tr("Ask before on"), tr("A click switches it on only after a question, unless ARMed; off never asks"));
   m_grid->setColumnStretch(Name, 1);
 }

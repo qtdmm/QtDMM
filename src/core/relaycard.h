@@ -14,7 +14,7 @@
 /// - **State:** a request is sent and counts when the card gives it back
 ///   (confirmRelay()); without an answer within confirmTimeout() it failed.
 ///   Before the first read-back, and without a connection, it is not known.
-/// - **ALL OFF:** every relay shown goes off, but for those the user
+/// - **All off:** every relay shown goes off, but for those the user
 ///   exempted (ChannelSettings::stays): off is not the safe state of a fan.
 ///   The emergency off (OutputRegistry, E-Stop) drops them all the same.
 /// - **Before on:** a question or ARM, which the user can turn off for a
@@ -34,7 +34,7 @@ public:
   struct ChannelSettings : SettingsCommon   // shown, color
   {
     QString name;                ///< empty: the card's
-    bool    stays = false;       ///< left as it is by ALL OFF
+    bool    stays = false;       ///< left as it is by All off
     bool    ask = true;          ///< asked before on while the card asks (confirm())
     bool    operator==(const ChannelSettings &o) const
     { return shown == o.shown && color == o.color && name == o.name && stays == o.stays && ask == o.ask; }
@@ -68,7 +68,7 @@ protected:
   /// @{
   /// Switch relay @p ch; answer with confirmRelay() or failRelay().
   virtual void sendRelay(int ch, bool on) = 0;
-  /// Relay @p ch off, before anything else; @p dropOthers: ALL OFF runs,
+  /// Relay @p ch off, before anything else; @p dropOthers: All off runs,
   /// requests waiting may go.
   virtual void sendRelayOff(int ch, bool dropOthers) { Q_UNUSED(dropOthers); sendRelay(ch, false); }
   void    confirmRelay(int ch, bool on);

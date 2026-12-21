@@ -15,15 +15,15 @@ class RelayLcdWidget;
 
 /// The front of a relay card (RelayCard): the LCD is the controls - one
 /// tile per relay shown (RelayLcdWidget), a click or Space switches it -
-/// and below it one row: ARM (while the card asks before on), ALL OFF and
+/// and below it one row: ARM (while the card asks before on), All off and
 /// E-Stop.
 ///
 /// - **On** asks first, unless ARMed or the card or the relay is told not
 ///   to (RelayCard::asksBeforeOn()); **off** never asks.
-/// - **ALL OFF** leaves the relays exempted (ChannelSettings::stays) as
+/// - **All off** leaves the relays exempted (ChannelSettings::stays) as
 ///   they are; **E-Stop** switches every relay shown off.
 /// - **A tile's menu** (tileMenu(), the LCD's context menu on a tile):
-///   rename, exempt from ALL OFF, ask before on, hide.
+///   rename, exempt from All off, ask before on, hide.
 class RelayFrontPanel : public OutputFront
 {
   Q_OBJECT
