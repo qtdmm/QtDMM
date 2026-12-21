@@ -341,6 +341,7 @@ void DecoderModbusRelay::connectionClosed()
   m_writes.clear();
   m_off = m_offTold = m_sentOn = m_allOffTried = m_dropped = 0;
   m_everything = false;
+  m_moreTold = false;
   m_oneByOne = false;
   m_readDue = false;
   m_late = 0;
@@ -457,12 +458,14 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
   quint32 states = 0;
   quint32 open = 0;
   bool held = false;
+  quint32 leftOn = 0;
   {
     const QMutexLocker lock(&m_mutex);
     states = bitsOf(answer, relayCount());
     m_relays = states;
     m_relaysKnown = true;
     m_fresh = true;
+    m_moreTold = m_moreTold || (m_offTold & moreBits());
     m_offTold = 0;
     m_sentOn = 0;
     if (!(states & m_allOffTried))
@@ -476,15 +479,26 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
       m_everything = false;
       m_off &= ~moreBits();
     }
+    m_moreTold = m_moreTold && m_everything;
+    if (m_moreTold)
+      leftOn = states & moreBits();
     open = m_off;
     for (const Write &w : std::as_const(m_writes))
       open |= 1u << w.bit;
   }
-  Q_EMIT relayStates(states, held ? 0 : ~open);
+  Q_EMIT relayStates(states, ~open, held);
   m_repeated = false;
   DmmResponse r = reading();
   if (!m_other.isEmpty())
     r.error = otherModel();
+  if (leftOn)
+  {
+    QStringList names;
+    for (int bit = 0; bit < 32; ++bit)
+      if (leftOn & (1u << bit))
+        names << tr("Relay %1").arg(bit + 1);
+    r.error = tr("still on: %1. This module is an %2, not the model chosen").arg(names.join(QLatin1String(", ")), m_other);
+  }
   return r;
 }
 

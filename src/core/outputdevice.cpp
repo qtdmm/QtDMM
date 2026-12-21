@@ -234,6 +234,11 @@ void OutputDevice::confirmOutput(int ch, bool on)
 {
   if (!on)
     m_off->confirmed(ch);
+  showOutput(ch, on);
+}
+
+void OutputDevice::showOutput(int ch, bool on)
+{
   if (!valid(ch) || common(ch).output == on)
     return;
   common(ch).output = on;
