@@ -26,6 +26,10 @@ public:
   /// What the card said it is, empty before: "ETH008, hardware 2, firmware 4".
   QString identity() const { return m_identity; }
 
+  bool    readsBack() const override;
+  bool    needsStart() const override;
+  void    start(bool poweredOn) override;
+
 protected:
   void    sendRelay(int ch, bool on) override;
   void    sendRelayOff(int ch, bool dropOthers) override;

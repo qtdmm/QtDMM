@@ -23,6 +23,14 @@ public:
   /// @p dropWrites: the requests still queued go. Several offs waiting go
   /// together where the protocol can.
   virtual void queueOff(int bit, bool dropWrites) = 0;
+  /// Whether relayStates() is what the card says; false: what was sent to it.
+  virtual bool readsBack() const { return true; }
+  /// Whether a relay goes on only after start(): the card has to be told to
+  /// listen, and only the user knows whether it was already.
+  virtual bool needsStart() const { return false; }
+  /// @p poweredOn: the card was plugged in anew and has to be started;
+  /// false: it runs since before.
+  virtual void start(bool poweredOn) { Q_UNUSED(poweredOn); }
 
 Q_SIGNALS:
   /// After each read of the outputs: one bit per output.

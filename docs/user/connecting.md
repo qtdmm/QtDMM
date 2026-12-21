@@ -652,6 +652,28 @@ them.
 Other devices with the same USB numbers are left alone. Made from libsigrok;
 no card has been tried yet (the `*`).
 
+### USB relay modules (ICStation)
+
+The ICSE013A (2 relays), ICSE012A (4) and ICSE014A (8) are serial devices:
+*Add device → Cable*, their port, then the model by hand. **They never say how
+their relays are**, which makes them different from the other cards:
+
+- **SENT** in the status row: a tile shows what QtDMM sent, not whether the
+  relay switched. A module that is not ready or not there looks the same.
+- **After connecting** every tile shows `? --`, and QtDMM sends nothing.
+- **The first relay switched on** asks whether the module was *just plugged in*
+  or is *already running*; it has to be started once after power-on, and
+  QtDMM cannot find out. Not sure: *Already running*. If nothing clicks then, plug the
+  module in anew, connect again and choose *Just plugged in* - on a module
+  that runs already this switches relays for a moment.
+- **The first command sets all relays:** the others go off, whatever they
+  were, also those exempted from *All off*.
+- **Alarms, scripts and SCPI** cannot switch a relay on before that question was
+  answered on the front; off always goes.
+
+For a load that must not switch by mistake take a card that answers. Made
+from libsigrok; no module has been tried yet (the `*`).
+
 ## Connecting
 
 Click **Connect** (F3) in the toolbar. QtDMM connects on its own at

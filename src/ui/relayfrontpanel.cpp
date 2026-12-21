@@ -6,6 +6,7 @@
 #include <QInputDialog>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QToolButton>
 
 #include "ui/plaintext.h"
@@ -59,6 +60,7 @@ void RelayFrontPanel::rebuild()
   for (int ch : std::as_const(m_shown))
     tiles << RelayLcdWidget::Tile{ ch + 1, m_card->name(ch) };
   m_display->setTiles(tiles);
+  m_display->setSentOnly(!m_card->readsBack());
 
   if (hasTerminal())
     m_row->addWidget(makeTerminalKey(controls()));
@@ -126,6 +128,11 @@ void RelayFrontPanel::activate(int k)
     m_card->requestOutput(ch, false);
     return;
   }
+  if (m_card->needsStart())
+  {
+    askStart(ch);   // also ARMed: a wrong guess switches relays
+    return;
+  }
   if (!m_card->asksBeforeOn(ch) || m_card->armed())
   {
     m_card->requestOutput(ch, true);
@@ -141,6 +148,35 @@ void RelayFrontPanel::activate(int k)
   {
     if (answer == QMessageBox::Yes && m_card)
       m_card->requestOutput(ch, true);
+  });
+  question->open();
+}
+
+void RelayFrontPanel::askStart(int ch)
+{
+  auto *question = new QMessageBox(QMessageBox::Question, tr("Start the relay card"),
+                                   plainText(tr("Switch relay %1 “%2” on?\n\nThis card does not say how its relays are, "
+                                                "nor whether it is ready. Was it plugged in or powered on since it was "
+                                                "last switched?").arg(ch + 1).arg(m_card->name(ch))),
+                                   QMessageBox::Cancel, window());
+  question->setInformativeText(plainText(tr("If you are not sure: “Already running”. When nothing clicks then, plug "
+                                            "the card in anew, connect again and choose “Just plugged in” - on a card "
+                                            "that runs already this switches relays for a moment. The other relays of "
+                                            "the card go off.")));
+  QPushButton *fresh = question->addButton(tr("&Just plugged in"), QMessageBox::AcceptRole);
+  QPushButton *running = question->addButton(tr("&Already running"), QMessageBox::AcceptRole);
+  fresh->setObjectName("ui_relayFresh");
+  running->setObjectName("ui_relayRunning");
+  question->setAttribute(Qt::WA_DeleteOnClose);
+  question->setDefaultButton(QMessageBox::Cancel);
+  connect(this, &QObject::destroyed, question, &QMessageBox::close);
+  connect(question, &QMessageBox::finished, this, [this, ch, question, fresh, running]
+  {
+    const QAbstractButton *clicked = question->clickedButton();
+    if (!m_card || (clicked != fresh && clicked != running))
+      return;
+    m_card->start(clicked == fresh);
+    m_card->requestOutput(ch, true);
   });
   question->open();
 }

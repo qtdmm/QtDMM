@@ -160,6 +160,18 @@ int FrameReader::ticksPerRequest() const
 
 void FrameReader::timer()
 {
+  tick();
+  if (!m_decoder || !m_port || !m_port->isOpen())
+    return;
+  if (const QByteArray own = m_decoder->ownFrame(); !own.isEmpty())
+  {
+    m_sendRequest = true;   // nothing to wait for
+    emitFrame(own, Sample::now(), QDateTime::currentMSecsSinceEpoch());
+  }
+}
+
+void FrameReader::tick()
+{
   // an output off goes before all else, whatever answer is awaited; the
   // next question a tick later, some supplies need the time
   if (m_decoder && m_port && m_port->isOpen())

@@ -2850,6 +2850,24 @@
     </message>
 </context>
 <context>
+    <name>DecoderIcstation</name>
+    <message>
+        <location filename="../../src/device/decoders/icstation.cpp" line="175"/>
+        <source>this module is an %1: choose its model in the device&apos;s settings</source>
+        <translation>ten moduł to %1: wybierz jego model w ustawieniach urządzenia</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/icstation.cpp" line="176"/>
+        <source>no relay module of ICStation answers here</source>
+        <translation>nie odpowiada tu żaden moduł przekaźników ICStation</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/icstation.cpp" line="195"/>
+        <source>Relay %1</source>
+        <translation>Przekaźnik %1</translation>
+    </message>
+</context>
+<context>
     <name>DecoderJDS6600</name>
     <message>
         <location filename="../../src/device/decoders/jds6600.cpp" line="77"/>
@@ -3806,107 +3824,107 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="252"/>
+        <location filename="../../src/device/devicetype.cpp" line="253"/>
         <source>Handheld multimeter</source>
         <translation>Multimetr ręczny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="253"/>
+        <location filename="../../src/device/devicetype.cpp" line="254"/>
         <source>Bench multimeter</source>
         <translation>Multimetr stacjonarny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="254"/>
+        <location filename="../../src/device/devicetype.cpp" line="255"/>
         <source>Clamp meter</source>
         <translation>Miernik cęgowy</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="255"/>
+        <location filename="../../src/device/devicetype.cpp" line="256"/>
         <source>Thermometer</source>
         <translation>Termometr</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="256"/>
+        <location filename="../../src/device/devicetype.cpp" line="257"/>
         <source>Luxmeter</source>
         <translation>Luksomierz</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="257"/>
+        <location filename="../../src/device/devicetype.cpp" line="258"/>
         <source>Air quality meter</source>
         <translation>Miernik jakości powietrza</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="258"/>
+        <location filename="../../src/device/devicetype.cpp" line="259"/>
         <source>Sound level meter</source>
         <translation>Miernik poziomu dźwięku</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="259"/>
+        <location filename="../../src/device/devicetype.cpp" line="260"/>
         <source>Anemometer</source>
         <translation>Anemometr</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="260"/>
+        <location filename="../../src/device/devicetype.cpp" line="261"/>
         <source>Tachometer</source>
         <translation>Tachometr</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="261"/>
+        <location filename="../../src/device/devicetype.cpp" line="262"/>
         <source>Microcontroller</source>
         <translation>Mikrokontroler</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="262"/>
+        <location filename="../../src/device/devicetype.cpp" line="263"/>
         <source>Battery monitor</source>
         <translation>Monitor baterii</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="263"/>
+        <location filename="../../src/device/devicetype.cpp" line="264"/>
         <source>Solar charge controller</source>
         <translation>Regulator ładowania solarnego</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="264"/>
+        <location filename="../../src/device/devicetype.cpp" line="265"/>
         <source>Inverter</source>
         <translation>Falownik</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="265"/>
+        <location filename="../../src/device/devicetype.cpp" line="266"/>
         <source>Power supply</source>
         <translation>Zasilacz</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="266"/>
+        <location filename="../../src/device/devicetype.cpp" line="267"/>
         <source>Bench oscilloscope</source>
         <translation>Oscyloskop stacjonarny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="267"/>
+        <location filename="../../src/device/devicetype.cpp" line="268"/>
         <source>Handheld oscilloscope</source>
         <translation>Oscyloskop ręczny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="268"/>
+        <location filename="../../src/device/devicetype.cpp" line="269"/>
         <source>Function generator</source>
         <translation>Generator funkcyjny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="269"/>
+        <location filename="../../src/device/devicetype.cpp" line="270"/>
         <source>Electronic load</source>
         <translation>Obciążenie elektroniczne</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="270"/>
+        <location filename="../../src/device/devicetype.cpp" line="271"/>
         <source>Relay card</source>
         <translation>Karta przekaźników</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="271"/>
+        <location filename="../../src/device/devicetype.cpp" line="272"/>
         <source>Virtual meter</source>
         <translation>Miernik wirtualny</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="272"/>
+        <location filename="../../src/device/devicetype.cpp" line="273"/>
         <source>Generic</source>
         <translation>Ogólny</translation>
     </message>
@@ -9265,76 +9283,76 @@ Skonfiguruj jego wzór od nowa.</translation>
 <context>
     <name>MeterConnection</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="417"/>
+        <location filename="../../src/device/meterconnection.cpp" line="435"/>
         <source>Error creating port %1.</source>
         <translation>Błąd tworzenia portu %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="443"/>
+        <location filename="../../src/device/meterconnection.cpp" line="461"/>
         <source>Missing Permission</source>
         <translation>Brak uprawnień</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="449"/>
+        <location filename="../../src/device/meterconnection.cpp" line="467"/>
         <source>No such device %1.</source>
         <translation>Brak urządzenia %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="452"/>
+        <location filename="../../src/device/meterconnection.cpp" line="470"/>
         <source>Error opening %1.
 DMM connected and switched on?</source>
         <translation>Błąd otwierania %1.
 Czy multimetr jest podłączony i włączony?</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="464"/>
+        <location filename="../../src/device/meterconnection.cpp" line="482"/>
         <source>Error configuring serial port %1.</source>
         <translation>Błąd konfiguracji portu szeregowego %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="514"/>
+        <location filename="../../src/device/meterconnection.cpp" line="532"/>
         <source>Connecting ...</source>
         <translation>Łączenie...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="534"/>
+        <location filename="../../src/device/meterconnection.cpp" line="552"/>
         <source>Waiting for %1 to start ...</source>
         <translation>Oczekiwanie na uruchomienie %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="550"/>
+        <location filename="../../src/device/meterconnection.cpp" line="568"/>
         <source>not connected</source>
         <translation>niepołączony</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="551"/>
+        <location filename="../../src/device/meterconnection.cpp" line="569"/>
         <source>connecting ...</source>
         <translation>łączenie...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="553"/>
+        <location filename="../../src/device/meterconnection.cpp" line="571"/>
         <source>no data</source>
         <translation>brak danych</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="554"/>
+        <location filename="../../src/device/meterconnection.cpp" line="572"/>
         <source>no connection</source>
         <translation>brak połączenia</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="554"/>
+        <location filename="../../src/device/meterconnection.cpp" line="572"/>
         <source>starting program ...</source>
         <translation>uruchamianie programu ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="587"/>
+        <location filename="../../src/device/meterconnection.cpp" line="605"/>
         <source>Lost connection to %1.</source>
         <translation>Utracono połączenie z %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="360"/>
-        <location filename="../../src/device/meterconnection.cpp" line="591"/>
-        <location filename="../../src/device/meterconnection.cpp" line="685"/>
+        <location filename="../../src/device/meterconnection.cpp" line="378"/>
+        <location filename="../../src/device/meterconnection.cpp" line="609"/>
+        <location filename="../../src/device/meterconnection.cpp" line="703"/>
         <source>Retrying every %1 s.</source>
         <translation>Ponowna próba co %1 s.</translation>
     </message>
@@ -9345,80 +9363,80 @@ Czy multimetr jest podłączony i włączony?</translation>
         <translation>Urządzenie nie przyjęło polecenia: %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="406"/>
+        <location filename="../../src/device/meterconnection.cpp" line="424"/>
         <source>No device description for &quot;%1&quot; in the folder scpi-devices.</source>
         <translation>Brak opisu urządzenia dla „%1” w folderze scpi-devices.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="614"/>
+        <location filename="../../src/device/meterconnection.cpp" line="632"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="619"/>
-        <location filename="../../src/device/meterconnection.cpp" line="628"/>
+        <location filename="../../src/device/meterconnection.cpp" line="637"/>
+        <location filename="../../src/device/meterconnection.cpp" line="646"/>
         <source>network</source>
         <translation>sieć</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="634"/>
+        <location filename="../../src/device/meterconnection.cpp" line="652"/>
         <source>serial port</source>
         <translation>port szeregowy</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="642"/>
+        <location filename="../../src/device/meterconnection.cpp" line="660"/>
         <source>connected (%1)</source>
         <translation>połączono (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="652"/>
+        <location filename="../../src/device/meterconnection.cpp" line="670"/>
         <source>Access denied for %1.</source>
         <translation>Odmowa dostępu do %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="664"/>
+        <location filename="../../src/device/meterconnection.cpp" line="682"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="416"/>
+        <location filename="../../src/device/meterconnection.cpp" line="434"/>
         <source>This QtDMM was built without Bluetooth support.</source>
         <translation>Ten QtDMM zbudowano bez obsługi Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="694"/>
+        <location filename="../../src/device/meterconnection.cpp" line="712"/>
         <source>An answer is missing.</source>
         <translation>Brakuje odpowiedzi.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="707"/>
+        <location filename="../../src/device/meterconnection.cpp" line="725"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Łączenie z %1 przez Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="772"/>
+        <location filename="../../src/device/meterconnection.cpp" line="790"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 wysyła dane modelu %2: wybierz ten model w jego ustawieniach</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="778"/>
+        <location filename="../../src/device/meterconnection.cpp" line="796"/>
         <source>Capture only %1</source>
         <translation>Tylko zapis ramek %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="786"/>
+        <location filename="../../src/device/meterconnection.cpp" line="804"/>
         <source>Error %1</source>
         <translation>Błąd %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="565"/>
+        <location filename="../../src/device/meterconnection.cpp" line="583"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>Kabel USB odpowiada, ale multimetr nic nie wysyła.
 Włącz wyjście szeregowe multimetru (w UNI-T: przytrzymaj przycisk RS232/USB).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="567"/>
+        <location filename="../../src/device/meterconnection.cpp" line="585"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Przekroczono czas oczekiwania na %1.
@@ -9535,7 +9553,12 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>MeterRelayCard</name>
     <message>
-        <location filename="../../src/service/meterrelaycard.cpp" line="34"/>
+        <location filename="../../src/service/meterrelaycard.cpp" line="50"/>
+        <source>the card is not started yet: switch a relay on its front first</source>
+        <translation>karta nie jest jeszcze uruchomiona: najpierw przełącz przekaźnik na jej panelu</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/meterrelaycard.cpp" line="55"/>
         <source>Not connected</source>
         <translation>Nie połączono</translation>
     </message>
@@ -10710,6 +10733,11 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
         <location filename="../../src/device/protocols.cpp" line="106"/>
         <source>8 bytes binary, polled over USB-HID, relay card (dcttech USBRelay)</source>
         <translation>8 bajtów binarnie, odpytywane przez USB-HID, karta przekaźników (dcttech USBRelay)</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="107"/>
+        <source>1 byte binary, sent only, relay module (ICStation ICSE012A/013A/014A)</source>
+        <translation>1 bajt binarnie, tylko wysyłanie, moduł przekaźników (ICStation ICSE012A/013A/014A)</translation>
     </message>
 </context>
 <context>
@@ -11924,87 +11952,116 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>RelayFrontPanel</name>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="32"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="33"/>
         <source>Relay %1 (%2): %3</source>
         <translation>Przekaźnik %1 (%2): %3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="67"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="69"/>
         <source>ARM: a click switches a relay on without asking. Not kept: off again after disconnecting, the emergency off or another bench.</source>
         <translation>ARM: kliknięcie włącza przekaźnik bez pytania. Nie jest zapamiętywane: wyłącza się po rozłączeniu, stopie awaryjnym lub innym stanowisku.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="73"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="75"/>
         <source>All off</source>
         <translation>Wszystkie wył.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="74"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="76"/>
         <source>Every relay of this card shown off, but for those exempted in their menu</source>
         <translation>Każdy widoczny przekaźnik tej karty wyłączony, poza wyłączonymi w ich menu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="77"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="79"/>
         <source>Every relay of this card off at once, the exempted ones too</source>
         <translation>Każdy przekaźnik tej karty natychmiast wyłączony, także wyłączone z WSZYSTKO OFF</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="134"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="141"/>
         <source>Relay on</source>
         <translation>Włączenie przekaźnika</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="135"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="142"/>
         <source>Switch relay %1 “%2” on?</source>
         <translation>Włączyć przekaźnik %1 „%2”?</translation>
     </message>
     <message>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="157"/>
+        <source>Start the relay card</source>
+        <translation>Uruchamianie karty przekaźników</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="158"/>
+        <source>Switch relay %1 “%2” on?
+
+This card does not say how its relays are, nor whether it is ready. Was it plugged in or powered on since it was last switched?</source>
+        <translation>Włączyć przekaźnik %1 „%2”?
+
+Ta karta nie podaje stanu przekaźników ani tego, czy jest gotowa. Czy została podłączona lub włączona od ostatniego przełączenia?</translation>
+    </message>
+    <message>
         <location filename="../../src/ui/relayfrontpanel.cpp" line="162"/>
+        <source>If you are not sure: “Already running”. When nothing clicks then, plug the card in anew, connect again and choose “Just plugged in” - on a card that runs already this switches relays for a moment. The other relays of the card go off.</source>
+        <translation>W razie wątpliwości: „Już działa”. Jeśli nic nie kliknie, podłącz kartę ponownie, połącz się jeszcze raz i wybierz „Właśnie podłączona” – na karcie, która już działa, przełącza to na chwilę przekaźniki. Pozostałe przekaźniki karty zostaną wyłączone.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="166"/>
+        <source>&amp;Just plugged in</source>
+        <translation>&amp;Właśnie podłączona</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="167"/>
+        <source>&amp;Already running</source>
+        <translation>&amp;Już działa</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="198"/>
         <source>Rename relay</source>
         <translation>Zmień nazwę przekaźnika</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="163"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="199"/>
         <source>Name of relay %1 (empty: %2):</source>
         <translation>Nazwa przekaźnika %1 (puste: %2):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="176"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="212"/>
         <source>Relay %1: %2</source>
         <translation>Przekaźnik %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="177"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="213"/>
         <source>&amp;Rename...</source>
         <translation>&amp;Zmień nazwę...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="180"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="216"/>
         <source>&amp;Exempt from “All off”</source>
         <translation>&amp;Wyłącz z „Wszystkie wył.”</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="184"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="220"/>
         <source>“All off” leaves it as it is (a fan); the emergency off switches it off all the same</source>
         <translation>„Wszystkie wył.” zostawia go bez zmian (wentylator); stop awaryjny i tak go wyłącza</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="189"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="225"/>
         <source>&amp;Ask before on</source>
         <translation>&amp;Pytaj przed włączeniem</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="198"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="234"/>
         <source>&amp;Hide</source>
         <translation>&amp;Ukryj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="201"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="237"/>
         <source>Gone from the front, the values and “All off”; the settings show it again</source>
         <translation>Znika z panelu, wartości i „Wszystkie wył.”; ustawienia pokazują go ponownie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="207"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="243"/>
         <source>&amp;Show all relays</source>
         <translation>P&amp;okaż wszystkie</translation>
     </message>
@@ -12012,37 +12069,42 @@ Następnie wyloguj się i zaloguj ponownie, aby członkostwo w grupie zaczęło 
 <context>
     <name>RelayLcdWidget</name>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="482"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="493"/>
         <source>Relay %1: %2</source>
         <translation>Przekaźnik %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="483"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="494"/>
         <source>Not switched: %1</source>
         <translation>Nie przełączono: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="484"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="495"/>
         <source>On</source>
         <translation>Włączony</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="485"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="496"/>
         <source>Off</source>
         <translation>Wyłączony</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="486"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="497"/>
         <source>Not known yet</source>
         <translation>Jeszcze nieznany</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="488"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="499"/>
+        <source>The card does not answer: shown is what was sent, not whether it switched.</source>
+        <translation>Karta nie odpowiada: widać to, co wysłano, a nie to, czy przełączyła.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="501"/>
         <source>Stays as it is with “All off”; the emergency off switches it off.</source>
         <translation>Zostaje bez zmian przy „Wszystkie wył.”; stop awaryjny go wyłącza.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="489"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="502"/>
         <source>Click or Space: switch. Right click: rename, exempt, hide.</source>
         <translation>Kliknięcie lub spacja: przełącz. Prawy przycisk: zmień nazwę, wyłącz z, ukryj.</translation>
     </message>

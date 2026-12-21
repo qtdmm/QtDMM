@@ -21,7 +21,7 @@
 ///   dashed frame, so it is not taken for off without colour either; a
 ///   request sent and not confirmed blinks, at most kPendingBlink; ERR in
 ///   the tile when it failed; ⊘ before the state when All off leaves it.
-/// - **Status row:** ARM, the errors (ERR n) and the exempted relays (⊘ n),
+/// - **Status row:** ARM, the errors (ERR n), the exempted relays (⊘ n) and SENT,
 ///   readable with 20 small tiles too.
 class RelayLcdWidget : public ChannelLcdPanel
 {
@@ -53,6 +53,8 @@ public:
   /// Left on by All off: ⊘ before the state.
   void setExempt(int k, bool exempt);
   void setArmed(bool armed);
+  /// The card does not say how its relays are: SENT in the status row.
+  void setSentOnly(bool sentOnly);
 
   /// The tile at @p pos (widget coordinates), -1 for none.
   int  tileAt(const QPointF &pos) const;
@@ -121,6 +123,7 @@ private:
 
   QList<Shown> m_tiles;
   bool m_armed = false;
+  bool m_sentOnly = false;
   int  m_current = -1;
   int  m_hover = -1;
 };

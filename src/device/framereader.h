@@ -125,5 +125,7 @@ private:
 
 private Q_SLOTS:
   void timer();
+  /// timer()'s work: an urgent request, else the next question.
+  void tick();
 };
 

@@ -60,6 +60,8 @@ Q_SIGNALS:
 
 private:
   void            showArmed(bool armed);
+  /// Relay @p ch on, on a card that has to be started (RelayCard::needsStart()).
+  void            askStart(int ch);
   void            changeSettings(int ch, const std::function<void(RelayCard::ChannelSettings &)> &change);
 
   QPointer<RelayCard> m_card;

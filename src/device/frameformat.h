@@ -129,6 +129,7 @@ public:
     ScpiLoad,
     DevantechEth,
     DcttechRelay,
+    IcstationRelay,
     EndOfList              // new stuff always before!
   };
 
