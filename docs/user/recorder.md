@@ -477,8 +477,11 @@ graph used last, with several graphs the one you clicked or zoomed last.
 The main value of the recording is its time base and is always written.
 The recording is written in the background, as it was when *Export* was
 pressed: measuring, recording, alarms and the emergency off go on, and the
-status line says when the file is there. One export runs at a time; quitting
-meanwhile waits until the file is whole.
+status line says when the file is there. One that takes longer shows there
+how far it is, with a key to cancel it: then no file is written, and an old
+one of that name stays. One export runs at a time; quitting meanwhile waits
+until the file is whole, in a dialog that can cancel it too and has the
+emergency off.
 The formats of the recording:
 
 - **QtDMM recording** (`.qtdmm-rec`) keeps what a CSV does not: the marks

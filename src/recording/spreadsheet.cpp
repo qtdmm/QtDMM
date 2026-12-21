@@ -9,6 +9,7 @@
 #include <QTimeZone>
 
 #include "core/safefile.h"
+#include "recording/fileprogress.h"
 #include "recording/zipfile.h"
 
 namespace
@@ -122,7 +123,7 @@ void SpreadsheetWriter::addRow(const QList<QVariant> &row)
 
 // ---------------------------------------------------------------- xlsx
 
-QByteArray SpreadsheetWriter::xlsxSheet() const
+QByteArray SpreadsheetWriter::xlsxSheet(FileProgress *progress) const
 {
   QString x;
   x += "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
@@ -161,8 +162,11 @@ QByteArray SpreadsheetWriter::xlsxSheet() const
     x += "</row>";
     ++r;
   }
+  qint64 done = 0;
   for (const QList<QVariant> &row : m_rows)
   {
+    if (!FileProgress::row(progress, done++, m_rows.size()))
+      return QByteArray();
     x += QString("<row r=\"%1\">").arg(r);
     for (int c = 0; c < row.size(); ++c)
     {
@@ -184,7 +188,7 @@ QByteArray SpreadsheetWriter::xlsxSheet() const
 
 // ---------------------------------------------------------------- ods
 
-QByteArray SpreadsheetWriter::odsContent() const
+QByteArray SpreadsheetWriter::odsContent(FileProgress *progress) const
 {
   QString x;
   x += "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -229,8 +233,11 @@ QByteArray SpreadsheetWriter::odsContent() const
       x += QString("<table:table-cell table:style-name=\"ceHead\" office:value-type=\"string\"><text:p>%1</text:p></table:table-cell>").arg(xmlEscape(h));
     x += "</table:table-row></table:table-header-rows>";
   }
+  qint64 done = 0;
   for (const QList<QVariant> &row : m_rows)
   {
+    if (!FileProgress::row(progress, done++, m_rows.size()))
+      return QByteArray();
     x += "<table:table-row>";
     for (const QVariant &v : row)
     {
@@ -254,7 +261,7 @@ QByteArray SpreadsheetWriter::odsContent() const
 }
 
 
-bool SpreadsheetWriter::write(const QString &path, Format format, QString *error) const
+bool SpreadsheetWriter::write(const QString &path, Format format, QString *error, FileProgress *progress) const
 {
   auto fail = [&](const QString &text)
   {
@@ -270,8 +277,15 @@ bool SpreadsheetWriter::write(const QString &path, Format format, QString *error
   {
     return zip.add(QByteArray(name), data, store);
   };
+  // the large one: its text, then packed
+  auto addSheet = [&](const char *name, const QByteArray &data)
+  {
+    FileProgress::part(progress, 1);
+    return FileProgress::step(progress, 0, 1) && zip.add(QByteArray(name), data, false, {}, progress);
+  };
 
   bool ok = true;
+  FileProgress::part(progress, 0.6);
   if (format == Xlsx)
   {
     ok = ok && add("[Content_Types].xml",
@@ -315,7 +329,7 @@ bool SpreadsheetWriter::write(const QString &path, Format format, QString *error
       "</cellXfs>"
       "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles>"
       "</styleSheet>");
-    ok = ok && add("xl/worksheets/sheet1.xml", xlsxSheet());
+    ok = ok && addSheet("xl/worksheets/sheet1.xml", xlsxSheet(progress));
   }
   else
   {
@@ -327,7 +341,7 @@ bool SpreadsheetWriter::write(const QString &path, Format format, QString *error
       "<manifest:file-entry manifest:full-path=\"/\" manifest:version=\"1.2\" manifest:media-type=\"application/vnd.oasis.opendocument.spreadsheet\"/>"
       "<manifest:file-entry manifest:full-path=\"content.xml\" manifest:media-type=\"text/xml\"/>"
       "</manifest:manifest>");
-    ok = ok && add("content.xml", odsContent());
+    ok = ok && addSheet("content.xml", odsContent(progress));
   }
   if (!ok)
     return fail(tr("Cannot write the archive."));

@@ -11,6 +11,8 @@
 #include <array>
 #include <optional>
 
+class FileProgress;
+
 /// What a value is in a row of a recording file (the column `status`).
 enum class CellState : quint8
 {
@@ -181,13 +183,19 @@ std::optional<Recording> read(const QString &path, QString *error = nullptr);
 /// Writes @p recording to @p path; false with @p error on failure or when
 /// there is nothing to write.
 /// @p columns: those to write (the note before the header comes with all).
-bool write(const Recording &recording, const QString &path, QString *error = nullptr, const Columns &columns = {});
+bool write(const Recording &recording, const QString &path, QString *error = nullptr, const Columns &columns = {},
+           FileProgress *progress = nullptr);
 /// The same columns as an Excel (.xlsx) or OpenDocument (.ods) sheet, with
 /// real date and number cells (SpreadsheetWriter); the format follows the
 /// suffix; `.qtdmm-rec` writes a QtDMM recording, `.labplot.csv` a CSV for
 /// LabPlot, `.lml` a LabPlot project. Falls back to CSV for any other suffix.
 /// @p columns for the CSV and the spreadsheets; the others are always whole.
-bool writeAny(const Recording &recording, const QString &path, QString *error = nullptr, const Columns &columns = {});
+/// Cancelled by @p progress it is false too, and there is no file.
+bool writeAny(const Recording &recording, const QString &path, QString *error = nullptr, const Columns &columns = {},
+              FileProgress *progress = nullptr);
+/// How much of the whole export making the rows is
+/// (RecordingSnapshot::toRecording()), before writeAny(), roughly: 0 to 1.
+double rowsShare(const QString &path);
 
 /// A value of a recording as numbers alone, for LabPlot: its name ("value",
 /// "Sim B: value 2"), its unit without SI prefix and a number per row, NaN

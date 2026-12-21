@@ -23,6 +23,7 @@
 #include "core/safefile.h"
 #include "core/siprefix.h"
 #include "recording/labplotproject.h"
+#include "recording/fileprogress.h"
 #include "recording/spreadsheet.h"
 #include "recording/zipfile.h"
 
@@ -830,7 +831,7 @@ QStringList headerOf(const Recording &rec, const RecordingFile::Columns &columns
 
 // the CSV into @p device; false when it could not all be written (disk full)
 static bool writeCsv(const Recording &recording, QIODevice &device, bool withMarks,
-                     const RecordingFile::Columns &columns = {})
+                     const RecordingFile::Columns &columns = {}, FileProgress *progress = nullptr)
 {
   QTextStream ts(&device);
   // the note before the header (the CSV of a .qtdmm-rec: in meta.json)
@@ -888,6 +889,8 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
   };
   for (int i = 0; i < recording.values.size(); ++i)
   {
+    if (!FileProgress::row(progress, i, recording.values.size()))
+      return false;
     const qint64 ms = recording.timeAt(i);
     if (columns.timestamp)
       ts << timestamp(startMs + ms) << ';';
@@ -908,7 +911,8 @@ static bool writeCsv(const Recording &recording, QIODevice &device, bool withMar
   return ts.status() == QTextStream::Ok;
 }
 
-bool RecordingFile::write(const Recording &recording, const QString &path, QString *error, const Columns &columns)
+bool RecordingFile::write(const Recording &recording, const QString &path, QString *error, const Columns &columns,
+                          FileProgress *progress)
 {
   if (recording.values.isEmpty())
   {
@@ -921,7 +925,8 @@ bool RecordingFile::write(const Recording &recording, const QString &path, QStri
     setError(error, tr("Cannot open file."));
     return false;
   }
-  if (!writeCsv(recording, file, true, columns) || !file.commit())
+  FileProgress::part(progress, 1);
+  if (!writeCsv(recording, file, true, columns, progress) || !file.commit())
   {
     setError(error, tr("Cannot write the file."));
     return false;
@@ -929,7 +934,7 @@ bool RecordingFile::write(const Recording &recording, const QString &path, QStri
   return true;
 }
 
-static bool writeQtdmm(const Recording &recording, const QString &path, QString *error)
+static bool writeQtdmm(const Recording &recording, const QString &path, QString *error, FileProgress *progress)
 {
   if (recording.values.isEmpty())
   {
@@ -939,7 +944,8 @@ static bool writeQtdmm(const Recording &recording, const QString &path, QString 
   // the CSV as it is, beside it what it does not keep; the marks are in
   // meta.json, to the ms and with their kind
   QBuffer csv;
-  if (!csv.open(QIODevice::WriteOnly) || !writeCsv(recording, csv, false))
+  FileProgress::part(progress, 0.5);
+  if (!csv.open(QIODevice::WriteOnly) || !writeCsv(recording, csv, false, {}, progress))
   {
     setError(error, tr("Cannot write the file."));
     return false;
@@ -954,7 +960,8 @@ static bool writeQtdmm(const Recording &recording, const QString &path, QString 
     meta["end"] = recording.start.addMSecs(recording.timeAt(int(recording.values.size()) - 1)).toString(Qt::ISODateWithMs);
   meta["sample-time"] = recording.sampleTimeTenths / 10.0;
   ZipWriter zip;
-  if (!zip.add("meta.json", QJsonDocument(meta).toJson(), false) || !zip.add("recording.csv", csv.data(), false)
+  FileProgress::part(progress, 1);
+  if (!zip.add("meta.json", QJsonDocument(meta).toJson(), false) || !zip.add("recording.csv", csv.data(), false, {}, progress)
       || !SafeFile::write(path, zip.finish()))
   {
     setError(error, tr("Cannot write the file."));
@@ -992,7 +999,7 @@ QList<RecordingFile::NumberColumn> RecordingFile::numberColumns(const Recording 
 }
 
 // numbers only: time, then each value in its unit; what is no number is empty
-static bool writeLabPlot(const Recording &recording, const QString &path, QString *error)
+static bool writeLabPlot(const Recording &recording, const QString &path, QString *error, FileProgress *progress)
 {
   if (recording.values.isEmpty())
   {
@@ -1014,8 +1021,11 @@ static bool writeLabPlot(const Recording &recording, const QString &path, QStrin
     head << (col.unit.isEmpty() ? col.name : QString("%1 [%2]").arg(col.name, col.unit));
   QTextStream ts(&file);
   ts << head.join(';') << '\n';
+  FileProgress::part(progress, 1);
   for (int i = 0; i < seconds.size(); ++i)
   {
+    if (!FileProgress::row(progress, i, seconds.size()))
+      return false;
     ts << QString::number(seconds[i], 'g', 12);
     for (const RecordingFile::NumberColumn &col : columns)
       ts << ';' << (std::isnan(col.values[i]) ? QString() : QString::number(col.values[i], 'g', 12));
@@ -1030,17 +1040,25 @@ static bool writeLabPlot(const Recording &recording, const QString &path, QStrin
   return true;
 }
 
-bool RecordingFile::writeAny(const Recording &recording, const QString &path, QString *error, const Columns &columns)
+double RecordingFile::rowsShare(const QString &path)
+{
+  if (SpreadsheetWriter::formatForFile(path))
+    return 0.08;
+  return QFileInfo(path).suffix().compare(kSuffix, Qt::CaseInsensitive) == 0 ? 0.2 : 0.35;
+}
+
+bool RecordingFile::writeAny(const Recording &recording, const QString &path, QString *error, const Columns &columns,
+                             FileProgress *progress)
 {
   if (QFileInfo(path).suffix().compare(kSuffix, Qt::CaseInsensitive) == 0)
-    return writeQtdmm(recording, path, error);
+    return writeQtdmm(recording, path, error, progress);
   if (path.endsWith(QString(".") + kLabPlotSuffix, Qt::CaseInsensitive))
-    return writeLabPlot(recording, path, error);
+    return writeLabPlot(recording, path, error, progress);
   if (QFileInfo(path).suffix().compare(kLabPlotProjectSuffix, Qt::CaseInsensitive) == 0)
     return LabPlotProject::write(recording, path, error);
   const auto format = SpreadsheetWriter::formatForFile(path);
   if (!format)
-    return write(recording, path, error, columns);
+    return write(recording, path, error, columns, progress);
   if (recording.values.isEmpty())
   {
     setError(error, tr("Nothing to export."));
@@ -1086,6 +1104,7 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
   const QTimeZone zone = recording.start.timeRepresentation();
   qint64 minute = std::numeric_limits<qint64>::min();
   QTimeZone minuteZone;
+  FileProgress::part(progress, 0.2);
   for (int i = 0; i < recording.values.size(); ++i)
   {
     const qint64 ms = recording.timeAt(i);
@@ -1095,6 +1114,8 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
       minute = m;
       minuteZone = QTimeZone::fromSecondsAheadOfUtc(QDateTime::fromMSecsSinceEpoch(m * 60000, zone).offsetFromUtc());
     }
+    if (!FileProgress::row(progress, i, recording.values.size()))
+      return false;
     QList<QVariant> row;
     if (columns.timestamp)
       row << QDateTime::fromMSecsSinceEpoch(at, minuteZone);
@@ -1111,5 +1132,5 @@ bool RecordingFile::writeAny(const Recording &recording, const QString &path, QS
       row << marks[i].first << marks[i].second;
     sheet.addRow(row);
   }
-  return sheet.write(path, *format, error);
+  return sheet.write(path, *format, error, progress);
 }

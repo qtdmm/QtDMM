@@ -5,8 +5,43 @@
 #include <miniz.h>
 
 #include <limits>
+#include <memory>
 
-bool ZipWriter::add(const QByteArray &name, const QByteArray &data, bool store, const QDateTime &time)
+#include "recording/fileprogress.h"
+
+namespace
+{
+// deflated piece by piece, the same bytes as in one go; nothing when it
+// fails or is cancelled
+std::optional<QByteArray> deflated(const QByteArray &data, FileProgress *progress)
+{
+  // 32 probes instead of the default 128: a third faster on a large
+  // recording, the file larger by up to about 1 %
+  constexpr int kProbes = 32;
+  constexpr qsizetype kPiece = qsizetype(1) << 20;
+  QByteArray out;
+  auto put = [](const void *bytes, int size, void *to) -> mz_bool
+  {
+    static_cast<QByteArray *>(to)->append(static_cast<const char *>(bytes), size);
+    return MZ_TRUE;
+  };
+  const auto deflate = std::make_unique<tdefl_compressor>();   // too large for the stack of a thread
+  if (tdefl_init(deflate.get(), put, &out, kProbes) != TDEFL_STATUS_OKAY)
+    return std::nullopt;
+  for (qsizetype at = 0; at < data.size(); at += kPiece)
+  {
+    const qsizetype size = qMin(kPiece, data.size() - at);
+    const bool last = at + size == data.size();
+    if (!FileProgress::step(progress, at, data.size())
+        || tdefl_compress_buffer(deflate.get(), data.constData() + at, size_t(size), last ? TDEFL_FINISH : TDEFL_NO_FLUSH)
+             != (last ? TDEFL_STATUS_DONE : TDEFL_STATUS_OKAY))
+      return std::nullopt;
+  }
+  return out;
+}
+}
+
+bool ZipWriter::add(const QByteArray &name, const QByteArray &data, bool store, const QDateTime &time, FileProgress *progress)
 {
   // the sizes and offsets are 32 bits, the number of entries 16
   constexpr qint64 kLimit = 0xffffffffLL;
@@ -16,15 +51,10 @@ bool ZipWriter::add(const QByteArray &name, const QByteArray &data, bool store, 
   quint16 method = 0;
   if (!store && !data.isEmpty())
   {
-    size_t outSize = 0;
-    // 32 probes instead of the default 128: a third faster on a large
-    // recording, the file larger by up to about 1 %
-    constexpr int kProbes = 32;
-    void *out = tdefl_compress_mem_to_heap(data.constData(), size_t(data.size()), &outSize, kProbes);
-    if (!out)
+    const std::optional<QByteArray> packed = deflated(data, progress);
+    if (!packed)
       return false;
-    payload = QByteArray(static_cast<const char *>(out), int(outSize));
-    mz_free(out);
+    payload = *packed;
     method = 8;
   }
   else

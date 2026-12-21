@@ -12,6 +12,8 @@
 #include "recording/recordingfile.h"
 #include "recording/recordingseries.h"
 
+class FileProgress;
+
 /// A step of the grid: the recording at the sample time, for the export.
 struct GridPoint
 {
@@ -57,8 +59,9 @@ struct RecordingSnapshot
   int             loadedGrid = 0;    ///< the points are the steps of this grid (a file); 0 = readings
   bool            holdOrigin = false;///< the start stays, several meters on one time base
 
-  /// The rows of the export, see RecordingStore::toRecording().
-  Recording toRecording() const;
+  /// The rows of the export, see RecordingStore::toRecording(). Cancelled
+  /// by @p progress it has only some of them.
+  Recording toRecording(FileProgress *progress = nullptr) const;
   /// The grid of @p values, its first step at @p start.
   QVector<GridPoint> gridOf(const RecordingSeries &values, int tenths, qint64 start = 0) const;
 };
