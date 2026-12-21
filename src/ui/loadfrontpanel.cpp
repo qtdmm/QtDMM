@@ -11,6 +11,7 @@
 
 #include <cmath>
 
+#include "core/outputregistry.h"
 #include "ui/plaintext.h"
 #include "ui/rotaryknob.h"
 #include "ui/views/loadlcdwidget.h"
@@ -223,7 +224,7 @@ void LoadFrontPanel::rebuild()
       for (Strip &strip : m_strips)
         strip.hasPending = false;
       stopSending();
-      m_load->allOff();
+      OutputRegistry::instance().stop(m_load);
     });
   }
   showArmed(m_load->armed());

@@ -991,6 +991,7 @@ QMdiSubWindow *MainWindow::makePanel(MeterController *ctl, const QString &name, 
   connect(panel, &FrontPanel::terminalRequested, this, &MainWindow::showDeviceTerminal);
   connect(panel, &FrontPanel::keysChanged, this, [this] { updateControls(); });
   connect(panel, &FrontPanel::relayFailed, this, [this](const QString &text) { statusBar()->showMessage(text, 8000); });
+  connect(panel, &FrontPanel::relayFailureOver, this, [this](const QString &text) { endStatusMessage(text); });
   connect(panel, &FrontPanel::keyFailed, this, [this, panel]
   {
     statusBar()->showMessage(tr("%1: the key did not reach the meter: it is not connected yet.")
@@ -2323,7 +2324,7 @@ void MainWindow::allOutputsOff()
     m_session->host()->scpi()->lockRemote();   // nor may a client in the network
   scripts->stopAll();
   if (OutputRegistry::instance().allOff() > 0 && !OutputRegistry::instance().offPending().isEmpty())
-    statusBar()->showMessage(tr("Switching all outputs off ..."), 6000);
+    showOffMessage(tr("Switching all outputs off ..."), 6000);
   if (running > 0)
     Q_EMIT m_wid->error(tr("Emergency off: %n script(s) stopped", nullptr, running));
 }
@@ -2474,9 +2475,21 @@ QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
   QStringList names;
   for (const QObject *device : devices)
     for (const MeterController *ctl : m_session->controllers())
-      if (ctl->outputDevice() == device)
+      if (NodeRunner::outputsOf(ctl) == device)   // a simulated one's too
         names << ctl->deviceName();
   return names;
+}
+
+void MainWindow::showOffMessage(const QString &text, int ms)
+{
+  m_offMessage = text;
+  statusBar()->showMessage(text, ms);
+}
+
+void MainWindow::endStatusMessage(const QString &text)
+{
+  if (!text.isEmpty() && statusBar()->currentMessage() == text)
+    statusBar()->clearMessage();
 }
 
 void MainWindow::showOffPending()
@@ -2558,10 +2571,20 @@ void MainWindow::createStatusBar()
     m_offWarning->clear();
     // one that never says so is not claimed to be off
     if (const QStringList sent = outputNames(OutputRegistry::instance().unconfirming()); !sent.isEmpty())
-      statusBar()->showMessage(tr("Off sent, not confirmed: %1").arg(sent.join(", ")), 10000);
+      showOffMessage(tr("Off sent, not confirmed: %1").arg(sent.join(", ")), 10000);
     else
-      statusBar()->showMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
+      showOffMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
   });
+  // the E-Stop on a device's card: said for that device
+  connect(outputs, &OutputRegistry::stopConfirmed, m_offWarning, [this](QObject *device)
+  {
+    const QString name = outputNames({ device }).value(0);
+    if (OutputRegistry::instance().unconfirming().contains(device))
+      showOffMessage(tr("Off sent, not confirmed: %1").arg(name), 10000);
+    else
+      showOffMessage(tr("%1: all outputs off").arg(name), 6000);
+  });
+  connect(outputs, &OutputRegistry::switchedOn, m_offWarning, [this] { endStatusMessage(m_offMessage); });
   // one of several confirmed, closed or switched on again: no longer named
   auto refresh = [this]
   {

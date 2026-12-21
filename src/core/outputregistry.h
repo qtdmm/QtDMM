@@ -36,6 +36,9 @@ public:
   /// command goes on being repeated (OffKeeper). Nobody says so when an
   /// output was asked on meanwhile or a device closed unconfirmed.
   int     allOff();
+  /// The emergency off of @p device alone (the E-Stop on its card):
+  /// stopConfirmed() when it is off, allOffLate() when it does not say so.
+  void    stop(OutputDevice *device);
   /// The devices with an output asked off and not confirmed yet.
   QList<QObject *> offPending() const;
   static constexpr int kConfirmMs = 2500;
@@ -46,6 +49,10 @@ public:
 Q_SIGNALS:
   /// Every output of allOff() read back as off, of @p devices devices.
   void    allOffConfirmed(int devices);
+  /// stop(): every output of @p device read back as off.
+  void    stopConfirmed(QObject *device);
+  /// An output was asked on: what was said of "all off" is over.
+  void    switchedOn();
   /// Not confirmed in time by offPending(): they may still be on.
   void    allOffLate();
   /// offPending() may have changed.
@@ -61,6 +68,7 @@ private:
   int     m_asked = 0;       ///< devices asked by the allOff() under way, 0: none
   bool    m_allOff = false;  ///< none of them asked on again or closed unconfirmed
   QSet<const QObject *> m_unconfirmed;   ///< of them, to compare only: they may be gone
+  QSet<const QObject *> m_stopping;      ///< stop() asked them, not confirmed yet
   QTimer *m_late = nullptr;
 
   QList<QPointer<OutputDevice>> m_devices;   ///< in the order they were added

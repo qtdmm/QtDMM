@@ -178,6 +178,14 @@ void testMessages()
   card.requestOutput(1, true);
   check(waitFor([&] { return failedSpy.size() == 2; }, 2000) && failedSpy.last().first().toString().contains("No answer"),
         "no answer: a new request, a new message");
+  QSignalSpy overSpy(&panel, &RelayFrontPanel::relayFailureOver);
+  card.requestOutput(0, true);
+  check(overSpy.isEmpty(), "another relay asked: the message stays");
+  const QString said = failedSpy.last().first().toString();
+  card.requestOutput(1, true);
+  check(overSpy.size() == 1 && overSpy.first().first().toString() == said, "asked again: the message is over");
+  check(waitFor([&] { return failedSpy.last().first().toString() == said && card.state(1).relay.state == OutputDevice::SetState::Failed; }, 2000),
+        "no answer again");
 
   // the tooltip of the tile says why as well
   RelayLcdWidget *lcd = panel.display();
