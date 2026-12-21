@@ -15,12 +15,18 @@ struct Response;
 }
 
 /// Relay modules that speak Modbus: Ebyte ME31 (RS-485, some on the network
-/// too) and MA01/MA02 (RS-485/RS-232), docs/protocols/spec/modbus_relay.yaml.
+/// too) and MA01/MA02 (RS-485/RS-232), Eletechsup 10IOA01/02/04/08 (RS-485),
+/// docs/protocols/spec/modbus_relay.yaml.
 ///
+/// Ebyte:
 /// - the relays are the coils from 0: read with FC 01, one switched with
 ///   FC 05, all off with FC 15
 /// - the digital inputs are the discrete inputs from 0 (FC 02)
 /// - the model as text in the holding registers from 0x7D0
+///
+/// Eletechsup: one holding register each (FC 03), a bit per relay (0x80) or
+/// input (0x90), the model's number in 0xF7. A write (FC 06) sets all relays,
+/// so they are read right before it, and bits beyond the model's stay.
 ///
 /// RTU frames; ModbusTcpDevice turns them into TCP frames. The line is half
 /// duplex, so one question is open at a time; an off waits for its answer,
@@ -39,6 +45,7 @@ public:
     int inputs;
     int nameRegisters;
     int address;
+    bool registers;   ///< relays and inputs as bits of a register (Eletechsup)
   };
   static const QList<Model> &models();
   /// The model whose code is in @p name ("Ebyte ME31-XXAX0060 *"); nullptr when none.
@@ -71,14 +78,14 @@ public:
   static constexpr int kOvertakeMs = 150;    ///< after which an off no longer waits for it
 
 private:
-  enum class Asked { Relays, Inputs, Name, Switch, AllOff };
+  enum class Asked { Relays, Inputs, Name, Switch, AllOff, Register };
   struct Request
   {
     Asked      asked = Asked::Relays;
     int        bit = -1;      ///< Switch: the relay
     QByteArray pdu;
     qint64     at = 0;        ///< ms when sent
-    quint32    bits = 0;      ///< AllOff: the relays asked off
+    quint32    bits = 0;      ///< AllOff, Register: the relays switched
   };
   struct Write
   {
@@ -92,6 +99,17 @@ private:
   QByteArray ask(Request r) const;
   Request switchRequest(int bit, bool on) const;
   Request readRelays() const;
+  Request readInputs() const;
+  Request readName() const;
+  /// The write of all relays: @p on and @p off changed, the others as they are.
+  Request registerRequest(quint32 on, quint32 off) const;
+  /// urgentRequest() of a module with registers.
+  QByteArray urgentRegister() const;
+  /// Whether the answer to @p asked could be taken for one to the relays.
+  bool looksLikeRelays(Asked asked) const { return asked == Asked::Relays || (m_model->registers && (asked == Asked::Inputs || asked == Asked::Name)); }
+  /// The @p count bits of @p answer, or the register it holds.
+  quint32 bitsOf(const Modbus::Response &answer, int count) const;
+  QString otherModel() const;
   /// The answer to the open question, or nothing when @p answer is another's.
   std::optional<Request> take(const Modbus::Response &answer);
   /// An error answer to @p r.
@@ -110,13 +128,14 @@ private:
   mutable quint32 m_sentOn = 0;      ///< sent on, the relays not read since
   mutable quint32 m_allOffTried = 0; ///< FC 15 sent for these, until read back off
   mutable bool m_readDue = false;    ///< something was switched: the relays are read next
-  mutable int  m_late = 0;           ///< reads of the relays given up, their answers may still come
+  mutable int  m_late = 0;           ///< reads given up whose answers may still come (looksLikeRelays())
   mutable bool m_nameAsked = false;
   bool    m_readRefused = false;     ///< not the relays of this model: who is it?
   mutable bool m_inputsNext = false;
   bool    m_noInputs = false;        ///< the module refused to read them
   QString m_other;                   ///< it says it is this model, not the one chosen
-  quint32 m_relays = 0;
+  quint32 m_relays = 0;              ///< as read, also bits the model does not have
+  mutable bool m_fresh = false;      ///< read just now, nothing sent since
   bool    m_relaysKnown = false;
   quint32 m_inputs = 0;
   bool    m_inputsKnown = false;

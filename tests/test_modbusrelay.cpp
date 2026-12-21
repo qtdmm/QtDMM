@@ -25,7 +25,7 @@ namespace
 {
 using SetState = RelayCard::SetState;
 
-/// A module with @p relays coils and @p inputs discrete inputs.
+/// 10IOA (name empty): registers. Else a module with @p relays coils and @p inputs discrete inputs.
 class Module
 {
 public:
@@ -67,6 +67,17 @@ private:
   {
     const int first = quint8(pdu[1]) << 8 | quint8(pdu[2]);
     const int n = quint8(pdu[3]) << 8 | quint8(pdu[4]);
+    if (name.isEmpty())
+    {
+      auto word = [&pdu](int v) { return pdu.first(1) + '\x02' + char(v >> 8) + char(v); };
+      if (pdu[0] == Modbus::ReadHoldingRegisters && n == 1 && (first == 0x80 || first == 0x90 || first == 0xF7))
+        return word(first == 0x80 ? relays : first == 0x90 ? inputs : 1000 + count);
+      if (pdu[0] != Modbus::WriteSingleRegister || first != 0x80)
+        return refuse(pdu[0], 2);
+      writes << pdu;
+      relays = quint8(n);
+      return pdu;
+    }
     switch (pdu[0])
     {
       case Modbus::ReadCoils:
@@ -137,7 +148,7 @@ void testDecoder()
       const DecoderModbusRelay::Model *m = DecoderModbusRelay::modelNamed(info.name);
       check(m && m->relays + m->inputs == info.valueCount(), "values of " + info.name);
     }
-  check(modules == 19, "5 ME31, 7 MA01, 7 MA02");
+  check(modules == 23, "5 ME31, 7 MA01, 7 MA02, 4 10IOA");
   Bench b("Ebyte MA01-AXCX4020 *");
   check(b.d.outputBits().size() == 2, "2 relays");
   const QByteArray first = b.d.pollRequest();
@@ -285,6 +296,157 @@ void testOffs()
   }
 }
 
+void testRegisters()
+{
+  auto fresh = [](Bench &b, const QByteArray &states)
+  {
+    check(b.poll() == "0300800001", "the relays: register 0x80");
+    check(b.answer("0302" + states, 1).has_value(), "read");
+    check(b.poll() == "0300f70001", "the model");
+    b.answer("030203ec", 1);
+    b.told.clear();
+  };
+  {
+    Bench b("Eletechsup 10IOA04 *");
+    fresh(b, "00f5");   // more bits than relays: they stay
+    check(b.poll() == "0300900001" && !b.answer("0302000a", 1), "the inputs: register 0x90");
+    b.poll();
+    const auto r = b.answer("030200f5", 1);
+    check(r && r->channels.size() == 8 && r->channels[0].dval == 1 && r->channels[1].dval == 0 && r->channels[5].dval == 1
+            && r->channels[4].dval == 0 && r->error.isEmpty(), "4 relays, 4 inputs");
+    // several at once, read right before
+    b.poll();   // the inputs
+    b.d.queueRelay(1, true);
+    b.d.queueRelay(3, true);
+    b.d.queueRelay(0, false);
+    b.answer("0302000a", 1);
+    check(b.poll() == "0300800001", "read again before the write");
+    b.told.clear();
+    b.answer("030200e5", 1);   // changed by something else meanwhile
+    check(b.told.last().second == 0xf4, "the read before it says nothing of those three");
+    check(b.poll() == "06008000ee", "relays 2 and 4 on, 1 off, in one command; the others as read");
+    b.answer("06008000ee", 1);
+    check(b.poll() == "0300800001", "read after it");
+    b.answer("030200ee", 1);
+    // one off, the others stay
+    b.d.queueOff(1, false);
+    check(b.urgent() == "06008000ec", "just read: relay 2 off at once");
+    b.answer("06008000ec", 1);
+    b.poll();
+    b.answer("030200ec", 1);
+    b.poll();
+    b.answer("030200ec", 1);
+    check(b.poll() == "0300900001", "the inputs in turn");
+    b.answer("0302000a", 1);
+    b.d.queueOff(2, false);
+    check(b.urgent() == "0300800001" && b.urgent().isEmpty(), "not just read: first that");
+    b.answer("030200fc", 1);
+    check(b.urgent() == "06008000f8", "then the off, with what was read");
+    b.answer("8604", 1);
+    check(b.refused == QStringList("2: Server device failure"), "refused: " + b.refused.join(", "));
+  }
+  {
+    // no answer to the read: the off goes all the same, as far as is known
+    Bench b("10IOA04");
+    fresh(b, "0003");
+    b.d.queueRelay(3, true);
+    b.poll();
+    b.answer("03020003", 1);
+    check(b.poll() == "060080000b", "relay 4 on");
+    b.answer("060080000b", 1);
+    b.d.queueOff(0, false);
+    check(b.urgent() == "0300800001", "read before the off");
+    QThread::msleep(DecoderModbusRelay::kOvertakeMs + 20);
+    check(b.urgent() == "060080000a", "no answer: off, relay 4 just sent on stays");
+    // the late read comes now, then the echo
+    b.told.clear();
+    b.answer("0302000b", 1);
+    b.answer("060080000a", 1);
+    check(b.told.isEmpty(), "the late read is not the answer to the off");
+    b.poll();
+    b.answer("0302000a", 1);
+    check(b.told.size() == 1, "the next one is");
+    // the inputs given up: their late answer is not one of the relays
+    check(b.poll() == "0300900001", "the inputs");
+    for (int bit : { 0, 1, 2, 3 })
+      b.d.queueOff(bit, true);
+    QThread::msleep(DecoderModbusRelay::kOvertakeMs + 20);
+    check(b.urgent() == "0600800000", "all four off: 0, no read needed");
+    b.answer("0600800000", 1);
+    b.poll();
+    b.told.clear();
+    b.answer("03020000", 1);
+    check(b.told.isEmpty(), "may be the inputs' late answer: does not count");
+    b.poll();
+    b.answer("03020000", 1);
+    check(b.told.size() == 1, "the second does");
+  }
+  {
+    Bench b("10IOA04");
+    fresh(b, "0007");
+    b.poll();
+    b.answer("03020000", 1);   // the inputs
+    b.poll();
+    b.answer("03020007", 1);
+    b.d.queueOff(0, false);
+    check(b.urgent() == "0600800006", "relay 1 off");
+    b.answer("0600800006", 1);
+    check(b.poll() == "0300800001", "read, without an answer");
+    b.d.queueOff(1, false);
+    QThread::msleep(DecoderModbusRelay::kOvertakeMs + 20);
+    check(b.urgent() == "0600800004", "relay 2 off too: relay 1 does not come on again");
+    Bench c("10IOA04");
+    fresh(c, "0007");
+    for (int bit : { 0, 1, 2, 3 })
+      c.d.queueOff(bit, true);
+    check(c.urgent() == "0600800000", "all off: at once, nothing to read first");
+  }
+  {
+    // an off sent again must not undo a newer on
+    Bench b("MA01-XXCX0080");
+    b.begin("03");
+    b.d.queueOff(0, false);
+    b.urgent();
+    b.answer("0500000000");
+    b.d.queueOff(0, false);
+    b.d.queueRelay(0, true);
+    check(b.urgent().isEmpty() && b.poll() == "050000ff00", "off again and on: on");
+    b.answer("050000ff00");
+    b.poll();
+    b.answer("010103");
+    check(b.urgent().isEmpty(), "and no off after it");
+  }
+  // whole connection: a 10IOA08 with relay 3 on
+  Module module(1, 8, 8, QByteArray(), false);
+  module.relays = 0x04;
+  module.inputs = 0x80;
+  MeterController ctl;
+  ctl.configure(MeterSetup::fromKeys({ { "DMM/model", "Eletechsup 10IOA08 *" }, { "DMM/data-format", "ModbusRelay" },
+                                       { "Port settings/device", module.port() } }));
+  RelayCard *card = ctl.relayCard();
+  check(card && card->channelCount() == 8, "10IOA08: 8 relays");
+  if (!card)
+    return;
+  check(ctl.dmm()->open() && waitFor([&] { return card->state(7).known() && card->outputOn(2); }, 5000), "10IOA08 connected: R3 is on already");
+  check(waitFor([&] { return ctl.lastReading(15).value == 1 && ctl.lastReading(14).value == 0; }, 3000) && module.writes.isEmpty(),
+        "10IOA08: input 8, nothing switched by connecting");
+  card->setArmed(true);
+  card->requestOutput(0, true);
+  card->requestOutput(7, true);
+  check(waitFor([&] { return card->outputOn(0) && card->outputOn(7); }, 1900) && module.relays == 0x85, "10IOA08: two on, R3 stays");
+  card->requestOutput(2, false);
+  check(waitFor([&] { return !card->outputOn(2) && !card->offPending(); }, 1900) && module.relays == 0x81, "10IOA08: R3 off, the others stay");
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return module.relays == 0; }, 600) && waitFor([&] { return !card->offPending(); }, 2500), "10IOA08: the emergency off, confirmed");
+  ctl.dmm()->close();
+  // 8 chosen, a 10IOA04 answers: it refuses nothing, so the reading says it
+  module.count = 4;
+  QString error;
+  QObject::connect(ctl.dmm(), &MeterConnection::error, ctl.dmm(), [&error](const QString &e) { error = e; });
+  check(ctl.dmm()->open() && waitFor([&] { return error.contains("10IOA04"); }, 5000), "the wrong 10IOA says which it is: " + error);
+  ctl.dmm()->close();
+}
+
 void testModule(bool tcp)
 {
   const QString how = tcp ? "Modbus TCP: " : "RTU: ";
@@ -353,6 +515,7 @@ int main(int argc, char **argv)
   QApplication app(argc, argv);
   testDecoder();
   testOffs();
+  testRegisters();
   testModule(false);
   testModule(true);
   testWrong();

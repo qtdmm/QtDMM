@@ -1,15 +1,17 @@
 protocol: ModbusRelay
 decoder: src/device/decoders/modbusrelay.cpp
-devices: [Ebyte ME31-XXAX0060 *, Ebyte ME31-XAAX0440 *, Ebyte ME31-AXAX4040 *, Ebyte ME31-AAAX2240 *, Ebyte ME31-AAAX4220 *, Ebyte MA01-XXCX0080 *, Ebyte MA02-XXCX0080 *, Ebyte MA01-AXCX4040 *, Ebyte MA02-AXCX4040 *, Ebyte MA01-XACX0440 *, Ebyte MA02-XACX0440 *, Ebyte MA01-AACX2240 *, Ebyte MA02-AACX2240 *, Ebyte MA01-AXCX4020 *, Ebyte MA02-AXCX4020 *, Ebyte MA01-XACX0420 *, Ebyte MA02-XACX0420 *, Ebyte MA01-AACX2220 *, Ebyte MA02-AACX2220 *]
+devices: [Ebyte ME31-XXAX0060 *, Ebyte ME31-XAAX0440 *, Ebyte ME31-AXAX4040 *, Ebyte ME31-AAAX2240 *, Ebyte ME31-AAAX4220 *, Ebyte MA01-XXCX0080 *, Ebyte MA02-XXCX0080 *, Ebyte MA01-AXCX4040 *, Ebyte MA02-AXCX4040 *, Ebyte MA01-XACX0440 *, Ebyte MA02-XACX0440 *, Ebyte MA01-AACX2240 *, Ebyte MA02-AACX2240 *, Ebyte MA01-AXCX4020 *, Ebyte MA02-AXCX4020 *, Ebyte MA01-XACX0420 *, Ebyte MA02-XACX0420 *, Ebyte MA01-AACX2220 *, Ebyte MA02-AACX2220 *, Eletechsup 10IOA01 *, Eletechsup 10IOA02 *, Eletechsup 10IOA04 *, Eletechsup 10IOA08 *]
 frames_per_reading: 1
 sources:
   - "TestController device definition Ebyte ME31-DIAIDOAO 1.02 by Flash2b (tested there on ME31-XXAX0060, RTU and TCP)"
   - "TestController device definition Ebyte MA0x-xxCXxxx0 1.07 by Flash2b (tested there on MA01-XACX0440)"
+  - "TestController device definition Eletechsup 10IOAxx 1.06 by Flash2b (tested there on 10IOA04)"
   - "Modbus Application Protocol V1.1b3"
 
 # Modbus RTU, 9600 8N1, or Modbus TCP on port 502. Address: ME31 1, MA01/MA02
-# 32 as sold.
+# 32, 10IOA 1 as sold.
 #
+# Ebyte:
 #   FC 01 from 0, count      -> bits     the relays
 #   FC 05 n, FF00 | 0000     -> echo     relay n (from 0) on | off
 #   FC 15 from 0, all 0      -> echo     all off
@@ -17,7 +19,16 @@ sources:
 #   FC 03 from 07D0, 10 | 7  -> text     the model, ME31 10 registers, MA01/MA02 7
 #
 # FC 15 is not in the sources (they switch one by one); refused or without
-# effect, QtDMM sends the offs one by one. Values: the relays, then the
+# effect, QtDMM sends the offs one by one.
+#
+# Eletechsup 10IOA, one bit per relay or input, bit 0 the first:
+#
+#   FC 03 0080, 1            -> register the relays
+#   FC 06 0080, value        -> echo     all relays by their bits
+#   FC 03 0090, 1            -> register the digital inputs
+#   FC 03 00F7, 1            -> register 1001, 1002, 1004, 1008: the model
+#
+# Values: the relays, then the
 # digital inputs. The answers depend on the question before, hence no vectors;
 # tests/test_modbusrelay.cpp plays the module.
 vectors: []

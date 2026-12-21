@@ -10775,8 +10775,8 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="109"/>
-        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02)</source>
-        <translation>variable Bytes binär, abgefragt mit Modbus, Relaismodul (Ebyte ME31, MA01, MA02)</translation>
+        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)</source>
+        <translation>variable Bytes binär, abgefragt mit Modbus, Relaismodul (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)</translation>
     </message>
 </context>
 <context>

@@ -10775,8 +10775,8 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="109"/>
-        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02)</source>
-        <translation>octets variables binaires, interrogés avec Modbus, module de relais (Ebyte ME31, MA01, MA02)</translation>
+        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)</source>
+        <translation>octets variables binaires, interrogés avec Modbus, module de relais (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)</translation>
     </message>
 </context>
 <context>

@@ -117,7 +117,7 @@ public:
   bool        isBtHome() const;
   /// A relay card on the network (Devantech): it may want a password.
   bool        isRelayCard() const;
-  /// A relay module on Modbus (Ebyte): it has an address.
+  /// A relay module on Modbus (Ebyte, Eletechsup): it has an address.
   bool        isModbusRelay() const;
   /// A bench meter read through sigrok-cli: the sigrok group replaces the port.
   bool           isSigrokMeter() const;

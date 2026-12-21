@@ -10,6 +10,11 @@
 namespace
 {
 constexpr quint16 kNameRegister = 0x7D0;
+// Eletechsup
+constexpr quint16 kRelayRegister = 0x80;
+constexpr quint16 kInputRegister = 0x90;
+constexpr quint16 kModelRegister = 0xF7;
+constexpr int     kModelBase = 1000;       ///< 1004 is the 10IOA04
 
 qint64 now()
 {
@@ -17,8 +22,8 @@ qint64 now()
   return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 
-// from TestController's descriptions of the Ebyte modules, not tried on
-// hardware yet; values: the relays, then the digital inputs. MA01 (RS-485)
+// from TestController's descriptions of the modules, not tried on hardware
+// yet; values: the relays, then the digital inputs. MA01 (RS-485)
 // and MA02 (RS-232) are the same but for the line
 const bool kRegistered = []
 {
@@ -41,6 +46,10 @@ const bool kRegistered = []
   DmmDecoder::addConfig({"Ebyte", "MA02-XACX0420 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 2});
   DmmDecoder::addConfig({"Ebyte", "MA01-AACX2220 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 4});
   DmmDecoder::addConfig({"Ebyte", "MA02-AACX2220 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 4});
+  DmmDecoder::addConfig({"Eletechsup", "10IOA01 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 2});
+  DmmDecoder::addConfig({"Eletechsup", "10IOA02 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 4});
+  DmmDecoder::addConfig({"Eletechsup", "10IOA04 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 8});
+  DmmDecoder::addConfig({"Eletechsup", "10IOA08 *", "", 9600, FrameFormat::ModbusRelay, 8, 1, 1, 0, 0, 0, 0, 0, "", "", 16});
   return true;
 }();
 }   // namespace
@@ -48,18 +57,22 @@ const bool kRegistered = []
 const QList<DecoderModbusRelay::Model> &DecoderModbusRelay::models()
 {
   static const QList<Model> list = {
-    { "ME31-XXAX0060", 6, 0, 10, 1 },
-    { "ME31-XAAX0440", 4, 0, 10, 1 },
-    { "ME31-AXAX4040", 4, 4, 10, 1 },
-    { "ME31-AAAX2240", 4, 2, 10, 1 },
-    { "ME31-AAAX4220", 2, 4, 10, 1 },
-    { "XXCX0080", 8, 0, 7, 32 },
-    { "AXCX4040", 4, 4, 7, 32 },
-    { "XACX0440", 4, 0, 7, 32 },
-    { "AACX2240", 4, 2, 7, 32 },
-    { "AXCX4020", 2, 4, 7, 32 },
-    { "XACX0420", 2, 0, 7, 32 },
-    { "AACX2220", 2, 2, 7, 32 },
+    { "ME31-XXAX0060", 6, 0, 10, 1, false },
+    { "ME31-XAAX0440", 4, 0, 10, 1, false },
+    { "ME31-AXAX4040", 4, 4, 10, 1, false },
+    { "ME31-AAAX2240", 4, 2, 10, 1, false },
+    { "ME31-AAAX4220", 2, 4, 10, 1, false },
+    { "XXCX0080", 8, 0, 7, 32, false },
+    { "AXCX4040", 4, 4, 7, 32, false },
+    { "XACX0440", 4, 0, 7, 32, false },
+    { "AACX2240", 4, 2, 7, 32, false },
+    { "AXCX4020", 2, 4, 7, 32, false },
+    { "XACX0420", 2, 0, 7, 32, false },
+    { "AACX2220", 2, 2, 7, 32, false },
+    { "10IOA01", 1, 1, 1, 1, true },
+    { "10IOA02", 2, 2, 1, 1, true },
+    { "10IOA04", 4, 4, 1, 1, true },
+    { "10IOA08", 8, 8, 1, 1, true },
   };
   return list;
 }
@@ -116,6 +129,8 @@ void DecoderModbusRelay::queueRelay(int bit, bool on)
   const QMutexLocker lock(&m_mutex);
   m_writes.removeIf([bit](const Write &w) { return w.bit == bit; });
   m_writes.enqueue({ bit, on });
+  if (on)
+    m_off &= ~(1u << bit);   // an off sent again would undo it
 }
 
 void DecoderModbusRelay::queueOff(int bit, bool dropWrites)
@@ -132,8 +147,9 @@ bool DecoderModbusRelay::waiting(int ms) const
 
 QByteArray DecoderModbusRelay::ask(Request r) const
 {
-  if (m_asked && m_asked->asked == Asked::Relays)
+  if (m_asked && looksLikeRelays(m_asked->asked))
     m_late = qMin(m_late + 1, 2);
+  m_fresh = false;
   r.at = now();
   m_asked = r;
   return Modbus::rtuFrame(quint8(m_address > 0 ? m_address : m_model->address), r.pdu);
@@ -154,7 +170,62 @@ DecoderModbusRelay::Request DecoderModbusRelay::switchRequest(int bit, bool on) 
 
 DecoderModbusRelay::Request DecoderModbusRelay::readRelays() const
 {
-  return { Asked::Relays, -1, Modbus::readRequest(Modbus::ReadCoils, 0, quint16(m_model->relays)) };
+  return { Asked::Relays, -1, m_model->registers ? Modbus::readRequest(Modbus::ReadHoldingRegisters, kRelayRegister, 1)
+                                                 : Modbus::readRequest(Modbus::ReadCoils, 0, quint16(m_model->relays)) };
+}
+
+DecoderModbusRelay::Request DecoderModbusRelay::readInputs() const
+{
+  return { Asked::Inputs, -1, m_model->registers ? Modbus::readRequest(Modbus::ReadHoldingRegisters, kInputRegister, 1)
+                                                 : Modbus::readRequest(Modbus::ReadDiscreteInputs, 0, quint16(m_model->inputs)) };
+}
+
+DecoderModbusRelay::Request DecoderModbusRelay::readName() const
+{
+  return { Asked::Name, -1, Modbus::readRequest(Modbus::ReadHoldingRegisters, m_model->registers ? kModelRegister : kNameRegister,
+                                                quint16(m_model->nameRegisters)) };
+}
+
+DecoderModbusRelay::Request DecoderModbusRelay::registerRequest(quint32 on, quint32 off) const
+{
+  // as read, and what was sent since
+  const quint32 now = (m_relays | m_sentOn) & ~m_offTold;
+  m_readDue = true;
+  m_sentOn |= on;
+  m_offTold = (m_offTold & ~on) | off;
+  return { Asked::Register, -1, Modbus::writeRegister(kRelayRegister, quint16((now & ~off) | on)), 0, on | off };
+}
+
+QByteArray DecoderModbusRelay::urgentRegister() const
+{
+  const quint32 off = m_off;
+  if (off != allBits())
+  {
+    // the others stay: read first how they are, unless the module does not
+    // answer in time
+    if (!m_relaysKnown)
+      return QByteArray();   // the poll reads them
+    if (!m_fresh && !m_asked)
+      return ask(readRelays());
+  }
+  m_off = 0;
+  return ask(registerRequest(0, off));
+}
+
+quint32 DecoderModbusRelay::bitsOf(const Modbus::Response &answer, int count) const
+{
+  if (m_model->registers)
+    return Modbus::registers(answer).value(0);
+  quint32 out = 0;
+  const QList<bool> bits = Modbus::bits(answer, count);
+  for (int k = 0; k < bits.size(); ++k)
+    out |= quint32(bits[k]) << k;
+  return out;
+}
+
+QString DecoderModbusRelay::otherModel() const
+{
+  return tr("this module is an %1: choose its model in the device's settings").arg(m_other);
 }
 
 QByteArray DecoderModbusRelay::urgentRequest() const
@@ -169,6 +240,8 @@ QByteArray DecoderModbusRelay::urgentRequest() const
   // half duplex: sent into the module's answer it would be lost
   if (waiting(first ? kOvertakeMs : kAnswerMs))
     return QByteArray();
+  if (m_model->registers)
+    return urgentRegister();
   const quint32 wanted = m_off;
   // at once when nothing else is on or may be; not again for one that did
   // not go off by it
@@ -194,6 +267,16 @@ QByteArray DecoderModbusRelay::pollRequest() const
   const QMutexLocker lock(&m_mutex);
   if (waiting(kAnswerMs))
     return QByteArray();
+  if (!m_writes.isEmpty() && m_model->registers)
+  {
+    if (!m_fresh)
+      return ask(readRelays());
+    quint32 on = 0;
+    quint32 off = 0;
+    for (const Write &w : std::exchange(m_writes, {}))
+      (w.on ? on : off) |= 1u << w.bit;
+    return ask(registerRequest(on, off));
+  }
   if (!m_writes.isEmpty())
   {
     const Write w = m_writes.dequeue();
@@ -207,11 +290,11 @@ QByteArray DecoderModbusRelay::pollRequest() const
   if (!m_nameAsked)
   {
     m_nameAsked = true;   // once: a module without it goes on without
-    return ask({ Asked::Name, -1, Modbus::readRequest(Modbus::ReadHoldingRegisters, kNameRegister, quint16(m_model->nameRegisters)) });
+    return ask(readName());
   }
   m_inputsNext = !m_inputsNext && m_model->inputs > 0 && !m_noInputs;
   if (m_inputsNext)
-    return ask({ Asked::Inputs, -1, Modbus::readRequest(Modbus::ReadDiscreteInputs, 0, quint16(m_model->inputs)) });
+    return ask(readInputs());
   return ask(readRelays());
 }
 
@@ -224,6 +307,7 @@ void DecoderModbusRelay::connectionClosed()
   m_off = m_offTold = m_sentOn = m_allOffTried = 0;
   m_readDue = false;
   m_late = 0;
+  m_fresh = false;
   m_nameAsked = false;
   m_readRefused = false;
   m_inputsNext = false;
@@ -239,12 +323,12 @@ std::optional<DecoderModbusRelay::Request> DecoderModbusRelay::take(const Modbus
     return std::nullopt;
   const QByteArray &pdu = m_asked->pdu;
   const bool fits = answer.function == quint8(pdu[0])
-                    && (!answer.ok() || (m_asked->asked == Asked::Switch || m_asked->asked == Asked::AllOff
+                    && (!answer.ok() || (m_asked->asked == Asked::Switch || m_asked->asked == Asked::AllOff || m_asked->asked == Asked::Register
                                            ? answer.data == pdu.mid(1, 4)   // the echo
                                            : answer.data.size() + 4 == Modbus::rtuResponseLength(pdu)));
   if (!fits)
   {
-    if (answer.function == Modbus::ReadCoils && m_late > 0)
+    if (answer.function == (m_model->registers ? Modbus::ReadHoldingRegisters : Modbus::ReadCoils) && m_late > 0)
       --m_late;   // the one given up
     return std::nullopt;
   }
@@ -268,6 +352,14 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::decode(const QByteArr
     return std::nullopt;
   if (!answer->ok())
     return refused(*asked, *answer);
+  if (const QMutexLocker lock(&m_mutex); m_late > 0 && looksLikeRelays(asked->asked))
+  {
+    // may be the answer to a read given up: the next one counts
+    --m_late;
+    m_readDue = m_readDue || asked->asked == Asked::Relays;
+    m_nameAsked = m_nameAsked && asked->asked != Asked::Name;
+    return std::nullopt;
+  }
   switch (asked->asked)
   {
     case Asked::Relays:
@@ -275,10 +367,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::decode(const QByteArr
     case Asked::Inputs:
     {
       const QMutexLocker lock(&m_mutex);
-      const QList<bool> bits = Modbus::bits(*answer, m_model->inputs);
-      m_inputs = 0;
-      for (int k = 0; k < bits.size(); ++k)
-        m_inputs |= quint32(bits[k]) << k;
+      m_inputs = bitsOf(*answer, m_model->inputs);
       m_inputsKnown = true;
       break;
     }
@@ -287,6 +376,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::decode(const QByteArr
       break;
     case Asked::Switch:   // the next read of the relays confirms it
     case Asked::AllOff:
+    case Asked::Register:
       break;
   }
   return std::nullopt;
@@ -298,7 +388,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::refused(const Request
   {
     const QMutexLocker lock(&m_mutex);
     if (!m_other.isEmpty())
-      why = tr("this module is an %1: choose its model in the device's settings").arg(m_other);
+      why = otherModel();
     if (r.asked == Asked::Inputs)
       m_noInputs = true;
     if (r.asked == Asked::Relays)
@@ -312,6 +402,10 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::refused(const Request
   }
   if (r.asked == Asked::Switch)
     Q_EMIT relayRefused(r.bit, why);
+  if (r.asked == Asked::Register)
+    for (int bit : outputBits())
+      if (r.bits & (1u << bit))
+        Q_EMIT relayRefused(bit, why);
   if (r.asked != Asked::Relays)
     return std::nullopt;
   m_repeated = false;
@@ -326,18 +420,10 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
   quint32 open = 0;
   {
     const QMutexLocker lock(&m_mutex);
-    if (m_late > 0)
-    {
-      // may be the answer to a read given up: the next one counts
-      --m_late;
-      m_readDue = true;
-      return std::nullopt;
-    }
-    const QList<bool> bits = Modbus::bits(answer, m_model->relays);
-    for (int k = 0; k < bits.size(); ++k)
-      states |= quint32(bits[k]) << k;
+    states = bitsOf(answer, m_model->relays);
     m_relays = states;
     m_relaysKnown = true;
+    m_fresh = true;
     m_offTold = 0;
     m_sentOn = 0;
     if (!(states & m_allOffTried))
@@ -348,12 +434,20 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
   }
   Q_EMIT relayStates(states, ~open);
   m_repeated = false;
-  return reading();
+  DmmResponse r = reading();
+  if (!m_other.isEmpty())
+    r.error = otherModel();
+  return r;
 }
 
 void DecoderModbusRelay::nameRead(const Modbus::Response &answer)
 {
   QString name = QString::fromLatin1(answer.data.mid(1));
+  if (m_model->registers)
+  {
+    const int relays = Modbus::registers(answer).value(0) - kModelBase;
+    name = relays > 0 && relays < 100 ? QStringLiteral("10IOA%1").arg(relays, 2, 10, QLatin1Char('0')) : QString();
+  }
   if (const qsizetype end = name.indexOf(QChar(0)); end >= 0)
     name.truncate(end);
   name = name.trimmed();

@@ -10775,8 +10775,8 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
     </message>
     <message>
         <location filename="../../src/device/protocols.cpp" line="109"/>
-        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02)</source>
-        <translation>bytes variables binarios, consultados con Modbus, módulo de relés (Ebyte ME31, MA01, MA02)</translation>
+        <source>variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)</source>
+        <translation>bytes variables binarios, consultados con Modbus, módulo de relés (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)</translation>
     </message>
 </context>
 <context>
