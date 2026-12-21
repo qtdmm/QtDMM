@@ -25,6 +25,7 @@
 #pragma once
 
 #include "recording/recordingexport.h"
+#include "recording/recordingimport.h"
 #include "ui/dialogs/formulanodedlg.h"
 #include "ui/dialogs/scriptnodedlg.h"
 #include "ui/dialogs/setpointnodedlg.h"
@@ -102,8 +103,9 @@ public:
   /// @param parent parent widget, normally none
   MainWindow(QCommandLineParser &parser, QWidget *parent = nullptr);
   /// Shows the recording in @p path in the graph used last (Ctrl+I, --load);
-  /// false (and a message) when it cannot be read.
-  bool importRecording(const QString &path);
+  /// read in the background; a message when it cannot be read. @p done is
+  /// called at the end, with whether the graph shows it.
+  void importRecording(const QString &path, const std::function<void(bool shown)> &done = {});
   /// Opens @p path by its kind (command line, file manager): a project
   /// (project.qtdmm, *.qtdmm-project), a bench (*.qtdmm-workspace) or a
   /// recording (*.qtdmm-rec, CSV). False (and a message) when it cannot.
@@ -205,8 +207,9 @@ protected:
   QStringList outputNames(const QList<QObject *> &devices) const;
   /// The red field in the status line with the devices that have not.
   void      showOffPending();
-  /// How far the export under way is, with a key to cancel it, in the status bar.
-  void      createExportProgress();
+  /// How far @p job is, with a key to cancel it, in the status bar. @p text
+  /// with %p for the percent.
+  void      addFileProgress(FileJob *job, const QString &text, const QString &cancelTip);
   /// In the status bar until an output is asked on again.
   void      showOffMessage(const QString &text, int ms);
   /// Takes @p text away when the status bar still shows it.
@@ -353,7 +356,16 @@ protected:
   QString     askRecordingPath();
   /// Shows the recording in @p path in the graph of @p view; false (and a
   /// message) when it cannot be read.
-  bool        loadRecordingInto(GraphView *view, const QString &path);
+  void        loadRecordingInto(GraphView *view, const QString &path, const std::function<void(bool shown)> &done = {});
+  /// @p failed: what to do with a file that is no recording, instead of the message.
+  void        readRecording(GraphView *view, const QString &path, const std::function<void(bool shown)> &done,
+                            const std::function<void()> &failed);
+  /// The graph the recording of the toolbar and the project goes into.
+  GraphView  *importGraph() const;
+  /// It shows a file now: in front, Record and Live follow it.
+  void        showImported(GraphView *view);
+  RecordingImport *m_import;
+  std::function<void()> m_importNext;   ///< asked for while another is read: that one ends
   /// A recording from the toolbar or the project: into the graph used last,
   /// without one into a new graph.
   void        importRecording();

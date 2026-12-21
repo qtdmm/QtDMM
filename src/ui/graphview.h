@@ -5,12 +5,13 @@
 #include <QObject>
 #include <QPointer>
 
+#include "recording/recordingstore.h"
+
 class DeviceSession;
 class GraphDisplayPanel;
 class GraphModel;
 class MeterController;
 class GraphWidget;
-class RecordingStore;
 
 /// What one graph window shows of the session: the
 /// stores of the meters of its values, on the time of the first one that is
@@ -36,6 +37,8 @@ public:
   /// Shows the recording in @p path instead of the meter's; false and
   /// @p error when it cannot be read.
   bool        loadFile(const QString &path, QString *error = nullptr);
+  /// The same with what RecordingImport read from @p path.
+  void        showFile(const RecordingStore::Loaded &loaded, const QString &path);
   bool        showsFile() const { return m_showsFile; }
   /// Back to the meter of the first value.
   void        closeFile();

@@ -3,19 +3,14 @@
 #pragma once
 
 #include <QList>
-#include <QObject>
 #include <QPointer>
 
 #include <functional>
-#include <memory>
 
-#include "recording/fileprogress.h"
+#include "recording/filejob.h"
 #include "recording/recordingfile.h"
 #include "recording/recordingsnapshot.h"
 #include "recording/recordingstore.h"
-
-class QThread;
-class QTimer;
 
 /// Writes a recording to a file in a thread of its own: a large one takes
 /// seconds (a spreadsheet much longer), and meanwhile the readings, the
@@ -25,7 +20,7 @@ class QTimer;
 /// (RecordingSnapshot). The file appears whole or not at all, as RecordingFile
 /// writes it. The stores count as saved only for what is in the file: one that
 /// recorded on, or began anew, stays unsaved.
-class RecordingExport : public QObject
+class RecordingExport : public FileJob
 {
   Q_OBJECT
 public:
@@ -49,42 +44,13 @@ public:
     };
     QList<Source> m_stores;
   };
-  /// @p ok, or @p error why not (translated); empty when cancelled.
+  /// @p ok, or @p error why not (translated); empty when cancelled. Cancelled
+  /// there is no file, an old one of that name stays; too late when it is
+  /// written already, that is ok.
   using Done = std::function<void(bool ok, const QString &error)>;
 
   explicit RecordingExport(QObject *parent = nullptr);
-  /// Waits for the thread: the file is written, but done is not called.
-  ~RecordingExport() override;
-
-  bool running() const { return m_thread != nullptr; }
   /// Starts @p job; @p done is called in this thread, once. False while
   /// another one runs, then nothing is done.
   bool start(const Job &job, const Done &done);
-  /// Ends the one under way soon: no file, the old one of that name stays.
-  /// Too late when it is written already, done then says ok.
-  void cancel();
-  /// How far it is, 0 to 100.
-  int  percent() const { return m_result ? m_result->progress.percent() : 0; }
-
-Q_SIGNALS:
-  /// running() changed; at the end after done.
-  void runningChanged(bool running);
-  /// percent() went on.
-  void progressed(int percent);
-
-private:
-  struct Result
-  {
-    bool         ok = false;
-    QString      error;
-    FileProgress progress;
-  };
-  void finish();
-
-  QThread *m_thread = nullptr;
-  Job      m_job;
-  Done     m_done;
-  std::shared_ptr<Result> m_result;
-  QTimer  *m_look;   ///< asks for the percent
-  int      m_percent = 0;
 };

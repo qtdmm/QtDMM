@@ -179,7 +179,8 @@ struct Columns
 };
 
 /// Reads @p path; on failure returns nothing and sets @p error (translated).
-std::optional<Recording> read(const QString &path, QString *error = nullptr);
+/// Cancelled by @p progress nothing, without an error.
+std::optional<Recording> read(const QString &path, QString *error = nullptr, FileProgress *progress = nullptr);
 /// Writes @p recording to @p path; false with @p error on failure or when
 /// there is nothing to write.
 /// @p columns: those to write (the note before the header comes with all).
