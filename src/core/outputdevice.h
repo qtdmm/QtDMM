@@ -115,6 +115,9 @@ public:
   /// Whether an output goes on only after the user confirmed it (the front
   /// asks); real supplies and loads, not the simulations.
   virtual bool confirmOutputOn() const { return false; }
+  /// Whether an off is confirmed by the device; false: it only was sent
+  /// (a relay card that does not say how its relays are).
+  virtual bool confirmsOff() const { return true; }
   /// ARM: while on, an output goes on without the question of
   /// confirmOutputOn(). Kept only in memory: off again when the device
   /// is disconnected, after allOff() (the emergency off) and for a new
@@ -148,6 +151,8 @@ Q_SIGNALS:
   /// allOff() ran or the connection was lost: whoever sets it from outside
   /// stops until a person switches it on again.
   void    disarmed();
+  /// Something was asked of @p ch (a value, a mode, a relay).
+  void    settingRequested(int ch);
   /// A request of @p ch failed, once for each reason: refused or no answer.
   void    requestFailed(int ch, const QString &error);
   /// ARM was switched (setArmed(), or off by itself).

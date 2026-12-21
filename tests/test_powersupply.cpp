@@ -375,6 +375,20 @@ int main(int argc, char **argv)
           question->button(QMessageBox::Yes)->click();
         check(careful.state(0).output, "Yes: on");
         careful.requestOutput(0, false);
+        // the emergency off answers it with No: no Yes after it
+        wait(20);
+        front->outputKey(0)->click();
+        check(window.findChild<QMessageBox *>() != nullptr, "asked again");
+        // another voltage meanwhile: it asked for the one before
+        careful.answer = FakeSupply::Answer::Never;   // sent is enough
+        careful.requestValue(0, PowerSupply::Value::Voltage, 3);
+        careful.answer = FakeSupply::Answer::Now;
+        wait(50);
+        check(window.findChild<QMessageBox *>() == nullptr && !careful.state(0).output, "a value set while asked: the question is gone");
+        front->outputKey(0)->click();
+        careful.allOff();
+        wait(50);
+        check(!careful.state(0).output && window.findChild<QMessageBox *>() == nullptr, "the emergency off closes the question, off");
         front->outputKey(0)->click();
         delete front;
         wait(50);

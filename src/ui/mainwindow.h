@@ -200,6 +200,8 @@ protected:
   /// Runs the event loop, without input, until @p done or @p ms are over.
   static bool waitUntil(const std::function<bool()> &done, int ms);
   bool      m_ending = false;   ///< endRemoteControl() waits: closing again does nothing
+  /// The names in the sidebar of @p devices (OutputDevice).
+  QStringList outputNames(const QList<QObject *> &devices) const;
   /// The red field in the status line with the devices that have not.
   void      showOffPending();
   void      placeWindow();

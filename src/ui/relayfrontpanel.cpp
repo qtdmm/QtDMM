@@ -21,6 +21,7 @@ RelayFrontPanel::RelayFrontPanel(RelayCard *card, QWidget *parent)
   , m_row(new QHBoxLayout(controls()))
 {
   setDisplay(m_display);
+  m_display->setMinimumHeight(40);   // the row below keeps its height, see foldsByItself()
   m_row->setContentsMargins(4, 0, 4, 0);
   m_row->setSpacing(8);
   connect(m_display, &RelayLcdWidget::tileActivated, this, &RelayFrontPanel::activate);
@@ -60,7 +61,7 @@ void RelayFrontPanel::rebuild()
   for (int ch : std::as_const(m_shown))
     tiles << RelayLcdWidget::Tile{ ch + 1, m_card->name(ch) };
   m_display->setTiles(tiles);
-  m_display->setSentOnly(!m_card->readsBack());
+  m_display->setNoAck(!m_card->readsBack());
 
   if (hasTerminal())
     m_row->addWidget(makeTerminalKey(controls()));
@@ -141,36 +142,30 @@ void RelayFrontPanel::activate(int k)
   auto *question = new QMessageBox(QMessageBox::Question, tr("Relay on"),
                                    plainText(tr("Switch relay %1 “%2” on?").arg(ch + 1).arg(m_card->name(ch))),
                                    QMessageBox::Yes | QMessageBox::No, window());
-  question->setAttribute(Qt::WA_DeleteOnClose);
   question->setDefaultButton(QMessageBox::No);
-  connect(this, &QObject::destroyed, question, &QMessageBox::close);
-  connect(question, &QMessageBox::finished, this, [this, ch](int answer)
+  ask(ch, question, [this, ch](int answer)
   {
     if (answer == QMessageBox::Yes && m_card)
       m_card->requestOutput(ch, true);
   });
-  question->open();
 }
 
 void RelayFrontPanel::askStart(int ch)
 {
   auto *question = new QMessageBox(QMessageBox::Question, tr("Start the relay card"),
-                                   plainText(tr("Switch relay %1 “%2” on?\n\nThis card does not say how its relays are, "
-                                                "nor whether it is ready. Was it plugged in or powered on since it was "
-                                                "last switched?").arg(ch + 1).arg(m_card->name(ch))),
+                                   plainText(tr("Switch relay %1 “%2” on? The other relays go off.\n\nWas the card "
+                                                "plugged in just now? It does not say so itself.")
+                                               .arg(ch + 1).arg(m_card->name(ch))),
                                    QMessageBox::Cancel, window());
-  question->setInformativeText(plainText(tr("If you are not sure: “Already running”. When nothing clicks then, plug "
-                                            "the card in anew, connect again and choose “Just plugged in” - on a card "
-                                            "that runs already this switches relays for a moment. The other relays of "
-                                            "the card go off.")));
+  // no names in it, so its markup is safe
+  question->setInformativeText(tr("<b>In doubt “Already running”.</b> A wrong “Just plugged in” switches relays on for a "
+                                  "moment. Nothing clicks: plug the card in anew, connect again and choose “Just plugged in”."));
   QPushButton *fresh = question->addButton(tr("&Just plugged in"), QMessageBox::AcceptRole);
   QPushButton *running = question->addButton(tr("&Already running"), QMessageBox::AcceptRole);
   fresh->setObjectName("ui_relayFresh");
   running->setObjectName("ui_relayRunning");
-  question->setAttribute(Qt::WA_DeleteOnClose);
   question->setDefaultButton(QMessageBox::Cancel);
-  connect(this, &QObject::destroyed, question, &QMessageBox::close);
-  connect(question, &QMessageBox::finished, this, [this, ch, question, fresh, running]
+  ask(ch, question, [this, ch, question, fresh, running](int)
   {
     const QAbstractButton *clicked = question->clickedButton();
     if (!m_card || (clicked != fresh && clicked != running))
@@ -178,7 +173,6 @@ void RelayFrontPanel::askStart(int ch)
     m_card->start(clicked == fresh);
     m_card->requestOutput(ch, true);
   });
-  question->open();
 }
 
 void RelayFrontPanel::changeSettings(int ch, const std::function<void(RelayCard::ChannelSettings &)> &change)

@@ -191,7 +191,7 @@ Q_SIGNALS:
   /// A Modbus supply refused writing @p setting (DecoderRDTech::Setting).
   void    supplyWriteRefused(int setting, const QString &why);
   /// A relay card's outputs after each read, one bit each (RelayDecoder).
-  void    relayStates(quint32 bits);
+  void    relayStates(quint32 bits, quint32 settled);
   /// A relay card refused to switch output @p bit.
   void    relayRefused(int bit, const QString &why);
   /// A relay card's module info: its id, hardware and firmware version.

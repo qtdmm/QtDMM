@@ -33,8 +33,10 @@ public:
   virtual void start(bool poweredOn) { Q_UNUSED(poweredOn); }
 
 Q_SIGNALS:
-  /// After each read of the outputs: one bit per output.
-  void relayStates(quint32 bits);
+  /// After each read of the outputs: one bit per output. @p settled: those
+  /// the read was asked for after the last request to them; it says nothing
+  /// of the others yet, a read under way when an off went is no "off".
+  void relayStates(quint32 bits, quint32 settled);
   /// The card refused to switch output @p bit.
   void relayRefused(int bit, const QString &why);
   /// What the card says it is: "ETH008, hardware 2, firmware 4".

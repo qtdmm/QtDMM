@@ -181,7 +181,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderIcstation::decode(const QByteArray
   const bool known = data[0] == kSent;
   const quint32 bits = quint8(data[1]);
   if (known)
-    Q_EMIT relayStates(bits);
+    Q_EMIT relayStates(bits, ~0u);   // the state sent last
   DmmResponse r;
   r.channels.clear();
   for (int bit = 0; bit < m_model.relays; ++bit)

@@ -190,6 +190,19 @@ int main(int argc, char **argv)
     load.setArmed(true);
     panel.modeKey(0, Mode::CR)->click();
     check(load.state(0).mode() == Mode::CR, "ARMed: no question");
+    // the emergency off closes a question: no Yes after it
+    load.allOff();
+    panel.inputKey(0)->click();
+    auto asking = []
+    {
+      int n = 0;
+      for (QWidget *w : QApplication::topLevelWidgets())
+        n += qobject_cast<QMessageBox *>(w) && w->isVisible() ? 1 : 0;
+      return n;
+    };
+    check(asking() == 1, "IN: asked");
+    load.allOff();
+    check(asking() == 0 && !load.state(0).output, "the emergency off: the question gone, off");
   }
 
   {

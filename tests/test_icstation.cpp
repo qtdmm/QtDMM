@@ -30,6 +30,8 @@ namespace
 using SetState = RelayCard::SetState;
 
 /// The module: before its start it knows 50 and 51, then every byte is a state.
+/// The front counts a relay as switched when the byte is sent; it gets here
+/// later (seen on macOS), so the tests wait for both.
 class Module
 {
 public:
@@ -128,19 +130,19 @@ void testFresh()
   card->start(true);
   card->requestOutput(1, true);
   check(card->state(1).relay.state == SetState::Pending, "started: sent, not done yet");
-  check(waitFor([&] { return card->outputOn(1); }, 4000) && module.running && module.relays == 0x02
+  check(waitFor([&] { return card->outputOn(1) && module.relays == 0x02; }, 4000) && module.running
           && module.bytes == QByteArray::fromHex("50510d"),
         "just plugged in: 50, 51, then relay 2 on: " + module.bytes.toHex(' '));
   check(!card->needsStart() && static_cast<MeterRelayCard *>(card)->identity() == "ICSE012A", "it said who it is");
   check(waitFor([&] { return ctl.lastReading(1).value == 1 && ctl.lastReading(0).value == 0; }, 2000), "the values are what was sent");
   card->requestOutput(3, true);
-  check(waitFor([&] { return card->outputOn(3); }, 2000) && module.relays == 0x0a, "relay 4 on too, relay 2 stays");
+  check(waitFor([&] { return card->outputOn(3) && module.relays == 0x0a; }, 2000), "relay 4 on too, relay 2 stays");
   card->requestOutput(1, false);
-  check(waitFor([&] { return !card->outputOn(1); }, 2000) && module.relays == 0x08, "relay 2 off, 4 stays");
+  check(waitFor([&] { return !card->outputOn(1) && module.relays == 0x08; }, 2000), "relay 2 off, 4 stays");
   module.bytes.clear();
   card->requestOutput(0, true);   // not sent yet: goes with the emergency off
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return !card->outputOn(3) && !card->offPending(); }, 2000) && module.relays == 0 && module.bytes == QByteArray(1, 0x0f),
+  check(waitFor([&] { return !card->outputOn(3) && !card->offPending() && module.relays == 0; }, 2000) && module.bytes == QByteArray(1, 0x0f),
         "the emergency off: one byte for all: " + module.bytes.toHex(' '));
   settle(600);
   check(module.relays == 0, "and nothing goes on after it");
@@ -159,11 +161,11 @@ void testRunning()
   RelayCard *card = ctl.relayCard();
   check(connected(ctl), "connected to one that runs");
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return card->state(0).known() && !card->offPending(); }, 2000) && module.relays == 0 && card->needsStart(),
+  check(waitFor([&] { return card->state(0).known() && !card->offPending() && module.relays == 0; }, 2000) && card->needsStart(),
         "the emergency off goes without the start");
   card->start(false);
   card->requestOutput(2, true);
-  check(waitFor([&] { return card->outputOn(2); }, 2000) && module.relays == 0x04 && module.bytes == QByteArray::fromHex("0f0b"),
+  check(waitFor([&] { return card->outputOn(2) && module.relays == 0x04; }, 2000) && module.bytes == QByteArray::fromHex("0f0b"),
         "already running: only states: " + module.bytes.toHex(' '));
   ctl.dmm()->close();
 
@@ -172,7 +174,7 @@ void testRunning()
   check(connected(ctl), "connected again");
   card->start(true);
   card->requestOutput(0, true);
-  check(waitFor([&] { return card->outputOn(0); }, 4000) && module.relays == 0x01 && module.bytes == QByteArray::fromHex("500e"),
+  check(waitFor([&] { return card->outputOn(0) && module.relays == 0x01; }, 4000) && module.bytes == QByteArray::fromHex("500e"),
         "no answer to 50: no 51, the state at once: " + module.bytes.toHex(' '));
   ctl.dmm()->close();
 }
@@ -200,7 +202,7 @@ void testFront()
   RelayFrontPanel panel(ctl.relayCard());
   panel.resize(600, 360);
   panel.show();
-  check(connected(ctl) && panel.display()->statusText() == "SENT" && panel.display()->stateText(0) == "?", "SENT in the status row, ? on the tiles");
+  check(connected(ctl) && panel.display()->statusText().isEmpty() && panel.display()->stateText(0) == "?", "nothing sent: ? on the tiles, no NO ACK yet");
   auto box = [&panel]() -> QMessageBox *
   {
     for (QMessageBox *b : panel.window()->findChildren<QMessageBox *>())
@@ -215,12 +217,22 @@ void testFront()
     return;
   const QStringList letters = MnemonicCheck::window(box());
   check(letters.isEmpty(), "the question's Alt letters: " + letters.join("; "));
+  check(!box()->isModal(), "the window is not blocked: E-Stop takes a click");
+  // the emergency off, clicked while it asks: gone as Cancel
+  panel.emergencyStopKey()->click();
+  check(!box() && ctl.relayCard()->needsStart(), "E-Stop closes it, not started");
+  settle(400);
+  check(module.bytes == QByteArray(1, 0x0f), "and sends off: " + module.bytes.toHex(' '));
+  module.bytes.clear();
+  panel.activate(2);
   box()->button(QMessageBox::Cancel)->click();
   settle(400);
   check(module.bytes.isEmpty() && ctl.relayCard()->needsStart(), "Cancel: nothing sent");
   panel.activate(2);
   box()->findChild<QAbstractButton *>("ui_relayFresh")->click();
-  check(waitFor([&] { return panel.display()->stateText(2) == "ON"; }, 4000) && module.relays == 0x04, "just plugged in: started, relay 3 on");
+  check(waitFor([&] { return panel.display()->stateText(2) == "ON" && module.relays == 0x04; }, 4000), "just plugged in: started, relay 3 on");
+  check(panel.display()->statusText() == "NO ACK" && OutputRegistry::instance().unconfirming() == QList<QObject *>({ ctl.relayCard() }),
+        "NO ACK now; its off is never confirmed");
   ctl.relayCard()->setArmed(true);
   panel.activate(0);
   check(!box() && waitFor([&] { return module.relays == 0x05; }, 2000), "then no such question any more");

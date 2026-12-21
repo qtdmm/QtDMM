@@ -57,4 +57,5 @@ private:
   mutable QMutex m_mutex;
   mutable QQueue<Write> m_writes;
   mutable quint32 m_off = 0;         ///< outputs to go off at once
+  mutable QQueue<quint32> m_open;    ///< requests not answered: the outputs of each
 };

@@ -85,6 +85,8 @@ QByteArray DecoderDcttech::urgentRequest() const
   for (int bit = 0; bit < kMaxRelays; ++bit)
     if (m_off & (1u << bit))
       request += relayRequest(bit, false);
+  if (!request.isEmpty())
+    m_open.enqueue(m_off);
   m_off = 0;
   return request;
 }
@@ -93,11 +95,14 @@ QByteArray DecoderDcttech::pollRequest() const
 {
   const QMutexLocker lock(&m_mutex);
   QByteArray request;
+  quint32 outputs = 0;
   while (!m_writes.isEmpty())
   {
     const Write w = m_writes.dequeue();
+    outputs |= 1u << w.bit;
     request += relayRequest(w.bit, w.on);
   }
+  m_open.enqueue(outputs);
   return request.isEmpty() ? readRequest() : request;
 }
 
@@ -107,6 +112,7 @@ void DecoderDcttech::connectionClosed()
   const QMutexLocker lock(&m_mutex);
   m_writes.clear();
   m_off = 0;
+  m_open.clear();
 }
 
 bool DecoderDcttech::isState(QByteArrayView report)
@@ -137,7 +143,19 @@ std::optional<DmmDecoder::DmmResponse> DecoderDcttech::decode(const QByteArray &
     Q_EMIT identified(tr("USBRelay%1, serial number %2").arg(m_relays).arg(serial));
   }
   const quint32 bits = quint8(data[kStateIndex]) & ((1u << m_relays) - 1);
-  Q_EMIT relayStates(bits);
+  quint32 open = 0;   // asked for, not answered before this state
+  {
+    // every request is answered, in turn (HidRelayDevice)
+    const QMutexLocker lock(&m_mutex);
+    if (!m_open.isEmpty())
+      m_open.dequeue();
+    open = m_off;
+    for (quint32 outputs : std::as_const(m_open))
+      open |= outputs;
+    for (const Write &w : std::as_const(m_writes))
+      open |= 1u << w.bit;
+  }
+  Q_EMIT relayStates(bits, ~open);
   DmmResponse r;
   r.channels.clear();
   for (int bit = 0; bit < m_relays; ++bit)

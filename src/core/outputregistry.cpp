@@ -67,6 +67,15 @@ QList<QObject *> OutputRegistry::offPending() const
   return out;
 }
 
+QList<QObject *> OutputRegistry::unconfirming() const
+{
+  QList<QObject *> list;
+  for (const auto &p : m_devices)
+    if (p && !p->confirmsOff())
+      list << p;
+  return list;
+}
+
 void OutputRegistry::check()
 {
   if (m_asked > 0)

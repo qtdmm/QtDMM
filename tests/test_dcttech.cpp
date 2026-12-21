@@ -126,9 +126,23 @@ void testDecoder()
   d.connectionClosed();
   check(d.urgentRequest().isEmpty() && d.pollRequest().toHex() == "00", "closed: nothing switches later");
 
+  // a read under way when the off goes is no confirmation of it
+  QList<quint32> settled;
+  QObject::connect(&d, &RelayDecoder::relayStates, &d, [&settled](quint32, quint32 s) { settled << (s & 0x0f); });
+  d.connectionClosed();
+  d.pollRequest();
+  d.queueOff(1, true);
+  d.urgentRequest();
+  const QByteArray off = QByteArray::fromHex("4f544845520000 00");
+  d.decode(off, 0);
+  d.decode(off, 0);
+  check(settled == QList<quint32>({ 0x0d, 0x0f }), "the read before the off says nothing of relay 2, the next does");
+  d.connectionClosed();
+
   QList<quint32> states;
   QStringList names;
   QObject::connect(&d, &RelayDecoder::relayStates, &d, [&states](quint32 bits) { states << bits; });
+  d.setModel("dcttech USBRelay4 *");
   QObject::connect(&d, &RelayDecoder::identified, &d, [&names](const QString &name) { names << name; });
   const auto r = d.decode(QByteArray::fromHex("485552544d0000f5"), 0);
   check(r && r->channels.size() == 4 && r->channels[0].dval == 1 && r->channels[1].dval == 0 && r->channels[2].dval == 1

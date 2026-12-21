@@ -35,7 +35,7 @@ protected:
   void    sendRelayOff(int ch, bool dropOthers) override;
 
 private:
-  void    gotStates(quint32 bits);
+  void    gotStates(quint32 bits, quint32 settled);
 
   MeterConnection *m_connection;
   DeviceLink *m_link = nullptr;

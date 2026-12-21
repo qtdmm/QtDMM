@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <functional>
 
 #include "core/sampletypes.h"
 
@@ -428,8 +429,13 @@ bool DecoderDevantech::take(const Request &asked, const QByteArray &data)
     case Asked::Outputs:
     {
       quint32 bits = 0;
+      quint32 open = 0;   // asked for, not answered before this read
       {
         QMutexLocker lock(&m_mutex);
+        for (const QQueue<Request> &queue : { std::cref(m_asked), std::cref(m_urgent), std::cref(m_writes) })
+          for (const Request &r : queue)
+            if (r.asked == Asked::Relay)
+              open |= r.bit >= 0 ? 1u << r.bit : r.bits;
         for (int i = 0; i < data.size(); ++i)
           bits |= quint32(byte(i)) << (8 * i);   // little endian
         bits &= ~m_model->missing;
@@ -443,7 +449,7 @@ bool DecoderDevantech::take(const Request &asked, const QByteArray &data)
         if (!(bits & m_allOffTried))
           m_allOffTried = 0;   // it worked
       }
-      Q_EMIT relayStates(bits);
+      Q_EMIT relayStates(bits, ~open);
       return true;
     }
     case Asked::Inputs:

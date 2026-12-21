@@ -67,6 +67,7 @@ void OutputDevice::startSetting(int ch, int index, double requested)
   s->state = SetState::Pending;
   s->error.clear();
   m_deadlines->start(ch * m_requests + index);
+  Q_EMIT settingRequested(ch);
   Q_EMIT stateChanged(ch);
 }
 
