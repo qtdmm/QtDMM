@@ -34,6 +34,8 @@ struct MeterSetup
   /// the settings (empty: the desktop entry's) and whether connecting starts it.
   QString companionCommand;
   bool    companionAutostart = false;
+  /// The password the device asks for (a relay card's TCP/IP password), empty: none.
+  QString password;
 
   /// Reads @p keys; @p sigrokExe is the sigrok-cli path ("Port settings/sigrok_exe",
   /// which is not one of the meter's keys).

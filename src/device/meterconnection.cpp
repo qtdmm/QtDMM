@@ -284,6 +284,12 @@ bool MeterConnection::queueSupplyOff(bool dropWrites)
   return true;
 }
 
+void MeterConnection::setPassword(const QString &password)
+{
+  if (auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get()))
+    relays->setPassword(password);
+}
+
 bool MeterConnection::queueRelay(int bit, bool on)
 {
   auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get());
@@ -670,6 +676,12 @@ void MeterConnection::timerEvent(QTimerEvent *)
         setState(LinkState::Error, text);
       }
     }
+    return;
+  }
+  if (m_decoder && m_decoder->outOfStep())
+  {
+    portLost(m_portHandler->port(), tr("An answer is missing."));
+    m_secondsInError = qMax(0, m_reconnectSeconds - 1);   // the device is there: again at once
     return;
   }
   m_readerThread->startRead();

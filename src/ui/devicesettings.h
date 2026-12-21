@@ -115,6 +115,8 @@ public:
   bool           isGatt() const;
   /// A BTHome sensor (an ESP32's own values): Bluetooth without key or choice of values.
   bool        isBtHome() const;
+  /// A relay card on the network (Devantech): it may want a password.
+  bool        isRelayCard() const;
   /// A bench meter read through sigrok-cli: the sigrok group replaces the port.
   bool           isSigrokMeter() const;
   /// The names the meter gave its values 1..4 (empty: none yet), shown
@@ -193,6 +195,8 @@ private:
   QString        m_sigrokExe = QStringLiteral("sigrok-cli");
   /// A microcontroller's unit per value (DMMInfo::unitsChoosable()).
   QGroupBox     *m_unitsGroup = nullptr;
+  QGroupBox     *m_cardGroup = nullptr;    ///< a relay card's password
+  QLineEdit     *ui_password = nullptr;
   std::array<QLabel *, DecoderTextLines::kMaxLineValues> m_unitLabels {};
   std::array<QComboBox *, DecoderTextLines::kMaxLineValues> m_unitCombos {};
 };

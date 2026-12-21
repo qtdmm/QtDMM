@@ -137,6 +137,8 @@ public:
     m_companionCommand = command;
     m_companionAutostart = autostart;
   }
+  /// The password the device asks for (Devantech); after setFormat().
+  void    setPassword(const QString &password);
   /// The decoder's companion program, invalid when the device has none.
   CompanionInfo companion() const { return m_decoder ? m_decoder->companion() : CompanionInfo(); }
   /// Starts the companion program now; false with @p error when it could not.

@@ -17,11 +17,11 @@
 namespace
 {
 /// Keys a file never carries, neither written nor read: a file is passed
-/// on. A Victron's key is a secret (one added from the file needs it entered
-/// again); the companion program would run a command from the file.
+/// on. A Victron's key and a relay card's password are secrets (a device added
+/// from the file needs them entered again); the companion program would run a command from the file.
 bool isLocalOnlyKey(const QString &key)
 {
-  static const QStringList keys { "Port settings/ble-key", "Port settings/companion-command",
+  static const QStringList keys { "Port settings/ble-key", "Port settings/password", "Port settings/companion-command",
                                   "Port settings/companion-autostart" };
   return keys.contains(key);
 }

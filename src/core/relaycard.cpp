@@ -88,14 +88,25 @@ bool RelayCard::dropsWithAllOff(int ch) const
 
 // ---------------------------------------------------------------- requests and answers
 
-void RelayCard::sendOutput(int ch, bool on)
+void RelayCard::startRelay(int ch, bool on)
 {
   // an off is repeated until confirmed: its deadline runs from the first one
   const Setting &s = m_states[ch].relay;
   const bool again = !on && s.requested == 0 && (s.state == SetState::Pending || s.state == SetState::Failed);
   if (!again)
     startSetting(ch, 0, on ? 1 : 0);
+}
+
+void RelayCard::sendOutput(int ch, bool on)
+{
+  startRelay(ch, on);
   sendRelay(ch, on);
+}
+
+void RelayCard::sendOff(int ch, bool dropOthers)
+{
+  startRelay(ch, false);
+  sendRelayOff(ch, dropOthers);
 }
 
 void RelayCard::confirmRelay(int ch, bool on)

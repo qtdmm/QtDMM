@@ -43,7 +43,7 @@ void DevantechRelayCard::sendRelay(int ch, bool on)
     failRelay(ch, tr("Not connected"));
 }
 
-void DevantechRelayCard::sendOff(int ch, bool dropOthers)
+void DevantechRelayCard::sendRelayOff(int ch, bool dropOthers)
 {
   m_link->sent();
   if (ch >= 0 && ch < int(m_bits.size()))

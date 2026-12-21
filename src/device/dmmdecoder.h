@@ -195,6 +195,9 @@ public:
   /// The port was closed or lost: what waits for the device goes. A command
   /// asked before must not reach it when it is back ("output on").
   virtual void connectionClosed() {}
+  /// The answers can no longer be told apart (one did not come, or bytes
+  /// nobody asked for): the connection is dropped and opened anew.
+  virtual bool outOfStep() const { return false; }
   /// How often pollRequest() is sent, in ms. Below a second the next request
   /// goes out at this pace once the meter has answered (OpenOSC: 3 readings
   /// a second); a request without a frame for an answer, or a lost one, is

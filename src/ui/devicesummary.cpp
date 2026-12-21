@@ -55,8 +55,9 @@ QString DeviceSummary::connection(const DeviceSettings *settings)
   QString text = hid ? tr("USB-HID %1").arg(device.section(' ', -1))
                  : kind == QLatin1String("SERIAL") ? device.section(' ', 1) : device;
   // USB-TMC has no serial parameters either ("USBTMC usb:5345:1235")
-  // nor an instrument on the network ("TCPIP host:5025", a VISA name)
-  if (settings->speed() > 0 && !hid && kind != QLatin1String("USBTMC") && !InstrumentAddress::isInstrument(device))
+  // nor an instrument on the network ("TCPIP host:5025", a VISA name) or
+  // a device with its own protocol there ("TCP host:17494")
+  if (settings->speed() > 0 && !hid && kind != QLatin1String("USBTMC") && kind != QLatin1String("TCP") && !InstrumentAddress::isInstrument(device))
   {
     const char parity = settings->parity() == QSerialPort::EvenParity ? 'E'
                         : settings->parity() == QSerialPort::OddParity ? 'O' : 'N';

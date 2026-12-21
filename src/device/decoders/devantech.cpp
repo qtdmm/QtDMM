@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/decoders/devantech.h"
 
-#include <QDateTime>
-
 #include <algorithm>
+#include <chrono>
 
 #include "core/sampletypes.h"
 
@@ -31,6 +30,7 @@ enum Command : quint8
   ModuleInfo = 0x10,
   Active = 0x20,
   Inactive = 0x21,
+  SetOutputs = 0x23,
   GetOutputs = 0x24,
   GetInputs = 0x25,
   AnalogInput = 0x32,
@@ -39,11 +39,13 @@ enum Command : quint8
 };
 constexpr int kNoPassword = 255;
 constexpr qint64 kLoginEveryMs = 20000;   ///< the card locks again after 30 s idle
+constexpr qint64 kLateMs = 500;           ///< an answer later than this: nothing else is asked
 constexpr qint64 kOffAgainMs = 1000;      ///< an off sent: not again before its read
 
 qint64 now()
 {
-  return QDateTime::currentMSecsSinceEpoch();
+  using namespace std::chrono;   // not the time of day: that may jump
+  return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 }   // namespace
 
@@ -128,6 +130,12 @@ QByteArray DecoderDevantech::relayRequest(int bit, bool on)
   return request;
 }
 
+QByteArray DecoderDevantech::allOffRequest(const Model &model)
+{
+  // one bit per output, as many bytes as the outputs are read in
+  return QByteArray(1, char(SetOutputs)) + QByteArray(model.outputBytes, char(0));
+}
+
 void DecoderDevantech::queueRelay(int bit, bool on)
 {
   QMutexLocker lock(&m_mutex);
@@ -155,10 +163,39 @@ QByteArray DecoderDevantech::urgentRequest() const
     return QByteArray();
   // an off goes before everything, also before a login it may need: a
   // card with a password refuses it then, and the off stays wanted
-  const Request off = m_urgent.dequeue();
-  m_offSent[off.bit] = now();
+  Request off;
+  if (const std::optional<Request> all = allOffAtOnce())
+  {
+    off = *all;
+    for (const Request &r : std::as_const(m_urgent))
+      m_offSent[r.bit] = now();
+    m_urgent.clear();
+    m_allOffTried = off.bits;
+  }
+  else
+  {
+    off = m_urgent.dequeue();
+    m_offSent[off.bit] = now();
+  }
   m_readDue = true;
   return ask(off);
+}
+
+std::optional<DecoderDevantech::Request> DecoderDevantech::allOffAtOnce() const
+{
+  if (m_urgent.size() < 2)
+    return std::nullopt;
+  quint32 wanted = 0;
+  for (const Request &r : std::as_const(m_urgent))
+    wanted |= 1u << r.bit;
+  // refused or without effect the last time: one by one, that says which
+  if (m_allOffTried & wanted)
+    return std::nullopt;
+  // one left on (exempted, hidden) stays on: the others one by one then
+  for (int bit : m_model->outputBits())
+    if (const quint32 b = 1u << bit; !(wanted & b) && (!m_outputsKnown || ((m_outputs | m_sentOn) & b)))
+      return std::nullopt;
+  return Request { Asked::Relay, -1, allOffRequest(*m_model), 0, wanted };
 }
 
 void DecoderDevantech::connectionClosed()
@@ -169,6 +206,9 @@ void DecoderDevantech::connectionClosed()
   m_urgent.clear();
   m_asked.clear();
   m_offSent.clear();
+  m_allOffTried = 0;
+  m_sentOn = 0;
+  m_unfit = false;
   m_readDue = false;
   m_identified = false;
   m_unlockKnown = false;
@@ -213,6 +253,8 @@ DecoderDevantech::Request DecoderDevantech::next() const
 QByteArray DecoderDevantech::ask(Request r) const
 {
   r.at = now();
+  if (r.asked == Asked::Relay && r.bit >= 0 && quint8(r.bytes.at(0)) == Active)
+    m_sentOn |= 1u << r.bit;
   m_asked.enqueue(r);
   return r.bytes;
 }
@@ -220,7 +262,16 @@ QByteArray DecoderDevantech::ask(Request r) const
 QByteArray DecoderDevantech::pollRequest() const
 {
   QMutexLocker lock(&m_mutex);
+  // an answer on its way, or none to be trusted: the questions do not pile up
+  if (m_unfit || (!m_asked.isEmpty() && now() - m_asked.head().at > kLateMs))
+    return QByteArray();
   return ask(next());
+}
+
+bool DecoderDevantech::outOfStep() const
+{
+  QMutexLocker lock(&m_mutex);
+  return m_unfit || (!m_asked.isEmpty() && now() - m_asked.head().at > kGiveUpMs);
 }
 
 int DecoderDevantech::answerLength(Asked asked) const
@@ -286,9 +337,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray
   QList<std::pair<Request, QByteArray>> answers;
   {
     QMutexLocker lock(&m_mutex);
-    // a question unanswered for a second was lost: asked again by the poll
-    while (!m_asked.isEmpty() && now() - m_asked.head().at > 1000)
-      m_asked.dequeue();
+    if (m_unfit)
+      return std::nullopt;   // until the new connection
     int pos = 0;
     while (pos < data.size() && !m_asked.isEmpty())
     {
@@ -300,8 +350,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray
     }
     if (pos != data.size())
     {
-      // does not fit what was asked: anew from the next question on
-      m_asked.clear();
+      // does not fit what was asked: whose the next ones are nobody knows
+      m_unfit = true;
       return std::nullopt;
     }
   }
@@ -360,9 +410,15 @@ bool DecoderDevantech::take(const Request &asked, const QByteArray &data)
           refused = m_refused;
           noPassword = m_locked && m_password.isEmpty();
         }
-        Q_EMIT relayRefused(asked.bit, refused      ? tr("the card refused the password")
-                                       : noPassword ? tr("the card wants a password (its TCP/IP password)")
-                                                    : tr("the card refused it"));
+        const QString why = refused      ? tr("the card refused the password; it is set in the device's settings")
+                            : noPassword ? tr("the card wants its TCP/IP password; enter it in the device's settings")
+                                         : tr("the card refused it");
+        if (asked.bit >= 0)
+          Q_EMIT relayRefused(asked.bit, why);
+        else   // all off: those it was sent for
+          for (int bit : m_model->outputBits())
+            if (asked.bits & (1u << bit))
+              Q_EMIT relayRefused(bit, why);
       }
       return false;   // done: the next read of the outputs confirms it
     }
@@ -376,6 +432,13 @@ bool DecoderDevantech::take(const Request &asked, const QByteArray &data)
         bits &= ~m_model->missing;
         m_outputs = bits;
         m_outputsKnown = true;
+        // an on whose answer is still to come was not in this read
+        m_sentOn = 0;
+        for (const Request &r : std::as_const(m_asked))
+          if (r.asked == Asked::Relay && r.bit >= 0 && quint8(r.bytes.at(0)) == Active)
+            m_sentOn |= 1u << r.bit;
+        if (!(bits & m_allOffTried))
+          m_allOffTried = 0;   // it worked
       }
       Q_EMIT relayStates(bits);
       return true;
