@@ -165,6 +165,8 @@ protected:
 
   /// The device reported the output of @p ch.
   void    confirmOutput(int ch, bool on);
+  /// The same, but an off asked for stays offPending().
+  void    showOutput(int ch, bool on);
   void    setExternal(int ch, bool external);
   void    setConnected(bool connected);
   /// The subclass has @p n channels now (its lists resized): the deadlines

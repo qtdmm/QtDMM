@@ -2913,12 +2913,18 @@
         <translation>dieses Modul ist ein %1: das Modell in den Geräteeinstellungen wählen</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/modbusrelay.cpp" line="533"/>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="499"/>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="547"/>
         <source>Relay %1</source>
         <translation>Relais %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/modbusrelay.cpp" line="535"/>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="500"/>
+        <source>still on: %1. This module is an %2, not the model chosen</source>
+        <translation>noch an: %1. Dieses Modul ist ein %2, nicht das gewählte Modell</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/modbusrelay.cpp" line="549"/>
         <source>Input %1</source>
         <translation>Eingang %1</translation>
     </message>

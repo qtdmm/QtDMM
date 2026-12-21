@@ -48,6 +48,7 @@ public:
   bool       silent = false;     ///< switches, but does not answer
   quint8     relays = 0;
   quint8     inputs = 0;
+  quint8     stuck = 0;          ///< these do not go off
   QList<QByteArray> writes;      ///< PDUs that switch
 
 private:
@@ -78,7 +79,7 @@ private:
       if (pdu[0] != Modbus::WriteSingleRegister || first != 0x80)
         return refuse(pdu[0], 2);
       writes << pdu;
-      relays = quint8(n);
+      relays = quint8(n | (relays & stuck));
       return pdu;
     }
     switch (pdu[0])
@@ -90,13 +91,13 @@ private:
         return pdu.first(1) + '\x01' + char(pdu[0] == Modbus::ReadCoils ? relays : inputs);
       case Modbus::WriteSingleCoil:
         writes << pdu;
-        relays = quint8(n ? relays | (1u << first) : relays & ~(1u << first));
+        relays = quint8(n ? relays | (1u << first) : relays & (~(1u << first) | stuck));
         return pdu;
       case Modbus::WriteMultipleCoils:
         writes << pdu;
         if (noAllOff)
           return refuse(pdu[0], 1);
-        relays = quint8(pdu[6]);
+        relays = quint8(quint8(pdu[6]) | (relays & stuck));
         return pdu.first(5);
       case Modbus::ReadHoldingRegisters:
         return pdu.first(1) + char(2 * n) + name.leftJustified(2 * n, '\0', true);
@@ -115,11 +116,16 @@ struct Bench
 {
   DecoderModbusRelay d { FrameFormat::ModbusRelay };
   QList<std::pair<quint32, quint32>> told;
+  bool held = false;   ///< with the last of them
   QStringList refused;
   explicit Bench(const QString &model)
   {
     d.setModel(model);
-    QObject::connect(&d, &RelayDecoder::relayStates, &d, [this](quint32 bits, quint32 settled) { told << std::pair { bits, settled & 0xffu }; });
+    QObject::connect(&d, &RelayDecoder::relayStates, &d, [this](quint32 bits, quint32 settled, bool offHeld)
+                     {
+                       told << std::pair { bits, settled & 0xffu };
+                       held = offHeld;
+                     });
     QObject::connect(&d, &RelayDecoder::relayRefused, &d, [this](int bit, const QString &why) { refused << QString("%1: %2").arg(bit).arg(why); });
   }
   QByteArray poll() { return pduOf(d.pollRequest()).toHex(); }
@@ -362,8 +368,13 @@ void testMoreRelays()
     }
     check(sent.size() == 8 && sent.last() == "0500070000", "more relays: refused, all 8 one by one");
     b.poll();
-    b.answer("010180");
-    check(b.told.last().second == 0, "more relays: relay 8 still on, nothing confirmed");
+    const auto stuck = b.answer("010180");
+    check(b.told.last() == std::pair<quint32, quint32>(0x80, 0xff) && b.held, "more relays: relay 8 still on, the offs are held");
+    check(stuck && stuck->error.contains("Relay 8.") && !stuck->error.contains("Relay 7") && stuck->error.contains("XXCX0080"),
+          "more relays: it is named: " + (stuck ? stuck->error : QString()));
+    b.poll();
+    const auto later = b.answer("010180");
+    check(later && later->error.contains("Relay 8."), "more relays: and stays named");
     b.d.queueOff(0, false);
     b.urgent();
     b.answer("0500000000");
@@ -376,7 +387,7 @@ void testMoreRelays()
     check(rest.contains("0500070000"), "more relays: relay 8 is sent off again");
     b.poll();
     b.answer("010100");
-    check(b.told.last() == std::pair<quint32, quint32>(0, 0xff), "more relays: now it is confirmed");
+    check(b.told.last() == std::pair<quint32, quint32>(0, 0xff) && !b.held, "more relays: now it is confirmed");
     b.d.queueOff(1, false);
     check(b.urgent() == "0500010000" && b.answer("0500010000") == std::nullopt && b.urgent().isEmpty(), "more relays: after it one is one again");
   }
@@ -391,14 +402,14 @@ void testMoreRelays()
     b.answer("06008000c0", 1);
     b.poll();
     b.answer("030200c0", 1);
-    check(b.told.last().second == 0, "early: not confirmed before the name");
+    check(b.held, "early: not confirmed before the name");
     check(b.poll() == "0300f70001", "early: asked who it is");
     b.answer("030203f0", 1);
     check(b.urgent() == "0600800000", "early: a 10IOA08, all its relays off");
     b.answer("0600800000", 1);
     b.poll();
     b.answer("03020000", 1);
-    check(b.told.last() == std::pair<quint32, quint32>(0, 0xff), "early: confirmed");
+    check(b.told.last() == std::pair<quint32, quint32>(0, 0xff) && !b.held, "early: confirmed");
   }
   {
     // an on after it ends it: the others are left alone again
@@ -413,7 +424,8 @@ void testMoreRelays()
     b.answer("0600800000", 1);
     b.d.queueRelay(0, true);
     b.poll();
-    b.answer("030200c0", 1);   // 7 and 8 switched on by something else
+    const auto again = b.answer("030200c0", 1);   // 7 and 8 switched on by something else
+    check(again && !again->error.contains("Relay 7") && !b.held, "10IOA: no longer asked off, not named");
     check(b.poll() == "06008000c1", "10IOA: relay 1 on, 7 and 8 as they are");
     b.answer("06008000c1", 1);
     b.poll();
@@ -446,6 +458,27 @@ void testMoreRelays()
     QObject::connect(ctl.dmm(), &MeterConnection::error, ctl.dmm(), [&error](const QString &e) { error = e; });
     check(ctl.dmm()->open() && waitFor([&] { return error.contains(registers ? "10IOA08" : "XXCX0080"); }, 5000), how + "says which it is");
     check(error.endsWith(")") && error.contains(" ("), how + "the port apart from it: " + error);
+    // relay 7 is stuck: the four are off, but the emergency off is not done
+    RelayCard *card = ctl.relayCard();
+    if (!card)
+      continue;
+    module.stuck = 0x40;
+    int late = 0;
+    int failures = 0;
+    int asked = 0;
+    QObject::connect(card, &OutputDevice::requestFailed, ctl.dmm(), [&failures] { ++failures; });
+    QObject::connect(card, &OutputDevice::settingRequested, ctl.dmm(), [&asked] { ++asked; });
+    QObject::connect(&OutputRegistry::instance(), &OutputRegistry::allOffLate, ctl.dmm(), [&late] { ++late; });
+    OutputRegistry::instance().allOff();
+    check(waitFor([&] { return late == 1; }, 4000) && card->offPending() && module.relays == 0x40, how + "relay 7 stuck: not confirmed");
+    check(failures == 0 && !card->outputOn(0) && card->state(0).relay.state == SetState::Confirmed && error.contains("Relay 7."),
+          how + "relay 7 stuck: the four are off, relay 7 is named: " + error);
+    check(asked == 4, how + QString("relay 7 stuck: each shown as asked once, not with every repeat: %1").arg(asked));
+    module.stuck = 0;
+    check(waitFor([&] { return module.relays == 0 && !card->offPending(); }, 3000), how + "relay 7 goes off: confirmed");
+    check(waitFor([&] { return !error.contains("Relay 7."); }, 1000), how + "and no longer named");
+    module.relays = 0xc1;
+    waitFor([] { return false; }, 500);
     int leftOn = -1;
     QObject::connect(&OutputRegistry::instance(), &OutputRegistry::allOffConfirmed, ctl.dmm(), [&] { leftOn = module.relays; });
     OutputRegistry::instance().allOff();
