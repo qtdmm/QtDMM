@@ -33,6 +33,8 @@
 #include <QtGui>
 #include <QtWidgets>
 #include <QFrame>
+#include <QProgressBar>
+#include <QResizeEvent>
 #include <QTimer>
 #include <QMenu>
 #include <cmath>
@@ -2548,17 +2550,43 @@ QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
   return names;
 }
 
+namespace
+{
+/// A progress bar that says "Load 33 %" where there is room and else "33 %".
+class FileBar : public QProgressBar
+{
+public:
+  FileBar(const QString &format, QWidget *parent) : QProgressBar(parent), m_format(format) { fit(); }
+
+protected:
+  void resizeEvent(QResizeEvent *event) override
+  {
+    QProgressBar::resizeEvent(event);
+    fit();
+  }
+
+private:
+  void fit()
+  {
+    QString widest = m_format;
+    widest.replace(QStringLiteral("%p"), QStringLiteral("100"));
+    setFormat(fontMetrics().horizontalAdvance(widest) + 12 <= width() ? m_format : QStringLiteral("%p %"));
+  }
+
+  QString m_format;
+};
+}   // namespace
+
 void MainWindow::addFileProgress(FileJob *job, const QString &text, const QString &cancelTip)
 {
   auto *box = new QWidget(statusBar());
   box->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);   // else it takes the room of the fields a message hides
   auto *row = new QHBoxLayout(box);
   row->setContentsMargins(0, 0, 0, 0);
-  auto *bar = new QProgressBar(box);
+  auto *bar = new FileBar(text, box);
   bar->setRange(0, 100);
   bar->setMinimumWidth(60);   // two of them and the emergency off in a narrow window
   bar->setMaximumWidth(140);
-  bar->setFormat(text);
   auto *cancel = new QToolButton(box);
   cancel->setAutoRaise(true);
   cancel->setIcon(QIcon::fromTheme(QStringLiteral("process-stop")));
