@@ -92,10 +92,13 @@ void OutputDevice::failSetting(int ch, int index, const QString &error)
   Setting *s = valid(ch) ? settingOf(ch, index) : nullptr;
   if (!s)
     return;
+  const bool known = s->state == SetState::Failed && s->error == error;   // an off repeated
   s->state = SetState::Failed;
   s->error = error;
   m_deadlines->clear(ch * m_requests + index);
   Q_EMIT stateChanged(ch);
+  if (!known)
+    Q_EMIT requestFailed(ch, error);
 }
 
 OutputDevice::~OutputDevice() = default;

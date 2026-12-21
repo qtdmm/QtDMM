@@ -54,6 +54,10 @@ protected:
   bool            sendPending() override { return false; }
   void            releaseKnobs() override {}
 
+Q_SIGNALS:
+  /// A relay did not switch: which and why, for the status bar.
+  void    relayFailed(const QString &text);
+
 private:
   void            showArmed(bool armed);
   void            changeSettings(int ch, const std::function<void(RelayCard::ChannelSettings &)> &change);

@@ -291,7 +291,9 @@ void FrontPanel::followOutputs()
   }
   else if (relays)
   {
-    m_output = new RelayFrontPanel(relays, this);
+    auto *front = new RelayFrontPanel(relays, this);
+    connect(front, &RelayFrontPanel::relayFailed, this, &FrontPanel::relayFailed);
+    m_output = front;
     // relays hidden or shown: another grid, other proportions
     connect(relays, &RelayCard::settingsChanged, m_output, [this] { Q_EMIT keysChanged(); });
   }

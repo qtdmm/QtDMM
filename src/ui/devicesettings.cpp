@@ -96,8 +96,8 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
     auto *form = new QFormLayout(m_cardGroup);
     ui_password = new QLineEdit(m_cardGroup);
     ui_password->setObjectName("ui_password");
-    ui_password->setEchoMode(QLineEdit::PasswordEchoOnEdit);
-    ui_password->setPlaceholderText(tr("none"));
+    ui_password->setEchoMode(QLineEdit::Password);
+    ui_password->setPlaceholderText(tr("none", "no password"));
     ui_password->setToolTip(tr("The TCP/IP password set in the card's own settings, not the one of its web page. "
                                "Empty: the card has none. Kept with the device on this computer as plain text, "
                                "not in a bench file."));

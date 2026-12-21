@@ -280,9 +280,10 @@ as the relay, for the graph, the table, alarms and other nodes; an alarm can
 switch it ([Alarms](alarms.md)).
 
 **The LCD is the front:** one tile per relay, with its number and name and
-its state - `ON` lit, `OFF` as a ghost. Up to 4 relays stand in one row,
-then 2 × 4, 3 × 4 and 4 × 5; from 9 relays a dot shows the state, from 13
-the name only where it fits (else in the tile's tooltip).
+its state - `ON` lit, `OFF` as a ghost. Up to 4 relays stand in one row
+(3 and 4 two by two where there is little width), then 2 × 4, 3 × 4 and
+4 × 5; from 9 relays a ring, filled when on, shows the state, from 13 the
+name only where it fits (else in the tile's tooltip).
 
 - **A click** on a tile switches the relay, as does **Space** on the tile
   with the focus frame (the arrow keys move it, F2 renames). Off never
@@ -296,8 +297,8 @@ the name only where it fits (else in the tile's tooltip).
 - **A tile's states** are told apart without colour too: `? --` in a
   dashed frame while it is not known (a real card before its first answer),
   blinking while a request waits for the card's answer, `ERR` when it was
-  not switched (the reason in the tooltip), `⊘` before the state when ALL
-  OFF leaves it.
+  not switched (the reason in the status line and the tooltip), `⊘` before
+  the state when ALL OFF leaves it.
 - **The right click** on a tile: *Rename...*, *Exempt from ALL OFF*, *Ask
   before on* and *Hide*.
 

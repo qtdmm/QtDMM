@@ -42,6 +42,9 @@ public:
   int  channelCount() const override { return int(m_tiles.size()); }
   /// Rows × columns for @p tiles (QSize: width columns, height rows).
   static QSize grid(int tiles);
+  /// The arrangement now: grid(int), but 3 and 4 tiles two by two when the
+  /// display is not wide enough for a row of them.
+  QSize grid() const;
 
   void setState(int k, State state);
   /// A request sent and not confirmed yet: the state blinks, at most kPendingBlink.
@@ -65,6 +68,7 @@ public:
   QString statusText() const;
   bool    namesShown() const;
   bool    blinking(int k) const;
+  double  stateFontPx() const { return m_tiles.isEmpty() ? 0 : stateFont(tileRect(0)); }
 
   QSize sizeHint() const override;
   QSize minimumSizeHint() const override;
@@ -106,7 +110,13 @@ private:
   void   drawStatus(QPainter &p) const;
   /// The name fits in a tile of @p r at @p fontPx.
   bool   nameFits(const QRectF &r) const;
-  double tileFont(const QRectF &r) const;
+  static double tileFont(const QRectF &r);
+  /// Where a tile's state goes, and its font: the same in every tile.
+  static QRectF stateArea(const QRectF &r);
+  double stateFont(const QRectF &r) const;
+  static double compactFont(const QRectF &r);
+  void   drawCompact(QPainter &p, int k, const QRectF &r) const;
+  void   drawDot(QPainter &p, const QRectF &circle, bool on) const;
 
   QList<Shown> m_tiles;
   bool m_armed = false;

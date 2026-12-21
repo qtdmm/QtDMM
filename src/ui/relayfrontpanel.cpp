@@ -25,7 +25,13 @@ RelayFrontPanel::RelayFrontPanel(RelayCard *card, QWidget *parent)
   connect(m_display, &RelayLcdWidget::tileActivated, this, &RelayFrontPanel::activate);
   connect(m_display, &RelayLcdWidget::tileRenameRequested, this, [this](int k) { rename(channelOf(k)); });
   if (m_card)
+  {
     connect(m_card, &OutputDevice::armedChanged, this, &RelayFrontPanel::showArmed);
+    connect(m_card, &OutputDevice::requestFailed, this, [this](int ch, const QString &error)
+    {
+      Q_EMIT relayFailed(tr("Relay %1 (%2): %3").arg(QString::number(ch + 1), m_card->name(ch), error));
+    });
+  }
   rebuild();
 }
 
