@@ -62,8 +62,9 @@ void MeterRelayCard::sendRelayOff(int ch, bool dropOthers)
     m_connection->queueRelayOff(m_bits[ch], dropOthers);
 }
 
-void MeterRelayCard::gotStates(quint32 bits, quint32 settled)
+void MeterRelayCard::gotStates(quint32 bits, quint32 settled, bool offHeld)
 {
+  holdOffs(offHeld);
   for (int ch = 0; ch < int(m_bits.size()); ++ch)
     if ((settled >> m_bits[ch]) & 1)
       confirmRelay(ch, (bits >> m_bits[ch]) & 1);

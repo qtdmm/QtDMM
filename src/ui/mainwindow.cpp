@@ -2668,7 +2668,11 @@ void MainWindow::createStatusBar()
   statusBar()->addPermanentWidget(m_offWarning);
   // the field as the context: the registry outlives the window, its devices go after the status line
   OutputRegistry *outputs = &OutputRegistry::instance();
-  connect(outputs, &OutputRegistry::allOffLate, m_offWarning, [this] { showOffPending(); });
+  connect(outputs, &OutputRegistry::allOffLate, m_offWarning, [this]
+  {
+    showOffPending();
+    endStatusMessage(m_offMessage);   // not any more: the red field says it
+  });
   connect(outputs, &OutputRegistry::allOffConfirmed, m_offWarning, [this](int n)
   {
     m_offWarning->hide();
@@ -2744,6 +2748,10 @@ void MainWindow::createStatusBar()
   connect(&m_errorAge, &QTimer::timeout, m_error, &ElidedLabel::clear);
   connect(m_wid, &InstanceWidget::error, this, [this](const QString &text)
   {
+    // what a device says of the emergency off ("still on: Relay 7") is news
+    // the "Switching all outputs off ..." must not cover
+    if (!OutputRegistry::instance().offPending().isEmpty())
+      endStatusMessage(m_offMessage);
     // a hint of several lines (what to do about a permission) stays until the next message
     const bool several = text.contains('\n');
     showStatus(text.section('\n', 0, 0), several ? plainText(text) : QString(), several);
