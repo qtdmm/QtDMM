@@ -90,9 +90,10 @@ public:
     /// The last @p count readings of @p channel (1 the main value) in the
     /// recording, oldest first.
     std::function<QList<Point>(int count, int channel)> recordingData;
-    /// Writes the recording to the file @p name (QTDMM:RECord:SAVE): empty,
-    /// or the SCPI error, "<code>,<text>".
-    std::function<QString(const QString &name, bool raw)> saveRecording;
+    /// Writes the recording to the file @p name (QTDMM:RECord:SAVE) in the
+    /// background: @p done is called once, with nothing or the SCPI error,
+    /// "<code>,<text>"; not when the device closes meanwhile.
+    std::function<void(const QString &name, bool raw, const std::function<void(const QString &error)> &done)> saveRecording;
     std::function<QList<AlarmState>()> alarms;
     /// The alarms as JSON, without what only this computer knows (sounds,
     /// programs); QTDMM:ALARm:DEFine?.

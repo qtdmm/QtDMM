@@ -9,6 +9,9 @@
 #include <QDateTime>
 #include <QFile>
 #include <QTemporaryDir>
+#include <QTimer>
+
+#include <optional>
 
 #include "core/alarm.h"
 #include "core/devicelibrary.h"
@@ -17,6 +20,7 @@
 #include "core/readingadapter.h"
 #include "core/sampletypes.h"
 #include "device/meterconnection.h"
+#include "recording/recordingexport.h"
 #include "recording/recordingstore.h"
 #include "service/devicesession.h"
 #include "service/metercontroller.h"
@@ -417,7 +421,10 @@ int main(int argc, char **argv)
     check(waitFor([&] { return b->recorder()->count() >= 2 && power->recorder()->count() >= 1; }, 4000), "readings recorded");
     lead->stop();
     window.setSaveDir(dir.path() + "/rec");
-    check(window.saveRecording("together", false).isEmpty(), "QTDMM:REC:SAVE at the window");
+    std::optional<QString> saved;
+    window.saveRecording("together", false, [&saved](const QString &why) { saved = why; });
+    check(!saved && session.savingRecording(), "saveRecording() returns while the file is written");
+    check(waitFor([&] { return saved.has_value(); }, 10000) && saved->isEmpty(), "QTDMM:REC:SAVE at the window");
     QFile f(dir.path() + "/rec/together.csv");
     const QString head = f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readLine()).trimmed() : QString();
     check(head.contains(";Bench sim: value;Bench sim: unit;Bench sim: status") && head.contains(";Power: value;")
@@ -425,9 +432,11 @@ int main(int argc, char **argv)
           "with the meters that recorded with it, saved too: " + head);
     // a graph's values only (Export, Values: this graph): the other meter's
     // value in it, the calculated one not; the main value is the time base
-    QString err;
     const QString part = dir.path() + "/rec/graph.csv";
-    check(window.writeRecording(part, false, &err, { ValueRef(0, b->source()) }), "a graph's values written: " + err);
+    RecordingExport graph;
+    bool written = false;
+    graph.start(window.exportJob(part, false, { ValueRef(0, b->source()) }), [&written](bool ok, const QString &) { written = ok; });
+    check(waitFor([&] { return !graph.running(); }, 10000) && written, "a graph's values written");
     QFile g(part);
     const QString head2 = g.open(QIODevice::ReadOnly) ? QString::fromUtf8(g.readLine()).trimmed() : QString();
     check(head2.contains(";Bench sim: value;") && !head2.contains("Power"), "only the graph's values: " + head2);
@@ -466,6 +475,59 @@ int main(int argc, char **argv)
     check(lead->isRunning(), "the window's leads its own");
     session.stopRecording();
     check(lead->state() == RecordingStore::View, "stopped");
+  }
+
+  // QTDMM:RECord:SAVE of a large recording: the client waits, all else goes on
+  {
+    DeviceSession bench;
+    bench.setInstanceId("save");
+    bench.setConfigDir(dir.path());
+    MeterController *big = bench.open(w1);
+    if (!big)
+      return 1;
+    big->connectMeter(false);
+    big->setSaveDir(dir.path() + "/save");
+    auto scpi = [&](const char *line) { return QString::fromLatin1(bench.host()->scpi()->process(line)).trimmed(); };
+    static ReadingAdapter adapter;
+    big->recorder()->start();
+    Reading r = ReadingAdapter::reading(adapter.adaptValue(1.0, "1.000", "V", "DC", "AUTO", false, true, false, 0,
+                                                           QDateTime::currentMSecsSinceEpoch()));
+    for (int i = 0; i < 20000; ++i)
+    {
+      r.t = Sample::now();
+      big->recorder()->setReading(r);
+    }
+    big->recorder()->stop();
+    // while the client waits: another one asks, the same name, closing
+    QString idn, twice, closing, unsaved;
+    bool under = false;
+    QTimer::singleShot(0, &bench, [&]
+    {
+      under = bench.savingRecording() && !QFile::exists(dir.path() + "/save/big.xlsx");
+      idn = scpi("*IDN?");
+      scpi("QTDMM:REC:SAVE \"BIG.xlsx\",RAW");
+      twice = scpi("SYST:ERR?");
+      scpi(QString("QTDMM:DEV:CLOS \"%1\"").arg(big->deviceId()).toLatin1());
+      closing = scpi("SYST:ERR?");
+      unsaved = bench.unsavedRecordings().join(',');
+    });
+    const QString after = scpi("QTDMM:REC:SAVE \"big.xlsx\",RAW;:SYST:ERR?");
+    check(under && idn.startsWith("QtDMM"), "answers while the file is written: " + idn);
+    check(twice.startsWith("-257,"), "the name of one being written is taken: " + twice);
+    check(closing.startsWith("-221,") && !unsaved.isEmpty(), "not saved before it is written, not closed: " + closing);
+    check(after.startsWith("0,") && QFile::exists(dir.path() + "/save/big.xlsx") && !big->recorder()->dirty()
+            && !bench.savingRecording(),
+          "the next command of the same client runs when the file is there: " + after);
+    // cancelled (the dialog at quitting): an error, no file, the name is free again
+    QTimer::singleShot(0, &bench, [&] { if (RecordingExport *save = bench.savingRecording()) save->cancel(); });
+    const QString cancelled = scpi("QTDMM:REC:SAVE \"no.xlsx\",RAW;:SYST:ERR?");
+    check(cancelled.startsWith("-250,") && cancelled.contains("cancelled") && !QFile::exists(dir.path() + "/save/no.xlsx"),
+          "cancelled: " + cancelled);
+    check(scpi("QTDMM:REC:SAVE \"no.xlsx\",RAW;:SYST:ERR?").startsWith("0,"), "the name again");
+    // closed meanwhile: the file is whole, the client gets an error and nothing hangs
+    QTimer::singleShot(0, &bench, [&] { bench.close(w1); });
+    const QString closed = scpi("QTDMM:REC:SAVE \"closed.xlsx\",RAW;:SYST:ERR?");
+    check(closed.startsWith("-241,") && QFile::exists(dir.path() + "/save/closed.xlsx"), "the device closed meanwhile: " + closed);
   }
 
   // the session deleted with meters open: they go first, and what follows

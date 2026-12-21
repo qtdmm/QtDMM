@@ -208,7 +208,7 @@ public Q_SLOTS:
   /// Writes @p job in the background, one at a time; without one there is
   /// nothing recorded. @p done as with writeRecordingTo().
   void        exportJob(const std::optional<RecordingExport::Job> &job, const std::function<void(bool ok)> &done);
-  /// Waits for the export under way: the window takes no input, the readings
+  /// Waits for the export under way, also a client's: the window takes no input, the readings
   /// go on, a dialog can cancel it and has the emergency off (ExportWaitDialog).
   void        finishExport();
   /// Whether an export is under way, said in the status line then.
@@ -241,6 +241,7 @@ protected:
   QList<PoincareView *> m_poincares;
   QPointer<ReadingsModel> m_readingLog;
   FileView    m_fileView;   ///< setFileView()
+  void        waitForExport(RecordingExport *exporter);   ///< finishExport(), one of them
   RecordingExport *m_export;
   bool        fileShown() const { return m_fileView.shown && m_fileView.shown(); }
   void        leaveFile() const;

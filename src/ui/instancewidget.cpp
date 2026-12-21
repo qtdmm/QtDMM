@@ -499,10 +499,21 @@ QStringList InstanceWidget::unsavedRecordings(const QString &id)
 
 void InstanceWidget::finishExport()
 {
-  if (!m_export->running())
+  waitForExport(m_export);
+  // those of SCPI clients (QTDMM:RECord:SAVE)
+  while (RecordingExport *save = m_session->savingRecording())
+    waitForExport(save);
+}
+
+void InstanceWidget::waitForExport(RecordingExport *exporter)
+{
+  if (!exporter->running())
     return;
+  // a client's goes when it is done
+  const QPointer<RecordingExport> under(exporter);
   QEventLoop loop;
-  connect(m_export, &RecordingExport::runningChanged, &loop, [&loop](bool running)
+  connect(exporter, &QObject::destroyed, &loop, &QEventLoop::quit);
+  connect(exporter, &RecordingExport::runningChanged, &loop, [&loop](bool running)
   {
     if (!running)
       loop.quit();
@@ -510,9 +521,9 @@ void InstanceWidget::finishExport()
   // most are written before anybody could read the dialog
   QTimer::singleShot(400, &loop, &QEventLoop::quit);
   loop.exec(QEventLoop::ExcludeUserInputEvents);
-  if (!m_export->running())
+  if (!under || !under->running())
     return;
-  ExportWaitDialog dialog(m_export, window());
+  ExportWaitDialog dialog(exporter, window());
   connect(&dialog, &ExportWaitDialog::emergencyOff, this, &InstanceWidget::emergencyOff);
   dialog.show();
   loop.exec();

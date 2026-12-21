@@ -17,6 +17,7 @@
 #include <QFile>
 #include <QJsonDocument>
 #include <QLoggingCategory>
+#include <QPointer>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QScopeGuard>
@@ -27,6 +28,7 @@
 #include <QUuid>
 
 #include <algorithm>
+#include <memory>
 #include <optional>
 #include <cmath>
 
@@ -1121,7 +1123,7 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
       return refuse(isQuery, -224, "Illegal parameter value");
     if (!dev().m_sources.saveRecording)
       return refuse(isQuery, -221, "Settings conflict; no recording here");
-    const QString error = dev().m_sources.saveRecording(name, raw);
+    const QString error = saveRecording(name, raw);
     if (!error.isEmpty())
       return refuse(isQuery, error.section(',', 0, 0).toInt(), error.section(',', 1));
     return {};
@@ -2163,6 +2165,37 @@ QString ScpiServer::handleLoad(const Command &cmd, bool &isQuery)
   remember(load, ch, std::nullopt);
   dev().m_sent.insert(ch, dev().m_sent.value(ch, -1));
   return {};
+}
+
+QString ScpiServer::saveRecording(const QString &name, bool raw)
+{
+  // it is written in the background: the window and the other clients go on,
+  // this one's next command runs when the file is there
+  struct Saved
+  {
+    bool    done = false;
+    QString error;
+  };
+  const auto saved = std::make_shared<Saved>();
+  QEventLoop loop;
+  // the device may close while we wait: it is not touched afterwards
+  connect(&dev(), &QObject::destroyed, &loop, &QEventLoop::quit);
+  const auto save = dev().m_sources.saveRecording;
+  save(name, raw, [saved, waiting = QPointer<QEventLoop>(&loop)](const QString &error)
+  {
+    saved->done = true;
+    saved->error = error;
+    if (waiting)
+      waiting->quit();
+  });
+  if (!saved->done)
+  {
+    // another client's lines run meanwhile and set m_client; the error is this one's
+    const quintptr client = m_client;
+    loop.exec();
+    m_client = client;
+  }
+  return saved->done ? saved->error : QStringLiteral("-241,Hardware missing; the device was closed");
 }
 
 void ScpiServer::waitForOutputs()
