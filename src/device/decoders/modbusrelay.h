@@ -138,7 +138,7 @@ private:
   mutable bool m_oneByOne = false;   ///< no answers: this round one by one, the next with FC 15
   quint32 m_dropped = 0;             ///< asked off by an "all off"
   bool    m_everything = false;      ///< that was every relay: moreBits() go off too
-  bool    m_moreTold = false;        ///< they were sent off: one read as on is stuck
+  quint32 m_stuck = 0;               ///< of those: sent off, read as on since
   mutable bool m_readDue = false;    ///< something was switched: the relays are read next
   mutable int  m_late = 0;           ///< reads given up whose answers may still come (looksLikeRelays())
   mutable bool m_nameAsked = false;
