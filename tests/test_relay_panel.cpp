@@ -9,6 +9,9 @@
 // SimRelayNodeEditor).
 
 #include <QApplication>
+#include <QHelpEvent>
+#include <QSignalSpy>
+#include <QToolTip>
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QMenu>
@@ -90,6 +93,95 @@ void testGrid()
   check(lcd.namesShown(), "20 large tiles: the names");
   check(lcd.tileAt(lcd.tileRect(7).center()) == 7 && lcd.tileAt(QPointF(1, 1)) == -1, "the tile under the mouse");
   lcd.grab();   // painted with every state
+
+  // 4 tiles: a row where the display is wide, two by two where it is narrow
+  RelayLcdWidget four;
+  four.setTiles(tiles.first(4));
+  four.resize(900, 180);
+  check(four.grid() == QSize(4, 1), "4 relays, wide: one row");
+  const double row = four.tileRect(0).height();
+  four.resize(300, 180);
+  check(four.grid() == QSize(2, 2) && four.tileRect(0).height() < row && QRectF(four.rect()).contains(four.tileRect(3))
+          && four.tileRect(3).top() > four.tileRect(1).bottom(),
+        "4 relays, narrow: two by two, inside");
+  check(four.tileRect(0).width() > 120, QString("and the tiles wider than in a row: %1").arg(four.tileRect(0).width()));
+  four.setCurrent(0);
+  QTest::keyClick(&four, Qt::Key_Down);
+  check(four.current() == 2, "Down goes to the row below");
+  four.setTiles(tiles.first(2));
+  check(four.grid() == QSize(2, 1), "2 relays: always a row");
+
+  // one exempted tile: the state's font is the same in all
+  four.resize(360, 200);
+  four.setTiles(tiles.first(4));
+  const double before = four.stateFontPx();
+  four.setExempt(1, true);
+  check(four.stateFontPx() <= before && four.stateFontPx() > 6, "an exempted relay: one font for every tile");
+  QSignalSpy rename(&four, &RelayLcdWidget::tileRenameRequested);
+  four.setCurrent(3);
+  QTest::keyClick(&four, Qt::Key_F2);
+  check(rename.size() == 1 && rename.first().first().toInt() == 3, "F2: rename the tile with the focus");
+}
+
+// what is lit in the tile, in ink pixels: the dot of a small tile
+int inkIn(RelayLcdWidget &lcd, int k)
+{
+  const QImage image = lcd.grab().toImage();
+  const QRect r = lcd.tileRect(k).toRect().adjusted(3, 3, -3, -3);
+  const QColor face = image.pixelColor(r.center().x(), r.top());
+  int n = 0;
+  for (int y = r.top(); y <= r.bottom(); ++y)
+    for (int x = r.center().x(); x <= r.right(); ++x)
+      n += qAbs(image.pixelColor(x, y).lightness() - face.lightness()) > 60 ? 1 : 0;
+  return n;
+}
+
+void testSmallTiles()
+{
+  RelayLcdWidget lcd;
+  QList<RelayLcdWidget::Tile> tiles;
+  for (int k = 0; k < 20; ++k)
+    tiles << RelayLcdWidget::Tile{ k + 1, QString("Relay %1").arg(k + 1) };
+  lcd.setTiles(tiles);
+  lcd.resize(360, 220);
+  lcd.show();
+  for (int k = 0; k < 20; ++k)
+    lcd.setState(k, RelayLcdWidget::State::Off);
+  lcd.setState(4, RelayLcdWidget::State::On);
+  const int off = inkIn(lcd, 3);
+  const int on = inkIn(lcd, 4);
+  check(!lcd.namesShown() && off > 12, QString("20 small tiles: off is a ring that can be seen, %1 pixels").arg(off));
+  check(on > off * 3 / 2, QString("on is filled: %1 against %2").arg(on).arg(off));
+}
+
+void testMessages()
+{
+  TestCard card;
+  card.silent = true;
+  card.setConfirmTimeout(60);
+  RelayFrontPanel panel(&card);
+  panel.resize(600, 360);
+  panel.show();
+  RelayCard::ChannelSettings pump = card.settings(1);
+  pump.name = "Pump";
+  card.setSettings(1, pump);
+  QSignalSpy failedSpy(&panel, &RelayFrontPanel::relayFailed);
+  card.requestOutput(1, true);
+  card.refuse(1, "relay stuck");
+  card.refuse(1, "relay stuck");
+  check(failedSpy.size() == 1 && failedSpy.first().first().toString() == "Relay 2 (Pump): relay stuck",
+        "a refusal for the status bar, once: " + failedSpy.value(0).value(0).toString());
+  card.requestOutput(1, true);
+  check(waitFor([&] { return failedSpy.size() == 2; }, 2000) && failedSpy.last().first().toString().contains("No answer"),
+        "no answer: a new request, a new message");
+
+  // the tooltip of the tile says why as well
+  RelayLcdWidget *lcd = panel.display();
+  const QPoint at = lcd->tileRect(1).center().toPoint();
+  QHelpEvent help(QEvent::ToolTip, at, lcd->mapToGlobal(at));
+  QApplication::sendEvent(lcd, &help);
+  check(QToolTip::text().contains("Pump") && QToolTip::text().contains("No answer"), "the tooltip: " + QToolTip::text());
+  QToolTip::hideText();
 }
 
 void testClicks()
@@ -118,7 +210,7 @@ void testClicks()
   QTest::keyClick(lcd, Qt::Key_Space);
   check(lcd->current() == 2 && card->outputOn(2), "Right, Right, Space: relay 3 on");
   QTest::keyClick(lcd, Qt::Key_Down);
-  check(lcd->current() == 2, "one row: Down stays");
+  check(lcd->current() == 2, "the last row: Down stays");
   QTest::keyClick(lcd, Qt::Key_Space);
   check(!card->outputOn(2), "Space again: off");
 
@@ -227,6 +319,14 @@ void testSettings()
           && card->asksBeforeOn(4) && card->shownChannels() == QList<int>({ 4, 5 }) && editor.model() == "QtDMM Relay card",
         "the card as set: " + node->toJsonText());
 
+  // the free height goes below the rows, the head stays on top
+  RelayChannelsEditor tall;
+  tall.load(card);
+  tall.resize(500, 700);
+  tall.show();
+  check(tall.nameEdit(0)->y() < 80 && tall.nameEdit(5)->y() < 320,
+        QString("a tall page: the rows at the top, %1 and %2").arg(tall.nameEdit(0)->y()).arg(tall.nameEdit(5)->y()));
+
   NodeDlg dlg(new SimRelayNodeEditor, "Relay card");
   dlg.show();
   const QStringList letters = MnemonicCheck::window(&dlg);
@@ -240,6 +340,8 @@ int main(int argc, char **argv)
     qputenv("QT_QPA_PLATFORM", "offscreen");
   QApplication app(argc, argv);
   testGrid();
+  testSmallTiles();
+  testMessages();
   testClicks();
   testStates();
   testSettings();

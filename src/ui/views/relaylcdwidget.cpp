@@ -9,6 +9,8 @@
 #include <QPainter>
 #include <QToolTip>
 
+#include <algorithm>
+
 #include "ui/plaintext.h"
 
 namespace
@@ -47,6 +49,18 @@ QSize RelayLcdWidget::grid(int tiles)
   if (tiles <= 12)
     return QSize(4, 3);
   return QSize(5, 4);
+}
+
+QSize RelayLcdWidget::grid() const
+{
+  const QSize row = grid(channelCount());
+  if (channelCount() < 3 || channelCount() > 4)
+    return row;
+  // 3 and 4: in one row, or two by two where that gives larger tiles
+  const QSizeF area = tilesArea().size();
+  auto font = [&area](const QSize &g) { return tileFont(QRectF(0, 0, area.width() / g.width(), area.height() / g.height())); };
+  const QSize square(2, 2);
+  return font(square) > font(row) ? square : row;
 }
 
 void RelayLcdWidget::setTiles(const QList<Tile> &tiles)
@@ -150,12 +164,11 @@ QRectF RelayLcdWidget::tileRect(int k) const
 {
   if (!valid(k))
     return QRectF();
-  const QSize g = grid(channelCount());
+  const QSize g = grid();
   const QRectF area = tilesArea();
   const double cellW = area.width() / g.width();
   const double cellH = area.height() / g.height();
   const double gap = qMin(cellW, cellH) * kGap;
-  // up to 4 in one row: centred, each as wide as with 4
   const int columns = g.width();
   const int col = k % columns;
   const int row = k / columns;
@@ -170,7 +183,7 @@ int RelayLcdWidget::tileAt(const QPointF &pos) const
   return -1;
 }
 
-double RelayLcdWidget::tileFont(const QRectF &r) const
+double RelayLcdWidget::tileFont(const QRectF &r)
 {
   return qMax(4.0, qMin(r.height() * 0.24, r.width() * 0.16));
 }
@@ -191,7 +204,8 @@ bool RelayLcdWidget::namesShown() const
 
 double RelayLcdWidget::minAspect() const
 {
-  const QSize g = grid(channelCount());
+  // as narrow as two by two, where that is an arrangement (grid())
+  const QSize g = channelCount() == 3 || channelCount() == 4 ? QSize(2, 2) : grid(channelCount());
   // the status row on top of the tiles' rows
   return g.width() * kTileAspect * 0.85 / (g.height() * (1 + kStatusRow * 1.4));
 }
@@ -263,7 +277,7 @@ void RelayLcdWidget::drawStatus(QPainter &p) const
 {
   const QRectF r = statusRow();
   // as large as a tile's number, not more: with 20 tiles the face is large
-  const double px = qMin(r.height() * 0.7, channelCount() > 0 ? qMax(9.0, tileFont(tileRect(0)) * 0.9) : r.height() * 0.7);
+  const double px = qMin(r.height() * 0.7, channelCount() > 0 ? qMax(10.0, tileFont(tileRect(0)) * 0.9) : r.height() * 0.7);
   const QFontMetricsF fm(sansFont(px));
   const double gap = px * 0.8;
   int errors = 0;
@@ -283,6 +297,78 @@ void RelayLcdWidget::drawStatus(QPainter &p) const
   flag(kArm, m_armed);
   flag(errors > 0 ? QStringLiteral("%1 %2").arg(kErr).arg(errors) : kErr, errors > 0);
   flag(exempt > 0 ? QStringLiteral("%1 %2").arg(kExempt).arg(exempt) : kExempt, exempt > 0);
+}
+
+QRectF RelayLcdWidget::stateArea(const QRectF &r)
+{
+  const double px = tileFont(r);
+  const double top = r.top() + px * 1.35;   // below number and name
+  return QRectF(r.left() + px * 0.4, top, r.width() - px * 0.8, r.bottom() - top - px * 0.2);
+}
+
+double RelayLcdWidget::stateFont(const QRectF &r) const
+{
+  const QRectF body = stateArea(r);
+  double px = qMin(body.height() * 0.6, tileFont(r) * 1.5);
+  if (channelCount() >= kDotFrom)
+    return px;
+  // ⊘, the lamp and the wider word within the tile; the same for all the
+  // tiles, so one ⊘ makes room in each
+  const bool exempt = std::any_of(m_tiles.cbegin(), m_tiles.cend(), [](const Shown &s) { return s.exempt; });
+  auto needed = [exempt](double spx)
+  {
+    const QFontMetricsF m(sansFont(spx));
+    return (exempt ? m.horizontalAdvance(kExempt) + 2 + spx * 0.3 : 0) + spx * 1.1 * 1.4 + spx * 0.4
+           + qMax(m.horizontalAdvance(kOff), m.horizontalAdvance(QStringLiteral("? --"))) + 2;
+  };
+  for (int n = 0; n < 10 && needed(px) > body.width() && px > 4; ++n)
+    px = qMax(4.0, px * body.width() / needed(px) * 0.97);
+  return px;
+}
+
+double RelayLcdWidget::compactFont(const QRectF &r)
+{
+  return qMax(6.0, qMin(r.height() * 0.6, r.width() * 0.24));
+}
+
+// many small tiles: the number, ⊘ and a dot in one line, as large as fits
+void RelayLcdWidget::drawCompact(QPainter &p, int k, const QRectF &r) const
+{
+  const Shown &s = m_tiles[k];
+  const bool shown = !setLit(k) || blinkOn();
+  const double px = compactFont(r);
+  const QRectF line = r.adjusted(px * 0.3, 0, -px * 0.3, 0);
+  p.setPen(ink());
+  p.setFont(sansFont(px));
+  p.drawText(line, Qt::AlignLeft | Qt::AlignVCenter, QString::number(s.tile.number));
+  const QFontMetricsF fm(sansFont(px));
+  const double left = line.left() + fm.horizontalAdvance(QStringLiteral("20")) + px * 0.2;
+  if (!s.error.isEmpty() || s.state == State::Unknown)
+  {
+    const QString text = s.error.isEmpty() ? kUnknown : kErr;
+    double tpx = px;
+    if (const double w = QFontMetricsF(sansFont(px)).horizontalAdvance(text) + 2; w > line.right() - left)
+      tpx = px * (line.right() - left) / w * 0.95;
+    const double w = QFontMetricsF(sansFont(tpx)).horizontalAdvance(text) + 2;
+    drawAnnunciator(p, QRectF(line.right() - w, r.top(), w, r.height()), text, shown, tpx);
+    return;
+  }
+  const double d = px * 0.85;
+  drawDot(p, QRectF(line.right() - d, r.center().y() - d / 2, d, d), s.state == State::On && shown);
+  if (s.exempt)
+  {
+    const double epx = px * 0.8;
+    drawAnnunciator(p, QRectF(left, r.top(), line.right() - d - left, r.height()), kExempt, true, epx);
+  }
+}
+
+// a ring, filled when on: told apart without colour, off as clear as on
+void RelayLcdWidget::drawDot(QPainter &p, const QRectF &circle, bool on) const
+{
+  const double w = qMax(1.2, circle.width() * 0.12);
+  p.setPen(QPen(ink(), w));
+  p.setBrush(on ? QBrush(ink()) : Qt::NoBrush);
+  p.drawEllipse(circle.adjusted(w / 2, w / 2, -w / 2, -w / 2));
 }
 
 void RelayLcdWidget::drawTile(QPainter &p, int k) const
@@ -309,6 +395,12 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   p.setBrush(Qt::NoBrush);
   p.drawRoundedRect(r, r.height() * 0.08, r.height() * 0.08);
 
+  if (dot && !nameFits(r))
+  {
+    drawCompact(p, k, r);
+    return;
+  }
+
   // number and name above
   const QRectF head(r.left() + px * 0.4, r.top() + px * 0.25, r.width() - px * 0.8, px * 1.1);
   p.setPen(ink());
@@ -325,21 +417,9 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   }
 
   // the state below: the word (or a dot), ⊘ before it
-  const QRectF body(r.left() + px * 0.4, head.bottom(), r.width() - px * 0.8, r.bottom() - head.bottom() - px * 0.2);
+  const QRectF body = stateArea(r);
   const bool shown = !setLit(k) || blinkOn();   // blinking while sent
-  double statePx = qMin(body.height() * 0.6, px * (dot ? 1.0 : 1.5));
-  if (!dot)
-  {
-    // ⊘, the lamp and the wider word within the tile
-    auto needed = [&](double spx)
-    {
-      const QFontMetricsF m(sansFont(spx));
-      const double exempt = s.exempt ? m.horizontalAdvance(kExempt) + 2 + spx * 0.3 : 0;
-      return exempt + spx * 1.1 * 1.4 + spx * 0.4 + qMax(m.horizontalAdvance(kOff), m.horizontalAdvance(QStringLiteral("? --"))) + 2;
-    };
-    for (int n = 0; n < 10 && needed(statePx) > body.width() && statePx > 4; ++n)
-      statePx = qMax(4.0, statePx * body.width() / needed(statePx) * 0.97);
-  }
+  const double statePx = stateFont(r);
   const QFontMetricsF fm(sansFont(statePx));
   double x = body.left();
   if (s.exempt)
@@ -366,10 +446,7 @@ void RelayLcdWidget::drawTile(QPainter &p, int k) const
   if (dot)
   {
     const double d = statePx * 0.9;
-    const QRectF circle(stateRect.left(), stateRect.center().y() - d / 2, d, d);
-    p.setPen(QPen(s.state == State::On ? ink() : ghost(), line * 1.5));
-    p.setBrush(on ? QBrush(ink()) : Qt::NoBrush);
-    p.drawEllipse(circle);
+    drawDot(p, QRectF(stateRect.left(), stateRect.center().y() - d / 2, d, d), on);
     return;
   }
   // a lit block and ON, or both as ghosts and OFF lit
@@ -449,7 +526,7 @@ void RelayLcdWidget::keyPressEvent(QKeyEvent *e)
     ChannelLcdPanel::keyPressEvent(e);
     return;
   }
-  const int columns = grid(n).width();
+  const int columns = grid().width();
   int k = qMax(0, m_current);
   switch (e->key())
   {

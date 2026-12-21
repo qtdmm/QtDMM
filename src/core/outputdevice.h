@@ -148,6 +148,8 @@ Q_SIGNALS:
   /// allOff() ran or the connection was lost: whoever sets it from outside
   /// stops until a person switches it on again.
   void    disarmed();
+  /// A request of @p ch failed, once for each reason: refused or no answer.
+  void    requestFailed(int ch, const QString &error);
   /// ARM was switched (setArmed(), or off by itself).
   void    armedChanged(bool armed);
 

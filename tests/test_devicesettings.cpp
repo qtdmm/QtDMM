@@ -98,7 +98,7 @@ int main(int argc, char **argv)
 
   // 5a. a relay card on the network: its password, only here
   w.load({{"DMM/model", "Devantech ETH008 *"}, {"Port settings/device", "TCP 192.168.0.200:17494"}, {"Port settings/password", "apple"}});
-  check(shown(w, "ui_cardGroup") && w.findChild<QLineEdit *>("ui_password")->echoMode() != QLineEdit::Normal
+  check(shown(w, "ui_cardGroup") && w.findChild<QLineEdit *>("ui_password")->echoMode() == QLineEdit::Password
           && w.keys().value("Port settings/password") == "apple", "relay card: its password, hidden");
   w.load({{"DMM/model", "Devantech ETH008 *"}, {"Port settings/device", "TCP 192.168.0.200:17494"}});
   check(shown(w, "ui_cardGroup") && !w.keys().contains("Port settings/password"), "relay card without: none left of the one before");

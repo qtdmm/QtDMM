@@ -990,6 +990,7 @@ QMdiSubWindow *MainWindow::makePanel(MeterController *ctl, const QString &name, 
   connect(panel, &FrontPanel::settingsRequested, this, [this](const QString &id) { deviceSettings(id); });
   connect(panel, &FrontPanel::terminalRequested, this, &MainWindow::showDeviceTerminal);
   connect(panel, &FrontPanel::keysChanged, this, [this] { updateControls(); });
+  connect(panel, &FrontPanel::relayFailed, this, [this](const QString &text) { statusBar()->showMessage(text, 8000); });
   connect(panel, &FrontPanel::keyFailed, this, [this, panel]
   {
     statusBar()->showMessage(tr("%1: the key did not reach the meter: it is not connected yet.")

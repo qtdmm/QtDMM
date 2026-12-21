@@ -68,6 +68,10 @@ void RelayChannelsEditor::load(const RelayCard *card)
     m_cells << number << row.name << row.shown << row.stays << row.ask;
     m_rows << row;
   }
+  // the free height below the last row, not between the lines
+  for (int line = 0; line < m_grid->rowCount(); ++line)
+    m_grid->setRowStretch(line, 0);
+  m_grid->setRowStretch(card->channelCount() + 1, 1);
   keepOneShown();
 }
 
