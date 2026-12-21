@@ -21,10 +21,14 @@
 #include <cmath>
 #include <memory>
 
+#include "core/devicelibrary.h"
 #include "core/outputregistry.h"
 #include "recording/recordingexport.h"
 #include "logic/simrelaynode.h"
+#include "service/devicesession.h"
+#include "service/metercontroller.h"
 #include "ui/dialogs/exportwaitdlg.h"
+#include "ui/instancewidget.h"
 #include "testutil.h"
 
 namespace
@@ -288,6 +292,33 @@ int main(int argc, char **argv)
     gone->start(b.job(file("deleted.csv")), [&called](bool, const QString &) { called = true; });
     gone.reset();
     check(bytes(file("deleted.csv")).count('\n') == 20001 && !called, "the exporter deleted: the file is whole, done not called");
+  }
+
+  // the window asks what is not saved while a client saves it
+  // (QTDMM:RECord:SAVE): it waits for that, and does not ask for nothing
+  {
+    DeviceLibrary lib(dir.path());
+    const QString id = lib.add("Sim A", { { "DMM/model", "QtDMM Simulated meter" }, { "Port settings/device", "calc V/DC 1" } });
+    DeviceSession session;
+    session.setConfigDir(dir.path());
+    InstanceWidget window("win", dir.path(), &session);
+    MeterController *ctl = session.open(id);
+    if (!ctl)
+      return 1;
+    ctl->connectMeter(false);
+    ctl->setSaveDir(dir.path());
+    RecordingStore *store = ctl->recorder();
+    store->start();
+    const qint64 now = Sample::now();
+    for (int i = 0; i < 20000; ++i)
+      store->setReading(reading(i, now + i));
+    store->stop();
+    check(window.unsavedRecordings().size() == 1, "one recording not saved");
+    QString answer = "none";
+    ctl->saveRecording("client.xlsx", true, [&answer](const QString &error) { answer = error; });
+    check(session.savingRecording() && window.unsavedRecordings().isEmpty() && answer.isEmpty()
+            && QFile::exists(file("client.xlsx")) && !session.savingRecording(),
+          "the window waits for a client's save: " + answer);
   }
 
   if (failed == 0)

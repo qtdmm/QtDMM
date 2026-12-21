@@ -8,8 +8,10 @@
 #include "service/alarmactions.h"
 #include "service/noderunner.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
+#include <memory>
 
 #include <QDateTime>
 #include <QDir>
@@ -18,6 +20,7 @@
 #include <QHostInfo>
 #include <QTimer>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStandardPaths>
 
 #include "device/meterconnection.h"
@@ -873,27 +876,47 @@ bool plainFileName(const QString &name)
 }
 }
 
-QString MeterController::saveRecording(const QString &name, bool raw)
+void MeterController::saveRecording(const QString &name, bool raw, const std::function<void(const QString &)> &done)
 {
   // a client on the network names a file, no place: only into the folder
   // for recordings, and nothing there is overwritten
   if (!plainFileName(name))
-    return "-257,File name error; a file name only, .csv, .xlsx, .ods, .qtdmm-rec or .lml: " + name;
+    return done("-257,File name error; a file name only, .csv, .xlsx, .ods, .qtdmm-rec or .lml: " + name);
   if (m_recorder->state() == RecordingStore::Record)
-    return "-221,Settings conflict; recording, stop it first";
+    return done("-221,Settings conflict; recording, stop it first");
   if (m_recorder->state() != RecordingStore::View || m_recorder->count() == 0)
-    return "-221,Settings conflict; nothing recorded";
+    return done("-221,Settings conflict; nothing recorded");
   const QString dir = m_saveDir.isEmpty()
                         ? QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + "/QtDMM"
                         : m_saveDir;
   const QString path = dir + '/' + (QFileInfo(name).suffix().isEmpty() ? name + ".csv" : name);
-  if (QFileInfo::exists(path))
-    return "-257,File name error; exists already: " + QFileInfo(path).fileName();
-  QString error;
-  if (!QDir().mkpath(dir) || !writeRecording(path, raw, &error))
-    return "-250,Mass storage error; " + (error.isEmpty() ? dir : error);
-  Q_EMIT info(tr("SCPI: recording saved as %1").arg(QDir::toNativeSeparators(path)));
-  return {};
+  // one being written is not there yet, for no meter of this process; not
+  // every system tells "a" from "A"
+  static QSet<QString> writing;
+  const QString key = path.toCaseFolded();
+  if (QFileInfo::exists(path) || writing.contains(key))
+    return done("-257,File name error; exists already: " + QFileInfo(path).fileName());
+  if (!QDir().mkpath(dir))
+    return done("-250,Mass storage error; " + dir);
+  writing.insert(key);
+  // goes with the export, also when this meter is closed meanwhile
+  const std::shared_ptr<void> taken(nullptr, [key](void *) { writing.remove(key); });
+  auto *save = new RecordingExport(this);
+  save->start(exportJob(path, raw), [this, save, path, done, taken](bool ok, const QString &error)
+  {
+    save->deleteLater();
+    if (!ok)
+      return done("-250,Mass storage error; " + (error.isEmpty() ? QStringLiteral("cancelled") : error));
+    Q_EMIT info(tr("SCPI: recording saved as %1").arg(QDir::toNativeSeparators(path)));
+    done({});
+  });
+}
+
+RecordingExport *MeterController::savingRecording() const
+{
+  const QList<RecordingExport *> saves = findChildren<RecordingExport *>(Qt::FindDirectChildrenOnly);
+  const auto it = std::find_if(saves.cbegin(), saves.cend(), [](const RecordingExport *s) { return s->running(); });
+  return it == saves.cend() ? nullptr : *it;
 }
 
 void MeterController::recordingSources(QList<int> &extras, QList<RecordingStore::Foreign> &foreign,
@@ -922,16 +945,6 @@ void MeterController::recordingSources(QList<int> &extras, QList<RecordingStore:
     if (any)
       devices << other->recordingInfo();
   }
-}
-
-bool MeterController::writeRecording(const QString &path, bool raw, QString *error, const QList<ValueRef> &only,
-                                     const RecordingFile::Columns &columns)
-{
-  QList<int> extras;
-  QList<RecordingStore::Foreign> foreign;
-  QJsonArray devices;
-  recordingSources(extras, foreign, devices, only);
-  return m_recorder->write(path, error, raw, extras, foreign, m_deviceName, QJsonObject{ { "devices", devices } }, columns);
 }
 
 RecordingExport::Job MeterController::exportJob(const QString &path, bool raw, const QList<ValueRef> &only,
@@ -1185,7 +1198,8 @@ void MeterController::installScpiSources()
     r.unit = m_recorder->unit();
     return r;
   };
-  s.saveRecording = [this](const QString &name, bool raw) { return saveRecording(name, raw); };
+  s.saveRecording = [this](const QString &name, bool raw, const std::function<void(const QString &)> &done)
+  { saveRecording(name, raw, done); };
   s.recordingData = [this](int count, int channel)
   {
     // channel 2 and on: the series of that value used last, as the graph

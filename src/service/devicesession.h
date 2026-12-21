@@ -17,6 +17,7 @@
 
 class DeviceLibrary;
 class MeterController;
+class RecordingExport;
 class ServiceHost;
 
 /// The meters of one process, each opened from "My devices" (open():
@@ -108,6 +109,8 @@ public:
   /// The meters whose recording is not saved (stopped and not exported, or
   /// still running), by name; @p id only that one of My devices.
   QStringList unsavedRecordings(const QString &id = QString()) const;
+  /// A recording a client saves now (MeterController::saveRecording()), or none.
+  RecordingExport *savingRecording() const;
   /// @}
 
   /// The next recording takes, of the meters here, only those

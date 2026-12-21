@@ -161,6 +161,14 @@ QStringList DeviceSession::unsavedRecordings(const QString &id) const
   return names;
 }
 
+RecordingExport *DeviceSession::savingRecording() const
+{
+  for (const MeterController *ctl : m_opened)
+    if (RecordingExport *save = ctl->savingRecording())
+      return save;
+  return nullptr;
+}
+
 void DeviceSession::followLead(int state)
 {
   MeterController *first = lead();

@@ -161,20 +161,20 @@ public:
   void        setSaveDir(const QString &dir) { m_saveDir = dir; }
   /// Writes the recording to @p name in that folder (SCPI QTDMM:RECord:SAVE):
   /// a file name only, a new one; CSV without a suffix. Empty, or the SCPI
-  /// error ("<code>,<text>", English) why not.
-  QString     saveRecording(const QString &name, bool raw);
-  /// Writes the recording with all values of this meter and of those that
-  /// recorded with it to @p path (CSV, .xlsx, .ods); they count as saved then.
-  /// The recording to @p path. @p only: the values to write (a graph's,
-  /// ValueRef by source and id), empty: all of this meter's and of the meters
-  /// that recorded with it. The main value is the file's time base and is
-  /// always written.
-  bool        writeRecording(const QString &path, bool raw, QString *error = nullptr,
-                             const QList<ValueRef> &only = {}, const RecordingFile::Columns &columns = {});
-  /// The same for RecordingExport, which writes it in its own thread.
+  /// error ("<code>,<text>", English) why not, goes to @p done, at once or
+  /// when the file is written: in the background (RecordingExport), several at
+  /// a time. Closed meanwhile, the file is finished, @p done is not called.
+  void        saveRecording(const QString &name, bool raw, const std::function<void(const QString &error)> &done);
+  /// One of saveRecording() under way, or none.
+  RecordingExport *savingRecording() const;
+  /// The recording with all values of this meter and of those that recorded
+  /// with it, for RecordingExport to write it to @p path (CSV, .xlsx, .ods);
+  /// they count as saved then. @p only: the values to write (a graph's,
+  /// ValueRef by source and id), empty: all of them. The main value is the
+  /// file's time base and is always written.
   RecordingExport::Job exportJob(const QString &path, bool raw, const QList<ValueRef> &only = {},
                                  const RecordingFile::Columns &columns = {}) const;
-  /// The same recording as writeRecording() writes it, on the grid, without
+  /// The same recording as exportJob() has it, on the grid, without
   /// writing it (LabPlotLive follows it); not saved by that.
   Recording   recording() const;
   /// What a QtDMM recording keeps of this meter (meta.json "devices"): its
@@ -365,7 +365,7 @@ Q_SIGNALS:
   void        deviceNameChanged(const QString &name);
 
 private:
-  /// The values writeRecording() takes: this meter's other values, those of
+  /// The values exportJob() takes: this meter's other values, those of
   /// the meters that recorded with it, and meta.json's "devices".
   void        recordingSources(QList<int> &extras, QList<RecordingStore::Foreign> &foreign, QJsonArray &devices,
                                const QList<ValueRef> &only = {}) const;

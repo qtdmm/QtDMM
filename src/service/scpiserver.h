@@ -250,6 +250,8 @@ private:
   /// *OPC?: waits until the channels sent to are read back (or failed, or
   /// the supply's timeout passed); failures go to the error queue.
   void waitForOutputs();
+  /// QTDMM:RECord:SAVE: until the file is written; the error, "<code>,<text>".
+  QString saveRecording(const QString &name, bool raw);
   /// *OPC? after QTDMM:OUTPut:ALL:OFF of the same client: until every device
   /// has confirmed it, kAllOffMs at most; error -240 for one that has not.
   void waitForAllOff();
