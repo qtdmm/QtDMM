@@ -113,6 +113,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::DcttechRelay:
     case FrameFormat::IcstationRelay:
     case FrameFormat::LcusRelay:
+    case FrameFormat::ModbusRelay:
       return Relay;
     case FrameFormat::QtDMMRemote:
       return Virtual;

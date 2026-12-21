@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "ui/devicesettings.h"
+#include "device/decoders/modbusrelay.h"
 #include "device/devicetype.h"
 #include "device/discovery/discovery.h"
 #include "device/metersetup.h"
@@ -102,6 +103,12 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
                                "Empty: the card has none. Kept with the device on this computer as plain text, "
                                "not in a bench file."));
     form->addRow(tr("Pass&word:"), ui_password);
+    ui_modbusAddress = new QSpinBox(m_cardGroup);
+    ui_modbusAddress->setObjectName("ui_modbusAddress");
+    ui_modbusAddress->setRange(1, 247);
+    ui_modbusAddress->setToolTip(tr("The address set on the module, by its switches or its own software. "
+                                    "Without an answer from it the device shows no data."));
+    form->addRow(tr("&Modbus address:"), ui_modbusAddress);
     verticalLayout_2->insertWidget(verticalLayout_2->indexOf(m_unitsGroup) + 1, m_cardGroup);
     m_cardGroup->hide();
   }
@@ -115,6 +122,7 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
     connect(e, &QLineEdit::textChanged, this, &DeviceSettings::changed);
   for (QComboBox *c : findChildren<QComboBox *>())
     connect(c, &QComboBox::currentTextChanged, this, &DeviceSettings::changed);
+  connect(ui_modbusAddress, &QSpinBox::valueChanged, this, &DeviceSettings::changed);
   // after those: its fields change the port entry, which says changed()
   m_net = new NetAddressEdit(ButtonGroup11);
   m_net->hide();
@@ -434,6 +442,7 @@ void DeviceSettings::load(const QVariantMap &keys)
   ui_bleAddress->setCurrentText(cfgString("Port settings/ble-address"));
   ui_bleKey->setText          (cfgString("Port settings/ble-key"));
   ui_password->setText        (cfgString("Port settings/password"));
+  ui_modbusAddress->setProperty("model", QVariant());
   // filled again from the loaded choice: widgets still filled for the same
   // model kept the choice of before (a Victron always showed the voltage
   // after a takeover, a typed sigrok driver went back to the model's). The
@@ -635,6 +644,8 @@ QVariantMap DeviceSettings::keys() const
     keys.insert("Port settings/companion-autostart", ui_companionAutostart->isChecked());
   }
   // none: no key, as an entry without
+  if (isModbusRelay() && ui_modbusAddress->value() != DecoderModbusRelay::defaultAddress(m_dmmInfo.model))
+    keys.insert("Port settings/modbus-address", ui_modbusAddress->value());
   if (isRelayCard() && !ui_password->text().isEmpty())
     keys.insert("Port settings/password", ui_password->text());
   return keys;
@@ -671,6 +682,11 @@ bool DeviceSettings::isRelayCard() const
   return ui_vendor->currentIndex() != 0 && m_dmmInfo.protocol == FrameFormat::DevantechEth;
 }
 
+bool DeviceSettings::isModbusRelay() const
+{
+  return ui_vendor->currentIndex() != 0 && m_dmmInfo.protocol == FrameFormat::ModbusRelay;
+}
+
 bool DeviceSettings::isBtHome() const
 {
   return ui_vendor->currentIndex() != 0 && m_dmmInfo.protocol == FrameFormat::BTHome;
@@ -685,7 +701,22 @@ void DeviceSettings::updateConnectionMode()
   ButtonGroup11->setVisible(m_portVisible && !ble && !sigrok);
   ui_serialBox->setVisible(!ble && !sigrok);
   m_unitsGroup->setVisible(ui_vendor->currentIndex() != 0 && m_dmmInfo.unitsChoosable() && !ble && !sigrok);
-  m_cardGroup->setVisible(isRelayCard());
+  const bool modbus = isModbusRelay();
+  m_cardGroup->setVisible(isRelayCard() || modbus);
+  if (const auto *form = qobject_cast<QFormLayout *>(m_cardGroup->layout()))
+    for (const auto &[field, shown] : { std::pair<QWidget *, bool> { ui_password, !modbus }, { ui_modbusAddress, modbus } })
+    {
+      field->setVisible(shown);
+      form->labelForField(field)->setVisible(shown);
+    }
+  // another model: the address it is sold with, or the one loaded for it
+  if (modbus && ui_modbusAddress->property("model").toString() != m_dmmInfo.model)
+  {
+    ui_modbusAddress->setProperty("model", m_dmmInfo.model);
+    const int loaded = DmmDecoder::sameModel(m_loaded.value("DMM/model").toString(), m_dmmInfo.name)
+                         ? m_loaded.value("Port settings/modbus-address").toInt() : 0;
+    ui_modbusAddress->setValue(loaded > 0 ? loaded : DecoderModbusRelay::defaultAddress(m_dmmInfo.model));
+  }
   ui_bleGroup->setVisible(ble);
   // neither key nor a choice of values: a GATT meter, a BTHome sensor
   const bool gatt = isGatt() || isBtHome();

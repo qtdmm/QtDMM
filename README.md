@@ -261,6 +261,25 @@ meter working, please report it on the
 | Digitek | DT4000ZC | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | Digitek | INO2513 | Handheld multimeter | FS9721 LP3 | `VC820Continuous` | 2400 8N1 | DTR | 4000 |
 | Duratool | DO3122 | Handheld multimeter | - | `DO3122Continuous` | 9600 8N1 | - | 4000 |
+| Ebyte | MA01-AACX2220 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA01-AACX2240 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA01-AXCX4020 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA01-AXCX4040 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA01-XACX0420 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA01-XACX0440 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA01-XXCX0080 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-AACX2220 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-AACX2240 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-AXCX4020 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-AXCX4040 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-XACX0420 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-XACX0440 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | MA02-XXCX0080 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | ME31-AAAX2240 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | ME31-AAAX4220 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | ME31-AXAX4040 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | ME31-XAAX0440 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
+| Ebyte | ME31-XXAX0060 ¹ | Relay card | - | `ModbusRelay` | 9600 8N1 | - | 0 |
 | EEVblog | 121GW ¹ | Handheld multimeter | - | `Eevblog121GW` | Bluetooth LE | - | 55000 |
 | Elma | BM525s ¹ | Handheld multimeter | Brymen BM52x (BU-86X) | `BrymenBM52x` | USB-HID (BU-86X) | - | 6000 |
 | Elma | BM821s ¹ | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |
@@ -670,9 +689,9 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-511 devices across 75 vendors.
+530 devices across 76 vendors.
 
-By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Relay card 20, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Relay card 39, Clamp meter 26, Function generator 24, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
 
 ## Command line
 

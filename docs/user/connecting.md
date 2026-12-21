@@ -665,6 +665,33 @@ that switch but do not answer; QtDMM does not support those.
 Made from TestController's description; no module has been tried yet (the
 `*`).
 
+### Modbus relay modules (Ebyte)
+
+The Ebyte **ME31** modules with relays (ME31-XXAX0060, -XAAX0440, -AXAX4040,
+-AAAX2240, -AAAX4220) and the **MA01** (RS-485) and **MA02** (RS-232) ones
+have the front of the other relay cards. Their digital inputs are values too,
+1 or 0; their analog inputs are not read.
+
+- **On a cable:** *Add device → Cable*, the port of the RS-485 or RS-232
+  adapter, then the model by hand; 9600 baud, as they are sold.
+- **On the network** (ME31 with an Ethernet socket): *Connection → Modbus TCP
+  (gateway)*, port 502. The module is sold as a client with the address
+  192.168.3.7: set it to *Server* first, on its display or with Ebyte's
+  software. With its *protocol switching* off, take the plain *TCP*
+  connection instead.
+- **Modbus address:** *Relay card → Modbus address* in the device's settings.
+  An ME31 is sold with 1, an MA01 or MA02 with 32 (its switches plus one).
+  With a wrong address the module does not answer and the status line says
+  *Timeout*.
+- **Another model than chosen:** the module says which it is; choose that one
+  in the device's settings.
+- A module can be set to switch its outputs by its own inputs. The front shows
+  that, but QtDMM cannot keep such a relay off.
+
+One device per port: QtDMM does not share an RS-485 line between several
+modules. Made from TestController's descriptions; no module has been tried
+yet (the `*`).
+
 ### USB relay modules (ICStation)
 
 The ICSE013A (2 relays), ICSE012A (4) and ICSE014A (8) are serial devices:

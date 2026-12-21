@@ -117,6 +117,14 @@ int main(int argc, char **argv)
     const auto r = parseRtu(rtu);
     check(r && registers(*r) == QList<quint16>({ 0x04B0, 0x01F4 }), "transport: the answer as RTU: " + rtu.toHex(' '));
     check(waitFor([&] { got = peer->readAll(); return true; }) && got.isEmpty(), "transport: a wrong CRC is not sent");
+    // asked twice: the late answer to the first is dropped, the second's comes
+    const QByteArray poll = rtuFrame(0x01, readRequest(ReadHoldingRegisters, 0, 1));
+    device.write(poll);
+    device.write(poll);
+    peer->write(hex("00 02 00 00 00 05 01 03 02 00 0A") + hex("00 03 00 00 00 05 01 03 02 00 0B"));
+    rtu.clear();
+    check(waitFor([&] { rtu += device.readAll(); return rtu.size() >= 7; }) && rtu == rtuFrame(0x01, hex("03 02 00 0B")),
+          "transport: only the answer to the last request: " + rtu.toHex(' '));
   }
   return failed ? 1 : 0;
 }
