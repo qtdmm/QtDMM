@@ -103,6 +103,19 @@ void DecoderModbusRelay::setModel(const QString &model)
     m_model = m;
 }
 
+quint32 DecoderModbusRelay::moreBits() const
+{
+  // one of the same kind only: the others' relays are switched otherwise
+  if (!m_real || m_real->registers != m_model->registers || m_real->relays <= m_model->relays)
+    return 0;
+  return ((1u << m_real->relays) - 1) & ~allBits();
+}
+
+int DecoderModbusRelay::relayCount() const
+{
+  return moreBits() ? m_real->relays : m_model->relays;
+}
+
 void DecoderModbusRelay::setAddress(int address)
 {
   const QMutexLocker lock(&m_mutex);
@@ -130,7 +143,11 @@ void DecoderModbusRelay::queueRelay(int bit, bool on)
   m_writes.removeIf([bit](const Write &w) { return w.bit == bit; });
   m_writes.enqueue({ bit, on });
   if (on)
+  {
     m_off &= ~(1u << bit);   // an off sent again would undo it
+    m_dropped = 0;
+    m_everything = false;
+  }
 }
 
 void DecoderModbusRelay::queueOff(int bit, bool dropWrites)
@@ -138,6 +155,15 @@ void DecoderModbusRelay::queueOff(int bit, bool dropWrites)
   const QMutexLocker lock(&m_mutex);
   m_writes.removeIf([dropWrites, bit](const Write &w) { return dropWrites || w.bit == bit; });
   m_off |= 1u << bit;
+  if (dropWrites)
+    m_dropped |= 1u << bit;
+  if (m_dropped == allBits())
+  {
+    m_dropped = 0;
+    m_everything = true;
+  }
+  if (m_everything)
+    m_off |= moreBits();
 }
 
 bool DecoderModbusRelay::waiting(int ms) const
@@ -171,7 +197,7 @@ DecoderModbusRelay::Request DecoderModbusRelay::switchRequest(int bit, bool on) 
 DecoderModbusRelay::Request DecoderModbusRelay::readRelays() const
 {
   return { Asked::Relays, -1, m_model->registers ? Modbus::readRequest(Modbus::ReadHoldingRegisters, kRelayRegister, 1)
-                                                 : Modbus::readRequest(Modbus::ReadCoils, 0, quint16(m_model->relays)) };
+                                                 : Modbus::readRequest(Modbus::ReadCoils, 0, quint16(relayCount())) };
 }
 
 DecoderModbusRelay::Request DecoderModbusRelay::readInputs() const
@@ -199,7 +225,7 @@ DecoderModbusRelay::Request DecoderModbusRelay::registerRequest(quint32 on, quin
 QByteArray DecoderModbusRelay::urgentRegister() const
 {
   const quint32 off = m_off;
-  if (off != allBits())
+  if ((off != allBits() || moreBits()) && !m_everything)
   {
     // the others stay: read first how they are, unless the module does not
     // answer in time
@@ -243,16 +269,25 @@ QByteArray DecoderModbusRelay::urgentRequest() const
   if (m_model->registers)
     return urgentRegister();
   const quint32 wanted = m_off;
+  if (!first && m_asked && m_asked->asked == Asked::Relays)
+  {
+    // the module does not say what became of them: it may switch all the
+    // same, so each goes again, in turn at once and one by one
+    m_offTold &= ~wanted;
+    if (m_oneByOne)
+      m_allOffTried = 0;
+    m_oneByOne = !m_oneByOne;
+  }
   // at once when nothing else is on or may be; not again for one that did
   // not go off by it
   const bool othersOff = m_relaysKnown && !((m_relays | m_sentOn) & ~wanted);
-  if (((wanted & (wanted - 1)) && (othersOff || wanted == allBits())) && !(m_allOffTried & wanted))
+  if (((wanted & (wanted - 1)) && (othersOff || (wanted & allBits()) == allBits())) && !(m_allOffTried & wanted))
   {
     m_off = 0;
     m_offTold |= wanted;
     m_allOffTried = wanted;
     m_readDue = true;
-    return ask({ Asked::AllOff, -1, Modbus::writeCoils(0, QList<bool>(m_model->relays, false)), 0, wanted });
+    return ask({ Asked::AllOff, -1, Modbus::writeCoils(0, QList<bool>(wanted & moreBits() ? relayCount() : m_model->relays, false)), 0, wanted });
   }
   const quint32 from = first ? first : wanted;
   int bit = 0;
@@ -304,7 +339,9 @@ void DecoderModbusRelay::connectionClosed()
   const QMutexLocker lock(&m_mutex);
   m_asked.reset();
   m_writes.clear();
-  m_off = m_offTold = m_sentOn = m_allOffTried = 0;
+  m_off = m_offTold = m_sentOn = m_allOffTried = m_dropped = 0;
+  m_everything = false;
+  m_oneByOne = false;
   m_readDue = false;
   m_late = 0;
   m_fresh = false;
@@ -313,6 +350,7 @@ void DecoderModbusRelay::connectionClosed()
   m_inputsNext = false;
   m_noInputs = false;
   m_other.clear();
+  m_real = nullptr;
   m_relaysKnown = false;
   m_inputsKnown = false;
 }
@@ -418,9 +456,10 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
 {
   quint32 states = 0;
   quint32 open = 0;
+  bool held = false;
   {
     const QMutexLocker lock(&m_mutex);
-    states = bitsOf(answer, m_model->relays);
+    states = bitsOf(answer, relayCount());
     m_relays = states;
     m_relaysKnown = true;
     m_fresh = true;
@@ -428,11 +467,20 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
     m_sentOn = 0;
     if (!(states & m_allOffTried))
       m_allOffTried = 0;   // it worked
+    m_oneByOne = false;
+    // the emergency off is not confirmed while relays the chosen model does
+    // not have are on, or the module was not asked yet what it is
+    held = m_everything && ((states & moreBits()) || !m_nameAsked);
+    if (m_everything && !held && !(states & allBits()))
+    {
+      m_everything = false;
+      m_off &= ~moreBits();
+    }
     open = m_off;
     for (const Write &w : std::as_const(m_writes))
       open |= 1u << w.bit;
   }
-  Q_EMIT relayStates(states, ~open);
+  Q_EMIT relayStates(states, held ? 0 : ~open);
   m_repeated = false;
   DmmResponse r = reading();
   if (!m_other.isEmpty())
@@ -456,7 +504,12 @@ void DecoderModbusRelay::nameRead(const Modbus::Response &answer)
   {
     const QMutexLocker lock(&m_mutex);
     if (const Model *m = modelNamed(name); m && m != m_model)
+    {
       m_other = name;
+      m_real = m;
+      if (m_everything)
+        m_off |= moreBits();   // the emergency off came before
+    }
   }
   Q_EMIT identified(name);
 }

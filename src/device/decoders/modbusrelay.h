@@ -31,7 +31,11 @@ struct Response;
 /// RTU frames; ModbusTcpDevice turns them into TCP frames. The line is half
 /// duplex, so one question is open at a time; an off waits for its answer,
 /// but not long (kOvertakeMs). What was given up may still be answered: the
-/// next read of the relays then confirms nothing.
+/// next read of the relays then confirms nothing. Without any answers the offs
+/// still go round all relays: the module may only be unable to answer.
+///
+/// All relays off means the module's: when it says it is a model with more
+/// than the chosen one, those go off too and must be read back off.
 class DecoderModbusRelay : public RelayDecoder
 {
   Q_OBJECT
@@ -93,6 +97,10 @@ private:
     bool on;
   };
   quint32 allBits() const { return (1u << m_model->relays) - 1; }
+  /// The relays the module has beyond the chosen model's, by the name it gave.
+  quint32 moreBits() const;
+  /// The relays read: the module's, when it has more than the chosen model.
+  int relayCount() const;
   /// Whether the open question still has time to be answered, @p ms at most.
   bool waiting(int ms) const;
   /// Sends @p r in place of one still open. Returns its frame.
@@ -127,6 +135,9 @@ private:
   mutable quint32 m_offTold = 0;     ///< sent off, the relays not read since
   mutable quint32 m_sentOn = 0;      ///< sent on, the relays not read since
   mutable quint32 m_allOffTried = 0; ///< FC 15 sent for these, until read back off
+  mutable bool m_oneByOne = false;   ///< no answers: this round one by one, the next with FC 15
+  quint32 m_dropped = 0;             ///< asked off by an "all off"
+  bool    m_everything = false;      ///< that was every relay: moreBits() go off too
   mutable bool m_readDue = false;    ///< something was switched: the relays are read next
   mutable int  m_late = 0;           ///< reads given up whose answers may still come (looksLikeRelays())
   mutable bool m_nameAsked = false;
@@ -134,6 +145,7 @@ private:
   mutable bool m_inputsNext = false;
   bool    m_noInputs = false;        ///< the module refused to read them
   QString m_other;                   ///< it says it is this model, not the one chosen
+  const Model *m_real = nullptr;     ///< that one
   quint32 m_relays = 0;              ///< as read, also bits the model does not have
   mutable bool m_fresh = false;      ///< read just now, nothing sent since
   bool    m_relaysKnown = false;

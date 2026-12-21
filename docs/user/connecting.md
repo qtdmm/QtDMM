@@ -686,7 +686,8 @@ not read.
   With a wrong address the module does not answer and the status line says
   *Timeout*.
 - **Another model than chosen:** the module says which it is; choose that one
-  in the device's settings.
+  in the device's settings. Until then the front has only the chosen model's
+  relays; the emergency off switches all of the module's off.
 - A module can be set to switch its outputs by its own inputs. The front shows
   that, but QtDMM cannot keep such a relay off.
 - **10IOA:** the module takes all its relays in one command. QtDMM reads them
