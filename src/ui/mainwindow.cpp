@@ -2480,6 +2480,44 @@ QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
   return names;
 }
 
+void MainWindow::createExportProgress()
+{
+  auto *box = new QWidget(statusBar());
+  box->setObjectName("exportProgress");
+  auto *row = new QHBoxLayout(box);
+  row->setContentsMargins(0, 0, 0, 0);
+  auto *bar = new QProgressBar(box);
+  bar->setRange(0, 100);
+  bar->setFixedWidth(140);
+  bar->setFormat(tr("Export %p %"));
+  auto *cancel = new QToolButton(box);
+  cancel->setAutoRaise(true);
+  cancel->setIcon(QIcon::fromTheme(QStringLiteral("process-stop")));
+  cancel->setToolTip(tr("Cancel the export: no file is written"));
+  row->addWidget(bar);
+  row->addWidget(cancel);
+  box->hide();
+  statusBar()->addPermanentWidget(box);
+  RecordingExport *exporter = m_wid->exporter();
+  connect(m_wid, &InstanceWidget::emergencyOff, this, &MainWindow::allOutputsOff);
+  connect(cancel, &QToolButton::clicked, exporter, &RecordingExport::cancel);
+  connect(exporter, &RecordingExport::progressed, bar, &QProgressBar::setValue);
+  // a small recording is written before anybody could read it
+  auto *soon = new QTimer(box);
+  soon->setSingleShot(true);
+  soon->setInterval(500);
+  connect(soon, &QTimer::timeout, box, &QWidget::show);
+  connect(exporter, &RecordingExport::runningChanged, box, [box, bar, soon](bool running)
+  {
+    bar->setValue(0);
+    box->hide();
+    if (running)
+      soon->start();
+    else
+      soon->stop();
+  });
+}
+
 void MainWindow::showOffMessage(const QString &text, int ms)
 {
   m_offMessage = text;
@@ -2603,7 +2641,8 @@ void MainWindow::createStatusBar()
   statusBar()->addPermanentWidget(m_remoteLock);
   connect(m_remoteLock, &QToolButton::clicked, scpi, &ScpiServer::unlockRemote);
   connect(scpi, &ScpiServer::remoteLockedChanged, m_remoteLock, &QWidget::setVisible);
-  // right of the two: it must not move under the mouse when they appear
+  createExportProgress();
+  // right of these: it must not move under the mouse when they appear
   statusBar()->addPermanentWidget(m_allOffButton);
   // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
   qApp->installEventFilter(new EmergencyKey([this] { allOutputsOff(); }, m_offWarning));
@@ -6021,6 +6060,8 @@ std::optional<RecordingExport::Job> MainWindow::fileJob(const GraphView *view, c
 
 void MainWindow::graphToBasketOf(GraphView *view)
 {
+  if (m_wid->exportBusy())
+    return;
   const QString csv = basketName(ProjectFolder::Recordings, "csv");
   const QString png = BasketWidget::freeName(ProjectFolder::dirFor(m_basket->folder(), ProjectFolder::Images),
                                              QFileInfo(csv).completeBaseName() + ".png");
@@ -6072,6 +6113,9 @@ void MainWindow::exportDialog(int view)
 
 void MainWindow::exportDialogFor(int view, GraphView *graphView)
 {
+  // before the dialog is filled in for nothing
+  if (view == ExportDlg::Recording && m_wid->exportBusy())
+    return;
   ExportDlg dlg(static_cast<ExportDlg::What>(view), m_basket->folder(), m_wid->settings(), this);
   // the recording that is written (as writeGraphRecording(), writeRecordingTo()):
   // a file shown, else the leading meter's; its note to edit

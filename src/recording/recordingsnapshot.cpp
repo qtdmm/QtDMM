@@ -7,6 +7,7 @@
 #include <cmath>
 
 #include "core/sampletypes.h"
+#include "recording/fileprogress.h"
 
 QVector<GridPoint> RecordingSnapshot::gridOf(const RecordingSeries &series, int tenths, qint64 start) const
 {
@@ -121,7 +122,7 @@ CellState cellState(double value, Quality quality)
 }
 }
 
-Recording RecordingSnapshot::toRecording() const
+Recording RecordingSnapshot::toRecording(FileProgress *progress) const
 {
   Recording rec;
   rec.meta = meta;
@@ -206,6 +207,8 @@ Recording RecordingSnapshot::toRecording() const
     rec.times.reserve(times.size());
     for (qint64 t : std::as_const(times))
     {
+      if (!FileProgress::row(progress, rec.values.size(), times.size()))
+        return rec;
       // the last of the readings at this time
       const int at = series.holding(t);
       if (at < 0 && t < series.first().t)
@@ -264,6 +267,8 @@ Recording RecordingSnapshot::toRecording() const
   for (int c = 0; c < others.size(); ++c)
   {
     const RecordingSeries &s = others[c];
+    if (!FileProgress::step(progress, c + 1, others.size() + 1))
+      return rec;
     const QVector<GridPoint> own = gridOf(s, sampleTime, start);
     RecordingColumn &col = rec.extra[c];
     col.values.reserve(steps.size());

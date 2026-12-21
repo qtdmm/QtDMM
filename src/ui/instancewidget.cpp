@@ -33,6 +33,7 @@
 #include "core/projectfolder.h"
 #include "ui/dialogs/recordlengthdlg.h"
 #include "ui/alarmsound.h"
+#include "ui/dialogs/exportwaitdlg.h"
 #include "ui/instancewidget.h"
 #include <QPointer>
 #include "device/transports/serial.h"
@@ -467,16 +468,26 @@ void InstanceWidget::exportJob(const std::optional<RecordingExport::Job> &job, c
   };
   if (!job)
     return failed(tr("nothing recorded"));
-  const bool started = m_export->start(*job, [done, failed](bool ok, const QString &why)
+  const bool started = m_export->start(*job, [this, done, failed](bool ok, const QString &why)
   {
-    if (ok)
-      done(true);
-    else
-      failed(why);
+    if (ok || !why.isEmpty())
+      return ok ? done(true) : failed(why);
+    Q_EMIT error(tr("Export cancelled"));
+    done(false);
   });
   if (!started)
-    return failed(tr("another export is still running"));
+  {
+    exportBusy();
+    return done(false);
+  }
   Q_EMIT error(tr("Exporting to %1 ...").arg(QDir::toNativeSeparators(job->path)));
+}
+
+bool InstanceWidget::exportBusy()
+{
+  if (m_export->running())
+    Q_EMIT error(tr("An export is still running: try again when it is done."));
+  return m_export->running();
 }
 
 QStringList InstanceWidget::unsavedRecordings(const QString &id)
@@ -484,20 +495,6 @@ QStringList InstanceWidget::unsavedRecordings(const QString &id)
   if (!m_session->unsavedRecordings(id).isEmpty())
     finishExport();
   return m_session->unsavedRecordings(id);
-}
-
-namespace
-{
-/// Up while a file is written: nothing to answer, not to be closed.
-class WaitDialog : public QProgressDialog
-{
-public:
-  using QProgressDialog::QProgressDialog;
-  void reject() override {}
-
-protected:
-  void closeEvent(QCloseEvent *event) override { event->ignore(); }
-};
 }
 
 void InstanceWidget::finishExport()
@@ -515,13 +512,10 @@ void InstanceWidget::finishExport()
   loop.exec(QEventLoop::ExcludeUserInputEvents);
   if (!m_export->running())
     return;
-  WaitDialog dialog(tr("Writing the recording ..."), QString(), 0, 0, window());
-  dialog.setWindowTitle(tr("QtDMM: Export"));
-  dialog.setWindowModality(Qt::ApplicationModal);
-  dialog.setMinimumDuration(0);
+  ExportWaitDialog dialog(m_export, window());
+  connect(&dialog, &ExportWaitDialog::emergencyOff, this, &InstanceWidget::emergencyOff);
   dialog.show();
-  if (m_export->running())
-    loop.exec();
+  loop.exec();
 }
 
 QString InstanceWidget::askExportFile(bool *raw)

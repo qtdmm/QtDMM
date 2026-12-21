@@ -6,16 +6,25 @@
 // during it neither in the file nor counted as saved, a failure said, one
 // at a time, its stores gone or the exporter deleted while it runs.
 
-#include <QCoreApplication>
+#include <QApplication>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QSet>
 #include <QTemporaryDir>
+#include <QTest>
 #include <QTimer>
+#include <QPushButton>
+#include <QToolButton>
 
+#include <algorithm>
 #include <cmath>
 #include <memory>
 
+#include "core/outputregistry.h"
 #include "recording/recordingexport.h"
+#include "logic/simrelaynode.h"
+#include "ui/dialogs/exportwaitdlg.h"
 #include "testutil.h"
 
 namespace
@@ -75,7 +84,9 @@ struct Bench
 
 int main(int argc, char **argv)
 {
-  QCoreApplication app(argc, argv);
+  if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+  QApplication app(argc, argv);
   QTemporaryDir dir;
   const auto file = [&dir](const char *name) { return dir.filePath(name); };
 
@@ -170,6 +181,82 @@ int main(int argc, char **argv)
       exporter.start(a.job(file("fourth.csv")), [&next](bool good, const QString &) { next = good; });
     });
     check(waitFor([&] { return next; }, 60000) && QFile::exists(file("fourth.csv")), "started from done");
+  }
+
+  // cancelled: no file, or the old one; nothing saved, no error said
+  for (const char *name : { "cancel.csv", "cancel.qtdmm-rec", "cancel.xlsx", "cancel.ods", "cancel.labplot.csv" })
+  {
+    static Bench a(60000);
+    if (a.store.state() == RecordingStore::Record)
+      a.store.stop();
+    QFile old(file(name));
+    check(old.open(QIODevice::WriteOnly) && old.write("old") == 3, "an old file");
+    old.close();
+    for (const int from : { 0, 20, 60 })
+    {
+      RecordingExport exporter;
+      bool good = true;
+      QString why = "none";
+      QList<int> seen;
+      QObject::connect(&exporter, &RecordingExport::progressed, &exporter, [&seen](int percent) { seen << percent; });
+      exporter.start(a.job(file(name)), [&](bool ok, const QString &error) { good = ok; why = error; });
+      QElapsedTimer soon;
+      while (exporter.running() && exporter.percent() < from)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 1);
+      const int at = exporter.percent();
+      soon.start();
+      exporter.cancel();
+      check(waitFor([&] { return !exporter.running(); }, 20000) && !good && why.isEmpty(),
+            QString("%1 cancelled at %2 %: said so, no error \"%3\"").arg(name).arg(at).arg(why));
+      check(at >= from && at < 100, QString("%1: %2 % reached: %3").arg(name).arg(from).arg(at));
+      check(bytes(file(name)) == "old" && a.store.dirty(), QString("%1 cancelled: the old file stays, not saved").arg(name));
+      check(std::is_sorted(seen.cbegin(), seen.cend()), "the percent only go up");
+    }
+    check(QDir(dir.path()).entryList({ QString(name) + "?*" }).isEmpty(), "nothing left beside it");
+  }
+
+  // the percent up to the end
+  {
+    Bench a(60000);
+    a.store.stop();
+    for (const char *name : { "all.csv", "all.qtdmm-rec", "all.xlsx" })
+    {
+      RecordingExport exporter;
+      exporter.start(a.job(file(name)), {});
+      QSet<int> seen;
+      int said = 0;
+      QObject::connect(&exporter, &RecordingExport::progressed, &exporter, [&said] { ++said; });
+      check(waitFor([&] { seen << exporter.percent(); return !exporter.running(); }, 60000) && seen.size() > 5
+              && *std::max_element(seen.cbegin(), seen.cend()) >= 80,
+            QString("%1: %2 steps").arg(name).arg(seen.size()));
+      check(said > 0, QString("%1: said %2 times").arg(name).arg(said));
+    }
+  }
+
+  // the dialog that waits: cancel, and the emergency off while outputs are open
+  {
+    Bench a(60000);
+    a.store.stop();
+    RecordingExport exporter;
+    bool good = true;
+    exporter.start(a.job(file("waited.csv")), [&good](bool ok, const QString &) { good = ok; });
+    ExportWaitDialog dialog(&exporter);
+    dialog.show();
+    check(!dialog.emergencyStopKey()->isVisible(), "no outputs, no E-Stop");
+    SimRelayNode node;
+    OutputRegistry::instance().add(node.relayCard());
+    check(dialog.emergencyStopKey()->isVisible(), "a relay card opened: E-Stop");
+    int stops = 0;
+    QObject::connect(&dialog, &ExportWaitDialog::emergencyOff, &dialog, [&stops] { ++stops; });
+    dialog.emergencyStopKey()->click();
+    QTest::keyClick(&dialog, Qt::Key_Escape);
+    QTest::keyClick(&dialog, Qt::Key_Return);
+    dialog.close();
+    check(stops == 1 && dialog.isVisible() && dialog.cancelKey()->isEnabled(), "E-Stop pressed; Esc, Enter and X do nothing");
+    dialog.cancelKey()->click();
+    check(!dialog.cancelKey()->isEnabled() && waitFor([&] { return !exporter.running(); }, 20000) && !good
+            && !QFile::exists(file("waited.csv")), "cancelled from the dialog");
+    OutputRegistry::instance().remove(node.relayCard());
   }
 
   // it fails: said why, nothing saved, no file

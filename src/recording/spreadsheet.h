@@ -7,6 +7,8 @@
 #include <QStringList>
 #include <QVariant>
 
+class FileProgress;
+
 /// Writes one table as an Excel (.xlsx) or OpenDocument (.ods) spreadsheet:
 /// a bold header row, then rows of numbers, text and date/times as real
 /// cell types (a QDateTime becomes a date cell with a millisecond format,
@@ -31,12 +33,13 @@ public:
   void addRow(const QList<QVariant> &row);
   int rowCount() const { return m_rows.size(); }
 
-  /// Writes the file; false with @p error on failure or when empty.
-  bool write(const QString &path, Format format, QString *error = nullptr) const;
+  /// Writes the file; false with @p error on failure or when empty, also
+  /// when @p progress says cancelled.
+  bool write(const QString &path, Format format, QString *error = nullptr, FileProgress *progress = nullptr) const;
 
   // the XML parts, public for the test
-  QByteArray xlsxSheet() const;
-  QByteArray odsContent() const;
+  QByteArray xlsxSheet(FileProgress *progress = nullptr) const;
+  QByteArray odsContent(FileProgress *progress = nullptr) const;
 
 private:
   QString m_sheetName;

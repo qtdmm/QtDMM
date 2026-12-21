@@ -11,6 +11,8 @@
 #include <functional>
 #include <optional>
 
+class FileProgress;
+
 /// A plain ZIP writer: local headers with the sizes known up front, no data
 /// descriptors, no extra fields, then the central directory. miniz's own
 /// writer sets the data-descriptor flag on every entry, which LibreOffice
@@ -22,7 +24,9 @@ public:
   /// Adds @p data as @p name, deflated or, with @p store, as it is, dated
   /// @p time (none: 1980-01-01). False when deflate fails or the archive
   /// would pass 4 GiB or 65535 entries (no ZIP64).
-  bool add(const QByteArray &name, const QByteArray &data, bool store, const QDateTime &time = {});
+  /// Also false when @p progress says cancelled.
+  bool add(const QByteArray &name, const QByteArray &data, bool store, const QDateTime &time = {},
+           FileProgress *progress = nullptr);
   /// The archive with all entries added.
   QByteArray finish();
 

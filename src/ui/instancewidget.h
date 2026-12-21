@@ -147,6 +147,8 @@ public:
   QString     configPath() const { return m_configPath; }
 
 Q_SIGNALS:
+  /// The emergency off of the dialog that waits for an export.
+  void        emergencyOff();
   /// The recorder is in View, Live or Recording now (RecordingStore::State).
   void        recorderState(int state);
   /// Message for the status bar's info field.
@@ -204,8 +206,12 @@ public Q_SLOTS:
   /// Writes @p job in the background, one at a time; without one there is
   /// nothing recorded. @p done as with writeRecordingTo().
   void        exportJob(const std::optional<RecordingExport::Job> &job, const std::function<void(bool ok)> &done);
-  /// Waits for the export under way: the window takes no input, the readings go on.
+  /// Waits for the export under way: the window takes no input, the readings
+  /// go on, a dialog can cancel it and has the emergency off (ExportWaitDialog).
   void        finishExport();
+  /// Whether an export is under way, said in the status line then.
+  bool        exportBusy();
+  RecordingExport *exporter() const { return m_export; }
   /// The session's (DeviceSession::unsavedRecordings()); an export under
   /// way may be saving them and is finished first.
   QStringList unsavedRecordings(const QString &id = QString());
