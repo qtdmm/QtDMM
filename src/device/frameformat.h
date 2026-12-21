@@ -128,6 +128,7 @@ public:
     SiglentSDG,
     ScpiLoad,
     DevantechEth,
+    DcttechRelay,
     EndOfList              // new stuff always before!
   };
 

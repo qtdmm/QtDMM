@@ -39,7 +39,7 @@
 #include "service/jds6600generator.h"
 #include "service/scpifunctiongenerator.h"
 #include "device/decoders/rdtech.h"
-#include "service/devantechrelaycard.h"
+#include "service/meterrelaycard.h"
 #include "service/rdtechpowersupply.h"
 #include "service/scpipowersupply.h"
 #include "service/siglentsdggenerator.h"
@@ -566,9 +566,9 @@ void MeterController::setupPowerSupply()
   m_scpiDevice->setElectronicLoad(m_load);   // FUNCtion, CURRent ..., INPut
   delete m_relays;
   m_relays = nullptr;
-  if (m_dmm && m_dmm->format() == FrameFormat::DevantechEth)
+  if (m_dmm && !m_dmm->relayOutputs().isEmpty())
   {
-    m_relays = new DevantechRelayCard(m_dmm, m_dmm->dmmInfo().model, this);
+    m_relays = new MeterRelayCard(m_dmm, this);
     // the names and exemptions of the entry, and back to it when changed
     m_relays->setSettingsJson(m_relaySettings);
     connect(m_relays, &RelayCard::settingsChanged, this, [this]

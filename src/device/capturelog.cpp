@@ -155,6 +155,7 @@ QString CaptureLog::connectionName(Transport::PortType type)
     return "serial";
   case Transport::PortType::Hid:
   case Transport::PortType::HidHoltek:
+  case Transport::PortType::HidRelay:
     return "USB-HID";
   case Transport::PortType::Sigrok:
     return "sigrok-cli";

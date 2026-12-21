@@ -2769,6 +2769,19 @@
     </message>
 </context>
 <context>
+    <name>DecoderDcttech</name>
+    <message>
+        <location filename="../../src/device/decoders/dcttech.cpp" line="137"/>
+        <source>USBRelay%1, serial number %2</source>
+        <translation>USBRelay%1, Seriennummer %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/dcttech.cpp" line="150"/>
+        <source>Relay %1</source>
+        <translation>Relais %1</translation>
+    </message>
+</context>
+<context>
     <name>DecoderDevantech</name>
     <message>
         <location filename="../../src/device/decoders/devantech.cpp" line="305"/>
@@ -2786,17 +2799,27 @@
         <translation>Analog %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="413"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="386"/>
+        <source>%1, hardware %2, firmware %3</source>
+        <translation>%1, Hardware %2, Firmware %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/devantech.cpp" line="387"/>
+        <source>unknown card %1</source>
+        <translation>unbekannte Karte %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/devantech.cpp" line="416"/>
         <source>the card refused the password; it is set in the device&apos;s settings</source>
         <translation>die Karte hat das Passwort abgelehnt; es steht in den Einstellungen des Geräts</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="414"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="417"/>
         <source>the card wants its TCP/IP password; enter it in the device&apos;s settings</source>
         <translation>die Karte verlangt ihr TCP/IP-Passwort; es wird in den Einstellungen des Geräts eingetragen</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="415"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="418"/>
         <source>the card refused it</source>
         <translation>die Karte hat es abgelehnt</translation>
     </message>
@@ -3056,27 +3079,9 @@
     </message>
 </context>
 <context>
-    <name>DevantechRelayCard</name>
-    <message>
-        <location filename="../../src/service/devantechrelaycard.cpp" line="25"/>
-        <source>%1, hardware %2, firmware %3</source>
-        <translation>%1, Hardware %2, Firmware %3</translation>
-    </message>
-    <message>
-        <location filename="../../src/service/devantechrelaycard.cpp" line="26"/>
-        <source>unknown card %1</source>
-        <translation>unbekannte Karte %1</translation>
-    </message>
-    <message>
-        <location filename="../../src/service/devantechrelaycard.cpp" line="43"/>
-        <source>Not connected</source>
-        <translation>Nicht verbunden</translation>
-    </message>
-</context>
-<context>
     <name>DeviceLibrary</name>
     <message>
-        <location filename="../../src/core/devicelibrary.cpp" line="419"/>
+        <location filename="../../src/core/devicelibrary.cpp" line="422"/>
         <source>Meter</source>
         <translation>Messgerät</translation>
     </message>
@@ -3795,107 +3800,107 @@
 <context>
     <name>DeviceType</name>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="251"/>
+        <location filename="../../src/device/devicetype.cpp" line="252"/>
         <source>Handheld multimeter</source>
         <translation>Hand-Multimeter</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="252"/>
+        <location filename="../../src/device/devicetype.cpp" line="253"/>
         <source>Bench multimeter</source>
         <translation>Tisch-Multimeter</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="253"/>
+        <location filename="../../src/device/devicetype.cpp" line="254"/>
         <source>Clamp meter</source>
         <translation>Zangenmessgerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="254"/>
+        <location filename="../../src/device/devicetype.cpp" line="255"/>
         <source>Thermometer</source>
         <translation>Thermometer</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="255"/>
+        <location filename="../../src/device/devicetype.cpp" line="256"/>
         <source>Luxmeter</source>
         <translation>Luxmeter</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="256"/>
+        <location filename="../../src/device/devicetype.cpp" line="257"/>
         <source>Air quality meter</source>
         <translation>Luftqualitätsmesser</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="257"/>
+        <location filename="../../src/device/devicetype.cpp" line="258"/>
         <source>Sound level meter</source>
         <translation>Schallpegelmesser</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="258"/>
+        <location filename="../../src/device/devicetype.cpp" line="259"/>
         <source>Anemometer</source>
         <translation>Anemometer</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="259"/>
+        <location filename="../../src/device/devicetype.cpp" line="260"/>
         <source>Tachometer</source>
         <translation>Drehzahlmesser</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="260"/>
+        <location filename="../../src/device/devicetype.cpp" line="261"/>
         <source>Microcontroller</source>
         <translation>Mikrocontroller</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="261"/>
+        <location filename="../../src/device/devicetype.cpp" line="262"/>
         <source>Battery monitor</source>
         <translation>Batteriewächter</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="262"/>
+        <location filename="../../src/device/devicetype.cpp" line="263"/>
         <source>Solar charge controller</source>
         <translation>Solarladeregler</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="263"/>
+        <location filename="../../src/device/devicetype.cpp" line="264"/>
         <source>Inverter</source>
         <translation>Wechselrichter</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="264"/>
+        <location filename="../../src/device/devicetype.cpp" line="265"/>
         <source>Power supply</source>
         <translation>Netzteil</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="265"/>
+        <location filename="../../src/device/devicetype.cpp" line="266"/>
         <source>Bench oscilloscope</source>
         <translation>Tisch-Oszilloskop</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="266"/>
+        <location filename="../../src/device/devicetype.cpp" line="267"/>
         <source>Handheld oscilloscope</source>
         <translation>Hand-Oszilloskop</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="267"/>
+        <location filename="../../src/device/devicetype.cpp" line="268"/>
         <source>Function generator</source>
         <translation>Funktionsgenerator</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="268"/>
+        <location filename="../../src/device/devicetype.cpp" line="269"/>
         <source>Electronic load</source>
         <translation>Elektronische Last</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="269"/>
+        <location filename="../../src/device/devicetype.cpp" line="270"/>
         <source>Relay card</source>
         <translation>Relaiskarte</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="270"/>
+        <location filename="../../src/device/devicetype.cpp" line="271"/>
         <source>Virtual meter</source>
         <translation>Virtuelles Messgerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/devicetype.cpp" line="271"/>
+        <location filename="../../src/device/devicetype.cpp" line="272"/>
         <source>Generic</source>
         <translation>Allgemein</translation>
     </message>
@@ -3903,48 +3908,48 @@
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="163"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="165"/>
         <source>UNI-T UT61B+, UT61D+, UT61E+, UT161, UT171, UT181A, UT8802, UT8803 or Voltcraft VC-880, VC-890</source>
         <translation>UNI-T UT61B+, UT61D+, UT61E+, UT161, UT171, UT181A, UT8802, UT8803 oder Voltcraft VC-880, VC-890</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="164"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="166"/>
         <source>Switch the meter on; it sends as soon as the cable is plugged in. A UT171 or UT181A only with SETUP &gt; Communication ON, the UT181A again after every power-on; a Voltcraft VC-880 or VC-890 after its PC key.</source>
         <translation>Schalten Sie das Messgerät ein; es sendet, sobald das Kabel steckt. Ein UT171 oder UT181A nur mit SETUP &gt; Communication ON, das UT181A nach jedem Einschalten erneut; ein Voltcraft VC-880 oder VC-890 nach seiner PC-Taste.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="176"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="178"/>
         <source>UNI-T meter with the UT-D04 cable</source>
         <translation>UNI-T-Messgerät am Kabel UT-D04</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="177"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="179"/>
         <source>Press RS232 (or PC) on the meter, else it sends nothing.</source>
         <translation>Drücken Sie am Messgerät RS232 (oder PC), sonst sendet es nichts.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="186"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="188"/>
         <source>Brymen BM52x, BM82x or BM86x</source>
         <translation>Brymen BM52x, BM82x oder BM86x</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="187"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="189"/>
         <source>Put the IR adapter on the meter and switch its PC link on.</source>
         <translation>Setzen Sie den IR-Adapter auf das Messgerät und schalten Sie dessen PC-Verbindung ein.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="190"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="192"/>
         <source>TFA AIRCO2NTROL CO2 monitor</source>
         <translation>TFA AIRCO2NTROL CO2-Monitor</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="299"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="332"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="309"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="347"/>
         <source>No access: %1 belongs to %2:%3</source>
         <translation>Kein Zugriff: %1 gehört %2:%3</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="304"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="319"/>
         <source>A udev rule lets you open the cable. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -3961,7 +3966,7 @@ laden Sie sie und stecken Sie das Kabel neu ein:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="312"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="327"/>
         <source>Serial ports belong to the group %1. Add yourself to it:
 
 sudo usermod -aG %1 $USER
@@ -3974,7 +3979,7 @@ sudo usermod -aG %1 $USER
 und melden Sie sich danach ab und wieder an.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="333"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="348"/>
         <source>A udev rule lets you open USB-TMC instruments. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -3991,130 +3996,140 @@ laden Sie sie und stecken Sie das Gerät neu ein:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="366"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="381"/>
         <source>%1 cable · %2</source>
         <translation>Kabel %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="461"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="403"/>
+        <source>USB relay card (dcttech %1)</source>
+        <translation>USB-Relaiskarte (dcttech %1)</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/discovery/discovery.cpp" line="404"/>
+        <source>serial number %1 · %2</source>
+        <translation>Seriennummer %1 · %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/discovery/discovery.cpp" line="495"/>
         <source>USB-TMC instrument</source>
         <translation>USB-TMC-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="464"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="498"/>
         <source>An instrument that speaks SCPI over USB. Choose its model.</source>
         <translation>Ein Gerät, das SCPI über USB spricht. Wählen Sie sein Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="509"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="543"/>
         <source>Microcontroller board (%1)</source>
         <translation>Mikrocontroller-Board (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="510"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="544"/>
         <source>If it prints its values as text lines (Serial Plotter, Teleplot), choose the microcontroller.</source>
         <translation>Gibt es seine Werte als Textzeilen aus (Serial Plotter, Teleplot), wählen Sie den Mikrocontroller.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="521"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="555"/>
         <source>A meter&apos;s cable or a microcontroller board, QtDMM cannot tell yet: choose the model.</source>
         <translation>Ein Messgerätekabel oder ein Mikrocontroller-Board, das kann QtDMM noch nicht erkennen: wählen Sie das Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="526"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="560"/>
         <source>Serial port</source>
         <translation>Serieller Port</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="520"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="554"/>
         <source>USB-serial adapter (%1)</source>
         <translation>USB-Seriell-Adapter (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="527"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="556"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="561"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="590"/>
         <source>Which meter is on it, QtDMM cannot tell yet: choose the model.</source>
         <translation>Welches Messgerät daran hängt, weiß QtDMM noch nicht: Wählen Sie das Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="554"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="588"/>
         <source>qtdmm-bridge on %1</source>
         <translation>qtdmm-bridge auf %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="600"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="634"/>
         <source>Another QtDMM: reads the values of its meter.</source>
         <translation>Ein anderes QtDMM: liest die Werte seines Messgeräts.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="606"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="641"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="640"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="675"/>
         <source>SCPI instrument</source>
         <translation>SCPI-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="608"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="643"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="642"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="677"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
         <translation>Ein Gerät, das SCPI im Netzwerk spricht. Wählen Sie sein Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="706"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="740"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>Kein Bluetooth-Adapter gefunden (oder der Bluetooth-Dienst läuft nicht).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="710"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="744"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth ist ausgeschaltet.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="712"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="746"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Diese Version von QtDMM hat kein Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="753"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="787"/>
         <source>BTHome device</source>
         <translation>BTHome-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="759"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="793"/>
         <source>encrypted (not read yet)</source>
         <translation>verschlüsselt (wird noch nicht gelesen)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="764"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="798"/>
         <source>Sends BTHome v2.</source>
         <translation>Sendet BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="765"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="799"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Sendet BTHome v2: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="769"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="803"/>
         <source>Victron device</source>
         <translation>Victron-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="769"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="803"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="770"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="804"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>Den Geräteschlüssel finden Sie in der App VictronConnect: Produktinfo, Sofortanzeige.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="796"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="830"/>
         <source>Bluetooth meter</source>
         <translation>Bluetooth-Messgerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="797"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="831"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Schalten Sie Bluetooth am Messgerät ein.</translation>
     </message>
@@ -6455,6 +6470,49 @@ Keine Berechtigung? Der Sensor braucht eine udev-Regel für die USB-ID %1:%2.</t
         <location filename="../../src/device/transports/hidholtek.cpp" line="161"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Empfangspufferlimit überschritten.</translation>
+    </message>
+</context>
+<context>
+    <name>HidRelayDevice</name>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="150"/>
+        <source>Several relay cards with the serial number %1 are plugged in, none at the port of before: choose the port in the device settings.</source>
+        <translation>Mehrere Relaiskarten mit der Seriennummer %1 sind angesteckt, keine am bisherigen Anschluss: den Anschluss in den Geräteeinstellungen wählen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="152"/>
+        <source>The relay card %1 is not plugged in.</source>
+        <translation>Die Relaiskarte %1 ist nicht angesteckt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="161"/>
+        <source>This card is a %1, not a %2: choose its model in the device settings.</source>
+        <translation>Diese Karte ist eine %1, keine %2: das Modell in den Geräteeinstellungen wählen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="170"/>
+        <source>Cannot open %1: %2</source>
+        <translation>%1 lässt sich nicht öffnen: %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="172"/>
+        <source>
+No permission? The relay card needs QtDMM&apos;s udev rule (Add device shows it).</source>
+        <translation>
+Keine Berechtigung? Die Relaiskarte braucht die udev-Regel von QtDMM („Gerät hinzufügen“ zeigt sie).</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="237"/>
+        <source>Receive buffer limit exceeded.</source>
+        <translation>Empfangspufferlimit überschritten.</translation>
+    </message>
+</context>
+<context>
+    <name>HidRelayWorker</name>
+    <message>
+        <location filename="../../src/device/transports/hidrelay.cpp" line="281"/>
+        <source>The card&apos;s answer is not readable.</source>
+        <translation>Die Antwort der Karte ist nicht lesbar.</translation>
     </message>
 </context>
 <context>
@@ -9195,160 +9253,160 @@ Die Formel bitte neu einrichten.</translation>
 <context>
     <name>MeterConnection</name>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="408"/>
+        <location filename="../../src/device/meterconnection.cpp" line="417"/>
         <source>Error creating port %1.</source>
         <translation>Fehler beim Erzeugen des Ports %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="641"/>
+        <location filename="../../src/device/meterconnection.cpp" line="652"/>
         <source>Access denied for %1.</source>
         <translation>Zugriff auf %1 verweigert.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="440"/>
+        <location filename="../../src/device/meterconnection.cpp" line="449"/>
         <source>No such device %1.</source>
         <translation>%1 existiert nicht.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="176"/>
-        <location filename="../../src/device/meterconnection.cpp" line="191"/>
+        <location filename="../../src/device/meterconnection.cpp" line="179"/>
+        <location filename="../../src/device/meterconnection.cpp" line="194"/>
         <source>The device did not take a command: %1</source>
         <translation>Das Gerät hat einen Befehl nicht angenommen: %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="397"/>
+        <location filename="../../src/device/meterconnection.cpp" line="406"/>
         <source>No device description for &quot;%1&quot; in the folder scpi-devices.</source>
         <translation>Keine Gerätebeschreibung für „%1“ im Ordner scpi-devices.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="407"/>
+        <location filename="../../src/device/meterconnection.cpp" line="416"/>
         <source>This QtDMM was built without Bluetooth support.</source>
         <translation>Dieses QtDMM wurde ohne Bluetooth-Unterstützung gebaut.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="434"/>
+        <location filename="../../src/device/meterconnection.cpp" line="443"/>
         <source>Missing Permission</source>
         <translation>Berechtigung fehlt</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="443"/>
+        <location filename="../../src/device/meterconnection.cpp" line="452"/>
         <source>Error opening %1.
 DMM connected and switched on?</source>
         <translation>Fehler beim Öffnen von %1.
 Ist das DMM angeschlossen und eingeschaltet?</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="455"/>
+        <location filename="../../src/device/meterconnection.cpp" line="464"/>
         <source>Error configuring serial port %1.</source>
         <translation>Fehler beim Konfigurieren des Anschlusses %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="503"/>
+        <location filename="../../src/device/meterconnection.cpp" line="514"/>
         <source>Connecting ...</source>
         <translation>Verbinde ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="523"/>
+        <location filename="../../src/device/meterconnection.cpp" line="534"/>
         <source>Waiting for %1 to start ...</source>
         <translation>Warte auf den Start von %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="539"/>
+        <location filename="../../src/device/meterconnection.cpp" line="550"/>
         <source>not connected</source>
         <translation>nicht verbunden</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="540"/>
+        <location filename="../../src/device/meterconnection.cpp" line="551"/>
         <source>connecting ...</source>
         <translation>verbinde ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="542"/>
+        <location filename="../../src/device/meterconnection.cpp" line="553"/>
         <source>no data</source>
         <translation>keine Daten</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="543"/>
+        <location filename="../../src/device/meterconnection.cpp" line="554"/>
         <source>no connection</source>
         <translation>keine Verbindung</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="543"/>
+        <location filename="../../src/device/meterconnection.cpp" line="554"/>
         <source>starting program ...</source>
         <translation>Programm startet ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="587"/>
         <source>Lost connection to %1.</source>
         <translation>Verbindung zu %1 verloren.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="351"/>
-        <location filename="../../src/device/meterconnection.cpp" line="580"/>
-        <location filename="../../src/device/meterconnection.cpp" line="674"/>
+        <location filename="../../src/device/meterconnection.cpp" line="360"/>
+        <location filename="../../src/device/meterconnection.cpp" line="591"/>
+        <location filename="../../src/device/meterconnection.cpp" line="685"/>
         <source>Retrying every %1 s.</source>
         <translation>Neuer Versuch alle %1 s.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="603"/>
+        <location filename="../../src/device/meterconnection.cpp" line="614"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="608"/>
-        <location filename="../../src/device/meterconnection.cpp" line="617"/>
+        <location filename="../../src/device/meterconnection.cpp" line="619"/>
+        <location filename="../../src/device/meterconnection.cpp" line="628"/>
         <source>network</source>
         <translation>Netzwerk</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="623"/>
+        <location filename="../../src/device/meterconnection.cpp" line="634"/>
         <source>serial port</source>
         <translation>serielle Schnittstelle</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="631"/>
+        <location filename="../../src/device/meterconnection.cpp" line="642"/>
         <source>connected (%1)</source>
         <translation>verbunden (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="653"/>
+        <location filename="../../src/device/meterconnection.cpp" line="664"/>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="683"/>
+        <location filename="../../src/device/meterconnection.cpp" line="694"/>
         <source>An answer is missing.</source>
         <translation>Eine Antwort fehlt.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="696"/>
+        <location filename="../../src/device/meterconnection.cpp" line="707"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Verbinde mit %1 über Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="761"/>
+        <location filename="../../src/device/meterconnection.cpp" line="772"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 sendet die Daten eines %2: dieses Modell in seinen Einstellungen wählen</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="767"/>
+        <location filename="../../src/device/meterconnection.cpp" line="778"/>
         <source>Capture only %1</source>
         <translation>Nur Mitschnitt %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="775"/>
+        <location filename="../../src/device/meterconnection.cpp" line="786"/>
         <source>Error %1</source>
         <translation>Fehler %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="554"/>
+        <location filename="../../src/device/meterconnection.cpp" line="565"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>Das USB-Kabel antwortet, aber das Multimeter sendet nichts.
 Serielle Ausgabe am Multimeter einschalten (bei UNI-T: RS232/USB-Taste gedrückt halten).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="556"/>
+        <location filename="../../src/device/meterconnection.cpp" line="567"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Zeitüberschreitung bei %1.
@@ -9460,6 +9518,14 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
         <location filename="../../src/service/metercontroller.cpp" line="1087"/>
         <source>it is still running</source>
         <translation>es läuft noch</translation>
+    </message>
+</context>
+<context>
+    <name>MeterRelayCard</name>
+    <message>
+        <location filename="../../src/service/meterrelaycard.cpp" line="34"/>
+        <source>Not connected</source>
+        <translation>Nicht verbunden</translation>
     </message>
 </context>
 <context>
@@ -10628,6 +10694,11 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
         <source>variable bytes binary, polled over TCP, relay card (Devantech ETH/WIFI)</source>
         <translation>variable Bytes binär, über TCP abgefragt, Relaiskarte (Devantech ETH/WIFI)</translation>
     </message>
+    <message>
+        <location filename="../../src/device/protocols.cpp" line="106"/>
+        <source>8 bytes binary, polled over USB-HID, relay card (dcttech USBRelay)</source>
+        <translation>8 Bytes binär, abgefragt über USB-HID, Relaiskarte (dcttech USBRelay)</translation>
+    </message>
 </context>
 <context>
     <name>PsuChannelsEditor</name>
@@ -10870,12 +10941,12 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
 %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="96"/>
+        <location filename="../../src/device/meterconnection.cpp" line="98"/>
         <source>No permission to access %1.</source>
         <translation>Keine Berechtigung, auf %1 zuzugreifen.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="100"/>
+        <location filename="../../src/device/meterconnection.cpp" line="102"/>
         <source>
 
 On this system the device is typically accessible via group &apos;%1&apos;.</source>
@@ -10884,7 +10955,7 @@ On this system the device is typically accessible via group &apos;%1&apos;.</sou
 Auf diesem System ist das Gerät in der Regel über die Gruppe „%1“ zugreifbar.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="103"/>
+        <location filename="../../src/device/meterconnection.cpp" line="105"/>
         <source>
 Add your user with:
 
@@ -10895,7 +10966,7 @@ Benutzer hinzufügen mit:
 sudo pw groupmod %1 -m $USER</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="106"/>
+        <location filename="../../src/device/meterconnection.cpp" line="108"/>
         <source>
 Add your user with:
 
@@ -10906,7 +10977,7 @@ Gruppe dem Benutzer hinzufügen:
 sudo usermod -aG %1 $USER</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="109"/>
+        <location filename="../../src/device/meterconnection.cpp" line="111"/>
         <source>
 
 Then log out and back in so the new group membership becomes active.</source>

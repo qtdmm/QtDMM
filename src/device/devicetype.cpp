@@ -110,6 +110,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::ScpiLoad:
       return ElectronicLoad;
     case FrameFormat::DevantechEth:
+    case FrameFormat::DcttechRelay:
       return Relay;
     case FrameFormat::QtDMMRemote:
       return Virtual;

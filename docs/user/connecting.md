@@ -632,6 +632,26 @@ model.
 Made from Devantech's documentation and libsigrok; no card has been tried
 yet (the `*`).
 
+### USB relay cards (dcttech)
+
+The small USB relay cards with 1, 2, 4 or 8 relays that call themselves
+*USBRelay1* ... *USBRelay8* (maker *www.dcttech.com*, USB `16c0:05df`, sold
+under many names) have the same front. *Add device → Cable* lists them with
+their serial number and chooses the model. They need no driver; on Linux the
+udev rule of QtDMM's packages, or the line *Add device* shows, lets you open
+them.
+
+- **Relays:** a relay counts as switched when the card gives it back. The
+  card is read four times a second.
+- **Serial number:** QtDMM finds the card by it when it is plugged into
+  another USB port. Another card is never switched in its place: with a
+  different number, or with two cards of the same number, connecting says so.
+- **Before on, ALL OFF, emergency off, names:** as with the [network
+  cards](#relay-cards-devantech-eth-and-wifi).
+
+Other devices with the same USB numbers are left alone. Made from libsigrok;
+no card has been tried yet (the `*`).
+
 ## Connecting
 
 Click **Connect** (F3) in the toolbar. QtDMM connects on its own at

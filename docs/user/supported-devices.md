@@ -113,6 +113,10 @@ meter working, please report it on the
 | BTHome | v2 sensor ¹ | Microcontroller | - | `BTHome` | Bluetooth LE | - | 0 |
 | CMT | 3503 ¹ | Handheld multimeter | - | `Appa500` | 9600 8N1 | - | 50000 |
 | CO2Meter | CM-INK-1 ¹ | Air quality meter | Holtek | `TfaAirControl` | USB-HID (Holtek) | - | 5000 |
+| dcttech | USBRelay1 ¹ | Relay card | - | `DcttechRelay` | USB-HID (relay card) | - | 0 |
+| dcttech | USBRelay2 ¹ | Relay card | - | `DcttechRelay` | USB-HID (relay card) | - | 0 |
+| dcttech | USBRelay4 ¹ | Relay card | - | `DcttechRelay` | USB-HID (relay card) | - | 0 |
+| dcttech | USBRelay8 ¹ | Relay card | - | `DcttechRelay` | USB-HID (relay card) | - | 0 |
 | Devantech | ETH002 ¹ | Relay card | - | `DevantechEth` | TCP | - | 0 |
 | Devantech | ETH008 ¹ | Relay card | - | `DevantechEth` | TCP | - | 0 |
 | Devantech | ETH1610 ¹ | Relay card | - | `DevantechEth` | TCP | - | 0 |
@@ -533,6 +537,6 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-500 devices across 72 vendors.
+504 devices across 73 vendors.
 
-By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Relay card 9, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Clamp meter 26, Function generator 24, Relay card 13, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.

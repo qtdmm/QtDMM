@@ -7,6 +7,7 @@
 #include "device/transports/serial.h"
 #include "device/transports/hidserial.h"
 #include "device/transports/hidholtek.h"
+#include "device/transports/hidrelay.h"
 #include "device/transports/modbustcp.h"
 #include "device/transports/rawtcp.h"
 #include "device/transports/rfc2217serial.h"
@@ -29,6 +30,7 @@ bool Transport::create(const DmmDecoder::DMMInfo &spec, PortType t, QString devi
     case PortType::Serial: m_port = new SerialDevice(spec, device);      break;
     case PortType::Hid:    m_port = new HIDSerialDevice(spec, device);   break;
     case PortType::HidHoltek: m_port = new HidHoltekDevice(spec, device); break;
+    case PortType::HidRelay: m_port = new HidRelayDevice(spec, device); break;
     case PortType::Sigrok: m_port = new SigrokDevice(spec,device);       break;
     case PortType::RFC2217:m_port = new RFC2217SerialDevice(spec,device);break;
     case PortType::ModbusTcp: m_port = new ModbusTcpDevice(spec, device); break;
@@ -85,6 +87,7 @@ Transport::PortType Transport::str2portType(const QString str)
   if (str.toLower() == "serial")  return PortType::Serial;
   if (str.toLower() == "hid")     return PortType::Hid;
   if (str.toLower() == "hidholtek") return PortType::HidHoltek;
+  if (str.toLower() == "hidrelay") return PortType::HidRelay;
   if (str.toLower() == "sigrok")  return PortType::Sigrok;
   if (str.toLower() == "rfc2217") return PortType::RFC2217;
   if (str.toLower() == "modbustcp") return PortType::ModbusTcp;
@@ -113,6 +116,7 @@ QStringList Transport::availablePorts()
   SerialDevice::availablePorts(portlist);
   HIDSerialDevice::availablePorts(portlist);
   HidHoltekDevice::availablePorts(portlist);
+  HidRelayDevice::availablePorts(portlist);
   UsbTmc::availablePorts(portlist);
 
   return portlist;
