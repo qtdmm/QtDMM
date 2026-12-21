@@ -92,7 +92,7 @@ void RelayCard::startRelay(int ch, bool on)
 {
   // an off is repeated until confirmed: its deadline runs from the first one
   const Setting &s = m_states[ch].relay;
-  const bool again = !on && s.requested == 0 && (s.state == SetState::Pending || s.state == SetState::Failed);
+  const bool again = !on && s.requested == 0 && (s.state == SetState::Pending || s.state == SetState::Failed || m_offHeld);
   if (!again)
     startSetting(ch, 0, on ? 1 : 0);
 }
@@ -114,7 +114,10 @@ void RelayCard::confirmRelay(int ch, bool on)
   if (!valid(ch))
     return;
   confirmSetting(ch, 0, on ? 1 : 0);
-  confirmOutput(ch, on);
+  if (m_offHeld)
+    showOutput(ch, on);
+  else
+    confirmOutput(ch, on);
 }
 
 void RelayCard::failRelay(int ch, const QString &error)
@@ -124,6 +127,7 @@ void RelayCard::failRelay(int ch, const QString &error)
 
 void RelayCard::connectionLost()
 {
+  m_offHeld = false;
   // who knows what the relays do meanwhile
   for (ChannelState &s : m_states)
     s.relay = Setting();

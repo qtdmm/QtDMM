@@ -82,6 +82,10 @@ protected:
   /// requests waiting may go.
   virtual void sendRelayOff(int ch, bool dropOthers) { Q_UNUSED(dropOthers); sendRelay(ch, false); }
   void    confirmRelay(int ch, bool on);
+  /// While @p hold, a relay confirmed off is shown so, but its off goes on
+  /// being repeated and awaited: another relay of the card, one not shown
+  /// here, is still on.
+  void    holdOffs(bool hold) { m_offHeld = hold; }
   void    failRelay(int ch, const QString &error);
   /// The number of relays changed: the states and settings follow.
   void    channelsChanged();
@@ -106,4 +110,5 @@ private:
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
   bool    m_confirm = true;
+  bool    m_offHeld = false;   ///< holdOffs()
 };
