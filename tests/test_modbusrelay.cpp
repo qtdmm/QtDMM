@@ -424,10 +424,25 @@ void testMoreRelays()
     b.answer("0600800000", 1);
     b.d.queueRelay(0, true);
     b.poll();
-    const auto again = b.answer("030200c0", 1);   // 7 and 8 switched on by something else
-    check(again && !again->error.contains("Relay 7") && !b.held, "10IOA: no longer asked off, not named");
+    const auto again = b.answer("030200c0", 1);   // 7 and 8 did not go off
+    check(again && again->error.contains("Relay 7, Relay 8.") && !b.held, "10IOA: the off is over, but they are still on");
     check(b.poll() == "06008000c1", "10IOA: relay 1 on, 7 and 8 as they are");
     b.answer("06008000c1", 1);
+    b.poll();
+    const auto on = b.answer("030200c1", 1);
+    check(on && on->error.contains("Relay 7, Relay 8."), "10IOA: named with relay 1 on again");
+    b.poll();
+    b.answer("03020000", 1);   // the inputs
+    b.poll();
+    const auto one = b.answer("03020081", 1);
+    check(one && one->error.contains("Relay 8.") && !one->error.contains("Relay 7"), "10IOA: 7 went off, 8 still on");
+    b.poll();
+    b.answer("03020000", 1);
+    b.poll();
+    const auto back = b.answer("03020041", 1);
+    check(back && !back->error.contains("still on"), "10IOA: 8 off; 7 on again by something else is not said to be left on");
+    b.poll();
+    b.answer("03020000", 1);
     b.poll();
     b.answer("030200c1", 1);
     b.d.queueOff(0, false);

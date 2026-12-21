@@ -339,9 +339,8 @@ void DecoderModbusRelay::connectionClosed()
   const QMutexLocker lock(&m_mutex);
   m_asked.reset();
   m_writes.clear();
-  m_off = m_offTold = m_sentOn = m_allOffTried = m_dropped = 0;
+  m_off = m_offTold = m_sentOn = m_allOffTried = m_dropped = m_stuck = 0;
   m_everything = false;
-  m_moreTold = false;
   m_oneByOne = false;
   m_readDue = false;
   m_late = 0;
@@ -465,7 +464,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
     m_relays = states;
     m_relaysKnown = true;
     m_fresh = true;
-    m_moreTold = m_moreTold || (m_offTold & moreBits());
+    // sent off and read as on: until it is read as off, whatever is asked since
+    m_stuck = (m_stuck | (m_offTold & moreBits())) & states;
     m_offTold = 0;
     m_sentOn = 0;
     if (!(states & m_allOffTried))
@@ -479,9 +479,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderModbusRelay::relaysRead(const Modb
       m_everything = false;
       m_off &= ~moreBits();
     }
-    m_moreTold = m_moreTold && m_everything;
-    if (m_moreTold)
-      leftOn = states & moreBits();
+    leftOn = m_stuck;
     open = m_off;
     for (const Write &w : std::as_const(m_writes))
       open |= 1u << w.bit;
