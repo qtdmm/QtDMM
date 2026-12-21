@@ -102,6 +102,7 @@ const std::vector<ProtocolInfo> &protocols()
     { FrameFormat::ScpiCustom,            "ScpiCustom",            QT_TRANSLATE_NOOP("Protocols", "SCPI instrument with a device description of your own (folder scpi-devices)"), "", "", make<DecoderScpiCustom> },
     { FrameFormat::SiglentSDG,            "SiglentSDG",            QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, polled over USBTMC, function generator (Siglent SDG1000X/SDG2000X/SDG6000X)"), "", "USBTMC", make<DecoderSiglentSDG> },
     { FrameFormat::ScpiLoad,              "ScpiLoad",              QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X, Rigol DL3000)"), "", "USBTMC", make<DecoderScpiLoad> },
+    { FrameFormat::DevantechEth,          "DevantechEth",          QT_TRANSLATE_NOOP("Protocols", "variable bytes binary, polled over TCP, relay card (Devantech ETH/WIFI)"), "", "TCP", make<DecoderDevantech> },
   };
   return table;
 }

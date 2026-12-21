@@ -21,7 +21,7 @@ class Transport : public QObject
     Q_OBJECT
 public:
     /// The kinds of port; the settings file stores them by name (str2portType()).
-    enum class PortType { None, Serial, Hid, HidHoltek, Sigrok, RFC2217, Ble, BleGatt, Instrument, ModbusTcp };
+    enum class PortType { None, Serial, Hid, HidHoltek, Sigrok, RFC2217, Ble, BleGatt, Instrument, ModbusTcp, RawTcp };
 
     explicit Transport(QObject *parent = nullptr) : QObject(parent) {}
     /// Closes and deletes the open port at once: at the end of the program

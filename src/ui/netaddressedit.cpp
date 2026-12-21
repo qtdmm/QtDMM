@@ -15,8 +15,8 @@
 namespace
 {
 // the standard port of each way; VXI-11 asks rpcbind for it
-constexpr quint16 kDefaultPort[] = { InstrumentAddress::kScpiPort, 0, InstrumentAddress::kHislipPort, 4000, 2217, 502 };
-const char *const kDefaultDevice[] = { "", "inst0", "hislip0", "", "", "" };
+constexpr quint16 kDefaultPort[] = { InstrumentAddress::kScpiPort, 0, InstrumentAddress::kHislipPort, 4000, 2217, 502, 17494 };
+const char *const kDefaultDevice[] = { "", "inst0", "hislip0", "", "", "", "" };
 }   // namespace
 
 NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
@@ -31,6 +31,7 @@ NetAddressEdit::NetAddressEdit(QWidget *parent) : QWidget(parent)
   m_way->addItem(tr("qtdmm-bridge"));
   m_way->addItem(tr("RFC 2217 (serial port server)"));
   m_way->addItem(tr("Modbus TCP (gateway)"));
+  m_way->addItem(tr("TCP (a relay card's own protocol)"));
   auto *wayLabel = new QLabel(tr("Conn&ection:"), this);
   wayLabel->setBuddy(m_way);
   form->addRow(wayLabel, m_way);
@@ -167,6 +168,8 @@ QString NetAddressEdit::build(const Fields &f)
       return "RFC2217 " + InstrumentAddress::hostPort(f.host, f.port);
     case ModbusTcp:
       return "MODBUSTCP " + InstrumentAddress::hostPort(f.host, f.port);
+    case RawTcp:
+      return "TCP " + InstrumentAddress::hostPort(f.host, f.port);
   }
   return QString();
 }
@@ -195,6 +198,11 @@ NetAddressEdit::Fields NetAddressEdit::parse(const QString &entry, Way current, 
       {
         e = e.mid(10).trimmed();
         f.way = ModbusTcp;
+      }
+      else if (e.startsWith(QLatin1String("TCP "), Qt::CaseInsensitive))
+      {
+        e = e.mid(4).trimmed();
+        f.way = RawTcp;
       }
       // a port that is no number keeps the standard port of the way
       quint16 port = 0;
@@ -225,5 +233,6 @@ bool NetAddressEdit::isNetEntry(const QString &entry)
   const InstrumentAddress::Kind kind = InstrumentAddress::parse(entry).kind;
   return kind == InstrumentAddress::Kind::Socket || kind == InstrumentAddress::Kind::Vxi11
          || kind == InstrumentAddress::Kind::Hislip || entry.trimmed().startsWith(QLatin1String("RFC2217 "), Qt::CaseInsensitive)
-         || entry.trimmed().startsWith(QLatin1String("MODBUSTCP "), Qt::CaseInsensitive);
+         || entry.trimmed().startsWith(QLatin1String("MODBUSTCP "), Qt::CaseInsensitive)
+         || entry.trimmed().startsWith(QLatin1String("TCP "), Qt::CaseInsensitive);
 }

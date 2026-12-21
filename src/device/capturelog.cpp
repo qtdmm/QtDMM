@@ -162,6 +162,8 @@ QString CaptureLog::connectionName(Transport::PortType type)
     return "RFC 2217";
   case Transport::PortType::ModbusTcp:
     return "Modbus TCP";
+  case Transport::PortType::RawTcp:
+    return "TCP";
   case Transport::PortType::Ble:
   case Transport::PortType::BleGatt:
     return "Bluetooth LE";
