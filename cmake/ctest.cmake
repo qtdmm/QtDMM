@@ -24,6 +24,7 @@ if (BUILD_TESTING)
 		if (MSVC)   # a crash says where
 			target_sources(${target} PRIVATE tests/crashtrace_win.cpp)
 			target_link_libraries(${target} PRIVATE dbghelp)
+			target_link_options(${target} PRIVATE /DEBUG)
 		endif()
 		if (QTDMM_WARNING_FLAGS)
 			target_compile_options(${target} PRIVATE ${QTDMM_WARNING_FLAGS})
