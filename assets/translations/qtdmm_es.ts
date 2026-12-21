@@ -2771,32 +2771,32 @@
 <context>
     <name>DecoderDevantech</name>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="294"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="305"/>
         <source>Relay %1</source>
         <translation>Relé %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="304"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="315"/>
         <source>Input %1</source>
         <translation>Entrada %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="315"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="326"/>
         <source>Analog %1</source>
         <translation>Analógica %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="403"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="413"/>
         <source>the card refused the password; it is set in the device&apos;s settings</source>
         <translation>la tarjeta rechazó la contraseña; está en los ajustes del dispositivo</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="404"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="414"/>
         <source>the card wants its TCP/IP password; enter it in the device&apos;s settings</source>
         <translation>la tarjeta pide su contraseña TCP/IP; se introduce en los ajustes del dispositivo</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="405"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="415"/>
         <source>the card refused it</source>
         <translation>la tarjeta lo rechazó</translation>
     </message>
@@ -3708,86 +3708,86 @@
         <translation>USB-HID %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="73"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="74"/>
         <source>QtDMM Formula</source>
         <translation>QtDMM Fórmula</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="74"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="75"/>
         <source>QtDMM Electronic load</source>
         <translation>QtDMM Carga electrónica</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="75"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="76"/>
         <source>QtDMM Function generator</source>
         <translation>QtDMM Generador de funciones</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="76"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="77"/>
         <source>QtDMM Generator</source>
         <translation>QtDMM Generador</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="77"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="78"/>
         <source>QtDMM Integral</source>
         <translation>QtDMM Integral</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="78"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="79"/>
         <source>QtDMM Power supply</source>
         <translation>QtDMM Fuente de alimentación</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="79"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="80"/>
         <source>QtDMM Logic node</source>
         <translation>Nodo lógico QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="80"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="81"/>
         <source>QtDMM Setpoint</source>
         <translation>QtDMM Consigna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="91"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="92"/>
         <source>Sets</source>
         <translation>Ajusta</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="92"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="93"/>
         <source>computed in QtDMM</source>
         <translation>calculado en QtDMM</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="108"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="109"/>
         <source>Manual settings</source>
         <translation>Ajustes manuales</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="86"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="112"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="87"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="113"/>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="87"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="113"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="88"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="114"/>
         <source>Model</source>
         <translation>Modelo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="88"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="114"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="89"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="115"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="115"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="116"/>
         <source>Protocol</source>
         <translation>Protocolo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/devicesummary.cpp" line="92"/>
-        <location filename="../../src/ui/devicesummary.cpp" line="116"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="93"/>
+        <location filename="../../src/ui/devicesummary.cpp" line="117"/>
         <source>Connection</source>
         <translation>Conexión</translation>
     </message>
@@ -9316,22 +9316,27 @@ DMM connected and switched on?</source>
         <translation>Este QtDMM se compiló sin soporte Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="690"/>
+        <location filename="../../src/device/meterconnection.cpp" line="683"/>
+        <source>An answer is missing.</source>
+        <translation>Falta una respuesta.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/meterconnection.cpp" line="696"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Conectando con %1 por Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="755"/>
+        <location filename="../../src/device/meterconnection.cpp" line="761"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envía los datos de un %2: elija ese modelo en sus ajustes</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="761"/>
+        <location filename="../../src/device/meterconnection.cpp" line="767"/>
         <source>Capture only %1</source>
         <translation>Solo captura %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="769"/>
+        <location filename="../../src/device/meterconnection.cpp" line="775"/>
         <source>Error %1</source>
         <translation>Error %1</translation>
     </message>

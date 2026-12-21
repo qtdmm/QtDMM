@@ -678,6 +678,12 @@ void MeterConnection::timerEvent(QTimerEvent *)
     }
     return;
   }
+  if (m_decoder && m_decoder->outOfStep())
+  {
+    portLost(m_portHandler->port(), tr("An answer is missing."));
+    m_secondsInError = qMax(0, m_reconnectSeconds - 1);   // the device is there: again at once
+    return;
+  }
   m_readerThread->startRead();
 #ifdef QTDMM_WITH_BLE
   // a Bluetooth GATT link takes seconds to set up after open(); that is not a

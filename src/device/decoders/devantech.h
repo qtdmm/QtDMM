@@ -67,6 +67,11 @@ public:
   void setModel(const QString &model) override;
   QByteArray urgentRequest() const override;
   void connectionClosed() override;
+  /// An answer belongs to the oldest question open: over TCP it may come
+  /// late, never out of turn. One still missing after kGiveUpMs, or bytes
+  /// that fit no question: only a new connection makes sure.
+  bool outOfStep() const override;
+  static constexpr int kGiveUpMs = 5000;
 
   /// The password the card asks for (its TCP/IP password), empty: none.
   void setPassword(const QString &password);
@@ -123,6 +128,7 @@ private:
   mutable quint32 m_sentOn = 0;           ///< outputs sent on, not read since
   mutable bool m_readDue = false;      ///< an off went: the outputs are read next
   mutable QQueue<Request> m_asked;    ///< sent, not answered yet, oldest first
+  bool m_unfit = false;               ///< an answer that fits no question: outOfStep()
   mutable bool m_identified = false;  ///< 0x10 answered since the connection
   mutable bool m_unlockKnown = false; ///< 0x7A answered
   mutable bool m_locked = false;      ///< a password is needed

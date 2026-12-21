@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "device/decoders/devantech.h"
 
-#include <QDateTime>
-
 #include <algorithm>
+#include <chrono>
 
 #include "core/sampletypes.h"
 
@@ -40,11 +39,13 @@ enum Command : quint8
 };
 constexpr int kNoPassword = 255;
 constexpr qint64 kLoginEveryMs = 20000;   ///< the card locks again after 30 s idle
+constexpr qint64 kLateMs = 500;           ///< an answer later than this: nothing else is asked
 constexpr qint64 kOffAgainMs = 1000;      ///< an off sent: not again before its read
 
 qint64 now()
 {
-  return QDateTime::currentMSecsSinceEpoch();
+  using namespace std::chrono;   // not the time of day: that may jump
+  return duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 }
 }   // namespace
 
@@ -207,6 +208,7 @@ void DecoderDevantech::connectionClosed()
   m_offSent.clear();
   m_allOffTried = 0;
   m_sentOn = 0;
+  m_unfit = false;
   m_readDue = false;
   m_identified = false;
   m_unlockKnown = false;
@@ -260,7 +262,16 @@ QByteArray DecoderDevantech::ask(Request r) const
 QByteArray DecoderDevantech::pollRequest() const
 {
   QMutexLocker lock(&m_mutex);
+  // an answer on its way, or none to be trusted: the questions do not pile up
+  if (m_unfit || (!m_asked.isEmpty() && now() - m_asked.head().at > kLateMs))
+    return QByteArray();
   return ask(next());
+}
+
+bool DecoderDevantech::outOfStep() const
+{
+  QMutexLocker lock(&m_mutex);
+  return m_unfit || (!m_asked.isEmpty() && now() - m_asked.head().at > kGiveUpMs);
 }
 
 int DecoderDevantech::answerLength(Asked asked) const
@@ -326,9 +337,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray
   QList<std::pair<Request, QByteArray>> answers;
   {
     QMutexLocker lock(&m_mutex);
-    // a question unanswered for a second was lost: asked again by the poll
-    while (!m_asked.isEmpty() && now() - m_asked.head().at > 1000)
-      m_asked.dequeue();
+    if (m_unfit)
+      return std::nullopt;   // until the new connection
     int pos = 0;
     while (pos < data.size() && !m_asked.isEmpty())
     {
@@ -340,8 +350,8 @@ std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray
     }
     if (pos != data.size())
     {
-      // does not fit what was asked: anew from the next question on
-      m_asked.clear();
+      // does not fit what was asked: whose the next ones are nobody knows
+      m_unfit = true;
       return std::nullopt;
     }
   }

@@ -12,6 +12,7 @@
 #include <QJsonDocument>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QThread>
 #include <QTemporaryDir>
 
 #include "core/devicelibrary.h"
@@ -38,11 +39,12 @@ public:
     QObject::connect(&m_server, &QTcpServer::newConnection, &m_server, [this]
     {
       QTcpSocket *client = m_server.nextPendingConnection();
+      ++connections;
       m_client = client;
       QObject::connect(client, &QTcpSocket::readyRead, client, [this, client]
       {
         const QByteArray request = client->readAll();
-        const QByteArray answer = take(request);
+        const QByteArray answer = ignore ? QByteArray() : take(request);
         if (!answer.isEmpty() && !mute)
           client->write(answer);
       });
@@ -62,6 +64,8 @@ public:
   bool    refuse = false;
   bool    refuseAll = false;    ///< only the command for all outputs
   bool    mute = false;
+  int     connections = 0;
+  bool    ignore = false;       ///< nothing is done either
   bool    loggedIn = false;
   QList<QByteArray> commands;   ///< relay commands as hex
 
@@ -156,7 +160,14 @@ void testModels()
   check(states == QList<quint32>({ 5 }) && reading && reading->channels.size() == 8 && reading->channels[2].dval == 1
           && reading->channels[1].dval == 0,
         "outputs 1 and 3 on: values 1 0 1 0 ...");
-  check(!d.decode(QByteArray::fromHex("05"), 0), "an answer not asked for: nothing");
+  check(!d.decode(QByteArray::fromHex("05"), 0) && d.outOfStep(), "an answer not asked for: out of step");
+  check(d.pollRequest().isEmpty() && states.size() == 1, "nothing asked until connected anew");
+  d.connectionClosed();
+  check(!d.outOfStep(), "a new connection: in step");
+  d.pollRequest();
+  d.decode(QByteArray::fromHex("130204"), 0);
+  d.pollRequest();
+  d.decode(QByteArray::fromHex("ff"), 0);
   d.queueRelay(4, true);
   d.queueRelay(4, false);
   check(d.pollRequest().toHex(' ') == "21 05 00" && d.pollRequest().toHex() == "24", "the newer request for a relay replaces one not sent");
@@ -225,8 +236,33 @@ void testModels()
   check(other.urgentRequest().toHex(' ') == "21 01 00" && other.pollRequest().toHex() == "24",
         "an off, then the read that confirms it");
   check(!other.decode(QByteArray::fromHex("0011"), 0), "one byte short for both: does not fit");
-  check(other.pollRequest().toHex() == "25", "then the inputs are asked");
-  check(!other.decode(QByteArray::fromHex("0081"), 0) && got.size() == 1, "and their answer is no read of the outputs");
+  check(other.outOfStep() && other.pollRequest().isEmpty(), "out of step: nothing asked");
+  check(!other.decode(QByteArray::fromHex("0081"), 0) && got.size() == 1, "and nothing read as the outputs");
+
+  // an answer a second late (a WLAN that stalls) is still that question's:
+  // the "done" of the off behind it is no read of the outputs
+  DecoderDevantech late(FrameFormat::DevantechEth);
+  late.setModel("Devantech ETH008 *");
+  QList<quint32> read;
+  QList<int> refusedLate;
+  QObject::connect(&late, &DecoderDevantech::relayStates, &late, [&read](quint32 bits) { read << bits; });
+  QObject::connect(&late, &DecoderDevantech::relayRefused, &late, [&refusedLate](int bit) { refusedLate << bit; });
+  late.pollRequest();
+  late.decode(QByteArray::fromHex("130204"), 0);
+  late.pollRequest();
+  late.decode(QByteArray::fromHex("ff"), 0);
+  check(late.pollRequest().toHex() == "24", "the outputs asked");
+  QThread::msleep(1200);
+  late.queueOff(0, true);
+  check(late.urgentRequest().toHex(' ') == "21 01 00", "an off goes while the answer is late");
+  check(late.pollRequest().isEmpty() && !late.outOfStep(), "but no further question");
+  late.decode(QByteArray::fromHex("03"), 0);
+  check(read == QList<quint32>({ 3 }) && refusedLate.isEmpty(), "the late answer: outputs 1 and 2 on");
+  check(late.pollRequest().toHex() == "24", "the read that confirms the off");
+  late.decode(QByteArray::fromHex("00"), 0);
+  check(read.size() == 1, "the off is done: no read of the outputs");
+  late.decode(QByteArray::fromHex("02"), 0);
+  check(read == QList<quint32>({ 3, 2 }), "then the outputs: only 2 on");
 }
 
 void testCard()
@@ -335,6 +371,22 @@ void testCard()
           && relays->state(1).relay.error.contains("password"),
         "a card with a password: " + relays->state(1).relay.error);
   card.password.clear();
+
+  // the card says nothing any more while the emergency off runs: connected
+  // anew, and the off goes then
+  ctl.dmm()->close();
+  configure(ctl, card);
+  relays = ctl.relayCard();
+  card.outputs = 0x01;
+  check(ctl.dmm()->open() && waitFor([&] { return relays->outputOn(0); }, 8000), "R1 on");
+  const int before = card.connections;
+  card.mute = true;
+  card.ignore = true;
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return card.connections > before; }, 9000), "no answer: a new connection");
+  check(relays->offPending() && card.outputs == 1, "the off still waits");
+  card.mute = card.ignore = false;
+  check(waitFor([&] { return card.outputs == 0 && !relays->offPending(); }, 9000), "and is done once the card answers");
 
   // the connection lost: not known
   card.mute = true;
