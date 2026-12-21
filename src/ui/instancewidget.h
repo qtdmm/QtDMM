@@ -27,9 +27,12 @@
 #include <QtGui>
 #include <QtPrintSupport>
 
+#include <optional>
+
 #include "core/limittest.h"
 #include "core/reading.h"
 #include "core/valueref.h"
+#include "recording/recordingexport.h"
 #include "recording/recordingfile.h"
 #include "ui/meterview.h"
 #include "ui/dialogs/printdlg.h"
@@ -73,7 +76,8 @@ public:
   /// MainWindow then ignores the close event.
   bool        closeWin(bool ask = true);
   /// Export with a file dialog: the session's recording with every meter
-  /// that recorded; false when cancelled or failed.
+  /// that recorded; false when cancelled or failed. Back when the file is
+  /// written, for who goes on to drop the readings.
   bool        exportRecording();
   /// Whether the settings ask before unsaved readings are lost.
   bool        alertsUnsavedData() const;
@@ -121,8 +125,9 @@ public:
   {
     std::function<bool()> shown;    ///< that graph shows a file
     std::function<void()> leave;    ///< back to its meter
-    /// writes the file's readings
-    std::function<bool(const QString &path, bool everyReading, const RecordingFile::Columns &columns)> write;
+    /// what writes the file's readings; nothing when there are none
+    std::function<std::optional<RecordingExport::Job>(const QString &path, bool everyReading,
+                                                      const RecordingFile::Columns &columns)> job;
   };
   void        setFileView(const FileView &view) { m_fileView = view; }
   /// The session's recording state (RecordingStore::State): the leading
@@ -187,13 +192,23 @@ public Q_SLOTS:
   /// the file of the settings, the main graph's.
   void        printWith(const std::function<void(QPrinter *, const QString &, const QString &)> &print,
                         const QString &pdfName = QString());
-  /// Writes what Export writes into @p file, without the dialog; the format
+  /// Writes what Export writes into @p file, without the dialog and in the
+  /// background (exportJob()); the format
   /// by its suffix (csv, xlsx, ods), @p everyReading instead of the grid.
   /// @p values: only these (a graph's), empty all devices'. A file a graph
   /// shows without a leading meter (setFileView()) is that file. @p columns
-  /// of a CSV or spreadsheet.
-  bool        writeRecordingTo(const QString &file, bool everyReading = false, const QList<ValueRef> &values = {},
-                               const RecordingFile::Columns &columns = {});
+  /// of a CSV or spreadsheet. @p done is called at the end, also when it
+  /// failed; why was said then.
+  void        writeRecordingTo(const QString &file, bool everyReading, const QList<ValueRef> &values,
+                               const RecordingFile::Columns &columns, const std::function<void(bool ok)> &done);
+  /// Writes @p job in the background, one at a time; without one there is
+  /// nothing recorded. @p done as with writeRecordingTo().
+  void        exportJob(const std::optional<RecordingExport::Job> &job, const std::function<void(bool ok)> &done);
+  /// Waits for the export under way: the window takes no input, the readings go on.
+  void        finishExport();
+  /// The session's (DeviceSession::unsavedRecordings()); an export under
+  /// way may be saving them and is finished first.
+  QStringList unsavedRecordings(const QString &id = QString());
   /// The file dialog of the export: CSV, Excel, OpenDocument, every reading
   /// or a QtDMM recording; empty when cancelled, @p raw for every reading.
   QString     askExportFile(bool *raw);
@@ -218,6 +233,7 @@ protected:
   QList<PoincareView *> m_poincares;
   QPointer<ReadingsModel> m_readingLog;
   FileView    m_fileView;   ///< setFileView()
+  RecordingExport *m_export;
   bool        fileShown() const { return m_fileView.shown && m_fileView.shown(); }
   void        leaveFile() const;
   /// The meters' values by name: the recording's choice of trigger value.

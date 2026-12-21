@@ -475,6 +475,10 @@ date, time and device. It keeps the last choice. For the recording,
 meter that recorded) or **The values of this graph** - the curves of the
 graph used last, with several graphs the one you clicked or zoomed last.
 The main value of the recording is its time base and is always written.
+The recording is written in the background, as it was when *Export* was
+pressed: measuring, recording, alarms and the emergency off go on, and the
+status line says when the file is there. One export runs at a time; quitting
+meanwhile waits until the file is whole.
 The formats of the recording:
 
 - **QtDMM recording** (`.qtdmm-rec`) keeps what a CSV does not: the marks

@@ -1,0 +1,207 @@
+// Copyright (c) 2026 The QtDMM developers
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// RecordingExport: a recording written in a thread of its own - the same
+// file as written directly, the event loop free meanwhile, what comes
+// during it neither in the file nor counted as saved, a failure said, one
+// at a time, its stores gone or the exporter deleted while it runs.
+
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QTemporaryDir>
+#include <QTimer>
+
+#include <cmath>
+#include <memory>
+
+#include "recording/recordingexport.h"
+#include "testutil.h"
+
+namespace
+{
+QByteArray bytes(const QString &path)
+{
+  QFile f(path);
+  return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+Reading reading(double value, qint64 t, int id = 0)
+{
+  Reading r;
+  r.id = id;
+  r.value = value;
+  r.text = QString::number(value);   // none: a display that is off
+  r.t = t;
+  r.msecs = t;
+  r.baseUnit = id ? "A" : "V";
+  r.port.quantity = id ? Quantity::Current : Quantity::Voltage;
+  return r;
+}
+
+/// A store on a clock of its own, recording.
+struct Bench
+{
+  explicit Bench(int readings, qint64 start = 1000) : now(start)
+  {
+    store.setClock([this] { return now; }, [this] { return QDateTime::fromMSecsSinceEpoch(1790000000000LL + now); });
+    store.setSampleTime(1);
+    store.setUnit("V");
+    store.start();
+    more(readings);
+  }
+  void more(int readings)
+  {
+    for (int i = 0; i < readings; ++i)
+    {
+      now += 50;
+      store.setReading(reading(std::sin(++count * 0.01), now));
+      store.setReading(reading(count * 0.001, now, 1));
+    }
+  }
+  RecordingExport::Job job(const QString &path, bool raw = true)
+  {
+    RecordingExport::Job j;
+    j.snapshot = store.snapshot(raw, { 0 }, {}, "Sim A");
+    j.path = path;
+    j.add(&store);
+    return j;
+  }
+  qint64 now;
+  int count = 0;
+  RecordingStore store;
+};
+}   // namespace
+
+int main(int argc, char **argv)
+{
+  QCoreApplication app(argc, argv);
+  QTemporaryDir dir;
+  const auto file = [&dir](const char *name) { return dir.filePath(name); };
+
+  // the same as written directly, with every reading and on the grid
+  {
+    Bench a(300), b(200, 3000);
+    b.store.stop();
+    a.store.addNote(2000, "here", "");
+    a.store.stop();
+    const QList<RecordingStore::Foreign> foreign{ { &b.store, 0, "Sim B" }, { &b.store, 1, "Sim B" } };
+    for (const bool raw : { true, false })
+    {
+      const QString direct = file(raw ? "direct.csv" : "directgrid.csv"), background = file(raw ? "thread.csv" : "threadgrid.csv");
+      RecordingExport::Job job;
+      job.snapshot = a.store.snapshot(raw, { 0 }, foreign, "Sim A");
+      job.path = background;
+      job.add(&a.store);
+      check(a.store.dirty() == raw, "saved by the direct export before only");
+      RecordingExport exporter;
+      int calls = 0;
+      bool good = false;
+      check(exporter.start(job, [&](bool ok, const QString &) { ++calls; good = ok; }) && exporter.running(), "started");
+      check(calls == 0, "not written before the event loop runs");
+      check(waitFor([&] { return !exporter.running(); }, 20000) && calls == 1 && good, "written, said once");
+      check(!a.store.dirty(), "saved");
+      check(a.store.write(direct, nullptr, raw, { 0 }, foreign, "Sim A"), "written directly");
+      check(!bytes(direct).isEmpty() && bytes(direct) == bytes(background), QString("the same file, raw %1").arg(raw));
+      // Sim B began 2 s later: its first value comes in the row at 2 s (a
+      // step of the grid later, which is the mean before it)
+      const Recording rec = a.store.toRecording(raw, { 0 }, foreign, "Sim A");
+      const RecordingColumn other = rec.extra.value(1);
+      check(rec.extra.size() == 3, "a value of its own, two of Sim B");
+      const int row = int(other.states.indexOf(CellState::Ok));
+      check(row > 0 && other.device == "Sim B" && qAbs(rec.timeAt(row) - 2000) <= (raw ? 0 : 100),
+            QString("Sim B at its time: from %1 ms on").arg(row < 0 ? -1 : rec.timeAt(row)));
+      check(bytes(background).contains("Sim B: value") && bytes(background).contains("here"), "with the other meter and the note");
+    }
+  }
+
+  // recording on while it is written: neither in the file nor saved
+  {
+    Bench a(400);
+    const QString direct = file("before.csv"), background = file("during.csv");
+    RecordingExport::Job job = a.job(background);
+    a.store.write(direct, nullptr, true, { 0 }, {}, "Sim A");
+    a.more(1);
+    RecordingExport exporter;
+    exporter.start(job, {});
+    a.more(100);
+    check(waitFor([&] { return !exporter.running(); }, 20000) && bytes(background) == bytes(direct), "as it was at the start");
+    check(a.store.dirty(), "what came since is not saved");
+    // stopped, exported, begun anew: the new one is not saved either
+    a.store.stop();
+    exporter.start(a.job(file("old.csv")), {});
+    a.store.start();
+    a.more(3);
+    check(waitFor([&] { return !exporter.running(); }, 20000) && a.store.dirty(), "a new recording is not the one written");
+  }
+
+  // the event loop goes on while a large one is written; one at a time
+  {
+    Bench a(60000);
+    a.store.stop();
+    RecordingExport exporter;
+    int refused = 0;
+    qint64 longest = 0;
+    int ticks = 0;
+    QElapsedTimer gap;
+    QTimer tick;
+    QObject::connect(&tick, &QTimer::timeout, &tick, [&]
+    {
+      longest = qMax(longest, gap.restart());
+      ++ticks;
+    });
+    tick.start(5);
+    gap.start();
+    QElapsedTimer whole;
+    whole.start();
+    check(exporter.start(a.job(file("large.qtdmm-rec")), {}), "large: started");
+    const qint64 starting = whole.elapsed();
+    if (!exporter.start(a.job(file("second.csv")), [&refused](bool, const QString &) { ++refused; }))
+      ++refused;
+    check(waitFor([&] { return !exporter.running(); }, 60000), "large: written");
+    const qint64 took = whole.elapsed();
+    check(ticks > 3 && longest < qMax<qint64>(100, took / 2) && starting < qMax<qint64>(50, took / 4),
+          QString("the event loop goes on: %1 ms in all, %2 ms to start, %3 ms the longest pause").arg(took).arg(starting).arg(longest));
+    check(refused == 1 && !QFile::exists(file("second.csv")), "a second one is refused meanwhile");
+    bool next = false;
+    exporter.start(a.job(file("third.csv")), [&](bool ok, const QString &)
+    {
+      check(ok && !exporter.running(), "done: the next may start from here");
+      exporter.start(a.job(file("fourth.csv")), [&next](bool good, const QString &) { next = good; });
+    });
+    check(waitFor([&] { return next; }, 60000) && QFile::exists(file("fourth.csv")), "started from done");
+  }
+
+  // it fails: said why, nothing saved, no file
+  {
+    Bench a(10);
+    a.store.stop();
+    RecordingExport exporter;
+    QString why;
+    bool good = true;
+    exporter.start(a.job(file("no/such/folder.csv")), [&](bool ok, const QString &error) { good = ok; why = error; });
+    check(waitFor([&] { return !exporter.running(); }, 20000) && !good && !why.isEmpty() && a.store.dirty(), "a failure: " + why);
+  }
+
+  // the meter closed meanwhile; the exporter deleted meanwhile
+  {
+    auto a = std::make_unique<Bench>(20000);
+    a->store.stop();
+    RecordingExport exporter;
+    bool good = false;
+    exporter.start(a->job(file("closed.csv")), [&good](bool ok, const QString &) { good = ok; });
+    a.reset();
+    check(waitFor([&] { return !exporter.running(); }, 20000) && good && bytes(file("closed.csv")).count('\n') == 20001,
+          "the store gone: written all the same");
+    Bench b(20000);
+    bool called = false;
+    auto gone = std::make_unique<RecordingExport>();
+    gone->start(b.job(file("deleted.csv")), [&called](bool, const QString &) { called = true; });
+    gone.reset();
+    check(bytes(file("deleted.csv")).count('\n') == 20001 && !called, "the exporter deleted: the file is whole, done not called");
+  }
+
+  if (failed == 0)
+    qInfo() << "All recording export tests passed.";
+  return failed == 0 ? 0 : 1;
+}

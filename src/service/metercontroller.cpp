@@ -934,6 +934,23 @@ bool MeterController::writeRecording(const QString &path, bool raw, QString *err
   return m_recorder->write(path, error, raw, extras, foreign, m_deviceName, QJsonObject{ { "devices", devices } }, columns);
 }
 
+RecordingExport::Job MeterController::exportJob(const QString &path, bool raw, const QList<ValueRef> &only,
+                                                const RecordingFile::Columns &columns) const
+{
+  QList<int> extras;
+  QList<RecordingStore::Foreign> foreign;
+  QJsonArray devices;
+  recordingSources(extras, foreign, devices, only);
+  RecordingExport::Job job;
+  job.snapshot = m_recorder->snapshot(raw, extras, foreign, m_deviceName, QJsonObject{ { "devices", devices } });
+  job.path = path;
+  job.columns = columns;
+  job.add(m_recorder);
+  for (const RecordingStore::Foreign &f : std::as_const(foreign))
+    job.add(f.store);
+  return job;
+}
+
 Recording MeterController::recording() const
 {
   QList<int> extras;
