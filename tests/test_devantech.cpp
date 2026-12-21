@@ -1,7 +1,7 @@
 // Copyright (c) 2026 The QtDMM developers
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Devantech ETH relay cards (DecoderDevantech, DevantechRelayCard) against
+// Devantech ETH relay cards (DecoderDevantech, MeterRelayCard) against
 // a card made here on a local TCP port: the model by the module info, a
 // relay switched and confirmed by the read of the outputs, one switched on
 // the card itself, a refusal, a card that wants a password, the emergency
@@ -20,7 +20,7 @@
 #include "device/decoders/devantech.h"
 #include "device/meterconnection.h"
 #include "device/metersetup.h"
-#include "service/devantechrelaycard.h"
+#include "service/meterrelaycard.h"
 #include "service/metercontroller.h"
 #include "ui/netaddressedit.h"
 #include "testutil.h"
@@ -279,7 +279,7 @@ void testCard()
   check(ctl.dmm()->open() && waitFor([&] { return relays->state(7).known() && relays->state(0).connected; }, 8000),
         "connected: every relay read");
   check(card.commands.isEmpty() && !relays->outputOn(2), "nothing switched by connecting");
-  check(static_cast<DevantechRelayCard *>(relays)->identity() == "ETH008, hardware 2, firmware 4", "the card's module info");
+  check(static_cast<MeterRelayCard *>(relays)->identity() == "ETH008, hardware 2, firmware 4", "the card's module info");
 
   // on: sent, confirmed by the next read; the value follows
   relays->requestOutput(2, true);

@@ -318,10 +318,11 @@ def hid_cable_drift():
 def modalias_drift():
     """The USB devices of assets/linux/70-qtdmm.rules (written by udevRules(),
     compared by ctest device_discovery) must be <modalias> entries of the
-    AppStream metadata, so that software centres suggest QtDMM for them.
+    AppStream metadata, so that software centres suggest QtDMM for them;
+    not those a rule narrows to a maker: many projects share such ids.
     Returns the problems."""
     rules = {(v.lower(), p.lower()) for v, p in re.findall(
-        r'ATTRS\{idVendor\}=="([0-9a-fA-F]{4})", ATTRS\{idProduct\}=="([0-9a-fA-F]{4})"',
+        r'ATTRS\{idVendor\}=="([0-9a-fA-F]{4})", ATTRS\{idProduct\}=="([0-9a-fA-F]{4})"(?!, ATTRS\{manufacturer\})',
         (REPO / "assets" / "linux" / "70-qtdmm.rules").read_text(encoding="utf-8"))}
     meta = {(v.lower(), p.lower()) for v, p in re.findall(
         r"<modalias>usb:v([0-9a-fA-F]{4})p([0-9a-fA-F]{4})d\*</modalias>",

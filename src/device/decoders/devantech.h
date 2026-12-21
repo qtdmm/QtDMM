@@ -6,7 +6,7 @@
 #include <QMutex>
 #include <QQueue>
 
-#include "device/dmmdecoder.h"
+#include "device/relaydecoder.h"
 
 /// Devantech ETH/WIFI relay cards (ETH002, ETH008, ETH484, ETH8020,
 /// WIFI002/008/484/8020, ETH1610): a binary protocol over TCP, port 17494
@@ -17,7 +17,8 @@
 /// frame around it. Frames are cut by the pause after them and read, by
 /// the length each answer has, as the answers to what was asked, in turn
 /// (an off sent while an answer is awaited, two answers in one frame); a
-/// frame that does not fit, or questions older than a second, start anew:
+/// frame that does not fit, or an answer missing for long, needs a new
+/// connection (outOfStep()):
 ///
 /// - `10` module info: id (19 ETH008 ...), hardware, firmware version
 /// - `7A` unlock time: 255 no password, 0 locked, else seconds left;
@@ -32,7 +33,7 @@
 /// each output 1 or 0, then the digital and the analog inputs. What a relay
 /// is doing comes with relayStates() after each read of the outputs; a
 /// relay the card refused comes with relayRefused().
-class DecoderDevantech : public DmmDecoder
+class DecoderDevantech : public RelayDecoder
 {
   Q_OBJECT
 public:
@@ -75,26 +76,15 @@ public:
 
   /// The password the card asks for (its TCP/IP password), empty: none.
   void setPassword(const QString &password);
-  /// Output bit @p bit on or off, before the next poll; a newer request
-  /// for the same bit replaces one not sent yet.
-  void queueRelay(int bit, bool on);
-  /// Output bit @p bit off at once, also while an answer is awaited;
-  /// @p dropWrites: the requests still queued go. Several offs waiting go
-  /// as one command when no other output is on.
-  void queueOff(int bit, bool dropWrites);
+  QList<int> outputBits() const override { return m_model->outputBits(); }
+  void queueRelay(int bit, bool on) override;
+  /// Several offs waiting go as one command when no other output is on.
+  void queueOff(int bit, bool dropWrites) override;
 
   /// The request that switches output @p bit (from 0).
   static QByteArray relayRequest(int bit, bool on);
   /// The request that switches every output of @p model off.
   static QByteArray allOffRequest(const Model &model);
-
-Q_SIGNALS:
-  /// After each read of the outputs: one bit per output.
-  void relayStates(quint32 bits);
-  /// The card refused to switch output @p bit.
-  void relayRefused(int bit, const QString &why);
-  /// The module info: the card's id (Model::id), hardware and firmware.
-  void identified(int id, int hardware, int firmware);
 
 private:
   enum class Asked { None, Info, Unlock, Login, Relay, Outputs, Inputs, Analog };

@@ -95,7 +95,7 @@ const DecoderDevantech::Model *DecoderDevantech::modelOf(int id)
   return nullptr;
 }
 
-DecoderDevantech::DecoderDevantech(FrameFormat::DataFormat df) : DmmDecoder(df)
+DecoderDevantech::DecoderDevantech(FrameFormat::DataFormat df) : RelayDecoder(df)
 {
   setModel(QString());
 }
@@ -382,7 +382,10 @@ bool DecoderDevantech::take(const Request &asked, const QByteArray &data)
           m_analog = QList<int>(m->analogInputs, -1);
         }
       }
-      Q_EMIT identified(byte(0), byte(1), byte(2));
+      const Model *card = modelOf(byte(0));
+      Q_EMIT identified(tr("%1, hardware %2, firmware %3")
+                          .arg(card ? QLatin1String(card->name) : tr("unknown card %1").arg(byte(0)))
+                          .arg(byte(1)).arg(byte(2)));
       return false;
     }
     case Asked::Unlock:

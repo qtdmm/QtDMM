@@ -1,0 +1,27 @@
+protocol: DcttechRelay
+decoder: src/device/decoders/dcttech.cpp
+devices: [dcttech USBRelay1 *, dcttech USBRelay2 *, dcttech USBRelay4 *, dcttech USBRelay8 *]
+frames_per_reading: 1
+sources:
+  - "libsigrok src/hardware/dcttech-usbrelay (api.c identification, protocol.c reports)"
+
+# USB relay cards, 16c0:05df with the maker "www.dcttech.com" and the product
+# "USBRelay<n>" (n relays); the USB ids alone are shared by many projects.
+# HID feature reports of 8 bytes, report number 0, both ways:
+#
+#   to the card      FF n 00 00 00 00 00 00   relay n (from 1) on
+#                    FD n 00 00 00 00 00 00   relay n off
+#                    (FE / FC: all on / off; not used)
+#   from the card    @0..4 serial number, ASCII; @7 the relays, bit 0 = relay 1
+#
+# QtDMM reads the state after each request; HidRelayDevice does the
+# transfers. Values: each relay 1 or 0.
+vectors:
+  - source_line: "serial HURTM, relay 1 on, of 2 (synthetic)"
+    bytes: 48 55 52 54 4D 00 00 01
+    reading: {value: "1", unit: ""}
+    expect: {val: "1"}
+  - source_line: "relay 2 on: the first value is 0 (synthetic)"
+    bytes: 48 55 52 54 4D 00 00 02
+    reading: {value: "0", unit: ""}
+    expect: {val: "0"}

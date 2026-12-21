@@ -31,6 +31,8 @@
 #include "device/meterconnection.h"
 #include "device/transports/hidserial.h"
 #include "device/transports/hidholtek.h"
+#include "device/transports/hidrelay.h"
+#include "device/relaydecoder.h"
 #ifdef QTDMM_WITH_BLE
 #include "device/transports/ble.h"
 #include "device/transports/blegatt.h"
@@ -152,7 +154,8 @@ void MeterConnection::setDevice(const QString &device)
   // "hid 0xvvvv:0xpppp <path>": the USB ids find the cable again when the
   // path has changed (HidPath)
   if (m_portType == Transport::PortType::Ble
-      || m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::HidHoltek)
+      || m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::HidHoltek
+      || m_portType == Transport::PortType::HidRelay)
     m_device = device.section(' ', 1).trimmed();
   else if (m_portType == Transport::PortType::Instrument)
     m_device = device.trimmed();   // the whole entry: "TCPIP host:port" needs its word (InstrumentAddress)
@@ -192,11 +195,11 @@ void MeterConnection::initDecoder( FrameFormat::DataFormat df)
         Q_EMIT supplyWriteRefused(int(setting), why);
       });
     }
-    if (auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get()))
+    if (auto *relays = qobject_cast<RelayDecoder *>(m_decoder.get()))
     {
-      connect(relays, &DecoderDevantech::relayStates, this, &MeterConnection::relayStates);
-      connect(relays, &DecoderDevantech::relayRefused, this, &MeterConnection::relayRefused);
-      connect(relays, &DecoderDevantech::identified, this, &MeterConnection::relayCardIdentified);
+      connect(relays, &RelayDecoder::relayStates, this, &MeterConnection::relayStates);
+      connect(relays, &RelayDecoder::relayRefused, this, &MeterConnection::relayRefused);
+      connect(relays, &RelayDecoder::identified, this, &MeterConnection::relayCardIdentified);
     }
     if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()))
     {
@@ -290,9 +293,15 @@ void MeterConnection::setPassword(const QString &password)
     relays->setPassword(password);
 }
 
+QList<int> MeterConnection::relayOutputs() const
+{
+  const auto *relays = qobject_cast<const RelayDecoder *>(m_decoder.get());
+  return relays ? relays->outputBits() : QList<int>();
+}
+
 bool MeterConnection::queueRelay(int bit, bool on)
 {
-  auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get());
+  auto *relays = qobject_cast<RelayDecoder *>(m_decoder.get());
   if (!relays || !isOpen())
     return false;
   relays->queueRelay(bit, on);
@@ -301,7 +310,7 @@ bool MeterConnection::queueRelay(int bit, bool on)
 
 bool MeterConnection::queueRelayOff(int bit, bool dropWrites)
 {
-  auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get());
+  auto *relays = qobject_cast<RelayDecoder *>(m_decoder.get());
   if (!relays || !isOpen())
     return false;
   relays->queueOff(bit, dropWrites);
@@ -413,7 +422,7 @@ bool MeterConnection::openPort()
   if (m_portHandler->port() && !m_portHandler->port()->open(QIODevice::ReadWrite))
   {
     if (m_portType == Transport::PortType::RFC2217 || m_portType == Transport::PortType::ModbusTcp || m_portType == Transport::PortType::RawTcp
-        || m_portType == Transport::PortType::HidHoltek || m_portType == Transport::PortType::Ble || m_portType == Transport::PortType::BleGatt
+        || m_portType == Transport::PortType::HidHoltek || m_portType == Transport::PortType::HidRelay || m_portType == Transport::PortType::Ble || m_portType == Transport::PortType::BleGatt
         || m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::Instrument)
     {
       // the address or key is malformed, the server refused; the device says why
@@ -477,6 +486,8 @@ bool MeterConnection::openPort()
     connect(hid, &HIDSerialDevice::finished, this, [this, hid] { portLost(hid, QString()); });
   else if (auto *htk = dynamic_cast<HidHoltekDevice *>(port))
     connect(htk, &HidHoltekDevice::finished, this, [this, htk] { portLost(htk, QString()); });
+  else if (auto *relay = dynamic_cast<HidRelayDevice *>(port))
+    connect(relay, &HidRelayDevice::finished, this, [this, relay] { portLost(relay, relay->errorString()); });
   else if (auto *tmc = dynamic_cast<InstrumentDevice *>(port))
     connect(tmc, &InstrumentDevice::finished, this, [this, tmc] { portLost(tmc, tmc->errorString()); });
   else if (auto *sig = dynamic_cast<SigrokDevice *>(port))
@@ -587,7 +598,7 @@ QString MeterConnection::deviceName() const
 {
   if (m_portType == Transport::PortType::Ble)
     return m_device.section(' ', 0, 0);
-  if (m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::HidHoltek)
+  if (m_portType == Transport::PortType::Hid || m_portType == Transport::PortType::HidHoltek || m_portType == Transport::PortType::HidRelay)
     return m_device.section(' ', -1);   // the path, without the USB ids
   return m_device;
 }

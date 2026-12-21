@@ -78,7 +78,8 @@ QString SerialDevice::stableDevice(const QString &device, const QString &hidLink
   const QString type = device.section(' ', 0, 0);
   // a USB-HID cable: its udev link (/dev/qtdmm/...) in place of /dev/hidrawN
   if (type.compare(QLatin1String("HID"), Qt::CaseInsensitive) == 0
-      || type.compare(QLatin1String("HIDHOLTEK"), Qt::CaseInsensitive) == 0)
+      || type.compare(QLatin1String("HIDHOLTEK"), Qt::CaseInsensitive) == 0
+      || type.compare(QLatin1String("HIDRELAY"), Qt::CaseInsensitive) == 0)
   {
     const QString path = device.section(' ', -1);
     const QString link = path.startsWith('/') ? HidPath::linkFor(path, hidLinkDir) : QString();

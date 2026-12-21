@@ -103,6 +103,7 @@ const std::vector<ProtocolInfo> &protocols()
     { FrameFormat::SiglentSDG,            "SiglentSDG",            QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, polled over USBTMC, function generator (Siglent SDG1000X/SDG2000X/SDG6000X)"), "", "USBTMC", make<DecoderSiglentSDG> },
     { FrameFormat::ScpiLoad,              "ScpiLoad",              QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, SCPI polled over USBTMC, electronic load (Siglent SDL1000X, Rigol DL3000)"), "", "USBTMC", make<DecoderScpiLoad> },
     { FrameFormat::DevantechEth,          "DevantechEth",          QT_TRANSLATE_NOOP("Protocols", "variable bytes binary, polled over TCP, relay card (Devantech ETH/WIFI)"), "", "TCP", make<DecoderDevantech> },
+    { FrameFormat::DcttechRelay,          "DcttechRelay",          QT_TRANSLATE_NOOP("Protocols", "8 bytes binary, polled over USB-HID, relay card (dcttech USBRelay)"), "", "USB-HID (relay card)", make<DecoderDcttech> },
   };
   return table;
 }

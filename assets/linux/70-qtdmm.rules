@@ -14,6 +14,8 @@ KERNEL=="hidraw*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="e429", TAG+="uacc
 KERNEL=="hidraw*", ATTRS{idVendor}=="0820", ATTRS{idProduct}=="0001", TAG+="uaccess", ENV{QTDMM_CABLE}="brymen-bu86x"
 # Holtek (TFA AIRCO2NTROL)
 KERNEL=="hidraw*", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="a052", TAG+="uaccess", ENV{QTDMM_CABLE}="holtek-co2"
+# dcttech USB relay card
+KERNEL=="hidraw*", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="05df", ATTRS{manufacturer}=="www.dcttech.com", TAG+="uaccess", ENV{QTDMM_CABLE}="dcttech-relay"
 
 # the stable link: the cable's name and its USB port
 KERNEL=="hidraw*", ENV{QTDMM_CABLE}=="?*", IMPORT{builtin}="path_id"

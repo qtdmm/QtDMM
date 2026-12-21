@@ -12,7 +12,7 @@
 ///
 /// The concrete devices live in src/device/transports/: a real serial port
 /// (SerialDevice), a USB HID cable (HIDSerialDevice), a Holtek HID sensor
-/// (HidHoltekDevice), a serial port shared
+/// (HidHoltekDevice), a USB relay card (HidRelayDevice), a serial port shared
 /// over the network (RFC2217SerialDevice), sigrok-cli as a data source
 /// (SigrokDevice), Bluetooth LE and an instrument on USB-TMC or the network (InstrumentDevice). MeterConnection only ever sees the QIODevice
 /// returned by port().
@@ -21,7 +21,7 @@ class Transport : public QObject
     Q_OBJECT
 public:
     /// The kinds of port; the settings file stores them by name (str2portType()).
-    enum class PortType { None, Serial, Hid, HidHoltek, Sigrok, RFC2217, Ble, BleGatt, Instrument, ModbusTcp, RawTcp };
+    enum class PortType { None, Serial, Hid, HidHoltek, HidRelay, Sigrok, RFC2217, Ble, BleGatt, Instrument, ModbusTcp, RawTcp };
 
     explicit Transport(QObject *parent = nullptr) : QObject(parent) {}
     /// Closes and deletes the open port at once: at the end of the program
@@ -48,7 +48,7 @@ public:
     bool        init();
     bool        isOpen() const { return m_port != nullptr && m_port->isOpen(); };
 
-    /// "serial", "hid", "hidholtek", "sigrok", "rfc2217", "modbustcp", "ble", "blegatt", "usbtmc" or "tcpip" (case-insensitive), or a VISA resource name, to PortType.
+    /// "serial", "hid", "hidholtek", "hidrelay", "sigrok", "rfc2217", "modbustcp", "ble", "blegatt", "usbtmc" or "tcpip" (case-insensitive), or a VISA resource name, to PortType.
     static PortType str2portType(const QString str);
 private:
     QIODevice *m_port   = nullptr;

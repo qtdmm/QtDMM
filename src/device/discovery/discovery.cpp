@@ -14,7 +14,9 @@
 
 #include "device/dmmdecoder.h"
 #include "device/framereader.h"
+#include "device/decoders/dcttech.h"
 #include "device/transports/hidpath.h"
+#include "device/transports/hidrelay.h"
 #include "device/transports/hidreader.h"   // hidapi
 #include "device/transports/serial.h"
 #include "device/transports/usbtmc.h"
@@ -230,6 +232,15 @@ namespace
 struct AccessCable
 {
   const char *vid, *pid, *what, *name;
+  const char *maker = nullptr;   ///< ids shared by many projects: only this maker's
+  /// The udev match for its node.
+  QString match() const
+  {
+    QString m = QString("KERNEL==\"hidraw*\", ATTRS{idVendor}==\"%1\", ATTRS{idProduct}==\"%2\"").arg(QLatin1String(vid), QLatin1String(pid));
+    if (maker)
+      m += QString(", ATTRS{manufacturer}==\"%1\"").arg(QLatin1String(maker));
+    return m + ", TAG+=\"uaccess\"";
+  }
 };
 const AccessCable kAccessCables[] = {
   { "1a86", "e008", "WCH CH9325 (UNI-T UT-D04)", "ut-d04-ch9325" },
@@ -238,6 +249,7 @@ const AccessCable kAccessCables[] = {
   { "1a86", "e429", "WCH CH9329 (UNI-T UT-D09)", "ut-d09-ch9329" },
   { "0820", "0001", "Brymen BU-86X", "brymen-bu86x" },
   { "04d9", "a052", "Holtek (TFA AIRCO2NTROL)", "holtek-co2" },
+  { "16c0", "05df", "dcttech USB relay card", "dcttech-relay", HidRelayDevice::Manufacturer },
 };
 }   // namespace
 
@@ -270,9 +282,7 @@ QString udevRules()
                   "# restarts as long as it is in the same USB port:\n"
                   "# /dev/qtdmm/<cable>-<USB port>, e.g. /dev/qtdmm/ut-d04-ch9325-pci-0000_00_14_0-usb-0_2_1_0\n";
   for (const AccessCable &c : kAccessCables)
-    rules += QString("# %3\nKERNEL==\"hidraw*\", ATTRS{idVendor}==\"%1\", ATTRS{idProduct}==\"%2\", TAG+=\"uaccess\", "
-                     "ENV{QTDMM_CABLE}=\"%4\"\n")
-               .arg(QLatin1String(c.vid), QLatin1String(c.pid), QLatin1String(c.what), QLatin1String(c.name));
+    rules += QString("# %1\n%2, ENV{QTDMM_CABLE}=\"%3\"\n").arg(QLatin1String(c.what), c.match(), QLatin1String(c.name));
   // the stable link (HidPath finds the cable without it, too, when it is
   // the only one of its kind)
   rules += "\n# the stable link: the cable's name and its USB port\n"
@@ -299,8 +309,13 @@ AccessProblem accessProblem(const QString &path, bool hid, quint16 vid, quint16 
   a.problem = QCoreApplication::translate("Discovery", "No access: %1 belongs to %2:%3").arg(path, info.owner(), info.group());
   if (hid)
   {
-    const QString rule = QString("KERNEL==\"hidraw*\", ATTRS{idVendor}==\"%1\", ATTRS{idProduct}==\"%2\", TAG+=\"uaccess\"")
-                           .arg(vid, 4, 16, QLatin1Char('0')).arg(pid, 4, 16, QLatin1Char('0'));
+    const QByteArray v = QByteArray::number(vid, 16).rightJustified(4, '0');
+    const QByteArray p = QByteArray::number(pid, 16).rightJustified(4, '0');
+    AccessCable cable { v.constData(), p.constData(), "", "" };
+    for (const AccessCable &c : kAccessCables)
+      if (v == c.vid && p == c.pid)
+        cable = c;
+    const QString rule = cable.match();
     a.fix = QCoreApplication::translate("Discovery", "A udev rule lets you open the cable. The packages of QtDMM install one; for the AppImage or "
                "Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:\n\n%1\n\n"
                "then load it and plug the cable in again:\n\n"
@@ -345,7 +360,7 @@ AccessProblem usbTmcAccessProblem(const QString &path)
 
 void UsbDiscoverer::start()
 {
-  // hidapi only enumerates (no device is opened): quick, but after start()
+  // hidapi only enumerates (no device but a relay card is opened): quick, but after start()
   // returned, so the caller has its connections in place
   QTimer::singleShot(0, this, [this]
   {
@@ -375,6 +390,25 @@ void UsbDiscoverer::start()
       Q_EMIT found(c);
     }
     hid_free_enumeration(devs);
+    // the relay cards: their ids are shared, so by maker and product, and
+    // read for the serial number (that switches nothing)
+    for (const HidRelayDevice::Card &card : HidRelayDevice::backend().cards())
+    {
+      const int relays = DecoderDcttech::relaysOf(card.product);
+      const QString entry = HidRelayDevice::entryFor(card);
+      const QString place = entry.section(' ', -1);
+      Candidate c;
+      c.kind = Candidate::UsbCable;
+      c.key = card.path;
+      c.title = QCoreApplication::translate("Discovery", "USB relay card (dcttech %1)").arg(card.product);
+      c.detail = card.serial.isEmpty() ? place : QCoreApplication::translate("Discovery", "serial number %1 · %2").arg(card.serial, place);
+      c.models = likeliestFirst(Families::models(FrameFormat::DcttechRelay, false), QString("dcttech USBRelay%1 *").arg(relays));
+      c.keys.insert("Port settings/device", entry);
+      const AccessProblem a = accessProblem(card.path, true, HidRelayDevice::VendorId, HidRelayDevice::ProductId);
+      c.problem = a.problem;
+      c.fix = a.fix;
+      Q_EMIT found(c);
+    }
     Q_EMIT finished();
   });
 }

@@ -159,6 +159,8 @@ int main(int argc, char **argv)
       check(hid.problem.contains(path) && hid.fix.contains("ATTRS{idVendor}==\"1a86\"")
               && hid.fix.contains("ATTRS{idProduct}==\"e008\"") && hid.fix.contains("udevadm"),
             "access: HID problem and fix:\n" + hid.problem + "\n" + hid.fix);
+      check(accessProblem(path, true, 0x16c0, 0x05df).fix.contains("ATTRS{manufacturer}==\"www.dcttech.com\""),
+            "access: a relay card's ids are shared, the rule names the maker");
       const AccessProblem tty = accessProblem(path, false);
       check(tty.fix.contains("usermod -aG"), "access: serial fix is the group:\n" + tty.fix);
       const AccessProblem tmc = usbTmcAccessProblem(path);
@@ -172,9 +174,10 @@ int main(int argc, char **argv)
   const QString rules = udevRules();
   for (const char *id : { "\"1a86\", ATTRS{idProduct}==\"e008\"", "\"04fa\", ATTRS{idProduct}==\"2490\"",
                           "\"10c4\", ATTRS{idProduct}==\"ea80\"", "\"1a86\", ATTRS{idProduct}==\"e429\"",
-                          "\"0820\", ATTRS{idProduct}==\"0001\"", "\"04d9\", ATTRS{idProduct}==\"a052\"" })
+                          "\"0820\", ATTRS{idProduct}==\"0001\"", "\"04d9\", ATTRS{idProduct}==\"a052\"",
+                          "\"05df\", ATTRS{manufacturer}==\"www.dcttech.com\"" })
     check(rules.contains(id), QString("udev rules: %1").arg(id));
-  check(rules.count("TAG+=\"uaccess\"") == 8, "udev rules: uaccess for each, and for the USB-TMC instruments (usbtmc and libusb)");
+  check(rules.count("TAG+=\"uaccess\"") == 9, "udev rules: uaccess for each, and for the USB-TMC instruments (usbtmc and libusb)");
   check(rules.contains("SUBSYSTEM==\"usbmisc\", KERNEL==\"usbtmc*\", TAG+=\"uaccess\""), "udev rules: USB-TMC");
   if (argc > 1)
   {
@@ -185,7 +188,7 @@ int main(int argc, char **argv)
   }
 
   const QString devd = devdRules();
-  check(devd.count("notify 100 {") == 7 && devd.count("chgrp dialer /dev/$cdev") == 7,
+  check(devd.count("notify 100 {") == 8 && devd.count("chgrp dialer /dev/$cdev") == 8,
         "devd rules: one for each cable and one for USB-TMC");
   check(devd.contains("match \"vendor\" \"0x1a86\";\n\tmatch \"product\" \"0xe008\";")
           && devd.contains("match \"intclass\" \"0xfe\";\n\tmatch \"intsubclass\" \"0x03\";"),

@@ -141,6 +141,9 @@ QString DeviceLibrary::place(const QVariantMap &keys)
     return "serial " + portFile(rest);
   if (type == QLatin1String("hid") || type == QLatin1String("hidholtek"))
     return "hid " + rest.section(' ', 0, 0).toLower();
+  // a relay card by its serial number, else by its path ("- /dev/hidraw3")
+  if (type == QLatin1String("hidrelay"))
+    return "hidrelay " + (rest.startsWith(QLatin1String("- ")) ? rest.section(' ', 1) : rest.section(' ', 0, 0));
   if (type == QLatin1String("ble") || type == QLatin1String("blegatt") || type.isEmpty())
   {
     // the address in the device string, else the one of a find
