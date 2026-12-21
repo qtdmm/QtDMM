@@ -5,7 +5,7 @@
 #include <QFileInfo>
 #include <QScopedValueRollback>
 
-#include "recording/recordingfile.h"
+#include "recording/recordingimport.h"
 #include "recording/recordingstore.h"
 
 #include "service/devicesession.h"
@@ -154,20 +154,23 @@ void GraphView::watch(const MeterController *ctl)
 
 bool GraphView::loadFile(const QString &path, QString *error)
 {
-  const std::optional<Recording> rec = RecordingFile::read(path, error);
-  if (!rec)
-    return false;
+  const auto loaded = RecordingImport::read(path, error);
+  if (loaded)
+    showFile(*loaded, path);
+  return loaded != nullptr;
+}
+
+void GraphView::showFile(const RecordingStore::Loaded &loaded, const QString &path)
+{
   if (!m_fileStore)
     m_fileStore = new RecordingStore(this);
-  // the columns of the file's own meter; those of others come with several values
-  m_fileStore->load(RecordingFile::devicePart(*rec, rec->device));
+  m_fileStore->load(loaded);
   m_showsFile = true;
   // the file is only looked at: a note set in it would be kept nowhere
   m_graph->setMarksEditable(false);
   m_graph->setStore(m_fileStore);
   m_graph->setSourceName(QFileInfo(path).fileName());
   Q_EMIT fileShownChanged(true);
-  return true;
 }
 
 void GraphView::closeFile()

@@ -280,11 +280,14 @@ vxi11=false
   scpi.send("INST SIM_B");
   scpi.send("INIT");
   waitFor([] { return false; }, 1600);   // longer than a step of the grid
-  // and several readings, however slow the machine (FreeBSD CI)
+  // and several readings over more than a step of the grid, however slow
+  // the machine (FreeBSD CI): they may come late and close together
   waitFor([&]
   {
     const QString rec = scpi.ask("QTDMM:REC?");
-    return rec.startsWith("REC,") && rec.section(',', 2, 2).toInt() >= 3;
+    const QString data = scpi.ask("QTDMM:REC:DATA? 1000");
+    auto at = [&data](int line) { return data.trimmed().section('\n', line, line).section(',', 0, 0).toDouble(); };
+    return rec.startsWith("REC,") && rec.section(',', 2, 2).toInt() >= 3 && at(-1) - at(1) > 1.2;
   }, 10000);
   scpi.send("INST SIM_A");
   check(scpi.ask("QTDMM:REC?").startsWith("REC,"), "INIT on Sim B: the window records");

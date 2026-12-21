@@ -381,13 +381,15 @@ int main(int argc, char **argv)
     {
       QElapsedTimer timer;
       timer.start();
-      if (mainWin.importRecording(path))
+      mainWin.importRecording(path, [path, timer](bool shown)
       {
+        if (!shown)
+          return;
         // on the console too: --load is also there to time the loading
         const QString done = QStringLiteral("%1 loaded in %2 ms").arg(path).arg(timer.elapsed());
         AppLog::info("app", done);
         std::cout << qPrintable(done) << std::endl;
-      }
+      });
     });
   }
 

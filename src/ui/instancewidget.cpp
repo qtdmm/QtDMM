@@ -480,7 +480,7 @@ void InstanceWidget::exportJob(const std::optional<RecordingExport::Job> &job, c
     exportBusy();
     return done(false);
   }
-  Q_EMIT error(tr("Exporting to %1 ...").arg(QDir::toNativeSeparators(job->path)));
+  Q_EMIT fileMessage(tr("Exporting to %1 ...").arg(QFileInfo(job->path).fileName()), job->path);
 }
 
 bool InstanceWidget::exportBusy()

@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "core/siprefix.h"
+#include "recording/fileprogress.h"
 
 RecordingStore::RecordingStore(QObject *parent) :
   QObject(parent),
@@ -286,21 +287,18 @@ bool RecordingStore::write(const QString &path, QString *error, bool raw, const 
   return true;
 }
 
-void RecordingStore::load(const Recording &rec)
+RecordingStore::Loaded RecordingStore::prepared(const Recording &rec, FileProgress *progress)
 {
-  const State was = m_state;
-  m_state = View;
-  m_start = rec.start;
-  m_unit = rec.unit;
-  m_unitPending = false;
-  m_recordPort = PortKey();
-  m_sampleTime = qMax(1, rec.sampleTimeTenths);
-  m_series.clear();
-  m_extra.clear();
-  m_floorMs = 0;
-  m_series.reserve(int(rec.values.size()));
-  m_marks.clear();
+  Loaded out;
+  out.start = rec.start;
+  out.unit = rec.unit;
+  out.sampleTime = qMax(1, rec.sampleTimeTenths);
+  out.meta = rec.meta;
   const bool onGrid = rec.onGrid();
+  out.onGrid = onGrid;
+  const qsizetype rows = rec.values.size();
+  const qint64 all = rows * (1 + rec.extra.size());
+  out.series.reserve(int(rows));
   auto quality = [](CellState state)
   {
     switch (state)
@@ -313,17 +311,27 @@ void RecordingStore::load(const Recording &rec)
       default:                          return Quality::Stale;
     }
   };
-  for (int i = 0; i < rec.values.size(); i++)
+  // never before the point before it
+  auto append = [](RecordingSeries &s, RawPoint p)
   {
+    if (!s.isEmpty())
+      p.t = qMax(p.t, s.last().t);
+    s.append(p);
+  };
+  auto timeOf = [&](int i) { return onGrid ? qint64(i) * out.sampleTime * 100 : rec.timeAt(i); };
+  for (int i = 0; i < rows; i++)
+  {
+    if (!FileProgress::row(progress, i, all))
+      return out;
     // another meter's part of a file has rows before it began
     if (rec.stateAt(i) == CellState::None)
       continue;
     RawPoint p;
-    p.t = onGrid ? qint64(i) * m_sampleTime * 100 : rec.timeAt(i);
+    p.t = timeOf(i);
     p.value = rec.values[i];
     p.quality = quality(rec.stateAt(i));
     p.flags = rec.limits.value(i);
-    appendPoint(p);
+    append(out.series, p);
   }
   // the other values, a series each (value 2 is id 1 ...), a point in every
   // row they are in
@@ -333,33 +341,61 @@ void RecordingStore::load(const Recording &rec)
     RecordingSeries s;
     s.id = col.id > 0 ? col.id : c + 1;
     s.unit = col.unit;
-    m_extra << s;
-    for (int i = 0; i < rec.values.size() && i < col.states.size(); i++)
-      if (col.states[i] != CellState::None)
-      {
-        RawPoint p;
-        p.t = onGrid ? qint64(i) * m_sampleTime * 100 : rec.timeAt(i);
-        p.value = col.values.value(i, qQNaN());
-        p.quality = quality(col.states[i]);
-        p.flags = col.limits.value(i);
-        appendExtraPoint(int(m_extra.size()) - 1, p);
-      }
-    if (m_extra.last().isEmpty())
-      m_extra.removeLast();
+    for (int i = 0; i < rows && i < col.states.size(); i++)
+    {
+      if (!(i & 1023) && !FileProgress::step(progress, (c + 1) * rows + i, all))
+        return out;
+      if (col.states[i] == CellState::None)
+        continue;
+      RawPoint p;
+      p.t = timeOf(i);
+      p.value = col.values.value(i, qQNaN());
+      p.quality = quality(col.states[i]);
+      p.flags = col.limits.value(i);
+      append(s, p);
+    }
+    if (!s.isEmpty())
+      out.extra << s;
   }
+  return out;
+}
+
+void RecordingStore::load(const Recording &rec)
+{
+  load(prepared(rec));
+}
+
+void RecordingStore::load(const Loaded &file)
+{
+  const State was = m_state;
+  m_state = View;
+  m_start = file.start;
+  m_unit = file.unit;
+  m_unitPending = false;
+  m_recordPort = PortKey();
+  m_sampleTime = file.sampleTime;
+  // the port, unit and name of the main series stay: a file does not say them
+  RecordingSeries series = file.series;
+  series.port = m_series.port;
+  series.unit = m_series.unit;
+  series.name = m_series.name;
+  m_series = series;
+  m_extra = file.extra;
+  m_floorMs = 0;
+  m_marks.clear();
   // a file on its own grid: each row is already the mean over the step
   // before it
-  m_loadedGrid = onGrid ? m_sampleTime : 0;
+  m_loadedGrid = file.onGrid ? m_sampleTime : 0;
   m_fromFile = true;
   m_stopT = -1;
   m_dirty = false;
   ++m_changes;
   // a QtDMM recording brings its marks back, and keeps what it says of its
   // devices for the next export
-  m_fileInfo = rec.meta;
+  m_fileInfo = file.meta;
   for (const char *written : { "marks", "format", "qtdmm", "written", "start", "end", "sample-time" })
     m_fileInfo.remove(QLatin1String(written));
-  for (const QJsonValue &v : rec.meta.value("marks").toArray())
+  for (const QJsonValue &v : file.meta.value("marks").toArray())
   {
     const QJsonObject m = v.toObject();
     const QString kind = m.value("kind").toString();

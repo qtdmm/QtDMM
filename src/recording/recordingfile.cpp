@@ -298,7 +298,7 @@ std::optional<Cell> cellFrom(const QString &value, const QString &unit, const QS
 }
 }
 
-std::optional<Recording> RecordingFile::read(const QString &path, QString *error)
+std::optional<Recording> RecordingFile::read(const QString &path, QString *error, FileProgress *progress)
 {
   QFile file(path);
   if (!file.open(QIODevice::ReadOnly))
@@ -483,8 +483,15 @@ std::optional<Recording> RecordingFile::read(const QString &path, QString *error
     }
     return minuteMs + number(gSecond) * 1000 + number(gMs);
   };
+  // how far: by the characters read, a byte each but for the few beyond ASCII
+  const qint64 size = in->size();
+  qint64 consumed = 0;
+  int lines = 0;
   do
   {
+    consumed += line.size() + 1;
+    if (!(++lines & 1023) && !FileProgress::step(progress, qMin(consumed, size), size))
+      return std::nullopt;
     // a quoted note may hold line breaks: the line goes on until its quotes close
     while (withMarks && line.count('"') % 2 == 1)
     {

@@ -482,6 +482,8 @@ how far it is, with a key to cancel it: then no file is written, and an old
 one of that name stays. One export runs at a time; quitting meanwhile waits
 until the file is whole, in a dialog that can cancel it too and has the
 emergency off.
+*Import* reads in the background too: the graph stays as it is until all of
+the file is read, and the key beside the percent cancels it.
 The formats of the recording:
 
 - **QtDMM recording** (`.qtdmm-rec`) keeps what a CSV does not: the marks

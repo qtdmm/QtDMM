@@ -288,6 +288,7 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
   // none of its own (Connect, --connect, SCPI QTDMM:DEVice:OPEN)
   m_session = new DeviceSession(this);
   m_session->setInstanceId(m_configId.isEmpty() ? QString("default") : m_configId);
+  m_import = new RecordingImport(this);
   m_wid = new InstanceWidget(m_configId, parser.value("config-dir"), m_session, this);
   m_session->setConfigDir(m_wid->settings()->configDir());
   m_session->setSigrokExe(m_wid->settings()->getString("Port settings/sigrok_exe", "sigrok-cli"));
@@ -393,7 +394,7 @@ MainWindow::MainWindow(QCommandLineParser &parser, QWidget *parent)
         qWarning().noquote() << "--connect" << id << ":" << error.section(',', 1);
         // one that does not connect said why in the status bar already
         if (!error.startsWith("-240,"))
-          m_error->setText(tr("--connect %1: %2").arg(id, error.section(',', 1)));
+          m_error->setFullText(tr("--connect %1: %2").arg(id, error.section(',', 1)));
       }
     }
   });
@@ -607,7 +608,7 @@ void MainWindow::createViews()
     m_wid->settings()->setString("Basket/folder", folder);
     // a message of before belongs to the project of before (a bench
     // switching it says so after this)
-    for (QLabel *l : { m_error, m_info })
+    for (ElidedLabel *l : { m_error, m_info })
     {
       l->clear();
       l->setToolTip(QString());
@@ -646,9 +647,15 @@ void MainWindow::createViews()
     else if (suffix.compare("py", Qt::CaseInsensitive) == 0 || path.endsWith(".blocks.json", Qt::CaseInsensitive))
       m_scriptsMenu->edit(path);   // a script, also of blocks: into the script editor
     else if ((suffix.compare("csv", Qt::CaseInsensitive) == 0 || suffix == RecordingFile::kSuffix)
-             && RecordingFile::read(path).has_value())
+)
     {
-      importRecording(path);
+      GraphView *view = importGraph();
+      readRecording(view, path, [this, graph = QPointer<GraphView>(view)](bool shown)
+      {
+        if (shown && graph)
+          showImported(graph);
+      },
+      [this, path] { m_basket->openWithSystem(path); });   // another CSV
     }
     else
       m_basket->openWithSystem(path);
@@ -1446,14 +1453,51 @@ QString MainWindow::askRecordingPath()
                                       tr("Recordings (*.%1 *.csv *.txt);;All files (*)").arg(RecordingFile::kSuffix));
 }
 
-bool MainWindow::loadRecordingInto(GraphView *view, const QString &path)
+void MainWindow::loadRecordingInto(GraphView *view, const QString &path, const std::function<void(bool)> &done)
 {
   m_wid->settings()->setString("QtDMM/LastUsesPath", QDir().absoluteFilePath(path));
-  QString error;
-  if (view->loadFile(path, &error))
-    return true;
-  QMessageBox::warning(this, tr("Load recording"), plainText(error));
-  return false;
+  readRecording(view, path, done, {});
+}
+
+void MainWindow::readRecording(GraphView *view, const QString &path, const std::function<void(bool)> &done,
+                               const std::function<void()> &failed)
+{
+  if (m_import->running())
+  {
+    // the one chosen last counts
+    m_importNext = [this, graph = QPointer<GraphView>(view), path, done, failed]
+    {
+      if (graph)
+        readRecording(graph, path, done, failed);
+    };
+    m_import->cancel();
+    return;
+  }
+  m_import->start(path, [this, graph = QPointer<GraphView>(view), path, done, failed, recorded = m_running]
+                        (const std::shared_ptr<const RecordingStore::Loaded> &loaded, const QString &error)
+  {
+    if (const auto next = std::exchange(m_importNext, {}))
+    {
+      if (done)
+        done(false);
+      return next();
+    }
+    // a recording begun meanwhile keeps its graph, as when it ends the look at a file
+    const bool late = loaded && m_running && !recorded;
+    const bool shown = loaded && graph && !late;
+    if (shown)
+      graph->showFile(*loaded, path);
+    if (done)
+      done(shown);
+    if (late)
+      Q_EMIT m_wid->error(tr("%1 is not shown: a recording was started meanwhile").arg(QFileInfo(path).fileName()));
+    else if (!loaded && error.isEmpty())
+      Q_EMIT m_wid->error(tr("Loading cancelled"));
+    else if (!loaded && failed)
+      failed();
+    else if (!loaded)
+      QMessageBox::warning(this, tr("Load recording"), plainText(error));
+  });
 }
 
 void MainWindow::importRecording()
@@ -1462,18 +1506,31 @@ void MainWindow::importRecording()
     importRecording(path);
 }
 
-bool MainWindow::importRecording(const QString &path)
+GraphView *MainWindow::importGraph() const
 {
-  // the graph used last, else the first one; it is the one used now, so
-  // Record and Live follow its file
-  GraphView *view = pictureGraph() ? pictureGraph() : graphViewOf(m_graphWin);
-  if (!loadRecordingInto(view, path))
-    return false;
+  // the graph used last, else the first one
+  return pictureGraph() ? pictureGraph() : graphViewOf(m_graphWin);
+}
+
+void MainWindow::showImported(GraphView *view)
+{
   for (QMdiSubWindow *win : graphWindows())
     if (graphViewOf(win) == view)
       showGraphWindow(win);
+  // it is the one used now, so Record and Live follow its file
   setPictureGraph(view);
-  return true;
+}
+
+void MainWindow::importRecording(const QString &path, const std::function<void(bool)> &done)
+{
+  GraphView *view = importGraph();
+  loadRecordingInto(view, path, [this, done, graph = QPointer<GraphView>(view)](bool shown)
+  {
+    if (shown && graph)
+      showImported(graph);
+    if (done)
+      done(shown);
+  });
 }
 
 void MainWindow::setPictureGraph(GraphView *view)
@@ -2480,34 +2537,33 @@ QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
   return names;
 }
 
-void MainWindow::createExportProgress()
+void MainWindow::addFileProgress(FileJob *job, const QString &text, const QString &cancelTip)
 {
   auto *box = new QWidget(statusBar());
-  box->setObjectName("exportProgress");
+  box->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);   // else it takes the room of the fields a message hides
   auto *row = new QHBoxLayout(box);
   row->setContentsMargins(0, 0, 0, 0);
   auto *bar = new QProgressBar(box);
   bar->setRange(0, 100);
-  bar->setFixedWidth(140);
-  bar->setFormat(tr("Export %p %"));
+  bar->setMinimumWidth(60);   // two of them and the emergency off in a narrow window
+  bar->setMaximumWidth(140);
+  bar->setFormat(text);
   auto *cancel = new QToolButton(box);
   cancel->setAutoRaise(true);
   cancel->setIcon(QIcon::fromTheme(QStringLiteral("process-stop")));
-  cancel->setToolTip(tr("Cancel the export: no file is written"));
+  cancel->setToolTip(cancelTip);
   row->addWidget(bar);
   row->addWidget(cancel);
   box->hide();
   statusBar()->addPermanentWidget(box);
-  RecordingExport *exporter = m_wid->exporter();
-  connect(m_wid, &InstanceWidget::emergencyOff, this, &MainWindow::allOutputsOff);
-  connect(cancel, &QToolButton::clicked, exporter, &RecordingExport::cancel);
-  connect(exporter, &RecordingExport::progressed, bar, &QProgressBar::setValue);
-  // a small recording is written before anybody could read it
+  connect(cancel, &QToolButton::clicked, job, &FileJob::cancel);
+  connect(job, &FileJob::progressed, bar, &QProgressBar::setValue);
+  // a small file is done before anybody could read it
   auto *soon = new QTimer(box);
   soon->setSingleShot(true);
   soon->setInterval(500);
   connect(soon, &QTimer::timeout, box, &QWidget::show);
-  connect(exporter, &RecordingExport::runningChanged, box, [box, bar, soon](bool running)
+  connect(job, &FileJob::runningChanged, box, [box, bar, soon](bool running)
   {
     bar->setValue(0);
     box->hide();
@@ -2516,6 +2572,17 @@ void MainWindow::createExportProgress()
     else
       soon->stop();
   });
+}
+
+void MainWindow::showStatus(const QString &text, const QString &tip, bool stays)
+{
+  m_error->setFullText(text);
+  m_error->setToolTip(tip);
+  // "Exported to ..." has been read after a while
+  if (stays)
+    m_errorAge.stop();
+  else
+    m_errorAge.start();
 }
 
 void MainWindow::showOffMessage(const QString &text, int ms)
@@ -2538,23 +2605,22 @@ void MainWindow::showOffPending()
   const QString text = tr("NOT CONFIRMED OFF: %1").arg(names.join(", "));
   if (names.isEmpty())
     m_offWarning->clear();   // the next time it is logged again
-  if (names.isEmpty() || text == m_offWarning->text())
+  if (names.isEmpty() || text == m_offWarning->fullText())
     return;
-  m_offWarning->setText(text);
+  m_offWarning->setFullText(text);
   AppLog::warning("app", "outputs not confirmed off: " + names.join(", "));
 }
 
 // The readings dot, the connection and the info field, and what feeds them.
 void MainWindow::createStatusBar()
 {
-  m_error = new QLabel(statusBar());
-  m_error->setTextFormat(Qt::PlainText);   // names from files and from the network
+  // elided: a long message must not push the emergency off out of the window
+  m_error = new ElidedLabel(statusBar());
   m_error->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_error, 20);
   m_error->setLineWidth(1);
 
-  m_info = new QLabel(statusBar());
-  m_info->setTextFormat(Qt::PlainText);
+  m_info = new ElidedLabel(statusBar());
   m_info->setFrameStyle(QFrame::Panel | QFrame::Sunken);
   statusBar()->addWidget(m_info, 10);
   m_info->setLineWidth(1);
@@ -2592,8 +2658,8 @@ void MainWindow::createStatusBar()
   connect(&OutputRegistry::instance(), &OutputRegistry::changed, m_allOffButton,
           [this] { m_allOffButton->setVisible(OutputRegistry::instance().count() > 0); });
   // red until the device says so, or is closed: switched off at the device
-  m_offWarning = new QLabel(statusBar());
-  m_offWarning->setTextFormat(Qt::PlainText);
+  m_offWarning = new ElidedLabel(statusBar());
+  m_offWarning->setLeast(90);
   m_offWarning->setObjectName("offWarning");
   m_offWarning->setStyleSheet("background: #c82020; color: white; font-weight: bold; padding: 1px 6px;");
   m_offWarning->setToolTip(tr("This device did not answer that its output is off: switch it off at the device. QtDMM goes on "
@@ -2645,7 +2711,9 @@ void MainWindow::createStatusBar()
   statusBar()->addPermanentWidget(m_remoteLock);
   connect(m_remoteLock, &QToolButton::clicked, scpi, &ScpiServer::unlockRemote);
   connect(scpi, &ScpiServer::remoteLockedChanged, m_remoteLock, &QWidget::setVisible);
-  createExportProgress();
+  addFileProgress(m_import, tr("Load %p %"), tr("Cancel loading: the graph stays as it is"));
+  addFileProgress(m_wid->exporter(), tr("Export %p %"), tr("Cancel the export: no file is written"));
+  connect(m_wid, &InstanceWidget::emergencyOff, this, &MainWindow::allOutputsOff);
   // right of these: it must not move under the mouse when they appear
   statusBar()->addPermanentWidget(m_allOffButton);
   // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
@@ -2677,29 +2745,25 @@ void MainWindow::createStatusBar()
   // shows the first one and keeps the rest in the tooltip
   m_errorAge.setSingleShot(true);
   m_errorAge.setInterval(30000);
-  connect(&m_errorAge, &QTimer::timeout, m_error, &QLabel::clear);
+  connect(&m_errorAge, &QTimer::timeout, m_error, &ElidedLabel::clear);
   connect(m_wid, &InstanceWidget::error, this, [this](const QString &text)
   {
     // what a device says of the emergency off ("still on: Relay 7") is news
     // the "Switching all outputs off ..." must not cover
     if (!OutputRegistry::instance().offPending().isEmpty())
       endStatusMessage(m_offMessage);
-    const QString firstLine = text.section('\n', 0, 0);
-    m_error->setText(firstLine);
-    m_error->setToolTip(text.contains('\n') ? plainText(text) : QString());
-    // "Exported to ..." has been read after a while; a hint of several lines
-    // (what to do about a permission) stays until the next message
-    if (text.contains('\n'))
-      m_errorAge.stop();
-    else
-      m_errorAge.start();
+    // a hint of several lines (what to do about a permission) stays until the next message
+    const bool several = text.contains('\n');
+    showStatus(text.section('\n', 0, 0), several ? plainText(text) : QString(), several);
   });
+  connect(m_wid, &InstanceWidget::fileMessage, this, [this](const QString &text, const QString &path)
+          { showStatus(text, plainText(QDir::toNativeSeparators(path)), false); });
   connect(m_wid, &InstanceWidget::info, this, [this](const QString &text)
   {
     // without a device Live says nothing
     if (m_session->controllers().isEmpty() && m_wid->recordingState() == RecordingStore::Live)
       return;
-    m_info->setText(text.section('\n', 0, 0));
+    m_info->setFullText(text.section('\n', 0, 0));
     m_info->setToolTip(plainText(text.section('\n', 1)));
   });
   connect(m_wid, &InstanceWidget::useTextLabel, this, &MainWindow::setUseTextLabel);
@@ -2786,7 +2850,7 @@ void MainWindow::updateEmptyStart()
   {
     // the last device closed: its messages go with it
     if (m_emptyStart->isHidden())
-      for (QLabel *l : { m_error, m_info })
+      for (ElidedLabel *l : { m_error, m_info })
       {
         l->clear();
         l->setToolTip(QString());
@@ -5349,7 +5413,7 @@ void MainWindow::openBeside(const QString &id, bool waitForDevice)
     statusBar()->showMessage(tr("%1 connected").arg(device->name), 4000);
   // one that does not connect said why in the status bar already
   else if (!error.startsWith("-240,"))
-    m_error->setText(error.section(',', 1));
+    m_error->setFullText(error.section(',', 1));
 }
 
 void MainWindow::syncArrangeActions()
@@ -6148,7 +6212,7 @@ void MainWindow::exportDialogFor(int view, GraphView *graphView)
     if (open && !LabPlot::open(path, m_wid->settings()->getString("Programs/labplot"), &error))
       Q_EMIT m_wid->error(error);
     else
-      Q_EMIT m_wid->error(tr("Exported to %1").arg(QDir::toNativeSeparators(path)));
+      Q_EMIT m_wid->fileMessage(tr("Exported to %1").arg(QFileInfo(path).fileName()), path);
   };
   bool ok = false;
   QString error;
@@ -6734,7 +6798,8 @@ bool MainWindow::openFile(const QString &path)
                                                .arg(QDir::toNativeSeparators(file)));
     return false;
   }
-  return importRecording(file);
+  importRecording(file);   // says itself when it cannot be read
+  return true;
 }
 
 void MainWindow::openFileLater(const QString &path)
@@ -6748,7 +6813,7 @@ void MainWindow::openNextFile()
 {
   if (m_filesToOpen.isEmpty())
     return;
-  if (m_openingFile || QApplication::activeModalWidget())
+  if (m_openingFile || m_import->running() || QApplication::activeModalWidget())
   {
     QTimer::singleShot(200, this, &MainWindow::openNextFile);
     return;

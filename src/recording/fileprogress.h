@@ -36,7 +36,11 @@ public:
     if (!p)
       return true;
     const double at = p->m_from + (p->m_to - p->m_from) * (total > 0 ? double(done) / double(total) : 1);
-    p->m_percent.store(qMax(p->percent(), qBound(0, int(at * 100), 100)), std::memory_order_relaxed);
+    // by value, not qMax/qBound: their references to temporaries made MSVC
+    // 14.52 (Release) read through a garbage pointer here
+    const int now = at <= 0 ? 0 : at >= 1 ? 100 : int(at * 100);
+    if (now > p->percent())
+      p->m_percent.store(now, std::memory_order_relaxed);
     return !p->cancelled();
   }
   /// step() in a loop over rows, looked at every 1024th.

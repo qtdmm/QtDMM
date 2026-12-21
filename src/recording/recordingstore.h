@@ -315,6 +315,21 @@ public:
   /// the store is in View then. A recording on the grid of its
   /// sample time stays one: it exports as it came.
   void        load(const Recording &rec);
+  /// A recording as load() takes it over at once, however large: made from
+  /// the file's rows in any thread.
+  struct Loaded
+  {
+    QDateTime   start;
+    QString     unit;
+    int         sampleTime = 1;   ///< tenths of a second
+    bool        onGrid = false;   ///< each row the mean over the step before it
+    RecordingSeries series;
+    QList<RecordingSeries> extra;
+    QJsonObject meta;             ///< Recording::meta
+  };
+  /// Cancelled by @p progress it has only some of the rows.
+  static Loaded prepared(const Recording &rec, FileProgress *progress = nullptr);
+  void        load(const Loaded &file);
   /// @}
 
   /// What a value measures, for the UI: "Voltage DC (V)", "Temperature (°F)".
