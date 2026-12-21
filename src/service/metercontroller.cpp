@@ -424,6 +424,7 @@ void MeterController::configure(const MeterSetup &setup)
   m_dmm->setFormat(setup.format);
   m_dmm->setFramesPerReading(setup.info.framesPerReading);
   m_dmm->setCompanion(setup.companionCommand, setup.companionAutostart);
+  m_dmm->setPassword(setup.password);
   setDisplayCounts(setup.info.display);
   setupPowerSupply();
 }

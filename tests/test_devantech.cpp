@@ -60,6 +60,7 @@ public:
   quint32 inputs = 0;
   QString password;      ///< empty: none
   bool    refuse = false;
+  bool    refuseAll = false;    ///< only the command for all outputs
   bool    mute = false;
   bool    loggedIn = false;
   QList<QByteArray> commands;   ///< relay commands as hex
@@ -87,6 +88,16 @@ private:
         outputs = c == 0x20 ? outputs | bit : outputs & ~bit;
         return byte(0);
       }
+      case 0x23:
+      {
+        commands << r.toHex(' ');
+        if (refuse || refuseAll || (!password.isEmpty() && !loggedIn) || r.size() != 1 + m->outputBytes)
+          return byte(1);
+        outputs = 0;
+        for (int i = 0; i < m->outputBytes; ++i)
+          outputs |= quint32(quint8(r.at(1 + i))) << (8 * i);
+        return byte(0);
+      }
       case 0x24:
       {
         QByteArray out;
@@ -110,10 +121,11 @@ private:
   QPointer<QTcpSocket> m_client;
 };
 
-void configure(MeterController &ctl, const FakeCard &card, const char *model = "Devantech ETH008 *")
+void configure(MeterController &ctl, const FakeCard &card, const char *model = "Devantech ETH008 *",
+               const char *password = "")
 {
   ctl.configure(MeterSetup::fromKeys({ { "DMM/model", model }, { "DMM/data-format", "DevantechEth" },
-                                       { "Port settings/device", card.port() } }));
+                                       { "Port settings/device", card.port() }, { "Port settings/password", password } }));
 }
 
 void testModels()
@@ -148,6 +160,40 @@ void testModels()
   d.queueRelay(4, true);
   d.queueRelay(4, false);
   check(d.pollRequest().toHex(' ') == "21 05 00" && d.pollRequest().toHex() == "24", "the newer request for a relay replaces one not sent");
+
+  // all off: one command only while no other output is on or was sent on
+  check(DecoderDevantech::allOffRequest(*DecoderDevantech::modelNamed("ETH8020")).toHex() == "23000000", "ETH8020: three bytes of outputs");
+  DecoderDevantech off(FrameFormat::DevantechEth);
+  off.setModel("Devantech ETH008 *");
+  off.queueOff(0, true);
+  off.queueOff(1, true);
+  check(off.urgentRequest().toHex(' ') == "21 01 00", "the other outputs not read yet: one by one");
+  off.connectionClosed();
+  auto answer = [&off](const char *question, const char *hex)
+  {
+    check(off.pollRequest().toHex() == question, QString("asks %1").arg(question));
+    off.decode(QByteArray::fromHex(hex), 0);
+  };
+  answer("10", "130204");
+  answer("7a", "ff");
+  answer("24", "03");
+  off.queueRelay(6, true);
+  check(off.pollRequest().toHex(' ') == "20 07 00", "R7 on: sent");
+  off.queueOff(0, false);
+  off.queueOff(1, false);
+  check(off.urgentRequest().toHex(' ') == "21 01 00", "R7 may be on: one by one");
+  off.decode(QByteArray::fromHex("0000"), 0);   // both done
+  answer("24", "02");                           // R7 did not go on
+  off.queueOff(2, false);
+  check(off.urgentRequest().toHex() == "2300", "none other on: all at once");
+  QList<int> refused;
+  QObject::connect(&off, &DecoderDevantech::relayRefused, &off, [&refused](int bit) { refused << bit; });
+  off.decode(QByteArray::fromHex("01"), 0);
+  check(refused == QList<int>({ 1, 2 }), "refused: for those it was sent for");
+  answer("24", "02");
+  off.queueOff(3, false);
+  off.queueOff(4, false);
+  check(off.urgentRequest().toHex(' ') == "21 04 00", "another left on by it: one by one");
 
   // ETH8020: 20 outputs, inputs 4 bytes big endian; values at most 16
   DecoderDevantech big(FrameFormat::DevantechEth);
@@ -219,9 +265,65 @@ void testCard()
         "refused: R1 failed, why: " + relays->state(0).relay.error);
   card.refuse = false;
 
-  // the emergency off: every relay, at once
+  // the emergency off: every relay with one command, what failed before is over
+  card.commands.clear();
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return !relays->outputOn(2) && !relays->outputOn(5) && card.outputs == 0; }, 4000), "the emergency off: all off");
+  check(relays->state(2).relay.state == SetState::Pending, "an off shows as sent");
+  check(waitFor([&] { return !relays->outputOn(2) && !relays->outputOn(5) && !relays->offPending(); }, 4000)
+          && card.outputs == 0 && card.commands == QList<QByteArray>({ "23 00" }),
+        "the emergency off: all off with one command: " + card.commands.join(", "));
+  check(relays->state(0).relay.state == SetState::Confirmed && relays->state(0).relay.error.isEmpty(),
+        "and the refusal of R1 is gone");
+
+  // the command for all refused: relay after relay
+  card.outputs = 0x03;
+  check(waitFor([&] { return relays->outputOn(0) && relays->outputOn(1); }, 4000), "two on");
+  card.commands.clear();
+  card.refuseAll = true;
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return card.outputs == 0 && !relays->offPending(); }, 8000) && card.commands.count("23 00") == 1
+          && card.commands.contains("21 01 00") && card.commands.contains("21 02 00"),
+        "refused for all: one by one: " + card.commands.join(", "));
+  card.refuseAll = false;
+
+  // a hidden relay that is on stays on
+  RelayCard::ChannelSettings fan = relays->settings(7);
+  fan.shown = false;
+  relays->setSettings(7, fan);
+  card.outputs = 0x81;
+  check(waitFor([&] { return relays->outputOn(0) && relays->outputOn(7); }, 4000), "R1 and the hidden R8 on");
+  card.commands.clear();
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return !relays->outputOn(0) && !relays->offPending(); }, 8000) && card.outputs == 0x80
+          && !card.commands.contains("23 00"),
+        "a hidden relay on: left alone, the others one by one");
+  fan.shown = true;
+  relays->setSettings(7, fan);
+  card.outputs = 0;
+
+  // a card that wants its password, set in the device's settings
+  card.password = "apple";
+  ctl.dmm()->close();
+  configure(ctl, card, "Devantech ETH008 *", "apple");
+  relays = ctl.relayCard();
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && card.loggedIn; }, 8000), "logged in with the password");
+  relays->setArmed(true);
+  relays->requestOutput(1, true);
+  check(waitFor([&] { return relays->outputOn(1); }, 4000), "and the relay switches");
+  ctl.dmm()->close();
+  card.outputs = 0;
+  card.loggedIn = false;
+  configure(ctl, card, "Devantech ETH008 *", "pear");
+  relays = ctl.relayCard();
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known(); }, 8000), "a wrong password: read all the same");
+  relays->setArmed(true);
+  relays->requestOutput(1, true);
+  check(waitFor([&] { return relays->state(1).relay.state == SetState::Failed; }, 4000)
+          && relays->state(1).relay.error.contains("refused the password"),
+        "but not switched: " + relays->state(1).relay.error);
+  ctl.dmm()->close();
+  configure(ctl, card);
+  relays = ctl.relayCard();
 
   // a card that wants a password QtDMM does not have: refused, and why
   card.password = "apple";
@@ -286,6 +388,11 @@ void testSettings()
   check(lib.setOutputs(id, "{\"channels\":[]}") && lib.find(id)->outputs == "{\"channels\":[]}", "stored with the entry");
   lib.update(id, { { "DMM/model", "Devantech ETH002 *" }, { "Port settings/device", card.port() } });
   check(lib.find(id)->outputs == "{\"channels\":[]}" && !lib.find(id)->keys.contains("Outputs/settings"), "kept by update(), not a meter key");
+  QVariantMap keys { { "DMM/model", "Devantech ETH002 *" }, { "Port settings/device", card.port() }, { "Port settings/password", "apple" } };
+  lib.update(id, keys);
+  check(lib.find(id)->keys.value("Port settings/password") == "apple", "the card's password with the entry");
+  keys["Port settings/device"] = "SERIAL /dev/ttyUSB0";
+  check(!DeviceLibrary::entryKeys(keys).contains("Port settings/password"), "but not with a device on a cable");
   const QString copy = lib.duplicate(id);
   check(lib.find(copy)->outputs == "{\"channels\":[]}", "and by a copy");
 }

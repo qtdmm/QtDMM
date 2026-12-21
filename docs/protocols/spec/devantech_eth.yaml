@@ -19,6 +19,8 @@ sources:
 #                                     30 s without traffic: QtDMM logs in every 20 s
 #   20 n 00       -> 0 | 1            relay n (from 1) on for good (0 done, 1 failed)
 #   21 n 00       -> 0 | 1            relay n off
+#   23 bits       -> 0 | 1            all outputs by their bits, as wide as the answer to
+#                                     24; QtDMM sends it with 0 only: all off
 #   24            -> bits             the outputs: 1 byte (ETH002/008), 2 (ETH484, ETH1610),
 #                                     3 (ETH8020), little endian; ETH484 has no bits 5-8
 #   25            -> bits             the digital inputs: 2 or 4 bytes, big endian

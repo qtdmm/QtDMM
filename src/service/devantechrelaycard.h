@@ -28,7 +28,7 @@ public:
 
 protected:
   void    sendRelay(int ch, bool on) override;
-  void    sendOff(int ch, bool dropOthers) override;
+  void    sendRelayOff(int ch, bool dropOthers) override;
 
 private:
   void    gotStates(quint32 bits);

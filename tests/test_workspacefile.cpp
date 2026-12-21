@@ -47,7 +47,8 @@ int main(int argc, char **argv)
     a.id = "a";
     a.name = "Sim A";
     a.keys = { { "DMM/model", "QtDMM Simulated meter" }, { "Port settings/ble-key", "00112233445566778899aabbccddeeff" },
-              { "Port settings/companion-command", "vds-helper" }, { "Port settings/companion-autostart", "true" } };
+              { "Port settings/companion-command", "vds-helper" }, { "Port settings/companion-autostart", "true" },
+              { "Port settings/password", "apple" } };
     a.limitTest = R"({"enabled":true,"lower":1,"upper":2})";
     ws.devices = { b, a };
     ws.keys = { { "Windows/arrange", "left" }, { "Windows/layout", "V(0.5:display,0.5:graph)" },
@@ -108,6 +109,7 @@ int main(int argc, char **argv)
             "v2: the copies of the devices with their rules");
       check(back->device("a") && !back->device("a")->keys.contains("Port settings/ble-key")
               && !back->device("a")->keys.contains("Port settings/companion-command")
+              && !back->device("a")->keys.contains("Port settings/password")
               && back->device("a")->keys.value("DMM/model") == "QtDMM Simulated meter",
             "v2: a device's key and companion program stay out of the file");
     }

@@ -68,6 +68,9 @@ protected:
   /// @{
   /// Switch relay @p ch; answer with confirmRelay() or failRelay().
   virtual void sendRelay(int ch, bool on) = 0;
+  /// Relay @p ch off, before anything else; @p dropOthers: ALL OFF runs,
+  /// requests waiting may go.
+  virtual void sendRelayOff(int ch, bool dropOthers) { Q_UNUSED(dropOthers); sendRelay(ch, false); }
   void    confirmRelay(int ch, bool on);
   void    failRelay(int ch, const QString &error);
   /// The number of relays changed: the states and settings follow.
@@ -75,6 +78,7 @@ protected:
   /// @}
 
   void    sendOutput(int ch, bool on) final;
+  void    sendOff(int ch, bool dropOthers) final;
   bool    dropsWithAllOff(int ch) const override;
   void    connectionLost() override;
   ChannelCommon &common(int ch) override { return m_states[ch]; }
@@ -86,6 +90,9 @@ protected:
   Setting *settingOf(int ch, int index) override { Q_UNUSED(index); return &m_states[ch].relay; }
 
 private:
+  /// The request @p on under way: shown as sent, a failure of before gone.
+  void    startRelay(int ch, bool on);
+
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
   bool    m_confirm = true;

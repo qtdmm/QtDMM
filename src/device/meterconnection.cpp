@@ -284,6 +284,12 @@ bool MeterConnection::queueSupplyOff(bool dropWrites)
   return true;
 }
 
+void MeterConnection::setPassword(const QString &password)
+{
+  if (auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get()))
+    relays->setPassword(password);
+}
+
 bool MeterConnection::queueRelay(int bit, bool on)
 {
   auto *relays = qobject_cast<DecoderDevantech *>(m_decoder.get());

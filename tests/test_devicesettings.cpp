@@ -96,6 +96,16 @@ int main(int argc, char **argv)
     if (info.vendor == "QtDMM")
       check(info.protocol == FrameFormat::QtDMMRemote, "QtDMM's models: another QtDMM only, not " + info.name);
 
+  // 5a. a relay card on the network: its password, only here
+  w.load({{"DMM/model", "Devantech ETH008 *"}, {"Port settings/device", "TCP 192.168.0.200:17494"}, {"Port settings/password", "apple"}});
+  check(shown(w, "ui_cardGroup") && w.findChild<QLineEdit *>("ui_password")->echoMode() != QLineEdit::Normal
+          && w.keys().value("Port settings/password") == "apple", "relay card: its password, hidden");
+  w.load({{"DMM/model", "Devantech ETH008 *"}, {"Port settings/device", "TCP 192.168.0.200:17494"}});
+  check(shown(w, "ui_cardGroup") && !w.keys().contains("Port settings/password"), "relay card without: none left of the one before");
+  w.findChild<QLineEdit *>("ui_password")->setText("pear");
+  w.load({{"DMM/model", "Uni-Trend UT61E"}, {"Port settings/device", "SERIAL /dev/ttyUSB0"}});
+  check(!shown(w, "ui_cardGroup") && !w.keys().contains("Port settings/password"), "a meter: no password");
+
   // 6. Victron: the Bluetooth group instead of the port, the key only here
   w.load({{"DMM/model", "Victron SmartShunt"}, {"Port settings/device", "ble AA:BB:CC:DD:EE:FF"},
           {"Port settings/ble-address", "AA:BB:CC:DD:EE:FF"}, {"Port settings/ble-key", "00112233445566778899aabbccddeeff"}});

@@ -621,10 +621,13 @@ model.
   analog inputs as the card's raw counts (the full scale differs by model).
   At most 16 values: on the ETH8020 and ETH1610 the relays first.
 - **Before on:** a question, or ARM. **ALL OFF** leaves exempted relays
-  alone, the emergency off switches every relay off.
-- **Password:** QtDMM cannot log in yet. With a TCP/IP password set on the
-  card it refuses every relay and the tile says so; turn the password off
-  in the card's settings.
+  alone, the emergency off switches every relay off: with one command, or
+  relay after relay while a hidden one is on.
+- **Password:** with a TCP/IP password set on the card, enter it in the
+  device's settings (*Relay card → Password*); QtDMM logs in with it. It is
+  not the password of the card's web page. Without it, or with a wrong one,
+  the card refuses every relay and the tile says why. It is stored as plain
+  text with the device on this computer and does not go into a bench file.
 
 Made from Devantech's documentation and libsigrok; no card has been tried
 yet (the `*`).

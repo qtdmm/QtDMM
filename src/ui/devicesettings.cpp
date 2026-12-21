@@ -22,6 +22,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //======================================================================
 
+#include <QFormLayout>
 #include <QtGui>
 #include <QtWidgets>
 #include <QSerialPortInfo>
@@ -87,6 +88,22 @@ DeviceSettings::DeviceSettings(QWidget *parent) : QWidget(parent)
     verticalLayout_2->insertWidget(verticalLayout_2->indexOf(ui_advancedBox) + 1, m_unitsGroup);
     m_unitsGroup->hide();
     setValueNames({});
+  }
+  // a relay card on the network: the password it wants before it switches
+  {
+    m_cardGroup = new QGroupBox(tr("Relay card"), this);
+    m_cardGroup->setObjectName("ui_cardGroup");
+    auto *form = new QFormLayout(m_cardGroup);
+    ui_password = new QLineEdit(m_cardGroup);
+    ui_password->setObjectName("ui_password");
+    ui_password->setEchoMode(QLineEdit::PasswordEchoOnEdit);
+    ui_password->setPlaceholderText(tr("none"));
+    ui_password->setToolTip(tr("The TCP/IP password set in the card's own settings, not the one of its web page. "
+                               "Empty: the card has none. Kept with the device on this computer as plain text, "
+                               "not in a bench file."));
+    form->addRow(tr("Pass&word:"), ui_password);
+    verticalLayout_2->insertWidget(verticalLayout_2->indexOf(m_unitsGroup) + 1, m_cardGroup);
+    m_cardGroup->hide();
   }
   // no frames: a section title above each group, shown with it
   for (QGroupBox *group : findChildren<QGroupBox *>())
@@ -416,6 +433,7 @@ void DeviceSettings::load(const QVariantMap &keys)
   ui_sigrokOptions->setText   (cfgString("Port settings/sigrok-options"));
   ui_bleAddress->setCurrentText(cfgString("Port settings/ble-address"));
   ui_bleKey->setText          (cfgString("Port settings/ble-key"));
+  ui_password->setText        (cfgString("Port settings/password"));
   // filled again from the loaded choice: widgets still filled for the same
   // model kept the choice of before (a Victron always showed the voltage
   // after a takeover, a typed sigrok driver went back to the model's). The
@@ -616,6 +634,9 @@ QVariantMap DeviceSettings::keys() const
     keys.insert("Port settings/companion-command", ui_companionCommand->text().trimmed());
     keys.insert("Port settings/companion-autostart", ui_companionAutostart->isChecked());
   }
+  // none: no key, as an entry without
+  if (isRelayCard() && !ui_password->text().isEmpty())
+    keys.insert("Port settings/password", ui_password->text());
   return keys;
 }
 
@@ -645,6 +666,11 @@ bool DeviceSettings::isGatt() const
   return ui_vendor->currentIndex() != 0 && MeterSetup::isGatt(m_dmmInfo);
 }
 
+bool DeviceSettings::isRelayCard() const
+{
+  return ui_vendor->currentIndex() != 0 && m_dmmInfo.protocol == FrameFormat::DevantechEth;
+}
+
 bool DeviceSettings::isBtHome() const
 {
   return ui_vendor->currentIndex() != 0 && m_dmmInfo.protocol == FrameFormat::BTHome;
@@ -659,6 +685,7 @@ void DeviceSettings::updateConnectionMode()
   ButtonGroup11->setVisible(m_portVisible && !ble && !sigrok);
   ui_serialBox->setVisible(!ble && !sigrok);
   m_unitsGroup->setVisible(ui_vendor->currentIndex() != 0 && m_dmmInfo.unitsChoosable() && !ble && !sigrok);
+  m_cardGroup->setVisible(isRelayCard());
   ui_bleGroup->setVisible(ble);
   // neither key nor a choice of values: a GATT meter, a BTHome sensor
   const bool gatt = isGatt() || isBtHome();

@@ -44,6 +44,8 @@ const QStringList kCalcKeys { "DMM/calc-unit", "DMM/calc-expression" };
 // a device reached through a vendor program (DmmDecoder::companion()): only
 // such a device has them, whatever its port
 const QStringList kCompanionKeys { "Port settings/companion-command", "Port settings/companion-autostart" };
+// a relay card on the network asks for it before it switches
+const QLatin1String kPasswordKey("Port settings/password");
 const QStringList kSerialKeys { "Port settings/baud", "Port settings/bits", "Port settings/parity",
                                 "Port settings/stop-bits", "DMM/rts", "DMM/dtr", "DMM/external-setup",
                                 "DMM/unit-1", "DMM/unit-2", "DMM/unit-3", "DMM/unit-4" };   // the units: microcontroller only
@@ -108,6 +110,8 @@ QVariantMap DeviceLibrary::entryKeys(const QVariantMap &keys)
     wanted << kCalcKeys;
   else
     wanted << kSerialKeys;
+  if (type == QLatin1String("tcp"))
+    wanted << kPasswordKey;
   QVariantMap out;
   for (const QString &key : wanted)
     if (keys.contains(key))
@@ -118,7 +122,8 @@ QVariantMap DeviceLibrary::entryKeys(const QVariantMap &keys)
 bool DeviceLibrary::isEntryKey(const QString &key)
 {
   return kBaseKeys.contains(key) || kBleKeys.contains(key) || kSigrokKeys.contains(key) || kCalcKeys.contains(key)
-         || kSerialKeys.contains(key) || kCompanionKeys.contains(key) || key.startsWith(kVirtualPrefix) || key == kNodeKey;
+         || kSerialKeys.contains(key) || kCompanionKeys.contains(key) || key.startsWith(kVirtualPrefix) || key == kNodeKey
+         || key == kPasswordKey;
 }
 
 QString DeviceLibrary::place(const QVariantMap &keys)

@@ -74,11 +74,14 @@ public:
   /// for the same bit replaces one not sent yet.
   void queueRelay(int bit, bool on);
   /// Output bit @p bit off at once, also while an answer is awaited;
-  /// @p dropWrites: the requests still queued go.
+  /// @p dropWrites: the requests still queued go. Several offs waiting go
+  /// as one command when no other output is on.
   void queueOff(int bit, bool dropWrites);
 
   /// The request that switches output @p bit (from 0).
   static QByteArray relayRequest(int bit, bool on);
+  /// The request that switches every output of @p model off.
+  static QByteArray allOffRequest(const Model &model);
 
 Q_SIGNALS:
   /// After each read of the outputs: one bit per output.
@@ -96,8 +99,12 @@ private:
     int        bit = -1;      ///< Relay: the output; Analog: the input, from 0
     QByteArray bytes;
     qint64     at = 0;        ///< ms when sent
+    quint32    bits = 0;      ///< Relay, bit -1: all off, these outputs asked for
   };
   Request next() const;
+  /// The offs waiting as one request for all outputs; none when another
+  /// output is on or may be, or when that was tried without success.
+  std::optional<Request> allOffAtOnce() const;
   /// Sends @p r: what the answers are read as. Returns its bytes.
   QByteArray ask(Request r) const;
   /// The bytes of the answer to @p asked.
@@ -112,6 +119,8 @@ private:
   mutable QQueue<Request> m_writes;
   mutable QQueue<Request> m_urgent;
   mutable QHash<int, qint64> m_offSent;   ///< output bit: ms its last off went
+  mutable quint32 m_allOffTried = 0;      ///< outputs all off was sent for, until read back off
+  mutable quint32 m_sentOn = 0;           ///< outputs sent on, not read since
   mutable bool m_readDue = false;      ///< an off went: the outputs are read next
   mutable QQueue<Request> m_asked;    ///< sent, not answered yet, oldest first
   mutable bool m_identified = false;  ///< 0x10 answered since the connection
