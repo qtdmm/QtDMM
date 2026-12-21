@@ -1493,11 +1493,22 @@ void MainWindow::readRecording(GraphView *view, const QString &path, const std::
       Q_EMIT m_wid->error(tr("%1 is not shown: a recording was started meanwhile").arg(QFileInfo(path).fileName()));
     else if (!loaded && error.isEmpty())
       Q_EMIT m_wid->error(tr("Loading cancelled"));
-    else if (!loaded && failed)
-      failed();
     else if (!loaded)
-      QMessageBox::warning(this, tr("Load recording"), plainText(error));
+    {
+      // after the job has ended, so that "Load 0 %" is gone behind the box
+      QTimer::singleShot(0, this, [this, failed, error]
+      {
+        if (failed)
+          failed();
+        else
+          QMessageBox::warning(this, tr("Load recording"), plainText(error));
+      });
+    }
   });
+  // a load or export cancelled before is over now
+  if (const QString shown = m_error->fullText();
+      shown == tr("Loading cancelled") || shown == InstanceWidget::tr("Export cancelled"))
+    m_error->clear();
 }
 
 void MainWindow::importRecording()
