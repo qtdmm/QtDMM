@@ -20,6 +20,20 @@ LONG WINAPI sayWhere(EXCEPTION_POINTERS *info)
   const HANDLE process = GetCurrentProcess();
   std::fprintf(stderr, "CRASH: exception %08lx at %p, thread %lu\n", info->ExceptionRecord->ExceptionCode,
                info->ExceptionRecord->ExceptionAddress, GetCurrentThreadId());
+  if (info->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && info->ExceptionRecord->NumberParameters >= 2)
+    std::fprintf(stderr, "  %s at %p\n",
+                 info->ExceptionRecord->ExceptionInformation[0] == 0   ? "read"
+                 : info->ExceptionRecord->ExceptionInformation[0] == 1 ? "write"
+                                                                       : "execute",
+                 reinterpret_cast<void *>(info->ExceptionRecord->ExceptionInformation[1]));
+  const CONTEXT &r = *info->ContextRecord;
+  std::fprintf(stderr, "  rax %llx rbx %llx rcx %llx rdx %llx rsi %llx rdi %llx\n  rsp %llx rbp %llx r8 %llx r9 %llx r10 %llx r11 %llx\n  r12 %llx r13 %llx r14 %llx r15 %llx\n",
+               r.Rax, r.Rbx, r.Rcx, r.Rdx, r.Rsi, r.Rdi, r.Rsp, r.Rbp, r.R8, r.R9, r.R10, r.R11, r.R12, r.R13, r.R14, r.R15);
+  const auto *code = reinterpret_cast<const unsigned char *>(info->ExceptionRecord->ExceptionAddress);
+  std::fprintf(stderr, "  code");
+  for (int i = -16; i < 16; ++i)
+    std::fprintf(stderr, i == 0 ? " [%02x]" : " %02x", code[i]);
+  std::fprintf(stderr, "\n");
   SymSetOptions(SYMOPT_UNDNAME | SYMOPT_DEFERRED_LOADS | SYMOPT_LOAD_LINES);
   SymInitialize(process, nullptr, TRUE);
   CONTEXT context = *info->ContextRecord;
