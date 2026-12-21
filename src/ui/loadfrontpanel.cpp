@@ -254,16 +254,13 @@ void LoadFrontPanel::changeMode(int ch, Mode mode)
   auto *question = new QMessageBox(QMessageBox::Question, tr("Mode"),
                                    plainText(tr("The input is on. Switch to %1? The load draws by it at once.").arg(what)),
                                    QMessageBox::Yes | QMessageBox::No, window());
-  question->setAttribute(Qt::WA_DeleteOnClose);
   question->setDefaultButton(QMessageBox::No);
-  connect(this, &QObject::destroyed, question, &QMessageBox::close);
-  connect(question, &QMessageBox::finished, this, [this, ch, mode](int answer)
+  ask(ch, question, [this, ch, mode](int answer)
   {
     if (answer == QMessageBox::Yes && m_load)
       m_load->requestMode(ch, mode);
     showState(ch);
   });
-  question->open();
 }
 
 void LoadFrontPanel::setUpKnob(Strip &s, Mode mode)
@@ -463,13 +460,10 @@ void LoadFrontPanel::turnOn(int ch)
                              .arg(st.fault, what);
   auto *question = new QMessageBox(QMessageBox::Question, tr("Input on"), plainText(text),
                                    QMessageBox::Yes | QMessageBox::No, window());
-  question->setAttribute(Qt::WA_DeleteOnClose);
   question->setDefaultButton(QMessageBox::No);
-  connect(this, &QObject::destroyed, question, &QMessageBox::close);
-  connect(question, &QMessageBox::finished, this, [this, ch](int answer)
+  ask(ch, question, [this, ch](int answer)
   {
     if (answer == QMessageBox::Yes && m_load)
       m_load->requestOutput(ch, true);
   });
-  question->open();
 }

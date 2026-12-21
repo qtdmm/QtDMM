@@ -53,6 +53,8 @@ protected:
   void            showState(int ch) override;
   bool            sendPending() override { return false; }
   void            releaseKnobs() override {}
+  /// E-Stop stays: a low window makes the LCD smaller instead.
+  bool            foldsByItself() const override { return false; }
 
 Q_SIGNALS:
   /// A relay did not switch: which and why, for the status bar.

@@ -6,7 +6,9 @@
 #include <QCoreApplication>
 #include <QIcon>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPainter>
+#include <QPointer>
 #include <QPixmap>
 #include <QTimer>
 #include <QToolButton>
@@ -93,12 +95,50 @@ QSize OutputFront::minimumSizeHint() const
   // folded for want of height the controls still count: they come back with
   // it, and the window's width must not change with them
   const int controls = m_userFolded ? 0 : m_controls->minimumSizeHint().width();
-  return QSize(qMax(lcd.width(), controls), lcd.height() + m_fold->sizeHint().height() + spacing);
+  const int stay = foldsByItself() || m_userFolded ? 0 : m_controls->sizeHint().height() + spacing;
+  return QSize(qMax(lcd.width(), controls), lcd.height() + stay + m_fold->sizeHint().height() + spacing);
+}
+
+void OutputFront::ask(int ch, QMessageBox *question, const std::function<void(int)> &answered)
+{
+  static QPointer<QMessageBox> open;
+  if (open)
+    open->reject();
+  open = question;
+  question->setAttribute(Qt::WA_DeleteOnClose);
+  question->setWindowModality(Qt::NonModal);
+  // of the window, not of the panel: a client may close the device meanwhile
+  connect(this, &QObject::destroyed, question, [question]
+  {
+    question->disconnect();   // no answer to a front that is going
+    question->reject();
+  });
+  if (m_device)
+  {
+    connect(m_device, &OutputDevice::disarmed, question, &QDialog::reject);
+    auto changed = [ch, question](int which)
+    {
+      if (which == ch)
+        question->reject();
+    };
+    connect(m_device, &OutputDevice::settingRequested, question, changed);
+    connect(m_device, &OutputDevice::setpointChanged, question, changed);
+  }
+  connect(question, &QMessageBox::finished, this, [this, question, answered](int button)
+  {
+    // the answer switches: that must not answer it once more
+    if (m_device)
+      disconnect(m_device, nullptr, question, nullptr);
+    answered(button);
+  });
+  question->show();
+  question->raise();
+  question->activateWindow();
 }
 
 void OutputFront::fitControls()
 {
-  if (!m_lcd || m_userFolded)
+  if (!m_lcd || m_userFolded || !foldsByItself())
     return;
   // the LCD at its smallest, the controls, the handle; a few pixels more
   // to come back, so a window at the edge does not flicker
@@ -115,7 +155,8 @@ void OutputFront::fitControls()
 
 int OutputFront::foldHeight() const
 {
-  return m_userFolded ? 0 : m_controls->sizeHint().height() + (layout() ? layout()->spacing() : 0);
+  // those that stay are never counted as height to be had
+  return m_userFolded || !foldsByItself() ? 0 : m_controls->sizeHint().height() + (layout() ? layout()->spacing() : 0);
 }
 
 int OutputFront::controlsHeight() const
@@ -124,7 +165,7 @@ int OutputFront::controlsHeight() const
   // itself for want of height, it would else never get it (L1, the
   // windows' row of "Displays on top" is as high as its fronts ask)
   const int spacing = layout() ? layout()->spacing() : 0;
-  return foldHeight() + m_fold->sizeHint().height() + spacing;
+  return (m_userFolded ? 0 : m_controls->sizeHint().height() + spacing) + m_fold->sizeHint().height() + spacing;
 }
 
 QIcon OutputFront::led(bool on)

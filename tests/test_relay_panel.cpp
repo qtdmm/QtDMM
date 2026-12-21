@@ -43,6 +43,7 @@ public:
   bool silent = false;
   void answer(int ch, bool on) { confirmRelay(ch, on); }
   void refuse(int ch, const QString &why) { failRelay(ch, why); }
+  void lose() { setConnected(false); }
 
 protected:
   void sendRelay(int ch, bool on) override
@@ -233,6 +234,21 @@ void testClicks()
   check(card->outputOn(0), "Yes: on");
   panel.activate(0);
   check(!card->outputOn(0) && !question(&panel), "off: no question");
+  // the emergency off closes the question: no Yes after it
+  panel.activate(0);
+  check(question(&panel) != nullptr, "asked again");
+  check(!question(&panel)->isModal(), "the window takes clicks while it asks");
+  panel.emergencyStopKey()->click();
+  check(!question(&panel) && !card->outputOn(0), "E-Stop: the question gone, off");
+  panel.activate(0);
+  panel.activate(2);
+  int asking = 0;
+  for (const QMessageBox *b : panel.window()->findChildren<QMessageBox *>())
+    asking += b->isVisible() ? 1 : 0;
+  check(asking == 1 && question(&panel)->text().contains("relay 3"), "another question: the one before is gone");
+  card->requestOutput(2, true);
+  check(!question(&panel) && card->outputOn(2), "switched by an alarm meanwhile: nothing left to ask");
+  card->requestOutput(2, false);
   // ARMed: no question; a relay told not to ask: none either
   panel.armKey()->click();
   check(card->armed() && lcd->statusText() == "ARM", "ARM in the status row");
@@ -258,6 +274,43 @@ void testClicks()
   check(card->outputOn(1) && !card->outputOn(3), "ALL OFF: the fan stays, the lamp goes");
   panel.emergencyStopKey()->click();
   check(!card->outputOn(1), "E-Stop: the fan too");
+}
+
+void testLostWhileAsking()
+{
+  TestCard card;
+  for (int ch = 0; ch < 2; ++ch)
+    card.answer(ch, false);
+  RelayFrontPanel panel(&card);
+  panel.show();
+  panel.activate(0);
+  check(question(&panel) != nullptr, "asked");
+  card.lose();
+  check(!question(&panel), "the connection lost: the question gone");
+}
+
+void testLowWindow()
+{
+  // 9 relays where there is hardly room: E-Stop stays, the LCD is smaller
+  SimRelayNode node;
+  node.setCount(9);
+  RelayFrontPanel panel(node.relayCard());
+  panel.resize(300, 170);
+  panel.show();
+  QCoreApplication::processEvents();
+  QToolButton *stop = panel.emergencyStopKey();
+  const QRect key(stop->mapTo(&panel, QPoint()), stop->size());
+  check(stop->isVisible() && stop->height() >= stop->sizeHint().height() && panel.rect().contains(key),
+        QString("a low window: E-Stop whole and inside, %1 high at %2").arg(key.height()).arg(key.top()));
+  check(panel.display()->height() >= 40 && !panel.display()->geometry().intersects(QRect(panel.emergencyStopKey()->parentWidget()->geometry())),
+        QString("the LCD above it, %1 high").arg(panel.display()->height()));
+  check(static_cast<QWidget &>(panel).minimumSizeHint().height() >= panel.display()->minimumSizeHint().height() + stop->sizeHint().height(),
+        "the window's smallest height has room for both");
+  panel.resize(300, 110);
+  QCoreApplication::processEvents();
+  check(stop->isVisible() && stop->height() >= stop->sizeHint().height(), "lower still: E-Stop is not folded away");
+  panel.setFolded(true);
+  check(!stop->isVisible(), "folded by hand: gone");
 }
 
 void testStates()
@@ -347,6 +400,8 @@ int main(int argc, char **argv)
   testMessages();
   testClicks();
   testStates();
+  testLowWindow();
+  testLostWhileAsking();
   testSettings();
   if (failed == 0)
     qInfo() << "All relay panel tests passed.";

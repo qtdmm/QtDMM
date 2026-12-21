@@ -206,6 +206,26 @@ void testModels()
   off.queueOff(4, false);
   check(off.urgentRequest().toHex(' ') == "21 04 00", "another left on by it: one by one");
 
+  // a read under way when the off goes is no confirmation of it
+  DecoderDevantech race(FrameFormat::DevantechEth);
+  race.setModel("Devantech ETH008 *");
+  QList<std::pair<quint32, quint32>> told;
+  QObject::connect(&race, &RelayDecoder::relayStates, &race, [&told](quint32 bits, quint32 settled) { told << std::pair { bits, settled & 0xffu }; });
+  race.pollRequest();
+  race.decode(QByteArray::fromHex("130204"), 0);
+  race.pollRequest();
+  race.decode(QByteArray::fromHex("ff"), 0);
+  check(race.pollRequest().toHex() == "24", "the outputs asked");
+  race.queueOff(0, true);
+  check(race.urgentRequest().toHex(' ') == "21 01 00", "then the off");
+  race.decode(QByteArray::fromHex("00"), 0);   // of the read
+  check(told.size() == 1 && told[0].second == 0xfe, "the read before the off says nothing of relay 1");
+  race.decode(QByteArray::fromHex("00"), 0);   // of the off
+  check(race.pollRequest().toHex() == "24", "read again");
+  race.queueRelay(3, true);
+  race.decode(QByteArray::fromHex("00"), 0);
+  check(told.size() == 2 && told[1].second == 0xf7, "relay 1 is off now; relay 4 asked meanwhile is open");
+
   // ETH8020: 20 outputs, inputs 4 bytes big endian; values at most 16
   DecoderDevantech big(FrameFormat::DevantechEth);
   big.setModel("Devantech ETH8020 *");
@@ -335,6 +355,18 @@ void testCard()
         "a hidden relay on: left alone, the others one by one");
   fan.shown = true;
   relays->setSettings(7, fan);
+  card.outputs = 0;
+
+  // a state that does not count for a relay yet leaves its off waiting
+  card.outputs = 0x01;
+  check(waitFor([&] { return relays->outputOn(0); }, 4000), "R1 on");
+  card.mute = card.ignore = true;
+  relays->switchOff(0);
+  Q_EMIT ctl.dmm()->relayStates(0, 0xfe);
+  check(relays->offPending() && relays->outputOn(0), "a read from before the off: not confirmed");
+  Q_EMIT ctl.dmm()->relayStates(0, 0xff);
+  check(!relays->offPending() && !relays->outputOn(0), "one after it: confirmed");
+  card.mute = card.ignore = false;
   card.outputs = 0;
 
   // a card that wants its password, set in the device's settings

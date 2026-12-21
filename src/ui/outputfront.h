@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include <functional>
+
 #include <QList>
 #include <QPointer>
 #include <QToolButton>
@@ -9,6 +11,7 @@
 
 #include "core/outputdevice.h"
 
+class QMessageBox;
 class FoldButton;
 class LcdPanel;
 class PanelGear;
@@ -66,6 +69,15 @@ Q_SIGNALS:
 
 protected:
   OutputFront(OutputDevice *device, int sendInterval, QWidget *parent = nullptr);
+  /// Opens @p question (Yes and No, or Cancel) on channel @p ch without
+  /// waiting for it; @p answered gets the button. The window is not
+  /// blocked: E-Stop takes a click all the while. Answered with No by the
+  /// emergency off and a lost connection (a Yes after them would switch on
+  /// again), when something else is set on the channel (it asked for the
+  /// values of before) and by the next question of any front.
+  void    ask(int ch, QMessageBox *question, const std::function<void(int button)> &answered);
+  /// Whether too low a window folds the controls away.
+  virtual bool foldsByItself() const { return true; }
   /// The LCD on top (a child of this front); once, in the constructor.
   void    setDisplay(LcdPanel *display);
   /// The widget the controls go into, below the LCD.

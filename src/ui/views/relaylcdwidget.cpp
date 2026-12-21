@@ -22,7 +22,7 @@ const QString kOff = QStringLiteral("OFF");
 const QString kUnknown = QStringLiteral("?");
 const QString kErr = QStringLiteral("ERR");
 const QString kArm = QStringLiteral("ARM");
-const QString kSent = QStringLiteral("SENT");
+const QString kNoAck = QStringLiteral("NO ACK");
 const QString kExempt = QStringLiteral("\u2298");   // ⊘
 
 // a tile's proportions (width / height) and the status row's part of the face
@@ -125,10 +125,15 @@ void RelayLcdWidget::setArmed(bool armed)
   update();
 }
 
-void RelayLcdWidget::setSentOnly(bool sentOnly)
+void RelayLcdWidget::setNoAck(bool noAck)
 {
-  m_sentOnly = sentOnly;
+  m_noAck = noAck;
   update();
+}
+
+bool RelayLcdWidget::sentOnly() const
+{
+  return m_noAck && std::any_of(m_tiles.cbegin(), m_tiles.cend(), [](const Shown &s) { return s.state != State::Unknown; });
 }
 
 void RelayLcdWidget::setCurrent(int k)
@@ -273,8 +278,8 @@ QString RelayLcdWidget::statusText() const
     parts << QStringLiteral("%1 %2").arg(kErr).arg(errors);
   if (exempt > 0)
     parts << QStringLiteral("%1 %2").arg(kExempt).arg(exempt);
-  if (m_sentOnly)
-    parts << kSent;
+  if (sentOnly())
+    parts << kNoAck;
   return parts.join(' ');
 }
 
@@ -312,8 +317,8 @@ void RelayLcdWidget::drawStatus(QPainter &p) const
   flag(kArm, m_armed);
   flag(errors > 0 ? QStringLiteral("%1 %2").arg(kErr).arg(errors) : kErr, errors > 0);
   flag(exempt > 0 ? QStringLiteral("%1 %2").arg(kExempt).arg(exempt) : kExempt, exempt > 0);
-  if (m_sentOnly)
-    flag(kSent, true);
+  if (sentOnly())
+    flag(kNoAck, true);
 }
 
 QRectF RelayLcdWidget::stateArea(const QRectF &r)
@@ -487,6 +492,12 @@ bool RelayLcdWidget::event(QEvent *e)
   {
     const auto *help = static_cast<QHelpEvent *>(e);
     const int k = tileAt(help->pos());
+    if (k < 0 && sentOnly() && statusRow().contains(help->pos()))
+    {
+      QToolTip::showText(help->globalPos(), plainText(tr("NO ACK: the card does not answer. Shown is what was sent, not whether it switched.")),
+                         this, statusRow().toRect());
+      return true;
+    }
     if (k < 0)
       return ChannelLcdPanel::event(e);
     const Shown &s = m_tiles[k];
@@ -495,7 +506,7 @@ bool RelayLcdWidget::event(QEvent *e)
               : s.state == State::On      ? tr("On")
               : s.state == State::Off     ? tr("Off")
                                           : tr("Not known yet"));
-    if (m_sentOnly)
+    if (sentOnly())
       lines << tr("The card does not answer: shown is what was sent, not whether it switched.");
     if (s.exempt)
       lines << tr("Stays as it is with “All off”; the emergency off switches it off.");

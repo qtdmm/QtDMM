@@ -487,16 +487,12 @@ void PsuFrontPanel::turnOn(int ch)
     values = tr("%1, limit %2 A").arg(values, QString::number(current.value, 'f', info.iDecimals));
   const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
                                         : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
-  // of the window, not of the panel: a client may close the device meanwhile
   auto *question = new QMessageBox(QMessageBox::Question, tr("Output on"), plainText(text),
                                    QMessageBox::Yes | QMessageBox::No, window());
-  question->setAttribute(Qt::WA_DeleteOnClose);
   question->setDefaultButton(QMessageBox::No);
-  connect(this, &QObject::destroyed, question, &QMessageBox::close);
-  connect(question, &QMessageBox::finished, this, [this, ch](int answer)
+  ask(ch, question, [this, ch](int answer)
   {
     if (answer == QMessageBox::Yes && m_supply)
       m_supply->requestOutput(ch, true);
   });
-  question->open();
 }

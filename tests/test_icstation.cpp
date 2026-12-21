@@ -200,7 +200,7 @@ void testFront()
   RelayFrontPanel panel(ctl.relayCard());
   panel.resize(600, 360);
   panel.show();
-  check(connected(ctl) && panel.display()->statusText() == "SENT" && panel.display()->stateText(0) == "?", "SENT in the status row, ? on the tiles");
+  check(connected(ctl) && panel.display()->statusText().isEmpty() && panel.display()->stateText(0) == "?", "nothing sent: ? on the tiles, no NO ACK yet");
   auto box = [&panel]() -> QMessageBox *
   {
     for (QMessageBox *b : panel.window()->findChildren<QMessageBox *>())
@@ -215,12 +215,22 @@ void testFront()
     return;
   const QStringList letters = MnemonicCheck::window(box());
   check(letters.isEmpty(), "the question's Alt letters: " + letters.join("; "));
+  check(!box()->isModal(), "the window is not blocked: E-Stop takes a click");
+  // the emergency off, clicked while it asks: gone as Cancel
+  panel.emergencyStopKey()->click();
+  check(!box() && ctl.relayCard()->needsStart(), "E-Stop closes it, not started");
+  settle(400);
+  check(module.bytes == QByteArray(1, 0x0f), "and sends off: " + module.bytes.toHex(' '));
+  module.bytes.clear();
+  panel.activate(2);
   box()->button(QMessageBox::Cancel)->click();
   settle(400);
   check(module.bytes.isEmpty() && ctl.relayCard()->needsStart(), "Cancel: nothing sent");
   panel.activate(2);
   box()->findChild<QAbstractButton *>("ui_relayFresh")->click();
   check(waitFor([&] { return panel.display()->stateText(2) == "ON"; }, 4000) && module.relays == 0x04, "just plugged in: started, relay 3 on");
+  check(panel.display()->statusText() == "NO ACK" && OutputRegistry::instance().unconfirming() == QList<QObject *>({ ctl.relayCard() }),
+        "NO ACK now; its off is never confirmed");
   ctl.relayCard()->setArmed(true);
   panel.activate(0);
   check(!box() && waitFor([&] { return module.relays == 0x05; }, 2000), "then no such question any more");

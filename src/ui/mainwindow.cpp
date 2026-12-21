@@ -2468,14 +2468,21 @@ void MainWindow::warnNotOff(const QStringList &names)
                                                           .arg(names.join(", "))));
 }
 
-void MainWindow::showOffPending()
+QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
 {
-  // who has not said "off": the names as in the sidebar
+  // the names as in the sidebar
   QStringList names;
-  for (const QObject *device : OutputRegistry::instance().offPending())
+  for (const QObject *device : devices)
     for (const MeterController *ctl : m_session->controllers())
       if (ctl->outputDevice() == device)
         names << ctl->deviceName();
+  return names;
+}
+
+void MainWindow::showOffPending()
+{
+  // who has not said "off"
+  const QStringList names = outputNames(OutputRegistry::instance().offPending());
   m_offWarning->setVisible(!names.isEmpty());
   const QString text = tr("NOT CONFIRMED OFF: %1").arg(names.join(", "));
   if (names.isEmpty())
@@ -2549,7 +2556,11 @@ void MainWindow::createStatusBar()
   {
     m_offWarning->hide();
     m_offWarning->clear();
-    statusBar()->showMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
+    // one that never says so is not claimed to be off
+    if (const QStringList sent = outputNames(OutputRegistry::instance().unconfirming()); !sent.isEmpty())
+      statusBar()->showMessage(tr("Off sent, not confirmed: %1").arg(sent.join(", ")), 10000);
+    else
+      statusBar()->showMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
   });
   // one of several confirmed, closed or switched on again: no longer named
   auto refresh = [this]

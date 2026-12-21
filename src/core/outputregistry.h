@@ -39,6 +39,9 @@ public:
   /// The devices with an output asked off and not confirmed yet.
   QList<QObject *> offPending() const;
   static constexpr int kConfirmMs = 2500;
+  /// The devices whose off is sent only, never confirmed
+  /// (OutputDevice::confirmsOff()); allOffConfirmed() counts them too.
+  QList<QObject *> unconfirming() const;
 
 Q_SIGNALS:
   /// Every output of allOff() read back as off, of @p devices devices.
