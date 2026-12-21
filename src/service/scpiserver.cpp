@@ -331,6 +331,7 @@ void ScpiServer::clientLeft(QTcpSocket *socket)
   const bool known = m_clients.removeAll(socket) > 0;
   if (!local && !known)
     return;
+  m_saving.remove(quintptr(socket));
   clientGone(quintptr(socket));   // what it switched on goes off
   release(socket);
   if (known)
@@ -340,7 +341,8 @@ void ScpiServer::clientLeft(QTcpSocket *socket)
 void ScpiServer::onReadyRead(QTcpSocket *socket)
 {
   // called again while one of its commands waits (*OPC?): the loop below goes on with the rest
-  if (m_serving.contains(socket) || (!m_clients.contains(socket) && !m_localClients.contains(socket)))
+  if (m_serving.contains(socket) || m_saving.contains(quintptr(socket)) ||
+      (!m_clients.contains(socket) && !m_localClients.contains(socket)))
     return;
   m_serving.insert(socket);
   const auto served = qScopeGuard([this, socket] { m_serving.remove(socket); });
@@ -403,6 +405,8 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
       return;
     if (!response.isEmpty() && !m_leaving.contains(quintptr(socket)))
       socket->write(response);
+    if (m_saving.contains(quintptr(socket)))
+      return;   // its next line when the file is there (saveRecording)
   }
   if (m_leaving.contains(quintptr(socket)))
     clientLeft(socket);
@@ -602,8 +606,10 @@ QByteArray ScpiServer::process(const QByteArray &message)
 
   QStringList prefix;
   qsizetype size = 0;
+  qsizetype left = units.size();
   for (const QString &unitRaw : units)
   {
+    m_unitsAfter = --left;
     if (size > ScpiEndpoint::kMaxAnswers)
     {
       pushError(-223, "Too much data; ask in several messages");
@@ -2177,6 +2183,43 @@ QString ScpiServer::saveRecording(const QString &name, bool raw)
     QString error;
   };
   const auto saved = std::make_shared<Saved>();
+  // a client on a socket with nothing after it in the line: its next line
+  // waits, without a loop of its own here. Nested loops end in turn only, a
+  // short save begun first would answer after a longer one begun meanwhile
+  QTcpSocket *socket = nullptr;
+  for (QTcpSocket *c : std::as_const(m_clients) + m_localClients)
+    if (quintptr(c) == m_client)
+      socket = c;
+  if (socket && m_unitsAfter == 0)
+  {
+    const quintptr client = m_client;
+    m_saving.insert(client);
+    const auto closed = std::make_shared<QMetaObject::Connection>();
+    auto finish = [server = QPointer<ScpiServer>(this), socket = QPointer<QTcpSocket>(socket), client, saved,
+                   closed](const QString &error)
+    {
+      if (std::exchange(saved->done, true))
+        return;
+      QObject::disconnect(*closed);
+      // a client gone has left m_saving already (and its address may be another's now)
+      if (!server || !socket)
+        return;
+      server->m_saving.remove(client);
+      if (!error.isEmpty())
+      {
+        const QScopedValueRollback current(server->m_client, client);
+        server->pushError(error.section(',', 0, 0).toInt(), error.section(',', 1));
+      }
+      QTimer::singleShot(0, socket, [server, socket] {
+        if (server && socket)
+          server->onReadyRead(socket);
+      });
+    };
+    // the device may close while it is written
+    *closed = connect(&dev(), &QObject::destroyed, socket, [finish] { finish(QStringLiteral("-241,Hardware missing; the device was closed")); });
+    dev().m_sources.saveRecording(name, raw, finish);
+    return {};
+  }
   QEventLoop loop;
   // the device may close while we wait: it is not touched afterwards
   connect(&dev(), &QObject::destroyed, &loop, &QEventLoop::quit);

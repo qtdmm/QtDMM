@@ -526,6 +526,67 @@ int main(int argc, char **argv)
   }
   s.stop();
 
+  // QTDMM:REC:SAVE waits for its file, the other clients go on: a short save
+  // begun first answers when it is done, not when a longer one after it is
+  {
+    ScpiServer saver;
+    ScpiDevice saverDev;
+    ScpiServer::Sources src;
+    src.saveRecording = [](const QString &name, bool, const std::function<void(const QString &)> &done)
+    {
+      QTimer::singleShot(name == "long" ? 1500 : 100, [done, name]
+                         { done(name == "taken" ? QStringLiteral("-257,File name error; written already") : QString()); });
+    };
+    saverDev.setSources(src);
+    saver.addDevice(&saverDev);
+    check(saver.start(QHostAddress::LocalHost, 0), "saver listens");
+    QTcpSocket first, second;
+    first.connectToHost(QHostAddress::LocalHost, saver.port());
+    second.connectToHost(QHostAddress::LocalHost, saver.port());
+    check(first.waitForConnected(2000) && second.waitForConnected(2000), "two clients");
+    QElapsedTimer t;
+    t.start();
+    first.write("QTDMM:REC:SAVE short\n*OPC?\n");
+    first.flush();
+    QTest::qWait(20);
+    second.write("QTDMM:REC:SAVE long\n*OPC?\n");
+    second.flush();
+    QByteArray a, b;
+    qint64 firstAt = -1, secondAt = -1;
+    while ((firstAt < 0 || secondAt < 0) && t.elapsed() < 5000)
+    {
+      QTest::qWait(10);
+      a += first.readAll();
+      b += second.readAll();
+      if (firstAt < 0 && a.contains('\n'))
+        firstAt = t.elapsed();
+      if (secondAt < 0 && b.contains('\n'))
+        secondAt = t.elapsed();
+    }
+    check(firstAt >= 0 && firstAt < 1000 && secondAt >= 1400,
+          QString("the short save answers at once: after %1 ms, the long one after %2 ms").arg(firstAt).arg(secondAt));
+    // its error is this client's, in the queue before the next line runs
+    first.write("QTDMM:REC:SAVE taken\nSYST:ERR?\n");
+    first.flush();
+    QByteArray err;
+    for (int i = 0; i < 100 && !err.contains('\n'); ++i)
+    {
+      QTest::qWait(10);
+      err += first.readAll();
+    }
+    check(err.startsWith("-257,"), "the error of a save, to its client: " + QString::fromUtf8(err));
+    second.write("SYST:ERR?\n");
+    second.flush();
+    QByteArray none;
+    for (int i = 0; i < 100 && !none.contains('\n'); ++i)
+    {
+      QTest::qWait(10);
+      none += second.readAll();
+    }
+    check(none.startsWith("0,"), "not the other client's: " + QString::fromUtf8(none));
+    saver.stop();
+  }
+
   // --- 6. mDNS responder: the answer to a browse ---
   MdnsResponder responder;
   // The answer is built without touching the network. start() is only needed
