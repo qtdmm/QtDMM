@@ -280,8 +280,9 @@ public:
   /// (OwonBLE: modelsFromInfo()).
   virtual bool tellsModel() const { return false; }
   /// True after a decode() that gave nothing because the frame repeats the
-  /// reading before (a meter polled faster than it measures, OpenOSC): no
-  /// new reading, but no error either.
+  /// reading before (a meter polled faster than it measures, OpenOSC) or
+  /// only acknowledges a command (a relay card): no new reading, but no
+  /// error either.
   bool repeated() const { return m_repeated; }
   /// The meter chosen (DMMInfo::model), for a protocol whose models read a
   /// frame differently; set before the first frame, from the GUI thread.

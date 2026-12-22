@@ -120,6 +120,20 @@ OutputGuard::OutputGuard(DeviceSession *session, QStatusBar *bar)
   };
   connect(outputs, &OutputRegistry::changed, this, refresh);
   connect(outputs, &OutputRegistry::offPendingChanged, this, refresh);
+  // what a SCPI client that left had switched on: also said to be off only once it is
+  const ScpiServer *scpi = session->host()->scpi();
+  connect(scpi, &ScpiServer::remoteOutputsGoing, this, [this](int n)
+          { showMessage(tr("A script disconnected: switching %n output(s) it switched on off ...", nullptr, n), 8000, true); });
+  connect(scpi, &ScpiServer::remoteOutputsOff, this, [this](int n)
+  {
+    if (m_remote)   // not over what the emergency off said meanwhile
+      showMessage(tr("A script disconnected: %n output(s) it switched on are off", nullptr, n), 8000, true);
+  });
+  connect(scpi, &ScpiServer::remoteOutputsLate, this, [this]
+  {
+    showPending();
+    endMessage();
+  });
   // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
   qApp->installEventFilter(new EmergencyKey([this] { allOff(); }, this));
 }
@@ -257,9 +271,10 @@ QStringList OutputGuard::namesOf(const QList<QObject *> &devices) const
   return names;
 }
 
-void OutputGuard::showMessage(const QString &text, int ms)
+void OutputGuard::showMessage(const QString &text, int ms, bool remote)
 {
   m_message = text;
+  m_remote = remote;
   m_bar->showMessage(text, ms);
 }
 

@@ -157,10 +157,12 @@ void testModels()
   QList<quint32> states;
   QObject::connect(&d, &DecoderDevantech::relayStates, &d, [&states](quint32 bits) { states << bits; });
   const auto reading = d.decode(QByteArray::fromHex("05"), 0);
+  check(!d.repeated(), "a reading is one");
   check(states == QList<quint32>({ 5 }) && reading && reading->channels.size() == 8 && reading->channels[2].dval == 1
           && reading->channels[1].dval == 0,
         "outputs 1 and 3 on: values 1 0 1 0 ...");
   check(!d.decode(QByteArray::fromHex("05"), 0) && d.outOfStep(), "an answer not asked for: out of step");
+  check(!d.repeated(), "and that is an error");
   check(d.pollRequest().isEmpty() && states.size() == 1, "nothing asked until connected anew");
   d.connectionClosed();
   check(!d.outOfStep(), "a new connection: in step");
@@ -193,7 +195,7 @@ void testModels()
   off.queueOff(0, false);
   off.queueOff(1, false);
   check(off.urgentRequest().toHex(' ') == "21 01 00", "R7 may be on: one by one");
-  off.decode(QByteArray::fromHex("0000"), 0);   // both done
+  check(!off.decode(QByteArray::fromHex("0000"), 0) && off.repeated(), "\"done\" alone: no reading, and no error (E1)");   // both done
   answer("24", "02");                           // R7 did not go on
   off.queueOff(2, false);
   check(off.urgentRequest().toHex() == "2300", "none other on: all at once");

@@ -2594,26 +2594,78 @@ void ScpiServer::releaseOutputs()
     outputsOffOf(client);
 }
 
+void ScpiServer::tellWhenOff(const QList<std::pair<QPointer<OutputDevice>, int>> &outputs)
+{
+  // "off" can be said of all or of none; one it cannot be said of (closed,
+  // never confirms, on again) does not end the wait for the others: one of
+  // them that stays silent is late all the same
+  auto sayable = std::make_shared<bool>(true);
+  auto pending = [outputs, sayable]
+  {
+    bool waits = false;
+    for (const auto &[device, ch] : outputs)
+      if (device && device->offPendingChannels().contains(ch))
+        waits = true;
+      else if (!device || device->outputOn(ch))
+        *sayable = false;
+    return waits;
+  };
+  for (const auto &[device, ch] : outputs)
+    if (!device->confirmsOff())
+      *sayable = false;
+  auto tell = [this, sayable, count = int(outputs.size())]
+  {
+    if (*sayable)
+      Q_EMIT remoteOutputsOff(count);
+  };
+  if (!pending())   // a simulated one at once
+    return tell();
+  auto *timer = new QTimer(this);
+  // asked on again: it is not pending any more and may not read as on yet
+  for (const auto &[device, ch] : outputs)
+    if (device)
+      connect(device, &OutputDevice::onRequested, timer, [sayable, ch = ch](int on)
+      {
+        if (on == ch)
+          *sayable = false;
+      });
+  connect(timer, &QTimer::timeout, this, [this, timer, pending, tell, left = kOffConfirmMs / kOffLookMs]() mutable
+  {
+    const bool waits = pending();
+    if (waits && --left > 0)
+      return;
+    timer->stop();
+    timer->deleteLater();
+    if (waits)
+      Q_EMIT remoteOutputsLate();
+    else
+      tell();
+  });
+  timer->start(kOffLookMs);
+}
+
 void ScpiServer::outputsOffOf(quintptr client)
 {
   if (!m_remote.contains(client))
     return;
   const Remote r = m_remote.take(client);
-  int off = 0;
+  QList<std::pair<QPointer<OutputDevice>, int>> off;
   if (!r.hold)
     for (const auto &[device, ch] : r.on)
     {
       // off is always allowed, as the emergency off; also when it does not
       // read back as on yet: the "on" may still be on its way (R26-04)
       if (auto *out = qobject_cast<OutputDevice *>(device.data()))
+      {
         out->switchOff(ch);
-      else
-        continue;
-      ++off;
+        off << std::pair{ QPointer<OutputDevice>(out), ch };
+      }
     }
   Q_EMIT remoteClientsChanged(remoteClients());
-  if (off > 0)
-    Q_EMIT remoteOutputsOff(off);
+  if (off.isEmpty())
+    return;
+  Q_EMIT remoteOutputsGoing(int(off.size()));
+  tellWhenOff(off);
 }
 
 QString ScpiServer::defineAlarm(const Command &cmd, bool &isQuery)

@@ -158,16 +158,117 @@ void testEnd()
   check(guard.endRemoteControl() == QStringList({ "Bench supply" }), "an off not confirmed: named");
 }
 
+/// A SCPI client goes: what it switched on is said to be off once it is (E2).
+void testClientGone()
+{
+  FakeSupply fake;
+  Bench bench;
+  QStatusBar bar;
+  bar.show();
+  OutputGuard guard(&bench.session, &bar);
+  bar.addPermanentWidget(guard.warning());
+  ScpiServer *scpi = bench.session.host()->scpi();
+  scpi->setOutputControl(true);
+  const QString id = bench.open("Bench supply", fake);
+  const ScpiEndpoint ep = scpi->endpoint();
+  auto onBy = [&](int client)
+  {
+    ep.run("INST:SEL \"Bench supply\";:OUTP ON", client);
+    return waitFor([&] { return fake.output && bench.supply(id)->outputOn(0); }, 6000);
+  };
+  check(onBy(11), "switched on by a client");
+  ep.gone(11);
+  check(bar.currentMessage().startsWith("A script disconnected: switching 1"), "gone: asked, not claimed: " + bar.currentMessage());
+  check(waitFor([&] { return bar.currentMessage().endsWith("are off"); }, 2400) && !fake.output, "off, then said so: " + bar.currentMessage());
+
+  check(onBy(12), "on by the next one");
+  fake.silent = true;
+  ep.gone(12);
+  bool claimed = false;
+  check(waitFor([&] { claimed = claimed || bar.currentMessage().endsWith("are off"); return !guard.warning()->isHidden(); }, ScpiServer::kOffConfirmMs + 1500)
+          && !claimed && fake.output && guard.warning()->fullText().contains("Bench supply"),
+        "silent: never said to be off, but named in red: " + guard.warning()->fullText());
+  fake.silent = false;
+  check(waitFor([&] { return guard.warning()->isHidden(); }, 9000) && !fake.output, "it hears again: off, the field goes");
+}
+
+/// Two outputs of a client that left, and what may not be said of them.
+void testClientGoneMixed()
+{
+  FakeSupply first, second;
+  Bench bench;
+  QStatusBar bar;
+  bar.show();
+  OutputGuard guard(&bench.session, &bar);
+  bar.addPermanentWidget(guard.warning());
+  ScpiServer *scpi = bench.session.host()->scpi();
+  scpi->setOutputControl(true);
+  QString a = bench.open("First", first);
+  const QString b = bench.open("Second", second);
+  const ScpiEndpoint ep = scpi->endpoint();
+  auto claimed = [&bar] { return bar.currentMessage().endsWith("are off"); };
+  auto bothOn = [&](int client)
+  {
+    ep.run("INST:SEL \"First\";:OUTP ON", client);
+    ep.run("INST:SEL \"Second\";:OUTP ON", client);
+    return waitFor([&] { return bench.supply(a)->outputOn(0) && bench.supply(b)->outputOn(0); }, 6000);
+  };
+
+  // one goes on again, the other is silent: that one is named all the same
+  check(bothOn(21), "both on");
+  second.silent = true;
+  ep.gone(21);
+  bench.supply(a)->requestOutput(0, true);
+  bool said = false;
+  check(waitFor([&] { said = said || claimed(); return !guard.warning()->isHidden(); }, ScpiServer::kOffConfirmMs + 1500)
+          && guard.warning()->fullText() == "NOT CONFIRMED OFF: Second" && !said,
+        "one on again, one silent: named: " + guard.warning()->fullText());
+  second.silent = false;
+  check(waitFor([&] { return guard.warning()->isHidden() && !second.output; }, 9000), "it hears again");
+
+  // the same with one closed meanwhile
+  check(bothOn(22), "both on again");
+  second.silent = true;
+  ep.gone(22);
+  bench.session.close(a);
+  said = false;
+  check(waitFor([&] { said = said || claimed(); return !guard.warning()->isHidden(); }, ScpiServer::kOffConfirmMs + 1500) && !said,
+        "one closed, one silent: named: " + guard.warning()->fullText());
+  second.silent = false;
+  check(waitFor([&] { return guard.warning()->isHidden() && !second.output; }, 9000), "it hears again, too");
+
+  // the next client switches it on before the first "on" was read back
+  second.delay = 250;
+  ep.run("INST:SEL \"Second\";:OUTP ON", 23);
+  ep.gone(23);
+  ep.run("INST:SEL \"Second\";:OUTP ON", 24);
+  said = false;
+  waitFor([&] { said = said || claimed(); return bench.supply(b)->outputOn(0); }, 6000);
+  check(!said && second.output, "on again at once: not said to be off: " + bar.currentMessage());
+
+  // the emergency off comes in between: its word stays
+  ep.gone(24);
+  guard.allOff();
+  check(waitFor([&] { return bar.currentMessage() == "All outputs off"; }, 5000), "the emergency off: " + bar.currentMessage());
+  waitFor([] { return false; }, 200);
+  check(bar.currentMessage() == "All outputs off", "and it stays: " + bar.currentMessage());
+}
+
 /// The window goes: the status bar first, the devices after it.
 void testLifetime()
 {
   FakeSupply fake;
   Bench bench;
   auto *bar = new QStatusBar;
-  new OutputGuard(&bench.session, bar);
+  auto *guard = new OutputGuard(&bench.session, bar);
   const QString id = bench.open("Bench supply", fake);
   check(bench.on(id, fake), "on");
+  // with the red field shown: what the device says next would refresh it
+  fake.silent = true;
+  guard->allOff();
+  check(waitFor([&] { return guard->warning()->isVisibleTo(bar); }, OutputRegistry::kConfirmMs + 1500), "the red field is shown");
   delete bar;
+  fake.silent = false;
   QWidget w;
   ctrlPause(&w);
   bench.supply(id)->switchOff(0);
@@ -184,6 +285,8 @@ int main(int argc, char **argv)
   testEmergencyOff();
   testClosing();
   testEnd();
+  testClientGone();
+  testClientGoneMixed();
   testLifetime();
   if (failed == 0)
     qInfo() << "All output guard tests passed.";

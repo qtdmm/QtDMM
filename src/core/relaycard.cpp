@@ -67,6 +67,9 @@ bool RelayCard::dropsWithAllOff(int ch) const
 
 void RelayCard::startRelay(int ch, bool on)
 {
+  // away: nobody can answer. The off waits (offPending()), it has not failed
+  if (!on && !m_states[ch].connected)
+    return;
   // an off is repeated until confirmed: its deadline runs from the first one
   const Setting &s = m_states[ch].relay;
   const bool again = !on && s.requested == 0 && (s.state == SetState::Pending || s.state == SetState::Failed || m_offHeld);
