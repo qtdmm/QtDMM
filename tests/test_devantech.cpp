@@ -449,6 +449,16 @@ void testLargerCard()
   check(waitFor([&] { return card.outputs == 0 && !relays->offPending(); }, 8000)
           && card.commands == QList<QByteArray>({ "23 00" }),
         "the emergency off: R5 off too: " + card.commands.join(", "));
+  // R31-04: R2 hidden and off, so one off only: still the command for all
+  RelayCard::ChannelSettings two = relays->settings(1);
+  two.shown = false;
+  relays->setSettings(1, two);
+  card.outputs = 0x11;
+  check(waitFor([&] { return relays->outputOn(0); }, 4000), "R1 on again, R5 too");
+  card.commands.clear();
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return card.outputs == 0 && !relays->offPending(); }, 8000) && card.commands.contains("23 00"),
+        "one off only: R5 off too: " + card.commands.join(", "));
   ctl.dmm()->close();
 }
 

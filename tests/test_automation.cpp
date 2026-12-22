@@ -373,6 +373,15 @@ private slots:
     QVERIFY(!PythonGenerator().generate(m).contains("nan"));
   }
 
+  // R31 N4: a dropdown value not its own keeps the default when loaded
+  void foreignDropdownLoaded()
+  {
+    BlockModel m(&m_registry);
+    const QByteArray json = R"({"format": 1, "blocks": [{"type": "controls_break", "x": 0, "y": 0, "fields": {"FLOW": "pass\nimport os"}}]})";
+    QVERIFY(m.fromJson(QJsonDocument::fromJson(json).object()));
+    QCOMPARE(m.toJson().value("blocks").toArray().at(0).toObject().value("fields").toObject().value("FLOW").toString(), QString("break"));
+  }
+
   void typeCheck()
   {
     BlockModel m(&m_registry);

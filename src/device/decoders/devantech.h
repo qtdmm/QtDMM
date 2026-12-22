@@ -112,6 +112,9 @@ private:
   const Model *m_chosen = nullptr;   ///< the model set; m_model is the card's own (0x10)
   /// The output bits of the card that the model chosen does not have.
   quint32 extraBits() const;
+  /// Whether one of those is on, or not known yet.
+  bool    extrasOn() const;
+  mutable bool m_emergency = false;   ///< an E-Stop on a larger card: the command for all (R31-04)
   mutable QMutex m_mutex;
   QString m_password;
   mutable QQueue<Request> m_writes;

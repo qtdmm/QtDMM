@@ -153,7 +153,10 @@ void DecoderDevantech::queueOff(int bit, bool dropWrites)
   // again: the offs repeated until confirmed (OffKeeper) must leave room
   // for the read that confirms them
   const bool waiting = std::any_of(m_urgent.cbegin(), m_urgent.cend(), [bit](const Request &r) { return r.bit == bit; });
-  if (!waiting && now() - m_offSent.value(bit, -kOffAgainMs) >= kOffAgainMs)
+  // the emergency off of a larger card whose extra relays are on goes at
+  // once, with the command for all (R31-04)
+  m_emergency = m_emergency || (dropWrites && extrasOn());
+  if (!waiting && (now() - m_offSent.value(bit, -kOffAgainMs) >= kOffAgainMs || m_emergency))
     m_urgent.enqueue({ Asked::Relay, bit, relayRequest(bit, false) });
 }
 
@@ -173,6 +176,7 @@ QByteArray DecoderDevantech::urgentRequest() const
       m_offSent[r.bit] = now();
     m_urgent.clear();
     m_allOffTried = off.bits;
+    m_emergency = false;
   }
   else
   {
@@ -185,7 +189,9 @@ QByteArray DecoderDevantech::urgentRequest() const
 
 std::optional<DecoderDevantech::Request> DecoderDevantech::allOffAtOnce() const
 {
-  if (m_urgent.size() < 2)
+  // one off only: the command for it, but the one for all while relays
+  // only the card has are on (R31-04)
+  if (m_urgent.size() < 2 && !m_emergency)
     return std::nullopt;
   quint32 wanted = 0;
   for (const Request &r : std::as_const(m_urgent))
@@ -200,6 +206,12 @@ std::optional<DecoderDevantech::Request> DecoderDevantech::allOffAtOnce() const
     if (const quint32 b = 1u << bit; !(wanted & b) && (!m_outputsKnown || ((m_outputs | m_sentOn) & b)))
       return std::nullopt;
   return Request { Asked::Relay, -1, allOffRequest(*m_model), 0, wanted | extraBits() };
+}
+
+bool DecoderDevantech::extrasOn() const
+{
+  const quint32 extra = extraBits();
+  return extra && (!m_outputsKnown || ((m_outputs | m_sentOn) & extra));
 }
 
 quint32 DecoderDevantech::extraBits() const
@@ -220,6 +232,7 @@ void DecoderDevantech::connectionClosed()
   m_asked.clear();
   m_offSent.clear();
   m_allOffTried = 0;
+  m_emergency = false;
   m_sentOn = 0;
   m_unfit = false;
   m_readDue = false;

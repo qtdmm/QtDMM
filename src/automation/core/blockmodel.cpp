@@ -419,8 +419,17 @@ Block *BlockModel::blockFromJson(const QJsonObject &o, QString *error)
   }
   const QJsonObject f = o.value("fields").toObject();
   for (auto it = f.begin(); it != f.end(); ++it)
-    if (b->fields.contains(it.key()))
-      b->fields.insert(it.key(), it.value().toString());
+  {
+    if (!b->fields.contains(it.key()))
+      continue;
+    const QString v = it.value().toString();
+    // a dropdown keeps its default for a value not its own: the tile shows
+    // what the Python does (R31 N4)
+    if (const BlockElement *e = b->def->element(it.key()); e && e->fieldKind == BlockElement::Dropdown
+        && std::none_of(e->options.cbegin(), e->options.cend(), [&v](const auto &option) { return option.second == v; }))
+      continue;
+    b->fields.insert(it.key(), v);
+  }
   const QJsonObject in = o.value("inputs").toObject();
   for (auto it = in.begin(); it != in.end(); ++it)
     if (Block *c = blockFromJson(it.value().toObject(), error))

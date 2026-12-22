@@ -2429,8 +2429,12 @@ QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &de
     if (!device)
       continue;
     // one that is away and was off when last seen has nothing to confirm
+    // a hidden output that is on counts too (R31-05)
     const QList<int> shown = device->shownChannels();
-    if (std::none_of(shown.cbegin(), shown.cend(), [device](int ch) { return device->isConnected(ch) || device->outputOn(ch); }))
+    bool reach = false;
+    for (int ch = 0; ch < device->channelCount() && !reach; ++ch)
+      reach = device->offReaches(ch) && (device->outputOn(ch) || (shown.contains(ch) && device->isConnected(ch)));
+    if (!reach)
       continue;
     asked << Asked{ ctl->deviceName(), device };
     device->allOff(everyOne);
@@ -2476,9 +2480,11 @@ void MainWindow::removeFromBench(const QString &id)
   {
     if (!device)
       return false;
-    const QList<int> shown = device->shownChannels();
-    return std::any_of(shown.cbegin(), shown.cend(),
-                       [device, &goingOff](int ch) { return device->outputOn(ch) && !goingOff.contains(ch); });
+    // every channel: one hidden while on goes on without QtDMM too (R31-05)
+    for (int ch = 0; ch < device->channelCount(); ++ch)
+      if (device->outputOn(ch) && !goingOff.contains(ch))
+        return true;
+    return false;
   };
   QStringList notOff;
   if (isOn(ctl->outputDevice()))
