@@ -558,7 +558,14 @@ static void testSettles()
   for (int width = 610; width <= 650; width += 2)
   {
     area.resize(width, 760);
-    QTest::qWait(30);
+    // until it is still (a slow runner, TSan: R32 N2), at most a second
+    QRect last = wins[2]->geometry();
+    for (int still = 0, t = 0; still < 3 && t < 1000; t += 10)
+    {
+      QTest::qWait(10);
+      still = wins[2]->geometry() == last ? still + 1 : 0;
+      last = wins[2]->geometry();
+    }
     const QRect first = wins[2]->geometry();
     int moved = 0;
     for (int i = 0; i < 5; ++i)

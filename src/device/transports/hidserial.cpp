@@ -393,13 +393,8 @@ qint64 HIDSerialDevice::writeData(const char *data, qint64 len)
     const QByteArray report = packWrite(m_chip, QByteArray(data + pos, static_cast<int>(qMin(step, len - pos))));
     if (report.isEmpty())
       return len;   // nothing to send on this cable, but not an error
-    const int res = hid_write(m_handle, reinterpret_cast<const unsigned char *>(report.constData()), report.size());
-    qCDebug(lcHid) << "write" << report.toHex(' ') << "->" << res;
-    if (res < 0)
-    {
-      qWarning() << "HID: write failed:" << QString::fromWCharArray(hid_error(m_handle));
-      return -1;
-    }
+    // the reader thread sends it: only it touches the handle (R32-01)
+    m_reader.write(report);
   }
   return len;
 };

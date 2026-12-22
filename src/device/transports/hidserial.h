@@ -106,7 +106,7 @@ protected:
   QString m_openError;   ///< why the cable could not be opened (errorString() after open())
   int m_reportsSeen = 0;
   bool m_dataSeen = false;
-  hid_device *m_handle = nullptr;   ///< owned by the reader once it runs
+  hid_device *m_handle = nullptr;   ///< owned by the reader once it runs: not used here then
   HidReaderThread m_reader;
 
   qint64 readData(char *data, qint64 maxSize)  override;
