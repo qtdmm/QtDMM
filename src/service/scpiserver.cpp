@@ -2594,26 +2594,63 @@ void ScpiServer::releaseOutputs()
     outputsOffOf(client);
 }
 
+void ScpiServer::tellWhenOff(const QList<std::pair<QPointer<OutputDevice>, int>> &outputs)
+{
+  // looks until all have confirmed it, it can no longer be said, or it is late
+  auto look = [this, outputs]
+  {
+    bool pending = false;
+    for (const auto &[device, ch] : outputs)
+    {
+      if (!device || !device->confirmsOff())
+        return true;
+      if (device->offPendingChannels().contains(ch))
+        pending = true;
+      else if (device->outputOn(ch))
+        return true;   // on again
+    }
+    if (!pending)
+      Q_EMIT remoteOutputsOff(int(outputs.size()));
+    return !pending;
+  };
+  if (look())   // a simulated one at once
+    return;
+  auto *timer = new QTimer(this);
+  connect(timer, &QTimer::timeout, this, [this, timer, look, left = kOffConfirmMs / kOffLookMs]() mutable
+  {
+    const bool over = look();
+    if (!over && --left > 0)
+      return;
+    timer->stop();
+    timer->deleteLater();
+    if (!over)
+      Q_EMIT remoteOutputsLate();
+  });
+  timer->start(kOffLookMs);
+}
+
 void ScpiServer::outputsOffOf(quintptr client)
 {
   if (!m_remote.contains(client))
     return;
   const Remote r = m_remote.take(client);
-  int off = 0;
+  QList<std::pair<QPointer<OutputDevice>, int>> off;
   if (!r.hold)
     for (const auto &[device, ch] : r.on)
     {
       // off is always allowed, as the emergency off; also when it does not
       // read back as on yet: the "on" may still be on its way (R26-04)
       if (auto *out = qobject_cast<OutputDevice *>(device.data()))
+      {
         out->switchOff(ch);
-      else
-        continue;
-      ++off;
+        off << std::pair{ QPointer<OutputDevice>(out), ch };
+      }
     }
   Q_EMIT remoteClientsChanged(remoteClients());
-  if (off > 0)
-    Q_EMIT remoteOutputsOff(off);
+  if (off.isEmpty())
+    return;
+  Q_EMIT remoteOutputsGoing(int(off.size()));
+  tellWhenOff(off);
 }
 
 QString ScpiServer::defineAlarm(const Command &cmd, bool &isQuery)

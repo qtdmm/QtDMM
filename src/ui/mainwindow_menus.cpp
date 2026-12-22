@@ -754,10 +754,6 @@ void MainWindow::createStatusBar()
     m_remoteLabel->setText(tr("Remote control: %n script(s)", nullptr, n));
     m_remoteLabel->setVisible(n > 0);
   });
-  connect(scpi, &ScpiServer::remoteOutputsOff, this, [this](int n)
-  {
-    statusBar()->showMessage(tr("A script disconnected: %n output(s) it switched on are off", nullptr, n), 8000);
-  });
 
   // the emergency off, with the red field of those that did not confirm it
   m_guard = new OutputGuard(m_session, statusBar());

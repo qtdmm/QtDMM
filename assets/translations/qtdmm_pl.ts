@@ -2811,27 +2811,27 @@
         <translation>nadal włączone: %1. Ta karta to %2, a nie wybrany model</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="422"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="428"/>
         <source>%1, hardware %2, firmware %3</source>
         <translation>%1, sprzęt %2, firmware %3</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="423"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="429"/>
         <source>unknown card %1</source>
         <translation>nieznana karta %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="452"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="458"/>
         <source>the card refused the password; it is set in the device&apos;s settings</source>
         <translation>karta odrzuciła hasło; jest ono w ustawieniach urządzenia</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="453"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="459"/>
         <source>the card wants its TCP/IP password; enter it in the device&apos;s settings</source>
         <translation>karta wymaga hasła TCP/IP; wpisuje się je w ustawieniach urządzenia</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/devantech.cpp" line="454"/>
+        <location filename="../../src/device/decoders/devantech.cpp" line="460"/>
         <source>the card refused it</source>
         <translation>karta to odrzuciła</translation>
     </message>
@@ -7747,12 +7747,12 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
         <translation>&amp;Ciemny</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="935"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="931"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Full screen&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the whole screen for the instruments, e.g. on a lab monitor. The same key again returns to the normal window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Pełny ekran&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Wykorzystaj cały ekran na przyrządy, np. na monitorze laboratoryjnym. Ponowne naciśnięcie tego samego klawisza przywraca zwykłe okno.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="995"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="991"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Copy graph image&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Puts a picture of the graph on the clipboard, ready to paste into a report or a chat.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Kopiuj wykres jako obraz&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Umieszcza obraz wykresu w schowku, gotowy do wklejenia do raportu lub czatu.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
@@ -7785,10 +7785,10 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
         <location filename="../../src/ui/mainwindow.cpp" line="710"/>
         <location filename="../../src/ui/mainwindow.cpp" line="711"/>
         <location filename="../../src/ui/mainwindow_menus.cpp" line="462"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1127"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1225"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1231"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1238"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1123"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1221"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1227"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1234"/>
         <source>S&amp;ources...</source>
         <translation>Ź&amp;ródła...</translation>
     </message>
@@ -7833,7 +7833,7 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1299"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1325"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1321"/>
         <source>&amp;Hide view</source>
         <translation>&amp;Ukryj widok</translation>
     </message>
@@ -7923,92 +7923,92 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
         <translation>Połączone: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="912"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="908"/>
         <source>&amp;Log...</source>
         <translation>Dz&amp;iennik...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="914"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="910"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Log&lt;/span&gt;&lt;/p&gt;&lt;p&gt;What QtDMM did: errors, connection states and messages of the program, with the levels to show, a search and the export to attach to a report.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Dziennik&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Co robił QtDMM: błędy, stany połączeń i komunikaty programu, z wyborem poziomów, wyszukiwaniem i eksportem do dołączenia do zgłoszenia.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="931"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="927"/>
         <source>&amp;Full screen</source>
         <translation>Pełny &amp;ekran</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="940"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="936"/>
         <source>Hide &amp;toolbar</source>
         <translation>Ukryj pa&amp;sek narzędzi</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="944"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="940"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Hide toolbar&lt;/span&gt;&lt;/p&gt;&lt;p&gt;More room for the instruments. The menu stays at hand with F7, the same key again brings the toolbar back.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Ukryj pasek narzędzi&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Więcej miejsca na przyrządy. Menu pozostaje pod ręką pod klawiszem F7, ten sam klawisz ponownie przywraca pasek narzędzi.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="955"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="951"/>
         <source>Zoom &amp;in</source>
         <translation>Pow&amp;iększ</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="963"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="959"/>
         <source>Zoom &amp;out</source>
         <translation>Po&amp;mniejsz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="971"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="967"/>
         <source>Show &amp;whole recording</source>
         <translation>Pokaż &amp;całe nagranie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="980"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="976"/>
         <source>&amp;Note in the graph...</source>
         <translation>&amp;Notatka na wykresie...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="983"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="979"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Note in the graph&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sets a note at the newest reading: a flag with its title under the graph, its text on a click. In the graph&apos;s context menu also where you clicked; N in the graph does the same.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Notatka na wykresie&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Dodaje notatkę przy najnowszym odczycie: chorągiewkę z tytułem pod wykresem, tekst po kliknięciu. W menu kontekstowym wykresu także w klikniętym miejscu; N na wykresie robi to samo.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="992"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="988"/>
         <source>Cop&amp;y graph image</source>
         <translation>Kopi&amp;uj wykres jako obraz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1020"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1016"/>
         <source>Meter</source>
         <translation>Miernik</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1020"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1016"/>
         <source>Recording and graph</source>
         <translation>Rejestracja i wykres</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1020"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1016"/>
         <source>Windows</source>
         <translation>Okna</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1021"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1017"/>
         <source>Settings and help</source>
         <translation>Ustawienia i pomoc</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1024"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1020"/>
         <source>Record / Stop</source>
         <translation>Rejestruj / Zatrzymaj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1036"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1032"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1037"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1033"/>
         <source>Recording settings</source>
         <translation>Ustawienia rejestracji</translation>
     </message>
@@ -8049,12 +8049,12 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1299"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1325"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1321"/>
         <source>&amp;Close window</source>
         <translation>&amp;Zamknij okno</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1359"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1355"/>
         <source>&amp;Alarms...</source>
         <translation>&amp;Alarmy...</translation>
     </message>
@@ -8129,12 +8129,12 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
         <translation>Eksport nie powiódł się: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1058"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1054"/>
         <source>Save &amp;as...</source>
         <translation>Z&amp;apisz jako...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1059"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1055"/>
         <source>&amp;Print...</source>
         <translation>&amp;Drukuj...</translation>
     </message>
@@ -8149,7 +8149,7 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
         <translation>Skalowalna grafika wektorowa (*.svg)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1176"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1172"/>
         <source>D&amp;ata</source>
         <translation>&amp;Dane</translation>
     </message>
@@ -8280,42 +8280,42 @@ Brak uprawnień? Karta przekaźników wymaga reguły udev programu QtDMM (pokazu
         <translation>Urządzenia: pokaż lub ukryj pasek boczny z Moimi urządzeniami i otwartymi urządzeniami</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1280"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1276"/>
         <source>Hide &amp;controls</source>
         <translation>Ukryj &amp;przyciski</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1084"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1080"/>
         <source>&amp;Classic</source>
         <translation>&amp;Klasyczny</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1084"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1080"/>
         <source>&amp;Backlight blue</source>
         <translation>Podświetlenie &amp;niebieskie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1085"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1081"/>
         <source>&amp;Amber</source>
         <translation>&amp;Bursztynowy</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1085"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1081"/>
         <source>&amp;High contrast</source>
         <translation>Wysoki k&amp;ontrast</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1086"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1082"/>
         <source>C&amp;ustom (from the settings)</source>
         <translation>&amp;Własne (z ustawień)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1339"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1335"/>
         <source>PASS/FAIL &amp;test</source>
         <translation>&amp;Test PASS/FAIL</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1354"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1350"/>
         <source>L&amp;imits...</source>
         <translation>&amp;Granice...</translation>
     </message>
@@ -8566,7 +8566,7 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>&amp;Rejestruj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1165"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1161"/>
         <source>Remove &amp;time cursors</source>
         <translation>Usuń kursor&amp;y czasu</translation>
     </message>
@@ -8588,7 +8588,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="1017"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1111"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1107"/>
         <source>Show &amp;photo</source>
         <translation>Pokaż &amp;zdjęcie</translation>
     </message>
@@ -8665,12 +8665,12 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>Wartość obliczana</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="907"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="903"/>
         <source>Check for &amp;updates...</source>
         <translation>Sprawdź akt&amp;ualizacje...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="910"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="906"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Check for updates&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Looks whether a newer QtDMM is out and offers it.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Sprawdź aktualizacje&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Sprawdza, czy wyszła nowsza wersja QtDMM, i ją proponuje.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
@@ -8691,27 +8691,27 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>Zakończ bez zapisywania</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1050"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1046"/>
         <source>&amp;View</source>
         <translation>Wido&amp;k</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1051"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1047"/>
         <source>&amp;Hold</source>
         <translation>Za&amp;trzymaj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1055"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1051"/>
         <source>&amp;Copy</source>
         <translation>&amp;Kopiuj</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1163"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1159"/>
         <source>&amp;Undo zoom</source>
         <translation>&amp;Cofnij powiększenie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1128"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1124"/>
         <source>&amp;Load recording...</source>
         <translation>&amp;Wczytaj nagranie...</translation>
     </message>
@@ -8766,12 +8766,12 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>%1 nie potwierdza wyłączenia wyjść. Wyłącz je na urządzeniu.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="778"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="774"/>
         <source>Export %p %</source>
         <translation>Eksport %p %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="778"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="774"/>
         <source>Cancel the export: no file is written</source>
         <translation>Anuluj eksport: plik nie zostanie zapisany</translation>
     </message>
@@ -8805,37 +8805,28 @@ Skonfiguruj jego wzór od nowa.</translation>
             <numerusform>Zdalne sterowanie: %n skryptów</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="759"/>
-        <source>A script disconnected: %n output(s) it switched on are off</source>
-        <translation>
-            <numerusform>Skrypt się rozłączył: wyłączono %n wyjście, które włączył</numerusform>
-            <numerusform>Skrypt się rozłączył: wyłączono %n wyjścia, które włączył</numerusform>
-            <numerusform>Skrypt się rozłączył: wyłączono %n wyjść, które włączył</numerusform>
-        </translation>
-    </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="770"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="766"/>
         <source>Remote control locked</source>
         <translation>Zdalne sterowanie zablokowane</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="771"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="767"/>
         <source>Since the emergency off SCPI clients may not set or switch on outputs, nor start scripts. Click to allow it again.</source>
         <translation>Od wyłączenia awaryjnego klienci SCPI nie mogą ustawiać ani włączać wyjść, ani uruchamiać skryptów. Kliknij, aby ponownie na to zezwolić.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="777"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="773"/>
         <source>Load %p %</source>
         <translation>Wczytywanie %p %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="777"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="773"/>
         <source>Cancel loading: the graph stays as it is</source>
         <translation>Anuluj wczytywanie: wykres pozostanie bez zmian</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="796"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="792"/>
         <source>The layout is locked: click to unlock it</source>
         <translation>Układ jest zablokowany: kliknij, aby odblokować</translation>
     </message>
@@ -8867,12 +8858,12 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>Wartość zadana</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="925"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="921"/>
         <source>SCPI terminal...</source>
         <translation>Terminal SCPI...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="927"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="923"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;SCPI terminal&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Talks SCPI with an instrument by hand: its address, the lines to send with their history, and what it answered.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Terminal SCPI&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Ręczna rozmowa SCPI z przyrządem: jego adres, wiersze do wysłania z historią i to, co odpowiedział.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
@@ -8891,47 +8882,47 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>&amp;Zakończ</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1082"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1133"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1246"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1263"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1078"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1129"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1242"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1259"/>
         <source>Colour &amp;scheme</source>
         <translation>&amp;Schemat kolorów</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1090"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1143"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1256"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1086"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1139"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1252"/>
         <source>&amp;Default</source>
         <translation>&amp;Domyślne</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1130"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1126"/>
         <source>Back to the &amp;device</source>
         <translation>Powrót do &amp;urządzenia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1173"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1169"/>
         <source>Back to l&amp;ive</source>
         <translation>Powrót &amp;na żywo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1258"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1254"/>
         <source>&amp;Dark studio</source>
         <translation>&amp;Ciemne studio</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1259"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1255"/>
         <source>Classic &amp;ivory</source>
         <translation>&amp;Klasyczna kość słoniowa</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1320"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1316"/>
         <source>&amp;Unlock layout</source>
         <translation>&amp;Odblokuj układ</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1338"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1334"/>
         <source>Limits &amp;&amp; &amp;alarms</source>
         <translation>Granice i &amp;alarmy</translation>
     </message>
@@ -9204,7 +9195,7 @@ Skonfiguruj jego wzór od nowa.</translation>
     <message>
         <location filename="../../src/ui/mainwindow.cpp" line="732"/>
         <location filename="../../src/ui/mainwindow_bench.cpp" line="783"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1057"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1053"/>
         <source>&amp;Save</source>
         <translation>&amp;Zapisz</translation>
     </message>
@@ -9334,8 +9325,8 @@ Skonfiguruj jego wzór od nowa.</translation>
         <translation>&amp;Wyczyść listę</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1077"/>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="1188"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1073"/>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="1184"/>
         <source>&amp;Reset</source>
         <translation>&amp;Resetuj</translation>
     </message>
@@ -9856,13 +9847,31 @@ Czy multimetr jest podłączony i włączony?</translation>
         <source>%1: all outputs off</source>
         <translation>%1: wszystkie wyjścia wyłączone</translation>
     </message>
+    <message numerus="yes">
+        <location filename="../../src/ui/outputguard.cpp" line="126"/>
+        <source>A script disconnected: switching %n output(s) it switched on off ...</source>
+        <translation>
+            <numerusform>Skrypt się rozłączył: wyłączanie %n wyjścia, które włączył ...</numerusform>
+            <numerusform>Skrypt się rozłączył: wyłączanie %n wyjść, które włączył ...</numerusform>
+            <numerusform>Skrypt się rozłączył: wyłączanie %n wyjść, które włączył ...</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../src/ui/outputguard.cpp" line="128"/>
+        <source>A script disconnected: %n output(s) it switched on are off</source>
+        <translation>
+            <numerusform>Skrypt się rozłączył: wyłączono %n wyjście, które włączył</numerusform>
+            <numerusform>Skrypt się rozłączył: wyłączono %n wyjścia, które włączył</numerusform>
+            <numerusform>Skrypt się rozłączył: wyłączono %n wyjść, które włączył</numerusform>
+        </translation>
+    </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="138"/>
+        <location filename="../../src/ui/outputguard.cpp" line="149"/>
         <source>Switching all outputs off ...</source>
         <translation>Wyłączanie wszystkich wyjść...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="140"/>
+        <location filename="../../src/ui/outputguard.cpp" line="151"/>
         <source>Emergency off: %n script(s) stopped</source>
         <translation>
             <numerusform>Wyłączenie awaryjne: zatrzymano %n skrypt</numerusform>
@@ -9871,17 +9880,17 @@ Czy multimetr jest podłączony i włączony?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="243"/>
+        <location filename="../../src/ui/outputguard.cpp" line="254"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="244"/>
+        <location filename="../../src/ui/outputguard.cpp" line="255"/>
         <source>%1 (hidden)</source>
         <translation>%1 (ukryty)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="277"/>
+        <location filename="../../src/ui/outputguard.cpp" line="288"/>
         <source>NOT CONFIRMED OFF: %1</source>
         <translation>WYŁĄCZENIE NIEPOTWIERDZONE: %1</translation>
     </message>

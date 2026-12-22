@@ -230,6 +230,8 @@ void testOffWaiting()
   card.requestOutput(0, true);
   card.silent = true;   // away: nothing it is sent is confirmed
   card.lose();
+  card.setConfirmTimeout(60);
+  QSignalSpy failures(&panel, &RelayFrontPanel::relayFailed);
   panel.display()->setCurrent(0);
   card.requestOutput(0, false);
   RelayLcdWidget *lcd = panel.display();
@@ -243,6 +245,10 @@ void testOffWaiting()
     return text;
   };
   check(card.offPending() && tip().contains("as soon as the card is back"), "away: the off waits, said on the tile: " + tip());
+  // it waits, it has not failed: no ERR with every repetition (D1)
+  waitFor([] { return false; }, 1300);
+  check(card.offPending() && card.state(0).relay.state != OutputDevice::SetState::Failed && failures.isEmpty(),
+        QString("away: waits on, no failure (%1 said)").arg(failures.size()));
   card.silent = false;
   card.back();
   check(waitFor([&] { return !card.offPending(); }, 3000) && !tip().contains("card is back"), "back: the off went, nothing said: " + tip());

@@ -16,8 +16,9 @@ class QToolButton;
 
 /// Sees to it that outputs go off, and says so only when they are: the
 /// emergency off with its key in the status bar and Ctrl+Pause in every
-/// window, the red field with the devices that have not confirmed it, and
-/// the off before a device is closed.
+/// window, the off of what a SCPI client that left had switched on, the red
+/// field with the devices that have not confirmed it, and the off before a
+/// device is closed.
 ///
 /// - **No questions here:** what to ask the user (MainWindow::removeFromBench())
 ///   and how to warn of a device closed unconfirmed is the window's.

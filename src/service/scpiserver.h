@@ -179,6 +179,8 @@ public:
 
   /// Number of readings considered current: older ones answer as stale.
   static constexpr qint64 kStaleMs = 5000;
+  /// How long the outputs of a client that left have to confirm their off.
+  static constexpr int kOffConfirmMs = 2500;
 
   /// Puts an error into the queue (SYST:ERR?); also for what the receiver
   /// of a command refuses (INIT ignored).
@@ -189,8 +191,13 @@ Q_SIGNALS:
   /// The number of remoteClients() changed.
   void remoteClientsChanged(int count);
   void remoteLockedChanged(bool locked);
-  /// A client went and @p count outputs it had switched on went off.
+  /// A client went: @p count outputs it had switched on are asked off.
+  void remoteOutputsGoing(int count);
+  /// They are off, every one of them read back as off. Nobody says so when
+  /// one was switched on again, its device was closed or never confirms.
   void remoteOutputsOff(int count);
+  /// Not every one of them confirmed it within kOffConfirmMs.
+  void remoteOutputsLate();
 
 private:
   struct Command
@@ -333,6 +340,10 @@ private:
   };
   QHash<quintptr, Remote> m_remote;   ///< by client
   void outputsOffOf(quintptr client);
+  /// remoteOutputsOff() once @p outputs, asked off, have confirmed it, or
+  /// remoteOutputsLate().
+  void        tellWhenOff(const QList<std::pair<QPointer<OutputDevice>, int>> &outputs);
+  static constexpr int kOffLookMs = 50;
   ResultTable *m_results = nullptr;
   ScriptService *m_scripts = nullptr;   ///< ServiceHost's
   bool m_scriptControl = false;   ///< ServiceHost's, outlives this

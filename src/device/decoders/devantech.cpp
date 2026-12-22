@@ -369,6 +369,7 @@ DmmDecoder::DmmResponse DecoderDevantech::reading() const
 std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray &data, int id)
 {
   Q_UNUSED(id);
+  m_repeated = false;
   // the answers in the frame, to the questions in turn
   QList<std::pair<Request, QByteArray>> answers;
   {
@@ -395,7 +396,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderDevantech::decode(const QByteArray
   for (const auto &[request, answer] : answers)
     outputs = take(request, answer) || outputs;
   if (!outputs)
+  {
+    // "done" to a relay, what card it is, the login: an answer as asked for,
+    // only without a reading
+    m_repeated = true;
     return std::nullopt;
+  }
   QMutexLocker lock(&m_mutex);
   return reading();
 }

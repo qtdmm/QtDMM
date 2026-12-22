@@ -158,16 +158,55 @@ void testEnd()
   check(guard.endRemoteControl() == QStringList({ "Bench supply" }), "an off not confirmed: named");
 }
 
+/// A SCPI client goes: what it switched on is said to be off once it is (E2).
+void testClientGone()
+{
+  FakeSupply fake;
+  Bench bench;
+  QStatusBar bar;
+  bar.show();
+  OutputGuard guard(&bench.session, &bar);
+  bar.addPermanentWidget(guard.warning());
+  ScpiServer *scpi = bench.session.host()->scpi();
+  scpi->setOutputControl(true);
+  const QString id = bench.open("Bench supply", fake);
+  const ScpiEndpoint ep = scpi->endpoint();
+  auto onBy = [&](int client)
+  {
+    ep.run("INST:SEL \"Bench supply\";:OUTP ON", client);
+    return waitFor([&] { return fake.output && bench.supply(id)->outputOn(0); }, 6000);
+  };
+  check(onBy(11), "switched on by a client");
+  ep.gone(11);
+  check(bar.currentMessage().startsWith("A script disconnected: switching 1"), "gone: asked, not claimed: " + bar.currentMessage());
+  check(waitFor([&] { return bar.currentMessage().endsWith("are off"); }, 2400) && !fake.output, "off, then said so: " + bar.currentMessage());
+
+  check(onBy(12), "on by the next one");
+  fake.silent = true;
+  ep.gone(12);
+  bool claimed = false;
+  check(waitFor([&] { claimed = claimed || bar.currentMessage().endsWith("are off"); return !guard.warning()->isHidden(); }, ScpiServer::kOffConfirmMs + 1500)
+          && !claimed && fake.output && guard.warning()->fullText().contains("Bench supply"),
+        "silent: never said to be off, but named in red: " + guard.warning()->fullText());
+  fake.silent = false;
+  check(waitFor([&] { return guard.warning()->isHidden(); }, 9000) && !fake.output, "it hears again: off, the field goes");
+}
+
 /// The window goes: the status bar first, the devices after it.
 void testLifetime()
 {
   FakeSupply fake;
   Bench bench;
   auto *bar = new QStatusBar;
-  new OutputGuard(&bench.session, bar);
+  auto *guard = new OutputGuard(&bench.session, bar);
   const QString id = bench.open("Bench supply", fake);
   check(bench.on(id, fake), "on");
+  // with the red field shown: what the device says next would refresh it
+  fake.silent = true;
+  guard->allOff();
+  check(waitFor([&] { return guard->warning()->isVisibleTo(bar); }, OutputRegistry::kConfirmMs + 1500), "the red field is shown");
   delete bar;
+  fake.silent = false;
   QWidget w;
   ctrlPause(&w);
   bench.supply(id)->switchOff(0);
@@ -184,6 +223,7 @@ int main(int argc, char **argv)
   testEmergencyOff();
   testClosing();
   testEnd();
+  testClientGone();
   testLifetime();
   if (failed == 0)
     qInfo() << "All output guard tests passed.";
