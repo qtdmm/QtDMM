@@ -122,7 +122,11 @@ A clone needs its tags: `git fetch --tags`. The CI checkouts use `fetch-depth: 0
    with the download and SHA256 of each file (`tools/make-update-feed.py`),
    and master's newest commit with its version for builds from the sources
    (written on every merge that changes the program, too).
-9. Tell the website: the download page links the new release.
+9. Homebrew: once `latest.json` has the release, run the workflow *Update* of
+   <https://github.com/qtdmm/homebrew-tap> (*Actions → Update → Run workflow*).
+   It comes by itself within a day, but until then the command QtDMM shows to
+   those who installed it with Homebrew finds nothing new.
+10. Tell the website: the download page links the new release.
 
 ## Release branch
 

@@ -16046,68 +16046,68 @@ print() va a la consola de scripts.</translation>
 <context>
     <name>UpdateBar</name>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="40"/>
+        <location filename="../../src/ui/updatebar.cpp" line="42"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="49"/>
+        <location filename="../../src/ui/updatebar.cpp" line="51"/>
         <source>Could not look for a new version: %1</source>
         <translation>No se pudo buscar una versión nueva: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="120"/>
+        <location filename="../../src/ui/updatebar.cpp" line="125"/>
         <source>Yes</source>
         <translation>Sí</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="120"/>
+        <location filename="../../src/ui/updatebar.cpp" line="125"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="155"/>
+        <location filename="../../src/ui/updatebar.cpp" line="160"/>
         <source>QtDMM %1 is the newest version.</source>
         <translation>QtDMM %1 es la versión más reciente.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="200"/>
+        <location filename="../../src/ui/updatebar.cpp" line="205"/>
         <source>QtDMM %1 is out (this is %2).</source>
         <translation>Ha salido QtDMM %1 (esta es la %2).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="206"/>
+        <location filename="../../src/ui/updatebar.cpp" line="211"/>
         <source>Your software centre or &quot;flatpak update&quot; installs it.</source>
         <translation>El centro de software o «flatpak update» la instala.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="204"/>
-        <location filename="../../src/ui/updatebar.cpp" line="210"/>
+        <location filename="../../src/ui/updatebar.cpp" line="209"/>
+        <location filename="../../src/ui/updatebar.cpp" line="222"/>
         <source>Install</source>
         <translation>Instalar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="117"/>
+        <location filename="../../src/ui/updatebar.cpp" line="122"/>
         <source>Should QtDMM look for new versions and news when it starts? Once a day it fetches the list of releases from qtdmm.github.io and the news from qtdmm.de; nothing else is sent. Settings, General can change it.</source>
         <translation>¿Debe QtDMM buscar versiones nuevas y noticias al iniciar? Una vez al día descarga la lista de versiones de qtdmm.github.io y las noticias de qtdmm.de; no se envía nada más. Se puede cambiar en Ajustes, General.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="153"/>
+        <location filename="../../src/ui/updatebar.cpp" line="158"/>
         <source>No newer release, and master has no commits that this build (%1) lacks.</source>
         <translation>No hay ninguna versión más nueva, y master no tiene commits que le falten a esta compilación (%1).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="178"/>
+        <location filename="../../src/ui/updatebar.cpp" line="183"/>
         <source>New on qtdmm.de: %1</source>
         <translation>Nuevo en qtdmm.de: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="182"/>
+        <location filename="../../src/ui/updatebar.cpp" line="187"/>
         <source>Read</source>
         <translation>Leer</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/updatebar.cpp" line="188"/>
+        <location filename="../../src/ui/updatebar.cpp" line="193"/>
         <source>(and %n more)</source>
         <translation>
             <numerusform>(y %n más)</numerusform>
@@ -16115,29 +16115,39 @@ print() va a la consola de scripts.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="189"/>
+        <location filename="../../src/ui/updatebar.cpp" line="194"/>
         <source>All news</source>
         <translation>Todas las noticias</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="212"/>
-        <location filename="../../src/ui/updatebar.cpp" line="321"/>
+        <location filename="../../src/ui/updatebar.cpp" line="216"/>
+        <source>In Terminal, &quot;%1&quot; installs it.</source>
+        <translation>En Terminal, «%1» la instala.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/updatebar.cpp" line="217"/>
+        <source>Copy command</source>
+        <translation>Copiar comando</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/updatebar.cpp" line="224"/>
+        <location filename="../../src/ui/updatebar.cpp" line="333"/>
         <source>Download</source>
         <translation>Descargar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="213"/>
-        <location filename="../../src/ui/updatebar.cpp" line="263"/>
+        <location filename="../../src/ui/updatebar.cpp" line="225"/>
+        <location filename="../../src/ui/updatebar.cpp" line="275"/>
         <source>What&apos;s new</source>
         <translation>Novedades</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="214"/>
+        <location filename="../../src/ui/updatebar.cpp" line="226"/>
         <source>Skip this version</source>
         <translation>Omitir esta versión</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/updatebar.cpp" line="227"/>
+        <location filename="../../src/ui/updatebar.cpp" line="239"/>
         <source>New commits on master: %n (this build is %1, master %2). &quot;git pull&quot; and building again bring them.</source>
         <translation>
             <numerusform>Commits nuevos en master: %n (esta compilación es %1, master %2). «git pull» y volver a compilar los traen.</numerusform>
@@ -16145,104 +16155,104 @@ print() va a la consola de scripts.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="230"/>
+        <location filename="../../src/ui/updatebar.cpp" line="242"/>
         <source>New commits on master (this build is %1, master %2). &quot;git pull&quot; and building again bring them.</source>
         <translation>Commits nuevos en master (esta compilación es %1, master %2). «git pull» y volver a compilar los traen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="235"/>
+        <location filename="../../src/ui/updatebar.cpp" line="247"/>
         <source>Update and build</source>
         <translation>Actualizar y compilar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="242"/>
+        <location filename="../../src/ui/updatebar.cpp" line="254"/>
         <source>Changes</source>
         <translation>Cambios</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="256"/>
-        <location filename="../../src/ui/updatebar.cpp" line="265"/>
+        <location filename="../../src/ui/updatebar.cpp" line="268"/>
+        <location filename="../../src/ui/updatebar.cpp" line="277"/>
         <source>Downloading QtDMM %1 ... %2 %</source>
         <translation>Descargando QtDMM %1 ... %2 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="282"/>
-        <location filename="../../src/ui/updatebar.cpp" line="296"/>
+        <location filename="../../src/ui/updatebar.cpp" line="294"/>
+        <location filename="../../src/ui/updatebar.cpp" line="308"/>
         <source>Updating QtDMM %1 ... %2 %</source>
         <translation>Actualizando QtDMM %1 ... %2 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="290"/>
+        <location filename="../../src/ui/updatebar.cpp" line="302"/>
         <source>QtDMM %1 is not in the Flatpak repository yet; try again later.</source>
         <translation>QtDMM %1 aún no está en el repositorio Flatpak; inténtelo más tarde.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="293"/>
+        <location filename="../../src/ui/updatebar.cpp" line="305"/>
         <source>The update failed: %1. Your software centre or &quot;flatpak update&quot; can install it.</source>
         <translation>La actualización ha fallado: %1. El centro de software o «flatpak update» puede instalarla.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="309"/>
+        <location filename="../../src/ui/updatebar.cpp" line="321"/>
         <source>QtDMM %1 is downloaded and checked. QtDMM closes for the installation and starts again when it is done.</source>
         <translation>QtDMM %1 está descargado y comprobado. QtDMM se cierra para la instalación y vuelve a iniciarse al terminar.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="311"/>
+        <location filename="../../src/ui/updatebar.cpp" line="323"/>
         <source>Install now</source>
         <translation>Instalar ahora</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="332"/>
+        <location filename="../../src/ui/updatebar.cpp" line="344"/>
         <source>Installing QtDMM %1 ...</source>
         <translation>Instalando QtDMM %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="339"/>
+        <location filename="../../src/ui/updatebar.cpp" line="351"/>
         <source>Open disk image</source>
         <translation>Abrir imagen de disco</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="246"/>
-        <location filename="../../src/ui/updatebar.cpp" line="287"/>
-        <location filename="../../src/ui/updatebar.cpp" line="312"/>
-        <location filename="../../src/ui/updatebar.cpp" line="326"/>
-        <location filename="../../src/ui/updatebar.cpp" line="344"/>
+        <location filename="../../src/ui/updatebar.cpp" line="258"/>
+        <location filename="../../src/ui/updatebar.cpp" line="299"/>
+        <location filename="../../src/ui/updatebar.cpp" line="324"/>
+        <location filename="../../src/ui/updatebar.cpp" line="338"/>
+        <location filename="../../src/ui/updatebar.cpp" line="356"/>
         <source>Later</source>
         <translation>Más tarde</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="320"/>
-        <location filename="../../src/ui/updatebar.cpp" line="338"/>
+        <location filename="../../src/ui/updatebar.cpp" line="332"/>
+        <location filename="../../src/ui/updatebar.cpp" line="350"/>
         <source>QtDMM %1 could not replace %2: %3</source>
         <translation>QtDMM %1 no pudo reemplazar %2: %3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="285"/>
-        <location filename="../../src/ui/updatebar.cpp" line="324"/>
-        <location filename="../../src/ui/updatebar.cpp" line="342"/>
+        <location filename="../../src/ui/updatebar.cpp" line="297"/>
+        <location filename="../../src/ui/updatebar.cpp" line="336"/>
+        <location filename="../../src/ui/updatebar.cpp" line="354"/>
         <source>QtDMM %1 is installed; it starts with the next start of QtDMM.</source>
         <translation>QtDMM %1 está instalado; se usará en el próximo inicio de QtDMM.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="286"/>
-        <location filename="../../src/ui/updatebar.cpp" line="325"/>
-        <location filename="../../src/ui/updatebar.cpp" line="343"/>
+        <location filename="../../src/ui/updatebar.cpp" line="298"/>
+        <location filename="../../src/ui/updatebar.cpp" line="337"/>
+        <location filename="../../src/ui/updatebar.cpp" line="355"/>
         <source>Restart now</source>
         <translation>Reiniciar ahora</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="261"/>
+        <location filename="../../src/ui/updatebar.cpp" line="273"/>
         <source>The download failed: %1</source>
         <translation>La descarga ha fallado: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="262"/>
-        <location filename="../../src/ui/updatebar.cpp" line="294"/>
+        <location filename="../../src/ui/updatebar.cpp" line="274"/>
+        <location filename="../../src/ui/updatebar.cpp" line="306"/>
         <source>Try again</source>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/updatebar.cpp" line="266"/>
+        <location filename="../../src/ui/updatebar.cpp" line="278"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
@@ -16250,24 +16260,24 @@ print() va a la consola de scripts.</translation>
 <context>
     <name>UpdateCheck</name>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="219"/>
+        <location filename="../../src/core/updatecheck.cpp" line="236"/>
         <source>%1 is no file</source>
         <translation>%1 no es un archivo</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="224"/>
-        <location filename="../../src/core/updatecheck.cpp" line="315"/>
-        <location filename="../../src/core/updatecheck.cpp" line="319"/>
+        <location filename="../../src/core/updatecheck.cpp" line="241"/>
+        <location filename="../../src/core/updatecheck.cpp" line="339"/>
+        <location filename="../../src/core/updatecheck.cpp" line="343"/>
         <source>Cannot write into %1</source>
         <translation>No se puede escribir en %1</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="287"/>
+        <location filename="../../src/core/updatecheck.cpp" line="311"/>
         <source>The disk image holds no program</source>
         <translation>La imagen de disco no contiene ningún programa</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="304"/>
+        <location filename="../../src/core/updatecheck.cpp" line="328"/>
         <source>Only on macOS</source>
         <translation>Solo en macOS</translation>
     </message>

@@ -118,6 +118,10 @@ with "QtDMM cannot be opened" or "Apple could not verify QtDMM". Allow it once:
   about QtDMM and click **Open Anyway**, then confirm; or
 - in Terminal: `xattr -dr com.apple.quarantine /Applications/QtDMM.app`
 
+With [Homebrew](https://brew.sh/) instead: `brew install --cask qtdmm/tap/qtdmm`,
+and `brew upgrade --cask qtdmm/tap/qtdmm` for a new version. The first start has
+to be allowed there too, also after an update.
+
 After that it starts normally. Serial ports appear as `/dev/cu.usbserial-…`
 (use the `cu.` ports, not `tty.`). Bluetooth LE is not available on macOS yet.
 
