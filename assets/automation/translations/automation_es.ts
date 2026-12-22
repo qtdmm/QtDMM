@@ -977,7 +977,7 @@ No hay vuelta atrás a los bloques: no se pueden crear de nuevo a partir del Pyt
 </translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blockmodel.cpp" line="446"/>
+        <location filename="../../../src/automation/core/blockmodel.cpp" line="455"/>
         <source>The file is from a newer version; parts may be missing.
 </source>
         <translation>El archivo es de una versión más reciente; pueden faltar partes.

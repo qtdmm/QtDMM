@@ -196,6 +196,27 @@ void testMessages()
   QToolTip::hideText();
 }
 
+// R31 B1: a relay hidden while on is said in the status bar while it lasts
+void testHiddenOn()
+{
+  TestCard card;
+  card.setConfirm(false);
+  RelayFrontPanel panel(&card);
+  panel.show();
+  QSignalSpy failedSpy(&panel, &RelayFrontPanel::relayFailed);
+  QSignalSpy overSpy(&panel, &RelayFrontPanel::relayFailureOver);
+  card.answer(2, true);
+  check(failedSpy.isEmpty(), "shown and on: nothing said");
+  RelayCard::ChannelSettings lamp = card.settings(2);
+  lamp.name = "Lamp";
+  lamp.shown = false;
+  card.setSettings(2, lamp);
+  check(failedSpy.size() == 1 && failedSpy.last().first().toString().startsWith("Hidden and on: relay 3 (Lamp)"),
+        "hidden and on: said: " + failedSpy.value(0).value(0).toString());
+  card.answer(2, false);
+  check(overSpy.size() == 1 && overSpy.first().first().toString() == failedSpy.last().first().toString(), "off: over");
+}
+
 void testClicks()
 {
   SimRelayNode node;
@@ -406,6 +427,7 @@ int main(int argc, char **argv)
   testGrid();
   testSmallTiles();
   testMessages();
+  testHiddenOn();
   testClicks();
   testStates();
   testLowWindow();

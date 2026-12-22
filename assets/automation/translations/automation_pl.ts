@@ -977,7 +977,7 @@ Nie ma powrotu do bloków: nie da się ich ponownie utworzyć z kodu Python. Zap
 </translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blockmodel.cpp" line="446"/>
+        <location filename="../../../src/automation/core/blockmodel.cpp" line="455"/>
         <source>The file is from a newer version; parts may be missing.
 </source>
         <translation>Plik pochodzi z nowszej wersji; może brakować części.

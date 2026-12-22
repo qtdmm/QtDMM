@@ -977,7 +977,7 @@ Il n’y a pas de retour aux blocs&#xa0;: ils ne peuvent pas être recréés à 
 </translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blockmodel.cpp" line="446"/>
+        <location filename="../../../src/automation/core/blockmodel.cpp" line="455"/>
         <source>The file is from a newer version; parts may be missing.
 </source>
         <translation>Le fichier provient d’une version plus récente&#xa0;; des parties peuvent manquer.
