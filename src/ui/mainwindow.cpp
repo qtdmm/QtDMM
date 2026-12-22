@@ -2556,7 +2556,13 @@ namespace
 class FileBar : public QProgressBar
 {
 public:
-  FileBar(const QString &format, QWidget *parent) : QProgressBar(parent), m_format(format) { fit(); }
+  FileBar(const QString &format, QWidget *parent) : QProgressBar(parent), m_format(format)
+  {
+    fit();
+    // narrow, two of them say only "33 %": which one, in the tooltip
+    connect(this, &QProgressBar::valueChanged, this, [this](int value)
+            { setToolTip(QString(m_format).replace(QStringLiteral("%p"), QString::number(value))); });
+  }
 
 protected:
   void resizeEvent(QResizeEvent *event) override
