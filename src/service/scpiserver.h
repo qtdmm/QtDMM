@@ -309,6 +309,8 @@ private:
   QSet<quintptr> m_leaving;       ///< disconnected, with lines still to run
   /// @p socket has gone and its lines have run: what it switched on goes off.
   void        clientLeft(QTcpSocket *socket);
+  QSet<quintptr> m_saving;      ///< clients whose QTDMM:REC:SAVE is written: their next line waits
+  qsizetype m_unitsAfter = 0;   ///< the units of the message after the one that runs
   QSet<QTcpSocket *> m_serving;   ///< onReadyRead() is at their lines now (a command may wait)
   QString m_error;
   QList<QPointer<ScpiDevice>> m_devices;

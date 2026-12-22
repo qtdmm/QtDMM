@@ -33,6 +33,8 @@
 #include <QtGui>
 #include <QtWidgets>
 #include <QFrame>
+#include <QProgressBar>
+#include <QResizeEvent>
 #include <QTimer>
 #include <QMenu>
 #include <cmath>
@@ -1493,11 +1495,22 @@ void MainWindow::readRecording(GraphView *view, const QString &path, const std::
       Q_EMIT m_wid->error(tr("%1 is not shown: a recording was started meanwhile").arg(QFileInfo(path).fileName()));
     else if (!loaded && error.isEmpty())
       Q_EMIT m_wid->error(tr("Loading cancelled"));
-    else if (!loaded && failed)
-      failed();
     else if (!loaded)
-      QMessageBox::warning(this, tr("Load recording"), plainText(error));
+    {
+      // after the job has ended, so that "Load 0 %" is gone behind the box
+      QTimer::singleShot(0, this, [this, failed, error]
+      {
+        if (failed)
+          failed();
+        else
+          QMessageBox::warning(this, tr("Load recording"), plainText(error));
+      });
+    }
   });
+  // a load or export cancelled before is over now
+  if (const QString shown = m_error->fullText();
+      shown == tr("Loading cancelled") || shown == InstanceWidget::tr("Export cancelled"))
+    m_error->clear();
 }
 
 void MainWindow::importRecording()
@@ -2537,17 +2550,49 @@ QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
   return names;
 }
 
+namespace
+{
+/// A progress bar that says "Load 33 %" where there is room and else "33 %".
+class FileBar : public QProgressBar
+{
+public:
+  FileBar(const QString &format, QWidget *parent) : QProgressBar(parent), m_format(format)
+  {
+    fit();
+    // narrow, two of them say only "33 %": which one, in the tooltip
+    connect(this, &QProgressBar::valueChanged, this, [this](int value)
+            { setToolTip(QString(m_format).replace(QStringLiteral("%p"), QString::number(value))); });
+  }
+
+protected:
+  void resizeEvent(QResizeEvent *event) override
+  {
+    QProgressBar::resizeEvent(event);
+    fit();
+  }
+
+private:
+  void fit()
+  {
+    QString widest = m_format;
+    widest.replace(QStringLiteral("%p"), QStringLiteral("100"));
+    setFormat(fontMetrics().horizontalAdvance(widest) + 12 <= width() ? m_format : QStringLiteral("%p %"));
+  }
+
+  QString m_format;
+};
+}   // namespace
+
 void MainWindow::addFileProgress(FileJob *job, const QString &text, const QString &cancelTip)
 {
   auto *box = new QWidget(statusBar());
   box->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Preferred);   // else it takes the room of the fields a message hides
   auto *row = new QHBoxLayout(box);
   row->setContentsMargins(0, 0, 0, 0);
-  auto *bar = new QProgressBar(box);
+  auto *bar = new FileBar(text, box);
   bar->setRange(0, 100);
   bar->setMinimumWidth(60);   // two of them and the emergency off in a narrow window
   bar->setMaximumWidth(140);
-  bar->setFormat(text);
   auto *cancel = new QToolButton(box);
   cancel->setAutoRaise(true);
   cancel->setIcon(QIcon::fromTheme(QStringLiteral("process-stop")));

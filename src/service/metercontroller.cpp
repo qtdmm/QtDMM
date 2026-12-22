@@ -907,7 +907,9 @@ void MeterController::saveRecording(const QString &name, bool raw, const std::fu
     save->deleteLater();
     if (!ok)
       return done("-250,Mass storage error; " + (error.isEmpty() ? QStringLiteral("cancelled") : error));
-    Q_EMIT info(tr("SCPI: recording saved as %1").arg(QDir::toNativeSeparators(path)));
+    // the name in the status line, the path in its tooltip (the second line)
+    Q_EMIT info(tr("SCPI: recording saved as %1").arg(QFileInfo(path).fileName()) + '\n' +
+                QDir::toNativeSeparators(QFileInfo(path).absoluteFilePath()));
     done({});
   });
 }
