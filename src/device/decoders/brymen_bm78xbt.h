@@ -21,8 +21,9 @@
 /// is only in the information packet: not read. No remote keys.
 ///
 /// Source: dmm-tools (GPL-3.0-or-later), docs/research/bm78xbt/
-/// reverse-engineered-protocol.md - from Brymen's protocol document r4,
-/// its app and the manuals; the login as a community SDK uses it with real
+/// reverse-engineered-protocol.md - checked there on a real BM788BT; from
+/// Brymen's protocol document r4, its app and the
+/// manuals; the login as a community SDK uses it with real
 /// meters. Spec with vectors in docs/protocols/spec/brymen_bm78xbt.yaml.
 class DecoderBM78xBT : public DmmDecoder
 {

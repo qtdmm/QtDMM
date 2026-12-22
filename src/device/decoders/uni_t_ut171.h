@@ -9,7 +9,7 @@
 ///
 /// The UT181A's framing (DecoderUT181A): `AB CD`, a 16-bit LE length
 /// (payload + 2), the payload, a 16-bit LE sum. The meter streams once
-/// SETUP > Communication is ON and the connect command `AB CD 04 00 0A 01
+/// Usb is on in its setup (hold Hz%) and the connect command `AB CD 04 00 0A 01
 /// 0F 00` came; pollRequest() sends it while no measurement came for two
 /// seconds. On a UT181A the same bytes would start a recording.
 ///

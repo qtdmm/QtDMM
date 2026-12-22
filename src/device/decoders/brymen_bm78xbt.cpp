@@ -7,8 +7,9 @@
 #include <QCoreApplication>
 
 static const bool registered = []() {
-  // Bluetooth LE built in (baud 0); none tried. 60000 counts
-  DmmDecoder::addConfig({"Brymen", "BM788BT *", "", 0, FrameFormat::BrymenBM78xBT, 8, 1, 1, 0, 60000, 0, 0, 0});
+  // Bluetooth LE built in (baud 0). 60000 counts. The BM788BT's frames were
+  // checked against a real meter's display (dmm-tools #33)
+  DmmDecoder::addConfig({"Brymen", "BM788BT", "", 0, FrameFormat::BrymenBM78xBT, 8, 1, 1, 0, 60000, 0, 0, 0});
   DmmDecoder::addConfig({"Brymen", "BM787BT *", "", 0, FrameFormat::BrymenBM78xBT, 8, 1, 1, 0, 60000, 0, 0, 0});
   return true;
 }();
