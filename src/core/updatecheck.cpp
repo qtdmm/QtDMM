@@ -261,6 +261,13 @@ QString UpdateCheck::bundlePath()
   return dir.absolutePath();
 }
 
+QString UpdateCheck::bundleIn(const QString &folder)
+{
+  // by its name: "QtDMM Automation Editor.app" lies beside it and sorts first
+  const QFileInfo app(QDir(folder).filePath("QtDMM.app"));
+  return app.isDir() ? app.filePath() : QString();
+}
+
 QString UpdateCheck::installDmg(const QString &dmg, const QString &target)
 {
 #ifdef Q_OS_MACOS
@@ -279,15 +286,15 @@ QString UpdateCheck::installDmg(const QString &dmg, const QString &target)
   QString error = run("hdiutil", { "attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.path(), dmg });
   if (!error.isEmpty())
     return error;
-  const QStringList apps = QDir(mount.path()).entryList({ "*.app" }, QDir::Dirs);
+  const QString app = bundleIn(mount.path());
   const QFileInfo old(target);
   const QString staged = old.dir().filePath("." + old.fileName() + ".update");
-  if (apps.isEmpty())
+  if (app.isEmpty())
     error = tr("The disk image holds no program");
   else
   {
     QDir(staged).removeRecursively();
-    error = run("ditto", { QDir(mount.path()).filePath(apps.first()), staged });
+    error = run("ditto", { app, staged });
   }
   run("hdiutil", { "detach", "-quiet", mount.path() });
   if (error.isEmpty())
