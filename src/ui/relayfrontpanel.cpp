@@ -90,6 +90,7 @@ void RelayFrontPanel::rebuild()
   showArmed(m_card->armed());
   for (int ch : std::as_const(m_shown))
     showState(ch);
+  sayHiddenOn();
 }
 
 void RelayFrontPanel::showArmed(bool armed)
@@ -110,6 +111,7 @@ void RelayFrontPanel::showState(int ch)
   }
   if (m_failures.contains(ch) && m_card->state(ch).relay.state != SetState::Failed)
     Q_EMIT relayFailureOver(m_failures.take(ch));
+  sayHiddenOn();
   const int k = int(m_shown.indexOf(ch));
   if (k < 0)
     return;
@@ -120,6 +122,24 @@ void RelayFrontPanel::showState(int ch)
   m_display->setPending(k, st.relay.state == SetState::Pending);
   m_display->setError(k, st.relay.state == SetState::Failed ? st.relay.error : QString());
   m_display->setExempt(k, s.stays);
+}
+
+void RelayFrontPanel::sayHiddenOn()
+{
+  // not on the front, but on: said in the status bar while it lasts (R31 B1)
+  QStringList names;
+  for (int ch = 0; m_card && ch < m_card->channelCount(); ++ch)
+    if (!m_shown.contains(ch) && m_card->outputOn(ch))
+      names << tr("relay %1 (%2)").arg(QString::number(ch + 1), m_card->name(ch));
+  const QString text = names.isEmpty() ? QString()
+                                       : tr("Hidden and on: %1. “Show all relays” in a relay's menu shows it again").arg(names.join(", "));
+  if (text == m_hiddenOn)
+    return;
+  if (!m_hiddenOn.isEmpty())
+    Q_EMIT relayFailureOver(m_hiddenOn);
+  m_hiddenOn = text;
+  if (!text.isEmpty())
+    Q_EMIT relayFailed(text);
 }
 
 void RelayFrontPanel::activate(int k)

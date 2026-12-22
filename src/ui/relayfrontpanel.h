@@ -74,6 +74,8 @@ private:
   QHBoxLayout    *m_row;
   QToolButton    *m_arm = nullptr;
   QToolButton    *m_emergencyStop = nullptr;
+  void    sayHiddenOn();
   QHash<int, QString> m_failures;   ///< said with relayFailed(), by channel
+  QString m_hiddenOn;                ///< said with relayFailed(): relays hidden while on (R31 B1)
   QList<int>      m_shown;   ///< the relay of each tile
 };

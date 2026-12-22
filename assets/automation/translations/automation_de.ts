@@ -977,7 +977,7 @@ Zurück zu den Blöcken geht es danach nicht mehr: Aus dem Python lassen sie sic
 </translation>
     </message>
     <message>
-        <location filename="../../../src/automation/core/blockmodel.cpp" line="446"/>
+        <location filename="../../../src/automation/core/blockmodel.cpp" line="455"/>
         <source>The file is from a newer version; parts may be missing.
 </source>
         <translation>Die Datei stammt aus einer neueren Version; Teile können fehlen.

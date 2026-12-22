@@ -40,6 +40,23 @@ struct FakeCard
 QMutex g_mutex;
 QList<std::shared_ptr<FakeCard>> g_cards;
 
+/// What the worker thread writes, read under g_mutex (R32 N1).
+quint8 relaysOf(const FakeCard &card)
+{
+  const QMutexLocker lock(&g_mutex);
+  return card.relays;
+}
+QList<QByteArray> sentTo(const FakeCard &card)
+{
+  const QMutexLocker lock(&g_mutex);
+  return card.sent;
+}
+void clearSent(FakeCard &card)
+{
+  const QMutexLocker lock(&g_mutex);
+  card.sent.clear();
+}
+
 class FakeHandle final : public HidRelayDevice::Handle
 {
 public:
@@ -197,13 +214,13 @@ void testCard()
   if (!relays)
     return;
   check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && relays->outputOn(3); }, 4000), "connected: R4 is on already");
-  check(card->sent.isEmpty(), "nothing switched by connecting");
+  check(sentTo(*card).isEmpty(), "nothing switched by connecting");
   check(static_cast<MeterRelayCard *>(relays)->identity() == "USBRelay4, serial number HURTM", "who it is");
   relays->setArmed(true);
   relays->requestOutput(0, true);
   relays->requestOutput(1, true);
   check(waitFor([&] { return relays->outputOn(0) && relays->outputOn(1) && relays->state(1).relay.state == SetState::Confirmed; }, 4000)
-          && card->relays == 0x0b,
+          && relaysOf(*card) == 0x0b,
         "R1 and R2 on, read back");
   check(waitFor([&] { return ctl.lastReading(0).value == 1 && ctl.lastReading(2).value == 0; }, 4000), "their values");
 
@@ -211,11 +228,11 @@ void testCard()
   RelayCard::ChannelSettings fan = relays->settings(3);
   fan.shown = false;
   relays->setSettings(3, fan);
-  card->sent.clear();
+  clearSent(*card);
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return !relays->outputOn(0) && !relays->outputOn(1) && !relays->offPending(); }, 4000) && card->relays == 0
-          && card->sent == QList<QByteArray>({ "fd 01", "fd 02", "fd 03", "fd 04" }),
-        "the emergency off: at once, the hidden one too: " + card->sent.join(", "));
+  check(waitFor([&] { return !relays->outputOn(0) && !relays->outputOn(1) && !relays->offPending(); }, 4000) && relaysOf(*card) == 0
+          && sentTo(*card) == QList<QByteArray>({ "fd 01", "fd 02", "fd 03", "fd 04" }),
+        "the emergency off: at once, the hidden one too: " + sentTo(*card).join(", "));
 
   // unplugged and into another port, where the other card was
   relays->setArmed(true);

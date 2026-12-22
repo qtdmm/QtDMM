@@ -40,6 +40,7 @@
 #include <cmath>
 
 #include "automation/ui/newscriptdlg.h"
+#include "core/relaycard.h"
 #include "core/safefile.h"
 #include "core/applog.h"
 #include "ui/scpiterminal.h"
@@ -2486,11 +2487,25 @@ void MainWindow::removeFromBench(const QString &id)
         return true;
     return false;
   };
+  // which: a hidden one is not on the front (R31 B2)
+  auto onNames = [&goingOff](const OutputDevice *device)
+  {
+    QStringList names;
+    const QList<int> shown = device->shownChannels();
+    const auto *card = qobject_cast<const RelayCard *>(device);
+    for (int ch = 0; ch < device->channelCount(); ++ch)
+      if (device->outputOn(ch) && !goingOff.contains(ch))
+      {
+        const QString name = card ? card->name(ch) : tr("CH%1").arg(ch + 1);
+        names << (shown.contains(ch) ? name : tr("%1 (hidden)").arg(name));
+      }
+    return names.join(QLatin1String(", "));
+  };
   QStringList notOff;
   if (isOn(ctl->outputDevice()))
   {
     QMessageBox box(QMessageBox::Question, tr("QtDMM: Remove from bench"),
-                    plainText(tr("An output of %1 is on. Left on, it goes on without QtDMM.").arg(ctl->deviceName())),
+                    plainText(tr("On at %1: %2. Left on, it goes on without QtDMM.").arg(ctl->deviceName(), onNames(ctl->outputDevice()))),
                     QMessageBox::Cancel, this);
     QPushButton *off = box.addButton(tr("&Switch off and remove"), QMessageBox::AcceptRole);
     const QPushButton *leave = box.addButton(tr("&Leave on and remove"), QMessageBox::DestructiveRole);

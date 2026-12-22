@@ -200,6 +200,11 @@ if (BUILD_TESTING)
 
 	## HID cable chips: report layouts and chip detection, no hardware needed
 	qtdmm_add_test(hid_cable test_hid tests/test_hid.cpp "${TEST_DATA}/hid_cables.json")
+	## HID reader: only its thread touches the hidapi handle (R32-01); the
+	## test defines hid_* itself, which replaces a shared hidapi on ELF only
+	if (UNIX AND NOT APPLE)
+		qtdmm_add_test(hid_reader test_hidreader tests/test_hidreader.cpp)
+	endif()
 
 	## DMM connection state machine (Connecting/Connected/Timeout/Error/reconnect)
 	## against a fake RFC 2217 server
