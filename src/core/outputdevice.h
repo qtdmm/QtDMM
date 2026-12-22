@@ -90,7 +90,9 @@ public:
   /// The channel's colour: the user's, or the device's default.
   QColor  color(int ch) const;
 
-  /// Switches the output of @p ch; false when it may not be sent.
+  /// Switches the output of @p ch; false when it may not be sent. An off
+  /// goes wherever offReaches(): also while set from outside, not
+  /// connected (sent when back) or control not allowed.
   bool    requestOutput(int ch, bool on);
   /// Whether the output of @p ch is on, as confirmed.
   bool    outputOn(int ch) const { return valid(ch) && common(ch).output; }

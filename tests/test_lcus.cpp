@@ -22,7 +22,10 @@ namespace
 {
 using SetState = RelayCard::SetState;
 
-/// Takes one command of four bytes at a time, as sent; two in one packet are lost.
+/// Takes the commands of four bytes from the stream one by one. TCP may put
+/// two into one read on a slow runner (FreeBSD CI), so the stream is cut
+/// into commands, as a serial converter does; one that does not check out
+/// counts as bad.
 class Module
 {
 public:
@@ -32,28 +35,16 @@ public:
     QObject::connect(&m_server, &QTcpServer::newConnection, &m_server, [this]
     {
       QTcpSocket *client = m_server.nextPendingConnection();
+      m_stream.clear();
       QObject::connect(client, &QTcpSocket::readyRead, client, [this, client]
       {
-        const QByteArray r = client->readAll();
-        if (r.size() != 4 || quint8(r[0]) != 0xA0 || quint8(r[0] + r[1] + r[2]) != quint8(r[3]))
+        m_stream += client->readAll();
+        while (m_stream.size() >= 4)
         {
-          ++bad;
-          return;
+          const QByteArray r = m_stream.first(4);
+          m_stream.remove(0, 4);
+          take(client, r);
         }
-        const quint8 bit = quint8(1u << (r[1] - 1));
-        if (r[2] == 5)
-        {
-          if (!mute)
-          {
-            const char state = relays & bit ? 1 : 0;
-            QByteArray a = r.first(2) + state;
-            a.append(char(r[0] + r[1] + state));
-            client->write(a);
-          }
-          return;
-        }
-        switched << r.toHex(' ');
-        relays = quint8(r[2] == 1 ? relays | bit : relays & ~bit);
       });
     });
   }
@@ -63,6 +54,32 @@ public:
   bool   mute = false;
   int    bad = 0;
   QList<QByteArray> switched;
+
+private:
+  void take(QTcpSocket *client, const QByteArray &r)
+  {
+    if (quint8(r[0]) != 0xA0 || quint8(r[0] + r[1] + r[2]) != quint8(r[3]))
+    {
+      ++bad;
+      return;
+    }
+    const quint8 bit = quint8(1u << (r[1] - 1));
+    if (r[2] == 5)
+    {
+      if (!mute)
+      {
+        const char state = relays & bit ? 1 : 0;
+        QByteArray a = r.first(2) + state;
+        a.append(char(r[0] + r[1] + state));
+        client->write(a);
+      }
+      return;
+    }
+    switched << r.toHex(' ');
+    relays = quint8(r[2] == 1 ? relays | bit : relays & ~bit);
+  }
+
+  QByteArray m_stream;
 
 private:
   QTcpServer m_server;

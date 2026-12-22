@@ -187,16 +187,20 @@ void OutputDevice::releaseExternal(int ch, const void *owner)
 
 bool OutputDevice::requestOutput(int ch, bool on)
 {
+  // off is always allowed where an off reaches: also while a node holds the
+  // channel (EXT) or the device is away, it goes when it is back (R33-02)
+  if (!on)
+  {
+    if (!offReaches(ch))
+      return false;
+    switchOff(ch);
+    return true;
+  }
   if (!sendable(ch))
     return false;
-  if (!on)
-    switchOff(ch);
-  else
-  {
-    Q_EMIT onRequested(ch);
-    m_off->forget(ch);
-    sendOutput(ch, true);
-  }
+  Q_EMIT onRequested(ch);
+  m_off->forget(ch);
+  sendOutput(ch, true);
   return true;
 }
 

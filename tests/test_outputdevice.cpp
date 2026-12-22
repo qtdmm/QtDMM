@@ -76,6 +76,24 @@ int main(int argc, char **argv)
     check(!gen.state(0).output, "generator: allOff() switches off");
   }
 
+  // R33-02: an off is taken while a node holds the channel and while away
+  {
+    TestGen gen;
+    check(gen.requestOutput(0, true) && gen.state(0).output, "EXT off: on first");
+    gen.external(0, true);
+    check(!gen.requestOutput(0, true), "EXT: still no on");
+    check(gen.requestOutput(0, false) && !gen.state(0).output, "EXT: the off is taken");
+  }
+  {
+    TestSupply psu;
+    psu.connected(true);
+    psu.setArmed(true);
+    check(psu.requestOutput(0, true) && psu.outputOn(0), "away off: on first");
+    psu.connected(false);
+    check(!psu.requestOutput(0, true), "away: no on");
+    check(psu.requestOutput(0, false), "away: the off is taken (sent when back)");
+  }
+
   // the settings shared by both: shown, colour, JSON
   {
     TestSupply psu;
