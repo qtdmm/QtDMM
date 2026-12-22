@@ -34,6 +34,7 @@
 - **SCPI terminal through a Keysight U12xx** — an answer that is no number (`*IDN?`) was taken for none.
 - **Power supply: what was not set** — the front showed ERR and the reason for a refused voltage only; now for the current limit, OVP and OCP as well, and the LCD's tooltip keeps the reasons of all channels (on the generator's front too).
 - **Rigol DG: the amplitude** — with Vrms or dBm chosen on the generator QtDMM sent its Vpp as a bare number: 5 Vpp became 5 Vrms, about 14 Vpp for a sine, above the highest amplitude allowed too. Vpp is now set before every amplitude, and a value in another unit is not shown as Vpp. Found in the code, not tried with a real generator.
+- **SCPI: `QTDMM:DEVice:CLOSe` with an output on** — it closed the device and left the output on, and the client's leaving no longer switched it off; it is refused with -221 until the output is off.
 - **A hidden output that is on** — *E-Stop*, *All off* and the other offs passed over it, and QtDMM said all outputs were off; it is switched off with the others now, and a relay that is on cannot be hidden from its tile.
 - **Power supply: the current knob** — a measurement coming in while it was turned put it back to the old value; it is locked while the channel is set by a logic node or not connected, and *E-Stop* drops a current not sent yet.
 

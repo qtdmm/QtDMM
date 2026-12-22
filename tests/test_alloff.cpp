@@ -250,6 +250,12 @@ int main(int argc, char **argv)
       check(waitFor([&] { return supply->state(0).connected; }, 6000), "close: connected");
       supply->requestOutput(0, true);
       check(waitFor([&] { return other.output && supply->state(0).output; }, 6000), "close: on first");
+      // an output on: refused, it stays open and the client's leaving still reaches it (R33-01)
+      const QByteArray closeOn = "QTDMM:DEV:CLOS \"" + id.toLatin1() + '"';
+      ask(closeOn);
+      const QString refused = ask("SYST:ERR?");
+      check(refused.startsWith("-221,") && refused.contains("switch it off first") && session.controller("device:" + id) == dev && other.output,
+            "close: refused while an output is on: " + refused);
       other.silent = true;
       reg.allOff();
       const QByteArray close = "QTDMM:DEV:CLOS \"" + id.toLatin1() + '"';

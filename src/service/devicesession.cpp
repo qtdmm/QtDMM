@@ -577,6 +577,13 @@ void DeviceSession::installScpi()
     // nor does it take the emergency off with it (R26-19)
     if (const MeterController *ctl = controller("device:" + id); ctl && ctl->offPending())
       return QStringLiteral("-221,Settings conflict; an output asked off is not confirmed yet, try again");
+    // nor leaves an output on that nobody switches off then: the client's
+    // leaving does not reach a closed device (R33-01)
+    if (const MeterController *ctl = controller("device:" + id))
+      if (const OutputDevice *out = ctl->outputDevice())
+        for (int ch = 0; ch < out->channelCount(); ++ch)
+          if (out->outputOn(ch))
+            return QStringLiteral("-221,Settings conflict; an output is on, switch it off first (OUTPut OFF or QTDMM:OUTPut:ALL:OFF)");
     QString error;
     close(id, &error);
     return error;
