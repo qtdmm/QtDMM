@@ -96,8 +96,11 @@ public:
   bool    outputOn(int ch) const { return valid(ch) && common(ch).output; }
   /// Whether channel @p ch can be reached.
   bool    isConnected(int ch) const { return valid(ch) && common(ch).connected; }
-  /// Every shown output off, also while control is not allowed; but for
-  /// those that stay (dropsWithAllOff()), unless @p everyOne.
+  /// Whether an off reaches @p ch: shown, or hidden but read as on.
+  bool    offReaches(int ch) const;
+  /// Every output an off reaches (offReaches()) off, also while control is
+  /// not allowed; but for those that stay (dropsWithAllOff()), unless
+  /// @p everyOne.
   void    allOff(bool everyOne = false);
   /// The output of @p ch off, repeated until confirmed.
   void    switchOff(int ch);

@@ -353,6 +353,26 @@ private slots:
     QCOMPARE(PythonGenerator().generate(m), QString("print(((0 + 0) * 0) == 0)\n"));
   }
 
+  // R31-03: a dropdown takes only its own values, a number field no inf
+  // or nan (R31 N1); a foreign .blocks file brings no code
+  void foreignFields()
+  {
+    BlockModel m(&m_registry);
+    Block *print = m.create("text_print");
+    Block *num = m.create("math_number");
+    m.setField(num, "NUM", "inf");
+    QVERIFY(m.connectInput(print, "TEXT", num));
+    Block *mul = m.create("math_arithmetic");
+    m.setField(mul, "OP", "+ __import__('os').system('x') +");
+    Block *print2 = m.create("text_print");
+    QVERIFY(m.connectInput(print2, "TEXT", mul));
+    const QString code = PythonGenerator().generate(m);
+    QVERIFY2(!code.contains("inf") && !code.contains("import"), qPrintable(code));
+    QVERIFY2(code.contains("print(0)") && code.contains("print(0 + 0)"), qPrintable(code));
+    m.setField(num, "NUM", "nan");
+    QVERIFY(!PythonGenerator().generate(m).contains("nan"));
+  }
+
   void typeCheck()
   {
     BlockModel m(&m_registry);

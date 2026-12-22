@@ -9,6 +9,7 @@
 #include <QStringList>
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -60,15 +61,20 @@ QString PythonGenerator::fieldCode(const Block *b, const QString &name) const
     case BlockElement::Number:
     {
       bool ok = false;
-      v.toDouble(&ok);
-      return ok ? v.trimmed() : (e->defaultValue.isEmpty() ? QString("0") : e->defaultValue);
+      const double d = v.toDouble(&ok);
+      // inf and nan are no Python literals (R31 N1)
+      return ok && std::isfinite(d) ? v.trimmed() : (e->defaultValue.isEmpty() ? QString("0") : e->defaultValue);
     }
     case BlockElement::Identifier:
     case BlockElement::Variable:
     case BlockElement::Reference:
       return isIdentifier(v) ? v : e->defaultValue;
     case BlockElement::Dropdown:
-      return v;
+      // only a value of its own: a .blocks file is not to bring code (R31-03)
+      for (const auto &option : e->options)
+        if (option.second == v)
+          return v;
+      return e->options.isEmpty() ? QString() : e->options.first().second;
     case BlockElement::StringList:
     {
       QStringList items;

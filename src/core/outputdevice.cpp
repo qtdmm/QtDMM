@@ -128,6 +128,13 @@ QList<int> OutputDevice::shownChannels() const
   return list;
 }
 
+bool OutputDevice::offReaches(int ch) const
+{
+  // a hidden output that reads as on is switched off too: hiding must not
+  // take it out of the emergency off (R31-01)
+  return valid(ch) && (commonSettings(ch).shown || common(ch).output);
+}
+
 QColor OutputDevice::color(int ch) const
 {
   const QColor chosen = valid(ch) ? commonSettings(ch).color : QColor();
@@ -209,14 +216,14 @@ void OutputDevice::allOff(bool everyOne)
   // off is always safe: also while set from outside or not released for
   // control (the emergency off, OutputRegistry)
   const QScopedValueRollback<bool> drop(m_dropOthers, true);
-  for (int ch : shownChannels())
-    if (everyOne || dropsWithAllOff(ch))
+  for (int ch = 0; ch < m_channels; ++ch)
+    if (offReaches(ch) && (everyOne || dropsWithAllOff(ch)))
       switchOff(ch);
 }
 
 void OutputDevice::switchOff(int ch)
 {
-  if (valid(ch) && commonSettings(ch).shown)
+  if (offReaches(ch))
     m_off->want(ch);
 }
 

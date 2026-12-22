@@ -58,6 +58,12 @@ int main(int argc, char **argv)
   QTemporaryDir tmp;
   const QDir dir(tmp.path());
 
+  // R31-03: a line break in the name of the .blocks file starts no code
+  {
+    const QString py = ScriptEditor::generatedPython("a\nimport os\u2028b.blocks", "print(1)\n");
+    check(py.count('\n') == 4 && !py.contains("\nimport"), "the name in the head stays one comment line");
+  }
+
   // CodeEdit: indent after ':', Tab to the next step, Backspace a step back, comments
   {
     CodeEdit e;

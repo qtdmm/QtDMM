@@ -106,6 +106,7 @@ void DecoderDevantech::setModel(const QString &model)
   const Model *m = modelNamed(model);
   QMutexLocker lock(&m_mutex);
   m_model = m ? m : modelOf(19);   // the ETH008 when not told
+  m_chosen = m_model;
   m_analog = QList<int>(m_model->analogInputs, -1);
 }
 
@@ -192,11 +193,22 @@ std::optional<DecoderDevantech::Request> DecoderDevantech::allOffAtOnce() const
   // refused or without effect the last time: one by one, that says which
   if (m_allOffTried & wanted)
     return std::nullopt;
-  // one left on (exempted, hidden) stays on: the others one by one then
-  for (int bit : m_model->outputBits())
+  // one left on (exempted) stays on: the others one by one then.
+  // The relays only a larger card has (R31-02) have no channel and go off
+  // with the others: allOffRequest() is for the card's own model.
+  for (int bit : m_chosen->outputBits())
     if (const quint32 b = 1u << bit; !(wanted & b) && (!m_outputsKnown || ((m_outputs | m_sentOn) & b)))
       return std::nullopt;
-  return Request { Asked::Relay, -1, allOffRequest(*m_model), 0, wanted };
+  return Request { Asked::Relay, -1, allOffRequest(*m_model), 0, wanted | extraBits() };
+}
+
+quint32 DecoderDevantech::extraBits() const
+{
+  quint32 extra = 0;
+  for (int bit : m_model->outputBits())
+    if (!m_chosen->outputBits().contains(bit))
+      extra |= 1u << bit;
+  return extra;
 }
 
 void DecoderDevantech::connectionClosed()
@@ -328,6 +340,16 @@ DmmDecoder::DmmResponse DecoderDevantech::reading() const
     r.channels << c;
   }
   r.channels = r.channels.mid(0, kMaxValues);   // the outputs first
+  if (m_model != m_chosen)
+  {
+    QStringList on;
+    for (int bit = 0; bit < 32; ++bit)
+      if (m_outputsKnown && (extraBits() & m_outputs & (1u << bit)))
+        on << tr("Relay %1").arg(bit + 1);
+    r.error = on.isEmpty()
+      ? tr("this card is an %1: choose its model in the device's settings").arg(QLatin1String(m_model->name))
+      : tr("still on: %1. This card is an %2, not the model chosen").arg(on.join(QLatin1String(", ")), QLatin1String(m_model->name));
+  }
   return r;
 }
 

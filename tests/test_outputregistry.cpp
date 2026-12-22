@@ -103,7 +103,7 @@ int main(int argc, char **argv)
 
   check(reg.allOff() == 2, "both asked");
   check(!supply->state(0).output, "supply CH1 off, though set from outside and control not allowed");
-  check(supply->state(1).output, "a hidden channel is never touched");
+  check(!supply->state(1).output, "a hidden channel that is on goes off too (R31-01)");
   check(!gen->state(0).output, "generator off, though set from outside");
 
   // a device that does not answer: said so, not "all off"; repeated until it does

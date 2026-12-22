@@ -531,10 +531,14 @@ void DeviceSession::switchOutput(MeterController *from, const QString &source, i
     return;
   }
   const QList<int> shown = out->shownChannels();
-  const QList<int> channels = channel < 0 ? shown : QList<int>{ channel };
+  QList<int> channels = channel < 0 ? shown : QList<int>{ channel };
+  if (channel < 0 && !on)   // also a hidden output that is on (R31-01)
+    for (int ch = 0; ch < out->channelCount(); ++ch)
+      if (!shown.contains(ch) && out->offReaches(ch))
+        channels << ch;
   for (int ch : channels)
   {
-    if (!shown.contains(ch))
+    if (!out->offReaches(ch) || (on && !shown.contains(ch)))
       Q_EMIT from->error(tr("%1: %2 has no channel %3").arg(alarmTitle, target->deviceName()).arg(ch + 1));
     else if (!on)
       out->switchOff(ch);   // repeated until confirmed, also while control is not allowed

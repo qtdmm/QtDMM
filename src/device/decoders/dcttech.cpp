@@ -67,7 +67,7 @@ void DecoderDcttech::queueOff(int bit, bool dropWrites)
 QByteArray DecoderDcttech::urgentRequest() const
 {
   // the offs waiting in one request, each relay's own command: one that is
-  // left on (exempted, hidden) stays on
+  // left on (exempted) stays on
   const QMutexLocker lock(&m_mutex);
   QByteArray request;
   for (int bit = 0; bit < kMaxRelays; ++bit)

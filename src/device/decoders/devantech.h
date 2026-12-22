@@ -109,6 +109,9 @@ private:
   DmmResponse reading() const;
 
   const Model *m_model = nullptr;
+  const Model *m_chosen = nullptr;   ///< the model set; m_model is the card's own (0x10)
+  /// The output bits of the card that the model chosen does not have.
+  quint32 extraBits() const;
   mutable QMutex m_mutex;
   QString m_password;
   mutable QQueue<Request> m_writes;

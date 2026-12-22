@@ -2022,9 +2022,12 @@ QString ScpiServer::handleRoute(const Command &cmd, bool &isQuery)
   if ((!close && !matches(cmd.path[1], "OPEN")) || (cmd.path.size() > 2 && !all))
     return refuse(isQuery, -113, "Undefined header");
   QList<int> list;
-  if (all)
-    for (int ch : relays->shownChannels())
-      list << ch + 1;
+  if (all)   // also a hidden relay that is closed (R31-01)
+  {
+    for (int ch = 0; ch < relays->channelCount(); ++ch)
+      if (relays->offReaches(ch))
+        list << ch + 1;
+  }
   else if (cmd.args.trimmed().isEmpty())
     return refuse(isQuery, -109, "Missing parameter; a channel list (@1,3)");
   else
@@ -2046,7 +2049,9 @@ QString ScpiServer::handleRoute(const Command &cmd, bool &isQuery)
     return refuseOutputs(isQuery);
   for (int n : std::as_const(list))
   {
-    if (!relays->requestOutput(n - 1, close))
+    if (all)
+      relays->switchOff(n - 1);
+    else if (!relays->requestOutput(n - 1, close))
       return refuseChannel(isQuery, relays, n - 1);
     dev().m_sent.insert(n - 1, close ? 1 : 0);
     remember(relays, n - 1, close);

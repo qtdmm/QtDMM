@@ -147,12 +147,14 @@ std::optional<DmmDecoder::DmmResponse> DecoderLcus::decode(const QByteArray &dat
   if (data.size() != kLength)
     return std::nullopt;
   const int bit = quint8(data[1]) - 1;
-  const quint32 mask = 1u << bit;
+  if (bit < 0)
+    return std::nullopt;
   if (bit >= m_relays)
   {
     m_repeated = true;   // more relays than the model chosen has
     return std::nullopt;
   }
+  const quint32 mask = 1u << bit;
   bool settled = false;
   {
     const QMutexLocker lock(&m_mutex);
