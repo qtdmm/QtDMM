@@ -226,7 +226,7 @@ meter working, please report it on the
 | Brymen | BM521s ¹ | Handheld multimeter | Brymen BM52x (BU-86X) | `BrymenBM52x` | USB-HID (BU-86X) | - | 6000 |
 | Brymen | BM525s | Handheld multimeter | Brymen BM52x (BU-86X) | `BrymenBM52x` | USB-HID (BU-86X) | - | 6000 |
 | Brymen | BM787BT ¹ | Handheld multimeter | - | `BrymenBM78xBT` | Bluetooth LE | - | 60000 |
-| Brymen | BM788BT ¹ | Handheld multimeter | - | `BrymenBM78xBT` | Bluetooth LE | - | 60000 |
+| Brymen | BM788BT | Handheld multimeter | - | `BrymenBM78xBT` | Bluetooth LE | - | 60000 |
 | Brymen | BM821s ¹ | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |
 | Brymen | BM822s ¹ | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |
 | Brymen | BM827s | Handheld multimeter | Brymen BM82x (BU-86X) | `BrymenBM82x` | USB-HID (BU-86X) | - | 6000 |

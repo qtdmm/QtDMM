@@ -164,8 +164,9 @@ std::optional<Families::Family> Families::forUsb(quint16 vid, quint16 pid)
       models << m;
     return Family { QCoreApplication::translate("Discovery", "UNI-T UT61B+, UT61D+, UT61E+, UT161, UT171, UT181A, UT8802, UT8803 or Voltcraft VC-880, VC-890"), "UT-D09",
                     QCoreApplication::translate("Discovery", "Switch the meter on; it sends as soon as the cable is plugged in. "
-                                                                  "A UT171 or UT181A only with SETUP > Communication ON, the UT181A again after every power-on; "
-                                                                  "a Voltcraft VC-880 or VC-890 after its PC key."), "HID",
+                                                                  "A UT181A only with SETUP > Communication ON, again after every power-on; "
+                                                                  "a UT171 with Usb switched on in its setup (hold Hz%); "
+                                                                  "a Voltcraft VC-880 or VC-890 after REL/PC was held for 2 seconds."), "HID",
                     likeliestFirst(models, "Uni-Trend UT61E+") };
   }
   if (id == "1a86:e008" || id == "04fa:2490")

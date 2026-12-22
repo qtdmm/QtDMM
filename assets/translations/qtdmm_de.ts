@@ -1751,17 +1751,17 @@
 <context>
     <name>Brymen</name>
     <message>
-        <location filename="../../src/device/decoders/brymen_bm78xbt.cpp" line="163"/>
+        <location filename="../../src/device/decoders/brymen_bm78xbt.cpp" line="164"/>
         <source>LoZ</source>
         <translation>LoZ</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/brymen_bm78xbt.cpp" line="165"/>
+        <location filename="../../src/device/decoders/brymen_bm78xbt.cpp" line="166"/>
         <source>4-20 mA loop</source>
         <translation>4-20-mA-Schleife</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/brymen_bm78xbt.cpp" line="167"/>
+        <location filename="../../src/device/decoders/brymen_bm78xbt.cpp" line="168"/>
         <source>T1 - T2</source>
         <translation>T1 - T2</translation>
     </message>
@@ -3989,43 +3989,38 @@
         <translation>UNI-T UT61B+, UT61D+, UT61E+, UT161, UT171, UT181A, UT8802, UT8803 oder Voltcraft VC-880, VC-890</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="166"/>
-        <source>Switch the meter on; it sends as soon as the cable is plugged in. A UT171 or UT181A only with SETUP &gt; Communication ON, the UT181A again after every power-on; a Voltcraft VC-880 or VC-890 after its PC key.</source>
-        <translation>Schalten Sie das Messgerät ein; es sendet, sobald das Kabel steckt. Ein UT171 oder UT181A nur mit SETUP &gt; Communication ON, das UT181A nach jedem Einschalten erneut; ein Voltcraft VC-880 oder VC-890 nach seiner PC-Taste.</translation>
-    </message>
-    <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="178"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="179"/>
         <source>UNI-T meter with the UT-D04 cable</source>
         <translation>UNI-T-Messgerät am Kabel UT-D04</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="179"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="180"/>
         <source>Press RS232 (or PC) on the meter, else it sends nothing.</source>
         <translation>Drücken Sie am Messgerät RS232 (oder PC), sonst sendet es nichts.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="188"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="189"/>
         <source>Brymen BM52x, BM82x or BM86x</source>
         <translation>Brymen BM52x, BM82x oder BM86x</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="189"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="190"/>
         <source>Put the IR adapter on the meter and switch its PC link on.</source>
         <translation>Setzen Sie den IR-Adapter auf das Messgerät und schalten Sie dessen PC-Verbindung ein.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="192"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="193"/>
         <source>TFA AIRCO2NTROL CO2 monitor</source>
         <translation>TFA AIRCO2NTROL CO2-Monitor</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="309"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="347"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="310"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="348"/>
         <source>No access: %1 belongs to %2:%3</source>
         <translation>Kein Zugriff: %1 gehört %2:%3</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="319"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="320"/>
         <source>A udev rule lets you open the cable. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -4042,7 +4037,7 @@ laden Sie sie und stecken Sie das Kabel neu ein:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="327"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="328"/>
         <source>Serial ports belong to the group %1. Add yourself to it:
 
 sudo usermod -aG %1 $USER
@@ -4055,7 +4050,7 @@ sudo usermod -aG %1 $USER
 und melden Sie sich danach ab und wieder an.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="348"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="349"/>
         <source>A udev rule lets you open USB-TMC instruments. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -4072,140 +4067,145 @@ laden Sie sie und stecken Sie das Gerät neu ein:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="381"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="382"/>
         <source>%1 cable · %2</source>
         <translation>Kabel %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="403"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="404"/>
         <source>USB relay card (dcttech %1)</source>
         <translation>USB-Relaiskarte (dcttech %1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="404"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="405"/>
         <source>serial number %1 · %2</source>
         <translation>Seriennummer %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="495"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="496"/>
         <source>USB-TMC instrument</source>
         <translation>USB-TMC-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="498"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="499"/>
         <source>An instrument that speaks SCPI over USB. Choose its model.</source>
         <translation>Ein Gerät, das SCPI über USB spricht. Wählen Sie sein Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="543"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="544"/>
         <source>Microcontroller board (%1)</source>
         <translation>Mikrocontroller-Board (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="544"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="545"/>
         <source>If it prints its values as text lines (Serial Plotter, Teleplot), choose the microcontroller.</source>
         <translation>Gibt es seine Werte als Textzeilen aus (Serial Plotter, Teleplot), wählen Sie den Mikrocontroller.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="555"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="556"/>
         <source>A meter&apos;s cable or a microcontroller board, QtDMM cannot tell yet: choose the model.</source>
         <translation>Ein Messgerätekabel oder ein Mikrocontroller-Board, das kann QtDMM noch nicht erkennen: wählen Sie das Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="560"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="561"/>
         <source>Serial port</source>
         <translation>Serieller Port</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="554"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="555"/>
         <source>USB-serial adapter (%1)</source>
         <translation>USB-Seriell-Adapter (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="561"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="590"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="166"/>
+        <source>Switch the meter on; it sends as soon as the cable is plugged in. A UT181A only with SETUP &gt; Communication ON, again after every power-on; a UT171 with Usb switched on in its setup (hold Hz%); a Voltcraft VC-880 or VC-890 after REL/PC was held for 2 seconds.</source>
+        <translation>Schalten Sie das Messgerät ein; es sendet, sobald das Kabel steckt. Ein UT181A nur mit SETUP &gt; Communication ON, nach jedem Einschalten erneut; ein UT171 mit eingeschaltetem Usb in seinem Setup (Hz% gedrückt halten); ein Voltcraft VC-880 oder VC-890, nachdem REL/PC 2 Sekunden gehalten wurde.</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/discovery/discovery.cpp" line="562"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="591"/>
         <source>Which meter is on it, QtDMM cannot tell yet: choose the model.</source>
         <translation>Welches Messgerät daran hängt, weiß QtDMM noch nicht: Wählen Sie das Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="588"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="589"/>
         <source>qtdmm-bridge on %1</source>
         <translation>qtdmm-bridge auf %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="634"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="635"/>
         <source>Another QtDMM: reads the values of its meter.</source>
         <translation>Ein anderes QtDMM: liest die Werte seines Messgeräts.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="640"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="675"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="641"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="676"/>
         <source>SCPI instrument</source>
         <translation>SCPI-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="642"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="677"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="643"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="678"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
         <translation>Ein Gerät, das SCPI im Netzwerk spricht. Wählen Sie sein Modell.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="740"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="741"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>Kein Bluetooth-Adapter gefunden (oder der Bluetooth-Dienst läuft nicht).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="744"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="745"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth ist ausgeschaltet.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="746"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="747"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Diese Version von QtDMM hat kein Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="787"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="788"/>
         <source>BTHome device</source>
         <translation>BTHome-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="793"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="794"/>
         <source>encrypted (not read yet)</source>
         <translation>verschlüsselt (wird noch nicht gelesen)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="798"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="799"/>
         <source>Sends BTHome v2.</source>
         <translation>Sendet BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="799"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="800"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Sendet BTHome v2: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="803"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="804"/>
         <source>Victron device</source>
         <translation>Victron-Gerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="803"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="804"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="804"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="805"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>Den Geräteschlüssel finden Sie in der App VictronConnect: Produktinfo, Sofortanzeige.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="830"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="831"/>
         <source>Bluetooth meter</source>
         <translation>Bluetooth-Messgerät</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="831"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="832"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Schalten Sie Bluetooth am Messgerät ein.</translation>
     </message>
@@ -16256,18 +16256,18 @@ print() geht in die Skriptkonsole.</translation>
     </message>
     <message>
         <location filename="../../src/core/updatecheck.cpp" line="224"/>
-        <location filename="../../src/core/updatecheck.cpp" line="315"/>
-        <location filename="../../src/core/updatecheck.cpp" line="319"/>
+        <location filename="../../src/core/updatecheck.cpp" line="322"/>
+        <location filename="../../src/core/updatecheck.cpp" line="326"/>
         <source>Cannot write into %1</source>
         <translation>Kann nicht in %1 schreiben</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="287"/>
+        <location filename="../../src/core/updatecheck.cpp" line="294"/>
         <source>The disk image holds no program</source>
         <translation>Das Disk-Image enthält kein Programm</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatecheck.cpp" line="304"/>
+        <location filename="../../src/core/updatecheck.cpp" line="311"/>
         <source>Only on macOS</source>
         <translation>Nur unter macOS</translation>
     </message>

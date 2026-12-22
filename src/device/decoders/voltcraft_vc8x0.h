@@ -6,7 +6,8 @@
 
 /// Voltcraft VC-880 (and VC650BT) and VC-890 over their USB cable, a CP2110
 /// HID UART at 9600 8N1. Two protocol rows share this class: VoltcraftVC880
-/// (39-byte frames, streamed once the meter's PC key is pressed) and
+/// (39-byte frames, streamed once the meter's REL/PC key was held
+/// for 2 seconds) and
 /// VoltcraftVC890 (66-byte frames, polled with `5E`; each request goes
 /// after a result frame `FF 00`, as Voltcraft's software sends one).
 ///

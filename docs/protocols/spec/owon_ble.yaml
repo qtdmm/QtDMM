@@ -6,6 +6,7 @@ unit_map:                      # spec spelling -> what the decoder emits
   "u": "µ"
 sources:
   - "ablage/dmm-tools/docs/research/owon/reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: from OWON's app iMeter 1.2.4, its PC software pcMultimeter 1.4.5 and manuals; no meter on dmm-tools' bench)"
+  - "ablage/dmm-tools/crates/dmm-lib/tests/golden/cm2100b/ (dmm-tools, GPL-3.0-or-later: frames of a real CM2100B, commits fe8fb3a, f38666e)"
   - "the community captures that spec collects in §14.5 (inflex/owon-b35 issue 1, webspiderteam, sercona/Owon-Multimeters, kwasmich/ow18e, pjpa365/owon-suite)"
 
 # The meter advertises as "BDM", service 0xFFF0, and notifies on 0xFFF4,
@@ -105,3 +106,97 @@ vectors:
     bytes: 60 F3 00 00 00 00
     reading: {value: "EF", unit: "", range_mode: manual}
     expect: {special: "NCV", noValue: true}
+  # a real CM2100B's (captured for dmm-tools by a user, #44); the readings
+  # are the ones dmm-tools' golden files give, checked against the display
+  - source_line: "CM2100B: AC A on 100A≃, nothing in the jaws"
+    bytes: E1 F0 00 00 00 00
+    reading: {value: "0.0", unit: "A", range_mode: "manual"}
+    expect: {val: "0.0", special: "AC"}
+  - source_line: "CM2100B: AC A on 20A≃, nothing in the jaws"
+    bytes: E2 F0 00 00 00 00
+    reading: {value: "0.00", unit: "A", range_mode: "manual"}
+    expect: {val: "0.00", special: "AC"}
+  - source_line: "CM2100B: AC A on 2A≃, nothing in the jaws"
+    bytes: E3 F0 00 00 01 00
+    reading: {value: "0.001", unit: "A", range_mode: "manual"}
+    expect: {val: "0.001", special: "AC"}
+  - source_line: "CM2100B: AC V, leads open"
+    bytes: 64 F0 04 00 88 02
+    reading: {value: "0.0648", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0648", special: "AC"}
+  - source_line: "CM2100B: Capacitance, leads open"
+    bytes: 4B F1 04 00 00 00
+    reading: {value: "0.000", unit: "nF", range_mode: "auto"}
+    expect: {val: "0.000", special: "CA"}
+  - source_line: "CM2100B: Continuity, leads apart: OL"
+    bytes: E7 F2 00 00 FF 7F
+    reading: {value: "OL", unit: "Ohm", range_mode: "manual"}
+    expect: {val: "OL", special: "BUZ"}
+  - source_line: "CM2100B: DC A on 100A≃, nothing in the jaws"
+    bytes: A1 F0 00 00 00 80
+    reading: {value: "-0.0", unit: "A", range_mode: "manual"}
+    expect: {val: "-0.0", special: "DC"}
+  - source_line: "CM2100B: DC A on 20A≃, nothing in the jaws, ZERO not pressed"
+    bytes: A2 F0 00 00 09 80
+    reading: {value: "-0.09", unit: "A", range_mode: "manual"}
+    expect: {val: "-0.09", special: "DC"}
+  - source_line: "CM2100B: DC A on 2A≃, nothing in the jaws, before ZERO: the clamp's offset"
+    bytes: A3 F0 00 00 38 80
+    reading: {value: "-0.056", unit: "A", range_mode: "manual"}
+    expect: {val: "-0.056", special: "DC"}
+  - source_line: "CM2100B: DC V, leads open"
+    bytes: 1A F0 04 00 06 00
+    reading: {value: "0.06", unit: "mV", range_mode: "auto"}
+    expect: {val: "0.06", special: "DC"}
+  - source_line: "CM2100B: DC V, shorted leads settling below zero: the sign bit"
+    bytes: 1A F0 04 00 1A 80
+    reading: {value: "-0.26", unit: "mV", range_mode: "auto"}
+    expect: {val: "-0.26", special: "DC"}
+  - source_line: "CM2100B: DC V, leads just touched together"
+    bytes: 1A F0 04 00 99 01
+    reading: {value: "4.09", unit: "mV", range_mode: "auto"}
+    expect: {val: "4.09", special: "DC"}
+  - source_line: "CM2100B: Diode, leads open: OL"
+    bytes: A7 F2 00 00 FF 7F
+    reading: {value: "OL", unit: "V", range_mode: "manual"}
+    expect: {val: "OL", special: "DI"}
+  - source_line: "CM2100B: Duty %, leads open"
+    bytes: E1 F1 04 00 00 00
+    reading: {value: "0.0", unit: "%", range_mode: "auto"}
+    expect: {val: "0.0", special: "DU"}
+  - source_line: "CM2100B: AC V under HOLD: the one frame the meter sends before it goes quiet"
+    bytes: 64 F0 05 00 2B 00
+    reading: {value: "0.0043", unit: "V", range_mode: "auto", flags: [HOLD]}
+    expect: {val: "0.0043", special: "AC"}
+  - source_line: "CM2100B: Hz, leads open"
+    bytes: A2 F1 04 00 00 00
+    reading: {value: "0.00", unit: "Hz", range_mode: "auto"}
+    expect: {val: "0.00", special: "HZ"}
+  - source_line: "CM2100B: DC A on 2A≃ after the ZERO key: relative, at zero"
+    bytes: A3 F0 02 00 00 80
+    reading: {value: "-0.000", unit: "A", range_mode: "manual"}
+    expect: {val: "-0.000", special: "DC", relative: true}
+  - source_line: "CM2100B: NCV near a live wire: two dashes"
+    bytes: 60 F3 00 00 02 00
+    reading: {value: "--", shown: "none", unit: "", range_mode: "manual"}
+    expect: {special: "NCV"}
+  - source_line: "CM2100B: NCV away from any wiring: EF"
+    bytes: 60 F3 00 00 00 00
+    reading: {value: "EF", shown: "none", unit: "", range_mode: "manual"}
+    expect: {special: "NCV"}
+  - source_line: "CM2100B: Ω, a few ohms: what the LCD showed at the body step"
+    bytes: 22 F1 04 00 DF 00
+    reading: {value: "2.23", unit: "Ohm", range_mode: "auto"}
+    expect: {val: "2.23", special: "OH"}
+  - source_line: "CM2100B: Ω, leads open: OL"
+    bytes: 37 F1 04 00 FF 7F
+    reading: {value: "OL", unit: "MOhm", range_mode: "auto"}
+    expect: {val: "OL", special: "OH"}
+  - source_line: "CM2100B: Ω, leads touched together: 12.56 Ω, spread digits"
+    bytes: 22 F1 04 00 E8 04
+    reading: {value: "12.56", unit: "Ohm", range_mode: "auto"}
+    expect: {val: "12.56", special: "OH"}
+  - source_line: "CM2100B: DC V after ZERO: relative, ZERO on the display"
+    bytes: 1A F0 02 00 CB 00
+    reading: {value: "2.03", unit: "mV", range_mode: "manual"}
+    expect: {val: "2.03", special: "DC", relative: true}

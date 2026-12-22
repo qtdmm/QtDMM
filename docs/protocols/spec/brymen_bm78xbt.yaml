@@ -5,7 +5,8 @@ frames_per_reading: 1
 unit_map:                      # spec spelling -> what the decoder emits
   "u": "µ"
 sources:
-  - "ablage/dmm-tools/docs/research/bm78xbt/reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: from Brymen's published protocol document r4, Brymen's app and the manuals; no meter read there yet)"
+  - "ablage/dmm-tools/docs/research/bm78xbt/reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: from Brymen's published protocol document r4, Brymen's app and the manuals; §13: a real BM788BT on the wire)"
+  - "ablage/dmm-tools/crates/dmm-lib/tests/golden/bm78xbt/ (dmm-tools, GPL-3.0-or-later: frames of a real BM788BT, commits 700b67a, 2583c04)"
 
 # Bluetooth LE: service 0003CDD0-0000-1000-8000-00805f9b0131, readings
 # notified on CDD5, commands written to CDD4 (§2). The meter streams after
@@ -20,9 +21,9 @@ sources:
 # prefix (signed power of ten), unit (§6.4), digit count, CRC-16/MODBUS of
 # [2..27] low byte first, FF 03.
 #
-# The vectors are SYNTHETIC: the spec's worked example 1 and 2 (§10) and
-# frames built from the layout. No capture of a real meter exists; they
-# test the decoder's reading of the spec.
+# The vectors named "BM788BT: ..." are frames of a real meter. The others are
+# SYNTHETIC: the spec's worked example 1 and 2 (§10) and frames built from
+# the layout; they test the decoder's reading of the spec.
 vectors:
   - source_line: "-1.2345 V DC, autorange: negative count and sign flag (§10 example 1)"
     bytes: FF 02 20 05 01 00 00 01 FA 78 85 03 3A 35 10 40 00 01 03 00 01 C7 CF FF 01 00 02 05 76 C3 FF 03
@@ -68,3 +69,211 @@ vectors:
     bytes: FF 02 20 05 01 00 00 01 FA 78 85 03 3A 35 10 40 00 01 04 00 01 D2 04 00 03 FD 02 05 17 FF FF 03
     reading: {value: "-12.34", unit: "mV", range_mode: "auto"}
     expect: {special: "DC"}
+  # a real BM788BT's (captured for dmm-tools by a user, #33); the readings
+  # are the ones dmm-tools' golden files give, checked against the display
+  - source_line: "BM788BT: AC A, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 3B E3 0F 00 48 2E 10 00 00 01 07 00 00 11 00 00 01 00 03 05 D9 18 FF 03
+    reading: {value: "0.0017", unit: "A", range_mode: "auto"}
+    expect: {val: "0.0017", special: "AC"}
+  - source_line: "BM788BT: AC+DC A, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 5B 34 10 00 48 2E 10 00 00 01 07 00 02 04 00 00 01 00 03 05 EF DC FF 03
+    reading: {value: "0.0004", unit: "A", range_mode: "auto"}
+    expect: {val: "0.0004", special: "ACDC"}
+  - source_line: "BM788BT: AC+DC mA, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 BD CE 12 00 48 2E 10 00 00 01 06 00 02 01 00 00 02 FD 03 05 2D C9 FF 03
+    reading: {value: "0.001", unit: "mA", range_mode: "auto"}
+    expect: {val: "0.001", special: "ACDC"}
+  - source_line: "BM788BT: AC+DC mV, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 85 C7 07 00 48 2E 00 00 00 01 04 00 02 BA 4E 00 03 FD 02 05 F6 72 FF 03
+    reading: {value: "201.54", unit: "mV", range_mode: "manual"}
+    expect: {val: "201.54", special: "ACDC"}
+  - source_line: "BM788BT: AC+DC µA, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 E2 46 11 00 48 2E 10 00 00 01 05 00 02 01 00 00 03 FA 03 05 CE A2 FF 03
+    reading: {value: "0.01", unit: "uA", range_mode: "auto"}
+    expect: {val: "0.01", special: "ACDC"}
+  - source_line: "BM788BT: AC+DC V, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 43 BA 04 00 48 2E 10 00 00 01 03 00 02 97 07 00 01 00 02 05 28 3E FF 03
+    reading: {value: "0.1943", unit: "V", range_mode: "auto"}
+    expect: {val: "0.1943", special: "ACDC"}
+  - source_line: "BM788BT: AC mA, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 B5 8D 12 00 48 2E 10 00 00 01 06 00 00 06 00 00 02 FD 03 05 6A 12 FF 03
+    reading: {value: "0.006", unit: "mA", range_mode: "auto"}
+    expect: {val: "0.006", special: "AC"}
+  - source_line: "BM788BT: AC mV, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 D6 9B 07 00 48 2E 00 00 00 01 04 00 00 84 4B 00 03 FD 02 05 E2 0F FF 03
+    reading: {value: "193.32", unit: "mV", range_mode: "manual"}
+    expect: {val: "193.32", special: "AC"}
+  - source_line: "BM788BT: AC µA, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 62 EB 10 00 48 2E 10 00 00 01 05 00 00 0E 00 00 03 FA 03 05 72 ED FF 03
+    reading: {value: "0.14", unit: "uA", range_mode: "auto"}
+    expect: {val: "0.14", special: "AC"}
+  - source_line: "BM788BT: AC V, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 86 6A 00 00 48 2E 10 00 00 01 03 00 00 EA 06 00 01 00 02 05 61 96 FF 03
+    reading: {value: "0.1770", unit: "V", range_mode: "auto"}
+    expect: {val: "0.1770", special: "AC"}
+  - source_line: "BM788BT: DC V in AutoHold, waiting: - - - - -"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 8C D8 05 00 48 2E 1C 00 00 01 03 00 01 07 00 00 00 00 02 05 07 C6 FF 03
+    reading: {value: "-----", shown: "none", unit: "V", range_mode: "auto", flags: [HOLD]}
+    expect: {special: "DC"}
+  - source_line: "BM788BT: Auto V/LoZ, leads open: Auto"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 7C 4F 00 00 48 2E 14 00 00 01 02 00 03 01 00 00 00 00 02 05 A4 53 FF 03
+    reading: {value: "Auto", shown: "none", unit: "V", range_mode: "auto"}
+  - source_line: "BM788BT: Auto V/LoZ, leads on a DC source: LoZ DC V"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 CD 9C 01 00 48 2E 10 00 00 01 02 00 01 3D 36 00 01 00 02 05 52 B6 FF 03
+    reading: {value: "1.3885", unit: "V", range_mode: "auto"}
+    expect: {val: "1.3885", special: "DC"}
+  - source_line: "BM788BT: Capacitance, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 25 D0 0B 00 48 2E 10 00 00 01 0E 00 00 02 00 00 02 F7 06 04 B9 1D FF 03
+    reading: {value: "0.02", unit: "nF", range_mode: "auto"}
+    expect: {val: "0.02", special: "CA"}
+  - source_line: "BM788BT: Continuity, probe tips together"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 95 69 0B 00 48 2E 00 00 00 01 0F 00 00 04 00 00 03 00 04 05 0C CB FF 03
+    reading: {value: "0.04", unit: "Ohm", range_mode: "manual"}
+    expect: {val: "0.04", special: "BUZ"}
+  - source_line: "BM788BT: AC V in CREST with MAX lit, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 D7 8B 02 00 48 2E 90 08 00 01 03 00 00 3E 01 00 01 00 02 04 71 FB FF 03
+    reading: {value: "0.318", unit: "V", range_mode: "auto"}
+    expect: {val: "0.318", special: "AC"}
+  - source_line: "BM788BT: AC V in CREST with MIN lit, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 89 85 02 00 48 2E 90 44 00 01 03 00 00 F5 FE FF 01 00 02 04 2B BA FF 03
+    reading: {value: "-0.267", unit: "V", range_mode: "auto"}
+    expect: {val: "-0.267", special: "AC"}
+  - source_line: "BM788BT: DC A, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 D0 B8 0F 00 48 2E 10 00 00 01 07 00 01 01 00 00 01 00 03 05 4D 30 FF 03
+    reading: {value: "0.0001", unit: "A", range_mode: "auto"}
+    expect: {val: "0.0001", special: "DC"}
+  - source_line: "BM788BT: DC mA, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 3C 63 12 00 48 2E 10 40 00 01 06 00 01 00 00 00 02 FD 03 05 2D 67 FF 03
+    reading: {value: "-0.000", unit: "mA", range_mode: "auto"}
+    expect: {val: "-0.000", special: "DC"}
+  - source_line: "BM788BT: DC mV, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 74 7D 07 00 48 2E 00 00 00 01 04 00 01 AF 03 00 03 FD 02 05 69 4C FF 03
+    reading: {value: "9.43", unit: "mV", range_mode: "manual"}
+    expect: {val: "9.43", special: "DC"}
+  - source_line: "BM788BT: DC µA, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 CD D1 10 00 48 2E 10 40 00 01 05 00 01 FF FF FF 03 FA 03 05 B5 AF FF 03
+    reading: {value: "-0.01", unit: "uA", range_mode: "auto"}
+    expect: {val: "-0.01", special: "DC"}
+  - source_line: "BM788BT: DC V, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 BE 18 08 00 48 2E 10 00 00 01 03 00 01 01 00 00 01 00 02 05 FE 9E FF 03
+    reading: {value: "0.0001", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0001", special: "DC"}
+  - source_line: "BM788BT: DC V, leads reversed on a 1.4 V cell"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 23 C2 08 00 48 2E 10 40 00 01 03 00 01 59 C8 FF 01 00 02 05 4E 9D FF 03
+    reading: {value: "-1.4247", unit: "V", range_mode: "auto"}
+    expect: {val: "-1.4247", special: "DC"}
+  - source_line: "BM788BT: DC V, probe tips together"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 3E 58 08 00 48 2E 10 00 00 01 03 00 01 00 00 00 01 00 02 05 E4 4F FF 03
+    reading: {value: "0.0000", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0000", special: "DC"}
+  - source_line: "BM788BT: Diode, leads open: OL"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 E9 10 0C 00 48 2E 00 20 00 01 10 00 00 30 75 00 01 00 02 05 51 65 FF 03
+    reading: {value: "OL", unit: "V", range_mode: "manual"}
+    expect: {val: "OL", special: "DI"}
+  - source_line: "BM788BT: Logic-level duty %, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 D2 52 08 00 48 2E 00 00 00 01 12 00 00 00 00 00 02 00 0A 04 BF 25 FF 03
+    reading: {value: "0.00", unit: "%", range_mode: "manual"}
+    expect: {val: "0.00", special: "DU"}
+  - source_line: "BM788BT: EF-H, away from any wire"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 62 AA 03 00 48 2E 04 00 00 01 22 00 01 0A 00 00 00 00 00 05 AE 72 FF 03
+    reading: {value: "EF-H", shown: "none", unit: "", range_mode: "manual"}
+    expect: {special: "NCV"}
+  - source_line: "BM788BT: EF-L, away from any wire"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 9B 60 04 00 48 2E 04 00 00 01 22 00 00 0B 00 00 00 00 00 05 E1 BE FF 03
+    reading: {value: "EF-L", shown: "none", unit: "", range_mode: "manual"}
+    expect: {special: "NCV"}
+  - source_line: "BM788BT: DC V with H lit, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 7B 7D 05 00 48 2E 30 40 00 01 03 00 01 FC FF FF 01 00 02 05 10 45 FF 03
+    reading: {value: "-0.0004", unit: "V", range_mode: "auto", flags: [HOLD]}
+    expect: {val: "-0.0004", special: "DC"}
+  - source_line: "BM788BT: InEr: the red lead in µA mA with the dial on V"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 43 4B 13 00 48 2E 04 00 00 01 00 00 00 02 00 00 00 00 00 05 72 87 FF 03
+    reading: {value: "InEr", shown: "none", unit: "", range_mode: "manual"}
+  - source_line: "BM788BT: Line Hz from AC V, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 55 3B 01 00 48 2E 10 00 00 01 23 00 00 00 00 00 02 00 08 05 07 0D FF 03
+    reading: {value: "0.000", unit: "Hz", range_mode: "auto"}
+    expect: {val: "0.000", special: "HZ"}
+  - source_line: "BM788BT: Line Hz from A, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 05 70 10 00 48 2E 10 00 00 01 23 00 00 00 00 00 02 00 08 05 2D 82 FF 03
+    reading: {value: "0.000", unit: "Hz", range_mode: "auto"}
+    expect: {val: "0.000", special: "HZ"}
+  - source_line: "BM788BT: Logic-level Hz, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 23 0F 08 00 48 2E 10 00 00 01 13 00 00 00 00 00 02 00 08 05 A9 05 FF 03
+    reading: {value: "0.000", unit: "Hz", range_mode: "auto"}
+    expect: {val: "0.000", special: "HZ"}
+  - source_line: "BM788BT: %4-20mA, leads open: 0 mA is -25 %"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 2C 16 13 00 48 2E 00 40 00 01 06 00 08 3C F6 FF 02 00 0A 04 53 54 FF 03
+    reading: {value: "-25.00", unit: "%", range_mode: "manual"}
+    expect: {val: "-25.00"}
+  - source_line: "BM788BT: DC V in manual range, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 D9 2E 06 00 48 2E 00 00 00 01 03 00 01 06 00 00 01 00 02 05 00 F6 FF 03
+    reading: {value: "0.0006", unit: "V", range_mode: "manual"}
+    expect: {val: "0.0006", special: "DC"}
+  - source_line: "BM788BT: EF-H near a live wire: two dashes"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 2F 38 04 00 48 2E 04 00 00 01 22 00 01 04 00 00 00 00 00 05 47 B1 FF 03
+    reading: {value: "--", shown: "none", unit: "", range_mode: "manual"}
+    expect: {special: "NCV"}
+  - source_line: "BM788BT: Conductance (nS), leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 AF 9E 0B 00 48 2E 00 00 00 01 11 00 00 00 00 00 02 F7 05 04 42 0B FF 03
+    reading: {value: "0.00", unit: "nS", range_mode: "manual"}
+    expect: {val: "0.00"}
+  - source_line: "BM788BT: Ω, a probe tip in each hand"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 70 EA 09 00 48 2E 10 00 00 01 0D 00 00 26 23 00 01 06 04 05 CE 38 FF 03
+    reading: {value: "0.8998", unit: "MOhm", range_mode: "auto"}
+    expect: {val: "0.8998", special: "OH"}
+  - source_line: "BM788BT: Ω, leads open: OL"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 34 EE 08 00 48 2E 10 20 00 01 0D 00 00 D0 01 01 02 06 04 05 43 D6 FF 03
+    reading: {value: "OL", unit: "MOhm", range_mode: "auto"}
+    expect: {val: "OL", special: "OH"}
+  - source_line: "BM788BT: Ω, probe tips touching"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 C1 26 02 00 48 2E 10 00 00 01 0D 00 00 06 00 00 03 00 04 05 33 8D FF 03
+    reading: {value: "0.06", unit: "Ohm", range_mode: "auto"}
+    expect: {val: "0.06", special: "OH"}
+  - source_line: "BM788BT: DC V back in auto range, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 40 5A 06 00 48 2E 10 00 00 01 03 00 01 07 00 00 01 00 02 05 AB C8 FF 03
+    reading: {value: "0.0007", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0007", special: "DC"}
+  - source_line: "BM788BT: DC V in REC with MAX, MIN and AVG lit"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 D6 A2 06 00 48 2E 10 1E 00 01 03 00 01 06 00 00 01 00 02 05 57 49 FF 03
+    reading: {value: "0.0006", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0006", special: "DC", max: true, min: true}
+  - source_line: "BM788BT: DC V in REC, AVG"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 DA 10 07 00 48 2E 10 12 00 01 03 00 01 02 00 00 01 00 02 05 5D 16 FF 03
+    reading: {value: "0.0002", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0002", special: "DC"}
+  - source_line: "BM788BT: DC V in REC, MAX"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 5B C6 06 00 48 2E 10 18 00 01 03 00 01 71 00 00 01 00 02 05 04 72 FF 03
+    reading: {value: "0.0113", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0113", special: "DC", max: true}
+  - source_line: "BM788BT: DC V in REC, MIN"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 50 DF 06 00 48 2E 10 54 00 01 03 00 01 93 FF FF 01 00 02 05 97 4F FF 03
+    reading: {value: "-0.0109", unit: "V", range_mode: "auto"}
+    expect: {val: "-0.0109", special: "DC", min: true}
+  - source_line: "BM788BT: DC V with Δ lit, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 AF 16 05 00 48 2E 50 00 00 01 03 00 01 0D 00 00 01 00 02 05 74 1A FF 03
+    reading: {value: "0.0013", unit: "V", range_mode: "auto"}
+    expect: {val: "0.0013", special: "DC", relative: true}
+  - source_line: "BM788BT: T1 in °F, a type-K thermocouple at room temperature"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 43 EE 0C 00 48 2E 00 00 00 01 0C 00 00 B6 02 00 03 00 15 04 D4 86 FF 03
+    reading: {value: "69.4", unit: "dF", range_mode: "manual"}
+    expect: {val: "69.4", special: "TE"}
+  - source_line: "BM788BT: T1-T2 in °C, two type-K thermocouples at room temperature"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 05 56 0E 00 48 2E 00 00 00 01 0C 00 02 08 00 00 03 00 14 04 A8 8C FF 03
+    reading: {value: "0.8", unit: "C", range_mode: "manual"}
+    expect: {val: "0.8", special: "TE"}
+  - source_line: "BM788BT: T2 in °C, a type-K thermocouple at room temperature"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 09 AE 0D 00 48 2E 00 00 00 01 0C 00 01 D2 00 00 03 00 14 04 E2 A9 FF 03
+    reading: {value: "21.0", unit: "C", range_mode: "manual"}
+    expect: {val: "21.0", special: "TE"}
+  - source_line: "BM788BT: T1 in °C, a type-K thermocouple at room temperature"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 3D 4B 0D 00 48 2E 00 00 00 01 0C 00 00 D0 00 00 03 00 14 04 CF CF FF 03
+    reading: {value: "20.8", unit: "C", range_mode: "manual"}
+    expect: {val: "20.8", special: "TE"}
+  - source_line: "BM788BT: VFD AC V, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 1F E4 02 00 48 2E 10 00 00 01 17 00 01 1D 00 00 03 00 02 05 84 51 FF 03
+    reading: {value: "0.29", unit: "V", range_mode: "auto"}
+    expect: {val: "0.29", special: "AC"}
+  - source_line: "BM788BT: Hz of VFD AC V, leads open"
+    bytes: FF 01 18 04 01 02 BC 9A 78 56 34 12 00 00 00 00 04 00 00 01 78 67 FF 03 FF 02 20 05 01 00 00 01 CD 39 03 00 48 2E 10 00 00 01 17 00 00 00 00 00 02 00 08 05 A2 23 FF 03
+    reading: {value: "0.000", unit: "Hz", range_mode: "auto"}
+    expect: {val: "0.000", special: "HZ"}
