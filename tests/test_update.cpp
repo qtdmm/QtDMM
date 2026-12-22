@@ -413,6 +413,13 @@ int main(int argc, char **argv)
   check(!UpdateCheck::replaceBundle(bundles.filePath(".missing"), bundle).isEmpty()
           && readFile(bundle + "/Contents/MacOS/qtdmm") == "new",
         "a failed swap: the bundle as it was");
+  // the disk image holds the Automation Editor too, which sorts before QtDMM
+  QTemporaryDir image;
+  check(QDir(image.path()).mkpath("QtDMM Automation Editor.app/Contents") && UpdateCheck::bundleIn(image.path()).isEmpty(),
+        "an image with another program only: nothing to install");
+  check(QDir(image.path()).mkpath("QtDMM.app/Contents")
+          && UpdateCheck::bundleIn(image.path()) == image.filePath("QtDMM.app"),
+        "QtDMM taken from the image, not the program beside it: " + UpdateCheck::bundleIn(image.path()));
   // on macOS the test itself is built as a bundle, elsewhere there is none
   const QString ownBundle = UpdateCheck::bundlePath();
   check(ownBundle.isEmpty() || ownBundle.endsWith("/test_update.app"), "the bundle of the program: " + ownBundle);
