@@ -39,7 +39,8 @@ class Settings;
 /// Restart now asks the window to close and start it (restartReady()).
 /// The macOS bundle is replaced from the disk image while QtDMM runs
 /// (UpdateCheck::installDmg()), Restart now as for the AppImage; where it
-/// may not write, the disk image opens in the Finder instead.
+/// may not write, the disk image opens in the Finder instead. A bundle
+/// installed by Homebrew is offered releases only, with Homebrew's command.
 /// The Flatpak is updated by Flatpak's portal (FlatpakUpdate) from our
 /// repository; Restart now starts the new version (restartReady() with an
 /// empty path). Other kinds download in the browser.

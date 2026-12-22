@@ -100,9 +100,25 @@ UpdateCheck::Install UpdateCheck::installKind()
   kind = dir.exists("unins000.exe") || dir.exists("../unins000.exe") ? Install::WindowsInstaller : Install::WindowsZip;
 #elif defined(Q_OS_MACOS)
   if (QCoreApplication::applicationDirPath().endsWith(".app/Contents/MacOS"))
-    kind = Install::MacBundle;
+    kind = fromHomebrew(bundlePath(), { "/opt/homebrew", "/usr/local" }) ? Install::Homebrew : Install::MacBundle;
 #endif
   return kind;
+}
+
+bool UpdateCheck::fromHomebrew(const QString &bundle, const QStringList &prefixes)
+{
+  const QString path = QFileInfo(bundle).canonicalFilePath();
+  if (path.isEmpty())
+    return false;
+  for (const QString &prefix : prefixes)
+  {
+    const QDir cask(prefix + "/Caskroom/qtdmm");
+    const QStringList versions = cask.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &version : versions)
+      if (QFileInfo(cask.filePath(version + "/QtDMM.app")).canonicalFilePath() == path)
+        return true;
+  }
+  return false;
 }
 
 QString UpdateCheck::fileKind(Install kind)
@@ -113,7 +129,8 @@ QString UpdateCheck::fileKind(Install kind)
   case Install::Flatpak: return "flatpak";
   case Install::WindowsInstaller: return "windows-installer";
   case Install::WindowsZip: return "windows-zip";
-  case Install::MacBundle: return "macos";
+  case Install::MacBundle:
+  case Install::Homebrew: return "macos";
   case Install::Source: break;
   }
   return {};

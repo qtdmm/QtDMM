@@ -20,6 +20,7 @@
 #include "testutil.h"
 
 #include <QApplication>
+#include <QClipboard>
 #include <QCryptographicHash>
 #include <QDesktopServices>
 #include <QTimeZone>
@@ -420,6 +421,22 @@ int main(int argc, char **argv)
   check(QDir(image.path()).mkpath("QtDMM.app/Contents")
           && UpdateCheck::bundleIn(image.path()) == image.filePath("QtDMM.app"),
         "QtDMM taken from the image, not the program beside it: " + UpdateCheck::bundleIn(image.path()));
+  // Homebrew: the program in Applications, a link to it in the Caskroom
+  QTemporaryDir brew;
+  const QString installed = brew.filePath("Applications/QtDMM.app");
+  const QString other = brew.filePath("Desktop/QtDMM.app");
+  const QString prefix = brew.filePath("homebrew");
+  check(QDir().mkpath(installed) && QDir().mkpath(other) && !UpdateCheck::fromHomebrew(installed, { prefix }),
+        "no Homebrew: not from it");
+  check(QDir().mkpath(prefix + "/Caskroom/qtdmm/27.2") && !UpdateCheck::fromHomebrew(installed, { prefix }),
+        "Homebrew without a link to the program: not from it");
+#ifndef Q_OS_WIN   // there a link is a .lnk file
+  check(QFile::link(installed, prefix + "/Caskroom/qtdmm/27.2/QtDMM.app")
+          && UpdateCheck::fromHomebrew(installed, { brew.filePath("none"), prefix }),
+        "linked from the Caskroom: from Homebrew");
+  check(!UpdateCheck::fromHomebrew(other, { prefix }) && !UpdateCheck::fromHomebrew({}, { prefix }),
+        "a copy elsewhere is not Homebrew's");
+#endif
   // on macOS the test itself is built as a bundle, elsewhere there is none
   const QString ownBundle = UpdateCheck::bundlePath();
   check(ownBundle.isEmpty() || ownBundle.endsWith("/test_update.app"), "the bundle of the program: " + ownBundle);
@@ -441,6 +458,33 @@ int main(int argc, char **argv)
   click(bar, "Install");
   check(waitFor([&] { return buttons(bar).contains("Open disk image"); }, 5000),
         "not in place: the disk image to open: " + bar.findChild<QLabel *>()->text());
+
+  // Homebrew: its command instead of Install, and no pre-release, which its
+  // cask does not have
+  bar.setInstallKind(UpdateCheck::Install::Homebrew);
+  bar.checkNow();
+  check(waitFor([&] { return buttons(bar).contains("Copy command"); }) && !buttons(bar).contains("Install")
+          && !buttons(bar).contains("Download"),
+        "Homebrew: the command, no Install: " + buttons(bar).join(", "));
+  check(bar.findChild<QLabel *>()->text().contains("brew upgrade --cask qtdmm/tap/qtdmm"),
+        "Homebrew: " + bar.findChild<QLabel *>()->text());
+  click(bar, "Copy command");
+  check(QGuiApplication::clipboard()->text() == "brew upgrade --cask qtdmm/tap/qtdmm", "the command copied");
+  settings.setBool("Update/beta", true);
+  settings.save();
+  {
+    QJsonObject root = QJsonDocument::fromJson(readFile(web.filePath("latest.json"))).object();
+    QJsonObject beta = root["stable"].toObject();
+    beta["version"] = "27.1-rc1";
+    root["beta"] = beta;
+    check(writeFile(web.filePath("latest.json"), QJsonDocument(root).toJson()), "the feed with a pre-release");
+  }
+  bar.hide();
+  bar.checkNow();
+  check(waitFor([&] { return !bar.isHidden(); }), "Homebrew with pre-releases wanted: an answer");
+  check(bar.findChild<QLabel *>()->text().contains("26.5"), "the release, no pre-release: " + bar.findChild<QLabel *>()->text());
+  settings.setBool("Update/beta", false);
+  settings.save();
 
   // the Flatpak: Install has the portal pull it, Restart now with no path
   // (FlatpakUpdate::restart() starts the latest version)
