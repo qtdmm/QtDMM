@@ -113,8 +113,11 @@ public:
 
   /// The running macOS bundle (…/QtDMM.app); empty when not in one.
   static QString bundlePath();
+  /// QtDMM's own bundle in @p folder, a mounted disk image, which may hold
+  /// other programs too (the Automation Editor); empty when it is not there.
+  static QString bundleIn(const QString &folder);
   /// Installs the checked disk image @p dmg over the bundle @p target:
-  /// mounted out of sight (hdiutil), its .app copied next to @p target
+  /// mounted out of sight (hdiutil), bundleIn() copied next to @p target
   /// (ditto, signature and attributes kept), then replaceBundle(). macOS
   /// only. Empty on success, else what went wrong.
   static QString installDmg(const QString &dmg, const QString &target);
