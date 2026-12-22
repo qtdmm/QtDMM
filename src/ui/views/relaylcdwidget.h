@@ -52,6 +52,8 @@ public:
   void setError(int k, const QString &error);
   /// Left on by All off: ⊘ before the state.
   void setExempt(int k, bool exempt);
+  /// An off waits for the card to be back: the tile blinks and says so.
+  void setOffWaiting(int k, bool waiting);
   void setArmed(bool armed);
   /// The card does not say how its relays are: NO ACK in the status row
   /// once something was sent.
@@ -104,6 +106,7 @@ private:
     qint64  pendingUntil = -1;   ///< startSet()'s, -1: not pending
     QString error;
     bool    exempt = false;
+    bool    offWaiting = false;   ///< setOffWaiting()
   };
   /// Shown is what was sent, not what the card said.
   bool   sentOnly() const;

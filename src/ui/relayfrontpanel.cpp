@@ -122,6 +122,8 @@ void RelayFrontPanel::showState(int ch)
   m_display->setPending(k, st.relay.state == SetState::Pending);
   m_display->setError(k, st.relay.state == SetState::Failed ? st.relay.error : QString());
   m_display->setExempt(k, s.stays);
+  // an off asked while the card is away goes when it is back (R33 C1)
+  m_display->setOffWaiting(k, !st.connected && m_card->offPendingChannels().contains(ch));
 }
 
 void RelayFrontPanel::sayHiddenOn()

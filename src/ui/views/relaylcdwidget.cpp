@@ -151,7 +151,17 @@ bool RelayLcdWidget::setLit(int ch) const
 
 bool RelayLcdWidget::blinking(int k) const
 {
-  return setLit(k);
+  return setLit(k) || (valid(k) && m_tiles[k].offWaiting);
+}
+
+void RelayLcdWidget::setOffWaiting(int k, bool waiting)
+{
+  if (!valid(k) || m_tiles[k].offWaiting == waiting)
+    return;
+  m_tiles[k].offWaiting = waiting;
+  if (waiting)
+    startSet();   // the blinking, until it is confirmed
+  update();
 }
 
 // ---------------------------------------------------------------- geometry
@@ -506,6 +516,8 @@ bool RelayLcdWidget::event(QEvent *e)
               : s.state == State::On      ? tr("On")
               : s.state == State::Off     ? tr("Off")
                                           : tr("Not known yet"));
+    if (s.offWaiting)
+      lines << tr("Off asked: it goes as soon as the card is back");
     if (sentOnly())
       lines << tr("The card does not answer: shown is what was sent, not whether it switched.");
     if (s.exempt)
