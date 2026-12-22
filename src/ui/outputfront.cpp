@@ -31,6 +31,11 @@ OutputFront::OutputFront(OutputDevice *device, int sendInterval, QWidget *parent
   if (device)
   {
     connect(device, &OutputDevice::stateChanged, this, &OutputFront::showState);
+    connect(device, &OutputDevice::offPendingChanged, this, [this]
+    {
+      for (int ch = 0; m_device && ch < m_device->channelCount(); ++ch)
+        showState(ch);
+    });
     connect(device, &OutputDevice::settingsChanged, this, &OutputFront::rebuild);
   }
   connect(m_fold, &FoldButton::toggled, this, [this](bool folded)
@@ -168,14 +173,14 @@ int OutputFront::controlsHeight() const
   return (m_userFolded ? 0 : m_controls->sizeHint().height() + spacing) + m_fold->sizeHint().height() + spacing;
 }
 
-QIcon OutputFront::led(bool on)
+QIcon OutputFront::led(bool on, bool offWaiting)
 {
   QPixmap pm(12, 12);
   pm.fill(Qt::transparent);
   QPainter p(&pm);
   p.setRenderHint(QPainter::Antialiasing, true);
   p.setPen(QPen(QColor(0x10, 0x10, 0x10), 1));
-  p.setBrush(on ? QColor(0x30, 0xe0, 0x40) : QColor(0x3a, 0x40, 0x3a));
+  p.setBrush(offWaiting ? QColor(0xf0, 0xa0, 0x20) : on ? QColor(0x30, 0xe0, 0x40) : QColor(0x3a, 0x40, 0x3a));
   p.drawEllipse(QRectF(1, 1, 10, 10));
   return QIcon(pm);
 }
@@ -306,6 +311,21 @@ QLabel *OutputFront::nameTag(const QString &name, const QColor &color, QWidget *
                              " font-weight: bold; }")
                        .arg(color.name(), LcdPanel::segmentsOn(color).name()));
   return tag;
+}
+
+void OutputFront::showOutputKey(QToolButton *key, int ch, bool on)
+{
+  if (!key)
+    return;
+  // the tooltip it was made with, kept once
+  if (!key->property("baseTip").isValid())
+    key->setProperty("baseTip", key->toolTip());
+  const QString base = key->property("baseTip").toString();
+  // an off asked while the device is away goes when it is back: said here,
+  // the output is still on until then (R33 C1)
+  const bool waiting = m_device && !m_device->isConnected(ch) && m_device->offPendingChannels().contains(ch);
+  key->setIcon(led(on, waiting));
+  key->setToolTip(waiting ? base + '\n' + plainText(tr("Off asked: it goes as soon as the device is back")) : base);
 }
 
 QToolButton *OutputFront::makeOutKey(const QString &name, QWidget *parent)

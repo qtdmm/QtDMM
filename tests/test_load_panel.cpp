@@ -55,6 +55,20 @@ protected:
   void sendValue(int ch, Value v, double value) override { confirmValue(ch, v, value); }
   void sendOutput(int ch, bool on) override { confirmOutput(ch, on); }
 };
+
+/// One that can be away: then nothing it is sent is confirmed.
+class AwayLoad : public TwoLoads
+{
+public:
+  void away(bool gone) { setConnected(!gone); }
+
+protected:
+  void sendOutput(int ch, bool on) override
+  {
+    if (isConnected(ch))
+      confirmOutput(ch, on);
+  }
+};
 }
 
 int main(int argc, char **argv)
@@ -241,6 +255,33 @@ int main(int argc, char **argv)
     lcd.grab();   // painted with it
     lcd.setMode(0, LoadLcdWidget::Mode::CR);
     check(lcd.modeFlag(0) == "CR", "a mode set again: CR");
+  }
+
+  // R33 C1: IN while the load is away: the off waits, and says so
+  {
+    AwayLoad l;
+    l.away(false);
+    LoadFrontPanel front(&l);
+    front.show();
+    l.setArmed(true);
+    check(l.requestOutput(0, true) && l.outputOn(0) && l.requestOutput(1, true) && l.outputOn(1), "away: both IN on first");
+    l.away(true);
+    QToolButton *in = front.inputKey(0);
+    check(in && in->isEnabled(), "away: IN free while on");
+    if (in)
+    {
+      in->click();
+      check(l.offPending() && in->toolTip().contains("as soon as the device is back"), "away: the off waits, said: " + in->toolTip());
+      // a second channel off while the first still waits: said as well
+      if (QToolButton *in2 = front.inputKey(1))
+      {
+        in2->click();
+        check(in2->toolTip().contains("as soon as the device is back"), "away: the second off waits, said too: " + in2->toolTip());
+      }
+      l.away(false);
+      check(waitFor([&] { return !l.offPending() && !l.outputOn(0); }, 4000) && !in->toolTip().contains("device is back"),
+            "back: the off went, the tooltip as before: " + in->toolTip());
+    }
   }
 
   if (failed == 0)

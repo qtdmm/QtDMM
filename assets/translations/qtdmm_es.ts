@@ -9851,17 +9851,22 @@ DMM connected and switched on?</source>
 <context>
     <name>OutputFront</name>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="317"/>
+        <location filename="../../src/ui/outputfront.cpp" line="328"/>
+        <source>Off asked: it goes as soon as the device is back</source>
+        <translation>Apagado pedido: se envía en cuanto el dispositivo vuelva</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="337"/>
         <source>%1: output on or off</source>
         <translation>%1: salida encendida o apagada</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="326"/>
+        <location filename="../../src/ui/outputfront.cpp" line="346"/>
         <source>All OUT off</source>
         <translation>Apagar OUT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="327"/>
+        <location filename="../../src/ui/outputfront.cpp" line="347"/>
         <source>Every output of this device shown off</source>
         <translation>Apagar todas las salidas mostradas de este dispositivo</translation>
     </message>
@@ -10935,7 +10940,7 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
         <translation>%1: protección contra sobrecorriente, por encima la salida se apaga</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="281"/>
+        <location filename="../../src/ui/outputfront.cpp" line="286"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Apaga la salida al instante, sin confirmación</translation>
     </message>
@@ -10957,7 +10962,7 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
     <message>
         <location filename="../../src/ui/dialogs/exportwaitdlg.cpp" line="37"/>
         <location filename="../../src/ui/mainwindow.cpp" line="2717"/>
-        <location filename="../../src/ui/outputfront.cpp" line="280"/>
+        <location filename="../../src/ui/outputfront.cpp" line="285"/>
         <source>E-Stop</source>
         <translation>PARADA DE EMERGENCIA</translation>
     </message>
@@ -11007,12 +11012,12 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
         <translation>¿Encender la salida? La tensión llega a lo que esté conectado.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="292"/>
+        <location filename="../../src/ui/outputfront.cpp" line="297"/>
         <source>Set from outside (EXT)</source>
         <translation>Ajustado desde fuera (EXT)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="293"/>
+        <location filename="../../src/ui/outputfront.cpp" line="298"/>
         <source>Set by %1 (EXT)</source>
         <translation>Ajustado por %1 (EXT)</translation>
     </message>

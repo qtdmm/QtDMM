@@ -9851,17 +9851,22 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
 <context>
     <name>OutputFront</name>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="317"/>
+        <location filename="../../src/ui/outputfront.cpp" line="328"/>
+        <source>Off asked: it goes as soon as the device is back</source>
+        <translation>Arrêt demandé&#xa0;: il part dès que l’appareil est de retour</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="337"/>
         <source>%1: output on or off</source>
         <translation>%1&#xa0;: sortie activée ou désactivée</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="326"/>
+        <location filename="../../src/ui/outputfront.cpp" line="346"/>
         <source>All OUT off</source>
         <translation>Couper OUT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="327"/>
+        <location filename="../../src/ui/outputfront.cpp" line="347"/>
         <source>Every output of this device shown off</source>
         <translation>Couper toutes les sorties affichées de cet appareil</translation>
     </message>
@@ -10935,7 +10940,7 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <translation>%1&#xa0;: protection contre les surintensités, au-delà la sortie se coupe</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="281"/>
+        <location filename="../../src/ui/outputfront.cpp" line="286"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Coupe la sortie immédiatement, sans confirmation</translation>
     </message>
@@ -10957,7 +10962,7 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
     <message>
         <location filename="../../src/ui/dialogs/exportwaitdlg.cpp" line="37"/>
         <location filename="../../src/ui/mainwindow.cpp" line="2717"/>
-        <location filename="../../src/ui/outputfront.cpp" line="280"/>
+        <location filename="../../src/ui/outputfront.cpp" line="285"/>
         <source>E-Stop</source>
         <translation>ARRÊT D’URGENCE</translation>
     </message>
@@ -11007,12 +11012,12 @@ Supprimer définitivement le profil «&#xa0;%2&#xa0;»&#xa0;? Cette action est i
         <translation>Activer la sortie&#xa0;? La tension arrive à ce qui est branché.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="292"/>
+        <location filename="../../src/ui/outputfront.cpp" line="297"/>
         <source>Set from outside (EXT)</source>
         <translation>Réglé de l’extérieur (EXT)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="293"/>
+        <location filename="../../src/ui/outputfront.cpp" line="298"/>
         <source>Set by %1 (EXT)</source>
         <translation>Réglé par %1 (EXT)</translation>
     </message>

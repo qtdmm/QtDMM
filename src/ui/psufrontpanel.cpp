@@ -326,7 +326,7 @@ void PsuFrontPanel::showState(int ch)
   s.knob->setEnabled(settable);
   lockedTip(s.knob, st.external, m_supply->externalName(ch));
   s.out->setEnabled(st.connected || st.output);   // off always (R33-02)
-  s.out->setIcon(led(st.output));
+  showOutputKey(s.out, ch, st.output);
   follow(s.knob, voltage, s.hasPending, s.turning);
   if (s.current)
   {

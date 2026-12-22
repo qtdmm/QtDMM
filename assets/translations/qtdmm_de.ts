@@ -9851,17 +9851,22 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
 <context>
     <name>OutputFront</name>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="317"/>
+        <location filename="../../src/ui/outputfront.cpp" line="328"/>
+        <source>Off asked: it goes as soon as the device is back</source>
+        <translation>Aus angefordert: es geht hinaus, sobald das Gerät wieder da ist</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="337"/>
         <source>%1: output on or off</source>
         <translation>%1: Ausgang an oder aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="326"/>
+        <location filename="../../src/ui/outputfront.cpp" line="346"/>
         <source>All OUT off</source>
         <translation>Alle OUT aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="327"/>
+        <location filename="../../src/ui/outputfront.cpp" line="347"/>
         <source>Every output of this device shown off</source>
         <translation>Alle gezeigten Ausgänge dieses Geräts aus</translation>
     </message>
@@ -10935,7 +10940,7 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
         <translation>%1: Überstromschutz, darüber schaltet der Ausgang ab</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="281"/>
+        <location filename="../../src/ui/outputfront.cpp" line="286"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Schaltet den Ausgang sofort ab, ohne Rückfrage</translation>
     </message>
@@ -10957,7 +10962,7 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
     <message>
         <location filename="../../src/ui/dialogs/exportwaitdlg.cpp" line="37"/>
         <location filename="../../src/ui/mainwindow.cpp" line="2717"/>
-        <location filename="../../src/ui/outputfront.cpp" line="280"/>
+        <location filename="../../src/ui/outputfront.cpp" line="285"/>
         <source>E-Stop</source>
         <translation>NOT-AUS</translation>
     </message>
@@ -11007,12 +11012,12 @@ Das Profil „%2“ endgültig löschen? Das lässt sich nicht rückgängig mach
         <translation>Ausgang einschalten? Die Spannung liegt dann an dem an, was angeschlossen ist.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="292"/>
+        <location filename="../../src/ui/outputfront.cpp" line="297"/>
         <source>Set from outside (EXT)</source>
         <translation>Von außen gestellt (EXT)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="293"/>
+        <location filename="../../src/ui/outputfront.cpp" line="298"/>
         <source>Set by %1 (EXT)</source>
         <translation>Gestellt von %1 (EXT)</translation>
     </message>

@@ -352,7 +352,7 @@ void LoadFrontPanel::showState(int ch)
       s.knob->setToolTip(plainText(why));
   }
   s.in->setEnabled(st.connected || st.output);   // off always (R33-02)
-  s.in->setIcon(led(st.output));
+  showOutputKey(s.in, ch, st.output);
   // the knob follows what the load has, unless it is being turned
   if (setting.state == ElectronicLoad::SetState::Confirmed && !s.hasPending && !s.knob->isEditing())
   {
