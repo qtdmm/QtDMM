@@ -227,8 +227,14 @@ void OutputDevice::allOff(bool everyOne)
 
 void OutputDevice::switchOff(int ch)
 {
-  if (offReaches(ch))
-    m_off->want(ch);
+  if (!offReaches(ch))
+    return;
+  const bool newly = !m_off->channels().contains(ch);
+  m_off->want(ch);
+  // offPendingChanged() comes only with the first one waiting: the fronts
+  // show each newly waiting off by its channel (R34 nit to C1)
+  if (newly)
+    Q_EMIT stateChanged(ch);
 }
 
 bool OutputDevice::offPending() const

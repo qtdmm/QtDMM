@@ -264,7 +264,7 @@ int main(int argc, char **argv)
     LoadFrontPanel front(&l);
     front.show();
     l.setArmed(true);
-    check(l.requestOutput(0, true) && l.outputOn(0), "away: IN on first");
+    check(l.requestOutput(0, true) && l.outputOn(0) && l.requestOutput(1, true) && l.outputOn(1), "away: both IN on first");
     l.away(true);
     QToolButton *in = front.inputKey(0);
     check(in && in->isEnabled(), "away: IN free while on");
@@ -272,6 +272,12 @@ int main(int argc, char **argv)
     {
       in->click();
       check(l.offPending() && in->toolTip().contains("as soon as the device is back"), "away: the off waits, said: " + in->toolTip());
+      // a second channel off while the first still waits: said as well
+      if (QToolButton *in2 = front.inputKey(1))
+      {
+        in2->click();
+        check(in2->toolTip().contains("as soon as the device is back"), "away: the second off waits, said too: " + in2->toolTip());
+      }
       l.away(false);
       check(waitFor([&] { return !l.offPending() && !l.outputOn(0); }, 4000) && !in->toolTip().contains("device is back"),
             "back: the off went, the tooltip as before: " + in->toolTip());
