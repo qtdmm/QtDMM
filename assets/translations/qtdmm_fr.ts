@@ -9846,7 +9846,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="128"/>
+        <location filename="../../src/ui/outputguard.cpp" line="130"/>
         <source>A script disconnected: %n output(s) it switched on are off</source>
         <translation>
             <numerusform>Un script s’est déconnecté&#xa0;: %n sortie qu’il avait allumée est éteinte</numerusform>
@@ -9854,12 +9854,12 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="149"/>
+        <location filename="../../src/ui/outputguard.cpp" line="152"/>
         <source>Switching all outputs off ...</source>
         <translation>Coupure de toutes les sorties...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="151"/>
+        <location filename="../../src/ui/outputguard.cpp" line="154"/>
         <source>Emergency off: %n script(s) stopped</source>
         <translation>
             <numerusform>Arrêt d’urgence&#xa0;: %n script arrêté</numerusform>
@@ -9867,17 +9867,17 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="254"/>
+        <location filename="../../src/ui/outputguard.cpp" line="257"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="255"/>
+        <location filename="../../src/ui/outputguard.cpp" line="258"/>
         <source>%1 (hidden)</source>
         <translation>%1 (masqué)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="288"/>
+        <location filename="../../src/ui/outputguard.cpp" line="292"/>
         <source>NOT CONFIRMED OFF: %1</source>
         <translation>ARRÊT NON CONFIRMÉ&#xa0;: %1</translation>
     </message>

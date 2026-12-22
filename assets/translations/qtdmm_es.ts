@@ -9846,7 +9846,7 @@ DMM connected and switched on?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="128"/>
+        <location filename="../../src/ui/outputguard.cpp" line="130"/>
         <source>A script disconnected: %n output(s) it switched on are off</source>
         <translation>
             <numerusform>Un script se desconectó: %n salida que encendió está apagada</numerusform>
@@ -9854,12 +9854,12 @@ DMM connected and switched on?</source>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="149"/>
+        <location filename="../../src/ui/outputguard.cpp" line="152"/>
         <source>Switching all outputs off ...</source>
         <translation>Apagando todas las salidas...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="151"/>
+        <location filename="../../src/ui/outputguard.cpp" line="154"/>
         <source>Emergency off: %n script(s) stopped</source>
         <translation>
             <numerusform>Apagado de emergencia: %n script detenido</numerusform>
@@ -9867,17 +9867,17 @@ DMM connected and switched on?</source>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="254"/>
+        <location filename="../../src/ui/outputguard.cpp" line="257"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="255"/>
+        <location filename="../../src/ui/outputguard.cpp" line="258"/>
         <source>%1 (hidden)</source>
         <translation>%1 (oculto)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="288"/>
+        <location filename="../../src/ui/outputguard.cpp" line="292"/>
         <source>NOT CONFIRMED OFF: %1</source>
         <translation>APAGADO NO CONFIRMADO: %1</translation>
     </message>

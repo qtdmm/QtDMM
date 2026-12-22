@@ -9857,7 +9857,7 @@ Czy multimetr jest podłączony i włączony?</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="128"/>
+        <location filename="../../src/ui/outputguard.cpp" line="130"/>
         <source>A script disconnected: %n output(s) it switched on are off</source>
         <translation>
             <numerusform>Skrypt się rozłączył: wyłączono %n wyjście, które włączył</numerusform>
@@ -9866,12 +9866,12 @@ Czy multimetr jest podłączony i włączony?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="149"/>
+        <location filename="../../src/ui/outputguard.cpp" line="152"/>
         <source>Switching all outputs off ...</source>
         <translation>Wyłączanie wszystkich wyjść...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="151"/>
+        <location filename="../../src/ui/outputguard.cpp" line="154"/>
         <source>Emergency off: %n script(s) stopped</source>
         <translation>
             <numerusform>Wyłączenie awaryjne: zatrzymano %n skrypt</numerusform>
@@ -9880,17 +9880,17 @@ Czy multimetr jest podłączony i włączony?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="254"/>
+        <location filename="../../src/ui/outputguard.cpp" line="257"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="255"/>
+        <location filename="../../src/ui/outputguard.cpp" line="258"/>
         <source>%1 (hidden)</source>
         <translation>%1 (ukryty)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="288"/>
+        <location filename="../../src/ui/outputguard.cpp" line="292"/>
         <source>NOT CONFIRMED OFF: %1</source>
         <translation>WYŁĄCZENIE NIEPOTWIERDZONE: %1</translation>
     </message>

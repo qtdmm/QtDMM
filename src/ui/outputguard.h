@@ -71,7 +71,7 @@ Q_SIGNALS:
 
 private:
   /// In the status bar until an output is asked on again.
-  void    showMessage(const QString &text, int ms);
+  void    showMessage(const QString &text, int ms, bool remote = false);
   /// The red field with the devices that have not said "off".
   void    showPending();
   /// The names in the sidebar of @p devices (OutputDevice).
@@ -84,4 +84,5 @@ private:
   QToolButton   *m_button;
   ElidedLabel   *m_warning;
   QString        m_message;   ///< the last showMessage()
+  bool           m_remote = false;   ///< it is about a client that left, not the emergency off
 };
