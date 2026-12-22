@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "ui/updatebar.h"
 
+#include <QClipboard>
 #include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
@@ -68,13 +70,16 @@ bool UpdateBar::newsEnabled() const
 
 bool UpdateBar::beta() const
 {
+  // Homebrew's cask has the releases only
+  if (m_kind == UpdateCheck::Install::Homebrew)
+    return false;
   return m_settings->getBool("Update/beta") || UpdateCheck::isPreRelease(QCoreApplication::applicationVersion());
 }
 
 void UpdateBar::startupCheck()
 {
   // what the last update on macOS left of the version before
-  if (m_kind == UpdateCheck::Install::MacBundle)
+  if (m_kind == UpdateCheck::Install::MacBundle || m_kind == UpdateCheck::Install::Homebrew)
     UpdateCheck::removeOldBundle(UpdateCheck::bundlePath());
   if (!UpdateCheck::enabled())
     return;
@@ -204,6 +209,13 @@ void UpdateBar::offer(const UpdateRelease &release)
     buttons.append({ tr("Install"), [this, release] { updateFlatpak(release); } });
   else if (kind == UpdateCheck::Install::Flatpak)
     text += ' ' + tr("Your software centre or \"flatpak update\" installs it.");
+  else if (kind == UpdateCheck::Install::Homebrew)
+  {
+    // Homebrew has to know of the update, so it does it
+    const QString command = "brew upgrade --cask qtdmm/tap/qtdmm";
+    text += ' ' + tr("In Terminal, \"%1\" installs it.").arg(command);
+    buttons.append({ tr("Copy command"), [command] { QGuiApplication::clipboard()->setText(command); } });
+  }
   else if ((kind == UpdateCheck::Install::WindowsInstaller || kind == UpdateCheck::Install::AppImage
             || kind == UpdateCheck::Install::MacBundle)
            && !file.url.isEmpty())

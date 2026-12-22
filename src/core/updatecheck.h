@@ -53,15 +53,20 @@ class UpdateCheck : public QObject
   Q_OBJECT
 public:
   /// How this copy was installed, which decides how it is updated.
-  enum class Install { AppImage, Flatpak, WindowsInstaller, WindowsZip, MacBundle, Source };
+  enum class Install { AppImage, Flatpak, WindowsInstaller, WindowsZip, MacBundle, Homebrew, Source };
 
   explicit UpdateCheck(QObject *parent = nullptr);
 
   /// False in builds whose updates the package manager brings.
   static bool enabled();
   /// From the running program: $APPIMAGE, /.flatpak-info, Inno Setup's
-  /// uninstaller next to the program (or one level up), a macOS bundle.
+  /// uninstaller next to the program (or one level up), a macOS bundle, by
+  /// Homebrew or not.
   static Install installKind();
+  /// Whether Homebrew installed the macOS bundle @p bundle. The bundle lies
+  /// in /Applications as any other; Homebrew keeps a link to it in
+  /// Caskroom/qtdmm/<version>/ below one of its @p prefixes.
+  static bool fromHomebrew(const QString &bundle, const QStringList &prefixes);
   /// The key of latest.json's "files" for @p kind; empty for Source.
   static QString fileKind(Install kind);
 

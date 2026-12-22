@@ -26,6 +26,7 @@
 - **Capture of an unknown SCPI instrument** — protocol *Unknown SCPI instrument: questions and answers, for a capture*: the capture window asks (a typed question, standard questions plus own ones, in a guided step `CONF?`/`FUNC?`/`READ?`) and keeps each answer with its question (`query:` in the export).
 - **VXI-11 instruments** — *Add device → Network* connects instruments over VXI-11 (`TCPIP::host::inst0::INSTR`) besides raw SCPI, with *Test*, and finds those announced as `_vxi-11._tcp`. Compared on the wire with lxi-tools and PyVISA-py; not tried with a real instrument yet.
 - **HiSLIP instruments** — the same for HiSLIP 1.0 (`TCPIP::host::hislip0::INSTR`, announced as `_hislip._tcp`), synchronized mode, device clear after a question without answer. Not tried with a real instrument yet.
+- **Homebrew on macOS** — `brew install --cask qtdmm/tap/qtdmm` installs QtDMM. A copy from Homebrew knows it: the notice of a new version shows the `brew upgrade` command instead of *Install*.
 
 ### Fixes
 
