@@ -312,7 +312,7 @@ void GenFrontPanel::showState(int ch)
       s.shape[i]->setChecked(st.shape == Shape(i));
     }
   s.out->setEnabled(settable || st.output);   // off always (R33-02)
-  s.out->setIcon(led(st.output));
+  showOutputKey(s.out, ch, st.output);
 
   for (Value v : kAll)
   {

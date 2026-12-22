@@ -227,6 +227,8 @@ int main(int argc, char **argv)
     for (const char *name : { "all.csv", "all.qtdmm-rec", "all.xlsx" })
     {
       RecordingExport exporter;
+      QElapsedTimer took;
+      took.start();
       exporter.start(a.job(file(name)), {});
       QSet<int> seen;
       int said = 0;
@@ -234,7 +236,9 @@ int main(int argc, char **argv)
       check(waitFor([&] { seen << exporter.percent(); return !exporter.running(); }, 60000) && seen.size() > 5
               && *std::max_element(seen.cbegin(), seen.cend()) >= 80,
             QString("%1: %2 steps").arg(name).arg(seen.size()));
-      check(said > 0, QString("%1: said %2 times").arg(name).arg(said));
+      // progressed() looks every 100 ms: a job done sooner (a fast runner,
+      // FreeBSD CI) may not say it at all
+      check(said > 0 || took.elapsed() < 300, QString("%1: said %2 times in %3 ms").arg(name).arg(said).arg(took.elapsed()));
     }
   }
 

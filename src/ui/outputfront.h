@@ -47,8 +47,12 @@ public:
   int     controlsHeight() const;
   /// The part of it that goes while folded for want of room.
   int     foldHeight() const;
-  /// An OUT key's LED: green while the output is on.
-  static QIcon led(bool on);
+  /// An OUT key's LED: green while the output is on; amber while an off
+  /// waits for the device to be back.
+  static QIcon led(bool on, bool offWaiting = false);
+  /// The OUT/IN @p key of @p ch: its LED, and in its tooltip an off that
+  /// waits for the device to be back (R33 C1).
+  void    showOutputKey(QToolButton *key, int ch, bool on);
   /// The LCD on top (the subclass's, as an LcdPanel).
   LcdPanel *lcd() const { return m_lcd; }
   /// ALL OUT; nullptr with one channel shown.

@@ -9863,17 +9863,22 @@ Czy multimetr jest podłączony i włączony?</translation>
 <context>
     <name>OutputFront</name>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="317"/>
+        <location filename="../../src/ui/outputfront.cpp" line="328"/>
+        <source>Off asked: it goes as soon as the device is back</source>
+        <translation>Wyłączenie zlecone: zostanie wysłane, gdy urządzenie wróci</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="337"/>
         <source>%1: output on or off</source>
         <translation>%1: wyjście włączone lub wyłączone</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="326"/>
+        <location filename="../../src/ui/outputfront.cpp" line="346"/>
         <source>All OUT off</source>
         <translation>Wyłącz OUT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="327"/>
+        <location filename="../../src/ui/outputfront.cpp" line="347"/>
         <source>Every output of this device shown off</source>
         <translation>Wyłącz wszystkie pokazane wyjścia tego urządzenia</translation>
     </message>
@@ -10947,7 +10952,7 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
         <translation>%1: zabezpieczenie nadprądowe, powyżej wyjście się wyłącza</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="281"/>
+        <location filename="../../src/ui/outputfront.cpp" line="286"/>
         <source>Switch the output off at once, without confirmation</source>
         <translation>Natychmiast wyłącza wyjście, bez potwierdzenia</translation>
     </message>
@@ -10969,7 +10974,7 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
     <message>
         <location filename="../../src/ui/dialogs/exportwaitdlg.cpp" line="37"/>
         <location filename="../../src/ui/mainwindow.cpp" line="2717"/>
-        <location filename="../../src/ui/outputfront.cpp" line="280"/>
+        <location filename="../../src/ui/outputfront.cpp" line="285"/>
         <source>E-Stop</source>
         <translation>STOP AWARYJNY</translation>
     </message>
@@ -11019,12 +11024,12 @@ Usunąć profil „%2” na stałe? Tego nie można cofnąć.</translation>
         <translation>Włączyć wyjście? Napięcie trafi do tego, co jest podłączone.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="292"/>
+        <location filename="../../src/ui/outputfront.cpp" line="297"/>
         <source>Set from outside (EXT)</source>
         <translation>Ustawiane z zewnątrz (EXT)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="293"/>
+        <location filename="../../src/ui/outputfront.cpp" line="298"/>
         <source>Set by %1 (EXT)</source>
         <translation>Ustawiane przez %1 (EXT)</translation>
     </message>
