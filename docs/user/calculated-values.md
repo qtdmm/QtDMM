@@ -140,11 +140,12 @@ front panel:
   OFF*): switch it off at the device. QtDMM goes on sending the command, also
   when the device was disconnected and comes back, until it is confirmed or
   you switch the output on again. Supplies QtDMM only reads (Manson, Motech,
-  GW Instek, RDTech ...) it cannot switch off.
+  GW Instek ...) it cannot switch off.
 - **Closing:** a new empty bench, another project or another bench switch the
   outputs of the devices they close off first and wait for the answer, 2
   seconds at most; a device that does not confirm it is named. *Remove from
-  bench* switches nothing off, but waits the same way for an output just
+  bench* asks first when an output is on (also a hidden one): switch it off
+  and remove, or leave it on; it waits the same way for an output just
   switched off. **Quitting**
   switches off what scripts and SCPI clients switched on. Outputs you
   switched on yourself stay on when QtDMM quits, and when you disconnect a

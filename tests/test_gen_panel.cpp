@@ -175,9 +175,12 @@ int main(int argc, char **argv)
     QTest::mouseClick(front.outputKey(0), Qt::LeftButton);
     check(g.state(0).output, "OUT: on");
     g.external(true);
-    check(!front.knob(0, Value::Frequency)->isEnabled() && !front.shapeKey(0, Shape::Square)->isEnabled()
-            && !front.outputKey(0)->isEnabled(),
+    check(!front.knob(0, Value::Frequency)->isEnabled() && !front.shapeKey(0, Shape::Square)->isEnabled(),
           "EXT: knobs and keys locked");
+    // but OUT switches off while on (R33-02), and is locked once off
+    check(front.outputKey(0)->isEnabled(), "EXT: OUT free while on");
+    QTest::mouseClick(front.outputKey(0), Qt::LeftButton);
+    check(!g.state(0).output && !front.outputKey(0)->isEnabled(), "EXT: OUT switched off, then locked");
     g.external(false);
     g.refuse = "Out of range";
     RotaryKnob *o = front.knob(0, Value::Offset);
