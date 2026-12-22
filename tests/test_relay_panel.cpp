@@ -44,6 +44,7 @@ public:
   void answer(int ch, bool on) { confirmRelay(ch, on); }
   void refuse(int ch, const QString &why) { failRelay(ch, why); }
   void lose() { setConnected(false); }
+  void back() { setConnected(true); }
 
 protected:
   void sendRelay(int ch, bool on) override
@@ -215,6 +216,36 @@ void testHiddenOn()
         "hidden and on: said: " + failedSpy.value(0).value(0).toString());
   card.answer(2, false);
   check(overSpy.size() == 1 && overSpy.first().first().toString() == failedSpy.last().first().toString(), "off: over");
+}
+
+// R33 C1: an off asked while the card is away: the tile says so until it went
+void testOffWaiting()
+{
+  TestCard card;
+  card.setConfirm(false);
+  card.back();
+  RelayFrontPanel panel(&card);
+  panel.resize(600, 360);
+  panel.show();
+  card.requestOutput(0, true);
+  card.silent = true;   // away: nothing it is sent is confirmed
+  card.lose();
+  panel.display()->setCurrent(0);
+  card.requestOutput(0, false);
+  RelayLcdWidget *lcd = panel.display();
+  auto tip = [lcd]
+  {
+    const QPoint at = lcd->tileRect(0).center().toPoint();
+    QHelpEvent help(QEvent::ToolTip, at, lcd->mapToGlobal(at));
+    QApplication::sendEvent(lcd, &help);
+    const QString text = QToolTip::text();
+    QToolTip::hideText();
+    return text;
+  };
+  check(card.offPending() && tip().contains("as soon as the card is back"), "away: the off waits, said on the tile: " + tip());
+  card.silent = false;
+  card.back();
+  check(waitFor([&] { return !card.offPending(); }, 3000) && !tip().contains("card is back"), "back: the off went, nothing said: " + tip());
 }
 
 void testClicks()
@@ -428,6 +459,7 @@ int main(int argc, char **argv)
   testSmallTiles();
   testMessages();
   testHiddenOn();
+  testOffWaiting();
   testClicks();
   testStates();
   testLowWindow();
