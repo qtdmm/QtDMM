@@ -12,7 +12,7 @@ class QTimer;
 
 /// The devices with outputs that are open now - power supplies and
 /// function generators, simulated or real - for the emergency off: one
-/// key (MainWindow's E-Stop in the status bar, Ctrl+Pause) switches every
+/// key (OutputGuard's E-Stop in the status bar, Ctrl+Pause) switches every
 /// output off at once. A device is added where it starts to run (the
 /// simulated ones by their NodeRunner, which lives as long as the device
 /// is open), not where it is only made: a copy in a settings dialog is no
@@ -29,8 +29,8 @@ public:
   /// Devices with outputs open now.
   int     count() const;
   /// Every output off: each device's allOff(true) - the channels shown, also
-  /// those set from outside (EXT) and relays exempted from All off; channels hidden in the settings stay
-  /// untouched, as always. Returns how many devices were asked.
+  /// those set from outside (EXT) and relays exempted from All off, and
+  /// hidden ones that are on. Returns how many devices were asked.
   /// The devices say with allOffConfirmed() when their outputs are off; one
   /// that does not within kConfirmMs is named by allOffLate(), and the
   /// command goes on being repeated (OffKeeper). Nobody says so when an

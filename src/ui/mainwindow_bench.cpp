@@ -38,6 +38,7 @@
 #include "ui/labplot.h"
 #include "ui/mdiarranger.h"
 #include "ui/meterview.h"
+#include "ui/outputguard.h"
 #include "ui/plaintext.h"
 #include "ui/poincareview.h"
 #include "ui/settings/alarmprefs.h"
@@ -901,7 +902,7 @@ bool MainWindow::closeBench(const QString &title, bool ask)
   if (ask && !leaveBench(title, m_wid->unsavedRecordings(), tr("Discard")))
     return false;
   // the outputs off first, as the emergency off: nothing left driving the set-up
-  const QStringList notOff = outputsOffBeforeClose(m_session->controllers());
+  const QStringList notOff = OutputGuard::offBeforeClose(m_session->controllers());
   for (const MeterController *ctl : m_session->controllers())
     m_session->close(ctl->deviceId());
   // the windows as at a first start
@@ -1211,7 +1212,7 @@ bool MainWindow::loadWorkspaceFile(const QString &path)
   for (MeterController *ctl : m_session->controllers())
     if (closingIds.contains(ctl->deviceId()))
       closing << ctl;
-  const QStringList notOff = outputsOffBeforeClose(closing);
+  const QStringList notOff = OutputGuard::offBeforeClose(closing);
   for (const QString &id : std::as_const(closingIds))
     m_session->close(id);
   warnNotOff(notOff);
