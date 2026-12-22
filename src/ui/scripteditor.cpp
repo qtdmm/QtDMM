@@ -898,9 +898,14 @@ void ScriptEditor::run()
 
 QString ScriptEditor::generatedPython(const QString &blocksName, const QString &code)
 {
-  // the hash line is over the code below it (ScriptLibrary::isGeneratedFromBlocks)
+  // the hash line is over the code below it (ScriptLibrary::isGeneratedFromBlocks);
+  // a line break in the name would start code (R31-03)
+  QString name = blocksName;
+  for (QChar &c : name)
+    if (!c.isPrint())
+      c = u'?';
   return QString("# %1\n# %2\n%3\n")
-         .arg(tr("Written by QtDMM from %1 when it runs; changes here are lost then.").arg(blocksName),
+         .arg(tr("Written by QtDMM from %1 when it runs; changes here are lost then.").arg(name),
               tr("To go on in Python, use \"Edit as Python\" on the blocks."), ScriptLibrary::blocksHashLine(code))
          + code;
 }

@@ -207,15 +207,15 @@ void testCard()
         "R1 and R2 on, read back");
   check(waitFor([&] { return ctl.lastReading(0).value == 1 && ctl.lastReading(2).value == 0; }, 4000), "their values");
 
-  // a hidden relay stays, all others go in one request
+  // a hidden relay that is on goes too (R31-01), all in one request
   RelayCard::ChannelSettings fan = relays->settings(3);
   fan.shown = false;
   relays->setSettings(3, fan);
   card->sent.clear();
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return !relays->outputOn(0) && !relays->outputOn(1) && !relays->offPending(); }, 4000) && card->relays == 0x08
-          && card->sent == QList<QByteArray>({ "fd 01", "fd 02", "fd 03" }),
-        "the emergency off: at once, the hidden one left on: " + card->sent.join(", "));
+  check(waitFor([&] { return !relays->outputOn(0) && !relays->outputOn(1) && !relays->offPending(); }, 4000) && card->relays == 0
+          && card->sent == QList<QByteArray>({ "fd 01", "fd 02", "fd 03", "fd 04" }),
+        "the emergency off: at once, the hidden one too: " + card->sent.join(", "));
 
   // unplugged and into another port, where the other card was
   relays->setArmed(true);

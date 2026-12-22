@@ -232,7 +232,8 @@ QMenu *RelayFrontPanel::makeTileMenu(int k, QWidget *parent)
   });
   QAction *hide = menu->addAction(tr("&Hide"));
   hide->setObjectName("ui_relayHide");
-  hide->setEnabled(m_shown.size() > 1);   // one stays shown
+  // one stays shown; an on relay is switched off first (R31-01)
+  hide->setEnabled(m_shown.size() > 1 && !m_card->outputOn(ch));
   hide->setToolTip(tr("Gone from the front, the values and “All off”; the settings show it again"));
   connect(hide, &QAction::triggered, this, [this, ch]
   {

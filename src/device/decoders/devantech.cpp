@@ -106,6 +106,7 @@ void DecoderDevantech::setModel(const QString &model)
   const Model *m = modelNamed(model);
   QMutexLocker lock(&m_mutex);
   m_model = m ? m : modelOf(19);   // the ETH008 when not told
+  m_chosen = m_model;
   m_analog = QList<int>(m_model->analogInputs, -1);
 }
 
@@ -152,7 +153,10 @@ void DecoderDevantech::queueOff(int bit, bool dropWrites)
   // again: the offs repeated until confirmed (OffKeeper) must leave room
   // for the read that confirms them
   const bool waiting = std::any_of(m_urgent.cbegin(), m_urgent.cend(), [bit](const Request &r) { return r.bit == bit; });
-  if (!waiting && now() - m_offSent.value(bit, -kOffAgainMs) >= kOffAgainMs)
+  // the emergency off of a larger card whose extra relays are on goes at
+  // once, with the command for all (R31-04)
+  m_emergency = m_emergency || (dropWrites && extrasOn());
+  if (!waiting && (now() - m_offSent.value(bit, -kOffAgainMs) >= kOffAgainMs || m_emergency))
     m_urgent.enqueue({ Asked::Relay, bit, relayRequest(bit, false) });
 }
 
@@ -172,6 +176,7 @@ QByteArray DecoderDevantech::urgentRequest() const
       m_offSent[r.bit] = now();
     m_urgent.clear();
     m_allOffTried = off.bits;
+    m_emergency = false;
   }
   else
   {
@@ -184,7 +189,9 @@ QByteArray DecoderDevantech::urgentRequest() const
 
 std::optional<DecoderDevantech::Request> DecoderDevantech::allOffAtOnce() const
 {
-  if (m_urgent.size() < 2)
+  // one off only: the command for it, but the one for all while relays
+  // only the card has are on (R31-04)
+  if (m_urgent.size() < 2 && !m_emergency)
     return std::nullopt;
   quint32 wanted = 0;
   for (const Request &r : std::as_const(m_urgent))
@@ -192,11 +199,28 @@ std::optional<DecoderDevantech::Request> DecoderDevantech::allOffAtOnce() const
   // refused or without effect the last time: one by one, that says which
   if (m_allOffTried & wanted)
     return std::nullopt;
-  // one left on (exempted, hidden) stays on: the others one by one then
-  for (int bit : m_model->outputBits())
+  // one left on (exempted) stays on: the others one by one then.
+  // The relays only a larger card has (R31-02) have no channel and go off
+  // with the others: allOffRequest() is for the card's own model.
+  for (int bit : m_chosen->outputBits())
     if (const quint32 b = 1u << bit; !(wanted & b) && (!m_outputsKnown || ((m_outputs | m_sentOn) & b)))
       return std::nullopt;
-  return Request { Asked::Relay, -1, allOffRequest(*m_model), 0, wanted };
+  return Request { Asked::Relay, -1, allOffRequest(*m_model), 0, wanted | extraBits() };
+}
+
+bool DecoderDevantech::extrasOn() const
+{
+  const quint32 extra = extraBits();
+  return extra && (!m_outputsKnown || ((m_outputs | m_sentOn) & extra));
+}
+
+quint32 DecoderDevantech::extraBits() const
+{
+  quint32 extra = 0;
+  for (int bit : m_model->outputBits())
+    if (!m_chosen->outputBits().contains(bit))
+      extra |= 1u << bit;
+  return extra;
 }
 
 void DecoderDevantech::connectionClosed()
@@ -208,6 +232,7 @@ void DecoderDevantech::connectionClosed()
   m_asked.clear();
   m_offSent.clear();
   m_allOffTried = 0;
+  m_emergency = false;
   m_sentOn = 0;
   m_unfit = false;
   m_readDue = false;
@@ -328,6 +353,16 @@ DmmDecoder::DmmResponse DecoderDevantech::reading() const
     r.channels << c;
   }
   r.channels = r.channels.mid(0, kMaxValues);   // the outputs first
+  if (m_model != m_chosen)
+  {
+    QStringList on;
+    for (int bit = 0; bit < 32; ++bit)
+      if (m_outputsKnown && (extraBits() & m_outputs & (1u << bit)))
+        on << tr("Relay %1").arg(bit + 1);
+    r.error = on.isEmpty()
+      ? tr("this card is an %1: choose its model in the device's settings").arg(QLatin1String(m_model->name))
+      : tr("still on: %1. This card is an %2, not the model chosen").arg(on.join(QLatin1String(", ")), QLatin1String(m_model->name));
+  }
   return r;
 }
 

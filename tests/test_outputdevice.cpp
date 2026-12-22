@@ -95,6 +95,25 @@ int main(int argc, char **argv)
     check(other.settings(1) == PowerSupply::ChannelSettings(), "missing channel: defaults");
   }
 
+  // R31-01: hiding an output that is on does not take it out of the off
+  {
+    TestSupply psu;
+    psu.connected(true);
+    psu.setArmed(true);
+    check(psu.requestOutput(1, true) && psu.outputOn(1), "hidden: on before hiding");
+    PowerSupply::ChannelSettings s;
+    s.shown = false;
+    psu.setSettings(1, s);
+    check(psu.offReaches(1) && !psu.requestOutput(1, true), "hidden and on: the off reaches it, a request not");
+    psu.allOff(true);
+    check(!psu.outputOn(1), "hidden and on: allOff() switches it off");
+    check(!psu.offReaches(1), "hidden and off: out of reach again");
+    psu.setArmed(true);
+    check(psu.requestOutput(0, true), "shown: on");
+    psu.switchOff(1);
+    check(!psu.offPending(), "hidden and off: switchOff() sends nothing");
+  }
+
   if (failed == 0)
     qInfo() << "All output device tests passed.";
   return failed == 0 ? 0 : 1;

@@ -248,8 +248,12 @@ void testModels()
   other.pollRequest();
   other.decode(QByteArray::fromHex("ff"), 0);
   other.pollRequest();
-  check(other.decode(QByteArray::fromHex("1101"), 0) && got == QList<quint32>({ 0x101 }),
+  const std::optional<DmmDecoder::DmmResponse> wider = other.decode(QByteArray::fromHex("1101"), 0);
+  check(wider && got == QList<quint32>({ 0x101 }),
         "the card's model counts: 2 bytes of outputs, bit 5 is none: " + QString::number(got.value(0), 16));
+  // R31-02: what the card is, and its relay the model chosen has not
+  check(wider && wider->error.contains("Relay 9.") && wider->error.contains("ETH484"),
+        "a larger card: told, and its relay on: " + (wider ? wider->error : QString()));
   // an answer that does not fit: anew, the questions left are not read
   // into the next answers
   other.queueOff(0, false);
@@ -342,7 +346,7 @@ void testCard()
         "refused for all: one by one: " + card.commands.join(", "));
   card.refuseAll = false;
 
-  // a hidden relay that is on stays on
+  // a hidden relay that is on goes off too (R31-01)
   RelayCard::ChannelSettings fan = relays->settings(7);
   fan.shown = false;
   relays->setSettings(7, fan);
@@ -350,9 +354,9 @@ void testCard()
   check(waitFor([&] { return relays->outputOn(0) && relays->outputOn(7); }, 4000), "R1 and the hidden R8 on");
   card.commands.clear();
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return !relays->outputOn(0) && !relays->offPending(); }, 8000) && card.outputs == 0x80
-          && !card.commands.contains("23 00"),
-        "a hidden relay on: left alone, the others one by one");
+  check(waitFor([&] { return !relays->outputOn(0) && !relays->outputOn(7) && !relays->offPending(); }, 8000)
+          && card.outputs == 0 && card.commands.contains("23 00"),
+        "a hidden relay on: off with the others: " + card.commands.join(", "));
   fan.shown = true;
   relays->setSettings(7, fan);
   card.outputs = 0;
@@ -427,6 +431,37 @@ void testCard()
   ctl.dmm()->close();
 }
 
+// R31-02: an ETH008 set up as ETH002; R5 (no channel here) on from its web
+// page goes off with the emergency off, and the reading says what it is
+void testLargerCard()
+{
+  FakeCard card;
+  MeterController ctl;
+  configure(ctl, card, "Devantech ETH002 *");
+  RelayCard *relays = ctl.relayCard();
+  check(relays && relays->channelCount() == 2, "ETH002 chosen: 2 relays");
+  if (!relays)
+    return;
+  card.outputs = 0x11;
+  check(ctl.dmm()->open() && waitFor([&] { return relays->outputOn(0); }, 8000), "R1 on, R5 on the card");
+  card.commands.clear();
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return card.outputs == 0 && !relays->offPending(); }, 8000)
+          && card.commands == QList<QByteArray>({ "23 00" }),
+        "the emergency off: R5 off too: " + card.commands.join(", "));
+  // R31-04: R2 hidden and off, so one off only: still the command for all
+  RelayCard::ChannelSettings two = relays->settings(1);
+  two.shown = false;
+  relays->setSettings(1, two);
+  card.outputs = 0x11;
+  check(waitFor([&] { return relays->outputOn(0); }, 4000), "R1 on again, R5 too");
+  card.commands.clear();
+  OutputRegistry::instance().allOff();
+  check(waitFor([&] { return card.outputs == 0 && !relays->offPending(); }, 8000) && card.commands.contains("23 00"),
+        "one off only: R5 off too: " + card.commands.join(", "));
+  ctl.dmm()->close();
+}
+
 void testEth484()
 {
   FakeCard card(20);
@@ -498,6 +533,7 @@ int main(int argc, char **argv)
   testModels();
   testCard();
   testEth484();
+  testLargerCard();
   testSettings();
   testAddress();
   if (failed == 0)
