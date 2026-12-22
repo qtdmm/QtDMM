@@ -25,34 +25,11 @@ RelayCard::ChannelSettings RelayCard::ChannelSettings::fromJson(const QJsonObjec
   return s;
 }
 
-RelayCard::RelayCard(QObject *parent) : OutputDevice(parent)
+RelayCard::RelayCard(QObject *parent) : OutputChannels(parent)
 {
 }
 
 RelayCard::~RelayCard() = default;
-
-RelayCard::ChannelState RelayCard::state(int ch) const
-{
-  return valid(ch) ? m_states[ch] : ChannelState();
-}
-
-RelayCard::ChannelSettings RelayCard::settings(int ch) const
-{
-  return valid(ch) ? m_settings[ch] : ChannelSettings();
-}
-
-void RelayCard::setSettings(int ch, const ChannelSettings &settings)
-{
-  if (!valid(ch) || m_settings[ch] == settings)
-    return;
-  m_settings[ch] = settings;
-  Q_EMIT settingsChanged(ch);
-}
-
-void RelayCard::setChannelSettingsJson(int ch, const QJsonObject &o)
-{
-  setSettings(ch, ChannelSettings::fromJson(o));
-}
 
 QString RelayCard::name(int ch) const
 {
@@ -131,12 +108,4 @@ void RelayCard::connectionLost()
   // who knows what the relays do meanwhile
   for (ChannelState &s : m_states)
     s.relay = Setting();
-}
-
-void RelayCard::channelsChanged()
-{
-  const int n = qBound(0, channelCount(), kMaxChannels);
-  m_states.resize(n);
-  m_settings.resize(n);
-  channelsResized(n);
 }
