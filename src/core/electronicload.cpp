@@ -38,34 +38,11 @@ ElectronicLoad::ChannelSettings ElectronicLoad::ChannelSettings::fromJson(const 
 
 // ---------------------------------------------------------------- the load
 
-ElectronicLoad::ElectronicLoad(QObject *parent) : OutputDevice(parent, kValues)
+ElectronicLoad::ElectronicLoad(QObject *parent) : OutputChannels(parent, kValues)
 {
 }
 
 ElectronicLoad::~ElectronicLoad() = default;
-
-ElectronicLoad::ChannelState ElectronicLoad::state(int ch) const
-{
-  return valid(ch) ? m_states[ch] : ChannelState();
-}
-
-ElectronicLoad::ChannelSettings ElectronicLoad::settings(int ch) const
-{
-  return ch >= 0 && ch < int(m_settings.size()) ? m_settings[ch] : ChannelSettings();
-}
-
-void ElectronicLoad::setSettings(int ch, const ChannelSettings &settings)
-{
-  if (ch < 0 || ch >= int(m_settings.size()) || m_settings[ch] == settings)
-    return;
-  m_settings[ch] = settings;
-  Q_EMIT settingsChanged(ch);
-}
-
-void ElectronicLoad::setChannelSettingsJson(int ch, const QJsonObject &o)
-{
-  setSettings(ch, o.isEmpty() ? ChannelSettings() : ChannelSettings::fromJson(o));
-}
 
 ElectronicLoad::Value ElectronicLoad::valueOf(Mode mode)
 {
@@ -208,12 +185,4 @@ void ElectronicLoad::setOtherMode(int ch, const QString &mode)
     return;
   m_states[ch].otherMode = mode;
   Q_EMIT stateChanged(ch);
-}
-
-void ElectronicLoad::channelsChanged()
-{
-  const int n = qBound(0, channelCount(), kMaxChannels);
-  m_states.resize(n);
-  m_settings.resize(n);
-  channelsResized(n);
 }

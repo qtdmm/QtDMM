@@ -36,34 +36,11 @@ PowerSupply::ChannelSettings PowerSupply::ChannelSettings::fromJson(const QJsonO
 
 // ---------------------------------------------------------------- the supply
 
-PowerSupply::PowerSupply(QObject *parent) : OutputDevice(parent, kValues)
+PowerSupply::PowerSupply(QObject *parent) : OutputChannels(parent, kValues)
 {
 }
 
 PowerSupply::~PowerSupply() = default;
-
-PowerSupply::ChannelState PowerSupply::state(int ch) const
-{
-  return valid(ch) ? m_states[ch] : ChannelState();
-}
-
-PowerSupply::ChannelSettings PowerSupply::settings(int ch) const
-{
-  return ch >= 0 && ch < int(m_settings.size()) ? m_settings[ch] : ChannelSettings();
-}
-
-void PowerSupply::setSettings(int ch, const ChannelSettings &settings)
-{
-  if (ch < 0 || ch >= int(m_settings.size()) || m_settings[ch] == settings)
-    return;
-  m_settings[ch] = settings;
-  Q_EMIT settingsChanged(ch);
-}
-
-void PowerSupply::setChannelSettingsJson(int ch, const QJsonObject &o)
-{
-  setSettings(ch, o.isEmpty() ? ChannelSettings() : ChannelSettings::fromJson(o));
-}
 
 double PowerSupply::minimum(int ch, Value v) const
 {
@@ -166,12 +143,4 @@ void PowerSupply::setFault(int ch, const QString &fault)
     return;
   m_states[ch].fault = fault;
   Q_EMIT stateChanged(ch);
-}
-
-void PowerSupply::channelsChanged()
-{
-  const int n = qBound(0, channelCount(), kMaxChannels);
-  m_states.resize(n);
-  m_settings.resize(n);
-  channelsResized(n);
 }

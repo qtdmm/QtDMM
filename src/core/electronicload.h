@@ -4,7 +4,7 @@
 
 #include <array>
 
-#include "core/outputdevice.h"
+#include "core/outputchannels.h"
 
 /// An electronic load QtDMM operates: a DC sink that draws a constant
 /// current (CC), holds a voltage (CV), is a resistance (CR) or takes a
@@ -22,7 +22,7 @@
 ///   and question before on (confirmOutputOn()), allOff() (the emergency
 ///   off) and off when the connection is lost.
 /// - **Measured:** U, I and P of the input (setMeasured()); R is U / I.
-class ElectronicLoad : public OutputDevice
+class ElectronicLoad : public OutputChannels<ElectronicLoad>
 {
   Q_OBJECT
 public:
@@ -80,9 +80,7 @@ public:
   ~ElectronicLoad() override;
 
   virtual ChannelInfo channel(int ch) const = 0;
-  ChannelState state(int ch) const;
-  ChannelSettings settings(int ch) const;
-  void    setSettings(int ch, const ChannelSettings &settings);
+  void    setSettings(int ch, const ChannelSettings &settings) { storeSettings(ch, settings); }
 
   /// The setpoint of @p mode: the Value it sets.
   static Value valueOf(Mode mode);
@@ -126,20 +124,14 @@ protected:
   /// A mode chosen on the device that QtDMM does not set, as the device
   /// names it (LIST, BATT); empty: none. No mode is known meanwhile.
   void    setOtherMode(int ch, const QString &mode);
-  /// The channels changed: the states and settings follow.
-  void    channelsChanged();
   /// @}
 
-  ChannelCommon &common(int ch) override { return m_states[ch]; }
-  const ChannelCommon &common(int ch) const override { return m_states[ch]; }
-  const SettingsCommon &commonSettings(int ch) const override { return m_settings[ch]; }
-  QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
-  void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   Setting *settingOf(int ch, int index) override { return &m_states[ch].settings[size_t(index)]; }
 
 private:
 
+  friend class OutputChannels<ElectronicLoad>;   // the lists below
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
 };

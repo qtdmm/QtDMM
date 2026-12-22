@@ -6,7 +6,7 @@
 
 #include <array>
 
-#include "core/outputdevice.h"
+#include "core/outputchannels.h"
 
 /// A function generator QtDMM operates: the simulated one (next), later
 /// the generator in the OWON SDS215S - a device of its own in the UI that
@@ -29,7 +29,7 @@
 /// - **Settings per channel** (ChannelSettings, stored by the backend with
 ///   its entry): shown, colour, the highest amplitude and offset allowed
 ///   (to protect what is connected), steps of the knobs.
-class FunctionGenerator : public OutputDevice
+class FunctionGenerator : public OutputChannels<FunctionGenerator>
 {
   Q_OBJECT
 public:
@@ -88,12 +88,10 @@ public:
   ~FunctionGenerator() override;
 
   virtual ChannelInfo channel(int ch) const = 0;
-  ChannelState state(int ch) const;
 
   /// @name The user's choices
   /// @{
-  ChannelSettings settings(int ch) const;
-  void    setSettings(int ch, const ChannelSettings &settings);
+  void    setSettings(int ch, const ChannelSettings &settings) { storeSettings(ch, settings); }
   /// The range of @p v for channel @p ch with its shape now: the device's
   /// limits within the settings'; the offset's leaves room for the amplitude.
   double  minimum(int ch, Value v) const;
@@ -143,15 +141,8 @@ protected:
   /// mixes new and old. NaN: the device has none now.
   void    confirmAll(int ch, Shape shape, const QString &arbitrary, const std::array<double, kValues> &values);
   void    failRequest(int ch, const QString &error);
-  /// The channels changed (count, names): states and settings follow.
-  void    channelsChanged();
   /// @}
 
-  ChannelCommon &common(int ch) override { return m_states[ch]; }
-  const ChannelCommon &common(int ch) const override { return m_states[ch]; }
-  const SettingsCommon &commonSettings(int ch) const override { return m_settings[ch]; }
-  QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
-  void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   /// The output is what the device was set to as well.
   void    outputConfirmed(int ch) override { Q_EMIT setpointChanged(ch); }
@@ -162,6 +153,7 @@ private:
   void    pending(int ch);
   void    expired(int ch);
 
+  friend class OutputChannels<FunctionGenerator>;   // the lists below
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
 };

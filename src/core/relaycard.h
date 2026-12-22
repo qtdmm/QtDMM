@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
-#include "core/outputdevice.h"
+#include "core/outputchannels.h"
 
 /// A card with relays QtDMM switches. The simulated one (SimRelayNode),
 /// later real ones. Without UI; its front panel works on this and nothing
@@ -19,7 +19,7 @@
 ///   The emergency off (OutputRegistry, E-Stop) drops them all the same.
 /// - **Before on:** a question or ARM, which the user can turn off for a
 ///   card (setConfirm()) and for single relays (ChannelSettings::ask).
-class RelayCard : public OutputDevice
+class RelayCard : public OutputChannels<RelayCard>
 {
   Q_OBJECT
 public:
@@ -45,9 +45,7 @@ public:
   explicit RelayCard(QObject *parent = nullptr);
   ~RelayCard() override;
 
-  ChannelState state(int ch) const;
-  ChannelSettings settings(int ch) const;
-  void    setSettings(int ch, const ChannelSettings &settings);
+  void    setSettings(int ch, const ChannelSettings &settings) { storeSettings(ch, settings); }
   /// The relay's name: the user's, else the card's.
   QString name(int ch) const;
   /// The card's own name of a relay, "R1".
@@ -87,19 +85,12 @@ protected:
   /// here, is still on.
   void    holdOffs(bool hold) { m_offHeld = hold; }
   void    failRelay(int ch, const QString &error);
-  /// The number of relays changed: the states and settings follow.
-  void    channelsChanged();
   /// @}
 
   void    sendOutput(int ch, bool on) final;
   void    sendOff(int ch, bool dropOthers) final;
   bool    dropsWithAllOff(int ch) const override;
   void    connectionLost() override;
-  ChannelCommon &common(int ch) override { return m_states[ch]; }
-  const ChannelCommon &common(int ch) const override { return m_states[ch]; }
-  const SettingsCommon &commonSettings(int ch) const override { return m_settings[ch]; }
-  QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
-  void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   Setting *settingOf(int ch, int index) override { Q_UNUSED(index); return &m_states[ch].relay; }
 
@@ -107,6 +98,7 @@ private:
   /// The request @p on under way: shown as sent, a failure of before gone.
   void    startRelay(int ch, bool on);
 
+  friend class OutputChannels<RelayCard>;   // the lists below
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
   bool    m_confirm = true;

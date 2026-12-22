@@ -73,35 +73,12 @@ FunctionGenerator::ChannelSettings FunctionGenerator::ChannelSettings::fromJson(
 
 // ---------------------------------------------------------------- the generator
 
-FunctionGenerator::FunctionGenerator(QObject *parent) : OutputDevice(parent)
+FunctionGenerator::FunctionGenerator(QObject *parent) : OutputChannels(parent)
 {
   connect(deadlines(), &RequestDeadlines::expired, this, &FunctionGenerator::expired);
 }
 
 FunctionGenerator::~FunctionGenerator() = default;
-
-FunctionGenerator::ChannelState FunctionGenerator::state(int ch) const
-{
-  return valid(ch) ? m_states[ch] : ChannelState();
-}
-
-FunctionGenerator::ChannelSettings FunctionGenerator::settings(int ch) const
-{
-  return ch >= 0 && ch < int(m_settings.size()) ? m_settings[ch] : ChannelSettings();
-}
-
-void FunctionGenerator::setSettings(int ch, const ChannelSettings &settings)
-{
-  if (ch < 0 || ch >= int(m_settings.size()) || m_settings[ch] == settings)
-    return;
-  m_settings[ch] = settings;
-  Q_EMIT settingsChanged(ch);
-}
-
-void FunctionGenerator::setChannelSettingsJson(int ch, const QJsonObject &o)
-{
-  setSettings(ch, o.isEmpty() ? ChannelSettings() : ChannelSettings::fromJson(o));
-}
 
 double FunctionGenerator::maxFrequency(int ch, Shape shape) const
 {
@@ -325,12 +302,4 @@ void FunctionGenerator::failRequest(int ch, const QString &error)
   m_states[ch].error = error;
   deadlines()->clear(ch);
   Q_EMIT stateChanged(ch);
-}
-
-void FunctionGenerator::channelsChanged()
-{
-  const int n = qBound(0, channelCount(), kMaxChannels);
-  m_states.resize(n);
-  m_settings.resize(n);
-  channelsResized(n);
 }

@@ -4,7 +4,7 @@
 
 #include <array>
 
-#include "core/outputdevice.h"
+#include "core/outputchannels.h"
 
 /// A power supply QtDMM operates: the simulated one (SimPsuNode), later
 /// real ones (OWON SPM6103, SCPI-client supplies). Without UI; the front
@@ -33,7 +33,7 @@
 ///   knob locked), the confirmation before an output goes on and the
 ///   project's control release for real devices, the output off when
 ///   QtDMM disconnects.
-class PowerSupply : public OutputDevice
+class PowerSupply : public OutputChannels<PowerSupply>
 {
   Q_OBJECT
 public:
@@ -97,12 +97,10 @@ public:
   ~PowerSupply() override;
 
   virtual ChannelInfo channel(int ch) const = 0;
-  ChannelState state(int ch) const;
 
   /// @name The user's choices
   /// @{
-  ChannelSettings settings(int ch) const;
-  void    setSettings(int ch, const ChannelSettings &settings);
+  void    setSettings(int ch, const ChannelSettings &settings) { storeSettings(ch, settings); }
   /// The range of @p v on channel @p ch: the voltage's is the settings'
   /// limits within the device's; a protection threshold goes a tenth above
   /// the rating, just over the highest setting.
@@ -149,21 +147,14 @@ protected:
   void    setMode(int ch, Mode mode);
   /// What the device reports tripped (ChannelState::fault), empty: none.
   void    setFault(int ch, const QString &fault);
-  /// The channels changed (count, names): the states and settings follow.
-  /// A backend calls it once its channels are known (its constructor).
-  void    channelsChanged();
   /// @}
 
-  ChannelCommon &common(int ch) override { return m_states[ch]; }
-  const ChannelCommon &common(int ch) const override { return m_states[ch]; }
-  const SettingsCommon &commonSettings(int ch) const override { return m_settings[ch]; }
-  QJsonObject channelSettingsJson(int ch) const override { return m_settings[ch].toJson(); }
-  void    setChannelSettingsJson(int ch, const QJsonObject &o) override;
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   Setting *settingOf(int ch, int index) override { return &m_states[ch].settings[size_t(index)]; }
 
 private:
 
+  friend class OutputChannels<PowerSupply>;   // the lists below
   QList<ChannelState> m_states;
   QList<ChannelSettings> m_settings;
 };
