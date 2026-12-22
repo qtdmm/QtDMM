@@ -91,6 +91,7 @@
 #include "ui/labplot.h"
 #include "ui/mdiarranger.h"
 #include "ui/meterview.h"
+#include "ui/outputguard.h"
 #include "ui/plaintext.h"
 #include "ui/poincareview.h"
 #include "ui/qrcodeimage.h"
@@ -1557,90 +1558,6 @@ void MainWindow::openPending()
   m_pendingLayout.clear();
 }
 
-void MainWindow::allOutputsOff()
-{
-  // a script in a loop would switch on again: it ends too, and until it has
-  // it may switch off only
-  ScriptService *scripts = m_session->host()->scripts();
-  const int running = int(scripts->running().size());
-  m_session->host()->scpi()->revokeOutputs();
-  if (OutputRegistry::instance().count() > 0)
-    m_session->host()->scpi()->lockRemote();   // nor may a client in the network
-  scripts->stopAll();
-  if (OutputRegistry::instance().allOff() > 0 && !OutputRegistry::instance().offPending().isEmpty())
-    showOffMessage(tr("Switching all outputs off ..."), 6000);
-  if (running > 0)
-    Q_EMIT m_wid->error(tr("Emergency off: %n script(s) stopped", nullptr, running));
-}
-
-bool MainWindow::waitUntil(const std::function<bool()> &done, int ms)
-{
-  if (done())
-    return true;
-  QEventLoop loop;
-  QTimer look, timeout;
-  QObject::connect(&look, &QTimer::timeout, &loop, [&] { if (done()) loop.quit(); });
-  QObject::connect(&timeout, &QTimer::timeout, &loop, &QEventLoop::quit);
-  timeout.setSingleShot(true);
-  look.start(20);
-  timeout.start(ms);
-  loop.exec(QEventLoop::ExcludeUserInputEvents);
-  return done();
-}
-
-QStringList MainWindow::outputsOffBeforeClose(const QList<MeterController *> &devices, bool everyOne)
-{
-  struct Asked
-  {
-    QString name;
-    QPointer<OutputDevice> device;
-    bool pending() const { return device && device->offPending(); }
-  };
-  QList<Asked> asked;
-  for (const MeterController *ctl : devices)
-  {
-    OutputDevice *device = ctl->outputDevice();
-    if (!device)
-      continue;
-    // one that is away and was off when last seen has nothing to confirm
-    // a hidden output that is on counts too (R31-05)
-    const QList<int> shown = device->shownChannels();
-    bool reach = false;
-    for (int ch = 0; ch < device->channelCount() && !reach; ++ch)
-      reach = device->offReaches(ch) && (device->outputOn(ch) || (shown.contains(ch) && device->isConnected(ch)));
-    if (!reach)
-      continue;
-    asked << Asked{ ctl->deviceName(), device };
-    device->allOff(everyOne);
-  }
-  waitUntil([&asked] { return std::none_of(asked.cbegin(), asked.cend(), [](const Asked &a) { return a.pending(); }); }, kOffWaitMs);
-  QStringList names;
-  for (const Asked &a : std::as_const(asked))
-    if (a.pending() && !names.contains(a.name))
-      names << a.name;
-  return names;
-}
-
-QStringList MainWindow::closeDevice(const QString &id, QList<int> *channels)
-{
-  // looked up each time: it may go while we wait
-  auto pending = [this, &id]
-  {
-    const MeterController *ctl = m_session->controller("device:" + id);
-    return ctl && ctl->offPending();
-  };
-  QStringList notOff;
-  if (!waitUntil([&pending] { return !pending(); }, kOffWaitMs))
-  {
-    const MeterController *ctl = m_session->controller("device:" + id);
-    notOff << ctl->deviceName();
-    if (channels)
-      *channels = ctl->offPendingChannels();
-  }
-  m_session->close(id);
-  return notOff;
-}
-
 void MainWindow::removeFromBench(const QString &id)
 {
   if (!keepRecordingOf(id, tr("Closing it discards its recording, which is not saved.")))
@@ -1649,36 +1566,12 @@ void MainWindow::removeFromBench(const QString &id)
   if (!ctl)
     return;
   // one asked off already is waited for in closeDevice()
-  const QList<int> goingOff = ctl->offPendingChannels();
-  auto isOn = [&goingOff](const OutputDevice *device)
-  {
-    if (!device)
-      return false;
-    // every channel: one hidden while on goes on without QtDMM too (R31-05)
-    for (int ch = 0; ch < device->channelCount(); ++ch)
-      if (device->outputOn(ch) && !goingOff.contains(ch))
-        return true;
-    return false;
-  };
-  // which: a hidden one is not on the front (R31 B2)
-  auto onNames = [&goingOff](const OutputDevice *device)
-  {
-    QStringList names;
-    const QList<int> shown = device->shownChannels();
-    const auto *card = qobject_cast<const RelayCard *>(device);
-    for (int ch = 0; ch < device->channelCount(); ++ch)
-      if (device->outputOn(ch) && !goingOff.contains(ch))
-      {
-        const QString name = card ? card->name(ch) : tr("CH%1").arg(ch + 1);
-        names << (shown.contains(ch) ? name : tr("%1 (hidden)").arg(name));
-      }
-    return names.join(QLatin1String(", "));
-  };
+  const QStringList on = OutputGuard::onNames(ctl);
   QStringList notOff;
-  if (isOn(ctl->outputDevice()))
+  if (!on.isEmpty())
   {
     QMessageBox box(QMessageBox::Question, tr("QtDMM: Remove from bench"),
-                    plainText(tr("On at %1: %2. Left on, it goes on without QtDMM.").arg(ctl->deviceName(), onNames(ctl->outputDevice()))),
+                    plainText(tr("On at %1: %2. Left on, it goes on without QtDMM.").arg(ctl->deviceName(), on.join(QLatin1String(", ")))),
                     QMessageBox::Cancel, this);
     QPushButton *off = box.addButton(tr("&Switch off and remove"), QMessageBox::AcceptRole);
     const QPushButton *leave = box.addButton(tr("&Leave on and remove"), QMessageBox::DestructiveRole);
@@ -1693,11 +1586,11 @@ void MainWindow::removeFromBench(const QString &id)
     if (!still)
       return;
     if (answer == off)
-      notOff = outputsOffBeforeClose({ still }, true);
+      notOff = OutputGuard::offBeforeClose({ still }, true);
   }
   // what did not confirm has had its time
   if (notOff.isEmpty())
-    notOff = closeDevice(id);
+    notOff = m_guard->closeDevice(id);
   else
     m_session->close(id);
   warnNotOff(notOff);
@@ -1706,20 +1599,7 @@ void MainWindow::removeFromBench(const QString &id)
 void MainWindow::endRemoteControl()
 {
   const QScopedValueRollback<bool> ending(m_ending, true);
-  ScriptService *scripts = m_session->host()->scripts();
-  // a stopped script gets its time for `finally`, then it is ended
-  scripts->stopAll();
-  waitUntil([scripts] { return scripts->running().isEmpty(); }, 3000);
-  m_session->host()->scpi()->releaseOutputs();
-  auto pending = [] { return OutputRegistry::instance().offPending(); };
-  if (waitUntil([&pending] { return pending().isEmpty(); }, kOffWaitMs))
-    return;
-  QStringList names;
-  for (const QObject *device : pending())
-    for (const MeterController *ctl : m_session->controllers())
-      if (ctl->outputDevice() == device)
-        names << ctl->deviceName();
-  warnNotOff(names);
+  warnNotOff(m_guard->endRemoteControl());
 }
 
 void MainWindow::warnNotOff(const QStringList &names)
@@ -1733,17 +1613,6 @@ void MainWindow::warnNotOff(const QStringList &names)
                                                           .arg(names.join(", "))));
 }
 
-QStringList MainWindow::outputNames(const QList<QObject *> &devices) const
-{
-  // the names as in the sidebar
-  QStringList names;
-  for (const QObject *device : devices)
-    for (const MeterController *ctl : m_session->controllers())
-      if (NodeRunner::outputsOf(ctl) == device)   // a simulated one's too
-        names << ctl->deviceName();
-  return names;
-}
-
 void MainWindow::showStatus(const QString &text, const QString &tip, bool stays)
 {
   m_error->setFullText(text);
@@ -1755,30 +1624,10 @@ void MainWindow::showStatus(const QString &text, const QString &tip, bool stays)
     m_errorAge.start();
 }
 
-void MainWindow::showOffMessage(const QString &text, int ms)
-{
-  m_offMessage = text;
-  statusBar()->showMessage(text, ms);
-}
-
 void MainWindow::endStatusMessage(const QString &text)
 {
   if (!text.isEmpty() && statusBar()->currentMessage() == text)
     statusBar()->clearMessage();
-}
-
-void MainWindow::showOffPending()
-{
-  // who has not said "off"
-  const QStringList names = outputNames(OutputRegistry::instance().offPending());
-  m_offWarning->setVisible(!names.isEmpty());
-  const QString text = tr("NOT CONFIRMED OFF: %1").arg(names.join(", "));
-  if (names.isEmpty())
-    m_offWarning->clear();   // the next time it is logged again
-  if (names.isEmpty() || text == m_offWarning->fullText())
-    return;
-  m_offWarning->setFullText(text);
-  AppLog::warning("app", "outputs not confirmed off: " + names.join(", "));
 }
 
 // Applies the settings and puts the window where it was, or sizes it to the views shown.
@@ -3231,7 +3080,7 @@ void MainWindow::applyEntryKeys(const QString &id, const QVariantMap &keys)
       nodeType = runner->node()->type();
     }
     QList<int> offChannels;
-    const QStringList notOff = closeDevice(id, &offChannels);
+    const QStringList notOff = m_guard->closeDevice(id, &offChannels);
     openBeside(id);
     // the same device: it still has to switch off; at another port it may be another one
     if (MeterController *again = m_session->controller("device:" + id); again && samePlace)

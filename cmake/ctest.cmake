@@ -98,6 +98,8 @@ if (BUILD_TESTING)
 	qtdmm_add_test(device_link test_devicelink tests/test_devicelink.cpp)
 	qtdmm_add_test(output_device test_outputdevice tests/test_outputdevice.cpp)
 	qtdmm_add_test(all_off test_alloff tests/test_alloff.cpp)
+	## the same in the status bar and before closing, without the main window
+	qtdmm_add_test(output_guard test_outputguard tests/test_outputguard.cpp)
 	qtdmm_add_test(safe_file test_safefile tests/test_safefile.cpp)
 	qtdmm_add_test(graph_autofill test_graphautofill tests/test_graphautofill.cpp)
 	qtdmm_add_test(scpi_text test_scpitext tests/test_scpitext.cpp)

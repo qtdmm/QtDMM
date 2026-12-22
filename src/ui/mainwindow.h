@@ -50,6 +50,7 @@
 #include "ui/valuemenu.h"
 
 class NodeEditor;
+class OutputGuard;
 class LabPlotLive;
 class InstanceWidget;
 class DeviceSession;
@@ -181,38 +182,16 @@ protected:
   QList<QAction *> createArrangeMenu();
   void      createDesignMenu();
   void      createStatusBar();
-  /// The emergency off: every output of every power supply and generator.
-  /// Also ends the scripts that run; "All outputs off" is said once the
-  /// devices have confirmed it.
-  void      allOutputsOff();
-  /// Switches the outputs of @p devices off and waits for their answer,
-  /// kOffWaitMs at most, before they are closed: closing drops a command
-  /// still on its way. Returns the names of those that did not confirm it.
-  QStringList outputsOffBeforeClose(const QList<MeterController *> &devices, bool everyOne = false);
-  /// Closes device @p id; an output asked off and not confirmed yet gets
-  /// kOffWaitMs first. Returns its name when it did not confirm in time,
-  /// the outputs in @p channels.
-  QStringList closeDevice(const QString &id, QList<int> *channels = nullptr);
   /// "Remove from bench": asks about a recording not saved and about an output
   /// that is on, then closes device @p id. On Cancel it stays open.
   void      removeFromBench(const QString &id);
-  /// The scripts end, what they and the SCPI clients switched on goes off,
-  /// before the devices close with the program.
+  /// OutputGuard::endRemoteControl(), and a warning of what stayed on.
   void      endRemoteControl();
   void      warnNotOff(const QStringList &names);
-  static constexpr int kOffWaitMs = 2000;
-  /// Runs the event loop, without input, until @p done or @p ms are over.
-  static bool waitUntil(const std::function<bool()> &done, int ms);
   bool      m_ending = false;   ///< endRemoteControl() waits: closing again does nothing
-  /// The names in the sidebar of @p devices (OutputDevice).
-  QStringList outputNames(const QList<QObject *> &devices) const;
-  /// The red field in the status line with the devices that have not.
-  void      showOffPending();
   /// How far @p job is, with a key to cancel it, in the status bar. @p text
   /// with %p for the percent.
   void      addFileProgress(FileJob *job, const QString &text, const QString &cancelTip);
-  /// In the status bar until an output is asked on again.
-  void      showOffMessage(const QString &text, int ms);
   /// Takes @p text away when the status bar still shows it.
   void      endStatusMessage(const QString &text);
   /// In the connection field of the status bar, @p tip on it; one that is
@@ -442,8 +421,7 @@ protected:
   QLabel      *m_remoteLabel = nullptr;     ///< "Remote control: n scripts", while SCPI clients control outputs
   QToolButton *m_lockButton = nullptr;      ///< shown while the layout is locked; a click asks to unlock
   QToolButton *m_toolbarButton = nullptr;   ///< toolbar on/off, at the end of the status line
-  QToolButton *m_allOffButton = nullptr;    ///< the emergency off, while a device with outputs is open
-  ElidedLabel *m_offWarning = nullptr;      ///< devices that did not confirm it
+  OutputGuard *m_guard = nullptr;           ///< the emergency off and the off before closing; the status bar's
   QToolButton *m_remoteLock = nullptr;      ///< SCPI clients locked by it, a click allows them again
   QMdiSubWindow *m_meterWin;
   QMdiSubWindow *m_graphWin;
@@ -601,7 +579,6 @@ protected:
   ShortcutRegistry *m_shortcuts = nullptr;
   bool        m_running;
   ElidedLabel *m_error;
-  QString     m_offMessage;   ///< the last showOffMessage()
   QTimer      m_errorAge;   ///< a message of one line goes after a while
   ElidedLabel *m_info;
   QMenu      *m_menu;

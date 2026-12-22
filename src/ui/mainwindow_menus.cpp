@@ -46,6 +46,7 @@
 #include "ui/labplot.h"
 #include "ui/mdiarranger.h"
 #include "ui/meterview.h"
+#include "ui/outputguard.h"
 #include "ui/plaintext.h"
 #include "ui/poincareview.h"
 #include "ui/resultswidget.h"
@@ -80,37 +81,6 @@
 
 namespace
 {
-/// Ctrl+Pause, the emergency off, in whatever window of QtDMM the key comes,
-/// also a modal dialog or a menu. (A native file dialog is not QtDMM's.)
-class EmergencyKey : public QObject
-{
-public:
-  EmergencyKey(std::function<void()> pressed, QObject *parent) : QObject(parent), m_pressed(std::move(pressed)) {}
-
-protected:
-  bool eventFilter(QObject *, QEvent *event) override
-  {
-    if (event->type() != QEvent::KeyPress && event->type() != QEvent::ShortcutOverride)
-      return false;
-    const auto *key = static_cast<QKeyEvent *>(event);
-    // with Ctrl the key is "Break": Cancel on Windows, no Qt key at all on
-    // X11 and Wayland, only the keysym
-    constexpr quint32 kXkPause = 0xff13, kXkBreak = 0xff6b;
-    const quint32 native = key->nativeVirtualKey();
-    if (!(key->modifiers() & Qt::ControlModifier)
-        || (key->key() != Qt::Key_Pause && key->key() != Qt::Key_Cancel && native != kXkPause && native != kXkBreak))
-      return false;
-    event->accept();
-    // the press comes to the window first, then to its widgets: taken once
-    if (event->type() == QEvent::KeyPress && !key->isAutoRepeat())
-      m_pressed();
-    return true;
-  }
-
-private:
-  std::function<void()> m_pressed;
-};
-
 class PlusIconEngine : public PaintedIconEngine
 {
 public:
@@ -789,64 +759,11 @@ void MainWindow::createStatusBar()
     statusBar()->showMessage(tr("A script disconnected: %n output(s) it switched on are off", nullptr, n), 8000);
   });
 
-  // the emergency off: red, at the right, while a device with outputs
-  // (power supply, generator, load, relay card) is open; Ctrl+Pause from every window
-  m_allOffButton = new QToolButton(statusBar());
-  m_allOffButton->setObjectName("allOffButton");
-  // the same word as on the fronts; "All off" there spares exempted relays
-  m_allOffButton->setText(QCoreApplication::translate("PsuFrontPanel", "E-Stop"));
-  m_allOffButton->setToolTip(tr("The emergency off (Ctrl+Pause): every output of all power supplies, generators, loads and "
-                                "relay cards, also those set by a logic node and relays exempted from “All off”"));
-  m_allOffButton->setStyleSheet(ControlBar::keyColour(QColor(0xc8, 0x20, 0x20), Qt::white)
-                                + QStringLiteral(" QToolButton { font-weight: bold; padding: 1px 8px; }"));
-  m_allOffButton->setVisible(OutputRegistry::instance().count() > 0);
-  connect(m_allOffButton, &QToolButton::clicked, this, &MainWindow::allOutputsOff);
-  connect(&OutputRegistry::instance(), &OutputRegistry::changed, m_allOffButton,
-          [this] { m_allOffButton->setVisible(OutputRegistry::instance().count() > 0); });
-  // red until the device says so, or is closed: switched off at the device
-  m_offWarning = new ElidedLabel(statusBar());
-  m_offWarning->setLeast(90);
-  m_offWarning->setObjectName("offWarning");
-  m_offWarning->setStyleSheet("background: #c82020; color: white; font-weight: bold; padding: 1px 6px;");
-  m_offWarning->setToolTip(tr("This device did not answer that its output is off: switch it off at the device. QtDMM goes on "
-                              "sending the command and takes this away when the device confirms it."));
-  m_offWarning->hide();
-  statusBar()->addPermanentWidget(m_offWarning);
-  // the field as the context: the registry outlives the window, its devices go after the status line
-  OutputRegistry *outputs = &OutputRegistry::instance();
-  connect(outputs, &OutputRegistry::allOffLate, m_offWarning, [this]
-  {
-    showOffPending();
-    endStatusMessage(m_offMessage);   // not any more: the red field says it
-  });
-  connect(outputs, &OutputRegistry::allOffConfirmed, m_offWarning, [this](int n)
-  {
-    m_offWarning->hide();
-    m_offWarning->clear();
-    // one that never says so is not claimed to be off
-    if (const QStringList sent = outputNames(OutputRegistry::instance().unconfirming()); !sent.isEmpty())
-      showOffMessage(tr("Off sent, not confirmed: %1").arg(sent.join(", ")), 10000);
-    else
-      showOffMessage(n == 1 ? tr("All outputs off") : tr("All outputs off, %1 devices").arg(n), 6000);
-  });
-  // the E-Stop on a device's card: said for that device
-  connect(outputs, &OutputRegistry::stopConfirmed, m_offWarning, [this](QObject *device)
-  {
-    const QString name = outputNames({ device }).value(0);
-    if (OutputRegistry::instance().unconfirming().contains(device))
-      showOffMessage(tr("Off sent, not confirmed: %1").arg(name), 10000);
-    else
-      showOffMessage(tr("%1: all outputs off").arg(name), 6000);
-  });
-  connect(outputs, &OutputRegistry::switchedOn, m_offWarning, [this] { endStatusMessage(m_offMessage); });
-  // one of several confirmed, closed or switched on again: no longer named
-  auto refresh = [this]
-  {
-    if (!m_offWarning->isHidden())
-      showOffPending();
-  };
-  connect(outputs, &OutputRegistry::changed, m_offWarning, refresh);
-  connect(outputs, &OutputRegistry::offPendingChanged, m_offWarning, refresh);
+  // the emergency off, with the red field of those that did not confirm it
+  m_guard = new OutputGuard(m_session, statusBar());
+  connect(m_guard, &OutputGuard::scriptsStopped, m_wid, &InstanceWidget::error);
+  connect(m_wid, &InstanceWidget::emergencyOff, m_guard, &OutputGuard::allOff);
+  statusBar()->addPermanentWidget(m_guard->warning());
 
   m_remoteLock = new QToolButton(statusBar());
   m_remoteLock->setObjectName("remoteLock");
@@ -859,11 +776,8 @@ void MainWindow::createStatusBar()
   connect(scpi, &ScpiServer::remoteLockedChanged, m_remoteLock, &QWidget::setVisible);
   addFileProgress(m_import, tr("Load %p %"), tr("Cancel loading: the graph stays as it is"));
   addFileProgress(m_wid->exporter(), tr("Export %p %"), tr("Cancel the export: no file is written"));
-  connect(m_wid, &InstanceWidget::emergencyOff, this, &MainWindow::allOutputsOff);
   // right of these: it must not move under the mouse when they appear
-  statusBar()->addPermanentWidget(m_allOffButton);
-  // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
-  qApp->installEventFilter(new EmergencyKey([this] { allOutputsOff(); }, m_offWarning));
+  statusBar()->addPermanentWidget(m_guard->button());
 
   // the toolbar on and off: the way back with the mouse, always there
   m_toolbarButton = new QToolButton(statusBar());
@@ -897,7 +811,7 @@ void MainWindow::createStatusBar()
     // what a device says of the emergency off ("still on: Relay 7") is news
     // the "Switching all outputs off ..." must not cover
     if (!OutputRegistry::instance().offPending().isEmpty())
-      endStatusMessage(m_offMessage);
+      m_guard->endMessage();
     // a hint of several lines (what to do about a permission) stays until the next message
     const bool several = text.contains('\n');
     showStatus(text.section('\n', 0, 0), several ? plainText(text) : QString(), several);
