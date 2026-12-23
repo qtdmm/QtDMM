@@ -1770,7 +1770,7 @@ QString ScpiServer::handleSystem(const Command &cmd, bool &isQuery)
     const auto e = it->takeFirst();
     if (it->isEmpty())
       m_errors.erase(it);
-    return QString("%1,\"%2\"").arg(e.first).arg(e.second);
+    return QString::number(e.first) + ',' + quoted(e.second);   // a name in it may have quotes of its own
   }
   if (matches(cmd.path[1], "VERSion") && depth == 2)
     return queryOnly(cmd, isQuery) ? QString("1999.0") : QString();
