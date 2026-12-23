@@ -3173,12 +3173,17 @@
         <translation>%1&#xa0;: aucun appareil à sorties nommé %2 n’est ouvert</translation>
     </message>
     <message>
-        <location filename="../../src/service/devicesession.cpp" line="542"/>
+        <location filename="../../src/service/devicesession.cpp" line="536"/>
+        <source>%1: outputs of %2 not switched on, locked since the emergency off (see the status line)</source>
+        <translation>%1&#xa0;: sorties de %2 non activées, verrouillées depuis l’arrêt d’urgence (voir la barre d’état)</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/devicesession.cpp" line="549"/>
         <source>%1: %2 has no channel %3</source>
         <translation>%1&#xa0;: %2 n’a pas de voie %3</translation>
     </message>
     <message>
-        <location filename="../../src/service/devicesession.cpp" line="546"/>
+        <location filename="../../src/service/devicesession.cpp" line="553"/>
         <source>%1: output %2 of %3 not switched on</source>
         <translation>%1&#xa0;: sortie %2 de %3 non allumée</translation>
     </message>
@@ -6638,7 +6643,7 @@ Pas d’autorisation&#xa0;? La carte de relais a besoin de la règle udev de QtD
         <translation>%1 ne répond pas</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/hisliplink.cpp" line="239"/>
+        <location filename="../../src/device/instrument/hisliplink.cpp" line="240"/>
         <source>The answer of %1 does not end</source>
         <translation>La réponse de %1 ne se termine pas</translation>
     </message>
@@ -6807,12 +6812,12 @@ Pas d’autorisation&#xa0;? La carte de relais a besoin de la règle udev de QtD
         <translation>Pas un instrument&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="242"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="254"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Limite du tampon de réception dépassée.</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="253"/>
+        <location filename="../../src/device/instrument/instrumentdevice.cpp" line="265"/>
         <source>%1: %2</source>
         <translation>%1&#xa0;: %2</translation>
     </message>
@@ -6822,7 +6827,7 @@ Pas d’autorisation&#xa0;? La carte de relais a besoin de la règle udev de QtD
         <translation>Pas de connexion à %1:%2&#xa0;: %3</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/tcprawlink.cpp" line="113"/>
+        <location filename="../../src/device/instrument/tcprawlink.cpp" line="114"/>
         <source>The answer of %1:%2 does not end</source>
         <translation>La réponse de %1:%2 ne se termine pas</translation>
     </message>
@@ -7741,6 +7746,11 @@ Pas d’autorisation&#xa0;? La carte de relais a besoin de la règle udev de QtD
         <translation>S&amp;ombre</translation>
     </message>
     <message>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="766"/>
+        <source>Automatic control locked</source>
+        <translation>Commande automatique verrouillée</translation>
+    </message>
+    <message>
         <location filename="../../src/ui/mainwindow_menus.cpp" line="931"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Full screen&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Use the whole screen for the instruments, e.g. on a lab monitor. The same key again returns to the normal window.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Plein écran&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Utiliser tout l’écran pour les instruments, par ex. sur un moniteur de laboratoire. La même touche à nouveau revient à la fenêtre normale.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
@@ -8284,6 +8294,11 @@ Pas d’autorisation&#xa0;? La carte de relais a besoin de la règle udev de QtD
         <translation>&amp;Classique</translation>
     </message>
     <message>
+        <location filename="../../src/ui/mainwindow_menus.cpp" line="767"/>
+        <source>Since the emergency off alarms, the scripts they start and SCPI clients may not switch outputs on. You can by hand. Click to allow it again.</source>
+        <translation>Depuis l’arrêt d’urgence, les alarmes, les scripts qu’elles lancent et les clients SCPI ne peuvent pas activer de sorties. À la main, c’est possible. Cliquez pour l’autoriser à nouveau.</translation>
+    </message>
+    <message>
         <location filename="../../src/ui/mainwindow_menus.cpp" line="1080"/>
         <source>&amp;Backlight blue</source>
         <translation>Rétroéclairage &amp;bleu</translation>
@@ -8797,16 +8812,6 @@ Configurez à nouveau sa formule.</translation>
             <numerusform>Commande à distance&#xa0;: %n script</numerusform>
             <numerusform>Commande à distance&#xa0;: %n scripts</numerusform>
         </translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="766"/>
-        <source>Remote control locked</source>
-        <translation>Commande à distance verrouillée</translation>
-    </message>
-    <message>
-        <location filename="../../src/ui/mainwindow_menus.cpp" line="767"/>
-        <source>Since the emergency off SCPI clients may not set or switch on outputs, nor start scripts. Click to allow it again.</source>
-        <translation>Depuis l’arrêt d’urgence, les clients SCPI ne peuvent ni régler ni activer des sorties, ni lancer de scripts. Cliquez pour l’autoriser à nouveau.</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow_menus.cpp" line="773"/>
@@ -12235,52 +12240,52 @@ La carte vient-elle d’être branchée&#xa0;? Elle ne l’indique pas elle-mêm
 <context>
     <name>RelayLcdWidget</name>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="507"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="508"/>
         <source>NO ACK: the card does not answer. Shown is what was sent, not whether it switched.</source>
         <translation>NO ACK&#xa0;: la carte ne répond pas. L’affichage montre ce qui a été envoyé, pas si elle a commuté.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="514"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="515"/>
         <source>Relay %1: %2</source>
         <translation>Relais %1&#xa0;: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="515"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="516"/>
         <source>Not switched: %1</source>
         <translation>Non commuté&#xa0;: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="516"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="517"/>
         <source>On</source>
         <translation>Activé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="517"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="518"/>
         <source>Off</source>
         <translation>Coupé</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="518"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="519"/>
         <source>Not known yet</source>
         <translation>Pas encore connu</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="520"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="521"/>
         <source>Off asked: it goes as soon as the card is back</source>
         <translation>Arrêt demandé&#xa0;: il part dès que la carte est de retour</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="522"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="523"/>
         <source>The card does not answer: shown is what was sent, not whether it switched.</source>
         <translation>La carte ne répond pas&#xa0;: l’affichage montre ce qui a été envoyé, pas si elle a commuté.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="524"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="525"/>
         <source>Stays as it is with “All off”; the emergency off switches it off.</source>
         <translation>Reste tel quel avec «&#xa0;Tout couper&#xa0;»&#xa0;; l’arrêt d’urgence le coupe.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="525"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="526"/>
         <source>Click or Space: switch. Right click: rename, exempt, hide.</source>
         <translation>Clic ou Espace&#xa0;: commuter. Clic droit&#xa0;: renommer, exempter, masquer.</translation>
     </message>
@@ -16604,29 +16609,29 @@ print() va dans la console des scripts.</translation>
     </message>
     <message>
         <location filename="../../src/device/instrument/vxi11link.cpp" line="114"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="159"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="188"/>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="230"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="160"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="189"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="231"/>
         <source>%1 sent no VXI-11 answer</source>
         <translation>%1 n&apos;a envoyé aucune réponse VXI-11</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="151"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="152"/>
         <source>stopped</source>
         <translation>arrêté</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="153"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="154"/>
         <source>%1 does not answer</source>
         <translation>%1 ne répond pas</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="156"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="157"/>
         <source>%1 refused a VXI-11 call</source>
         <translation>%1 a refusé un appel VXI-11</translation>
     </message>
     <message>
-        <location filename="../../src/device/instrument/vxi11link.cpp" line="239"/>
+        <location filename="../../src/device/instrument/vxi11link.cpp" line="240"/>
         <source>The answer of %1 does not end</source>
         <translation>La réponse de %1 ne se termine pas</translation>
     </message>

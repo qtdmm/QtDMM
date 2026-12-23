@@ -51,6 +51,18 @@ std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QStri
 
 // ---------------------------------------------------------------- worker
 
+InstrumentWorker::InstrumentWorker(std::unique_ptr<InstrumentLink> link) : m_link(std::move(link))
+{
+  // closed between two messages: said at once, not only at the next one. A
+  // reading held back meanwhile (FrameReader) must not come after it. During
+  // a message its write or read says it
+  m_link->setLost([this](const QString &why)
+  {
+    if (!m_busy && m_link)
+      Q_EMIT failed(why);
+  });
+}
+
 InstrumentWorker::~InstrumentWorker() = default;
 
 void InstrumentWorker::closeLink()

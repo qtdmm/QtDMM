@@ -530,6 +530,13 @@ void DeviceSession::switchOutput(MeterController *from, const QString &source, i
     Q_EMIT from->error(tr("%1: no device with outputs named %2 is open").arg(alarmTitle, source));
     return;
   }
+  // after the emergency off nothing goes on by itself, until a person allows it
+  if (on && m_host->scpi()->remoteLocked())
+  {
+    Q_EMIT from->error(tr("%1: outputs of %2 not switched on, locked since the emergency off (see the status line)")
+                         .arg(alarmTitle, target->deviceName()));
+    return;
+  }
   const QList<int> shown = out->shownChannels();
   QList<int> channels = channel < 0 ? shown : QList<int>{ channel };
   if (channel < 0 && !on)   // also a hidden output that is on (R31-01)
@@ -541,7 +548,7 @@ void DeviceSession::switchOutput(MeterController *from, const QString &source, i
     if (!out->offReaches(ch) || (on && !shown.contains(ch)))
       Q_EMIT from->error(tr("%1: %2 has no channel %3").arg(alarmTitle, target->deviceName()).arg(ch + 1));
     else if (!on)
-      out->switchOff(ch);   // repeated until confirmed, also while control is not allowed
+      out->holdOff(ch, alarmTitle);   // repeated until confirmed, also while control is not allowed
     else if (!out->requestOutput(ch, true))
       Q_EMIT from->error(tr("%1: output %2 of %3 not switched on").arg(alarmTitle).arg(ch + 1).arg(target->deviceName()));
   }

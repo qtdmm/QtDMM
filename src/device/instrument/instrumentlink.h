@@ -6,6 +6,9 @@
 #include <QString>
 
 #include <atomic>
+#include <functional>
+
+class QTcpSocket;
 
 /// The way to a message-based instrument (what VISA calls a session): the
 /// usbtmc kernel driver's /dev/usbtmcN, libusb, and on the network a raw
@@ -27,4 +30,14 @@ public:
   virtual void noAnswer() {}
   /// Why the last write or read failed.
   virtual QString error() const = 0;
+  /// @p lost is called with the reason when the instrument closes the
+  /// connection, in the link's thread, also between two messages.
+  void setLost(std::function<void(const QString &)> lost) { m_lost = std::move(lost); }
+
+protected:
+  /// Tells lost() when @p socket is disconnected.
+  void watch(QTcpSocket *socket);
+
+private:
+  std::function<void(const QString &)> m_lost;
 };

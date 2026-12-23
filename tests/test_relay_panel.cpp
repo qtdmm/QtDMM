@@ -249,6 +249,15 @@ void testOffWaiting()
   waitFor([] { return false; }, 1300);
   check(card.offPending() && card.state(0).relay.state != OutputDevice::SetState::Failed && failures.isEmpty(),
         QString("away: waits on, no failure (%1 said)").arg(failures.size()));
+  // and the tile blinks as long as it waits, on the picture too
+  waitFor([] { return false; }, 3500);   // longer than a request blinks
+  QSet<QByteArray> pictures;
+  check(waitFor([&]
+  {
+    const QImage image = panel.display()->grab().toImage();
+    pictures.insert(QByteArray(reinterpret_cast<const char *>(image.constBits()), image.sizeInBytes()));
+    return pictures.size() == 2;
+  }, 2000), "away: the tile's picture blinks, also seconds later");
   card.silent = false;
   card.back();
   check(waitFor([&] { return !card.offPending(); }, 3000) && !tip().contains("card is back"), "back: the off went, nothing said: " + tip());

@@ -200,6 +200,7 @@ bool OutputDevice::requestOutput(int ch, bool on)
     return false;
   Q_EMIT onRequested(ch);
   m_off->forget(ch);
+  m_heldOff.remove(ch);
   sendOutput(ch, true);
   return true;
 }
@@ -235,6 +236,14 @@ void OutputDevice::switchOff(int ch)
   // show each newly waiting off by its channel (R34 nit to C1)
   if (newly)
     Q_EMIT stateChanged(ch);
+}
+
+void OutputDevice::holdOff(int ch, const QString &by)
+{
+  if (!offReaches(ch))
+    return;
+  m_heldOff.insert(ch, by);
+  switchOff(ch);
 }
 
 bool OutputDevice::offPending() const

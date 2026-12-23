@@ -10,6 +10,8 @@
 
 #include "core/projectfolder.h"
 #include "core/settings.h"
+#include "logic/simrelaynode.h"
+#include "service/scpidevice.h"
 #include "service/scpiendpoint.h"
 #include "service/scpiserver.h"
 #include "service/scriptargs.h"
@@ -412,6 +414,34 @@ int main(int argc, char **argv)
     check(ask("SYST:ERR?", 32).startsWith("-203,"), "scripts: not from a script");
     ask("QTDMM:SCR:STOP \"slow\"");
     check(waitFor([&] { return ask("QTDMM:SCR:STAT? \"slow\"").startsWith("IDLE"); }, 5000), "scripts: STOP");
+
+    // started by an alarm (runApproved()): its outputs, but none since the emergency off
+    const QString shows = write(QDir(own), "shows.py", "import os, time\nprint(os.environ['QTDMM_TOKEN'], flush=True)\ntime.sleep(30)\n");
+    lib.setMayUseOutputs(shows, true);
+    SimRelayNode node;
+    ScpiDevice relays;
+    relays.setName("relays");
+    relays.setRelayCard(node.relayCard());
+    scpi.addDevice(&relays);
+    for (const bool locked : { false, true })
+    {
+      if (locked)
+        scpi.lockRemote();
+      QString why;
+      check(service.runApproved(service.find("shows"), std::nullopt, &why) == ScriptService::Start::Started, "alarm script: started " + why);
+      ScriptRunner *runner = service.runnerOf(shows);
+      check(runner && waitFor([&] { return service.lastOutput(shows).contains('\n'); }, 10000), "alarm script: runs");
+      const quintptr client = locked ? 34 : 33;
+      ask("QTDMM:REM:TOK \"" + service.lastOutput(shows).trimmed().toUtf8() + "\"", client);
+      ask("*CLS", client);
+      ask("OUTP ON", client);
+      const QString error = ask("SYST:ERR?", client);
+      check(node.relayCard()->outputOn(0) == !locked && error.startsWith(locked ? "-203," : "0,"),
+            QString("alarm script, %1: %2").arg(locked ? "locked: no outputs" : "its outputs", error));
+      node.relayCard()->requestOutput(0, false);
+      runner->stop();
+      check(waitFor([&] { return !service.runnerOf(shows); }, 5000), "alarm script: stopped");
+    }
   }
 
   if (failed)

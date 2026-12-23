@@ -106,6 +106,12 @@ public:
   void    allOff(bool everyOne = false);
   /// The output of @p ch off, repeated until confirmed.
   void    switchOff(int ch);
+  /// switchOff() by the alarm @p by, which holds: remote control may not
+  /// switch @p ch on again (heldOffBy()) until requestOutput() did, for a
+  /// person or another alarm. Also when it was off already.
+  void    holdOff(int ch, const QString &by);
+  /// The alarm that holds @p ch off, empty for none.
+  QString heldOffBy(int ch) const { return m_heldOff.value(ch); }
   /// Whether an off waits for its confirmation.
   bool    offPending() const;
   QList<int> offPendingChannels() const;
@@ -232,6 +238,7 @@ private:
   OffKeeper *m_off;
   QHash<int, const void *> m_owners;   ///< claimExternal()
   QHash<int, QString> m_ownerNames;
+  QHash<int, QString> m_heldOff;      ///< holdOff(): the alarm's title
   RequestDeadlines *m_deadlines;
   bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
   bool    m_armed = false;        ///< armed()

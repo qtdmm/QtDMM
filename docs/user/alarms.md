@@ -82,7 +82,10 @@ What happens when an alarm raises; tick any of them:
 - **Output switching** - switch an output of an open supply or generator,
   the input of a load or a relay, also of a simulated one, on or off when the alarm raises: one channel or all shown channels. It
   is not switched back when the alarm clears: a supply cut off for safety
-  stays off until you switch it on again. Switching off works even while
+  stays off until you switch it on again on its front (or another alarm
+  does): SCPI clients and scripts are refused meanwhile, with the alarm's
+  name. After the emergency off alarms switch off only, until you click
+  *Automatic control locked* in the status line. Switching off works even while
   remote control is not allowed. An alarm from a workspace someone else
   saved keeps *switch off*, but never switches an output on.
 - **Run program** - a command line; `%v` is the value, `%u` its unit,

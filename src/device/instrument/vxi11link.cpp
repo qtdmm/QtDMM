@@ -135,6 +135,7 @@ bool Vxi11Link::connected(const std::atomic<bool> &stop)
   m_rpc = std::make_unique<RpcClient>(m_socket.get(), QRandomGenerator::global()->generate());
   if (!createLink(stop))
     return false;
+  watch(m_socket.get());
   m_wasConnected = true;
   return true;
 }

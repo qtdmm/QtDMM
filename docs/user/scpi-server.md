@@ -173,9 +173,13 @@ command (-240). For a real supply the setting replaces the question the
 front asks before an output goes on.
 
 After **E-Stop** in the status line or **Ctrl+Pause** in QtDMM the clients are locked: the
-same commands and `QTDMM:SCRipt:RUN` answer -203 until *Remote control
+same commands and `QTDMM:SCRipt:RUN` answer -203 until *Automatic control
 locked* in the status line is clicked. `QTDMM:OUTPut:ALL:OFF` sent by a
 client does not lock.
+
+An output an **alarm** switched off (*Output switching*) stays off for the
+clients and scripts: `OUTPut ON`, `INPut ON` and `ROUTe:CLOSe` answer -203
+with the alarm's name until it was switched on in QtDMM.
 
 **When a script goes:** the outputs a connection switched on go off again
 when it closes or drops (raw socket, HiSLIP session, VXI-11 link) - a
