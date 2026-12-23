@@ -200,8 +200,21 @@ bool OutputDevice::requestOutput(int ch, bool on)
     return false;
   Q_EMIT onRequested(ch);
   m_off->forget(ch);
-  m_heldOff.remove(ch);
+  const bool held = m_heldOff.remove(ch);
+  m_onBy.remove(ch);
   sendOutput(ch, true);
+  if (held)
+    Q_EMIT stateChanged(ch);   // the fronts say it is held
+  return true;
+}
+
+bool OutputDevice::switchOnBy(int ch, const QString &by)
+{
+  const bool ours = !outputOn(ch) || m_onBy.contains(ch);
+  if (!requestOutput(ch, true))
+    return false;
+  if (ours)
+    m_onBy.insert(ch, by);
   return true;
 }
 
@@ -230,6 +243,7 @@ void OutputDevice::switchOff(int ch)
 {
   if (!offReaches(ch))
     return;
+  m_onBy.remove(ch);
   const bool newly = !m_off->channels().contains(ch);
   m_off->want(ch);
   // offPendingChanged() comes only with the first one waiting: the fronts
@@ -244,6 +258,7 @@ void OutputDevice::holdOff(int ch, const QString &by)
     return;
   m_heldOff.insert(ch, by);
   switchOff(ch);
+  Q_EMIT stateChanged(ch);   // also when it was off: the fronts say it is held
 }
 
 bool OutputDevice::offPending() const

@@ -85,7 +85,8 @@ What happens when an alarm raises; tick any of them:
   stays off until you switch it on again on its front (or another alarm
   does): SCPI clients and scripts are refused meanwhile, with the alarm's
   name. After the emergency off alarms switch off only, until you click
-  *Automatic control locked* in the status line. Switching off works even while
+  *Automatic control locked* in the status line. What an alarm switched on is
+  switched off when QtDMM quits. Switching off works even while
   remote control is not allowed. An alarm from a workspace someone else
   saved keeps *switch off*, but never switches an output on.
 - **Run program** - a command line; `%v` is the value, `%u` its unit,

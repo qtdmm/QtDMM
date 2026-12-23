@@ -279,6 +279,8 @@ int main(int argc, char **argv)
         check(in2->toolTip().contains("as soon as the device is back"), "away: the second off waits, said too: " + in2->toolTip());
       }
       l.away(false);
+      l.holdOff(0, "Alarm Empty");
+      check(in->toolTip().contains("Alarm Empty"), "held off by an alarm: said on the key: " + in->toolTip());
       check(waitFor([&] { return !l.offPending() && !l.outputOn(0); }, 4000) && !in->toolTip().contains("device is back"),
             "back: the off went, the tooltip as before: " + in->toolTip());
     }

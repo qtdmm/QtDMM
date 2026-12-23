@@ -9789,22 +9789,27 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
 <context>
     <name>OutputFront</name>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="328"/>
+        <location filename="../../src/ui/outputfront.cpp" line="330"/>
         <source>Off asked: it goes as soon as the device is back</source>
         <translation>Aus angefordert: es geht hinaus, sobald das Gerät wieder da ist</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="337"/>
+        <location filename="../../src/ui/outputfront.cpp" line="332"/>
+        <source>Switched off by &quot;%1&quot;: scripts and SCPI clients may not switch it on until you do</source>
+        <translation>Von „%1“ ausgeschaltet: Skripte und SCPI-Clients dürfen erst wieder einschalten, wenn Sie es getan haben</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="342"/>
         <source>%1: output on or off</source>
         <translation>%1: Ausgang an oder aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="346"/>
+        <location filename="../../src/ui/outputfront.cpp" line="351"/>
         <source>All OUT off</source>
         <translation>Alle OUT aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="347"/>
+        <location filename="../../src/ui/outputfront.cpp" line="352"/>
         <source>Every output of this device shown off</source>
         <translation>Alle gezeigten Ausgänge dieses Geräts aus</translation>
     </message>
@@ -9859,12 +9864,13 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="152"/>
+        <location filename="../../src/ui/outputguard.cpp" line="154"/>
         <source>Switching all outputs off ...</source>
         <translation>Alle Ausgänge werden ausgeschaltet...</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../src/ui/outputguard.cpp" line="154"/>
+        <location filename="../../src/ui/outputguard.cpp" line="138"/>
+        <location filename="../../src/ui/outputguard.cpp" line="156"/>
         <source>Emergency off: %n script(s) stopped</source>
         <translation>
             <numerusform>Not-Aus: %n Skript gestoppt</numerusform>
@@ -9872,17 +9878,17 @@ Ist das DMM angeschlossen und eingeschaltet?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="257"/>
+        <location filename="../../src/ui/outputguard.cpp" line="266"/>
         <source>CH%1</source>
         <translation>CH%1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="258"/>
+        <location filename="../../src/ui/outputguard.cpp" line="267"/>
         <source>%1 (hidden)</source>
         <translation>%1 (ausgeblendet)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputguard.cpp" line="292"/>
+        <location filename="../../src/ui/outputguard.cpp" line="301"/>
         <source>NOT CONFIRMED OFF: %1</source>
         <translation>AUS NICHT BESTÄTIGT: %1</translation>
     </message>
@@ -12138,32 +12144,32 @@ Melden Sie sich anschließend ab und wieder an, damit die neue Gruppenzugehörig
         <translation>Jedes Relais dieser Karte sofort aus, auch die ausgenommenen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="135"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="136"/>
         <source>relay %1 (%2)</source>
         <translation>Relais %1 (%2)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="137"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="138"/>
         <source>Hidden and on: %1. “Show all relays” in a relay&apos;s menu shows it again</source>
         <translation>Ausgeblendet und an: %1. „Alle anzeigen“ im Menü eines Relais zeigt es wieder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="169"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="170"/>
         <source>Relay on</source>
         <translation>Relais ein</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="170"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="171"/>
         <source>Switch relay %1 “%2” on?</source>
         <translation>Relais %1 „%2“ einschalten?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="182"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="183"/>
         <source>Start the relay card</source>
         <translation>Relaiskarte starten</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="183"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="184"/>
         <source>Switch relay %1 “%2” on? The other relays go off.
 
 Was the card plugged in just now? It does not say so itself.</source>
@@ -12172,67 +12178,67 @@ Was the card plugged in just now? It does not say so itself.</source>
 Wurde die Karte gerade erst angesteckt? Sie meldet das nicht selbst.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="188"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="189"/>
         <source>&lt;b&gt;In doubt “Already running”.&lt;/b&gt; A wrong “Just plugged in” switches relays on for a moment. Nothing clicks: plug the card in anew, connect again and choose “Just plugged in”.</source>
         <translation>&lt;b&gt;Im Zweifel „Läuft schon“.&lt;/b&gt; Ein falsches „Gerade angesteckt“ schaltet kurz Relais ein. Klickt nichts: Karte neu anstecken, neu verbinden und „Gerade angesteckt“ wählen.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="190"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="191"/>
         <source>&amp;Just plugged in</source>
         <translation>&amp;Gerade angesteckt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="191"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="192"/>
         <source>&amp;Already running</source>
         <translation>&amp;Läuft schon</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="219"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="220"/>
         <source>Rename relay</source>
         <translation>Relais umbenennen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="220"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="221"/>
         <source>Name of relay %1 (empty: %2):</source>
         <translation>Name von Relais %1 (leer: %2):</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="233"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="234"/>
         <source>Relay %1: %2</source>
         <translation>Relais %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="234"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="235"/>
         <source>&amp;Rename...</source>
         <translation>&amp;Umbenennen...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="237"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="238"/>
         <source>&amp;Exempt from “All off”</source>
         <translation>Von „Alle aus“ &amp;ausnehmen</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="241"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="242"/>
         <source>“All off” leaves it as it is (a fan); the emergency off switches it off all the same</source>
         <translation>„Alle aus“ lässt es, wie es ist (ein Lüfter); der Not-Aus schaltet es trotzdem ab</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="246"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="247"/>
         <source>&amp;Ask before on</source>
         <translation>&amp;Rückfrage vor dem Einschalten</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="255"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="256"/>
         <source>&amp;Hide</source>
         <translation>Aus&amp;blenden</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="259"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="260"/>
         <source>Gone from the front, the values and “All off”; the settings show it again</source>
         <translation>Weg von der Front, aus den Werten und „Alle aus“; die Einstellungen zeigen es wieder</translation>
     </message>
     <message>
-        <location filename="../../src/ui/relayfrontpanel.cpp" line="265"/>
+        <location filename="../../src/ui/relayfrontpanel.cpp" line="266"/>
         <source>&amp;Show all relays</source>
         <translation>Alle an&amp;zeigen</translation>
     </message>
@@ -12240,52 +12246,57 @@ Wurde die Karte gerade erst angesteckt? Sie meldet das nicht selbst.</translatio
 <context>
     <name>RelayLcdWidget</name>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="508"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="514"/>
         <source>NO ACK: the card does not answer. Shown is what was sent, not whether it switched.</source>
         <translation>NO ACK: Die Karte antwortet nicht. Angezeigt wird, was gesendet wurde, nicht ob sie geschaltet hat.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="515"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="521"/>
         <source>Relay %1: %2</source>
         <translation>Relais %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="516"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="522"/>
         <source>Not switched: %1</source>
         <translation>Nicht geschaltet: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="517"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="523"/>
         <source>On</source>
         <translation>An</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="518"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="524"/>
         <source>Off</source>
         <translation>Aus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="519"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="525"/>
         <source>Not known yet</source>
         <translation>Noch nicht bekannt</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="521"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="527"/>
         <source>Off asked: it goes as soon as the card is back</source>
         <translation>Aus angefordert: es geht hinaus, sobald die Karte wieder da ist</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="523"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="529"/>
+        <source>Switched off by &quot;%1&quot;: scripts and SCPI clients may not switch it on until you do</source>
+        <translation>Von „%1“ ausgeschaltet: Skripte und SCPI-Clients dürfen erst wieder einschalten, wenn Sie es getan haben</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="531"/>
         <source>The card does not answer: shown is what was sent, not whether it switched.</source>
         <translation>Die Karte antwortet nicht: Angezeigt wird, was gesendet wurde, nicht ob sie geschaltet hat.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="525"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="533"/>
         <source>Stays as it is with “All off”; the emergency off switches it off.</source>
         <translation>Bleibt bei „Alle aus“, wie es ist; der Not-Aus schaltet es ab.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="526"/>
+        <location filename="../../src/ui/views/relaylcdwidget.cpp" line="534"/>
         <source>Click or Space: switch. Right click: rename, exempt, hide.</source>
         <translation>Klick oder Leertaste: schalten. Rechtsklick: umbenennen, ausnehmen, ausblenden.</translation>
     </message>

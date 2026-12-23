@@ -134,6 +134,8 @@ OutputGuard::OutputGuard(DeviceSession *session, QStatusBar *bar)
     showPending();
     endMessage();
   });
+  connect(scpi, &ScpiServer::scriptsStopped, this, [this](int n)
+          { Q_EMIT scriptsStopped(tr("Emergency off: %n script(s) stopped", nullptr, n)); });
   // no shortcut: Qt blocks those of a window behind a modal dialog (R26-08)
   qApp->installEventFilter(new EmergencyKey([this] { allOff(); }, this));
 }
@@ -225,10 +227,17 @@ QStringList OutputGuard::closeDevice(const QString &id, QList<int> *channels)
 QStringList OutputGuard::endRemoteControl()
 {
   ScriptService *scripts = m_session->host()->scripts();
+  // an alarm that raises while we wait switches nothing on any more
+  m_session->host()->scpi()->lockRemote();
   // a stopped script gets its time for `finally`, then it is ended
   scripts->stopAll();
   waitUntil([scripts] { return scripts->running().isEmpty(); }, 3000);
   m_session->host()->scpi()->releaseOutputs();
+  // what an alarm switched on: nothing watches over it without QtDMM
+  for (const MeterController *ctl : m_session->controllers())
+    if (OutputDevice *device = ctl->outputDevice())
+      for (int ch : device->onByAlarm())
+        device->switchOff(ch);
   auto pending = [] { return OutputRegistry::instance().offPending(); };
   if (waitUntil([&pending] { return pending().isEmpty(); }, kWaitMs))
     return {};

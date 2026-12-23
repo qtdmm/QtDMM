@@ -261,6 +261,10 @@ void testOffWaiting()
   card.silent = false;
   card.back();
   check(waitFor([&] { return !card.offPending(); }, 3000) && !tip().contains("card is back"), "back: the off went, nothing said: " + tip());
+  card.holdOff(0, "Alarm Hot");
+  check(tip().contains("Alarm Hot"), "held off by an alarm: said on the tile: " + tip());
+  card.requestOutput(0, true);
+  check(!tip().contains("Alarm Hot"), "switched on by a person: not held any more: " + tip());
 }
 
 void testClicks()

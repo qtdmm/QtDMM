@@ -442,6 +442,31 @@ int main(int argc, char **argv)
       runner->stop();
       check(waitFor([&] { return !service.runnerOf(shows); }, 5000), "alarm script: stopped");
     }
+    scpi.unlockRemote();
+
+    // the emergency off over SCPI: ends the scripts, but for the one that sends it
+    const QString other = write(QDir(own), "other.py", "import os, time\nprint(os.environ['QTDMM_TOKEN'], flush=True)\ntime.sleep(30)\n");
+    lib.setMayUseOutputs(other, true);
+    int stopped = 0;
+    QObject::connect(&scpi, &ScpiServer::scriptsStopped, [&stopped](int n) { stopped += n; });
+    const auto start = [&](const QString &name, const QString &path)
+    {
+      check(service.runApproved(service.find(name), std::nullopt) == ScriptService::Start::Started
+              && waitFor([&] { return service.lastOutput(path).contains('\n'); }, 10000), "all off: " + name + " runs");
+      return service.lastOutput(path).trimmed().toUtf8();
+    };
+    const QByteArray mine = start("shows", shows), theirs2 = start("other", other);
+    ask("QTDMM:REM:TOK \"" + mine + "\"", 41);
+    ask("QTDMM:REM:TOK \"" + theirs2 + "\"", 42);
+    ask("QTDMM:OUTP:ALL:OFF", 41);
+    ask("*CLS", 42);
+    ask("OUTP ON", 42);
+    check(ask("SYST:ERR?", 42).startsWith("-203,") && !node.relayCard()->outputOn(0), "all off: the other script may switch nothing on");
+    check(stopped == 1 && waitFor([&] { return !service.runnerOf(other); }, 5000) && service.runnerOf(shows), "all off: it ends, the sender goes on");
+    ask("OUTP ON", 41);
+    check(node.relayCard()->outputOn(0), "all off: the sender may switch on again");
+    ask("QTDMM:OUTP:ALL:OFF", 43);   // a client in the network
+    check(stopped == 2 && !node.relayCard()->outputOn(0) && waitFor([&] { return !service.runnerOf(shows); }, 5000), "all off by a client: every script ends");
   }
 
   if (failed)

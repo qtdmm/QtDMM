@@ -155,6 +155,12 @@ bool RelayLcdWidget::blinking(int k) const
   return setLit(k);
 }
 
+void RelayLcdWidget::setHeldBy(int k, const QString &alarm)
+{
+  if (valid(k))
+    m_tiles[k].heldBy = alarm;   // only in the tooltip
+}
+
 void RelayLcdWidget::setOffWaiting(int k, bool waiting)
 {
   if (!valid(k) || m_tiles[k].offWaiting == waiting)
@@ -519,6 +525,8 @@ bool RelayLcdWidget::event(QEvent *e)
                                           : tr("Not known yet"));
     if (s.offWaiting)
       lines << tr("Off asked: it goes as soon as the card is back");
+    if (!s.heldBy.isEmpty())
+      lines << tr("Switched off by \"%1\": scripts and SCPI clients may not switch it on until you do").arg(s.heldBy);
     if (sentOnly())
       lines << tr("The card does not answer: shown is what was sent, not whether it switched.");
     if (s.exempt)

@@ -93,8 +93,9 @@ public:
   QStringList alarmNames() const;
   /// The devices for a script's form: SCPI name, name, connected, kind.
   QList<ScriptArgs::Instrument> instruments() const;
-  /// Asks every script to end (ScriptRunner::stop()).
-  void        stopAll();
+  /// Asks every script to end (ScriptRunner::stop()), but for the one with
+  /// the token @p except; how many.
+  int         stopAll(const QString &except = {});
 
 Q_SIGNALS:
   void        runningChanged(int count);
@@ -112,6 +113,7 @@ private:
 
   ScpiServer *m_scpi;
   QList<ScriptRunner *> m_runners;
+  QHash<const ScriptRunner *, QString> m_tokens;   ///< of those running
   QStringList m_interpreter;
   QString     m_packageDir;
   QHash<QString, ScriptArgs> m_described;   ///< by the script's SHA-256

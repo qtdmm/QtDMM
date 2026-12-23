@@ -325,7 +325,12 @@ void OutputFront::showOutputKey(QToolButton *key, int ch, bool on)
   // the output is still on until then (R33 C1)
   const bool waiting = m_device && !m_device->isConnected(ch) && m_device->offPendingChannels().contains(ch);
   key->setIcon(led(on, waiting));
-  key->setToolTip(waiting ? base + '\n' + plainText(tr("Off asked: it goes as soon as the device is back")) : base);
+  QString tip = base;
+  if (waiting)
+    tip += '\n' + plainText(tr("Off asked: it goes as soon as the device is back"));
+  if (const QString by = m_device ? m_device->heldOffBy(ch) : QString(); !by.isEmpty())
+    tip += '\n' + plainText(tr("Switched off by \"%1\": scripts and SCPI clients may not switch it on until you do").arg(by));
+  key->setToolTip(tip);
 }
 
 QToolButton *OutputFront::makeOutKey(const QString &name, QWidget *parent)

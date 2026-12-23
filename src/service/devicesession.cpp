@@ -549,7 +549,7 @@ void DeviceSession::switchOutput(MeterController *from, const QString &source, i
       Q_EMIT from->error(tr("%1: %2 has no channel %3").arg(alarmTitle, target->deviceName()).arg(ch + 1));
     else if (!on)
       out->holdOff(ch, alarmTitle);   // repeated until confirmed, also while control is not allowed
-    else if (!out->requestOutput(ch, true))
+    else if (!out->switchOnBy(ch, alarmTitle))
       Q_EMIT from->error(tr("%1: output %2 of %3 not switched on").arg(alarmTitle).arg(ch + 1).arg(target->deviceName()));
   }
 }

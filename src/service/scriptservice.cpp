@@ -133,6 +133,7 @@ ScriptRunner *ScriptService::run(const QString &script, const QStringList &argum
   // finished: also for one that could not start
   connect(runner, &ScriptRunner::finished, this, [this, runner, token] { ended(runner, token); });
   m_runners << runner;
+  m_tokens.insert(runner, token);
   if (!runner->start(script, arguments))
   {
     if (error)
@@ -147,6 +148,7 @@ ScriptRunner *ScriptService::run(const QString &script, const QStringList &argum
 void ScriptService::ended(ScriptRunner *runner, const QString &token)
 {
   m_scpi->removeToken(token);
+  m_tokens.remove(runner);
   if (!m_runners.removeOne(runner))
     return;
   runner->deleteLater();
@@ -156,10 +158,17 @@ void ScriptService::ended(ScriptRunner *runner, const QString &token)
   Q_EMIT runningChanged(int(m_runners.size()));
 }
 
-void ScriptService::stopAll()
+int ScriptService::stopAll(const QString &except)
 {
-  for (ScriptRunner *r : std::as_const(m_runners))
-    r->stop();
+  int n = 0;
+  const QList<ScriptRunner *> runners = m_runners;
+  for (ScriptRunner *r : runners)
+    if (except.isEmpty() || m_tokens.value(r) != except)
+    {
+      r->stop();
+      ++n;
+    }
+  return n;
 }
 
 QStringList ScriptService::deviceNames() const

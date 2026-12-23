@@ -145,8 +145,9 @@ public:
   /// A token for one script (QTDMM_TOKEN): a connection that sends
   /// QTDMM:REMote:TOKen "<token>" may switch outputs when @p outputs, also
   /// with setOutputControl() off. Valid until removeToken().
-  /// The emergency off: the scripts that run may switch nothing on any more.
-  void revokeOutputs();
+  /// The emergency off: the scripts that run may switch nothing on any more,
+  /// but for the one with the token @p except.
+  void revokeOutputs(const QString &except = {});
   /// QtDMM quits: what the clients and scripts switched on goes off (unless
   /// held, QTDMM:REMote:HOLD), and they may switch nothing on any more.
   void releaseOutputs();
@@ -192,6 +193,8 @@ Q_SIGNALS:
   /// The number of remoteClients() changed.
   void remoteClientsChanged(int count);
   void remoteLockedChanged(bool locked);
+  /// The emergency off over SCPI ended @p n scripts.
+  void scriptsStopped(int n);
   /// A client went: @p count outputs it had switched on are asked off.
   void remoteOutputsGoing(int count);
   /// They are off, every one of them read back as off. Nobody says so when
