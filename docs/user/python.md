@@ -58,7 +58,7 @@ The rows appear in QtDMM's window **Results** while the script runs.
 | `qd.results(columns, name="", log_x=False, log_y=False)`, `.add(...)`, `.clear()`, `len()` | the table in the window Results; `log_x`/`log_y` make its graph's axes logarithmic |
 | `qd.mark(title, text="")` | a note at the newest reading in the graph |
 | `with qd.recording(save=None):` | records while the block runs, saves the recording when `save` names a file |
-| `qd.all_off()` | the emergency off: every output of every device |
+| `qd.all_off()` | the emergency off: every output of every device; other scripts that run are stopped, yours goes on |
 | `qd.hold()` | the outputs this script switched on stay on when it ends |
 | `qtdmm.sweep(start, stop, n, log=False)` | n values from start to stop, log: evenly in decades |
 | `qtdmm.add_device(parser, "--psu", kind=..., label=..., ...)` | an argparse argument for a device name: QtDMM's form offers the connected devices (of that kind) |

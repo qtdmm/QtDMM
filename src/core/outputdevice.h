@@ -112,6 +112,12 @@ public:
   void    holdOff(int ch, const QString &by);
   /// The alarm that holds @p ch off, empty for none.
   QString heldOffBy(int ch) const { return m_heldOff.value(ch); }
+  /// requestOutput() on for the alarm @p by, remembered: nobody watches over
+  /// it once QtDMM is gone, so quitting switches it off (onByAlarm()). Not
+  /// remembered when it was on already.
+  bool    switchOnBy(int ch, const QString &by);
+  /// The channels an alarm switched on, and nobody else since.
+  QList<int> onByAlarm() const { return m_onBy.keys(); }
   /// Whether an off waits for its confirmation.
   bool    offPending() const;
   QList<int> offPendingChannels() const;
@@ -239,6 +245,7 @@ private:
   QHash<int, const void *> m_owners;   ///< claimExternal()
   QHash<int, QString> m_ownerNames;
   QHash<int, QString> m_heldOff;      ///< holdOff(): the alarm's title
+  QHash<int, QString> m_onBy;         ///< switchOnBy(): the alarm's title
   RequestDeadlines *m_deadlines;
   bool    m_dropOthers = false;   ///< allOff() runs: for sendOff()
   bool    m_armed = false;        ///< armed()

@@ -152,10 +152,11 @@ void ScpiServer::removeToken(const QString &token)
   m_tokens.remove(token);
 }
 
-void ScpiServer::revokeOutputs()
+void ScpiServer::revokeOutputs(const QString &except)
 {
-  for (bool &outputs : m_tokens)
-    outputs = false;
+  for (auto it = m_tokens.begin(); it != m_tokens.end(); ++it)
+    if (except.isEmpty() || it.key() != except)
+      it.value() = false;
 }
 
 void ScpiServer::lockRemote()
@@ -1096,10 +1097,16 @@ QString ScpiServer::handleQtdmm(const Command &cmd, bool &isQuery)
         for (int &on : d->m_sent)
           on = qMin(on, 0);
     m_askedAllOff.insert(m_client);
+    // a script in a loop would switch on again: the others end too, the one
+    // that asks goes on (qd.all_off() in it)
+    const QString own = m_tokenOf.value(m_client);
+    revokeOutputs(own);
     if (m_allOff)
       m_allOff();
     else if (OutputDevice *device = dev().outputDevice())
       device->allOff();
+    if (const int n = m_scripts ? m_scripts->stopAll(own) : 0; n > 0)
+      Q_EMIT scriptsStopped(n);
     return {};
   }
 
@@ -1770,7 +1777,7 @@ QString ScpiServer::handleSystem(const Command &cmd, bool &isQuery)
     const auto e = it->takeFirst();
     if (it->isEmpty())
       m_errors.erase(it);
-    return QString("%1,\"%2\"").arg(e.first).arg(e.second);
+    return QString::number(e.first) + ',' + quoted(e.second);   // a name in it may have quotes of its own
   }
   if (matches(cmd.path[1], "VERSion") && depth == 2)
     return queryOnly(cmd, isQuery) ? QString("1999.0") : QString();

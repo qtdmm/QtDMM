@@ -6,6 +6,7 @@
 // the same over a real TCP connection on localhost, and MdnsResponder's
 // answer to a DNS-SD question round-tripped through MdnsMessage::parse.
 
+#include <QRegularExpression>
 #include <QtCore>
 #include <QtNetwork>
 #include <QtTest>
@@ -737,11 +738,14 @@ int main(int argc, char **argv)
     supply.sent.clear();
     p.unlockRemote();
     // switched off by an alarm: not on again from here until a person did
-    supply.holdOff(0, "Alarm Hot");
+    supply.holdOff(0, "Alarm Hot \"A\"");
     supply.sent.clear();
     p.process("OUTP ON");
     const QString heldError = ask(p, "SYST:ERR?");
     check(heldError.startsWith("-203,") && heldError.contains("Alarm Hot") && supply.sent.isEmpty(), "held off by an alarm: " + heldError);
+    // as the Python package reads it (_ERROR in qtdmm/__init__.py): quotes inside are doubled
+    static const QRegularExpression whole(R"re(^-?\d+,"(?:[^"]|"")*"$)re");
+    check(whole.match(heldError).hasMatch() && heldError.contains("\"\"A\"\""), "... one SCPI string: " + heldError);
     p.process("VOLT 5.25");
     check(supply.sent == QList<QString>{ "U1=5.25" } && ask(p, "SYST:ERR?").startsWith("0,"), "... a setpoint is taken");
     check(supply.requestOutput(0, true) && supply.heldOffBy(0).isEmpty(), "... a person may");

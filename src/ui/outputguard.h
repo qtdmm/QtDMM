@@ -48,8 +48,8 @@ public:
   /// kWaitMs first. Returns its name when it did not confirm in time, the
   /// outputs in @p channels.
   QStringList closeDevice(const QString &id, QList<int> *channels = nullptr);
-  /// The scripts end, what they and the SCPI clients switched on goes off,
-  /// before the devices close with the program. Returns the names of the
+  /// The scripts end, what they, the SCPI clients and alarms switched on
+  /// goes off, before the devices close with the program. Returns the names of the
   /// devices that did not confirm it.
   QStringList endRemoteControl();
   /// The outputs of @p ctl that are on and not asked off yet, by name; one
@@ -66,7 +66,7 @@ public Q_SLOTS:
   void    endMessage();
 
 Q_SIGNALS:
-  /// allOff() ended scripts: how many, as a sentence.
+  /// An emergency off, here or over SCPI, ended scripts: how many, as a sentence.
   void    scriptsStopped(const QString &text);
 
 private:

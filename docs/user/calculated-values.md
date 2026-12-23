@@ -149,7 +149,8 @@ front panel:
   bench* asks first when an output is on (also a hidden one): switch it off
   and remove, or leave it on; it waits the same way for an output just
   switched off. **Quitting**
-  switches off what scripts and SCPI clients switched on. Outputs you
+  switches off what scripts, SCPI clients and alarms switched on, as nothing
+  watches over it any more. Outputs you
   switched on yourself stay on when QtDMM quits, and when you disconnect a
   device.
 

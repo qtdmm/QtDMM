@@ -54,6 +54,8 @@ public:
   void setExempt(int k, bool exempt);
   /// An off waits for the card to be back: the tile blinks and says so.
   void setOffWaiting(int k, bool waiting);
+  /// The alarm that switched it off and holds it (OutputDevice::heldOffBy()), empty: none.
+  void    setHeldBy(int k, const QString &alarm);
   void setArmed(bool armed);
   /// The card does not say how its relays are: NO ACK in the status row
   /// once something was sent.
@@ -107,6 +109,7 @@ private:
     QString error;
     bool    exempt = false;
     bool    offWaiting = false;   ///< setOffWaiting()
+    QString heldBy;               ///< setHeldBy()
   };
   /// Shown is what was sent, not what the card said.
   bool   sentOnly() const;

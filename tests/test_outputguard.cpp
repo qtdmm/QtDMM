@@ -152,6 +152,17 @@ void testEnd()
   OutputGuard guard(&bench.session, &bar);
   const QString id = bench.open("Bench supply", fake);
   check(guard.endRemoteControl().isEmpty(), "nothing on: nothing to say");
+  // what an alarm switched on goes off, what a person did stays
+  check(bench.on(id, fake), "on by hand");
+  check(guard.endRemoteControl().isEmpty() && fake.output && !bench.supply(id)->offPending(), "by hand: stays on");
+  check(bench.supply(id)->switchOnBy(0, "Alarm Cold") && bench.supply(id)->onByAlarm().isEmpty(), "on already: an alarm's on changes nothing");
+  check(guard.endRemoteControl().isEmpty() && fake.output, "... it stays on as well");
+  bench.supply(id)->requestOutput(0, false);
+  check(waitFor([&] { return !fake.output && !bench.supply(id)->outputOn(0); }, 4000), "off by hand");
+  check(bench.supply(id)->switchOnBy(0, "Alarm Cold") && waitFor([&] { return fake.output && bench.supply(id)->outputOn(0); }, 6000),
+        "on by an alarm");
+  check(guard.endRemoteControl().isEmpty() && !fake.output && bench.session.host()->scpi()->remoteLocked(),
+        "by an alarm: off, and none switches on any more");
   check(bench.on(id, fake), "on");
   fake.silent = true;
   bench.supply(id)->switchOff(0);
