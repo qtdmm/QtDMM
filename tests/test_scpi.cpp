@@ -723,9 +723,8 @@ int main(int argc, char **argv)
     supply.sent.clear();
 
     p.lockRemote();
-    check(!p.remoteLocked(), "nothing allowed, nothing to lock");
+    check(p.remoteLocked(), "locked also while nothing is allowed: alarms go by it too");
     p.setOutputControl(true);
-    p.lockRemote();
     p.process("VOLT 5");
     const QString setError = ask(p, "SYST:ERR?");
     p.process("OUTP ON");
@@ -737,6 +736,17 @@ int main(int argc, char **argv)
     check(ask(p, "SYST:ERR?").startsWith("0,") && supply.sent == QList<QString>{ "O1=0" }, "... off works");
     supply.sent.clear();
     p.unlockRemote();
+    // switched off by an alarm: not on again from here until a person did
+    supply.holdOff(0, "Alarm Hot");
+    supply.sent.clear();
+    p.process("OUTP ON");
+    const QString heldError = ask(p, "SYST:ERR?");
+    check(heldError.startsWith("-203,") && heldError.contains("Alarm Hot") && supply.sent.isEmpty(), "held off by an alarm: " + heldError);
+    p.process("VOLT 5.25");
+    check(supply.sent == QList<QString>{ "U1=5.25" } && ask(p, "SYST:ERR?").startsWith("0,"), "... a setpoint is taken");
+    check(supply.requestOutput(0, true) && supply.heldOffBy(0).isEmpty(), "... a person may");
+    supply.requestOutput(0, false);
+    supply.sent.clear();
     p.process("SOUR:VOLT 5.5;CURR 0.25;:OUTP ON");
     check(supply.sent == QList<QString>{ "U1=5.5", "I1=0.25", "O1=1" }, "SOUR:VOLT;CURR;:OUTP ON " + supply.sent.join(' '));
     check(ask(p, "SOUR:VOLT?") == "+5.500000E+00" && ask(p, "CURR?") == "+2.500000E-01" && ask(p, "OUTP?") == "1",

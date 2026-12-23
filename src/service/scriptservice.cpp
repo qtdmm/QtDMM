@@ -366,8 +366,9 @@ ScriptService::Start ScriptService::runApproved(const ScriptLibrary::Entry &entr
     return Start::NotApproved;
   if (runnerOf(entry.path))
     return Start::Running;
-  ScriptRunner *runner = run(entry.path, arguments ? *arguments : library.arguments(entry.path),
-                             library.mayUseOutputs(entry.path), error, env);
+  // nobody started it by hand: no outputs while the emergency off holds
+  const bool outputs = library.mayUseOutputs(entry.path) && !m_scpi->remoteLocked();
+  ScriptRunner *runner = run(entry.path, arguments ? *arguments : library.arguments(entry.path), outputs, error, env);
   if (!runner)
     return Start::Failed;
   Q_EMIT remoteStarted(runner, entry.name);

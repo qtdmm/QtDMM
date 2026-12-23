@@ -18,7 +18,7 @@ class InstrumentWorker : public QObject
 {
   Q_OBJECT
 public:
-  explicit InstrumentWorker(std::unique_ptr<InstrumentLink> link) : m_link(std::move(link)) {}
+  explicit InstrumentWorker(std::unique_ptr<InstrumentLink> link);
   ~InstrumentWorker() override;
   /// Ends a wait for an answer at its next slice (100 ms); thread-safe.
   void stop()

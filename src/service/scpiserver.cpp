@@ -160,7 +160,7 @@ void ScpiServer::revokeOutputs()
 
 void ScpiServer::lockRemote()
 {
-  if (m_remoteLocked || (!m_outputControl && !m_scriptControl))
+  if (m_remoteLocked)
     return;
   m_remoteLocked = true;
   Q_EMIT remoteLockedChanged(true);
@@ -188,6 +188,8 @@ bool ScpiServer::outputsAllowed() const
 QString ScpiServer::refuseOutputs(bool &isQuery)
 {
   // why, so the script's author knows where to allow it
+  if (m_tokenOf.contains(m_client) && m_remoteLocked)
+    return refuse(isQuery, -203, "Command protected; this script may not switch outputs: not allowed when it was started, or since the emergency off");
   if (m_tokenOf.contains(m_client))
     return refuse(isQuery, -203, "Command protected; this script may not switch outputs, allow it when starting it");
   if (fromLocal())
@@ -1868,6 +1870,12 @@ double scaled(QString arg, QLatin1String unit)
 }   // namespace
 
 // who holds the channel is said by name: the node to stop or to change
+QString ScpiServer::refuseHeld(bool &isQuery, const OutputDevice *device, int ch)
+{
+  return refuse(isQuery, -203, QString("Command protected; output %1 was switched off by \"%2\", switch it on in QtDMM first")
+                                 .arg(ch + 1).arg(device->heldOffBy(ch)));
+}
+
 QString ScpiServer::refuseChannel(bool &isQuery, const OutputDevice *device, int ch)
 {
   if (device->externalOwner(ch))
@@ -2002,6 +2010,8 @@ QString ScpiServer::switchOutput(const Command &cmd, bool &isQuery, OutputDevice
   // off is always safe; on only when allowed
   if (*on && !outputsAllowed())
     return refuseOutputs(isQuery);
+  if (*on && !device->heldOffBy(ch).isEmpty())
+    return refuseHeld(isQuery, device, ch);
   if (!device->requestOutput(ch, *on))
     return refuseChannel(isQuery, device, ch);
   dev().m_sent.insert(ch, *on ? 1 : 0);
@@ -2047,6 +2057,10 @@ QString ScpiServer::handleRoute(const Command &cmd, bool &isQuery)
   // open is always allowed, closed only when outputs may be switched
   if (close && !outputsAllowed())
     return refuseOutputs(isQuery);
+  // before the first of them is switched
+  for (int n : std::as_const(list))
+    if (close && !relays->heldOffBy(n - 1).isEmpty())
+      return refuseHeld(isQuery, relays, n - 1);
   for (int n : std::as_const(list))
   {
     if (all)

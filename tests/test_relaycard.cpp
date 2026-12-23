@@ -19,6 +19,8 @@
 #include "service/devicesession.h"
 #include "service/metercontroller.h"
 #include "service/noderunner.h"
+#include "service/scpiserver.h"
+#include "service/servicehost.h"
 #include "testutil.h"
 
 namespace
@@ -181,6 +183,37 @@ void testSession()
   relayCard->setSettings(1, stays);
   OutputRegistry::instance().allOff();
   check(!card->outputOn(1), "the emergency off reaches it, exempted from ALL OFF or not");
+
+  // locked since the emergency off: an alarm switches nothing on, but off
+  ScpiServer *scpi = session.host()->scpi();
+  QStringList said;
+  QObject::connect(&session, &DeviceSession::error, [&said](const QString &text) { said << text; });
+  scpi->lockRemote();
+  on.name = "locked";
+  meter->setAlarms({ on });
+  check(waitFor([&] { return said.join(' ').contains("locked since the emergency off"); }, 8000) && !card->outputOn(1),
+        "locked: the alarm does not switch on and says so: " + said.join(" | "));
+  card->requestOutput(1, true);
+  check(card->outputOn(1), "locked: a person switches it on");
+  Alarm off = on;
+  off.name = "off";
+  off.output = Alarm::OutputOff;
+  meter->setAlarms({ off });
+  check(waitFor([&] { return !card->outputOn(1); }, 8000), "locked: the alarm switches off");
+  check(card->heldOffBy(1).contains("off"), "and holds it: " + card->heldOffBy(1));
+  scpi->unlockRemote();
+  scpi->setOutputControl(true);
+  const ScpiEndpoint remote = scpi->endpoint();
+  const auto ask = [&remote](const QByteArray &line) { return QString::fromUtf8(remote.run(line, 7).join()).trimmed(); };
+  ask("*CLS");
+  ask("ROUT:CLOS (@1,2)");
+  check(ask("SYST:ERR?").startsWith("-203,") && !card->outputOn(0) && !card->outputOn(1), "held: closed neither by SCPI, nor the one before it");
+  ask("ROUT:CLOS (@1)");
+  check(card->outputOn(0), "another relay is not held");
+  on.name = "again";
+  meter->setAlarms({ on });
+  check(waitFor([&] { return card->outputOn(1); }, 8000) && card->heldOffBy(1).isEmpty(), "another alarm may switch it on");
+  meter->setAlarms({});
   session.close(relays);
   check(OutputRegistry::instance().count() == 0, "closed: no device with outputs");
 }

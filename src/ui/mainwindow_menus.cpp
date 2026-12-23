@@ -763,9 +763,9 @@ void MainWindow::createStatusBar()
 
   m_remoteLock = new QToolButton(statusBar());
   m_remoteLock->setObjectName("remoteLock");
-  m_remoteLock->setText(tr("Remote control locked"));
-  m_remoteLock->setToolTip(tr("Since the emergency off SCPI clients may not set or switch on outputs, nor start scripts. "
-                              "Click to allow it again."));
+  m_remoteLock->setText(tr("Automatic control locked"));
+  m_remoteLock->setToolTip(tr("Since the emergency off alarms, the scripts they start and SCPI clients may not switch outputs on. "
+                              "You can by hand. Click to allow it again."));
   m_remoteLock->setVisible(scpi->remoteLocked());
   statusBar()->addPermanentWidget(m_remoteLock);
   connect(m_remoteLock, &QToolButton::clicked, scpi, &ScpiServer::unlockRemote);

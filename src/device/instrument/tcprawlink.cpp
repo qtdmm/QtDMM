@@ -40,6 +40,7 @@ bool TcpRawLink::connected(const std::atomic<bool> &stop)
   m_socket = TcpConnect::open(m_host, m_port, stop, &m_error);
   if (!m_socket)
     return false;
+  watch(m_socket.get());
   m_pending.clear();
   m_late = 0;
   m_wasConnected = true;

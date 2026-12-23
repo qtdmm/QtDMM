@@ -130,11 +130,13 @@ front panel:
   of every power supply, generator, load and relay card off at once, also one set by a
   logic node (`EXT`); **Ctrl+Pause** does the same from every window of
   QtDMM, also while a dialog is open (but not in the file dialog of the
-  system). Channels hidden in the settings stay untouched, as always. Scripts
-  that run are stopped and may switch nothing on any more. SCPI clients are
-  locked too: *Remote control locked* appears in the status line, and until
-  you click it or restart QtDMM they can neither set nor switch on outputs nor
-  start scripts. Without a device with outputs open Ctrl+Pause locks nothing.
+  system). A channel hidden in the settings goes off too when it is on. Scripts
+  that run are stopped and may switch nothing on any more. *Automatic control
+  locked* appears in the status line, and until you click it or restart QtDMM
+  alarms switch off only, the scripts they start may switch no outputs, and
+  SCPI clients can neither set nor switch on outputs nor start scripts. You
+  can switch on by hand. Without a device with outputs open Ctrl+Pause locks
+  nothing.
   *All outputs off* appears once the devices have confirmed it. One that has
   not after 2.5 seconds is named in red in the status line (*NOT CONFIRMED
   OFF*): switch it off at the device. QtDMM goes on sending the command, also

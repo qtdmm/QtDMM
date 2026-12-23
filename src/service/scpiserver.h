@@ -127,9 +127,10 @@ public:
   void setOutputControl(bool allowed) { m_outputControl = allowed; }
   bool outputControl() const { return m_outputControl; }
   /// The user's emergency off: until unlockRemote() the clients set and
-  /// switch on nothing and start no scripts, whatever the settings say. A
-  /// script the user starts is not meant. Without effect while the settings
-  /// allow neither.
+  /// switch on nothing and start no scripts, whatever the settings say,
+  /// alarms switch off only (DeviceSession) and the scripts they start may
+  /// switch no outputs (ScriptService::runApproved()). A script the user
+  /// starts is not meant.
   void lockRemote();
   void unlockRemote();
   bool remoteLocked() const { return m_remoteLocked; }
@@ -244,6 +245,8 @@ private:
   /// Switches the input or output @p ch of @p device as OUTPut / INPut ask
   /// (@p cmd's ON|OFF, or the state for a query).
   QString switchOutput(const Command &cmd, bool &isQuery, OutputDevice *device, int ch);
+  /// -203 for an output an alarm switched off (OutputDevice::heldOffBy()).
+  QString refuseHeld(bool &isQuery, const OutputDevice *device, int ch);
   /// -240 for channel @p ch of @p device that takes no command; by whom it is set (EXT).
   QString refuseChannel(bool &isQuery, const OutputDevice *device, int ch);
   /// The channel MEASure:<word>? means: the first of that quantity, else 1.

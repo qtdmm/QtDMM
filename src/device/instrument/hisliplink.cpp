@@ -123,6 +123,7 @@ bool HislipLink::openSession(const std::atomic<bool> &stop)
   m_sync.socket = TcpConnect::open(m_host, m_port, stop, &m_error);
   if (!m_sync.socket)
     return false;
+  watch(m_sync.socket.get());
   Message m;
   if (!send(m_sync, kInitialize, 0, (quint32(kVersion) << 16) | kVendor, m_device.toLatin1())
       || !expect(m_sync, kInitializeResponse, stop, &m))

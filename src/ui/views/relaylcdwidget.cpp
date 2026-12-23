@@ -146,12 +146,13 @@ void RelayLcdWidget::setCurrent(int k)
 
 bool RelayLcdWidget::setLit(int ch) const
 {
-  return valid(ch) && m_tiles[ch].pendingUntil >= 0 && before(m_tiles[ch].pendingUntil);
+  // an off that waits for the card blinks until it is confirmed
+  return valid(ch) && (m_tiles[ch].offWaiting || (m_tiles[ch].pendingUntil >= 0 && before(m_tiles[ch].pendingUntil)));
 }
 
 bool RelayLcdWidget::blinking(int k) const
 {
-  return setLit(k) || (valid(k) && m_tiles[k].offWaiting);
+  return setLit(k);
 }
 
 void RelayLcdWidget::setOffWaiting(int k, bool waiting)

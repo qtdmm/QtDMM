@@ -158,6 +158,17 @@ int main(int argc, char **argv)
   check(waitFor([&] { return gone; }, 4000), "the connection closed: finished()");
   check(!device.isOpen() && !device.errorString().isEmpty(), "closed, with the reason: " + device.errorString());
 
+  // closed by the instrument between two questions: known at once
+  {
+    InstrumentDevice idle(entry);
+    bool idleGone = false;
+    QObject::connect(&idle, &InstrumentDevice::finished, [&idleGone] { idleGone = true; });
+    check(idle.open(QIODevice::ReadWrite) && answerOf(idle, "*IDN?\n").startsWith("ACME"), "a second connection");
+    fake.client->disconnectFromHost();
+    check(waitFor([&] { return idleGone; }, 1000) && !idle.isOpen() && !idle.errorString().isEmpty(),
+          "closed while nothing was asked: finished() at once, " + idle.errorString());
+  }
+
   // nobody listens there
   QTcpServer probe;
   probe.listen(QHostAddress::LocalHost, 0);
