@@ -1,5 +1,16 @@
 # Changelog
 
+## v27.1 — From Bench to Lab (2027-01-01)
+
+Changes after rc1; the release candidate below lists everything new before.
+
+### Bug fixes
+
+- **SCPI: `QTDMM:DEVice:CLOSe` with an output on** — it closed the device and left the output on, and the client's leaving no longer switched it off; it is refused with -221 until the output is off.
+- **Rigol DG: the amplitude** — with Vrms or dBm chosen on the generator QtDMM sent its Vpp as a bare number: 5 Vpp became 5 Vrms, about 14 Vpp for a sine, above the highest amplitude allowed too. Vpp is now set before every amplitude, and a value in another unit is not shown as Vpp. Found in the code, not tried with a real generator.
+- **USB-HID cables: pulling the cable of a polled meter** (UT61E+, UT161 and others on a CP2110) — the poll could still write to the cable while it was being closed and crash QtDMM; only the reading thread talks to the cable now.
+- **macOS: updating from inside QtDMM** — it takes `QtDMM.app` from the disk image by its name, so that a disk image with a second program does not put that one in QtDMM's place.
+
 ## v27.1-rc1 — From Bench to Lab (2026-12-14)
 
 ### GUI
@@ -115,9 +126,6 @@
 - **Project files** — a project ZIP can no longer write outside the new project folder (an entry like `Bench//home/…` passed the path check); a `project.qtdmm` broken by hand is left as it is instead of being overwritten with the description alone; CSV and QtDMM recording exports report a full disk instead of "written"; *Live in LabPlot* follows a recording beyond 2 million readings and says when its file cannot be written (review R19-03, -05, -07, -10)
 - **Fixed layout: a window shown again gets a place** — a window hidden before a new one was added, or shown again after all windows had gone and a new one came, could end up without a cell, over another window, until the mode was changed (review R19-04)
 - **Workspace: front panel size kept** — loading a workspace in the *Free* layout while its meters were connected put the front panels back to the automatic layout; their saved size and position are used now
-- **SCPI: `QTDMM:DEVice:CLOSe` with an output on** — it closed the device and left the output on, and the client's leaving no longer switched it off; it is refused with -221 until the output is off.
-- **Rigol DG: the amplitude** — with Vrms or dBm chosen on the generator QtDMM sent its Vpp as a bare number: 5 Vpp became 5 Vrms, about 14 Vpp for a sine, above the highest amplitude allowed too. Vpp is now set before every amplitude, and a value in another unit is not shown as Vpp. Found in the code, not tried with a real generator.
-- **USB-HID cables: pulling the cable of a polled meter** (UT61E+, UT161 and others on a CP2110) — the poll could still write to the cable while it was being closed and crash QtDMM; only the reading thread talks to the cable now.
 
 ### Meters
 
@@ -160,6 +168,7 @@
 
 ### Platforms and build
 
+- **Bluetooth LE on macOS** — the macOS build has it now; a device is known by the UUID macOS gives it, not by its address. All but the Brymen BM78xBT, whose login needs the address. Not tried with a real meter yet.
 - **Qt Charts is no longer needed** — the graph draws with QCustomPlot (bundled) now, so building and packaging need one Qt module less (CMake, Arch PKGBUILD, RPM spec, Nix flake, INSTALL, the CI).
 - **miniz from the system** — CMake option `QTDMM_SYSTEM_MINIZ=ON` builds with the distribution's miniz (Debian `libminiz-dev`) instead of the bundled copy, for packages that do not want bundled libraries. Off by default. `QTDMM_SYSTEM_QRCODEGEN=ON` does the same for qrcodegen (Debian `libqrcodegencpp-dev`).
 - **Software centres know QtDMM's cables** — the AppStream metadata lists the USB cables and sensors of the udev rule as `modalias`, so GNOME Software, Discover and the like can suggest QtDMM when one is plugged in.

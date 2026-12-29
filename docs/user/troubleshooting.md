@@ -119,7 +119,8 @@ with "QtDMM cannot be opened" or "Apple could not verify QtDMM". Allow it once:
 - in Terminal: `xattr -dr com.apple.quarantine /Applications/QtDMM.app`
 
 After that it starts normally. Serial ports appear as `/dev/cu.usbserial-…`
-(use the `cu.` ports, not `tty.`). Bluetooth LE is not available on macOS yet.
+(use the `cu.` ports, not `tty.`). For Bluetooth LE allow
+the access when macOS asks; see [Bluetooth](bluetooth.md).
 
 ## VXI-11 shows "failed"
 
