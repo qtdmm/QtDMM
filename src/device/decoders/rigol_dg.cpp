@@ -64,6 +64,14 @@ void DecoderRigolDG::setModel(const QString &model)
 std::optional<DmmDecoder::DmmResponse> DecoderRigolDG::parseAnswer(const Asked &asked, const QString &line, int id)
 {
   Q_UNUSED(id);
+  // the unit set with an amplitude (RigolDgGenerator): at once, not a few rounds later
+  if (asked.isValid() && asked.step >= stepsOf().size())
+  {
+    for (int ch = 1; ch <= 2; ++ch)
+      if (asked.query == "SOUR" + QByteArray::number(ch) + ":VOLT:UNIT?")
+        m_amplitudeUnit[ch - 1] = line.trimmed().toUpper();
+    return std::nullopt;
+  }
   if (!asked.isValid() || asked.channel < 1 || asked.channel > 2)
     return std::nullopt;
   if (asked.step == kUnitStep)

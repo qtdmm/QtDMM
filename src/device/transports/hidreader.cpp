@@ -9,14 +9,41 @@ HidReader::HidReader(hid_device *handle)
 {
 }
 
+void HidReader::write(const QByteArray &report)
+{
+  const QMutexLocker lock(&m_mutex);
+  m_writes << report;
+}
+
+void HidReader::sendQueued()
+{
+  QList<QByteArray> writes;
+  {
+    const QMutexLocker lock(&m_mutex);
+    writes.swap(m_writes);
+  }
+  for (const QByteArray &report : std::as_const(writes))
+  {
+    const int res = hid_write(m_handle, reinterpret_cast<const unsigned char *>(report.constData()), report.size());
+    qCDebug(lcHid) << "write" << report.toHex(' ') << "->" << res;
+    if (res < 0)
+    {
+      // the rest would fail as well; the read below says why if it is gone
+      qWarning() << "HID: write failed:" << QString::fromWCharArray(hid_error(m_handle));
+      break;
+    }
+  }
+}
+
 void HidReader::run()
 {
   unsigned char buf[64];
   while (!m_stop.load())
   {
+    sendQueued();
     // the timeout keeps stop() effective even when the cable sends nothing
-    // (CP2110/CH9329 send no idle reports)
-    const int res = hid_read_timeout(m_handle, buf, sizeof(buf), 100);
+    // (CP2110/CH9329 send no idle reports), and lets queued writes out
+    const int res = hid_read_timeout(m_handle, buf, sizeof(buf), kReadTimeoutMs);
     if (res < 0)
     {
       Q_EMIT readError(QString::fromWCharArray(hid_error(m_handle)));

@@ -19,18 +19,27 @@
 Q_DECLARE_LOGGING_CATEGORY(lcHid)
 
 /// The blocking hidapi read loop, living in its own thread. It owns the
-/// handle from the moment run() starts until the loop ends, so hid_close()
-/// happens exactly once, in the thread that reads. Reports go to the owning
-/// device (HIDSerialDevice, HidHoltekDevice) as queued signals; nothing is
-/// shared. The reader knows nothing about the protocol: it hands over every
-/// input report (up to 64 bytes) unchanged.
+/// handle from the moment run() starts until the loop ends: no other thread
+/// calls hidapi on it (hidapi is not thread-safe per handle, and hid_close()
+/// happens exactly once, here; R32-01). Output reports the device wants to
+/// send are queued with write() and sent by the loop between two reads.
+/// Reports go to the owning device (HIDSerialDevice, HidHoltekDevice) as
+/// queued signals; the write queue is the only thing shared, under a mutex.
+/// The reader knows nothing about the protocol: it hands over every input
+/// report (up to 64 bytes) unchanged.
 class HidReader : public QObject
 {
   Q_OBJECT
 public:
   HidReader(hid_device *handle);
-  /// Ends the loop at its next timeout (100 ms); thread-safe.
+  /// Ends the loop at its next timeout (kReadTimeoutMs); thread-safe.
   void stop() { m_stop.store(true); }
+  /// Queues an output report; sent by the loop within kReadTimeoutMs.
+  /// Thread-safe. A failed write is logged; the read that follows tells
+  /// an unplugged cable.
+  void write(const QByteArray &report);
+  /// How long a read waits: the delay of a queued write at most.
+  static constexpr int kReadTimeoutMs = 20;
 
 public Q_SLOTS:
   void run();
@@ -44,8 +53,12 @@ Q_SIGNALS:
   void finished();
 
 private:
+  void sendQueued();
+
   hid_device *m_handle;
   std::atomic<bool> m_stop{false};
+  QMutex m_mutex;
+  QList<QByteArray> m_writes;   ///< under m_mutex
 };
 
 /// The thread of a HidReader, for HIDSerialDevice and HidHoltekDevice. The
@@ -75,6 +88,12 @@ public:
     // blocks that thread's event loop while it waits for the quit
     QObject::connect(m_reader, &HidReader::finished, m_thread, &QThread::quit, Qt::DirectConnection);
     m_thread->start();
+  }
+  /// Queues @p report for the reader to send; nothing when not started.
+  void write(const QByteArray &report)
+  {
+    if (m_reader)
+      m_reader->write(report);
   }
   /// Stops the reader and waits for it; the reader closes the handle.
   /// Nothing to do when not started.

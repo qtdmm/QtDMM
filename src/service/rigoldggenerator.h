@@ -4,12 +4,16 @@
 
 #include "core/functiongenerator.h"
 
+#include <array>
+
 class MeterConnection;
 
 /// A Rigol DG800/DG900/DG1000Z function generator (DecoderRigolDG's SCPI
 /// queue), one or two channels. Every setting is sent with its question
 /// ("SOUR1:FREQ 1000.000" then "SOUR1:FREQ?") and confirmed by the answer
 /// only; the decoder's plan reads the settings back now and then.
+/// The amplitude is peak to peak: its unit is set before it, and what is read
+/// in another unit (set on the device) is no amplitude here.
 /// Commands and ranges from libsigrok rigol-dg; no device tried here.
 class RigolDgGenerator final : public FunctionGenerator
 {
@@ -36,5 +40,6 @@ private:
 
   MeterConnection *m_connection;
   int m_channels = 2;
+  std::array<bool, 2> m_vpp { true, true };   ///< the amplitude is read in Vpp
   ChannelInfo m_info;
 };

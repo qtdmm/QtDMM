@@ -74,6 +74,7 @@ if (BUILD_TESTING)
 	qtdmm_add_test(psu_lcd test_psu_lcd tests/test_psu_lcd.cpp)
 	qtdmm_add_test(power_supply test_powersupply tests/test_powersupply.cpp)
 	qtdmm_add_test(function_generator test_functiongenerator tests/test_functiongenerator.cpp)
+	qtdmm_add_test(rigol_dg_unit test_rigoldg tests/test_rigoldg.cpp)
 	qtdmm_add_test(gen_lcd test_gen_lcd tests/test_gen_lcd.cpp)
 	qtdmm_add_test(gen_panel test_gen_panel tests/test_gen_panel.cpp)
 	qtdmm_add_test(output_registry test_outputregistry tests/test_outputregistry.cpp)
@@ -171,6 +172,11 @@ if (BUILD_TESTING)
 
 	## HID cable chips: report layouts and chip detection, no hardware needed
 	qtdmm_add_test(hid_cable test_hid tests/test_hid.cpp "${TEST_DATA}/hid_cables.json")
+	## HID reader: only its thread touches the hidapi handle (R32-01); the
+	## test defines hid_* itself, which replaces a shared hidapi on ELF only
+	if (UNIX AND NOT APPLE)
+		qtdmm_add_test(hid_reader test_hidreader tests/test_hidreader.cpp)
+	endif()
 
 	## DMM connection state machine (Connecting/Connected/Timeout/Error/reconnect)
 	## against a fake RFC 2217 server
