@@ -13,6 +13,8 @@
 #include "core/applog.h"
 
 #include "core/devicelibrary.h"
+#include "core/functiongenerator.h"
+#include "core/powersupply.h"
 #include "core/sampletypes.h"
 #include "device/meterconnection.h"
 #include "device/metersetup.h"
@@ -20,6 +22,18 @@
 #include "service/metercontroller.h"
 #include "service/scpiserver.h"
 #include "service/servicehost.h"
+
+namespace
+{
+/// Whether @p device (a PowerSupply or FunctionGenerator, may be null) has an output on.
+template<class D> bool hasOutputOn(const D *device)
+{
+  for (int ch = 0; device && ch < device->channelCount(); ++ch)
+    if (device->state(ch).output)
+      return true;
+  return false;
+}
+}
 
 DeviceSession::DeviceSession(QObject *parent)
   : QObject(parent)
@@ -529,6 +543,11 @@ void DeviceSession::installScpi()
     // nor does it take the emergency off with it (R26-19)
     if (const MeterController *ctl = controller("device:" + id); ctl && ctl->offPending())
       return QStringLiteral("-221,Settings conflict; an output asked off is not confirmed yet, try again");
+    // nor leaves an output on that nobody switches off then: the client's
+    // leaving does not reach a closed device (R33-01)
+    if (const MeterController *ctl = controller("device:" + id))
+      if (hasOutputOn(ctl->powerSupply()) || hasOutputOn(ctl->functionGenerator()))
+        return QStringLiteral("-221,Settings conflict; an output is on, switch it off first (OUTPut OFF or QTDMM:OUTPut:ALL:OFF)");
     QString error;
     close(id, &error);
     return error;
