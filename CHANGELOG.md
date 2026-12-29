@@ -116,6 +116,7 @@
 - **Fixed layout: a window shown again gets a place** — a window hidden before a new one was added, or shown again after all windows had gone and a new one came, could end up without a cell, over another window, until the mode was changed (review R19-04)
 - **Workspace: front panel size kept** — loading a workspace in the *Free* layout while its meters were connected put the front panels back to the automatic layout; their saved size and position are used now
 - **SCPI: `QTDMM:DEVice:CLOSe` with an output on** — it closed the device and left the output on, and the client's leaving no longer switched it off; it is refused with -221 until the output is off.
+- **Rigol DG: the amplitude** — with Vrms or dBm chosen on the generator QtDMM sent its Vpp as a bare number: 5 Vpp became 5 Vrms, about 14 Vpp for a sine, above the highest amplitude allowed too. Vpp is now set before every amplitude, and a value in another unit is not shown as Vpp. Found in the code, not tried with a real generator.
 - **USB-HID cables: pulling the cable of a polled meter** (UT61E+, UT161 and others on a CP2110) — the poll could still write to the cable while it was being closed and crash QtDMM; only the reading thread talks to the cable now.
 
 ### Meters

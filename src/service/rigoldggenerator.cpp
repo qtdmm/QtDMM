@@ -94,6 +94,10 @@ void RigolDgGenerator::sendValue(int ch, Value v, double value)
 {
   const int decimals = v == Value::Frequency ? 6 : v == Value::Duty || v == Value::Symmetry ? 1 : 3;
   const QByteArray command = valueCommand(ch, v);
+  // with VRMS or DBM set on the generator a bare number would be taken in that
+  // unit: 5 Vrms are about 14 Vpp for a sine
+  if (v == Value::Amplitude)
+    send(ch, command + ":UNIT VPP", command + ":UNIT?");
   send(ch, command + ' ' + QByteArray::number(value, 'f', decimals), command + '?');
 }
 
@@ -136,6 +140,11 @@ void RigolDgGenerator::gotAnswer(const QByteArray &query, const QString &answer)
       confirmShape(ch, Shape::Arbitrary, text);
       return;
     }
+    if (Scpi::sameCommand(query, source + ":VOLT:UNIT?"))
+    {
+      m_vpp[size_t(ch)] = text.compare(QLatin1String("VPP"), Qt::CaseInsensitive) == 0;
+      return;
+    }
     for (int v = 0; v < kValues; ++v)
     {
       const QByteArray command = valueCommand(ch, Value(v));
@@ -146,8 +155,12 @@ void RigolDgGenerator::gotAnswer(const QByteArray &query, const QString &answer)
       {
         bool ok = false;
         const double value = text.toDouble(&ok);
-        if (ok && std::isfinite(value))
+        if (!ok || !std::isfinite(value))
+          return;
+        if (Value(v) != Value::Amplitude || m_vpp[size_t(ch)])
           confirmValue(ch, Value(v), value);
+        else if (state(ch).setState != SetState::Pending)
+          confirmValue(ch, Value(v), kNone);   // Vrms, dBm: unknown as Vpp
         return;
       }
     }
