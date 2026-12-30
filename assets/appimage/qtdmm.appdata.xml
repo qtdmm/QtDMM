@@ -54,6 +54,12 @@
   <update_contact>hello@qtdmm.de</update_contact>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="27.1" date="2027-01-01">
+      <description>
+        <p>QtDMM 27.1, "From Bench to Lab": Python scripts with editor and results window, SCPI control of supplies and generators, SCPI instruments on the network, simulated power supply and function generator, projects, photo of the setup, web view, update notice, and the graph drawn with QCustomPlot. Since the release candidate: pulling the USB-HID cable of a polled meter can no longer crash QtDMM, SCPI does not close a device whose output is on, and the amplitude of a Rigol DG is always set in Vpp.</p>
+      </description>
+      <url>https://github.com/qtdmm/QtDMM/releases/tag/27.1</url>
+    </release>
     <release version="27.1~rc1" date="2026-12-14" type="development">
       <description>
         <p>QtDMM 27.1 release candidate 1, "From Bench to Lab": Python scripts with editor and results window, SCPI control of supplies and generators, SCPI instruments on the network, simulated power supply and function generator, photo of the setup, web view, update notice, and the graph drawn with QCustomPlot.</p>

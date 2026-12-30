@@ -36,9 +36,6 @@
 - **SCPI devices that answer slowly** — a setpoint read back later than half a second was asked twice, and the second answer was taken for the next value's: all values one off until the next pause.
 - **SCPI terminal through a Keysight U12xx** — an answer that is no number (`*IDN?`) was taken for none.
 - **Power supply: what was not set** — the front showed ERR and the reason for a refused voltage only; now for the current limit, OVP and OCP as well, and the LCD's tooltip keeps the reasons of all channels (on the generator's front too).
-- **Rigol DG: the amplitude** — with Vrms or dBm chosen on the generator QtDMM sent its Vpp as a bare number: 5 Vpp became 5 Vrms, about 14 Vpp for a sine, above the highest amplitude allowed too. Vpp is now set before every amplitude, and a value in another unit is not shown as Vpp. Found in the code, not tried with a real generator.
-- **SCPI: `QTDMM:DEVice:CLOSe` with an output on** — it closed the device and left the output on, and the client's leaving no longer switched it off; it is refused with -221 until the output is off.
-- **USB-HID cables: pulling the cable of a polled meter** (UT61E+, UT161 and others on a CP2110) — the poll could still write to the cable while it was being closed and crash QtDMM; only the reading thread talks to the cable now.
 - **Switching an output off while a node sets it or the device is away** — OUT on the front and `OUTPut OFF` over SCPI were refused while a setpoint node held the generator channel (EXT) or while the device was not connected; only *E-Stop* and *All off* worked. An off is always taken now (sent when the device is back; until then the OUT/IN key's LED is amber and its tooltip says so); only the on stays locked.
 - **A SCPI client that disconnects** — QtDMM said at once that the outputs it had switched on were off, before the device had confirmed it; now it says so when they are, and names a device that does not answer in red.
 - **A hidden output that is on** — *E-Stop*, *All off* and the other offs passed over it, and QtDMM said all outputs were off; it is switched off with the others now, and a relay that is on cannot be hidden from its tile.
@@ -50,6 +47,17 @@
 - **SCPI bench multimeters without sigrok-cli** (`*`, untried) — HP 34401A, Agilent 34405A/34410A/34460A, Keysight 34465A, Siglent SDM3055 and *Generic SCPI multimeter* are read by QtDMM itself (`CONF?`, `READ?`) over USB-TMC, LAN or RS-232. The *(sigrok)* entries stay as a fallback for now.
 - **More models from libsigrok's tables** (`*`, untried) — Metex M-3860M and ME-31, PeakTech 3410, 4370 and 4390A, Voltcraft M-3650CR (Metex14), UNI-T UT60G and Tenma 72-7750 (ES51986), Iso-Tech IDM 103N (ES51962); the supplies Agilent N5763A/N5767A and HP 661xC, 663xB, 66312A, 66332A with the commands of the Keysight E36300.
 - **dmm-tools sync (22.12.)** — what dmm-tools learned up to 22.12.: a user's Brymen BM788BT went through 52 of its 53 steps, so it is listed without `*`; its 52 frames and 23 of a real OWON CM2100B are test vectors now, QtDMM already read them all as the meter showed. *Find device* says how the manuals switch the interface on: on a UT171 *Usb* in the setup (hold Hz%), on a Voltcraft VC-880 or VC-890 REL/PC held for 2 seconds.
+
+## v27.1 — From Bench to Lab (2027-01-01)
+
+Changes after rc1; the release candidate below lists everything new before.
+
+### Bug fixes
+
+- **SCPI: `QTDMM:DEVice:CLOSe` with an output on** — it closed the device and left the output on, and the client's leaving no longer switched it off; it is refused with -221 until the output is off.
+- **Rigol DG: the amplitude** — with Vrms or dBm chosen on the generator QtDMM sent its Vpp as a bare number: 5 Vpp became 5 Vrms, about 14 Vpp for a sine, above the highest amplitude allowed too. Vpp is now set before every amplitude, and a value in another unit is not shown as Vpp. Found in the code, not tried with a real generator.
+- **USB-HID cables: pulling the cable of a polled meter** (UT61E+, UT161 and others on a CP2110) — the poll could still write to the cable while it was being closed and crash QtDMM; only the reading thread talks to the cable now.
+- **macOS: updating from inside QtDMM** — it takes `QtDMM.app` from the disk image by its name, so that a disk image with a second program does not put that one in QtDMM's place.
 
 ## v27.1-rc1 — From Bench to Lab (2026-12-14)
 
@@ -208,6 +216,7 @@
 
 ### Platforms and build
 
+- **Bluetooth LE on macOS** — the macOS build has it now; a device is known by the UUID macOS gives it, not by its address. All but the Brymen BM78xBT, whose login needs the address. Not tried with a real meter yet.
 - **Qt Charts is no longer needed** — the graph draws with QCustomPlot (bundled) now, so building and packaging need one Qt module less (CMake, Arch PKGBUILD, RPM spec, Nix flake, INSTALL, the CI).
 - **miniz from the system** — CMake option `QTDMM_SYSTEM_MINIZ=ON` builds with the distribution's miniz (Debian `libminiz-dev`) instead of the bundled copy, for packages that do not want bundled libraries. Off by default. `QTDMM_SYSTEM_QRCODEGEN=ON` does the same for qrcodegen (Debian `libqrcodegencpp-dev`).
 - **Software centres know QtDMM's cables** — the AppStream metadata lists the USB cables and sensors of the udev rule as `modalias`, so GNOME Software, Discover and the like can suggest QtDMM when one is plugged in.
