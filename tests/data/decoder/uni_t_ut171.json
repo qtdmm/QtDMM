@@ -196,8 +196,8 @@
       }
     },
     {
-      "comment": "[reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: re-read 07.11.2026 (0da7002) from the frame handler of UNI-T's UT171C software, the manual; no meter read or sent a command there yet, issue #4)] 'MAX shown: status B bit 6 alone'",
-      "hex": "AB CD 0D 00 02 20 41 02 01 00 00 00 40 40 00 F3 00",
+      "comment": "[reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: re-read 07.11.2026 (0da7002) from the frame handler of UNI-T's UT171C software, the manual; no meter read or sent a command there yet, issue #4)] 'MAX shown: status B bit 5 alone'",
+      "hex": "AB CD 0D 00 02 20 21 02 01 00 00 00 40 40 00 D3 00",
       "expected": {
         "dval": 2.0,
         "unit": "V",
@@ -205,7 +205,36 @@
         "hold": false,
         "port": "voltage.dc",
         "max": true,
-        "min": false
+        "min": false,
+        "avg": false
+      }
+    },
+    {
+      "comment": "[reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: re-read 07.11.2026 (0da7002) from the frame handler of UNI-T's UT171C software, the manual; no meter read or sent a command there yet, issue #4)] 'AVG shown: status B bit 6 alone'",
+      "hex": "AB CD 0D 00 02 20 41 02 01 00 00 C0 3F 40 00 B2 01",
+      "expected": {
+        "dval": 1.5,
+        "unit": "V",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "max": false,
+        "min": false,
+        "avg": true
+      }
+    },
+    {
+      "comment": "[reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: re-read 07.11.2026 (0da7002) from the frame handler of UNI-T's UT171C software, the manual; no meter read or sent a command there yet, issue #4)] 'Peak MAX: status A bit 6, status B bit 5'",
+      "hex": "AB CD 0D 00 02 40 21 02 01 00 00 40 40 40 00 33 01",
+      "expected": {
+        "dval": 3.0,
+        "unit": "V",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "max": true,
+        "min": false,
+        "avg": false
       }
     },
     {

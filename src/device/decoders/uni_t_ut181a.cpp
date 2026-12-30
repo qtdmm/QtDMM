@@ -236,6 +236,18 @@ std::optional<DmmDecoder::DmmResponse> DecoderUT181A::decode(const QByteArray &d
   auto value = [&](int ch, int at, const QString &unit) { fill(m_result.channels[ch], d, at, unit, family, &prefixFactor); };
   auto name = [&](int ch, const char *text) { m_result.channels[ch].name = QCoreApplication::translate("UT181A", text); };
 
+  // while the meter records (and shows neither MIN/MAX nor COMP) its times
+  // and the number of samples follow the value, whatever misc says (§5.5)
+  if ((misc2 & 0x20) && !(misc2 & 0x10) && format != 0x20)
+  {
+    if (d.size() < kValues + kFull)
+      return std::nullopt;
+    value(0, kValues, unitAt(d, kValues + 5));
+    if (format == 0x10)
+      m_result.main().states |= SampleFlag::Relative;
+    return m_result;
+  }
+
   switch (format)
   {
     case 0x10:   // REL: relative, reference, absolute

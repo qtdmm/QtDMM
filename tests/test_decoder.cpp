@@ -2219,10 +2219,13 @@ int main(int argc, char **argv)
     if (expected.contains("relative")) check("relative", bool(main.states & SampleFlag::Relative), expected["relative"]);
     if (expected.contains("max"))     check("max",     bool(main.states & SampleFlag::Max), expected["max"]);
     if (expected.contains("min"))     check("min",     bool(main.states & SampleFlag::Min), expected["min"]);
+    if (expected.contains("avg"))     check("avg",     bool(main.states & SampleFlag::Avg), expected["avg"]);
     if (expected.contains("dval2"))   check("dval2",   sub.dval,          expected["dval2"]);
     if (expected.contains("val2"))    check("val2",    sub.val,           expected["val2"]);
     if (expected.contains("unit2"))   check("unit2",   sub.unit,          expected["unit2"]);
     if (expected.contains("id2"))     check("id2",     sub.id,            expected["id2"]);
+    if (expected.contains("val3"))    check("val3",    result->channels.value(2).val,  expected["val3"]);
+    if (expected.contains("unit3"))   check("unit3",   result->channels.value(2).unit, expected["unit3"]);
 
     // the golden part (kern_spezifikation §11.2): the port each value lands
     // on behind ReadingAdapter

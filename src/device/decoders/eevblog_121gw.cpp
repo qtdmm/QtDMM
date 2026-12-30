@@ -71,6 +71,14 @@ bool isVa(int mode)
   return (mode >= 13 && mode <= 15) || (mode >= 22 && mode <= 24);
 }
 
+// The current beside VA on the two upper ranges of AC VA and DC VA is in A:
+// 150 VA at 30 V are 5 A. UEi's app says mA, EEVblog's and firmware 1.02 say
+// A (dmm-tools spec §7.1); no capture yet.
+bool ampereVa(int mode, int range)
+{
+  return (mode == 15 || mode == 24) && range >= 2;
+}
+
 // the count with @p decimals digits after the point, as the meter shows it
 QString shown(quint32 count, int decimals, bool negative)
 {
@@ -103,12 +111,12 @@ std::optional<Sub> subOf(int code, bool kilo)
       return Sub{ "HZ", kilo ? "k" : "", "Hz", nullptr };
     case 16:
     case 17:
-      return Sub{ code == 16 ? "AC" : "DC", "µ", "A", nullptr };
+      return Sub{ code == 16 ? "AC" : "DC", "m", "A", nullptr };   // the display has no µ there
     case 18:
     case 19:
     case 20:
     case 21:
-      return Sub{ code % 2 ? "DC" : "AC", "m", "A", nullptr };   // in range 0's unit (UEi's app)
+      return Sub{ code % 2 ? "DC" : "AC", "m", "A", nullptr };   // amperes: ampereVa()
     case 100:
     case 101:
       return Sub{ "TE", "", "C", QT_TRANSLATE_NOOP("121GW", "Internal temperature") };
@@ -207,12 +215,14 @@ std::optional<DmmDecoder::DmmResponse> Decoder121GW::decode(const QByteArray &da
     sub.unit = QStringLiteral("V");
     current = &m_result.addChannel(id + 2);
     current->special = sub.special;
-    current->unit = (mode == 13 || mode == 22) ? QStringLiteral("µA") : QStringLiteral("mA");
+    current->unit = ampereVa(mode, range) ? QStringLiteral("A") : QStringLiteral("mA");
   }
   const bool blank = p(9) == 0 && p(10) == 0 && p(11) == 0 && p(12) == 0;
-  const std::optional<Sub> s = blank ? std::nullopt : subOf(p(9), p(10) & 0x20);
+  std::optional<Sub> s = blank ? std::nullopt : subOf(p(9), p(10) & 0x20);
   if (!s)
     return m_result;
+  if ((p(9) == 20 || p(9) == 21) && ampereVa(mode, range))
+    s->prefix = "";
   const bool isCurrent = QLatin1String(s->unit) == QLatin1String("A");
   DmmChannel &c = current && isCurrent ? *current : sub;
   c.special = s->special;

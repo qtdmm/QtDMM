@@ -201,3 +201,195 @@ vectors:
     bytes: AB CD 10 84 30 20 20 35 30 2E 30 30 00 00 00 00 00 03 6F
     reading: {value: "50.00", unit: "Hz"}
     expect: {special: "HZ", val: "50.00", id: 1, showBar: false}
+  # A UNI-T UT60BT over Bluetooth, 2026-12-23 (dmm-tools issue #26, @lorf,
+  # tests/golden/ut60bt); all but the NCV strength bar, see above.
+  - source_line: "UT60BT AC mA, leads open (ut60bt/acma)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acma.yaml
+    bytes: AB CD 10 0F 30 20 20 20 20 30 2E 30 00 00 00 00 08 02 DD
+    reading: {value: "0.0", unit: "mA", range_mode: auto}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC mA, RANGE to the 9.999A range of the same position (ut60bt/acma_range_9.999A)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acma_range_9.999A.yaml
+    bytes: AB CD 10 0F 31 20 20 30 2E 30 30 30 00 00 00 04 08 03 02
+    reading: {value: "0.000", unit: "A", range_mode: manual}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC mV, leads open, on the upper of its two ranges (ut60bt/acmv)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acmv.yaml
+    bytes: AB CD 10 01 31 20 20 31 33 2E 36 35 00 00 00 00 08 02 FF
+    reading: {value: "13.65", unit: "mV", range_mode: auto}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC µA, leads open (ut60bt/acua)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acua.yaml
+    bytes: AB CD 10 0D 30 20 20 20 20 30 2E 30 00 00 00 04 08 02 DF
+    reading: {value: "0.0", unit: "uA", range_mode: manual}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC V, leads open (ut60bt/acv)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acv.yaml
+    bytes: AB CD 10 00 30 20 20 20 33 33 2E 36 00 00 00 00 08 02 EA
+    reading: {value: "33.6", unit: "mV", range_mode: auto}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC V, RANGE to 9.999V (ut60bt/acv_range_9.999V)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acv_range_9.999V.yaml
+    bytes: AB CD 10 00 31 20 20 30 2E 31 35 34 00 00 00 04 08 02 FD
+    reading: {value: "0.154", unit: "V", range_mode: manual}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC V, RANGE to 99.99V (ut60bt/acv_range_99.99V)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acv_range_99.99V.yaml
+    bytes: AB CD 10 00 32 20 20 20 30 2E 32 39 00 00 00 04 08 02 EF
+    reading: {value: "0.29", unit: "V", range_mode: manual}
+    expect: {special: "AC"}
+  - source_line: "UT60BT AC V, RANGE to 999.9V (ut60bt/acv_range_999.9V)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/acv_range_999.9V.yaml
+    bytes: AB CD 10 00 33 20 20 20 20 32 2E 38 00 00 00 04 08 02 DF
+    reading: {value: "2.8", unit: "V", range_mode: manual}
+    expect: {special: "AC"}
+  - source_line: "UT60BT Capacitance, leads open (ut60bt/capacitance)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/capacitance.yaml
+    bytes: AB CD 10 09 30 20 20 30 2E 30 31 34 00 00 00 00 00 02 F4
+    reading: {value: "0.014", unit: "nF", range_mode: auto}
+    expect: {special: "CA"}
+  - source_line: "UT60BT Capacitance, REL on, still in auto range (ut60bt/capacitance_rel_on)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/capacitance_rel_on.yaml
+    bytes: AB CD 10 09 30 20 20 30 2E 30 30 30 00 00 01 00 00 02 F0
+    reading: {value: "0.000", unit: "nF", range_mode: auto}
+    expect: {special: "CA", relative: true}
+  - source_line: "UT60BT Continuity, probes shorted (ut60bt/continuity)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/continuity.yaml
+    bytes: AB CD 10 07 30 20 20 20 20 30 2E 36 00 00 00 04 00 02 D7
+    reading: {value: "0.6", unit: "Ohm", range_mode: manual}
+    expect: {special: "BUZ"}
+  - source_line: "UT60BT DC mA, leads open (ut60bt/dcma)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcma.yaml
+    bytes: AB CD 10 0E 30 20 20 20 20 30 2E 30 00 00 00 00 00 02 D4
+    reading: {value: "0.0", unit: "mA", range_mode: auto}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC mA, RANGE to the 9.999A range of the same position (ut60bt/dcma_range_9.999A)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcma_range_9.999A.yaml
+    bytes: AB CD 10 0E 31 20 20 30 2E 30 30 30 00 00 00 04 00 02 F9
+    reading: {value: "0.000", unit: "A", range_mode: manual}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC mV, leads open, on the mV position (ut60bt/dcmv)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcmv.yaml
+    bytes: AB CD 10 03 30 20 2D 30 2E 37 33 32 00 00 00 00 00 03 02
+    reading: {value: "-0.732", unit: "mV", range_mode: auto}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC µA, leads open (ut60bt/dcua)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcua.yaml
+    bytes: AB CD 10 0C 30 20 20 20 20 30 2E 30 00 00 00 04 00 02 D6
+    reading: {value: "0.0", unit: "uA", range_mode: manual}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC V, leads reversed on a 1.5 V cell; no polarity bit (ut60bt/dcv_negative)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcv_negative.yaml
+    bytes: AB CD 10 02 31 20 2D 31 2E 35 30 33 00 00 00 00 00 02 FF
+    reading: {value: "-1.503", unit: "V", range_mode: auto}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC V, RANGE to 9.999V (ut60bt/dcv_ranges_range_9.999V)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcv_ranges_range_9.999V.yaml
+    bytes: AB CD 10 02 31 20 2D 30 2E 30 30 32 00 00 00 04 00 02 FC
+    reading: {value: "-0.002", unit: "V", range_mode: manual}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC V, RANGE to 99.99V (ut60bt/dcv_ranges_range_99.99V)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcv_ranges_range_99.99V.yaml
+    bytes: AB CD 10 02 32 20 20 20 30 2E 30 30 00 00 00 04 00 02 DE
+    reading: {value: "0.00", unit: "V", range_mode: manual}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC V, RANGE to 999.9V (ut60bt/dcv_ranges_range_999.9V)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcv_ranges_range_999.9V.yaml
+    bytes: AB CD 10 02 33 20 20 20 20 30 2E 30 00 00 00 04 00 02 CF
+    reading: {value: "0.0", unit: "V", range_mode: manual}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC V, probes shorted, in the V position's mV range (ut60bt/dcv_short)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/dcv_short.yaml
+    bytes: AB CD 10 02 30 20 20 20 20 30 2E 30 00 00 00 00 00 02 C8
+    reading: {value: "0.0", unit: "mV", range_mode: auto}
+    expect: {special: "DC"}
+  - source_line: "UT60BT Diode, forward biased, at range byte 1 (ut60bt/diode)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/diode.yaml
+    bytes: AB CD 10 08 31 20 20 30 2E 35 38 30 00 00 00 04 00 03 00
+    reading: {value: "0.580", unit: "V", range_mode: manual}
+    expect: {special: "DI"}
+  - source_line: "UT60BT Diode, forward biased, HOLD on (ut60bt/diode_hold_on)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/diode_hold_on.yaml
+    bytes: AB CD 10 08 31 20 20 30 2E 35 38 30 00 00 02 04 00 03 02
+    reading: {value: "0.580", unit: "V", range_mode: manual, flags: [HOLD]}
+    expect: {special: "DI"}
+  - source_line: "UT60BT Duty %, on what the open leads pick up (ut60bt/duty)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/duty.yaml
+    bytes: AB CD 10 05 30 20 20 20 39 39 2E 37 00 00 00 00 08 02 FC
+    reading: {value: "99.7", unit: "%", range_mode: auto}
+    expect: {special: "DU"}
+  - source_line: "UT60BT DC V, HOLD on; the minus sign apart from its digits (ut60bt/hold)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/hold.yaml
+    bytes: AB CD 10 02 30 20 2D 20 20 30 2E 32 00 00 02 00 00 02 D9
+    reading: {value: "-  0.2", unit: "mV", range_mode: auto, flags: [HOLD]}
+    expect: {special: "DC"}
+  - source_line: "UT60BT Hz, no signal (ut60bt/hz)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/hz.yaml
+    bytes: AB CD 10 04 30 20 20 30 2E 30 30 30 00 00 00 00 08 02 F2
+    reading: {value: "0.000", unit: "Hz", range_mode: auto}
+    expect: {special: "HZ"}
+  - source_line: "UT60BT Hz, 1.567 kHz picked up by the open leads (ut60bt/hz_9.999kHz)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/hz_9.999kHz.yaml
+    bytes: AB CD 10 04 33 20 20 31 2E 35 36 37 00 00 00 00 08 03 08
+    reading: {value: "1.567", unit: "kHz", range_mode: auto}
+    expect: {special: "HZ"}
+  - source_line: "UT60BT Ω, leads open on the 999.9Ω range (ut60bt/ohm)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm.yaml
+    bytes: AB CD 10 06 30 20 20 20 4F 4C 2E 20 00 00 00 00 00 03 07
+    reading: {value: "OL.", unit: "Ohm", range_mode: auto}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω, body resistance (ut60bt/ohm_body)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_body.yaml
+    bytes: AB CD 10 06 33 20 20 35 30 31 2E 38 00 00 00 00 00 02 FD
+    reading: {value: "501.8", unit: "kOhm", range_mode: auto}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω open, RANGE to 9.999MΩ (ut60bt/ohm_ranges_range_9.999MΩ)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_ranges_range_9.999MΩ.yaml
+    bytes: AB CD 10 06 34 20 20 2E 4F 4C 20 20 00 00 00 04 00 03 0F
+    reading: {value: ".OL", unit: "MOhm", range_mode: manual}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω open, RANGE to 9.999kΩ (ut60bt/ohm_ranges_range_9.999kΩ)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_ranges_range_9.999kΩ.yaml
+    bytes: AB CD 10 06 31 20 20 2E 4F 4C 20 20 00 00 00 04 00 03 0C
+    reading: {value: ".OL", unit: "kOhm", range_mode: manual}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω open, RANGE to 99.99MΩ (ut60bt/ohm_ranges_range_99.99MΩ)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_ranges_range_99.99MΩ.yaml
+    bytes: AB CD 10 06 35 20 20 20 4F 2E 4C 20 00 00 00 04 00 03 10
+    reading: {value: "O.L", unit: "MOhm", range_mode: manual}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω open, RANGE to 99.99kΩ (ut60bt/ohm_ranges_range_99.99kΩ)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_ranges_range_99.99kΩ.yaml
+    bytes: AB CD 10 06 32 20 20 20 4F 2E 4C 20 00 00 00 04 00 03 0D
+    reading: {value: "O.L", unit: "kOhm", range_mode: manual}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω open, RANGE to 999.9kΩ (ut60bt/ohm_ranges_range_999.9kΩ)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_ranges_range_999.9kΩ.yaml
+    bytes: AB CD 10 06 33 20 20 20 4F 4C 2E 20 00 00 00 04 00 03 0E
+    reading: {value: "OL.", unit: "kOhm", range_mode: manual}
+    expect: {special: "OH"}
+  - source_line: "UT60BT Ω, probes shorted (ut60bt/ohm_short)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/ohm_short.yaml
+    bytes: AB CD 10 06 30 20 20 20 20 30 2E 34 00 00 00 00 00 02 D0
+    reading: {value: "0.4", unit: "Ohm", range_mode: auto}
+    expect: {special: "OH"}
+  - source_line: "UT60BT DC V, RANGE to manual 999.9mV (ut60bt/range)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/range.yaml
+    bytes: AB CD 10 02 30 20 20 20 20 30 2E 32 00 00 00 04 00 02 CE
+    reading: {value: "0.2", unit: "mV", range_mode: manual}
+    expect: {special: "DC"}
+  - source_line: "UT60BT DC V, REL on, which leaves auto range (ut60bt/rel)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/rel.yaml
+    bytes: AB CD 10 02 30 20 20 20 20 30 2E 34 00 00 01 04 00 02 D1
+    reading: {value: "0.4", unit: "mV", range_mode: manual}
+    expect: {special: "DC", relative: true}
+  - source_line: "UT60BT °C, K-type thermocouple at room temperature (ut60bt/temp)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/temp.yaml
+    bytes: AB CD 10 0A 30 20 20 20 20 32 32 20 00 00 00 04 00 02 CA
+    reading: {value: "22", unit: "C", range_mode: manual}
+    expect: {special: "TE"}
+  - source_line: "UT60BT °F, K-type thermocouple at room temperature (ut60bt/tempf)"
+    source: ablage/dmm-tools/crates/dmm-lib/tests/golden/ut60bt/tempf.yaml
+    bytes: AB CD 10 0B 30 20 20 20 20 37 33 20 00 00 00 04 00 02 D1
+    reading: {value: "73", unit: "dF", range_mode: manual}
+    expect: {special: "TE"}
