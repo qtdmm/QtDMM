@@ -464,11 +464,11 @@ void testMoreRelays()
   for (const bool registers : { false, true })
   {
     const QString how = registers ? "10IOA04 chosen: " : "XACX0440 chosen: ";
-    Module module(registers ? 1 : 32, 8, 0, registers ? QByteArray() : QByteArray("MA01-XXCX0080"), false);
-    module.relays = 0xc1;
+    Module board(registers ? 1 : 32, 8, 0, registers ? QByteArray() : QByteArray("MA01-XXCX0080"), false);
+    board.relays = 0xc1;
     MeterController ctl;
     ctl.configure(MeterSetup::fromKeys({ { "DMM/model", registers ? "Eletechsup 10IOA04 *" : "Ebyte MA01-XACX0440 *" },
-                                         { "DMM/data-format", "ModbusRelay" }, { "Port settings/device", module.port() } }));
+                                         { "DMM/data-format", "ModbusRelay" }, { "Port settings/device", board.port() } }));
     QString error;
     QObject::connect(ctl.dmm(), &MeterConnection::error, ctl.dmm(), [&error](const QString &e) { error = e; });
     check(ctl.dmm()->open() && waitFor([&] { return error.contains(registers ? "10IOA08" : "XXCX0080"); }, 5000), how + "says which it is");
@@ -477,7 +477,7 @@ void testMoreRelays()
     RelayCard *card = ctl.relayCard();
     if (!card)
       continue;
-    module.stuck = 0x40;
+    board.stuck = 0x40;
     int late = 0;
     int failures = 0;
     int asked = 0;
@@ -485,19 +485,19 @@ void testMoreRelays()
     QObject::connect(card, &OutputDevice::settingRequested, ctl.dmm(), [&asked] { ++asked; });
     QObject::connect(&OutputRegistry::instance(), &OutputRegistry::allOffLate, ctl.dmm(), [&late] { ++late; });
     OutputRegistry::instance().allOff();
-    check(waitFor([&] { return late == 1; }, 4000) && card->offPending() && module.relays == 0x40, how + "relay 7 stuck: not confirmed");
+    check(waitFor([&] { return late == 1; }, 4000) && card->offPending() && board.relays == 0x40, how + "relay 7 stuck: not confirmed");
     check(failures == 0 && !card->outputOn(0) && card->state(0).relay.state == SetState::Confirmed && error.contains("Relay 7."),
           how + "relay 7 stuck: the four are off, relay 7 is named: " + error);
     check(asked == 4, how + QString("relay 7 stuck: each shown as asked once, not with every repeat: %1").arg(asked));
-    module.stuck = 0;
-    check(waitFor([&] { return module.relays == 0 && !card->offPending(); }, 3000), how + "relay 7 goes off: confirmed");
+    board.stuck = 0;
+    check(waitFor([&] { return board.relays == 0 && !card->offPending(); }, 3000), how + "relay 7 goes off: confirmed");
     check(waitFor([&] { return !error.contains("Relay 7."); }, 1000), how + "and no longer named");
-    module.relays = 0xc1;
+    board.relays = 0xc1;
     waitFor([] { return false; }, 500);
     int leftOn = -1;
-    QObject::connect(&OutputRegistry::instance(), &OutputRegistry::allOffConfirmed, ctl.dmm(), [&] { leftOn = module.relays; });
+    QObject::connect(&OutputRegistry::instance(), &OutputRegistry::allOffConfirmed, ctl.dmm(), [&] { leftOn = board.relays; });
     OutputRegistry::instance().allOff();
-    check(waitFor([&] { return module.relays == 0; }, 1000), how + "the emergency off is for all 8");
+    check(waitFor([&] { return board.relays == 0; }, 1000), how + "the emergency off is for all 8");
     check(waitFor([&] { return leftOn >= 0; }, 4000) && leftOn == 0, how + "confirmed with all off");
     ctl.dmm()->close();
   }
@@ -506,19 +506,19 @@ void testMoreRelays()
 /// It switches but does not answer, and knows no FC 15.
 void testSilentModule()
 {
-  Module module(32, 4, 0, "MA01-XACX0440", false);
-  module.relays = 0x0f;
-  module.noAllOff = true;
+  Module board(32, 4, 0, "MA01-XACX0440", false);
+  board.relays = 0x0f;
+  board.noAllOff = true;
   MeterController ctl;
   ctl.configure(MeterSetup::fromKeys({ { "DMM/model", "Ebyte MA01-XACX0440 *" }, { "DMM/data-format", "ModbusRelay" },
-                                       { "Port settings/device", module.port() } }));
+                                       { "Port settings/device", board.port() } }));
   RelayCard *card = ctl.relayCard();
   check(card && ctl.dmm()->open() && waitFor([&] { return card->outputOn(3); }, 5000), "silent module: connected, all on");
-  module.silent = true;
+  board.silent = true;
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return module.relays == 0; }, 5000), "silent module: all four go off");
+  check(waitFor([&] { return board.relays == 0; }, 5000), "silent module: all four go off");
   check(card && card->offPending(), "silent module: not confirmed");
-  module.silent = false;
+  board.silent = false;
   check(waitFor([&] { return card && !card->offPending(); }, 6000), "it answers again: confirmed");
   ctl.dmm()->close();
 }
@@ -644,30 +644,30 @@ void testRegisters()
     check(b.urgent().isEmpty(), "and no off after it");
   }
   // whole connection: a 10IOA08 with relay 3 on
-  Module module(1, 8, 8, QByteArray(), false);
-  module.relays = 0x04;
-  module.inputs = 0x80;
+  Module board(1, 8, 8, QByteArray(), false);
+  board.relays = 0x04;
+  board.inputs = 0x80;
   MeterController ctl;
   ctl.configure(MeterSetup::fromKeys({ { "DMM/model", "Eletechsup 10IOA08 *" }, { "DMM/data-format", "ModbusRelay" },
-                                       { "Port settings/device", module.port() } }));
+                                       { "Port settings/device", board.port() } }));
   RelayCard *card = ctl.relayCard();
   check(card && card->channelCount() == 8, "10IOA08: 8 relays");
   if (!card)
     return;
   check(ctl.dmm()->open() && waitFor([&] { return card->state(7).known() && card->outputOn(2); }, 5000), "10IOA08 connected: R3 is on already");
-  check(waitFor([&] { return ctl.lastReading(15).value == 1 && ctl.lastReading(14).value == 0; }, 3000) && module.writes.isEmpty(),
+  check(waitFor([&] { return ctl.lastReading(15).value == 1 && ctl.lastReading(14).value == 0; }, 3000) && board.writes.isEmpty(),
         "10IOA08: input 8, nothing switched by connecting");
   card->setArmed(true);
   card->requestOutput(0, true);
   card->requestOutput(7, true);
-  check(waitFor([&] { return card->outputOn(0) && card->outputOn(7); }, 1900) && module.relays == 0x85, "10IOA08: two on, R3 stays");
+  check(waitFor([&] { return card->outputOn(0) && card->outputOn(7); }, 1900) && board.relays == 0x85, "10IOA08: two on, R3 stays");
   card->requestOutput(2, false);
-  check(waitFor([&] { return !card->outputOn(2) && !card->offPending(); }, 1900) && module.relays == 0x81, "10IOA08: R3 off, the others stay");
+  check(waitFor([&] { return !card->outputOn(2) && !card->offPending(); }, 1900) && board.relays == 0x81, "10IOA08: R3 off, the others stay");
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return module.relays == 0; }, 600) && waitFor([&] { return !card->offPending(); }, 2500), "10IOA08: the emergency off, confirmed");
+  check(waitFor([&] { return board.relays == 0; }, 600) && waitFor([&] { return !card->offPending(); }, 2500), "10IOA08: the emergency off, confirmed");
   ctl.dmm()->close();
   // 8 chosen, a 10IOA04 answers: it refuses nothing, so the reading says it
-  module.count = 4;
+  board.count = 4;
   QString error;
   QObject::connect(ctl.dmm(), &MeterConnection::error, ctl.dmm(), [&error](const QString &e) { error = e; });
   check(ctl.dmm()->open() && waitFor([&] { return error.contains("10IOA04"); }, 5000), "the wrong 10IOA says which it is: " + error);
@@ -677,12 +677,12 @@ void testRegisters()
 void testModule(bool tcp)
 {
   const QString how = tcp ? "Modbus TCP: " : "RTU: ";
-  Module module(5, 4, 2, "ME31-AAAX2240", tcp);
-  module.relays = 0x04;
-  module.inputs = 0x02;
+  Module board(5, 4, 2, "ME31-AAAX2240", tcp);
+  board.relays = 0x04;
+  board.inputs = 0x02;
   MeterController ctl;
   QVariantMap keys { { "DMM/model", "Ebyte ME31-AAAX2240 *" }, { "DMM/data-format", "ModbusRelay" },
-                     { "Port settings/device", module.port() }, { "Port settings/modbus-address", 5 } };
+                     { "Port settings/device", board.port() }, { "Port settings/modbus-address", 5 } };
   check(DeviceLibrary::entryKeys(keys).value("Port settings/modbus-address") == 5, how + "the address with the entry");
   ctl.configure(MeterSetup::fromKeys(keys));
   RelayCard *card = ctl.relayCard();
@@ -690,25 +690,25 @@ void testModule(bool tcp)
   if (!card)
     return;
   check(ctl.dmm()->open() && waitFor([&] { return card->state(3).known() && card->outputOn(2); }, 5000), how + "connected: R3 is on already");
-  check(waitFor([&] { return ctl.lastReading(5).value == 1 && ctl.lastReading(4).value == 0; }, 3000) && module.writes.isEmpty(),
+  check(waitFor([&] { return ctl.lastReading(5).value == 1 && ctl.lastReading(4).value == 0; }, 3000) && board.writes.isEmpty(),
         how + "the inputs 0 1, nothing switched by connecting");
   card->setArmed(true);
   for (int ch : { 0, 1, 3 })
     card->requestOutput(ch, true);
-  check(waitFor([&] { return card->outputOn(0) && card->outputOn(1) && card->outputOn(3); }, 1900) && module.relays == 0x0f, how + "three on");
-  module.writes.clear();
+  check(waitFor([&] { return card->outputOn(0) && card->outputOn(1) && card->outputOn(3); }, 1900) && board.relays == 0x0f, how + "three on");
+  board.writes.clear();
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return module.relays == 0; }, 600) && module.writes.size() == 1, how + "the emergency off: one command");
+  check(waitFor([&] { return board.relays == 0; }, 600) && board.writes.size() == 1, how + "the emergency off: one command");
   check(waitFor([&] { return !card->offPending(); }, 2500), how + "confirmed");
 
   // a module without FC 15
-  module.noAllOff = true;
+  board.noAllOff = true;
   card->setArmed(true);
   for (int ch : { 0, 1, 2 })
     card->requestOutput(ch, true);
   check(waitFor([&] { return card->outputOn(0) && card->outputOn(1) && card->outputOn(2); }, 1900), how + "three on again");
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return module.relays == 0; }, 1200), how + "all off is refused: one by one");
+  check(waitFor([&] { return board.relays == 0; }, 1200), how + "all off is refused: one by one");
   check(waitFor([&] { return !card->offPending(); }, 2500), how + "confirmed too");
   ctl.dmm()->close();
 }
@@ -716,10 +716,10 @@ void testModule(bool tcp)
 void testWrong()
 {
   // 8 relays chosen, the module has 4 and says so
-  Module module(32, 4, 0, "MA01-XACX0440", false);
+  Module board(32, 4, 0, "MA01-XACX0440", false);
   MeterController ctl;
   ctl.configure(MeterSetup::fromKeys({ { "DMM/model", "Ebyte MA01-XXCX0080 *" }, { "DMM/data-format", "ModbusRelay" },
-                                       { "Port settings/device", module.port() } }));
+                                       { "Port settings/device", board.port() } }));
   QString error;
   QObject::connect(ctl.dmm(), &MeterConnection::error, ctl.dmm(), [&error](const QString &e) { error = e; });
   check(ctl.dmm()->open(), "the wrong model: opened");
@@ -728,7 +728,7 @@ void testWrong()
 
   // the wrong address
   ctl.configure(MeterSetup::fromKeys({ { "DMM/model", "Ebyte MA01-XACX0440 *" }, { "DMM/data-format", "ModbusRelay" },
-                                       { "Port settings/device", module.port() }, { "Port settings/modbus-address", 3 } }));
+                                       { "Port settings/device", board.port() }, { "Port settings/modbus-address", 3 } }));
   check(ctl.dmm()->open() && waitFor([&] { return ctl.dmm()->linkState() == MeterConnection::LinkState::Timeout; }, 6000),
         "a wrong address: no data");
   ctl.dmm()->close();

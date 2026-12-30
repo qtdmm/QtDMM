@@ -462,7 +462,7 @@ AutomationDocument *ScriptEditor::currentBlocks() const
 
 bool ScriptEditor::isModified(const Tab *tab) const
 {
-  return tab->blocks ? tab->blocks->isModified() : tab->edit->document()->isModified();
+  return tab->blocks ? tab->blocks->isModified() : tab->edit && tab->edit->document()->isModified();
 }
 
 QTextBrowser *ScriptEditor::currentOutput() const

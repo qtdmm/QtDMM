@@ -47,12 +47,12 @@ LONG WINAPI sayWhere(EXCEPTION_POINTERS *info)
   for (int i = 0; i < 48 && frame.AddrPC.Offset != 0; ++i)
   {
     const DWORD64 pc = frame.AddrPC.Offset;
-    char module[MAX_PATH] = "?";
+    char moduleFile[MAX_PATH] = "?";
     HMODULE at = nullptr;
     if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                            reinterpret_cast<const char *>(pc), &at))
-      GetModuleFileNameA(at, module, MAX_PATH);
-    const char *base = std::strrchr(module, '\\');
+      GetModuleFileNameA(at, moduleFile, MAX_PATH);
+    const char *base = std::strrchr(moduleFile, '\\');
     alignas(SYMBOL_INFO) char buffer[sizeof(SYMBOL_INFO) + 512] = {};
     auto *symbol = reinterpret_cast<SYMBOL_INFO *>(buffer);
     symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
@@ -63,7 +63,7 @@ LONG WINAPI sayWhere(EXCEPTION_POINTERS *info)
     line.SizeOfStruct = sizeof(line);
     DWORD column = 0;
     const bool lined = SymGetLineFromAddr64(process, pc, &column, &line) != FALSE;
-    std::fprintf(stderr, "  %s+0x%llx %s %s:%lu\n", base ? base + 1 : module,
+    std::fprintf(stderr, "  %s+0x%llx %s %s:%lu\n", base ? base + 1 : moduleFile,
                  static_cast<unsigned long long>(pc - reinterpret_cast<DWORD64>(at)), named ? symbol->Name : "",
                  lined ? line.FileName : "", lined ? line.LineNumber : 0UL);
     if (!StackWalk64(IMAGE_FILE_MACHINE_AMD64, process, GetCurrentThread(), &frame, &context, nullptr,

@@ -2653,7 +2653,9 @@ void ScpiServer::tellWhenOff(const QList<std::pair<QPointer<OutputDevice>, int>>
   connect(timer, &QTimer::timeout, this, [this, timer, pending, tell, left = kOffConfirmMs / kOffLookMs]() mutable
   {
     const bool waits = pending();
-    if (waits && --left > 0)
+    if (waits)
+      --left;
+    if (waits && left > 0)
       return;
     timer->stop();
     timer->deleteLater();

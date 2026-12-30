@@ -88,7 +88,8 @@ private slots:
     for (QAction *act : w.findChildren<QAction *>())
       if (act->shortcut() == QKeySequence::Undo)
         undo = act;
-    QVERIFY(undo);
+    if (!undo)
+      QFAIL("no undo action");
     QVERIFY(!undo->isEnabled());
     tabs->setCurrentWidget(b);
     QVERIFY(undo->isEnabled());
@@ -126,7 +127,9 @@ private slots:
     for (QAction *a : w.findChildren<QAction *>())
       if (a->shortcut() == QKeySequence::Find)
         find = a;
-    QVERIFY(find && find->isEnabled());
+    if (!find)
+      QFAIL("no find action");
+    QVERIFY(find->isEnabled());
     find->trigger();
     auto *bar = w.findChild<FindBar *>();
     QVERIFY(bar && bar->isVisible());

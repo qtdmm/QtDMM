@@ -154,25 +154,25 @@ std::optional<DmmDecoder::DmmResponse> DecoderIcstation::decode(const QByteArray
   if (m_repeated)
   {
     const quint8 who = quint8(data[0]);
-    const Model *module = nullptr;
+    const Model *found = nullptr;
     for (const Model &m : models())
       if (m.id == who)
-        module = &m;
+        found = &m;
     quint8 want = 0;
     {
       const QMutexLocker lock(&m_mutex);
       if (m_step != Step::AwaitId)
         return std::nullopt;
-      const bool right = module && who == m_model.id;
+      const bool right = found && who == m_model.id;
       m_step = right ? Step::SendStart : Step::Unknown;
       if (!right)
         want = std::exchange(m_want, quint8(0));
     }
-    if (module)
-      Q_EMIT identified(QString::fromLatin1(module->name));
+    if (found)
+      Q_EMIT identified(QString::fromLatin1(found->name));
     for (int bit = 0; bit < m_model.relays; ++bit)
       if (want & (1u << bit))
-        Q_EMIT relayRefused(bit, module ? tr("this module is an %1: choose its model in the device's settings").arg(QLatin1String(module->name))
+        Q_EMIT relayRefused(bit, found ? tr("this module is an %1: choose its model in the device's settings").arg(QLatin1String(found->name))
                                         : tr("no relay module of ICStation answers here"));
     return std::nullopt;
   }

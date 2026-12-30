@@ -199,31 +199,31 @@ void testStale()
 
 void testModule()
 {
-  Module module;
-  module.relays = 0x04;
+  Module board;
+  board.relays = 0x04;
   MeterController ctl;
   ctl.configure(MeterSetup::fromKeys({ { "DMM/model", "LC Tech LCUS-4 *" }, { "DMM/data-format", "LcusRelay" },
-                                       { "Port settings/device", module.port() } }));
+                                       { "Port settings/device", board.port() } }));
   RelayCard *card = ctl.relayCard();
   check(card && card->channelCount() == 4 && card->confirmOutputOn() && card->readsBack(), "4 relays on the front, asking before on");
   if (!card)
     return;
   check(ctl.dmm()->open() && waitFor([&] { return card->state(3).known() && card->outputOn(2); }, 5000), "connected: R3 is on already");
-  check(module.switched.isEmpty(), "nothing switched by connecting");
+  check(board.switched.isEmpty(), "nothing switched by connecting");
   check(waitFor([&] { return ctl.lastReading(2).value == 1 && ctl.lastReading(3).value == 0; }, 3000), "the values");
   card->setArmed(true);
   for (int ch : { 0, 1, 3 })
     card->requestOutput(ch, true);
-  check(waitFor([&] { return module.relays == 0x0f && card->outputOn(0) && card->outputOn(1) && card->outputOn(3); }, 1900),
+  check(waitFor([&] { return board.relays == 0x0f && card->outputOn(0) && card->outputOn(1) && card->outputOn(3); }, 1900),
         "three on, confirmed before any of them gives up");
   check(card->state(3).relay.state == SetState::Confirmed, "the last too");
-  module.switched.clear();
+  board.switched.clear();
   OutputRegistry::instance().allOff();
-  check(waitFor([&] { return module.relays == 0; }, 600), "the emergency off: all off within 0.6 s");
-  check(waitFor([&] { return !card->offPending(); }, 2500) && module.bad == 0, "and confirmed; one command at a time");
+  check(waitFor([&] { return board.relays == 0; }, 600), "the emergency off: all off within 0.6 s");
+  check(waitFor([&] { return !card->offPending(); }, 2500) && board.bad == 0, "and confirmed; one command at a time");
 
   // a module that only takes commands
-  module.mute = true;
+  board.mute = true;
   check(waitFor([&] { return ctl.dmm()->linkState() == MeterConnection::LinkState::Timeout; }, 6000) && !card->state(0).connected,
         "no answers: no data, not connected");
   ctl.dmm()->close();

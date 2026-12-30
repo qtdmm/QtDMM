@@ -84,7 +84,9 @@ int hid_read_timeout(hid_device *dev, unsigned char *data, size_t length, int mi
   std::this_thread::sleep_for(std::chrono::milliseconds(g_unplugged ? 0 : std::min(milliseconds, 3)));
   if (g_unplugged)
     return -1;
-  if (length >= 2 && (++dev->reads % 4) == 0)
+  if (length >= 2)
+    ++dev->reads;
+  if (length >= 2 && dev->reads % 4 == 0)
   {
     memset(data, 0, length);
     data[0] = 1;   // CP2110: report id = byte count
