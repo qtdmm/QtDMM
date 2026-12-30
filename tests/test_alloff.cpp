@@ -15,8 +15,10 @@
 #include "core/outputregistry.h"
 #include "core/powersupply.h"
 #include "device/metersetup.h"
+#include "logic/logicnode.h"
 #include "service/devicesession.h"
 #include "service/metercontroller.h"
+#include "service/noderunner.h"
 #include "service/scpiserver.h"
 #include "service/servicehost.h"
 #include "fakesupply.h"
@@ -187,6 +189,36 @@ int main(int argc, char **argv)
       ask(close);
       check(ask("SYST:ERR?").startsWith("0,") && !session.controller("device:" + id), "close: then it closes");
     }
+  }
+
+  // the same for simulated devices: their outputs are in the node, not in the controller
+  for (const QString &type : { QStringLiteral("simpsu"), QStringLiteral("simgen"), QStringLiteral("simload"), QStringLiteral("simrelay") })
+  {
+    QTemporaryDir dir;
+    DeviceLibrary lib(dir.path());
+    const QString id = lib.add(type, { { "Node/json", QString(R"({"type":"%1","inputs":[],"on":true,"periodMs":100,"parameters":{}})").arg(type) } });
+    DeviceSession session;
+    session.setInstanceId("test");
+    session.setConfigDir(dir.path());
+    auto ask = [&](const QByteArray &line) { return QString::fromLatin1(session.host()->scpi()->process(line)).trimmed(); };
+    const MeterController *dev = session.open(id);
+    OutputDevice *out = NodeRunner::outputsOf(dev);
+    check(out != nullptr, "close: outputs of a simulated device, " + type);
+    if (!out)
+      continue;
+    out->requestOutput(0, true);
+    check(waitFor([&] { return out->outputOn(0); }, 6000), "close: simulated on first, " + type);
+    const QByteArray close = "QTDMM:DEV:CLOS \"" + id.toLatin1() + '"';
+    ask(close);
+    const QString refused = ask("SYST:ERR?");
+    check(refused.startsWith("-221,") && refused.contains("switch it off first") && session.controller("device:" + id) == dev,
+          "close: a simulated device refused while an output is on, " + type + ": " + refused);
+    if (session.controller("device:" + id) != dev)
+      continue;
+    out->requestOutput(0, false);
+    check(waitFor([&] { return !out->outputOn(0) && !out->offPending(); }, 6000), "close: simulated off, " + type);
+    ask(close);
+    check(ask("SYST:ERR?").startsWith("0,") && !session.controller("device:" + id), "close: a simulated device then closes, " + type);
   }
 
   if (failed == 0)

@@ -31,6 +31,7 @@
 ### Fixes
 
 - **SCPI: the emergency off and running scripts** — `QTDMM:OUTPut:ALL:OFF` left scripts running, and one in a loop switched its output on again at once; they are stopped now as with *E-Stop*, but for the script that sends it.
+- **SCPI: `QTDMM:DEVice:CLOSe` with an output of a simulated device on** — it is refused with -221 as for a real one (since 27.1); the simulated supply, generator, load or relay card was closed.
 - **SCPI instruments on the network: the connection closed by the instrument** — between two questions it was noticed only at the next one, and a late answer held back came as a new reading after it, which could still raise an alarm or switch a node; it is noticed at once now.
 - **UNI-T UT171: its keys** — HOLD, RANGE, AUTO, REL, MIN/MAX, PEAK and Hz/% were known, but the row under the display was missing.
 - **SCPI devices that answer slowly** — a setpoint read back later than half a second was asked twice, and the second answer was taken for the next value's: all values one off until the next pause.
