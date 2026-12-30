@@ -17,10 +17,10 @@ class FileProgress
 {
 public:
   /// From any thread.
-  void cancel() { m_cancelled.store(true, std::memory_order_relaxed); }
-  bool cancelled() const { return m_cancelled.load(std::memory_order_relaxed); }
+  void cancel() { m_cancelled.store(true); }
+  bool cancelled() const { return m_cancelled.load(); }
   /// 0 to 100, from any thread; never less than before.
-  int  percent() const { return m_percent.load(std::memory_order_relaxed); }
+  int  percent() const { return m_percent.load(); }
 
   /// The next part takes @p share (0 to 1) of the rest; the last one 1.
   static void part(FileProgress *p, double share)
@@ -40,7 +40,7 @@ public:
     // 14.52 (Release) read through a garbage pointer here
     const int now = at <= 0 ? 0 : at >= 1 ? 100 : int(at * 100);
     if (now > p->percent())
-      p->m_percent.store(now, std::memory_order_relaxed);
+      p->m_percent.store(now);
     return !p->cancelled();
   }
   /// step() in a loop over rows, looked at every 1024th.
