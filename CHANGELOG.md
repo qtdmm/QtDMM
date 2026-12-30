@@ -48,6 +48,7 @@
 - **SCPI bench multimeters without sigrok-cli** (`*`, untried) — HP 34401A, Agilent 34405A/34410A/34460A, Keysight 34465A, Siglent SDM3055 and *Generic SCPI multimeter* are read by QtDMM itself (`CONF?`, `READ?`) over USB-TMC, LAN or RS-232. The *(sigrok)* entries stay as a fallback for now.
 - **More models from libsigrok's tables** (`*`, untried) — Metex M-3860M and ME-31, PeakTech 3410, 4370 and 4390A, Voltcraft M-3650CR (Metex14), UNI-T UT60G and Tenma 72-7750 (ES51986), Iso-Tech IDM 103N (ES51962); the supplies Agilent N5763A/N5767A and HP 661xC, 663xB, 66312A, 66332A with the commands of the Keysight E36300.
 - **dmm-tools sync (22.12.)** — what dmm-tools learned up to 22.12.: a user's Brymen BM788BT went through 52 of its 53 steps, so it is listed without `*`; its 52 frames and 23 of a real OWON CM2100B are test vectors now, QtDMM already read them all as the meter showed. *Find device* says how the manuals switch the interface on: on a UT171 *Usb* in the setup (hold Hz%), on a Voltcraft VC-880 or VC-890 REL/PC held for 2 seconds.
+- **dmm-tools sync (30.12.)** — what dmm-tools learned since: on a UNI-T UT171 MAX and AVG were swapped; a UT181A that records gave no readings; on a 121GW the current beside VA is in A on the upper two ranges and in mA beside µVA (all three from the software of the makers, not tried on a meter). 38 frames of a real UT60BT and 4 of an OWON CMS101 are test vectors now, QtDMM read them all right.
 
 ## v27.1 — From Bench to Lab (2027-01-01)
 

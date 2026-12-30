@@ -135,6 +135,34 @@
       }
     },
     {
+      "comment": "[V2, EEVblog's and UEi's apps and the manual; two community packets from real meters, §15.5)] '150.00 VA DC on range 3, the current 5.000 A beside it: 30 V x 5 A'",
+      "hex": "12 61 23 45 18 03 3A 98 15 03 13 88 00 00 08 40 00 9B",
+      "expected": {
+        "dval": 150.0,
+        "unit": "VA",
+        "range": "MANU",
+        "hold": false,
+        "port": "apparent_power.dc",
+        "special": "DC",
+        "val3": "5.000",
+        "unit3": "A"
+      }
+    },
+    {
+      "comment": "[V2, EEVblog's and UEi's apps and the manual; two community packets from real meters, §15.5)] '150.0 uVA DC on range 1, the current 0.030 mA beside it: the display has no u there'",
+      "hex": "12 61 23 45 16 01 05 DC 11 03 00 1E 00 00 08 40 00 6D",
+      "expected": {
+        "dval": 0.00015,
+        "unit": "µVA",
+        "range": "MANU",
+        "hold": false,
+        "port": "apparent_power.dc",
+        "special": "DC",
+        "val3": "0.030",
+        "unit3": "mA"
+      }
+    },
+    {
       "comment": "[V2, EEVblog's and UEi's apps and the manual; two community packets from real meters, §15.5)] '12.345 mA DC with REL and MAX'",
       "hex": "12 61 23 45 13 01 30 39 00 00 00 00 00 00 0C 51 00 A1",
       "expected": {

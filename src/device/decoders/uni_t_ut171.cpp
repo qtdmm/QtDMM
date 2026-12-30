@@ -167,11 +167,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderUT171::decode(const QByteArray &da
     main.states |= SampleFlag::Relative;
   if (a & 0x40)
     main.states |= SampleFlag::Peak;
-  // the aggregate MAX/MIN shows: bit 6 alone MAX, bit 5 alone AVG, both MIN
+  // the aggregate MAX/MIN and Peak show: bit 5 alone MAX, bit 6 alone AVG,
+  // both MIN (UNI-T's software compares them as text, bit 6 first)
   switch (b & 0x60)
   {
-    case 0x40: main.states |= SampleFlag::Max; break;
-    case 0x20: main.states |= SampleFlag::Avg; break;
+    case 0x20: main.states |= SampleFlag::Max; break;
+    case 0x40: main.states |= SampleFlag::Avg; break;
     case 0x60: main.states |= SampleFlag::Min; break;
     default: break;
   }

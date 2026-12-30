@@ -446,6 +446,458 @@
         "id": 1,
         "showBar": false
       }
+    },
+    {
+      "comment": "[acma.yaml] 'UT60BT AC mA, leads open (ut60bt/acma)'",
+      "hex": "AB CD 10 0F 30 20 20 20 20 30 2E 30 00 00 00 00 08 02 DD",
+      "expected": {
+        "dval": 0.0,
+        "unit": "mA",
+        "range": "AUTO",
+        "hold": false,
+        "port": "current.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acma_range_9.999A.yaml] 'UT60BT AC mA, RANGE to the 9.999A range of the same position (ut60bt/acma_range_9.999A)'",
+      "hex": "AB CD 10 0F 31 20 20 30 2E 30 30 30 00 00 00 04 08 03 02",
+      "expected": {
+        "dval": 0.0,
+        "unit": "A",
+        "range": "MANU",
+        "hold": false,
+        "port": "current.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acmv.yaml] 'UT60BT AC mV, leads open, on the upper of its two ranges (ut60bt/acmv)'",
+      "hex": "AB CD 10 01 31 20 20 31 33 2E 36 35 00 00 00 00 08 02 FF",
+      "expected": {
+        "dval": 0.01365,
+        "unit": "mV",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acua.yaml] 'UT60BT AC µA, leads open (ut60bt/acua)'",
+      "hex": "AB CD 10 0D 30 20 20 20 20 30 2E 30 00 00 00 04 08 02 DF",
+      "expected": {
+        "dval": 0.0,
+        "unit": "µA",
+        "range": "MANU",
+        "hold": false,
+        "port": "current.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acv.yaml] 'UT60BT AC V, leads open (ut60bt/acv)'",
+      "hex": "AB CD 10 00 30 20 20 20 33 33 2E 36 00 00 00 00 08 02 EA",
+      "expected": {
+        "dval": 0.033600000000000005,
+        "unit": "mV",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acv_range_9.999V.yaml] 'UT60BT AC V, RANGE to 9.999V (ut60bt/acv_range_9.999V)'",
+      "hex": "AB CD 10 00 31 20 20 30 2E 31 35 34 00 00 00 04 08 02 FD",
+      "expected": {
+        "dval": 0.154,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acv_range_99.99V.yaml] 'UT60BT AC V, RANGE to 99.99V (ut60bt/acv_range_99.99V)'",
+      "hex": "AB CD 10 00 32 20 20 20 30 2E 32 39 00 00 00 04 08 02 EF",
+      "expected": {
+        "dval": 0.29,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[acv_range_999.9V.yaml] 'UT60BT AC V, RANGE to 999.9V (ut60bt/acv_range_999.9V)'",
+      "hex": "AB CD 10 00 33 20 20 20 20 32 2E 38 00 00 00 04 08 02 DF",
+      "expected": {
+        "dval": 2.8,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[capacitance.yaml] 'UT60BT Capacitance, leads open (ut60bt/capacitance)'",
+      "hex": "AB CD 10 09 30 20 20 30 2E 30 31 34 00 00 00 00 00 02 F4",
+      "expected": {
+        "dval": 1.4000000000000002e-11,
+        "unit": "nF",
+        "range": "AUTO",
+        "hold": false,
+        "port": "capacitance",
+        "special": "CA"
+      }
+    },
+    {
+      "comment": "[capacitance_rel_on.yaml] 'UT60BT Capacitance, REL on, still in auto range (ut60bt/capacitance_rel_on)'",
+      "hex": "AB CD 10 09 30 20 20 30 2E 30 30 30 00 00 01 00 00 02 F0",
+      "expected": {
+        "dval": 0.0,
+        "unit": "nF",
+        "range": "AUTO",
+        "hold": false,
+        "port": "capacitance",
+        "special": "CA",
+        "relative": true
+      }
+    },
+    {
+      "comment": "[continuity.yaml] 'UT60BT Continuity, probes shorted (ut60bt/continuity)'",
+      "hex": "AB CD 10 07 30 20 20 20 20 30 2E 36 00 00 00 04 00 02 D7",
+      "expected": {
+        "dval": 0.6,
+        "unit": "Ohm",
+        "range": "MANU",
+        "hold": false,
+        "port": "continuity",
+        "special": "BUZ"
+      }
+    },
+    {
+      "comment": "[dcma.yaml] 'UT60BT DC mA, leads open (ut60bt/dcma)'",
+      "hex": "AB CD 10 0E 30 20 20 20 20 30 2E 30 00 00 00 00 00 02 D4",
+      "expected": {
+        "dval": 0.0,
+        "unit": "mA",
+        "range": "AUTO",
+        "hold": false,
+        "port": "current.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcma_range_9.999A.yaml] 'UT60BT DC mA, RANGE to the 9.999A range of the same position (ut60bt/dcma_range_9.999A)'",
+      "hex": "AB CD 10 0E 31 20 20 30 2E 30 30 30 00 00 00 04 00 02 F9",
+      "expected": {
+        "dval": 0.0,
+        "unit": "A",
+        "range": "MANU",
+        "hold": false,
+        "port": "current.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcmv.yaml] 'UT60BT DC mV, leads open, on the mV position (ut60bt/dcmv)'",
+      "hex": "AB CD 10 03 30 20 2D 30 2E 37 33 32 00 00 00 00 00 03 02",
+      "expected": {
+        "dval": -0.000732,
+        "unit": "mV",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcua.yaml] 'UT60BT DC µA, leads open (ut60bt/dcua)'",
+      "hex": "AB CD 10 0C 30 20 20 20 20 30 2E 30 00 00 00 04 00 02 D6",
+      "expected": {
+        "dval": 0.0,
+        "unit": "µA",
+        "range": "MANU",
+        "hold": false,
+        "port": "current.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcv_negative.yaml] 'UT60BT DC V, leads reversed on a 1.5 V cell; no polarity bit (ut60bt/dcv_negative)'",
+      "hex": "AB CD 10 02 31 20 2D 31 2E 35 30 33 00 00 00 00 00 02 FF",
+      "expected": {
+        "dval": -1.503,
+        "unit": "V",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcv_ranges_range_9.999V.yaml] 'UT60BT DC V, RANGE to 9.999V (ut60bt/dcv_ranges_range_9.999V)'",
+      "hex": "AB CD 10 02 31 20 2D 30 2E 30 30 32 00 00 00 04 00 02 FC",
+      "expected": {
+        "dval": -0.002,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcv_ranges_range_99.99V.yaml] 'UT60BT DC V, RANGE to 99.99V (ut60bt/dcv_ranges_range_99.99V)'",
+      "hex": "AB CD 10 02 32 20 20 20 30 2E 30 30 00 00 00 04 00 02 DE",
+      "expected": {
+        "dval": 0.0,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcv_ranges_range_999.9V.yaml] 'UT60BT DC V, RANGE to 999.9V (ut60bt/dcv_ranges_range_999.9V)'",
+      "hex": "AB CD 10 02 33 20 20 20 20 30 2E 30 00 00 00 04 00 02 CF",
+      "expected": {
+        "dval": 0.0,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[dcv_short.yaml] 'UT60BT DC V, probes shorted, in the V position's mV range (ut60bt/dcv_short)'",
+      "hex": "AB CD 10 02 30 20 20 20 20 30 2E 30 00 00 00 00 00 02 C8",
+      "expected": {
+        "dval": 0.0,
+        "unit": "mV",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[diode.yaml] 'UT60BT Diode, forward biased, at range byte 1 (ut60bt/diode)'",
+      "hex": "AB CD 10 08 31 20 20 30 2E 35 38 30 00 00 00 04 00 03 00",
+      "expected": {
+        "dval": 0.58,
+        "unit": "V",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.diode",
+        "special": "DI"
+      }
+    },
+    {
+      "comment": "[diode_hold_on.yaml] 'UT60BT Diode, forward biased, HOLD on (ut60bt/diode_hold_on)'",
+      "hex": "AB CD 10 08 31 20 20 30 2E 35 38 30 00 00 02 04 00 03 02",
+      "expected": {
+        "dval": 0.58,
+        "unit": "V",
+        "range": "MANU",
+        "hold": true,
+        "port": "voltage.diode",
+        "special": "DI"
+      }
+    },
+    {
+      "comment": "[duty.yaml] 'UT60BT Duty %, on what the open leads pick up (ut60bt/duty)'",
+      "hex": "AB CD 10 05 30 20 20 20 39 39 2E 37 00 00 00 00 08 02 FC",
+      "expected": {
+        "dval": 99.7,
+        "unit": "%",
+        "range": "AUTO",
+        "hold": false,
+        "port": "duty_cycle",
+        "special": "DU"
+      }
+    },
+    {
+      "comment": "[hold.yaml] 'UT60BT DC V, HOLD on; the minus sign apart from its digits (ut60bt/hold)'",
+      "hex": "AB CD 10 02 30 20 2D 20 20 30 2E 32 00 00 02 00 00 02 D9",
+      "expected": {
+        "dval": -0.0002,
+        "unit": "mV",
+        "range": "AUTO",
+        "hold": true,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[hz.yaml] 'UT60BT Hz, no signal (ut60bt/hz)'",
+      "hex": "AB CD 10 04 30 20 20 30 2E 30 30 30 00 00 00 00 08 02 F2",
+      "expected": {
+        "dval": 0.0,
+        "unit": "Hz",
+        "range": "AUTO",
+        "hold": false,
+        "port": "frequency",
+        "special": "HZ"
+      }
+    },
+    {
+      "comment": "[hz_9.999kHz.yaml] 'UT60BT Hz, 1.567 kHz picked up by the open leads (ut60bt/hz_9.999kHz)'",
+      "hex": "AB CD 10 04 33 20 20 31 2E 35 36 37 00 00 00 00 08 03 08",
+      "expected": {
+        "dval": 1567.0,
+        "unit": "kHz",
+        "range": "AUTO",
+        "hold": false,
+        "port": "frequency",
+        "special": "HZ"
+      }
+    },
+    {
+      "comment": "[ohm.yaml] 'UT60BT Ω, leads open on the 999.9Ω range (ut60bt/ohm)'",
+      "hex": "AB CD 10 06 30 20 20 20 4F 4C 2E 20 00 00 00 00 00 03 07",
+      "expected": {
+        "unit": "Ohm",
+        "range": "AUTO",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_body.yaml] 'UT60BT Ω, body resistance (ut60bt/ohm_body)'",
+      "hex": "AB CD 10 06 33 20 20 35 30 31 2E 38 00 00 00 00 00 02 FD",
+      "expected": {
+        "dval": 501800.0,
+        "unit": "kOhm",
+        "range": "AUTO",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_ranges_range_9.999MΩ.yaml] 'UT60BT Ω open, RANGE to 9.999MΩ (ut60bt/ohm_ranges_range_9.999MΩ)'",
+      "hex": "AB CD 10 06 34 20 20 2E 4F 4C 20 20 00 00 00 04 00 03 0F",
+      "expected": {
+        "unit": "MOhm",
+        "range": "MANU",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_ranges_range_9.999kΩ.yaml] 'UT60BT Ω open, RANGE to 9.999kΩ (ut60bt/ohm_ranges_range_9.999kΩ)'",
+      "hex": "AB CD 10 06 31 20 20 2E 4F 4C 20 20 00 00 00 04 00 03 0C",
+      "expected": {
+        "unit": "kOhm",
+        "range": "MANU",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_ranges_range_99.99MΩ.yaml] 'UT60BT Ω open, RANGE to 99.99MΩ (ut60bt/ohm_ranges_range_99.99MΩ)'",
+      "hex": "AB CD 10 06 35 20 20 20 4F 2E 4C 20 00 00 00 04 00 03 10",
+      "expected": {
+        "unit": "MOhm",
+        "range": "MANU",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_ranges_range_99.99kΩ.yaml] 'UT60BT Ω open, RANGE to 99.99kΩ (ut60bt/ohm_ranges_range_99.99kΩ)'",
+      "hex": "AB CD 10 06 32 20 20 20 4F 2E 4C 20 00 00 00 04 00 03 0D",
+      "expected": {
+        "unit": "kOhm",
+        "range": "MANU",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_ranges_range_999.9kΩ.yaml] 'UT60BT Ω open, RANGE to 999.9kΩ (ut60bt/ohm_ranges_range_999.9kΩ)'",
+      "hex": "AB CD 10 06 33 20 20 20 4F 4C 2E 20 00 00 00 04 00 03 0E",
+      "expected": {
+        "unit": "kOhm",
+        "range": "MANU",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[ohm_short.yaml] 'UT60BT Ω, probes shorted (ut60bt/ohm_short)'",
+      "hex": "AB CD 10 06 30 20 20 20 20 30 2E 34 00 00 00 00 00 02 D0",
+      "expected": {
+        "dval": 0.4,
+        "unit": "Ohm",
+        "range": "AUTO",
+        "hold": false,
+        "port": "resistance",
+        "special": "OH"
+      }
+    },
+    {
+      "comment": "[range.yaml] 'UT60BT DC V, RANGE to manual 999.9mV (ut60bt/range)'",
+      "hex": "AB CD 10 02 30 20 20 20 20 30 2E 32 00 00 00 04 00 02 CE",
+      "expected": {
+        "dval": 0.0002,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[rel.yaml] 'UT60BT DC V, REL on, which leaves auto range (ut60bt/rel)'",
+      "hex": "AB CD 10 02 30 20 20 20 20 30 2E 34 00 00 01 04 00 02 D1",
+      "expected": {
+        "dval": 0.0004,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC",
+        "relative": true
+      }
+    },
+    {
+      "comment": "[temp.yaml] 'UT60BT °C, K-type thermocouple at room temperature (ut60bt/temp)'",
+      "hex": "AB CD 10 0A 30 20 20 20 20 32 32 20 00 00 00 04 00 02 CA",
+      "expected": {
+        "dval": 22.0,
+        "unit": "C",
+        "range": "MANU",
+        "hold": false,
+        "port": "temperature",
+        "special": "TE"
+      }
+    },
+    {
+      "comment": "[tempf.yaml] 'UT60BT °F, K-type thermocouple at room temperature (ut60bt/tempf)'",
+      "hex": "AB CD 10 0B 30 20 20 20 20 37 33 20 00 00 00 04 00 02 D1",
+      "expected": {
+        "dval": 73.0,
+        "unit": "dF",
+        "range": "MANU",
+        "hold": false,
+        "port": "temperature",
+        "special": "TE"
+      }
     }
   ]
 }

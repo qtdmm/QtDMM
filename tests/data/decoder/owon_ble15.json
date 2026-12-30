@@ -656,6 +656,60 @@
         "noValue": true,
         "special": "NCV"
       }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 Inrush entered from Hz/A: Hz stays the main reading, AC A the sub-value. Not compared with the LCD. (cms101/inrush_from_hz)'",
+      "hex": "A2 11 F0 00 00 00 E2 10 F0 00 00 00 00 00 02",
+      "expected": {
+        "dval": 0.0,
+        "unit": "Hz",
+        "range": "MANU",
+        "hold": false,
+        "port": "frequency",
+        "special": "HZ",
+        "val2": "0.00",
+        "unit2": "A",
+        "id2": 1
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 Duty with Hz as the sub-value, after a remote Hz/Duty in Hz. Not compared with the LCD. (cms101/key_hz_duty)'",
+      "hex": "E1 11 F0 00 00 00 A3 11 F0 00 00 00 04 00 00",
+      "expected": {
+        "dval": 0.0,
+        "unit": "%",
+        "range": "AUTO",
+        "hold": false,
+        "port": "duty_cycle",
+        "special": "DU",
+        "val2": "0.000",
+        "unit2": "Hz",
+        "id2": 1
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 Inrush with nothing in the jaws, after a remote Inrush in AC A. Not compared with the LCD. (cms101/key_inrush)'",
+      "hex": "E2 00 F0 00 00 00 A3 01 F0 00 00 00 00 00 02",
+      "expected": {
+        "dval": 0.0,
+        "unit": "A",
+        "range": "MANU",
+        "hold": false,
+        "port": "current.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 AC V, after a remote Select in DC V. Not compared with the LCD. (cms101/key_select)'",
+      "hex": "64 00 F0 00 00 00 A2 01 F0 00 00 00 04 00 00",
+      "expected": {
+        "dval": 0.0,
+        "unit": "V",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
     }
   ]
 }

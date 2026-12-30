@@ -30,7 +30,7 @@ sources:
 # the readings dmm-tools' tests give them; the VC871's sub-display rule is
 # not used by them (no REL/MIN/MAX). Then 22 UT217A (CMS061) frames whose
 # readings the meter's LCD confirmed; it sends model code 61 and NCV with
-# decimal code 1.
+# decimal code 1. Last 4 frames of a CMS101, not compared with its LCD.
 vectors:
   - source_line: "VC871 Capacitance UL MF (§14.5 frame 1)"
     bytes: 76 01 F0 F6 00 00 A1 09 F0 F6 00 00 04 00 00
@@ -234,3 +234,21 @@ vectors:
     bytes: 61 03 F0 04 00 00 A3 01 F0 00 00 00 04 00 00
     reading: {value: "----", unit: "", range_mode: "auto", shown: "none"}
     expect: {special: "NCV"}
+  # An OWON CMS101 over Bluetooth, 2026-12-27 (dmm-tools issue #45,
+  # @valiant8086, tests/golden/cms101): not compared with the meter's LCD.
+  - source_line: "CMS101 Inrush entered from Hz/A: Hz stays the main reading, AC A the sub-value. Not compared with the LCD. (cms101/inrush_from_hz)"
+    bytes: A2 11 F0 00 00 00 E2 10 F0 00 00 00 00 00 02
+    reading: {value: "0.00", unit: "Hz", range_mode: "manual"}
+    expect: {special: "HZ", val2: "0.00", unit2: "A", id2: 1}
+  - source_line: "CMS101 Duty with Hz as the sub-value, after a remote Hz/Duty in Hz. Not compared with the LCD. (cms101/key_hz_duty)"
+    bytes: E1 11 F0 00 00 00 A3 11 F0 00 00 00 04 00 00
+    reading: {value: "0.0", unit: "%", range_mode: "auto"}
+    expect: {special: "DU", val2: "0.000", unit2: "Hz", id2: 1}
+  - source_line: "CMS101 Inrush with nothing in the jaws, after a remote Inrush in AC A. Not compared with the LCD. (cms101/key_inrush)"
+    bytes: E2 00 F0 00 00 00 A3 01 F0 00 00 00 00 00 02
+    reading: {value: "0.00", unit: "A", range_mode: "manual"}
+    expect: {special: "AC"}
+  - source_line: "CMS101 AC V, after a remote Select in DC V. Not compared with the LCD. (cms101/key_select)"
+    bytes: 64 00 F0 00 00 00 A2 01 F0 00 00 00 04 00 00
+    reading: {value: "0.0000", unit: "V", range_mode: "auto"}
+    expect: {special: "AC"}

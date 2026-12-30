@@ -11,7 +11,8 @@ sources:
 # AB CD, a 16-bit LE length (payload + 2), the payload, a 16-bit LE sum of
 # the length bytes and the payload (§3). Payload type 0x02 is a measurement
 # (§5): misc (bits 1-2 aux present, 4-6 format 0 normal, 1 REL, 2 MIN/MAX,
-# 4 PEAK, 7 HOLD), misc2 (bit 0 AUTO), mode word LE (family in the high
+# 4 PEAK, 7 HOLD), misc2 (bit 0 AUTO, 4 COMP, 5 recording: then the main value
+# and four uint32, no aux, but for MIN/MAX and COMP), mode word LE (family in the high
 # byte, §6), range, then the values - float32 LE in the displayed unit, a
 # precision byte (bit 0 OL, bit 1 -OL, both over 0.0 no reading, bits 4-7
 # decimals) and an 8-byte unit string (§8: VDC, mVac+dc, k~ = kOhm, B0 43 =
@@ -77,3 +78,11 @@ vectors:
     bytes: AB CD 3B 00 02 1E 00 12 31 01 6F 12 83 BB 40 56 44 43 00 40 00 00 00 67 12 37 3B 40 56 44 43 00 00 9B D7 0F 35 EB 9C BA 40 56 44 43 00 00 2B 64 63 A2 E3 37 BE 56 44 43 00 00 00 00 00 20 0F
     reading: {value: "-0.0040", unit: "V", range_mode: "manual"}
     expect: {special: "DC", val2: "0.0028", unit2: "V", id2: 1}
+  - source_line: "V AC while the meter records (misc2 bit 5): the elapsed and remaining time, the samples and the start behind the value are no values (dmm-tools spec §5.5, from UNI-T's software; synthetic)"
+    bytes: AB CD 25 00 02 0E 21 21 11 03 00 80 66 43 10 56 41 43 00 00 00 00 00 10 0E 00 00 10 0E 00 00 D0 02 00 00 21 4C 9E 6B 22 05
+    reading: {value: "230.5", unit: "V", range_mode: "auto"}
+    expect: {special: "AC", val2: "", val3: ""}
+  - source_line: "V DC in REL while the meter records: the relative value alone (synthetic)"
+    bytes: AB CD 25 00 02 1E 21 12 31 01 00 00 80 3E 40 56 44 43 00 00 00 00 00 10 0E 00 00 10 0E 00 00 D0 02 00 00 21 4C 9E 6B 09 05
+    reading: {value: "0.2500", unit: "V", range_mode: "auto"}
+    expect: {special: "DC", relative: true, val2: "", val3: ""}

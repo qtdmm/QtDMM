@@ -184,6 +184,35 @@
         "unit2": "V",
         "id2": 1
       }
+    },
+    {
+      "comment": "[reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: from UNI-T's PC software and community work, confirmed on two meters, issue #5 and PR #8)] 'V AC while the meter records (misc2 bit 5): the elapsed and remaining time, the samples and the start behind the value are no values (dmm-tools spec §5.5, from UNI-T's software; synthetic)'",
+      "hex": "AB CD 25 00 02 0E 21 21 11 03 00 80 66 43 10 56 41 43 00 00 00 00 00 10 0E 00 00 10 0E 00 00 D0 02 00 00 21 4C 9E 6B 22 05",
+      "expected": {
+        "dval": 230.5,
+        "unit": "V",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC",
+        "val2": "",
+        "val3": ""
+      }
+    },
+    {
+      "comment": "[reverse-engineered-protocol.md (dmm-tools, GPL-3.0-or-later: from UNI-T's PC software and community work, confirmed on two meters, issue #5 and PR #8)] 'V DC in REL while the meter records: the relative value alone (synthetic)'",
+      "hex": "AB CD 25 00 02 1E 21 12 31 01 00 00 80 3E 40 56 44 43 00 00 00 00 00 10 0E 00 00 10 0E 00 00 D0 02 00 00 21 4C 9E 6B 09 05",
+      "expected": {
+        "dval": 0.25,
+        "unit": "V",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC",
+        "relative": true,
+        "val2": "",
+        "val3": ""
+      }
     }
   ]
 }

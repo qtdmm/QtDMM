@@ -16,7 +16,7 @@ sources:
 # Measurement (§5.1), payload 02, status A (§5.3: bit 0 aux block, 1
 # auto-save and its minutes, 2 low battery - gulux only -, 3 bar float,
 # 4 REL, 5 MAX/MIN running, 6 Peak, 7 HOLD), status B (bit 0 AUTO, 1 the
-# high-voltage alarm, bits 6/5: 10 MAX, 01 AVG, 11 MIN), mode (§6: 01 LoZ,
+# high-voltage alarm, bits 6/5: 01 MAX, 10 AVG, 11 MIN), mode (§6: 01 LoZ,
 # 02-04 V DC/AC/AC+DC, 05-07 mV, 08/09 C/F, 0A Ohm, 0B capacitance,
 # 0C continuity, 0D diode, 0E nS, 0F Hz, 11-19 uA/mA/A, 1A NCV, 1B/1C the
 # 600 A clamp, 1D square wave out, 1E VFC, 1F % of 4-20 mA), range row
@@ -96,10 +96,18 @@ vectors:
     bytes: AB CD 0D 00 02 10 01 02 01 00 00 00 3F 40 00 A2 00
     reading: {value: "0.5000", unit: "V", coupling: DC, range_mode: "auto"}
     expect: {relative: true}
-  - source_line: "MAX shown: status B bit 6 alone"
-    bytes: AB CD 0D 00 02 20 41 02 01 00 00 00 40 40 00 F3 00
+  - source_line: "MAX shown: status B bit 5 alone"
+    bytes: AB CD 0D 00 02 20 21 02 01 00 00 00 40 40 00 D3 00
     reading: {value: "2.0000", unit: "V", coupling: DC, range_mode: "auto"}
-    expect: {max: true, min: false}
+    expect: {max: true, min: false, avg: false}
+  - source_line: "AVG shown: status B bit 6 alone"
+    bytes: AB CD 0D 00 02 20 41 02 01 00 00 C0 3F 40 00 B2 01
+    reading: {value: "1.5000", unit: "V", coupling: DC, range_mode: "auto"}
+    expect: {max: false, min: false, avg: true}
+  - source_line: "Peak MAX: status A bit 6, status B bit 5"
+    bytes: AB CD 0D 00 02 40 21 02 01 00 00 40 40 40 00 33 01
+    reading: {value: "3.0000", unit: "V", coupling: DC, range_mode: "auto"}
+    expect: {max: true, min: false, avg: false}
   - source_line: "MIN shown: status B bits 6 and 5"
     bytes: AB CD 0D 00 02 20 61 02 01 00 00 80 3E 40 00 91 01
     reading: {value: "0.2500", unit: "V", coupling: DC, range_mode: "auto"}
