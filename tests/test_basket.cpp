@@ -489,6 +489,20 @@ int main(int argc, char **argv)
     }
     QString suffix;
     check(PhotoStore::isPhoto(png, &suffix) && suffix == "png" && !PhotoStore::isPhoto("no picture"), "photo: a picture or not");
+    // from the disk whatever Qt reads, from the network what phones make
+    const auto as = [&wide](const char *format)
+    {
+      QByteArray data;
+      QBuffer buffer(&data);
+      buffer.open(QIODevice::WriteOnly);
+      wide.save(&buffer, format);
+      return data;
+    };
+    check(PhotoStore::isPhoto(as("BMP")) && !PhotoStore::isPhonePhoto(as("BMP"))
+            && !PhotoStore::isPhonePhoto("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"9\" height=\"9\"/>")
+            && !PhotoStore::isPhonePhoto("no picture"),
+          "photo: no BMP, no SVG from the network");
+    check(PhotoStore::isPhonePhoto(as("JPEG")) && PhotoStore::isPhonePhoto(png), "photo: a JPEG, a PNG from the network");
     const QDateTime when(QDate(2026, 11, 22), QTime(14, 3, 12));
     QString why;
     const QString first = PhotoStore::save(proj, png, when, &why);

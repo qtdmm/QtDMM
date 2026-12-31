@@ -184,7 +184,8 @@ your LAN or WLAN first; pick the one of the network the phone is in. The
 link is shown below the code too, to type it in. Each time the dialog
 opens the link is a new one with a random key in it, and it stops working
 when the dialog closes; without the key QtDMM sends nothing and takes
-nothing. Only pictures are taken, up to 25 MB each. It is plain HTTP inside
+nothing. Only pictures as phones make them are taken (JPEG, PNG, WebP, HEIC, AVIF),
+up to 25 MB each. It is plain HTTP inside
 your network, nothing goes through the internet.
 
 If the phone cannot open the page: a guest WLAN usually keeps its devices

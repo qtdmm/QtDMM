@@ -26,6 +26,8 @@ public:
 
   /// The folder for downloads: QtDMM's cache folder, "updates".
   static QString defaultFolder();
+  /// The most a release's file may have when latest.json names no size.
+  static constexpr qint64 kMaxSize = 512LL * 1024 * 1024;
 
   /// Starts downloading @p file into @p folder (made when missing; other
   /// files there are removed first: old downloads). One at a time.
@@ -42,6 +44,7 @@ Q_SIGNALS:
 
 private:
   void fail(const QString &error);
+  static QString mismatch();
 
   QNetworkAccessManager *m_net = nullptr;
   QPointer<QNetworkReply> m_reply;

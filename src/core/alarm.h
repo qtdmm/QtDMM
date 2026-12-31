@@ -62,7 +62,7 @@ struct Alarm
 
   QJsonObject toJson() const;
   static Alarm fromJson(const QJsonObject &o);
-  /// toJson() without what only this computer knows: the sounds and the program.
+  /// toJson() without what only this computer knows: the sounds, the program and the scripts.
   QJsonObject toSharedJson() const;
   static QList<Alarm> listFromJson(const QString &json);
   static QString listToJson(const QList<Alarm> &alarms);

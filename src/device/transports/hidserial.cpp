@@ -43,9 +43,10 @@ QString HIDSerialDevice::pathForEntry(const QString &entry)
   return e.contains(' ') ? e.section(' ', -1) : e;
 }
 
-int HIDSerialDevice::unpackReport(Chip chip, const unsigned char *report, int reportLen, unsigned char *out)
+int HIDSerialDevice::unpackReport(Chip chip, const unsigned char *report, int reportLen, unsigned char *out, int outSize)
 {
-  if (reportLen < 1)
+  // no chip puts more into a report than it is long
+  if (reportLen < 1 || reportLen > outSize)
     return -1;
   if (chip == Chip::BU86X)
   {
@@ -342,7 +343,7 @@ void HIDSerialDevice::onReport(const QByteArray &raw)
   qCDebug(lcHid) << "report" << raw.toHex(' ');
   m_reportsSeen++;
   unsigned char payload[64];
-  const int len = unpackReport(m_chip, reinterpret_cast<const unsigned char *>(raw.constData()), raw.size(), payload);
+  const int len = unpackReport(m_chip, reinterpret_cast<const unsigned char *>(raw.constData()), raw.size(), payload, sizeof(payload));
   if (len < 0)
   {
     qWarning() << "HID: malformed report" << raw.toHex(' ');

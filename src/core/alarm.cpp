@@ -82,7 +82,7 @@ QJsonObject Alarm::toJson() const
 QJsonObject Alarm::toSharedJson() const
 {
   QJsonObject o = toJson();
-  for (const char *key : { "sound", "clear-sound", "command", "disconnect" })
+  for (const char *key : { "sound", "clear-sound", "command", "disconnect", "script", "clear-script" })
     o.remove(QLatin1String(key));
   return o;
 }

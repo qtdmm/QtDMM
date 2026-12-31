@@ -40,6 +40,16 @@ bool PhotoStore::isPhoto(const QByteArray &data, QString *suffix)
   return true;
 }
 
+bool PhotoStore::isPhonePhoto(const QByteArray &data)
+{
+  static const QByteArrayList kFormats { "jpeg", "png", "webp", "heic", "heif", "avif" };
+  QBuffer buffer;
+  buffer.setData(data);
+  buffer.open(QIODevice::ReadOnly);
+  // the format by its first bytes; only then more of it is read
+  return kFormats.contains(QImageReader::imageFormat(&buffer).toLower()) && isPhoto(data);
+}
+
 QString PhotoStore::save(const QString &project, const QByteArray &data, const QDateTime &when, QString *error)
 {
   QString suffix;

@@ -17,6 +17,10 @@ namespace PhotoStore
 /// Whether @p data is a picture Qt reads; @p suffix gets its usual suffix
 /// ("jpg", "png" ...).
 bool    isPhoto(const QByteArray &data, QString *suffix = nullptr);
+/// Whether @p data, sent over the network, is a picture as phones make them
+/// (JPEG, PNG, WebP, HEIC, AVIF). Qt reads far more (SVG, TIFF, PSD ...):
+/// their readers get nothing from a stranger.
+bool    isPhonePhoto(const QByteArray &data);
 /// Saves @p data, a picture taken at @p when, in the photos of @p project.
 /// Returns its full path, empty when it is no picture or was not written
 /// (@p error says why).

@@ -1236,7 +1236,9 @@ void MeterController::installScpiSources()
     return out;
   };
   // a client sets what an alarm watches and when it rings; what it does on
-  // this computer (sound, program) stays as it was, a new one beeps
+  // this computer (sound, program, scripts) stays as it was, a new one beeps.
+  // A script would start with its own approval, past the settings for
+  // starting scripts and switching outputs over SCPI
   s.defineAlarm = [this](const QJsonObject &o, bool outputs)
   {
     QList<Alarm> list = m_alarms->alarms();
@@ -1246,6 +1248,8 @@ void MeterController::installScpiSources()
     al.sound = local.sound;
     al.clearSound = local.clearSound;
     al.command = local.command;
+    al.script = local.script;
+    al.clearScript = local.clearScript;
     al.disconnect = local.disconnect;
     // without the permission to switch outputs the switching stays as it was
     if (!outputs)

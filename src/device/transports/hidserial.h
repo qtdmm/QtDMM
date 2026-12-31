@@ -55,9 +55,10 @@ public:
   static Chip chipForEntry(const QString &entry);
   /// The path part of a port entry ("HID 0x1a86:0xe008 /dev/hidraw2" -> "/dev/hidraw2").
   static QString pathForEntry(const QString &entry);
-  /// Extracts the UART bytes of one input report into @p out (at least 63
-  /// bytes); returns the count, -1 for a malformed report. Pure, for tests.
-  static int unpackReport(Chip chip, const unsigned char *report, int reportLen, unsigned char *out);
+  /// Extracts the UART bytes of one input report into @p out, which has room
+  /// for @p outSize; returns the count, -1 for a malformed report or one
+  /// longer than that. Pure, for tests.
+  static int unpackReport(Chip chip, const unsigned char *report, int reportLen, unsigned char *out, int outSize);
   /// The output report(s) that carry @p data to the cable, report id
   /// placeholder included; empty when there is nothing to send.
   static QByteArray packWrite(Chip chip, const QByteArray &data);

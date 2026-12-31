@@ -39,15 +39,15 @@ int main(int argc, char **argv)
   {
     unsigned char out[64];
     const unsigned char r[8] = { 0xf3, 0xb1, 0xb2, 0xb3, 0x00, 0x00, 0x00, 0x00 };
-    int n = HIDSerialDevice::unpackReport(Chip::CH9325, r, 8, out);
+    int n = HIDSerialDevice::unpackReport(Chip::CH9325, r, 8, out, sizeof(out));
     check(n == 3 && out[0] == 0x31 && out[1] == 0x32 && out[2] == 0x33, "CH9325: 3 bytes, top bit stripped");
     const unsigned char empty[8] = { 0xf0, 0, 0, 0, 0, 0, 0, 0 };
-    check(HIDSerialDevice::unpackReport(Chip::CH9325, empty, 8, out) == 0, "CH9325: empty report");
+    check(HIDSerialDevice::unpackReport(Chip::CH9325, empty, 8, out, sizeof(out)) == 0, "CH9325: empty report");
     const unsigned char full[8] = { 0xf7, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86 };
-    n = HIDSerialDevice::unpackReport(Chip::CH9325, full, 8, out);
+    n = HIDSerialDevice::unpackReport(Chip::CH9325, full, 8, out, sizeof(out));
     check(n == 7 && out[6] == 0x06, "CH9325: 7 bytes");
     const unsigned char shortRep[2] = { 0xf3, 0xb1 };
-    check(HIDSerialDevice::unpackReport(Chip::CH9325, shortRep, 2, out) == -1, "CH9325: count beyond report is malformed");
+    check(HIDSerialDevice::unpackReport(Chip::CH9325, shortRep, 2, out, sizeof(out)) == -1, "CH9325: count beyond report is malformed");
   }
 
   // --- 3. CH9329 report: count, then raw bytes (8 bit, no masking) ---
@@ -56,25 +56,25 @@ int main(int argc, char **argv)
     unsigned char r[64];
     memset(r, 0, sizeof r);
     r[0] = 4; r[1] = 0x2b; r[2] = 0x30; r[3] = 0x0d; r[4] = 0x8a;
-    int n = HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out);
+    int n = HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out, sizeof(out));
     check(n == 4 && out[0] == 0x2b && out[3] == 0x8a, "CH9329: 4 raw bytes, top bit kept");
     r[0] = 0;
-    check(HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out) == 0, "CH9329: empty report");
+    check(HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out, sizeof(out)) == 0, "CH9329: empty report");
     r[0] = 63;
     for (int i = 1; i <= 63; ++i) r[i] = static_cast<unsigned char>(i);
-    n = HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out);
+    n = HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out, sizeof(out));
     check(n == 63 && out[62] == 63, "CH9329: full 63-byte report");
     r[0] = 64;
-    check(HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out) == -1, "CH9329: count 64 is malformed");
+    check(HIDSerialDevice::unpackReport(Chip::CH9329, r, 64, out, sizeof(out)) == -1, "CH9329: count 64 is malformed");
     r[0] = 10;
-    check(HIDSerialDevice::unpackReport(Chip::CH9329, r, 5, out) == -1, "CH9329: count beyond report is malformed");
+    check(HIDSerialDevice::unpackReport(Chip::CH9329, r, 5, out, sizeof(out)) == -1, "CH9329: count beyond report is malformed");
   }
 
   // --- 3b. CP2110: same data layout, plus the UART_CONFIG feature report ---
   {
     unsigned char out[64];
     unsigned char r[64] = { 3, 0x41, 0x42, 0x43 };
-    check(HIDSerialDevice::unpackReport(Chip::CP2110, r, 64, out) == 3 && out[2] == 0x43, "CP2110: count byte then data");
+    check(HIDSerialDevice::unpackReport(Chip::CP2110, r, 64, out, sizeof(out)) == 3 && out[2] == 0x43, "CP2110: count byte then data");
     const QByteArray cfg = HIDSerialDevice::cp2110ConfigReport(19200, 7, 2, 1);
     check(cfg.toHex(' ') == "50 00 00 4b 00 02 00 02 00", "CP2110 config 19200 7O1: " + cfg.toHex(' '));
     const QByteArray cfg2 = HIDSerialDevice::cp2110ConfigReport(2400, 8, 0, 2);
@@ -86,8 +86,12 @@ int main(int argc, char **argv)
   {
     unsigned char out[64];
     const unsigned char r[8] = { 0x86, 0x86, 0x86, 0x86, 0x11, 0x22, 0x33, 0x44 };
-    check(HIDSerialDevice::unpackReport(Chip::BU86X, r, 8, out) == 8 && out[0] == 0x86 && out[7] == 0x44, "BU-86X: whole report is data");
-    check(HIDSerialDevice::unpackReport(Chip::BU86X, r, 3, out) == 3, "BU-86X: short report");
+    check(HIDSerialDevice::unpackReport(Chip::BU86X, r, 8, out, sizeof(out)) == 8 && out[0] == 0x86 && out[7] == 0x44, "BU-86X: whole report is data");
+    check(HIDSerialDevice::unpackReport(Chip::BU86X, r, 3, out, sizeof(out)) == 3, "BU-86X: short report");
+    unsigned char small[4];
+    check(HIDSerialDevice::unpackReport(Chip::BU86X, r, 8, small, sizeof(small)) == -1
+            && HIDSerialDevice::unpackReport(Chip::CH9329, r, 8, small, 0) <= 0,
+          "a report longer than the room for it is refused");
     const QByteArray req = QByteArray::fromHex("008666");
     check(HIDSerialDevice::packWrite(Chip::BU86X, req).toHex(' ') == "00 00 86 66", "BU-86X write: id placeholder + data");
     const QByteArray w9329 = HIDSerialDevice::packWrite(Chip::CH9329, QByteArray("D\n"));
@@ -126,7 +130,7 @@ int main(int argc, char **argv)
       unsigned char out[64];
       const int len = HIDSerialDevice::unpackReport(HIDSerialDevice::chipFromName(t["chip"].toString()),
                                                     reinterpret_cast<const unsigned char *>(report.constData()),
-                                                    report.size(), out);
+                                                    report.size(), out, sizeof(out));
       const QString label = QString("unpack %1 %2 (%3)").arg(t["chip"].toString(), t["report"].toString(), t["why"].toString());
       if (t["expect"].isNull())
         check(len == -1, label + ": malformed expected");

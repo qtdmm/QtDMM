@@ -371,7 +371,8 @@ void MainWindow::exportDialogFor(int view, GraphView *graphView)
   const GraphView *fileView = graphView && graphView->showsFile() ? graphView
                               : pictureGraph() && pictureGraph()->showsFile() ? pictureGraph() : nullptr;
   const QPointer<MeterController> lead = m_session->lead();
-  RecordingStore *store = fileView ? fileView->graph()->store() : lead ? lead->recorder() : nullptr;
+  // it may go while the dialog is open: a SCPI client closes its device
+  const QPointer<RecordingStore> store = fileView ? fileView->graph()->store() : lead ? lead->recorder() : nullptr;
   if (store)
     dlg.setNote(store->note());
   if (dlg.exec() != QDialog::Accepted)

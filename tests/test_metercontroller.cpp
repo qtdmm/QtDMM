@@ -65,19 +65,29 @@ int main(int argc, char **argv)
     local.name = "hot";
     local.sound = "/home/x/ring.wav";
     local.command = "notify-send hot";
+    local.script = "own/heater_off";
+    local.clearScript = "own/heater_on";
     ctl.setAlarms({ local });
     QList<QList<Alarm>> changed;
     auto conn = QObject::connect(&ctl, &MeterController::alarmsChanged, [&](const QList<Alarm> &l) { changed << l; });
     const QString all = query("QTDMM:ALAR:DEF?");
-    check(all.startsWith("[{") && all.contains("\"hot\"") && !all.contains("ring") && !all.contains("notify"),
-          "ALAR:DEF?: the alarms without sound and program: " + all);
+    check(all.startsWith("[{") && all.contains("\"hot\"") && !all.contains("ring") && !all.contains("notify")
+          && !all.contains("heater"),
+          "ALAR:DEF?: the alarms without sound, program and scripts: " + all);
     send(R"(QTDMM:ALARm:DEFine {"name":"hot","condition":"above","a":60,"command":"rm -rf x","sound":"/evil.wav","message":"a\u0022b;c"})");
-    send(R"(QTDMM:ALAR:DEF {"name":"cold","condition":"below","a":-5})");
+    send(R"(QTDMM:ALAR:DEF {"name":"cold","condition":"below","a":-5,"script":"own/evil","clear-script":"own/evil"})");
     const QList<Alarm> &now = ctl.alarms()->alarms();
     check(changed.size() == 2 && now.size() == 2 && now[0].condition == Alarm::Above && now[0].a == 60
             && now[0].message == "a\"b;c" && now[0].command == "notify-send hot" && now[0].sound == "/home/x/ring.wav"
             && now[1].name == "cold" && now[1].command.isEmpty() && now[1].sound == "beep",
           "ALAR:DEF: changed and added, sound and program stay local");
+    // a script would run with its own approval, past "start scripts" and "switch outputs"
+    check(now.size() == 2 && now[0].script == "own/heater_off" && now[0].clearScript == "own/heater_on"
+            && now[1].script.isEmpty() && now[1].clearScript.isEmpty(),
+          "ALAR:DEF: left out the scripts stay, a client sets none");
+    send(R"(QTDMM:ALAR:DEF {"name":"hot","condition":"above","a":60,"script":"own/evil","clear-script":""})");
+    check(ctl.alarms()->alarms().value(0).script == "own/heater_off" && ctl.alarms()->alarms().value(0).clearScript == "own/heater_on",
+          "ALAR:DEF: nor changes one");
     check(query(R"(QTDMM:ALAR:DEF? "cold")").contains("\"below\""), "ALAR:DEF? \"cold\": the one");
     send("QTDMM:ALAR:DEF {\"condition\":\"below\"}");
     check(query("SYST:ERR?").startsWith("-224"), "ALAR:DEF without a name: -224");

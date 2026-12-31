@@ -285,7 +285,8 @@ int GraphWidget::addNote(qint64 t, const QString &title, const QString &note, co
 int GraphWidget::askNote(qint64 t)
 {
   qint64 shift = 0;
-  RecordingStore *store = noteStore(&shift);
+  // its device may be closed while the dialog is open (a SCPI client)
+  const QPointer<RecordingStore> store = noteStore(&shift);
   if (!store)
     return -1;
   const qint64 at = t < 0 ? store->markTime() : qBound(store->origin(), t - shift, qMax(store->origin(), store->duration()));

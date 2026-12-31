@@ -1868,6 +1868,22 @@ static void testMarks()
     check(graph.markCount() == 2 && graph.markName(0) == "Alarm Peak", "removeMark(): the note is gone");
     QObject::disconnect(heard);
   }
+  // the recording goes while the dialog is open (a SCPI client closes the device)
+  {
+    GraphWidget other;
+    auto gone = std::make_unique<RecordingStore>();
+    other.setStore(gone.get());
+    QTimer::singleShot(0, &other, [&gone]
+    {
+      auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+      if (!dialog)
+        return;
+      dialog->findChild<QLineEdit *>()->setText("Late");
+      gone.reset();
+      dialog->accept();
+    });
+    check(other.askNote(0) == -1 && !gone, "askNote(): the recording closed meanwhile, no note");
+  }
   check(graph.timeBar()->findChild<QToolButton *>("ui_graphNoteButton") != nullptr, "the time bar has the note button");
 
   // a mark that comes before the note while it is dragged: the drag keeps its note
