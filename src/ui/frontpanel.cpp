@@ -232,11 +232,6 @@ PsuFrontPanel *FrontPanel::supplyPanel() const
   return qobject_cast<PsuFrontPanel *>(m_output);
 }
 
-GenFrontPanel *FrontPanel::generatorPanel() const
-{
-  return qobject_cast<GenFrontPanel *>(m_output);
-}
-
 void FrontPanel::setMeasurementOnly(bool only)
 {
   m_measurementOnly = only;

@@ -71,10 +71,6 @@ public:
   const BlockElement *fieldAt(QPointF pos) const;
   /// Where a value block plugged into input name sits (item coordinates).
   QPointF inputPoint(const QString &name) const;
-  /// Where the first block of statement input name sits (item coordinates).
-  QPointF statementPoint(const QString &name) const;
-
-  void setHighlighted(bool on);
 
   /// The text shown for a field (dropdown: the option's label).
   static QString fieldText(const Block *block, const BlockElement &e);
@@ -88,5 +84,4 @@ private:
   QVector<Part> m_parts;
   QPainterPath m_path;
   qreal m_w = 0, m_h = 0;
-  bool m_highlighted = false;
 };

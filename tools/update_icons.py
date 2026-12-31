@@ -32,9 +32,9 @@ NAMES = [
     "help-about", "help-contents", "help-whatsthis", "list-add", "list-remove",
     "measure", "media-playback-stop", "media-record", "network-connect",
     "network-disconnect", "network-server", "network-wired", "notifications",
-    "office-chart-line", "preferences-desktop-theme-global", "system-run", "table",
+    "office-chart-line", "system-run", "table",
     # the tiles of the assistant "Add device"
-    "code-function", "drive-removable-media-usb", "preferences-system-bluetooth", "window-new",
+    "drive-removable-media-usb", "preferences-system-bluetooth",
     # the device sidebar
     "view-sidetree",
     # the toolbar (26.2): export/import, clear the graph, reset min/max
@@ -65,7 +65,6 @@ OXYGEN_ALIAS = {
     "edit-clear-history": "edit-clear",   # the broom; Oxygen's own is an hourglass
     "help-whatsthis": "help-contextual",
     "notifications": "preferences-desktop-notification",
-    "preferences-desktop-theme-global": "preferences-desktop-theme",
     "table": "view-list-details",
 }
 OXYGEN_SIZES = [16, 22, 32, 48]

@@ -105,12 +105,3 @@ private:
   bool            m_changedOutside = false;
   bool            m_existing = false;         ///< a node set up before, not a new one   ///< trusted once, changed since   ///< a project's script not trusted yet
 };
-
-/// ScriptNodeEditor in a dialog of its own.
-class ScriptNodeDlg : public NodeDlg
-{
-  Q_OBJECT
-public:
-  explicit ScriptNodeDlg(QWidget *parent = nullptr);
-  ScriptNodeEditor *scriptEditor() const;
-};

@@ -98,7 +98,6 @@ public:
   /// device's entry (RelayCard::settingsJson()); given to the card now and
   /// to one made later (another model chosen).
   void                    setRelaySettings(const QJsonObject &settings);
-  QJsonObject             relaySettings() const { return m_relaySettings; }
   /// An output of it was asked off and the device has not confirmed it:
   /// closing it now would drop the command.
   bool                    offPending() const;
@@ -153,10 +152,6 @@ public:
   /// own (SCPI INITiate) goes there through recordingRequested(). One not
   /// saved yet does not stop a start - nobody to ask - and is overwritten.
   void        setFollowsWindow(bool follows) { m_followsWindow = follows; }
-  bool        followsWindow() const { return m_followsWindow; }
-  /// A start or stop from elsewhere (DeviceSession: a meter without a
-  /// window was started): recordingRequested(), as an alarm's.
-  void        requestRecording(bool start) { Q_EMIT recordingRequested(start); }
   /// The folder QTDMM:RECord:SAVE writes into (Documents/QtDMM at first).
   void        setSaveDir(const QString &dir) { m_saveDir = dir; }
   /// Writes the recording to @p name in that folder (SCPI QTDMM:RECord:SAVE):
@@ -255,7 +250,6 @@ public:
   /// Which value of the meter the min/max memory follows (Reading::id; the
   /// main value, 0, at first): the LCD's primary value. Another one clears it.
   void        setMinMaxValue(int id);
-  int         minMaxValue() const { return m_minMaxId; }
   double      minimum() const { return m_minMax.minimum(); }
   double      maximum() const { return m_minMax.maximum(); }
   /// The min/max memory of value @p id of its own (SCPI CALCulate:AVERage

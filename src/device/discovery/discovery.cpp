@@ -69,15 +69,6 @@ QStringList Families::models(FrameFormat::DataFormat format, bool serial)
   return likeliestFirst(out, QString());
 }
 
-QStringList Families::vendorModels(const QString &vendor)
-{
-  QStringList out;
-  for (const DmmDecoder::DMMInfo &m : DmmDecoder::getDeviceConfigurations())
-    if (m.vendor == vendor && m.baud > 0)
-      out << m.name;
-  return likeliestFirst(out, QString());
-}
-
 QStringList Families::preferByName(QStringList models, const QString &deviceName)
 {
   // the model the device names itself ("BENNING MM10-1" is "BENNING MM 10-1 *",

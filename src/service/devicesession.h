@@ -91,7 +91,6 @@ public:
   /// questions; none set, the session starts and stops at once.
   void        setRecordingRequests(std::function<void(bool start)> handler) { m_requests = std::move(handler); }
   void        setRecordingSetup(const RecordingStore::Setup &setup);
-  const RecordingStore::Setup &recordingSetup() const { return m_setup; }
   /// The meter whose store leads: the recording's while one runs, else the
   /// one of the trigger value, else the first opened; null with none.
   MeterController *lead() const;

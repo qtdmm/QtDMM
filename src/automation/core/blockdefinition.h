@@ -51,7 +51,6 @@ struct BlockDefinition
     return !type.isEmpty();
   }
   const BlockElement *element(const QString &name) const;
-  bool hasStatementInputs() const;
 
   static BlockDefinition fromJson(const QJsonObject &o);
 };

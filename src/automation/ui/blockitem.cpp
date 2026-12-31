@@ -296,7 +296,7 @@ void BlockItem::paint(QPainter *p, const QStyleOptionGraphicsItem *, QWidget *)
         break;
     }
   }
-  if (m_highlighted || isSelected())
+  if (isSelected())
   {
     p->setBrush(Qt::NoBrush);
     p->setPen(QPen(highlightColour(), 2.5));
@@ -318,21 +318,4 @@ QPointF BlockItem::inputPoint(const QString &name) const
     if (part.element->kind == BlockElement::Input && part.element->name == name)
       return part.rect.topLeft() + QPointF(TabW, 0);
   return {};
-}
-
-QPointF BlockItem::statementPoint(const QString &name) const
-{
-  for (const Part &part : m_parts)
-    if (part.element->kind == BlockElement::Statements && part.element->name == name)
-      return part.rect.topLeft();
-  return {};
-}
-
-void BlockItem::setHighlighted(bool on)
-{
-  if (m_highlighted != on)
-  {
-    m_highlighted = on;
-    update();
-  }
 }

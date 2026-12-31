@@ -20,8 +20,6 @@ QLocale locale();
 double toDouble(QString text, bool *ok = nullptr);
 /// every QDoubleSpinBox of the application: shows a point, takes a comma as one
 void install(QApplication *app);
-/// a field of its own: a typed comma becomes a point
-void acceptComma(QWidget *widget);
 }
 
 /// QDoubleValidator with the point, a comma is turned into one

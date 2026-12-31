@@ -108,11 +108,6 @@ bool PhotoCamera::supported()
 #endif
 }
 
-int PhotoCamera::cameraCount() const
-{
-  return m_choice->count();
-}
-
 void PhotoCamera::setActive(bool on)
 {
   m_wanted = on;

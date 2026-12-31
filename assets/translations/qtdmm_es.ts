@@ -13681,14 +13681,6 @@ print() va a la consola de scripts.</translation>
     </message>
 </context>
 <context>
-    <name>ScriptNodeDlg</name>
-    <message>
-        <location filename="../../src/ui/dialogs/scriptnodedlg.cpp" line="339"/>
-        <source>Logic node</source>
-        <translation>Nodo lógico</translation>
-    </message>
-</context>
-<context>
     <name>ScriptNodeEditor</name>
     <message>
         <location filename="../../src/ui/dialogs/scriptnodedlg.cpp" line="32"/>
