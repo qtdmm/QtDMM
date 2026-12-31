@@ -32,8 +32,6 @@ public:
 
   /// Built with Qt Multimedia.
   static bool supported();
-  /// How many cameras the system has.
-  int         cameraCount() const;
   /// Starts (true) or stops the camera chosen.
   void        setActive(bool on);
   bool        isActive() const;

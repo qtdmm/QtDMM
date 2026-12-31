@@ -13670,14 +13670,6 @@ print() va dans la console des scripts.</translation>
     </message>
 </context>
 <context>
-    <name>ScriptNodeDlg</name>
-    <message>
-        <location filename="../../src/ui/dialogs/scriptnodedlg.cpp" line="339"/>
-        <source>Logic node</source>
-        <translation>Nœud logique</translation>
-    </message>
-</context>
-<context>
     <name>ScriptNodeEditor</name>
     <message>
         <location filename="../../src/ui/dialogs/scriptnodedlg.cpp" line="32"/>

@@ -63,12 +63,6 @@ QDoubleSpinBox *PsuFrontPanel::ovpBox(int ch) const
   return s ? s->ovp : nullptr;
 }
 
-QDoubleSpinBox *PsuFrontPanel::ocpBox(int ch) const
-{
-  const Strip *s = strip(ch);
-  return s ? s->ocp : nullptr;
-}
-
 RotaryKnob *PsuFrontPanel::knob(int ch) const
 {
   const Strip *s = strip(ch);

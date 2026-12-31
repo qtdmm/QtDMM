@@ -334,15 +334,3 @@ void ScriptNodeEditor::validate()
   m_status->setVisible(!why.isEmpty());
   setValid(why.isEmpty());
 }
-
-ScriptNodeDlg::ScriptNodeDlg(QWidget *parent) :
-  NodeDlg(new ScriptNodeEditor, tr("Logic node"), parent)
-{
-  setObjectName("ui_scriptNodeDlg");
-  resize(640, 620);
-}
-
-ScriptNodeEditor *ScriptNodeDlg::scriptEditor() const
-{
-  return static_cast<ScriptNodeEditor *>(editor());
-}

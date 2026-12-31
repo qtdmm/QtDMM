@@ -76,9 +76,7 @@ public:
   /// "duty" (generator), "current", "voltage", "resistance", "power" (the
   /// setpoint of that mode of a load: it does not change the load's mode)
   QString quantity() const { return m_quantity; }
-  /// The quantities a target can take, for the dialog.
-  static QStringList supplyQuantities();
-  static QStringList generatorQuantities();
+  /// The quantities a load can take, for the dialog.
   static QStringList loadQuantities();
   /// @p quantity's unit ("V", "A", "Hz", "Vpp", "%", "Ω", "W").
   static QString unitOf(const QString &quantity);

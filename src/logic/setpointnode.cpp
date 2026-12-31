@@ -72,16 +72,6 @@ SetpointNode::~SetpointNode()
   unbind();
 }
 
-QStringList SetpointNode::supplyQuantities()
-{
-  return { QStringLiteral("voltage"), QStringLiteral("current") };
-}
-
-QStringList SetpointNode::generatorQuantities()
-{
-  return { QStringLiteral("frequency"), QStringLiteral("amplitude"), QStringLiteral("offset"), QStringLiteral("duty") };
-}
-
 QStringList SetpointNode::loadQuantities()
 {
   return { QStringLiteral("current"), QStringLiteral("voltage"), QStringLiteral("resistance"), QStringLiteral("power") };

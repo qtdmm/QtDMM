@@ -87,12 +87,9 @@ public:
   /// the window when that lies further.
   qint64           from() const;
   qint64           to() const;
-  qint64           columnMs() const { return m_columnMs; }
   /// The column that holds @p t, nullptr outside the strip.
   const Column    *column(qint64 t) const;
   int              columnCount() const { return int(m_columns.size()); }
-  /// How often the columns were counted anew.
-  int              rebuilds() const { return m_rebuilds; }
   double           xOf(qint64 t) const;
   qint64           timeAt(double x) const;
   /// @}
@@ -127,7 +124,6 @@ private:
   QVector<Column>  m_columns;
   qint64           m_firstColumn = 0;   ///< the index of m_columns[0], counted from the start
   qint64           m_columnMs = 1;
-  int              m_rebuilds = 0;
   qint64           m_viewStart = 0;
   qint64           m_viewWidth = 0;
   QBrush           m_background;

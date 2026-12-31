@@ -151,7 +151,6 @@ static void addReading(GraphMinimap::Column &c, const RawPoint &p)
 
 void GraphMinimap::rebuild()
 {
-  m_rebuilds++;
   m_columnMs = neededColumnMs();
   m_columns.clear();
   m_firstColumn = from() / m_columnMs;

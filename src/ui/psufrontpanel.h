@@ -52,7 +52,6 @@ public:
   /// Shows the OVP/OCP thresholds; nullptr when the supply has none.
   QToolButton  *protectionKey() const { return m_protection; }
   QDoubleSpinBox *ovpBox(int ch) const;
-  QDoubleSpinBox *ocpBox(int ch) const;
 
 protected:
   void          rebuild() override;

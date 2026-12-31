@@ -125,7 +125,6 @@ public:
   /// control may switch outputs", off by default). Off, they are refused
   /// with -203; switching off and QTDMM:OUTPut:ALL:OFF always work.
   void setOutputControl(bool allowed) { m_outputControl = allowed; }
-  bool outputControl() const { return m_outputControl; }
   /// The user's emergency off: until unlockRemote() the clients set and
   /// switch on nothing and start no scripts, whatever the settings say,
   /// alarms switch off only (DeviceSession) and the scripts they start may

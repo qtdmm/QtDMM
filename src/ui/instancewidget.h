@@ -89,9 +89,6 @@ public:
   /// The settings dialog: its pages hold what MainWindow reads (the window
   /// at exit, the analog meter's style, the shown display, the keys).
   SettingsDialog *settingsDialog() const { return m_configDlg; }
-  /// The active device (MainWindow), the one the settings' Alarms page
-  /// shows first: its source.
-  void        setActiveSource(const QString &source) { m_activeSource = source; }
   /// The settings' Alarms page with the alarms of the meter @p source
   /// (MeterController::source()).
   void        openAlarms(const QString &source);
@@ -232,7 +229,6 @@ protected:
   SettingsDialog  *m_configDlg;
   qtdmm::PrintDlg *m_printDlg;
   QPrinter    m_printer;
-  QString     m_activeSource;   ///< setActiveSource()
   bool        m_consoleLogging = false;   ///< setConsoleLogging()
   QStringList m_consoleOnly;
   void        applyConsoleLogging(MeterController *ctl) const;

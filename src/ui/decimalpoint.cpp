@@ -73,11 +73,6 @@ void DecimalPoint::install(QApplication *app)
   app->installEventFilter(new SpinBoxes(app));
 }
 
-void DecimalPoint::acceptComma(QWidget *widget)
-{
-  widget->installEventFilter(new CommaToPoint(widget));
-}
-
 DecimalValidator::DecimalValidator(QObject *parent) : QDoubleValidator(parent)
 {
   setNotation(QDoubleValidator::StandardNotation);

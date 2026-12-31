@@ -13685,14 +13685,6 @@ print() trafia do konsoli skryptów.</translation>
     </message>
 </context>
 <context>
-    <name>ScriptNodeDlg</name>
-    <message>
-        <location filename="../../src/ui/dialogs/scriptnodedlg.cpp" line="339"/>
-        <source>Logic node</source>
-        <translation>Węzeł logiczny</translation>
-    </message>
-</context>
-<context>
     <name>ScriptNodeEditor</name>
     <message>
         <location filename="../../src/ui/dialogs/scriptnodedlg.cpp" line="32"/>

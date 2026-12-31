@@ -75,15 +75,6 @@ const BlockElement *BlockDefinition::element(const QString &name) const
   return nullptr;
 }
 
-bool BlockDefinition::hasStatementInputs() const
-{
-  for (const auto &row : rows)
-    for (const auto &e : row)
-      if (e.kind == BlockElement::Statements)
-        return true;
-  return false;
-}
-
 BlockDefinition BlockDefinition::fromJson(const QJsonObject &o)
 {
   BlockDefinition d;
