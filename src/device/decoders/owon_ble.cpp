@@ -373,6 +373,17 @@ std::optional<DmmDecoder::DmmResponse> DecoderOwon15::decode(const QByteArray &d
     fill(sub, subGear, word24(data, 9), follows ? function : int((subGear >> 6) & 0x1F), status);
     if (follows)
       sub.name = rel ? QCoreApplication::translate("Owon", "Reference") : QCoreApplication::translate("Owon", "Live");
+    // a CMS keeps the live reading on the main display and shows the
+    // reference, the highest or the lowest below it (spec §9.4)
+    else if (m_cms && int((subGear >> 6) & 0x1F) == function)
+    {
+      if (rel)
+        sub.name = QCoreApplication::translate("Owon", "Reference");
+      else if (status & 0x20)
+        sub.name = QCoreApplication::translate("Owon", "Max");
+      else if (status & 0x10)
+        sub.name = QCoreApplication::translate("Owon", "Min");
+    }
   }
   return m_result;
 }
@@ -411,5 +422,8 @@ bool DecoderOwon15::hasKey(const QString &key, const QString &model) const
 
 void DecoderOwon15::setModel(const QString &model)
 {
-  m_subFollowsMain = bareModel(model) == QLatin1String("VC871");
+  static const QStringList cms = { "CMS101", "CMS061", "UT217B", "UT217A" };
+  const QString bare = bareModel(model);
+  m_subFollowsMain = bare == QLatin1String("VC871");
+  m_cms = cms.contains(bare);
 }

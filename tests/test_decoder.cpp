@@ -1462,6 +1462,23 @@ int main(int argc, char **argv)
       ocheck(follows && follows->channels.value(1).special == "DC" && follows->channels.value(1).unit == "V"
                && follows->channels.value(1).val == "2.91" && !follows->channels.value(1).name.isEmpty(),
              "VC871 under REL: the sub-display takes the main function, named");
+      // the CMS clamps: the live reading stays the main one, the sub-display
+      // is named by the key; MIN's bit on the MAX frame, none was captured
+      for (const char *model : { "CMS101 *", "CMS061", "UT217B *", "UT217A" })
+      {
+        o->setModel(model);
+        const auto subOf = [&](const char *hex) { return o->decode(QByteArray::fromHex(hex), 0).value_or(DmmDecoder::DmmResponse()).channels.value(1); };
+        const auto ref = subOf("1b10f00000001b10f0d20400020000");
+        const auto max = subOf("1b10f0a600001b10f0c60000200000");
+        const auto min = subOf("1b10f0a600001b10f0c60000100000");
+        ocheck(ref.name == "Reference" && ref.val == "1.234" && max.name == "Max" && max.val == "0.198" && min.name == "Min",
+               "CMS under REL, MAX and MIN: the sub-display named");
+        ocheck(subOf("a211f08413006410f0150400040000").name.isEmpty() && subOf("2410f0462700a201f0230100060000").name.isEmpty(),
+               "CMS: a sub-display of another function keeps no name");
+      }
+      o->setModel("OW67B *");
+      const auto other = o->decode(QByteArray::fromHex("1b10f0a600001b10f0c60000200000"), 0);
+      ocheck(other && other->channels.value(1).name.isEmpty(), "OW67B under MAX: not named, unknown what it shows");
       o->setModel(QString());
       const QByteArray frame = QByteArray::fromHex("2400f0462780a109f0462780050000");   // DC -1.0054 V, HOLD
       QByteArray filler = frame;

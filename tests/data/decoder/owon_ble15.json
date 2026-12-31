@@ -710,6 +710,99 @@
         "port": "voltage.ac",
         "special": "AC"
       }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 DC mV, leads open. Not compared with the LCD. (cms101/dcmv)'",
+      "hex": "1B 00 F0 A9 00 00 9B 01 F0 00 00 00 04 00 00",
+      "expected": {
+        "dval": 0.00016900000000000002,
+        "unit": "mV",
+        "range": "AUTO",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 AC mV, leads open. Not compared with the LCD. (cms101/acmv)'",
+      "hex": "5A 00 F0 00 00 00 A4 01 F0 A0 02 00 00 00 00",
+      "expected": {
+        "dval": 0.0,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.ac",
+        "special": "AC"
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 DC mV after a remote Hold. Not compared with the LCD. (cms101/key_hold)'",
+      "hex": "1B 00 F0 00 00 00 A2 01 F0 00 00 00 01 00 00",
+      "expected": {
+        "dval": 0.0,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": true,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 DC mV in the 200 mV range after a remote Range. Not compared with the LCD. (cms101/key_range)'",
+      "hex": "1A 00 F0 73 00 00 22 00 F0 00 00 00 00 00 00",
+      "expected": {
+        "dval": 0.00115,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 DC mV after a remote Rel, sub the reference. Not compared with the LCD. (cms101/key_rel)'",
+      "hex": "1B 10 F0 00 00 00 1B 10 F0 D2 04 00 02 00 00",
+      "expected": {
+        "dval": 0.0,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC",
+        "val2": "1.234",
+        "unit2": "mV",
+        "id2": 1
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 DC mV after a remote Max/Min, sub the running maximum. Not compared with the LCD. (cms101/key_minmax)'",
+      "hex": "1A 10 F0 2F 00 00 1A 10 F0 2F 00 00 20 00 00",
+      "expected": {
+        "dval": 0.00047,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC",
+        "val2": "0.47",
+        "unit2": "mV",
+        "id2": 1
+      }
+    },
+    {
+      "comment": "[cms061)] 'CMS101 DC mV under MaxMin, sub the running maximum. Not compared with the LCD. (cms101/maxmin)'",
+      "hex": "1B 10 F0 A6 00 00 1B 10 F0 C6 00 00 20 00 00",
+      "expected": {
+        "dval": 0.00016600000000000002,
+        "unit": "mV",
+        "range": "MANU",
+        "hold": false,
+        "port": "voltage.dc",
+        "special": "DC",
+        "val2": "0.198",
+        "unit2": "mV",
+        "id2": 1
+      }
     }
   ]
 }

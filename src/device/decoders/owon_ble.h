@@ -82,4 +82,5 @@ private:
   /// read as @p function (the VC871's sub-display may take the main one's).
   static void fill(DmmChannel &c, quint32 gear, quint32 v, int function, quint32 status);
   std::atomic<bool> m_subFollowsMain{false};   ///< the VC871 (setModel())
+  std::atomic<bool> m_cms{false};   ///< the CMS101 and CMS061 clamps (setModel())
 };

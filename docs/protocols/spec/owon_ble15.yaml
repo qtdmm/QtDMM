@@ -30,7 +30,9 @@ sources:
 # the readings dmm-tools' tests give them; the VC871's sub-display rule is
 # not used by them (no REL/MIN/MAX). Then 22 UT217A (CMS061) frames whose
 # readings the meter's LCD confirmed; it sends model code 61 and NCV with
-# decimal code 1. Last 4 frames of a CMS101, not compared with its LCD.
+# decimal code 1. Last 11 frames of a CMS101, not compared with its LCD.
+# A CMS shows the live reading above, below it the reference under REL and the
+# running maximum or minimum under MAX or MIN (§9.4; MIN seen once).
 vectors:
   - source_line: "VC871 Capacitance UL MF (§14.5 frame 1)"
     bytes: 76 01 F0 F6 00 00 A1 09 F0 F6 00 00 04 00 00
@@ -252,3 +254,31 @@ vectors:
     bytes: 64 00 F0 00 00 00 A2 01 F0 00 00 00 04 00 00
     reading: {value: "0.0000", unit: "V", range_mode: "auto"}
     expect: {special: "AC"}
+  - source_line: "CMS101 DC mV, leads open. Not compared with the LCD. (cms101/dcmv)"
+    bytes: 1B 00 F0 A9 00 00 9B 01 F0 00 00 00 04 00 00
+    reading: {value: "0.169", unit: "mV", range_mode: "auto"}
+    expect: {special: "DC"}
+  - source_line: "CMS101 AC mV, leads open. Not compared with the LCD. (cms101/acmv)"
+    bytes: 5A 00 F0 00 00 00 A4 01 F0 A0 02 00 00 00 00
+    reading: {value: "0.00", unit: "mV", range_mode: "manual"}
+    expect: {special: "AC"}
+  - source_line: "CMS101 DC mV after a remote Hold. Not compared with the LCD. (cms101/key_hold)"
+    bytes: 1B 00 F0 00 00 00 A2 01 F0 00 00 00 01 00 00
+    reading: {value: "0.000", unit: "mV", range_mode: "manual", flags: [HOLD]}
+    expect: {special: "DC"}
+  - source_line: "CMS101 DC mV in the 200 mV range after a remote Range. Not compared with the LCD. (cms101/key_range)"
+    bytes: 1A 00 F0 73 00 00 22 00 F0 00 00 00 00 00 00
+    reading: {value: "1.15", unit: "mV", range_mode: "manual"}
+    expect: {special: "DC"}
+  - source_line: "CMS101 DC mV after a remote Rel, sub the reference. Not compared with the LCD. (cms101/key_rel)"
+    bytes: 1B 10 F0 00 00 00 1B 10 F0 D2 04 00 02 00 00
+    reading: {value: "0.000", unit: "mV", range_mode: "manual"}
+    expect: {special: "DC", val2: "1.234", unit2: "mV", id2: 1}
+  - source_line: "CMS101 DC mV after a remote Max/Min, sub the running maximum. Not compared with the LCD. (cms101/key_minmax)"
+    bytes: 1A 10 F0 2F 00 00 1A 10 F0 2F 00 00 20 00 00
+    reading: {value: "0.47", unit: "mV", range_mode: "manual"}
+    expect: {special: "DC", val2: "0.47", unit2: "mV", id2: 1}
+  - source_line: "CMS101 DC mV under MaxMin, sub the running maximum. Not compared with the LCD. (cms101/maxmin)"
+    bytes: 1B 10 F0 A6 00 00 1B 10 F0 C6 00 00 20 00 00
+    reading: {value: "0.166", unit: "mV", range_mode: "manual"}
+    expect: {special: "DC", val2: "0.198", unit2: "mV", id2: 1}

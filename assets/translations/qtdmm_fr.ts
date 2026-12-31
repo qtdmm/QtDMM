@@ -9,23 +9,23 @@
         <translation>LoZ</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="114"/>
-        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="117"/>
+        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="122"/>
+        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="125"/>
         <source>Internal temperature</source>
         <translation>Température interne</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="119"/>
+        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="127"/>
         <source>Battery</source>
         <translation>Batterie</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="121"/>
+        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="129"/>
         <source>Burden voltage</source>
         <translation>Chute de tension</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="175"/>
+        <location filename="../../src/device/decoders/eevblog_121gw.cpp" line="183"/>
         <source>Low-pass</source>
         <translation>Passe-bas</translation>
     </message>
@@ -9927,6 +9927,7 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
     </message>
     <message>
         <location filename="../../src/device/decoders/owon_ble.cpp" line="375"/>
+        <location filename="../../src/device/decoders/owon_ble.cpp" line="381"/>
         <source>Reference</source>
         <translation>Référence</translation>
     </message>
@@ -9934,6 +9935,16 @@ Le multimètre est-il branché et allumé&#xa0;?</translation>
         <location filename="../../src/device/decoders/owon_ble.cpp" line="375"/>
         <source>Live</source>
         <translation>Direct</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/owon_ble.cpp" line="383"/>
+        <source>Max</source>
+        <translation>Max</translation>
+    </message>
+    <message>
+        <location filename="../../src/device/decoders/owon_ble.cpp" line="385"/>
+        <source>Min</source>
+        <translation>Min</translation>
     </message>
 </context>
 <context>
@@ -15986,7 +15997,7 @@ print() va dans la console des scripts.</translation>
         <translation>Boucle 4-20 mA</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut171.cpp" line="208"/>
+        <location filename="../../src/device/decoders/uni_t_ut171.cpp" line="209"/>
         <source>Square wave out</source>
         <translation>Sortie signal carré</translation>
     </message>
@@ -15994,35 +16005,35 @@ print() va dans la console des scripts.</translation>
 <context>
     <name>UT181A</name>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="247"/>
+        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="259"/>
         <source>Reference</source>
         <translation>Référence</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="248"/>
+        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="260"/>
         <source>Absolute</source>
         <translation>Absolue</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="263"/>
+        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="275"/>
         <location filename="../../src/device/decoders/uni_t_ut372d.cpp" line="97"/>
         <source>Max</source>
         <translation>Max</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="264"/>
+        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="276"/>
         <location filename="../../src/device/decoders/uni_t_ut372d.cpp" line="99"/>
         <source>Min</source>
         <translation>Min</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="265"/>
+        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="277"/>
         <location filename="../../src/device/decoders/uni_t_ut372d.cpp" line="101"/>
         <source>Average</source>
         <translation>Moyenne</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="275"/>
+        <location filename="../../src/device/decoders/uni_t_ut181a.cpp" line="287"/>
         <source>Peak min</source>
         <translation>Crête min</translation>
     </message>
