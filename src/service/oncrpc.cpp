@@ -6,6 +6,9 @@
 #include <QPointer>
 #include <QTcpSocket>
 
+#include <algorithm>
+#include <numeric>
+
 // ---------------------------------------------------------------- dispatcher
 
 QByteArray RpcDispatcher::handle(const QByteArray &callMsg, quint64 conn) const
@@ -293,6 +296,12 @@ void TcpRpcServer::close()
     if (!served)
       s->deleteLater();
   }
+}
+
+qint64 TcpRpcServer::bytesWaiting() const
+{
+  const auto sockets = m_server.findChildren<QTcpSocket *>(Qt::FindDirectChildrenOnly);
+  return std::accumulate(sockets.cbegin(), sockets.cend(), qint64(0), [](qint64 sum, const QTcpSocket *s) { return sum + s->bytesAvailable(); });
 }
 
 void TcpRpcServer::onNewConnection()

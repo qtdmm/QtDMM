@@ -88,6 +88,8 @@ public:
   quint16 port() const { return m_server.serverPort(); }
   QString errorString() const { return m_server.errorString(); }
   QAbstractSocket::SocketError serverError() const { return m_server.serverError(); }
+  // Bytes received and not read yet, all connections together (for the tests).
+  qint64 bytesWaiting() const;
 
 private:
   void onNewConnection();
