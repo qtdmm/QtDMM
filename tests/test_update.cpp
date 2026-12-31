@@ -31,6 +31,8 @@
 #include <QFile>
 #include <QLabel>
 #include <QPushButton>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 
 /// Takes the URLs the banner opens instead of a browser.
@@ -317,6 +319,28 @@ int main(int argc, char **argv)
           && QDir(UpdateDownload::defaultFolder()).entryList(QDir::Files).isEmpty(),
         "a wrong SHA256: failed, nothing left: " + bar.findChild<QLabel *>()->text());
   check(UpdateCheck::installerArguments().contains("/QTDMMRESTART=1"), "the installer starts QtDMM again");
+  // a server that sends more than the feed says, and goes on: stopped at once
+  {
+    QTcpServer flood;
+    QObject::connect(&flood, &QTcpServer::newConnection, &flood, [&flood]
+    {
+      QTcpSocket *s = flood.nextPendingConnection();
+      s->write("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\n\r\n" + QByteArray(100000, 'x'));
+    });
+    check(flood.listen(QHostAddress::LocalHost), "a server that does not stop");
+    QTemporaryDir into;
+    UpdateDownload download;
+    QString failed;
+    QObject::connect(&download, &UpdateDownload::failed, &download, [&failed](const QString &why) { failed = why; });
+    UpdateFile file;
+    file.url = QUrl(QString("http://127.0.0.1:%1/QtDMM.exe").arg(flood.serverPort()));
+    file.sha256 = sha;
+    file.size = 1000;
+    download.start(file, into.path());
+    check(waitFor([&] { return !failed.isEmpty(); }) && !download.isRunning()
+            && QDir(into.path()).entryList(QDir::Files).isEmpty(),
+          "more than the feed says: stopped, nothing left: " + failed);
+  }
 
   QString restart;
   QObject::connect(&bar, &UpdateBar::restartReady, [&](const QString &path) { restart = path; });

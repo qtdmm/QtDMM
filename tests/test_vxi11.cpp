@@ -10,6 +10,8 @@
 #include <QtCore>
 #include <QtNetwork>
 
+#include <functional>
+
 #include "service/oncrpc.h"
 #include "service/vxi11server.h"
 #include "testutil.h"
@@ -291,9 +293,66 @@ private:
   QLocalServer *m_server = nullptr;
 };
 
+/// A call during which something else happens (as while *OPC? waits).
+class WaitingService : public RpcService
+{
+public:
+  quint32 program() const override { return 0x20000042; }
+  quint32 version() const override { return 1; }
+  RpcStatus call(quint32, XdrReader &, XdrWriter &, quint64) override
+  {
+    if (meanwhile)
+      meanwhile();
+    return RpcStatus::Success;
+  }
+  std::function<void()> meanwhile;
+};
+
+/// What a client sends while its call runs waits in the system or with the
+/// client: it does not fill our memory. Counted on our side: Windows takes
+/// all of it from the client at once.
+static void testFlood()
+{
+  WaitingService service;
+  RpcDispatcher calls;
+  calls.addService(&service);
+  TcpRpcServer server(&calls);
+  check(server.listen(QHostAddress::LocalHost, 0), "a server whose call waits");
+  QTcpSocket client;
+  // more than the system's buffers take (some MB each way)
+  constexpr qint64 kFlood = 64 * 1024 * 1024;
+  qint64 waiting = -1;
+  service.meanwhile = [&client, &server, &waiting]
+  {
+    client.write(QByteArray(kFlood, '\x7f'));
+    // until nothing moves any more
+    qint64 last = 0;
+    for (int same = 0, tries = 0; same < 5 && tries < 40; ++tries)
+    {
+      waitFor([] { return false; }, 100);
+      const qint64 now = server.bytesWaiting();
+      same = now > 0 && now == last ? same + 1 : 0;
+      last = now;
+    }
+    waiting = last;
+  };
+  client.connectToHost(QHostAddress::LocalHost, server.port());
+  waitFor([&] { return client.state() == QAbstractSocket::ConnectedState; });
+  const QByteArray msg = callMessage(1, service.program(), 1, 1, {});
+  XdrWriter w;
+  w.u32(0x80000000u | quint32(msg.size()));
+  w.raw(msg);
+  client.write(w.data());
+  waitFor([&] { return waiting >= 0; }, 10000);
+  check(waiting > 0 && waiting <= 2 * TcpRpcServer::kMaxRecord,
+        QString("the flood does not fill our memory: %1 of %2 KB").arg(waiting >> 10).arg(kFlood >> 10));
+  check(waitFor([&] { return client.state() == QAbstractSocket::UnconnectedState; }), "then read, too long for a call: closed");
+}
+
 int main(int argc, char **argv)
 {
   QCoreApplication app(argc, argv);
+  testFlood();
 
   ScpiEndpoint ep;
   int cleared = 0;

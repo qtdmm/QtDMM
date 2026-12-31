@@ -6,6 +6,9 @@
 #include <QPointer>
 #include <QTcpSocket>
 
+#include <algorithm>
+#include <numeric>
+
 // ---------------------------------------------------------------- dispatcher
 
 QByteArray RpcDispatcher::handle(const QByteArray &callMsg, quint64 conn) const
@@ -250,7 +253,9 @@ private:
         w.raw(reply);
         m_sock->write(w.data());
       }
-      m_in += m_sock->readAll();
+      // one record at most waits here as well: many small calls bring more each
+      if (m_in.size() < 4 + TcpRpcServer::kMaxRecord)
+        m_in += m_sock->readAll();
     }
   }
 
@@ -293,6 +298,12 @@ void TcpRpcServer::close()
   }
 }
 
+qint64 TcpRpcServer::bytesWaiting() const
+{
+  const auto sockets = m_server.findChildren<QTcpSocket *>(Qt::FindDirectChildrenOnly);
+  return std::accumulate(sockets.cbegin(), sockets.cend(), qint64(0), [](qint64 sum, const QTcpSocket *s) { return sum + s->bytesAvailable(); });
+}
+
 void TcpRpcServer::onNewConnection()
 {
   while (QTcpSocket *sock = m_server.nextPendingConnection())
@@ -304,6 +315,8 @@ void TcpRpcServer::onNewConnection()
       continue;
     }
     sock->setSocketOption(QAbstractSocket::LowDelayOption, 1);
+    // what it sends while a call runs waits in the system, not in our memory
+    sock->setReadBufferSize(2 * kMaxRecord);
     // a client that goes away without closing (cable, crash) frees its links in time
     sock->setSocketOption(QAbstractSocket::KeepAliveOption, 1);
     new RpcConnection(sock, m_dispatcher, m_nextConn++); // child of the socket

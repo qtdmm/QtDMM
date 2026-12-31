@@ -52,6 +52,12 @@ void UpdateDownload::start(const UpdateFile &file, const QString &folder)
   m_reply = m_net->get(request);
   connect(m_reply, &QNetworkReply::readyRead, this, [this] {
     const QByteArray chunk = m_reply->readAll();
+    // more than it should have: not to the end, it may never come
+    if (m_file.size() + chunk.size() > (m_expected.size > 0 ? m_expected.size : kMaxSize))
+    {
+      fail(mismatch());
+      return;
+    }
     m_hash.addData(chunk);
     if (m_file.write(chunk) != chunk.size())
       fail(tr("Cannot write %1: %2").arg(QDir::toNativeSeparators(m_file.fileName()), m_file.errorString()));
@@ -78,7 +84,7 @@ void UpdateDownload::start(const UpdateFile &file, const QString &folder)
     if ((m_expected.size > 0 && m_file.size() != m_expected.size)
         || m_expected.sha256.isEmpty() || sha.compare(m_expected.sha256, Qt::CaseInsensitive) != 0)
     {
-      fail(tr("The download does not match the release (size or SHA256): it was removed."));
+      fail(mismatch());
       return;
     }
     QFile::remove(m_target);
@@ -103,6 +109,11 @@ void UpdateDownload::cancel()
     m_file.close();
   if (m_file.fileName().endsWith(".part"))
     m_file.remove();
+}
+
+QString UpdateDownload::mismatch()
+{
+  return tr("The download does not match the release (size or SHA256): it was removed.");
 }
 
 void UpdateDownload::fail(const QString &error)

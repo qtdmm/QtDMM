@@ -64,7 +64,7 @@ void PhotoServer::handle(QTcpSocket *socket, const Request &c)
   {
     if (c.method != "POST")
       answer(socket, 405, "text/plain", "POST a photo");
-    else if (!c.type.startsWith("image/") || !PhotoStore::isPhoto(c.body))
+    else if (!c.type.startsWith("image/") || !PhotoStore::isPhonePhoto(c.body))
       answer(socket, 415, "text/plain; charset=utf-8", tr("QtDMM cannot read this picture (try JPEG).").toUtf8());
     else
     {

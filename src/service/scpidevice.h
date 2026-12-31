@@ -96,7 +96,7 @@ public:
     std::function<void(const QString &name, bool raw, const std::function<void(const QString &error)> &done)> saveRecording;
     std::function<QList<AlarmState>()> alarms;
     /// The alarms as JSON, without what only this computer knows (sounds,
-    /// programs); QTDMM:ALARm:DEFine?.
+    /// programs, scripts); QTDMM:ALARm:DEFine?.
     std::function<QJsonArray()> alarmDefinitions;
     /// Adds the alarm, or replaces the one of the same name (QTDMM:ALARm:DEFine):
     /// empty, or the SCPI error, "<code>,<text>".

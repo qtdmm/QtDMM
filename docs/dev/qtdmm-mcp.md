@@ -88,7 +88,7 @@ may show up too).
 | `mark` | `QTDMM:MARK` | a mark with `text` in the graph and the readings table (one line: a line break is refused) |
 | `reset_min_max` | `CALCulate:AVERage:CLEar` | resets min/max, like F4 |
 | `acknowledge_alarms` | `QTDMM:ALARm:ACKnowledge` | acknowledges the raised alarms |
-| `set_alarm` | `QTDMM:ALARm:DEFine` | adds an alarm or changes the given settings of one; sound and program stay |
+| `set_alarm` | `QTDMM:ALARm:DEFine` | adds an alarm or changes the given settings of one; sound, program and scripts stay |
 | `delete_alarm` | `QTDMM:ALARm:DELete` | deletes an alarm |
 | `set_limit_test` | `CALCulate:LIMit:LOWer`, `:UPPer`, `:STATe` | sets `lower` and/or `upper` (base units; makes it a test of lower and upper limit) and/or switches the test `enabled`; what is not given stays |
 | `clear_limit_count` | `CALCulate:LIMit:CLEar` | resets the PASS/FAIL count |

@@ -519,7 +519,7 @@ if args.allow_control:
     def set_alarm(name: str, settings: dict) -> str:
         """Adds the alarm name or changes the given settings of an existing one
         (QTDMM:ALARm:DEFine): keys as in alarms() "definition", e.g. {"condition": "above",
-        "a": 5, "seconds": 2}. Sound and program stay as set in QtDMM."""
+        "a": 5, "seconds": 2}. Sound, program and scripts stay as set in QtDMM."""
         with Scpi() as s:
             current = {a["name"]: a for a in json.loads(s.query("QTDMM:ALARm:DEFine?"))}
         alarm = {**current.get(name, {}), **settings, "name": name}
