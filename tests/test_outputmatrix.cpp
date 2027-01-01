@@ -380,6 +380,50 @@ void testAgain()
     }
 }
 
+/// A client switched it on, then it went off and on again: the client goes,
+/// and only what is still its own goes off with it.
+void testLeaves()
+{
+  Bench b;
+  if (!b.usable())
+    return;
+  auto off = [&b] { return !b.fake.output && !b.psu->outputOn(0) && !b.psu->offPending(); };
+  for (Who first : { Who::Client, Who::Script })
+  {
+    for (Who then : { Who::Person, Who::Alarm, first })
+      for (bool confirmed : { true, false })
+      {
+        const QString what = QString("on by %1, off, on by %2%3, then it leaves").arg(name(first), name(then), confirmed ? "" : " at once");
+        b.fresh();
+        b.switchOn(first);
+        check(waitFor([&] { return b.isOn(); }, 6000), what + ": on first");
+        b.switchOff(Off::Person, first);
+        check(!confirmed || waitFor(off, 6000), what + ": off");
+        b.switchOn(then);
+        if (confirmed)
+          check(waitFor([&] { return b.isOn(); }, 6000), what + ": on again");
+        b.switchOff(Off::Leaves, first);
+        if (then == first)
+          check(waitFor(off, 6000), what + ": off with it");
+        else
+        {
+          pass(300);
+          check(waitFor([&] { return b.isOn(); }, 6000) && !b.psu->offPending(), what + ": stays on");
+        }
+        b.psu->requestOutput(0, false);
+        check(waitFor(off, 6000), what + ": off at last");
+      }
+    // on all the time, a person's on changes nothing
+    const QString what = QString("on by %1, on by a person too, then it leaves").arg(name(first));
+    b.fresh();
+    b.switchOn(first);
+    check(waitFor([&] { return b.isOn(); }, 6000), what + ": on first");
+    b.switchOn(Who::Person);
+    b.switchOff(Off::Leaves, first);
+    check(waitFor(off, 6000), what + ": off with it");
+  }
+}
+
 // ---------------------------------------------------------------- with a node
 
 /// A node that sets a new voltage all the time: no off is lost over it, and
@@ -789,12 +833,14 @@ int main(int argc, char **argv)
     testPaths(When::Silent, { Who::Person, Who::Alarm });
   else if (part == "silent-remote")
     testPaths(When::Silent, { Who::Client, Who::Script });
+  else if (part == "leaves")
+    testLeaves();
   else if (part == "node")
     testNode();
   else if (part == "faults")
     testFaults();
   else
-    check(false, "which part? settled, at-once, silent-here, silent-remote, node, faults");
+    check(false, "which part? settled, at-once, silent-here, silent-remote, leaves, node, faults");
   if (failed == 0)
     qInfo() << "The output matrix holds:" << part << t.elapsed() << "ms";
   return failed == 0 ? 0 : 1;
