@@ -183,7 +183,9 @@ with the alarm's name until it was switched on in QtDMM.
 
 **When a script goes:** the outputs a connection switched on go off again
 when it closes or drops (raw socket, HiSLIP session, VXI-11 link) - a
-script that crashes does not leave the bench on. Send
+script that crashes does not leave the bench on. An output switched off
+meanwhile and on again by you or an alarm is not the script's any more and
+stays on. Send
 `QTDMM:REMote:HOLD ON` on the connection to keep them on (a long test
 that runs on after the script, `QTDMM:REMote:HOLD?` asks). While
 connections control outputs, the status bar says *Remote control: n
