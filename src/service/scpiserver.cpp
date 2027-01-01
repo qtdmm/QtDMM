@@ -2019,7 +2019,7 @@ QString ScpiServer::switchOutput(const Command &cmd, bool &isQuery, OutputDevice
     return refuseOutputs(isQuery);
   if (*on && !device->heldOffBy(ch).isEmpty())
     return refuseHeld(isQuery, device, ch);
-  if (!device->requestOutput(ch, *on))
+  if (!requestOutput(device, ch, *on))
     return refuseChannel(isQuery, device, ch);
   dev().m_sent.insert(ch, *on ? 1 : 0);
   remember(device, ch, *on);
@@ -2072,7 +2072,7 @@ QString ScpiServer::handleRoute(const Command &cmd, bool &isQuery)
   {
     if (all)
       relays->switchOff(n - 1);
-    else if (!relays->requestOutput(n - 1, close))
+    else if (!requestOutput(relays, n - 1, close))
       return refuseChannel(isQuery, relays, n - 1);
     dev().m_sent.insert(n - 1, close ? 1 : 0);
     remember(relays, n - 1, close);
@@ -2593,9 +2593,28 @@ void ScpiServer::remember(QObject *device, int ch, std::optional<bool> on)
     r.on.removeAll(key);
     if (*on)
       r.on << key;
+    if (const auto *out = qobject_cast<OutputDevice *>(device))
+      connect(out, &OutputDevice::onRequested, this, &ScpiServer::onAsked, Qt::UniqueConnection);
   }
   if (!before)
     Q_EMIT remoteClientsChanged(remoteClients());
+}
+
+bool ScpiServer::requestOutput(OutputDevice *device, int ch, bool on)
+{
+  const QScopedValueRollback asks(m_clientAsks, true);
+  return device->requestOutput(ch, on);
+}
+
+void ScpiServer::onAsked(int ch)
+{
+  const auto *device = qobject_cast<OutputDevice *>(sender());
+  // on already and nobody switched it off: it stays the client's
+  if (m_clientAsks || !device || (device->outputOn(ch) && !device->offPendingChannels().contains(ch)))
+    return;
+  const QPair<QPointer<QObject>, int> key(sender(), ch);
+  for (Remote &r : m_remote)
+    r.on.removeAll(key);
 }
 
 void ScpiServer::clientGone(quintptr client)

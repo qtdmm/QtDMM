@@ -234,6 +234,11 @@ private:
   /// The current client controls outputs now (counted); @p device's
   /// channel @p ch is on (@p on) or off by its command.
   void remember(QObject *device, int ch, std::optional<bool> on);
+  /// @p device's requestOutput() for the current client.
+  bool requestOutput(OutputDevice *device, int ch, bool on);
+  /// Channel @p ch of the sender was asked on: unless by a client or on
+  /// already, it is no client's any more and stays on when one goes.
+  void onAsked(int ch);
   /// [SOURce[n]:]FREQuency, FUNCtion, VOLTage[:OFFSet] for a function
   /// generator, and its OUTPut.
   QString handleGenerator(const Command &cmd, bool &isQuery);
@@ -344,6 +349,7 @@ private:
     QList<QPair<QPointer<QObject>, int>> on;   ///< the outputs it switched on (device, channel)
   };
   QHash<quintptr, Remote> m_remote;   ///< by client
+  bool m_clientAsks = false;          ///< requestOutput() runs
   void outputsOffOf(quintptr client);
   /// remoteOutputsOff() once @p outputs, asked off, have confirmed it, or
   /// remoteOutputsLate().
