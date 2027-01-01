@@ -103,7 +103,7 @@ if (BUILD_TESTING)
 	## whatever switches an output on against whatever switches it off, and the
 	## emergency off against devices with a fault
 	qtdmm_test_exe(test_outputmatrix tests/test_outputmatrix.cpp)
-	foreach(part settled at-once silent-here silent-remote leaves node faults)
+	foreach(part settled at-once silent-here silent-remote leaves node channels faults)
 		add_test(NAME output_matrix_${part} COMMAND test_outputmatrix ${part})
 		set_tests_properties(output_matrix_${part} PROPERTIES TIMEOUT 240)
 	endforeach()

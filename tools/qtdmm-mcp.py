@@ -384,8 +384,9 @@ def set_outputs(device, channel, settings, readback):
                 for _ in range(50):
                     if s.query("SYSTem:ERRor?").startswith("0,"):
                         break
+                # -203 is an alarm's hold or the emergency off's lock, too: those say so themselves
                 raise ToolError(f"QtDMM refused it: {e}. Setting outputs needs Settings -> SCPI server -> "
-                                "Remote control may switch outputs." if e.startswith("-203,") else
+                                "Remote control may switch outputs." if "off in the settings" in e else
                                 f"QtDMM refused it: {e}")
         answers = s.query(select + ";:" + ";:".join(q for _, q in readback)).split(";")
         e = s.query("SYSTem:ERRor?")

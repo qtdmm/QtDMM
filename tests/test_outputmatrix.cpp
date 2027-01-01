@@ -24,6 +24,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <array>
 #include <memory>
 #include <vector>
 
@@ -424,6 +425,39 @@ void testLeaves()
   }
 }
 
+/// An alarm's on while the off before it is not confirmed yet is the alarm's
+/// all the same; an on at the device itself ends an alarm's hold.
+void testAlarms()
+{
+  Bench b;
+  if (!b.usable())
+    return;
+  auto off = [&b] { return !b.fake.output && !b.psu->outputOn(0) && !b.psu->offPending(); };
+  for (Off by : { Off::Person, Off::Alarm })
+  {
+    const QString what = name(by) + ", on by an alarm at once, quit";
+    b.fresh();
+    b.switchOn(Who::Person);
+    check(waitFor([&] { return b.isOn(); }, 6000), what + ": on first");
+    b.switchOff(by, Who::Person);
+    b.switchOn(Who::Alarm);
+    pass(600);
+    check(waitFor([&] { return b.isOn(); }, 6000) && !b.psu->onByAlarm().isEmpty(), what + ": on, the alarm's");
+    b.switchOff(Off::Quit, Who::Alarm);
+    check(waitFor(off, 6000), what + ": off");
+  }
+  b.fresh();
+  b.switchOn(Who::Person);
+  check(waitFor([&] { return b.isOn(); }, 6000), "held: on first");
+  b.switchOff(Off::Alarm, Who::Person);
+  check(!b.psu->heldOffBy(0).isEmpty() && waitFor(off, 6000), "held: off by an alarm");
+  check(!b.psu->heldOffBy(0).isEmpty(), "held: also once it is confirmed");
+  b.fake.output = true;
+  check(waitFor([&] { return b.psu->outputOn(0); }, 6000) && b.psu->heldOffBy(0).isEmpty(), "on at the device itself: held no more");
+  b.psu->requestOutput(0, false);
+  check(waitFor(off, 6000), "held: off at last");
+}
+
 // ---------------------------------------------------------------- with a node
 
 /// A node that sets a new voltage all the time: no off is lost over it, and
@@ -745,6 +779,168 @@ void checkOff(const Cells &cells)
   }
 }
 
+/// A supply with up to three outputs that takes its time for each answer;
+/// @p losesFirst: the first off of each does not reach it.
+class FakeChannels
+{
+public:
+  FakeChannels(int delayMs, bool losesFirst) : m_delay(delayMs), m_losesFirst(losesFirst)
+  {
+    m_server.listen(QHostAddress::LocalHost, 0);
+    QObject::connect(&m_server, &QTcpServer::newConnection, &m_server, [this]
+    {
+      QTcpSocket *c = m_server.nextPendingConnection();
+      QObject::connect(c, &QTcpSocket::readyRead, c, [this, c] { m_in += c->readAll(); work(c); });
+    });
+  }
+  QString port() const { return QString("TCPIP 127.0.0.1:%1").arg(m_server.serverPort()); }
+  bool anyOn() const { return std::any_of(on.cbegin(), on.cend(), [](bool o) { return o; }); }
+
+  std::array<bool, 3> on = {};
+  std::array<int, 3>  offs = {};   ///< heard, the lost ones too
+
+private:
+  // line after line, as a device does: what comes meanwhile waits
+  void work(QTcpSocket *c)
+  {
+    while (!m_busy)
+    {
+      const qsizetype end = m_in.indexOf('\n');
+      if (end < 0)
+        return;
+      const QByteArray line = m_in.left(end).trimmed();
+      m_in.remove(0, end + 1);
+      QByteArray answer;
+      for (const QByteArray &part : line.split(';'))
+        answer = run(part.startsWith(':') ? part.mid(1) : part);
+      if (answer.isEmpty())
+        continue;
+      m_busy = true;
+      QTimer::singleShot(m_delay, c, [this, c, answer]
+      {
+        m_busy = false;
+        c->write(answer + '\n');
+        work(c);
+      });
+    }
+  }
+  QByteArray run(const QByteArray &part)
+  {
+    if (part.startsWith("INST:NSEL "))
+      m_channel = size_t(qBound(1, part.mid(10).toInt(), 3) - 1);
+    else if (part == "OUTP ON")
+      on[m_channel] = true;
+    else if (part == "OUTP OFF")
+    {
+      if (++offs[m_channel] > 1 || !m_losesFirst)
+        on[m_channel] = false;
+    }
+    else if (part == "OUTP?")
+      return on[m_channel] ? "1" : "0";
+    else if (part.endsWith('?'))
+      return part.contains("ERR") ? "0,\"No error\"" : "1.000";
+    return {};
+  }
+
+  QTcpServer m_server;
+  QByteArray m_in;
+  const int  m_delay;
+  const bool m_losesFirst;
+  size_t     m_channel = 0;
+  bool       m_busy = false;
+};
+
+/// Several outputs of one slow device, off together: each gets its off again
+/// until it says so, none is forgotten over the others (R35-01).
+void testChannels()
+{
+  struct Supply
+  {
+    Supply(int channels, int delayMs, bool losesFirst)
+      : count(channels), what(QString("%1 outputs, %2 ms%3").arg(channels).arg(delayMs).arg(losesFirst ? ", the first off lost" : "")),
+        fake(delayMs, losesFirst)
+    {
+      ctl.configure(MeterSetup::fromKeys({ { "DMM/model", QString("Acme Multi%1").arg(channels) }, { "DMM/data-format", "ScpiCustom" },
+                                           { "Port settings/device", fake.port() } }));
+      out = ctl.outputDevice();
+      ctl.connectMeter(true);
+    }
+    bool allOn() const
+    {
+      for (int ch = 0; ch < count; ++ch)
+        if (!out->outputOn(ch))
+          return false;
+      return true;
+    }
+    const int       count;
+    const QString   what;
+    FakeChannels    fake;
+    MeterController ctl;
+    OutputDevice   *out = nullptr;
+  };
+  for (int n : { 2, 3 })
+  {
+    QByteArrayList channels;
+    for (int i = 0; i < n; ++i)
+      channels << R"({ "uMax": 30, "iMax": 3 })";
+    QString error;
+    const auto description = ScpiDescription::fromJson(R"({ "vendor": "Acme", "model": "Multi)" + QByteArray::number(n)
+      + R"(", "interval": 100, "errors": true, "supply": { "select": "INST:NSEL {ch}", "channels": [ )" + channels.join(',')
+      + R"( ], "measure": { "voltage": "MEAS:VOLT?", "current": "MEAS:CURR?" }, "voltage": "VOLT", "current": "CURR",
+            "output": { "query": "OUTP?", "on": "OUTP ON", "off": "OUTP OFF" } } })", &error);
+    check(description && ScpiDescription::add(*description, &error), "a supply with several outputs described: " + error);
+  }
+  std::vector<std::unique_ptr<Supply>> supplies;
+  for (int n : { 2, 3 })
+    for (int delay : { 20, 200, 300, 400 })
+      for (bool loses : { false, true })
+        supplies.push_back(std::make_unique<Supply>(n, delay, loses));
+  auto each = [&supplies](const std::function<bool(const Supply &)> &holds)
+  {
+    return std::all_of(supplies.cbegin(), supplies.cend(), [&](const auto &s) { return holds(*s); });
+  };
+  if (!each([](const Supply &s) { return s.out != nullptr; }))
+  {
+    check(false, "supplies with several outputs");
+    return;
+  }
+  waitFor([&] { return each([](const Supply &s) { return s.out->isConnected(0); }); }, 15000);
+  for (const auto &s : supplies)
+    for (int ch = 0; ch < s->count; ++ch)
+      check(s->out->requestOutput(ch, true), s->what + ": takes the on");
+  waitFor([&] { return each([](const Supply &s) { return s.allOn(); }); }, 30000);
+  for (const auto &s : supplies)
+  {
+    check(s->allOn(), s->what + ": all on first");
+    s->fake.offs = {};
+    s->out->allOff(true);
+  }
+  waitFor([&] { return each([](const Supply &s) { return !s.out->offPending(); }); }, 40000);
+  for (const auto &s : supplies)
+    check(!s->fake.anyOn() && !s->out->offPending(),
+          s->what + QString(": all off and confirmed; offs heard %1/%2/%3").arg(s->fake.offs[0]).arg(s->fake.offs[1]).arg(s->fake.offs[2]));
+
+  // one more while the off of another is not confirmed: it goes at once
+  for (const auto &s : supplies)
+    for (int ch = 0; ch < 2; ++ch)
+      s->out->requestOutput(ch, true);
+  waitFor([&] { return each([](const Supply &s) { return s.out->outputOn(0) && s.out->outputOn(1); }); }, 30000);
+  for (const auto &s : supplies)
+  {
+    check(s->out->outputOn(0) && s->out->outputOn(1), s->what + ": two on again");
+    s->fake.offs = {};
+    s->out->requestOutput(0, false);
+  }
+  pass(150);
+  for (const auto &s : supplies)
+    s->out->requestOutput(1, false);
+  // a tick, and the answer under way
+  check(waitFor([&] { return each([](const Supply &s) { return s.fake.offs[1] > 0; }); }, 2000), "the off of another output is not left out");
+  waitFor([&] { return each([](const Supply &s) { return !s.out->offPending(); }); }, 30000);
+  for (const auto &s : supplies)
+    check(!s->fake.anyOn() && !s->out->offPending(), s->what + ": both off and confirmed");
+}
+
 void testFaults()
 {
   QString error;
@@ -834,13 +1030,18 @@ int main(int argc, char **argv)
   else if (part == "silent-remote")
     testPaths(When::Silent, { Who::Client, Who::Script });
   else if (part == "leaves")
+  {
     testLeaves();
+    testAlarms();
+  }
   else if (part == "node")
     testNode();
+  else if (part == "channels")
+    testChannels();
   else if (part == "faults")
     testFaults();
   else
-    check(false, "which part? settled, at-once, silent-here, silent-remote, leaves, node, faults");
+    check(false, "which part? settled, at-once, silent-here, silent-remote, leaves, node, channels, faults");
   if (failed == 0)
     qInfo() << "The output matrix holds:" << part << t.elapsed() << "ms";
   return failed == 0 ? 0 : 1;
