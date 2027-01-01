@@ -905,7 +905,13 @@ void testChannels()
     check(false, "supplies with several outputs");
     return;
   }
-  waitFor([&] { return each([](const Supply &s) { return s.out->isConnected(0); }); }, 15000);
+  // busy with the offs for long it counts as away until its next reading, and
+  // takes no "on"
+  auto connected = [&]
+  {
+    check(waitFor([&] { return each([](const Supply &s) { return s.out->isConnected(0); }); }, 15000), "all are connected");
+  };
+  connected();
   for (const auto &s : supplies)
     for (int ch = 0; ch < s->count; ++ch)
       check(s->out->requestOutput(ch, true), s->what + ": takes the on");
@@ -922,9 +928,10 @@ void testChannels()
           s->what + QString(": all off and confirmed; offs heard %1/%2/%3").arg(s->fake.offs[0]).arg(s->fake.offs[1]).arg(s->fake.offs[2]));
 
   // the first ignores it: the others are off and say so all the same
+  connected();
   for (const auto &s : supplies)
     for (int ch = 0; ch < s->count; ++ch)
-      s->out->requestOutput(ch, true);
+      check(s->out->requestOutput(ch, true), s->what + QString(": output %1 takes the on again").arg(ch + 1));
   waitFor([&] { return each([](const Supply &s) { return s.allOn(); }); }, 30000);
   for (const auto &s : supplies)
   {
@@ -944,9 +951,10 @@ void testChannels()
   check(each([](const Supply &s) { return !s.out->offPending() && !s.fake.anyOn(); }), "that one too, once it listens");
 
   // one more while the off of another is not confirmed: it goes at once
+  connected();
   for (const auto &s : supplies)
     for (int ch = 0; ch < 2; ++ch)
-      s->out->requestOutput(ch, true);
+      check(s->out->requestOutput(ch, true), s->what + QString(": output %1 takes the on again").arg(ch + 1));
   waitFor([&] { return each([](const Supply &s) { return s.out->outputOn(0) && s.out->outputOn(1); }); }, 30000);
   for (const auto &s : supplies)
   {
