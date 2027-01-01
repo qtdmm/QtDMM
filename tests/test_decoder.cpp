@@ -923,6 +923,18 @@ int main(int argc, char **argv)
       korad->decode(QByteArray(1, char(0x40)), 0);
       if (status.last() != qMakePair(true, 2))
         bad("0x40: CC");
+      // an answer that came too late is the question's before: "0" is no
+      // status with the output off, the status no voltage
+      const qsizetype told = status.size();
+      korad->queueQuery("STATUS?");
+      if (korad->pollRequest() != "STATUS?" || korad->decode("05.00", 0) || status.size() != told)
+        bad("a voltage for the status: the output not taken for off");
+      korad->queueQuery("VSET1?");
+      answers.clear();
+      if (korad->pollRequest() != "VSET1?" || korad->decode("1", 0) || !answers.isEmpty())
+        bad("a status for the voltage: not taken");
+      if (korad->answerWaitMs() != 0)
+        bad("nothing asked: no wait");
 
       korad->queueQuery("VSET1?", "VSET1:05.00");
       if (korad->pollRequest() != "VSET1:05.00" || korad->pollRequest() != "VSET1?")

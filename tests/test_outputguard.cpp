@@ -235,7 +235,9 @@ void testClientGoneMixed()
           && guard.warning()->fullText() == "NOT CONFIRMED OFF: Second" && !said,
         "one on again, one silent: named: " + guard.warning()->fullText());
   second.silent = false;
-  check(waitFor([&] { return guard.warning()->isHidden() && !second.output; }, 9000), "it hears again");
+  // off is confirmed before the first reading: till then it counts as away,
+  // and no "on" is taken
+  check(waitFor([&] { return guard.warning()->isHidden() && !second.output && bench.supply(b)->state(0).connected; }, 9000), "it hears again");
 
   // the same with one closed meanwhile
   check(bothOn(22), "both on again");
@@ -246,7 +248,7 @@ void testClientGoneMixed()
   check(waitFor([&] { said = said || claimed(); return !guard.warning()->isHidden(); }, ScpiServer::kOffConfirmMs + 1500) && !said,
         "one closed, one silent: named: " + guard.warning()->fullText());
   second.silent = false;
-  check(waitFor([&] { return guard.warning()->isHidden() && !second.output; }, 9000), "it hears again, too");
+  check(waitFor([&] { return guard.warning()->isHidden() && !second.output && bench.supply(b)->state(0).connected; }, 9000), "it hears again, too");
 
   // the next client switches it on before the first "on" was read back
   second.delay = 250;

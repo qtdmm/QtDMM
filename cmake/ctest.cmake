@@ -100,6 +100,13 @@ if (BUILD_TESTING)
 	qtdmm_add_test(all_off test_alloff tests/test_alloff.cpp)
 	## the same in the status bar and before closing, without the main window
 	qtdmm_add_test(output_guard test_outputguard tests/test_outputguard.cpp)
+	## whatever switches an output on against whatever switches it off, and the
+	## emergency off against devices with a fault
+	qtdmm_test_exe(test_outputmatrix tests/test_outputmatrix.cpp)
+	foreach(part settled at-once silent-here silent-remote node faults)
+		add_test(NAME output_matrix_${part} COMMAND test_outputmatrix ${part})
+		set_tests_properties(output_matrix_${part} PROPERTIES TIMEOUT 240)
+	endforeach()
 	qtdmm_add_test(safe_file test_safefile tests/test_safefile.cpp)
 	qtdmm_add_test(graph_autofill test_graphautofill tests/test_graphautofill.cpp)
 	qtdmm_add_test(scpi_text test_scpitext tests/test_scpitext.cpp)
