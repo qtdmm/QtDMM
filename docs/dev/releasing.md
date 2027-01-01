@@ -72,6 +72,10 @@ A clone needs its tags: `git fetch --tags`. The CI checkouts use `fetch-depth: 0
    architecture. It builds the
    universal `.dmg` exactly as the tag will; a failure shows up here instead
    of in the release.
+   Then *Actions → macOS update test → Run workflow*: the last release (`from`)
+   updates itself on a Mac to the last build of master, as users will do it
+   (`tests/mac_update.sh`). Nothing is built; log and screenshots are the
+   artifact `mac-update`.
 5. Tag the merge commit on the release branch and push the tag:
 
    ```bash
@@ -103,7 +107,8 @@ A clone needs its tags: `git fetch --tags`. The CI checkouts use `fetch-depth: 0
 7. Check the draft on GitHub: download and start the builds, then write the
    notes (from CHANGELOG.md). Publish it. The macOS `.dmg` is only checked by
    CI (bundle contents, architectures, signature, minimum macOS, a start
-   with `--version`); test it on a Mac when one is available.
+   with `--version`); test it on a Mac when one is available. Once it is
+   published, run *macOS update test* again with the new tag as `to`.
 8. Publishing the release runs the **GitHub Pages** workflow
    (`.github/workflows/pages.yml`): it rebuilds the signed Flatpak repository
    at <https://qtdmm.github.io/QtDMM/repos/> from the bundles of the newest
