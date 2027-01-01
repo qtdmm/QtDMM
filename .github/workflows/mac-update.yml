@@ -15,9 +15,6 @@ on:
       to:
         description: "the release it updates to; empty: master's last build"
         default: ""
-  # TODO: out again once it runs; "by hand" works only from master on
-  pull_request:
-    paths: [ '.github/workflows/mac-update.yml', 'tests/mac_update.sh', 'tests/mac_ui.js' ]
 
 permissions:
   contents: read
@@ -34,7 +31,7 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
-        FROM: ${{ inputs.from || '27.1' }}
+        FROM: ${{ inputs.from }}
         TO: ${{ inputs.to }}
       run: |
         gh release download "$FROM" -R "$REPO" -p '*-macos.dmg' -O old.dmg
