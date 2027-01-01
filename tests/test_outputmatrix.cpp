@@ -329,7 +329,7 @@ void testPaths(When when, const QList<Who> &whoever = { Who::Person, Who::Alarm,
       {
         // not what this off is for: it stays as it is
         b.fake.silent = false;
-        check(waitFor([&] { return b.isOn(); }, 9000), what + ": stays on");
+        check(waitFor([&] { return b.isOn() && b.psu->state(0).connected; }, 9000), what + ": stays on");
         pass(200);
         check(b.isOn() && !b.psu->offPending(), what + ": and is left alone");
         b.psu->requestOutput(0, false);
@@ -345,6 +345,8 @@ void testPaths(When when, const QList<Who> &whoever = { Who::Person, Who::Alarm,
         b.fake.silent = false;
       }
       check(waitFor([&] { return !b.fake.output && !b.psu->outputOn(0) && !b.psu->offPending(); }, 15000), what + ": off, and confirmed");
+      // away until the first reading after a silence: every "on" would be refused
+      check(waitFor([&] { return b.psu->state(0).connected; }, 6000), what + ": connected again");
       pass(when == When::AtOnce ? 400 : 100);
       check(!b.fake.output, what + ": stays off " + b.fake.outputs.join(','));
       refused(b, off, what);
