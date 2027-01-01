@@ -164,6 +164,14 @@ void DecoderScpi::queueUrgent(const QByteArray &query, const QByteArray &command
     return;
   const bool again = m_offs.contains(command);
   m_offs[command] = 0;
+  if (!m_urgent.contains(command))
+    m_urgent << command;
+  // a read-back that waits already keeps its place, also over an output that
+  // never goes off and is asked again and again
+  const bool on = std::any_of(m_queries.cbegin(), m_queries.cend(), [&](const Queued &q) { return q.query == query && !q.before.isEmpty(); });
+  if (!dropCommands && !on
+      && std::any_of(m_queries.cbegin(), m_queries.cend(), [&](const Queued &q) { return isOffReadBack(q) && q.command == command; }))
+    return;
   m_queries.removeIf([&](const Queued &q) { return q.terminal == 0 && (q.query == query || (dropCommands && !q.before.isEmpty())); });
   // the read-back of a repetition behind those of the other offs: theirs
   // would never get their turn
@@ -171,8 +179,6 @@ void DecoderScpi::queueUrgent(const QByteArray &query, const QByteArray &command
   while (again && at < m_queries.size() && isOffReadBack(m_queries[at]))
     ++at;
   m_queries.insert(at, { query, QByteArray(), 0, 0, command });
-  if (!m_urgent.contains(command))
-    m_urgent << command;
 }
 
 bool DecoderScpi::letsReadBacksGo(const QByteArray &query, const QByteArray &command)

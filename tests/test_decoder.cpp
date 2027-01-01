@@ -1092,6 +1092,39 @@ int main(int argc, char **argv)
         q->connectionClosed();
         if (silent != QList<quint64>{ 9, 10 })
           bad("terminal: its lines dropped by a close are told");
+        // three outputs off: a repetition is left out as often as read-backs
+        // wait, and the one that goes then does not lose its place (R35-01)
+        const QByteArrayList offs = { "A OFF", "B OFF", "C OFF" };
+        const QByteArrayList asks = { "A?", "B?", "C?" };
+        for (int k = 0; k < 3; ++k)
+          q->queueUrgent(asks[k], offs[k], false);
+        if (spm->urgentRequest() != "A OFF\nB OFF\nC OFF\n")
+          bad("offs: the first ones go at once");
+        auto nextAsked = [&]
+        {
+          for (int k = 0; k < 20; ++k)
+          {
+            const QByteArray asked = spm->pollRequest().trimmed();
+            if (asks.contains(asked))
+              return asked;
+            if (!asked.isEmpty())
+              spm->decode(asked.contains("ERR") ? "0,\"No error\"\n" : "1\n", 0);
+          }
+          return QByteArray();
+        };
+        if (nextAsked() != "C?")
+          bad("offs: the last one is asked first");
+        for (int round = 0; round < 3; ++round)
+          for (int k = 0; k < 3; ++k)
+            q->queueUrgent(asks[k], offs[k], false);
+        if (!spm->urgentRequest().isEmpty())
+          bad("offs: three read-backs wait, three repetitions left out");
+        q->queueUrgent("B?", "B OFF", false);
+        if (spm->urgentRequest() != "B OFF\n")
+          bad("offs: the next repetition goes");
+        spm->decode("0\n", 0);
+        if (nextAsked() != "B?")
+          bad("offs: its read-back keeps its place");
       }
     }
     // UT117C (synthetic frames, ut117c.md): the poll and the keys as the

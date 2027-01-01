@@ -798,6 +798,7 @@ public:
 
   std::array<bool, 3> on = {};
   std::array<int, 3>  offs = {};   ///< heard, the lost ones too
+  bool firstStays = false;         ///< the first output ignores its off
 
 private:
   // line after line, as a device does: what comes meanwhile waits
@@ -832,7 +833,7 @@ private:
       on[m_channel] = true;
     else if (part == "OUTP OFF")
     {
-      if (++offs[m_channel] > 1 || !m_losesFirst)
+      if ((++offs[m_channel] > 1 || !m_losesFirst) && !(firstStays && m_channel == 0))
         on[m_channel] = false;
     }
     else if (part == "OUTP?")
@@ -919,6 +920,28 @@ void testChannels()
   for (const auto &s : supplies)
     check(!s->fake.anyOn() && !s->out->offPending(),
           s->what + QString(": all off and confirmed; offs heard %1/%2/%3").arg(s->fake.offs[0]).arg(s->fake.offs[1]).arg(s->fake.offs[2]));
+
+  // the first ignores it: the others are off and say so all the same
+  for (const auto &s : supplies)
+    for (int ch = 0; ch < s->count; ++ch)
+      s->out->requestOutput(ch, true);
+  waitFor([&] { return each([](const Supply &s) { return s.allOn(); }); }, 30000);
+  for (const auto &s : supplies)
+  {
+    check(s->allOn(), s->what + ": all on for the one that ignores it");
+    s->fake.offs = {};
+    s->fake.firstStays = true;
+    s->out->allOff(true);
+  }
+  waitFor([&] { return each([](const Supply &s) { return s.out->offPendingChannels() == QList<int>{ 0 }; }); }, 30000);
+  for (const auto &s : supplies)
+  {
+    check(s->out->offPendingChannels() == QList<int>{ 0 } && s->fake.on[0] && !s->fake.on[1] && !s->fake.on[2],
+          s->what + QString(": only the one that ignores it waits; offs heard %1/%2/%3").arg(s->fake.offs[0]).arg(s->fake.offs[1]).arg(s->fake.offs[2]));
+    s->fake.firstStays = false;
+  }
+  waitFor([&] { return each([](const Supply &s) { return !s.out->offPending(); }); }, 30000);
+  check(each([](const Supply &s) { return !s.out->offPending() && !s.fake.anyOn(); }), "that one too, once it listens");
 
   // one more while the off of another is not confirmed: it goes at once
   for (const auto &s : supplies)
