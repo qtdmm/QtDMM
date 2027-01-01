@@ -510,7 +510,7 @@ enum class Fault
 {
   None,
   Slow,         ///< answers after 0.4 s
-  TooLate,      ///< answers after 1.5 s: past the time QtDMM waits, which is no confirmation
+  TooLate,      ///< answers after 1.5 s from the on on: past the time QtDMM waits, which is no confirmation
   HangsUp,      ///< closes the connection at the first off, which it does not do
   IgnoresOff,   ///< stays on, and says so
   Deaf          ///< answers nothing any more after the on
@@ -571,12 +571,13 @@ private:
   void reply(QTcpSocket *c, const QByteArray &bytes)
   {
     if (!m_deaf)
-      QTimer::singleShot(m_fault == Fault::Slow ? 400 : m_fault == Fault::TooLate ? 1500 : 0, c, [c, bytes] { c->write(bytes); });
+      QTimer::singleShot(m_fault == Fault::Slow ? 400 : m_tooLate ? 1500 : 0, c, [c, bytes] { c->write(bytes); });
   }
   void takeOn()
   {
     on = true;
     m_deaf = m_fault == Fault::Deaf;
+    m_tooLate = m_fault == Fault::TooLate;
   }
   /// False when it hung up.
   bool takeOff(QTcpSocket *c)
@@ -685,6 +686,7 @@ private:
   QTcpServer    m_server;
   QByteArray    m_in;
   bool          m_deaf = false;
+  bool          m_tooLate = false;   ///< not before the on: it may count as away again before the others are there
   bool          m_hungUp = false;
 };
 
