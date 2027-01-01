@@ -39,6 +39,8 @@ public:
   std::optional<DmmResponse> decode(const QByteArray &data, int id) override;
   QByteArray pollRequest() const override;
   int pollInterval() const override { return 100; }
+  /// For a question; a command has no answer.
+  int answerWaitMs() const override;
 
   /// A read-back @p query sent after the command @p before (no answer) on
   /// the next ticks; its answer goes out as answerReceived().
@@ -61,6 +63,7 @@ Q_SIGNALS:
 
 private:
   static constexpr int kSetpointRounds = 8;
+  static constexpr int kAnswerWaitMs = 600;   ///< behind a network adapter it may take its time
 
   mutable QMutex m_mutex;
   mutable QQueue<QPair<QByteArray, QByteArray>> m_queued;   ///< (query, before)

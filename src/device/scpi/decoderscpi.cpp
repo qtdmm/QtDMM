@@ -160,10 +160,24 @@ void DecoderScpi::queueTerminal(const QByteArray &line, quint64 tag)
 void DecoderScpi::queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands)
 {
   QMutexLocker lock(&m_queueMutex);
+  if (!dropCommands && letsReadBackGo(query, command))
+    return;
+  m_offRepeated = false;
   m_queries.removeIf([&](const Queued &q) { return q.terminal == 0 && (q.query == query || (dropCommands && !q.before.isEmpty())); });
   m_queries.prepend({ query, QByteArray(), 0, 0, command });
   if (!m_urgent.contains(command))
     m_urgent << command;
+}
+
+bool DecoderScpi::letsReadBackGo(const QByteArray &query, const QByteArray &command)
+{
+  if (m_offRepeated || m_urgent.contains(command))
+    return false;
+  // an "on" that waits must go: not now
+  const bool on = std::any_of(m_queries.cbegin(), m_queries.cend(), [&](const Queued &q) { return q.query == query && !q.before.isEmpty(); });
+  const bool readBack = (m_pending && m_pending->command == command)
+                        || std::any_of(m_queries.cbegin(), m_queries.cend(), [&](const Queued &q) { return q.command == command && q.before.isEmpty(); });
+  return m_offRepeated = readBack && !on;
 }
 
 QByteArray DecoderScpi::urgentRequest() const
@@ -188,6 +202,7 @@ void DecoderScpi::connectionClosed()
       lost << q.terminal;
   m_queries.clear();
   m_urgent.clear();
+  m_offRepeated = false;
   m_pending.reset();
   m_held.reset();
   m_errorCheck.reset();

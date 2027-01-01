@@ -109,6 +109,12 @@ QByteArray DecoderKorad::urgentRequest() const
   return std::exchange(m_urgent, QByteArray());
 }
 
+int DecoderKorad::answerWaitMs() const
+{
+  QMutexLocker lock(&m_mutex);
+  return m_asked.isEmpty() ? 0 : kAnswerWaitMs;
+}
+
 void DecoderKorad::connectionClosed()
 {
   QMutexLocker lock(&m_mutex);
@@ -160,6 +166,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &da
   }
   m_lastQueuedAnswer = true;
   if (asked.isEmpty() || data.isEmpty())
+    return std::nullopt;
+
+  // a value is 5 characters, the status one byte: an answer that comes too
+  // late is the one before's, and "05.00" would read as the output off
+  constexpr int kValueSize = 5;
+  if ((asked == "STATUS?") == (data.size() >= kValueSize))
     return std::nullopt;
 
   if (asked == "STATUS?")

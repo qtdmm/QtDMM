@@ -106,7 +106,10 @@ public:
   /// Switches something off: @p command goes out on the next tick
   /// (urgentRequest()), @p query, its read-back, before all queued. What
   /// waits for the same read-back (an "on") goes, with @p dropCommands
-  /// every command that waits.
+  /// every command that waits. A repetition lets the read-back of the one
+  /// before go first, once: the command ends the wait for the answer under
+  /// way (InstrumentWorker::hurry()), and a device that takes half a second
+  /// for it would never be heard to say "off".
   void queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands);
   /// Presses the device's key @p key: keyRequest(), here the command
   /// without its terminator, sent between the plan's questions with
@@ -227,6 +230,10 @@ private:
   };
   mutable QQueue<Queued> m_queries;
   mutable QByteArrayList m_urgent;   ///< queueUrgent()'s commands not written yet
+  bool m_offRepeated = false;        ///< letsReadBackGo() did, the next repetition is sent
+  /// Whether @p command went already, its read-back is still to come and no
+  /// repetition has waited for it yet.
+  bool letsReadBackGo(const QByteArray &query, const QByteArray &command);
   bool m_lastQueuedAnswer = false;
 
   static constexpr int kErrorsAtMost = 10;   ///< entries read after one command
