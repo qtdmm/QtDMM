@@ -155,6 +155,65 @@ void testScript()
   check(none.startsWith("0,") && b.fake.output, "*OPC? waits, then it goes on: " + none);
 }
 
+/// The client goes while its *OPC? waits for the setpoints: what comes behind
+/// switches nothing on, nobody is there to switch it off (R36-06).
+void testGone(bool hold)
+{
+  Bench b;
+  if (!b.psu)
+    return;
+  const QString what = hold ? "gone, but holds" : "gone while it waits";
+  b.fake.delay = 200;
+  check(waitFor([&] { return b.psu->isConnected(0); }, 9000) && b.psu->isReading(), what + ": still reading");
+  constexpr quintptr kClient = 77;
+  const ScpiEndpoint ep = b.session.host()->scpi()->endpoint();
+  if (hold)
+    ep.run("QTDMM:REM:HOLD ON", kClient);
+  QTimer::singleShot(100, b.psu, [&] { ep.gone(kClient); });
+  ep.run("INST:SEL \"Supply\";*OPC?;:OUTP ON;*OPC?\n:OUTP ON", kClient);
+  waitFor([] { return false; }, 1500);
+  check(b.fake.outputs.contains("OUTP ON") == hold && b.fake.output == hold, what + ": " + b.fake.outputs.join(','));
+  check(b.session.host()->scpi()->remoteClients() == 0, what + ": no client left behind");
+  b.fake.delay = 0;
+  ep.run("INST:SEL \"Supply\";*OPC?;:OUTP ON;*OPC?", kClient);
+  check(b.fake.output, what + ": another one with its number may");
+  ep.gone(kClient);
+  check(waitFor([&] { return !b.fake.output; }, 5000), what + ": and that goes off with it");
+}
+
+/// Four channels, one after the other, the one wanted first.
+class TestSupply final : public PowerSupply
+{
+public:
+  TestSupply() { channelsChanged(); }
+  int channelCount() const override { return 4; }
+  ChannelInfo channel(int) const override { ChannelInfo i; i.caps = SetVoltage | SetCurrent; return i; }
+  void link(bool up) { setConnected(up, up); }
+  void tell(int ch) { confirmOutput(ch, false); confirmValue(ch, Value::Voltage, 1); confirmValue(ch, Value::Current, 1); }
+  QList<int> asked;
+
+protected:
+  void sendValue(int, Value, double) override {}
+  void sendOutput(int, bool) override {}
+  void askFor(int ch, quint32) override { asked << ch; }
+};
+
+void testChannels()
+{
+  TestSupply supply;
+  supply.link(false);
+  supply.link(true);
+  check(supply.asked == QList<int>({ 0 }), "four channels: one question of the first");
+  supply.readSoon(2);
+  check(supply.asked == QList<int>({ 0, 2 }), "the third wanted: next");
+  supply.tell(2);
+  check(supply.reading(2) == Reading::Done && supply.asked == QList<int>({ 0, 2, 2, 2, 0 }), "all of it, then the first again");
+  supply.tell(0);
+  supply.tell(1);
+  supply.tell(3);
+  check(supply.reading(3) == Reading::Done && !supply.isReading() && supply.asked.size() == 13, "all read, each asked once more at most");
+}
+
 /// A load: the setpoint by its mode, also when the mode changes later.
 class TestLoad final : public ElectronicLoad
 {
@@ -183,16 +242,18 @@ void testLoad()
   load.link(false);
   load.tellInput(false);
   load.link(true);
-  check(load.reading(0) == Reading::Waiting && load.asked.size() == 1, "input and mode asked; what came before the link does not count");
+  const quint32 input = 1u << 31;
+  check(load.reading(0) == Reading::Waiting && load.asked == QList<quint32>({ input }), "the input asked; what came before the link does not count");
   load.tellInput(false);
+  check(load.asked.value(1) == bit(V::Mode), "then the mode");
   load.tell(V::Mode, int(ElectronicLoad::Mode::CV));
-  check(load.reading(0) == Reading::Waiting && load.asked.value(1) == bit(V::Voltage), "CV: its voltage asked as well");
+  check(load.reading(0) == Reading::Waiting && load.asked.value(2) == bit(V::Voltage), "CV: its voltage");
   load.tell(V::Current, 1);
-  check(load.reading(0) == Reading::Waiting, "the current is not it");
+  check(load.reading(0) == Reading::Waiting && load.asked.size() == 3, "the current is not it, nothing asked twice");
   load.tell(V::Voltage, 5);
   check(load.reading(0) == Reading::Done, "the voltage is");
   load.tell(V::Mode, int(ElectronicLoad::Mode::CP));
-  check(load.reading(0) == Reading::Waiting && load.asked.value(2) == bit(V::Power), "CP chosen on the load: the power asked");
+  check(load.reading(0) == Reading::Waiting && load.asked.value(3) == bit(V::Power), "CP chosen on the load: the power asked");
   load.tell(V::Power, 2);
   check(load.reading(0) == Reading::Done, "read again");
   load.tell(V::Mode, int(ElectronicLoad::Mode::CC));
@@ -202,6 +263,23 @@ void testLoad()
   load.tellInput(false);
   load.tellOther();
   check(load.reading(0) == Reading::Done, "a list runs it: no setpoint to read");
+
+  // away again and again: only the question under way had its chance (R36-08)
+  for (int i = 0; i < OutputDevice::kReadTries; ++i)
+  {
+    load.link(false);
+    load.link(true);
+  }
+  load.link(false);
+  load.asked.clear();
+  load.link(true);
+  check(load.asked.value(0) == bit(V::Mode) && load.reading(0) == Reading::Waiting, "the input not told three times: the mode asked all the same");
+  load.tellOther();
+  check(load.reading(0) == Reading::Silent, "then only the input is missing");
+  load.link(false);   // nothing was asked: really away
+  load.asked.clear();
+  load.link(true);
+  check(load.asked == QList<quint32>({ input }), "asked for the input again");
 }
 }   // namespace
 
@@ -218,14 +296,20 @@ int main(int argc, char **argv)
     testBack(Away::Settling, 20);
   else if (part == "late")
     testBack(Away::LateAnswer, 20);
+  else if (part == "gone")
+  {
+    testGone(false);
+    testGone(true);
+  }
   else if (part == "rest")
   {
     testLoad();
+    testChannels();
     testScript();
     testSilent();
   }
   else
-    check(false, "which part? back, settling, late, rest");
+    check(false, "which part? back, settling, late, gone, rest");
   if (failed == 0)
     qInfo() << "All tests of reading before on passed:" << part;
   return failed == 0 ? 0 : 1;

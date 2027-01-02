@@ -360,12 +360,16 @@ quint32 OutputDevice::untold(int ch) const
   return bits;
 }
 
-void OutputDevice::countUntold()
+quint32 OutputDevice::underWay() const
 {
-  for (int ch = 0; ch < m_channels; ++ch)
-    for (int bit = 0; bit < 32; ++bit)
-      if (missing(ch) & m_askedFor.value(ch) & readBit(bit))
-        ++m_untold[ch * 32 + bit];
+  return missing(m_readingChannel) & m_askedFor.value(m_readingChannel);
+}
+
+void OutputDevice::countUntold(quint32 what)
+{
+  for (int bit = 0; bit < 32; ++bit)
+    if (what & readBit(bit))
+      ++m_untold[m_readingChannel * 32 + bit];
 }
 
 OutputDevice::Reading OutputDevice::reading(int ch) const
@@ -386,9 +390,14 @@ void OutputDevice::linkLost()
 {
   if (m_readsFirst && !m_linkUp)
     return;
-  countUntold();
+  // perhaps over the question under way
+  if (const quint32 question = underWay())
+    countUntold(question);
+  else
+    m_untold.clear();   // it was really away: asked anew
   m_readsFirst = true;
   m_linkUp = false;
+  m_readingChannel = -1;
   m_readTimer->stop();
   m_read.clear();
   m_askedFor.clear();
@@ -403,58 +412,83 @@ void OutputDevice::linkBack()
 {
   m_linkUp = true;
   m_readTimer->start();
-  for (int ch = 0; ch < m_channels; ++ch)
-    ask(ch, missing(ch) & ~untold(ch));
+  askNext();
+}
+
+void OutputDevice::readSoon(int ch)
+{
+  if (!valid(ch))
+    return;
+  m_readSoon = ch;
+  if (m_linkUp && ch != m_readingChannel && reading(ch) == Reading::Waiting)
+  {
+    m_readTimer->start();
+    askNext();
+  }
+}
+
+void OutputDevice::askNext()
+{
+  int next = m_readSoon >= 0 && reading(m_readSoon) == Reading::Waiting ? m_readSoon : -1;
+  for (int ch = 0; ch < m_channels && next < 0; ++ch)
+    if (reading(ch) == Reading::Waiting)
+      next = ch;
+  m_readingChannel = next;
+  if (next < 0)
+  {
+    m_readTimer->stop();
+    return;
+  }
+  // one question at a time, the output first: a command has at most one before it
+  const quint32 left = missing(next) & ~untold(next);
+  ask(next, left & kReadOutput ? kReadOutput : left & (~left + 1));
 }
 
 void OutputDevice::ask(int ch, quint32 what)
 {
-  if (what == 0)
-    return;
-  m_askedFor[ch] |= what;
+  if (what == 0 || m_askedFor.value(ch) == what)
+    return;   // under way
+  m_askedFor.clear();
+  m_askedFor[ch] = what;
   askFor(ch, what);
 }
 
 void OutputDevice::readAgain()
 {
-  countUntold();
-  for (int ch = 0; ch < m_channels; ++ch)
-  {
-    ask(ch, missing(ch) & ~untold(ch));
-    if (reading(ch) == Reading::Silent)
-      Q_EMIT stateChanged(ch);   // the front lets a person decide
-  }
-  if (!asksOn())
-    m_readTimer->stop();
-}
-
-bool OutputDevice::asksOn() const
-{
-  for (int ch = 0; ch < m_channels; ++ch)
-    if (reading(ch) == Reading::Waiting)
-      return true;
-  return false;
+  const int ch = m_readingChannel;
+  if (ch < 0)
+    return;
+  countUntold(underWay());
+  m_askedFor.clear();
+  if (reading(ch) != Reading::Waiting)
+    Q_EMIT stateChanged(ch);   // Silent: the front lets a person decide
+  askNext();
 }
 
 void OutputDevice::markRead(int ch, quint32 what)
 {
   if (!m_linkUp || !valid(ch))
     return;
+  const Reading before = reading(ch);
   const bool news = missing(ch) & what;
   m_read[ch] |= what;
   for (int bit = 0; bit < 32; ++bit)
     if (what & readBit(bit))
       m_untold.remove(ch * 32 + bit);
-  const quint32 more = missing(ch) & ~m_askedFor.value(ch) & ~untold(ch);   // another mode, another setpoint
-  if (!news && more == 0)
-    return;
+  const Reading now = reading(ch);
   // slow, but it tells: only a time without any answer counts
-  m_readTimer->start();
-  ask(ch, more);
-  if (reading(ch) != Reading::Waiting)
+  if (news && m_readTimer->isActive())
+    m_readTimer->start();
+  // read, or another mode with another setpoint
+  if (now == Reading::Waiting && (ch == m_readingChannel || m_readingChannel < 0))
+  {
+    m_readTimer->start();
+    askNext();
+  }
+  else if (now != Reading::Waiting && ch == m_readingChannel)
+    askNext();
+  if (now != before || (news && now != Reading::Waiting))
     Q_EMIT stateChanged(ch);
-  if (!asksOn())
-    m_readTimer->stop();
 }
 
 void OutputDevice::forgetRead(int ch)

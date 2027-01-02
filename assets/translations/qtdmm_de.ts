@@ -4729,82 +4729,92 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GenFrontPanel</name>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="44"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="45"/>
         <source>Sine</source>
         <translation>Sinus</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="45"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="46"/>
         <source>Square</source>
         <translation>Rechteck</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="46"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="47"/>
         <source>Ramp (triangle; its symmetry on the last knob)</source>
         <translation>Rampe (Dreieck; ihre Symmetrie am letzten Knopf)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="47"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="48"/>
         <source>Pulse (its duty cycle on the last knob)</source>
         <translation>Puls (sein Tastgrad am letzten Knopf)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="48"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="49"/>
         <source>The generator&apos;s other shapes</source>
         <translation>Die weiteren Kurvenformen des Generators</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="231"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="223"/>
+        <source>Output on</source>
+        <translation>Ausgang an</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="224"/>
+        <source>Switch the output on? The device does not tell its settings, look at it first: the signal reaches what is connected.</source>
+        <translation>Ausgang einschalten? Das Gerät nennt seine Einstellungen nicht, erst dort nachsehen: Das Signal liegt dann an dem an, was angeschlossen ist.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="249"/>
         <source>Frequency</source>
         <translation>Frequenz</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="231"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="249"/>
         <source>1-2-5 a step, with Shift by 1 in the third digit; double click: type it (&quot;1kHz&quot;)</source>
         <translation>1-2-5 je Schritt, mit Umschalttaste um 1 in der dritten Stelle; Doppelklick: eintippen („1kHz“)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="233"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="251"/>
         <source>Amplitude</source>
         <translation>Amplitude</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="233"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="251"/>
         <source>Peak to peak. Wheel or drag: %1 V a step, with Shift %2 V</source>
         <translation>Spitze-Spitze. Mausrad oder Ziehen: %1 V je Schritt, mit Umschalttaste %2 V</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="235"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="253"/>
         <source>Offset</source>
         <translation>Offset</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="235"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="253"/>
         <source>Wheel or drag: %1 V a step, with Shift %2 V</source>
         <translation>Mausrad oder Ziehen: %1 V je Schritt, mit Umschalttaste %2 V</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="237"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="255"/>
         <source>Duty cycle</source>
         <translation>Tastgrad</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="237"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="255"/>
         <source>Of the pulse: 1 % a step, with Shift 0.1 %</source>
         <translation>Des Pulses: 1 % je Schritt, mit Umschalttaste 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="239"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="257"/>
         <source>Symmetry</source>
         <translation>Symmetrie</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="239"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="257"/>
         <source>Of the ramp, rising part: 1 % a step, with Shift 0.1 %</source>
         <translation>Der Rampe, steigender Teil: 1 % je Schritt, mit Umschalttaste 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="342"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="360"/>
         <source>%1: not set: %2</source>
         <translation>%1: nicht gesetzt: %2</translation>
     </message>

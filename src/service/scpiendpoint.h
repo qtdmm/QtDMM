@@ -35,6 +35,10 @@ struct ScpiEndpoint
   // answers, questions need not be worked out. clientGone() follows. Optional.
   std::function<void(quintptr client)> clientLeaving;
 
+  // A message of the client runs (true), is done (false). It may wait meanwhile, and the client go:
+  // what comes behind the wait then switches nothing on. Optional.
+  std::function<void(quintptr client, bool runs)> messageRuns;
+
   // A single write may carry several lines; every query answers with a message of its own.
   QList<QByteArray> run(const QByteArray &message, quintptr client = 0) const
   {
@@ -42,6 +46,8 @@ struct ScpiEndpoint
     qsizetype total = 0;
     if (!process)
       return responses;
+    if (messageRuns)
+      messageRuns(client, true);
     for (const QByteArray &raw : message.split('\n'))
     {
       if (total > kMaxAnswers)
@@ -62,6 +68,8 @@ struct ScpiEndpoint
     }
     if (setClient)
       setClient(0);
+    if (messageRuns)
+      messageRuns(client, false);
     return responses;
   }
 

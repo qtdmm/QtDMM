@@ -395,8 +395,10 @@ void ScpiServer::onReadyRead(QTcpSocket *socket)
     // a command may wait (*OPC?) while another client's runs: each its own
     const quintptr before = m_client;
     m_client = quintptr(socket);
+    messageRuns(quintptr(socket), true);
     const QByteArray response = process(line);
     m_client = before;
+    messageRuns(quintptr(socket), false);
     if (--m_running == 0)
     {
       for (QTcpSocket *gone : std::as_const(m_released))
@@ -571,14 +573,39 @@ ScpiEndpoint ScpiServer::endpoint()
   ep.statusByte = [this](quintptr client) { return statusByte(client); };
   ep.setClient = [this](quintptr client) { setClient(client); };
   ep.clientGone = [this](quintptr client) { clientGone(client); };
+  ep.messageRuns = [this](quintptr client, bool runs) { messageRuns(client, runs); };
   ep.clientLeaving = [this](quintptr client) { m_leaving.insert(client); };
   // no deviceClear: IEEE 488.2 device clear resets I/O and the parser, but the error queue and the
   // status stay (Keysight: "left unchanged by Device Clear"). Only *CLS empties them.
   return ep;
 }
 
+void ScpiServer::messageRuns(quintptr client, bool runs)
+{
+  if (client == 0)
+    return;
+  if (runs)
+  {
+    m_inMessage.insert(client);
+    return;
+  }
+  m_inMessage.remove(client);
+  m_switchesNothingOn.remove(client);
+  if (m_goneInMessage.remove(client))
+    clientGone(client);   // what came behind the wait
+}
+
+void ScpiServer::leftWhileWaiting(quintptr client, bool wasLeaving)
+{
+  // HiSLIP: gone, its messages still run. Nobody is there for what it would
+  // switch on now
+  if (!wasLeaving && m_leaving.contains(client) && !m_remote.value(client).hold)
+    m_switchesNothingOn.insert(client);
+}
+
 QByteArray ScpiServer::process(const QByteArray &message)
 {
+  m_readingWaitedMs.remove(m_client);
   QList<QByteArray> answers;
   bool any = false;
   // program message: units separated by ';'; a unit starting with ':' or
@@ -613,6 +640,7 @@ QByteArray ScpiServer::process(const QByteArray &message)
   for (const QString &unitRaw : units)
   {
     m_unitsAfter = --left;
+    m_onAhead = onAhead(units.last(left));
     if (size > ScpiEndpoint::kMaxAnswers)
     {
       pushError(-223, "Too much data; ask in several messages");
@@ -1892,7 +1920,9 @@ QString ScpiServer::refuseChannel(bool &isQuery, const OutputDevice *device, int
   if (device->externalOwner(ch))
     return refuse(isQuery, -240, QString("Hardware error; the channel is set by %1").arg(device->externalName(ch)));
   if (device->isConnected(ch) && device->reading(ch) == OutputDevice::Reading::Waiting)
-    return refuse(isQuery, -240, "Hardware error; the setpoints are not read yet, *OPC? waits for them");
+    return refuse(isQuery, -240, m_readingWaitedMs.value(m_client) >= kReadingAtMostMs
+                                   ? "Hardware error; the setpoints are not read yet, the device is slow: try again"
+                                   : "Hardware error; the setpoints are not read yet, *OPC? waits for them");
   if (device->isConnected(ch) && device->reading(ch) == OutputDevice::Reading::Silent)
     return refuse(isQuery, -240, "Hardware error; the device does not tell its setpoints, switch it on in QtDMM");
   return refuse(isQuery, -240, "Hardware error; the channel takes nothing now (hidden or not connected)");
@@ -2022,6 +2052,8 @@ QString ScpiServer::switchOutput(const Command &cmd, bool &isQuery, OutputDevice
   const std::optional<bool> on = onOff(cmd.args, isQuery);
   if (!on)
     return {};
+  if (*on && m_switchesNothingOn.contains(m_client))
+    return {};   // gone while its line waited
   // off is always safe; on only when allowed
   if (*on && !outputsAllowed())
     return refuseOutputs(isQuery);
@@ -2069,6 +2101,8 @@ QString ScpiServer::handleRoute(const Command &cmd, bool &isQuery)
       out << (relays->outputOn(n - 1) == close ? QStringLiteral("1") : QStringLiteral("0"));
     return out.join(',');
   }
+  if (close && m_switchesNothingOn.contains(m_client))
+    return {};   // gone while its line waited
   // open is always allowed, closed only when outputs may be switched
   if (close && !outputsAllowed())
     return refuseOutputs(isQuery);
@@ -2275,27 +2309,65 @@ QString ScpiServer::saveRecording(const QString &name, bool raw)
   return saved->done ? saved->error : QStringLiteral("-241,Hardware missing; the device was closed");
 }
 
+int ScpiServer::onAhead(const QStringList &units)
+{
+  // "*OPC?;:OUTPut2 ON": that channel is the one waited for
+  static const QRegularExpression on("^:?(?:SOUR(?:ce)?(\\d*):)?(?:OUTP(?:ut)?|INP(?:ut)?)(\\d*)(?::STAT(?:e)?)?\\s+(?:ON|1)$",
+                                     QRegularExpression::CaseInsensitiveOption);
+  for (const QString &unit : units)
+    if (const QRegularExpressionMatch m = on.match(unit.trimmed()); m.hasMatch())
+      return qMax(1, qMax(m.captured(1).toInt(), m.captured(2).toInt())) - 1;
+  return -1;
+}
+
 void ScpiServer::waitForReading()
 {
   // just connected, or back after it was away: what it puts out is read
   // first, and until then no output goes on
   const QPointer<OutputDevice> device = dev().outputDevice();
-  if (!device || !device->isReading())
+  if (!device)
     return;
+  // the channel switched on next, else those set before, else all
+  QList<int> channels;
+  const QMap<int, int> &sent = dev().m_sent;
+  if (m_onAhead >= 0 && m_onAhead < device->channelCount())
+    channels << m_onAhead;
+  else if (sent.isEmpty())
+    channels = device->shownChannels();
+  else
+    for (auto it = sent.cbegin(); it != sent.cend(); ++it)
+      if (it.value() != 0)   // an off needs no setpoints
+        channels << it.key();
+  if (channels.isEmpty())
+    return;
+  auto reads = [&]
+  {
+    return device && std::any_of(channels.cbegin(), channels.cend(), [&](int ch)
+                                 { return device->isConnected(ch) && device->reading(ch) == OutputDevice::Reading::Waiting; });
+  };
+  const quintptr client = m_client;
+  const int waitedBefore = m_readingWaitedMs.value(client);   // all of one line together
+  if (!reads() || waitedBefore >= kReadingAtMostMs)
+    return;
+  device->readSoon(channels.first());
+  const bool leaving = m_leaving.contains(client);
   QEventLoop loop;
   QTimer look;
   QElapsedTimer waited;
   waited.start();
   connect(&look, &QTimer::timeout, &loop, [&]
   {
-    if (!device || !device->isReading() || waited.hasExpired(kReadingAtMostMs))
+    if (!reads() || waited.hasExpired(kReadingAtMostMs - waitedBefore))
       loop.quit();
   });
   look.start(kOffLookMs);
-  // another client's lines run meanwhile and set m_client
-  const quintptr client = m_client;
+  // another client's lines run meanwhile and set m_client, m_onAhead, m_unitsAfter
+  const QScopedValueRollback ahead(m_onAhead);
+  const QScopedValueRollback after(m_unitsAfter);
   loop.exec();
   m_client = client;
+  m_readingWaitedMs[client] = reads() ? kReadingAtMostMs : waitedBefore + int(waited.elapsed());
+  leftWhileWaiting(client, leaving);
 }
 
 void ScpiServer::waitForOutputs()
@@ -2400,8 +2472,10 @@ void ScpiServer::waitForOutputs()
     timeout.start(device->confirmTimeout() + 500);
     // another client's lines run meanwhile and set m_client; the errors below are this one's
     const quintptr client = m_client;
+    const bool leaving = m_leaving.contains(client);
     loop.exec();
     m_client = client;
+    leftWhileWaiting(client, leaving);
     if (!device)
     {
       pushError(-241, "Hardware missing; the device was closed");
@@ -2651,11 +2725,21 @@ void ScpiServer::onAsked(int ch)
 
 void ScpiServer::clientGone(quintptr client)
 {
+  bool holds = false;
+  if (m_inMessage.contains(client))
+  {
+    m_goneInMessage.insert(client);
+    holds = m_remote.value(client).hold;
+    if (!holds)
+      m_switchesNothingOn.insert(client);
+  }
   m_errors.remove(client);
   m_tokenOf.remove(client);
   m_leaving.remove(client);
   m_askedAllOff.remove(client);
   outputsOffOf(client);
+  if (holds)   // also for what the rest of its message switches
+    m_remote[client].hold = true;
 }
 
 void ScpiServer::releaseOutputs()

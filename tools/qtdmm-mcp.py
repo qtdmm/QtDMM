@@ -372,13 +372,20 @@ def quoted(text):
 
 def set_outputs(device, channel, settings, readback):
     """Sends the settings to the device's channel and waits for its confirmation (*OPC?), then
-    reads back. QTDMM:REMote:HOLD ON goes first: each tool call is a connection of its own, and
+    reads back. QTDMM:REMote:HOLD ON goes with it: each tool call is a connection of its own, and
     QtDMM switches off what a connection switched on when it closes (#768)."""
     select = "INSTrument:SELect " + quoted(device)
     with Scpi() as s:
         if settings:
-            # the first *OPC? waits until QtDMM has read the setpoints of a device just connected
-            s.query("QTDMM:REMote:HOLD ON;:" + select + ";*OPC?;:" + ";:".join(settings) + ";*OPC?")
+            # before an ON *OPC? waits until QtDMM has read the setpoints of a device just connected
+            # (9 s at most), never before an OFF. HOLD comes last: when this call ends in
+            # between, nothing goes on or stays on
+            on = any(c.endswith(" ON") for c in settings)
+            if on:
+                s.sock.settimeout(max(args.timeout, 15))
+                settings = [("*OPC?;:" + c) if c.endswith(" ON") else c for c in settings]
+            s.query(select + ";:" + ";:".join(settings) + ";*OPC?;:QTDMM:REMote:HOLD ON")
+            s.sock.settimeout(args.timeout)
             e = s.query("SYSTem:ERRor?")
             if not e.startswith("0,"):
                 # the rest of the queue: older errors would show up at the next call

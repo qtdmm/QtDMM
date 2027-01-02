@@ -102,7 +102,7 @@ if (BUILD_TESTING)
 	qtdmm_add_test(output_guard test_outputguard tests/test_outputguard.cpp)
 	## an output goes on only when its setpoints are read, also after a silence
 	qtdmm_test_exe(test_outputreading tests/test_outputreading.cpp)
-	foreach(part back settling late rest)
+	foreach(part back settling late gone rest)
 		add_test(NAME output_reading_${part} COMMAND test_outputreading ${part})
 		set_tests_properties(output_reading_${part} PROPERTIES TIMEOUT 240)
 	endforeach()

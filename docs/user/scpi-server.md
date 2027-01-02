@@ -177,7 +177,7 @@ answer for a while, may have other setpoints than QtDMM knows - a supply
 switched off and on starts with its own. QtDMM reads its output, voltage and
 current (a load's mode and setpoint, a generator's shape, frequency,
 amplitude and offset) first and refuses `OUTPut ON` until then (-240 *the
-setpoints are not read yet*). `*OPC?` waits for it, so a script sends it
+setpoints are not read yet*). `*OPC?` waits for it, 9 s in one line at most, so a script sends it
 once before it switches on: `INST:SEL "SPM6103";*OPC?;:OUTP ON;*OPC?`. The
 Python package does so by itself. A device that does not tell its setpoints
 is switched on only on its front in QtDMM. `OUTPut OFF` always works.

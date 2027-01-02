@@ -113,6 +113,9 @@ public:
   Reading reading(int ch) const;
   /// Whether the device answers and a shown channel is still Waiting.
   bool    isReading() const;
+  /// Channels are read one after the other: @p ch next (a slow device with
+  /// four of them takes its time).
+  void    readSoon(int ch);
   static constexpr int kReadAgainMs = 2500;   ///< without any of the answers: asked again
   static constexpr int kReadTries = 3;
   /// Whether the output of @p ch is on, as confirmed.
@@ -219,7 +222,7 @@ protected:
   /// What must be read of @p ch before it goes on; may grow with what came
   /// (a load's setpoint by its mode). Only what the device tells at all.
   virtual quint32 readFirst(int ch) const { Q_UNUSED(ch); return 0; }
-  /// Asks the device for @p what of @p ch, before its measurements.
+  /// Asks the device for @p what (one bit) of @p ch, before its measurements.
   virtual void askFor(int ch, quint32 what) { Q_UNUSED(ch); Q_UNUSED(what); }
   /// @p what of @p ch came; counts only while the link is up. An answer that
   /// ends a silence may be one from before it and does not.
@@ -284,20 +287,24 @@ protected:
 private:
   quint32 missing(int ch) const;
   quint32 untold(int ch) const;
-  void    countUntold();
+  quint32 underWay() const;
+  void    countUntold(quint32 what);
+  void    askNext();
   void    ask(int ch, quint32 what);
   void    linkLost();
   void    linkBack();
   void    readAgain();
-  bool    asksOn() const;   ///< a channel is still Waiting
 
   OffKeeper *m_off;
   QTimer *m_readTimer;
   QHash<int, quint32> m_read;         ///< markRead() since the link is up
-  QHash<int, quint32> m_askedFor;     ///< ask() since then
-  /// Channel * 32 + bit: times asked for nothing. Kept over a lost link, which
-  /// a question without an answer may bring about itself; an answer ends it.
+  QHash<int, quint32> m_askedFor;     ///< ask()'s question under way, one at a time
+  /// Channel * 32 + bit: times asked for nothing. Kept over a link lost while
+  /// asking, which a question without an answer may bring about itself; an
+  /// answer ends it, and a link lost with nothing asked.
   QHash<int, int> m_untold;
+  int     m_readingChannel = -1;      ///< its questions are out
+  int     m_readSoon = -1;
   bool    m_readsFirst = false;       ///< a real device
   bool    m_linkUp = false;
   QHash<int, const void *> m_owners;   ///< claimExternal()

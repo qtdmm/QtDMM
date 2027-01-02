@@ -428,7 +428,7 @@ QtDMM reads the output and the setpoints first: a supply switched off and on
 meanwhile starts with its own. Until then the front shows dashes and nothing
 switches the output on, no script and no alarm either; off always works. A
 device that does not answer these questions is switched on only on its
-front, with a question, also when ARMed.
+front, with a question, also when ARMed (a relay card's tooltip says it).
 
 Try a new file with nothing connected to the supply, and compare its display
 with QtDMM's: limits that are too high or an `off` that does something else

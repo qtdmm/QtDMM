@@ -7,6 +7,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPainter>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -210,8 +211,25 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
   s.out = makeOutKey(info.name, s.box);
   connect(s.out, &QToolButton::clicked, this, [this, ch]
   {
-    if (m_generator)
-      m_generator->requestOutput(ch, !m_generator->state(ch).output, true);
+    if (!m_generator)
+      return;
+    const bool on = !m_generator->state(ch).output;
+    if (!on || m_generator->reading(ch) != OutputDevice::Reading::Silent)
+    {
+      m_generator->requestOutput(ch, on, true);
+      return;
+    }
+    // it does not tell what it is set to: nobody sees here what would go out
+    auto *question = new QMessageBox(QMessageBox::Question, tr("Output on"),
+                                     plainText(tr("Switch the output on? The device does not tell its settings, look at it first: "
+                                                  "the signal reaches what is connected.")),
+                                     QMessageBox::Yes | QMessageBox::No, window());
+    question->setDefaultButton(QMessageBox::No);
+    ask(ch, question, [this, ch](int answer)
+    {
+      if (answer == QMessageBox::Yes && m_generator)
+        m_generator->requestOutput(ch, true, true);
+    });
   });
   keys->addWidget(s.out, 0, Qt::AlignVCenter);
   box->addLayout(keys);
