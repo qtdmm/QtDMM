@@ -8,6 +8,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QElapsedTimer>
+#include <QPointer>
 #include <QThread>
 #include <QTimer>
 #include <atomic>
@@ -260,6 +261,72 @@ int main(int argc, char **argv)
     device.write("SET 1\nE?\n");
     check(waitFor([&] { return device.bytesAvailable() > 0; }, 3000) && device.readAll() == "answer to E?\n" && heard.contains("SET 1"),
           "polled: a command goes, and its read-back is answered: " + heard.join(' '));
+  }
+  // a command in the middle of a question, of an instrument that answers one
+  // line after the other and takes its time: the answer of the question cut
+  // short is not the next one's, also when a second command follows (R36-14)
+  {
+    QTcpServer server;
+    server.listen(QHostAddress::LocalHost, 0);
+    QByteArrayList waiting, heard;
+    QPointer<QTcpSocket> client;
+    QTimer work;
+    work.setSingleShot(true);
+    auto next = [&]
+    {
+      while (!work.isActive() && !waiting.isEmpty())
+      {
+        heard << waiting.first();
+        if (waiting.first().endsWith('?'))
+          work.start(600);
+        else
+          waiting.removeFirst();
+      }
+    };
+    QObject::connect(&work, &QTimer::timeout, &server, [&]
+    {
+      if (client)
+        client->write("answer to " + waiting.takeFirst() + '\n');
+      next();
+    });
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&]
+    {
+      client = server.nextPendingConnection();
+      QObject::connect(client, &QTcpSocket::readyRead, client, [&]
+      {
+        while (client->canReadLine())
+          waiting << client->readLine().trimmed();
+        next();
+      });
+    });
+    InstrumentDevice device(QString("TCPIP 127.0.0.1:%1").arg(server.serverPort()));
+    device.setPolled(true);
+    device.open(QIODevice::ReadWrite);
+    for (int commands : { 1, 2 })
+    {
+      const QString what = QString("%1 command(s) in a question: ").arg(commands);
+      heard.clear();
+      device.write("A?\n");
+      check(waitFor([&] { return heard.contains("A?"); }), what + "asked");
+      QElapsedTimer t;
+      t.start();
+      device.write("SET 1\nB?\n");
+      if (commands == 2)
+      {
+        // A?'s answer is there, B?'s not yet
+        waitFor([] { return false; }, 800);
+        t.start();
+        device.write("OFF\nB?\n");
+      }
+      check(waitFor([&] { return heard.contains(commands == 2 ? "OFF" : "SET 1"); }) && t.elapsed() < 900, what + QString("goes after %1 ms").arg(t.elapsed()));
+      check(waitFor([&] { return device.bytesAvailable() > 0; }, 4000) && device.readAll() == "answer to B?\n", what + "its read-back");
+      for (const QByteArray q : { "C?", "D?", "E?" })
+      {
+        device.write(q + '\n');
+        QByteArray got;
+        check(waitFor([&] { got += device.readAll(); return got.endsWith('\n'); }, 3000) && got == "answer to " + q + '\n', what + q + " gets " + got);
+      }
+    }
   }
   // an instrument that never ends its answer: given up, no endless memory (R25-08)
   {
