@@ -11,7 +11,8 @@ sources:
 #
 # QtDMM asks for a whole reading in one message; the answers come in one line,
 # separated by ";":
-#   *CLS                  empties the error queue, no answer
+#   *CLS                  only after a reading without a value: empties the error
+#                         queue, no answer
 #   CONF?                 "VOLT:AC +6.000000E-01,+1.000000E-05": function, range,
 #                         last digit shown; VOLT, CURR (:AC, :ACDC, :AUTO), RES,
 #                         CONT, DIOD, CAP, FREQ, TEMP, POW
@@ -22,17 +23,21 @@ sources:
 #   READ?                 base units; 9.9E37 overload, 9.91E37 no value
 #   POW:VOLT:RANG? POW:CURR:RANG?   AUTO,<range> or MAN,<range>
 #   VOLT:COUP? CURR:COUP? DC, AC, ACDC, or AUTO,DC / AUTO,AC
+#   LOG:STAT?             1 while the data logger runs; READ? answers 9.9E37 then
+#
+# A question it cannot answer gets an empty line. With its high resolution the
+# meter shows a digit more (600000 counts), so the range is CONF?'s.
 #
 # READ? waits for the next reading, up to 0.85 s; after a function change for
 # the input to settle, 3.9 s with the AUTO coupling (3.37 s measured by
-# dmm-tools).
+# dmm-tools), up to 8 s for high resistances.
 #
 # Function keys: *CLS;CONF:VOLT:DC and the like, CONF? behind, then SYST:ERR?.
 #
 # The vectors "DM40C ..." are answers dmm-tools recorded from a DM40C with
 # opendm40 0.4.1 (GPL-3.0, crates/dmm-lib/tests/golden/opendm40), with the unit
 # and digits they give for the meter's display. Its poll is the one above up to
-# POW:CURR:RANG?; some have other answers behind it. The couplings at the end and
+# POW:CURR:RANG?; some have other answers behind it. The ones behind it here and
 # the vectors "synthetic" follow the reference and were not seen on a meter.
 vectors:
   - source_line: 'DM40C dcv: "VOLT +6.000000E+00,+1.000000E-05" 1.09590 V'
@@ -167,3 +172,7 @@ vectors:
     bytes: 22 56 4F 4C 54 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 43 3B 30 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2D 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 0A
     reading: {value: "-OL", unit: "V", coupling: "DC"}
     expect: {special: "DC", val: "-OL", range: "MANU"}
+  - source_line: 'synthetic: the data logger runs, no overload'
+    bytes: 22 56 4F 4C 54 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 3B 44 43 3B 44 43 3B 31 0A
+    reading: {value: "----", unit: "V", coupling: "DC", shown: "none"}
+    expect: {special: "DC"}

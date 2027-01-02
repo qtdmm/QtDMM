@@ -199,6 +199,7 @@ private:
   bool m_showMinMax = true;
   bool m_showBar = true;
   bool m_paintBar = false;
+  double m_barShare = std::numeric_limits<double>::quiet_NaN();   ///< of a range the meter told; NaN: from the digits
   Look m_look;   ///< setLook()
   int m_numValues = 1;
   int m_primary = 0;   ///< setPrimary()

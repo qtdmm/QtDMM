@@ -421,6 +421,18 @@
         "val": "-OL",
         "range": "MANU"
       }
+    },
+    {
+      "comment": "[opendm40.yaml] 'synthetic: the data logger runs, no overload'",
+      "hex": "22 56 4F 4C 54 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 3B 44 43 3B 44 43 3B 31 0A",
+      "expected": {
+        "unit": "V",
+        "hold": false,
+        "val": "----",
+        "noValue": true,
+        "port": "voltage.dc",
+        "special": "DC"
+      }
     }
   ]
 }

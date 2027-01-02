@@ -935,7 +935,8 @@ void AnalogMeter::showReading(const Reading &r)
   else
   {
     m_rangelessScale = grownFor(unit);
-    const double fs = fullScaleFromReading(val, m_counts, unit);
+    const double fs = r.measuringRange.told && m_counts > 0 ? r.measuringRange.full / SiPrefix::factor(SiPrefix::split(unit).prefix)
+                                                            : fullScaleFromReading(val, m_counts, unit);
     if (!r.overload && !r.noNumber())
       m_rangelessScale = grownScale(QString(val).remove(' ').toDouble(), fs, m_rangelessScale);
     if (!std::isnan(m_rangelessScale))

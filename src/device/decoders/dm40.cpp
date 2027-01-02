@@ -18,11 +18,11 @@ static const bool registered = []() {
 
 namespace
 {
-/// The answers of kPoll in their order; the couplings may be missing.
-enum Field { Conf, TempUnit, VoltAuto, CurrAuto, ResAuto, CapAuto, FreqAuto, Statistics, Value, PowVoltRange, PowCurrRange, VoltCoupling, CurrCoupling };
+/// The answers of kPoll in their order; those behind the value may be missing.
+enum Field { Conf, TempUnit, VoltAuto, CurrAuto, ResAuto, CapAuto, FreqAuto, Statistics, Value, PowVoltRange, PowCurrRange, VoltCoupling, CurrCoupling, Logger };
 constexpr int kNeeded = Value + 1;
-const char kPoll[] = "*CLS;CONF?;UNIT:TEMP?;VOLT:RANG:AUTO?;CURR:RANG:AUTO?;RES:RANG:AUTO?;CAP:RANG:AUTO?;FREQ:RANG:AUTO?;"
-                     "CALC:AVER:STAT?;READ?;POW:VOLT:RANG?;POW:CURR:RANG?;VOLT:COUP?;CURR:COUP?";
+const char kPoll[] = "CONF?;UNIT:TEMP?;VOLT:RANG:AUTO?;CURR:RANG:AUTO?;RES:RANG:AUTO?;CAP:RANG:AUTO?;FREQ:RANG:AUTO?;"
+                     "CALC:AVER:STAT?;READ?;POW:VOLT:RANG?;POW:CURR:RANG?;VOLT:COUP?;CURR:COUP?;LOG:STAT?";
 
 /// How the meter writes a value: in which unit, with how many decimals.
 struct Shown
@@ -97,7 +97,13 @@ DecoderDM40::DecoderDM40(FrameFormat::DataFormat df)
 int DecoderDM40::answerWaitMs() const
 {
   // behind the port's own wait
-  return DecoderScpi::answerWaitMs() > 0 ? kSettleMs + 100 : 0;
+  return DecoderScpi::answerWaitMs() > 0 ? kPortWaitMs + 100 : 0;
+}
+
+QByteArray DecoderDM40::pollRequest() const
+{
+  const QByteArray request = DecoderScpi::pollRequest();
+  return m_noValue && request.startsWith(kPoll) ? "*CLS;" + request : request;
 }
 
 QByteArray DecoderDM40::keyRequest(const QString &key) const
@@ -126,9 +132,12 @@ std::optional<DmmDecoder::DmmResponse> DecoderDM40::parseAnswer(const Asked &ask
 
   const Shown shown = f.unit == "W" ? powerShownAs(fields.value(PowVoltRange), fields.value(PowCurrRange))
                                     : shownAs(f, Scpi::list(conf.section(' ', 1)));
-  const Scpi::Number n = Scpi::number(fields[Value]);
+  Scpi::Number n = Scpi::number(fields[Value]);
   if (n.kind == Scpi::Number::Kind::Invalid)
     return std::nullopt;
+  if (n.kind == Scpi::Number::Kind::Overload && fields.value(Logger) == "1")
+    n.kind = Scpi::Number::Kind::NotANumber;
+  m_noValue = n.kind == Scpi::Number::Kind::NotANumber;
   DmmResponse result;
   result.range = rangeMode(f, fields);
   DmmChannel &main = result.main();
@@ -137,7 +146,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderDM40::parseAnswer(const Asked &ask
   main.unit = shown.prefix + f.unit;
   if (n.kind == Scpi::Number::Kind::NotANumber)
   {
-    // it settles, or the function changed meanwhile
+    // it settles, the function changed meanwhile, or the data logger runs
     main.val = QStringLiteral("----");
     main.noValue = true;
     return result;
@@ -149,6 +158,9 @@ std::optional<DmmDecoder::DmmResponse> DecoderDM40::parseAnswer(const Asked &ask
     return result;
   }
   main.dval = n.value;
+  // with its high resolution the meter shows a digit more than its counts
+  if (!result.range.isEmpty())
+    main.full = Scpi::number(Scpi::list(conf.section(' ', 1)).value(0)).value;
   main.val = QString::number(n.value / SiPrefix::factor(shown.prefix), 'f', shown.decimals);
   // rounded to zero from below: the meter shows no sign
   if (main.val.startsWith('-') && main.val.toDouble() == 0)

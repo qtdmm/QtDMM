@@ -747,8 +747,8 @@ void MeterConnection::timerEvent(QTimerEvent *)
   // stays "connected" with its held value until a frame comes again
   // asked less than once a second (a device description): one answer may be missing
   const int interval = m_decoder ? m_decoder->pollInterval() : 0;
-  // one that settles first is not silent before its port gives up
-  const int settles = m_decoder ? m_decoder->portWaitMs() : 0;
+  // one that settles first is not silent meanwhile
+  const int settles = m_decoder ? m_decoder->settleMs() : 0;
   const int silence = qMax(settles > 0 ? settles + 1000 : 0, interval > 1000 ? qMax(m_timeoutMs, 2 * interval + 1000) : m_timeoutMs);
   if ((m_state == LinkState::Connecting || m_state == LinkState::Connected || m_state == LinkState::Timeout)
       && m_lastFrame.elapsed() > silence && !m_held)

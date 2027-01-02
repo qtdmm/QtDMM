@@ -552,7 +552,7 @@ void LcdWidget::drawBar(QPainter &p, const Layout &l, bool staticPart) const
   for (QChar ch : shown)
     if (ch.isDigit())
       val += ch;
-  const double percent = qBound(0.0, val.toDouble() / m_counts, 1.0);
+  const double percent = qBound(0.0, std::isnan(m_barShare) ? val.toDouble() / m_counts : m_barShare, 1.0);
   const int lit = int(std::lround(percent * divisions));
   p.setPen(Qt::NoPen);
   p.setBrush(ink());
@@ -607,7 +607,10 @@ void LcdWidget::showReading(const Reading &r)
     setManu(true);
   // the bar is the big value's (a meter sends it with its main value only)
   if (r.id == idAt(0))
+  {
     setShowBar(r.showBar);
+    m_barShare = r.measuringRange.told ? std::fabs(r.value) / r.measuringRange.full : std::numeric_limits<double>::quiet_NaN();
+  }
   // a value beyond those of the model: a microcontroller's lines bring
   // more, as they come
   if (r.id >= m_numValues && r.id < kMaxValues)

@@ -239,6 +239,7 @@ struct Range
 {
   bool   autorange = false;
   double full = std::numeric_limits<double>::quiet_NaN();   ///< full scale in SI, NaN when not known
+  bool   told = false;   ///< the meter told `full`; else it is from the display count and the decimals
 };
 
 /// Which value of a meter: main display or the n-th display showing the same

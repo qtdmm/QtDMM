@@ -138,7 +138,7 @@ private:
 };
 
 /// The settling DM40: no wrong value, no "no data" within the time the
-/// reference gives, back by itself when it takes longer.
+/// reference gives.
 void testSettling()
 {
   int master = -1, slave = -1;
@@ -189,10 +189,11 @@ void testSettling()
   check(waitFor([&] { return last == "1.20000 V"; }, 8000), "DM40: volts by the key: " + last);
   check(lost == 0, QString("DM40: no \"no data\" after the key: %1").arg(lost));
 
-  // longer than QtDMM waits: no value for a while, then again
+  // longer than one question waits: asked again, and still no "no data"
   last.clear();
   fake.turn(true, 6500);
   check(waitFor([&] { return last == "4.7000 kOhm"; }, 10000), "DM40: settled in 6.5 s: " + last);
+  check(lost == 0, QString("DM40: no \"no data\" meanwhile: %1").arg(lost));
   check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Connected; }, 1000), "DM40: connected again");
   check(wrong.isEmpty(), "DM40: no wrong value: " + wrong.join(", "));
 

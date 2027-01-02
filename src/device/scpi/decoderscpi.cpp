@@ -55,9 +55,9 @@ bool DecoderScpi::checkFormat(const char *data, size_t idx)
   while (start > 0 && data[start - 1] != '\n')
     --start;
   const QByteArrayView line = QByteArrayView(data + start, qsizetype(idx - start)).trimmed();
-  if (line.isEmpty())
-    return false;
   const bool queued = m_pending && m_pending->step >= m_plan.size();
+  if (line.isEmpty())
+    return queued && emptyIsNoAnswer();
   const bool frame = queued ? isQueuedAnswer(line) : isFrame(line);
   m_lineNoFrame |= !frame;
   return frame;
@@ -71,6 +71,15 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
       lines << line;
   // the line that ends the frame answers the question; lines before it
   // waited in the buffer (a subclass's checkFormat() took no frame there)
+  if (lines.isEmpty() && emptyIsNoAnswer() && m_pending && m_pending->step >= m_plan.size())
+  {
+    // it is there, and has nothing to say to this one
+    m_lastQueuedAnswer = true;
+    m_late = 0;
+    m_silent = 0;
+    giveUpQueued();
+    return std::nullopt;
+  }
   qsizetype answer = lines.size() - 1;
   while (answer >= 0 && isUnasked(lines[answer]))
     --answer;
@@ -303,17 +312,7 @@ QByteArray DecoderScpi::pollRequest() const
     ++m_late;
     if (unknown)
       m_missedNow << m_pending->query;
-    // pollRequest() is const for FrameReader; the signal changes nothing here
-    if (const quint64 tag = m_pending->terminal)
-      Q_EMIT const_cast<DecoderScpi *>(this)->terminalNoAnswer(tag);
-    if (m_pending->step == errorStep())
-    {
-      m_errorsSilent = true;
-      m_errorCheck.reset();
-    }
-    else
-      checkCommand(*m_pending);
-    m_pending.reset();
+    giveUpQueued();
   }
   if (m_pending)
   {
@@ -366,6 +365,21 @@ QByteArray DecoderScpi::pollRequest() const
   const Asked asked = next();
   const Step &s = m_plan[asked.step];
   return ask(asked, withChannel(s.before, asked.channel), s.settleMs);
+}
+
+void DecoderScpi::giveUpQueued() const
+{
+  // pollRequest() is const for FrameReader; the signal changes nothing here
+  if (const quint64 tag = m_pending->terminal)
+    Q_EMIT const_cast<DecoderScpi *>(this)->terminalNoAnswer(tag);
+  if (m_pending->step == errorStep())
+  {
+    m_errorsSilent = true;
+    m_errorCheck.reset();
+  }
+  else
+    checkCommand(*m_pending);
+  m_pending.reset();
 }
 
 void DecoderScpi::queueStart() const

@@ -305,6 +305,14 @@ QList<PortSample> ReadingAdapter::adapt(const DmmDecoder::DmmResponse &r, qint64
     // MAX/MIN, AVG, REL, PEAK: states of the value, not of the port
     out.last().sample.flags |= c.states & (SampleFlag::Max | SampleFlag::Min | SampleFlag::Avg | SampleFlag::Relative
                                            | SampleFlag::Peak);
+    // the range the meter tells goes before the one its digits give
+    if (Sample &s = out.last().sample; c.full > 0 && !std::isnan(s.range.full))
+    {
+      s.range.full = c.full;
+      s.range.told = true;
+      if (!std::isnan(s.bar))
+        s.bar = float(qBound(0.0, std::fabs(s.value) / c.full, 1.0));
+    }
     out.last().name = c.name;
     out.last().battery = battery;
   }

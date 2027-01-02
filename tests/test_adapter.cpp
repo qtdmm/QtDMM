@@ -164,6 +164,21 @@ int main(int argc, char **argv)
     check(qFuzzyCompare(v.sample.bar, 3856.f / 4000.f), "bar 3856/4000");
     const PortSample mv = one(a, "123.4", "mV", "DC");
     check(qFuzzyCompare(mv.sample.range.full, 0.4), "123.4 mV @4000: 0.4 V in SI");
+    // a meter that tells its range and shows a digit more than its counts
+    DmmDecoder::DmmResponse told;
+    told.range = "AUTO";
+    told.showBar = true;
+    told.main().val = "1.0959";
+    told.main().dval = 1.0959;
+    told.main().unit = "V";
+    told.main().special = "DC";
+    told.main().full = 6;
+    const PortSample six = a.adapt(told, 0).first();
+    check(six.sample.range.told && qFuzzyCompare(six.sample.range.full, 6.0) && qFuzzyCompare(six.sample.bar, float(1.0959 / 6)),
+          "the range the meter tells goes before its digits'");
+    check(!v.sample.range.told, "one from the digits is not told");
+    told.main().val = "OL";
+    check(std::isnan(a.adapt(told, 0).first().sample.range.full), "OL: no range, told or not");
     const PortSample t = one(a, "37.2", "C", "TE");
     check(!t.showBar && std::isnan(t.sample.range.full), "temperature: no bar, no range");
     check(one(a, "1.234", "V", "DC", "AUTO", false).showBar == false, "the decoder's showBar is kept");

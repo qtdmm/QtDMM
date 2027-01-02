@@ -141,6 +141,19 @@ int main(int argc, char **argv)
     check(near(m.fullScale(), 50.0), "reset: starts again from the value");
     m.showReading(reading("3.8560", "V", "DC"));
     check(near(m.fullScale(), 5.0), QString("a voltage keeps the count rule (5.0000 @50000), got %1").arg(m.fullScale()));
+    // a range the meter tells: also when it shows a digit more
+    Reading told = reading("1.09590", "V", "DC");
+    told.measuringRange.full = 6;
+    told.measuringRange.told = true;
+    AnalogMeter range;
+    range.setDisplayCounts(60000);
+    range.showReading(told);
+    check(near(range.fullScale(), 6.0), QString("1.09590 V in a told 6 V range -> 6, got %1").arg(range.fullScale()));
+    told.unit = "mV";
+    told.text = "109.590";
+    told.measuringRange.full = 0.6;
+    range.showReading(told);
+    check(near(range.fullScale(), 600.0), QString("600 mV told in volts -> 600, got %1").arg(range.fullScale()));
     // ppm and % are never negative: zero at the left also in Centre zero
     m.setScaleMode(AnalogMeter::Bipolar);
     m.showReading(reading("734", "ppm", ""));
