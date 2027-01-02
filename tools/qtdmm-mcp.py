@@ -377,7 +377,8 @@ def set_outputs(device, channel, settings, readback):
     select = "INSTrument:SELect " + quoted(device)
     with Scpi() as s:
         if settings:
-            s.query("QTDMM:REMote:HOLD ON;:" + select + ";:" + ";:".join(settings) + ";*OPC?")
+            # the first *OPC? waits until QtDMM has read the setpoints of a device just connected
+            s.query("QTDMM:REMote:HOLD ON;:" + select + ";*OPC?;:" + ";:".join(settings) + ";*OPC?")
             e = s.query("SYSTem:ERRor?")
             if not e.startswith("0,"):
                 # the rest of the queue: older errors would show up at the next call

@@ -4,7 +4,7 @@
 
 #include <QTimer>
 
-DeviceLink::DeviceLink(MeterConnection *connection, const std::function<void(bool)> &setConnected, int settleMs,
+DeviceLink::DeviceLink(MeterConnection *connection, const std::function<void(bool, bool)> &setConnected, int settleMs,
                        QObject *parent)
   : QObject(parent), m_setConnected(setConnected), m_settleMs(settleMs), m_settled(new QTimer(this))
 {
@@ -22,5 +22,6 @@ void DeviceLink::follow(MeterConnection::LinkState state)
     m_settled->start(int(m_settleMs - m_sent.elapsed()) + 50);
   else
     m_settled->stop();
-  m_setConnected(state == MeterConnection::LinkState::Connected || settling);
+  const bool up = state == MeterConnection::LinkState::Connected;
+  m_setConnected(up || settling, up);
 }

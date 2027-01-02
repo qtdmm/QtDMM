@@ -24,7 +24,7 @@ RdtechPowerSupply::RdtechPowerSupply(MeterConnection *connection, const QString 
       case DecoderRDTech::Setting::Output: break;   // the read-back keeps the LED true
     }
   });
-  m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
+  m_link = new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, DeviceLink::kSupplySettleMs, this);
 }
 
 PowerSupply::ChannelInfo RdtechPowerSupply::channel(int ch) const

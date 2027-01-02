@@ -17,6 +17,7 @@
 #include "device/decoders/jds6600.h"
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
+#include "outputready.h"
 #include "testutil.h"
 
 using Shape = FunctionGenerator::Shape;
@@ -109,7 +110,7 @@ void testGenerator()
   if (!gen)
     return;
   const auto now = [&](int ch) { return gen->state(ch); };
-  check(ctl.dmm()->open() && waitFor([&] { return gen->maxFrequency(0, Shape::Sine) == 60e6 && !std::isnan(now(1).get(Value::Duty)); }, 10000), "connected, a 60 MHz one");
+  check(ctl.dmm()->open() && waitFor([&] { return gen->maxFrequency(0, Shape::Sine) == 60e6 && !std::isnan(now(1).get(Value::Duty)) && outputReady(gen) && outputReady(gen, 1); }, 10000), "connected, a 60 MHz one");
   check(device.sent.isEmpty(), "nothing set by connecting");
   check(now(0).get(Value::Frequency) == 1000 && now(0).get(Value::Amplitude) == 5 && now(0).get(Value::Offset) == 0 && now(1).get(Value::Offset) == -1
           && now(1).shape == Shape::Square && now(1).get(Value::Duty) == 50, "its settings");
@@ -171,10 +172,12 @@ void testUnknownOutputs()
   MeterController ctl;
   ctl.configure(setup(device));
   FunctionGenerator *gen = ctl.functionGenerator();
-  check(gen && ctl.dmm()->open() && waitFor([&] { return gen->state(0).connected && gen->state(0).get(Value::Frequency) == 1000; }, 8000), "connected");
+  check(gen && ctl.dmm()->open() && waitFor([&] { return gen->reading(0) == OutputDevice::Reading::Silent && gen->state(0).get(Value::Frequency) == 1000; }, 15000),
+        "connected, the outputs not told");
   if (!gen)
     return;
-  gen->requestOutput(0, true);
+  check(!gen->requestOutput(0, true), "not for a script or an alarm");
+  check(gen->requestOutput(0, true, true), "a person may ask");
   check(gen->state(0).setState == FunctionGenerator::SetState::Failed && device.sent.isEmpty(), "not switched on: " + gen->state(0).error);
   gen->allOff();
   check(waitFor([&] { return device.reg[20] == "0,0"; }, 2400), "but off goes, for both");

@@ -31,6 +31,8 @@ public:
   void    start(bool poweredOn) override;
 
 protected:
+  /// Each poll reads all relays; a card that does not tell has nothing to read.
+  quint32 readFirst(int ch) const override;
   void    sendRelay(int ch, bool on) override;
   void    sendRelayOff(int ch, bool dropOthers) override;
 

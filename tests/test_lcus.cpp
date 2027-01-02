@@ -16,6 +16,7 @@
 #include "device/meterconnection.h"
 #include "device/metersetup.h"
 #include "service/metercontroller.h"
+#include "outputready.h"
 #include "testutil.h"
 
 namespace
@@ -208,7 +209,7 @@ void testModule()
   check(card && card->channelCount() == 4 && card->confirmOutputOn() && card->readsBack(), "4 relays on the front, asking before on");
   if (!card)
     return;
-  check(ctl.dmm()->open() && waitFor([&] { return card->state(3).known() && card->outputOn(2); }, 5000), "connected: R3 is on already");
+  check(ctl.dmm()->open() && waitFor([&] { return card->state(3).known() && card->outputOn(2) && outputReady(card, 3); }, 5000), "connected: R3 is on already");
   check(board.switched.isEmpty(), "nothing switched by connecting");
   check(waitFor([&] { return ctl.lastReading(2).value == 1 && ctl.lastReading(3).value == 0; }, 3000), "the values");
   card->setArmed(true);

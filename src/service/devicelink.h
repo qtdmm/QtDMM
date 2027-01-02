@@ -23,9 +23,10 @@ class DeviceLink : public QObject
 {
   Q_OBJECT
 public:
-  /// @p setConnected: the device's setConnected(). settleMs 0: a timeout
+  /// @p setConnected: the device's setConnected(connected, linkUp); linkUp
+  /// is false also while it settles. settleMs 0: a timeout
   /// is a lost link at once.
-  DeviceLink(MeterConnection *connection, const std::function<void(bool)> &setConnected, int settleMs, QObject *parent);
+  DeviceLink(MeterConnection *connection, const std::function<void(bool, bool)> &setConnected, int settleMs, QObject *parent);
 
   /// A supply's settleMs.
   static constexpr int kSupplySettleMs = 5000;
@@ -36,7 +37,7 @@ public:
 private:
   void    follow(MeterConnection::LinkState state);
 
-  std::function<void(bool)> m_setConnected;
+  std::function<void(bool, bool)> m_setConnected;
   int     m_settleMs;
   MeterConnection::LinkState m_state = MeterConnection::LinkState::Closed;
   QElapsedTimer m_sent;   ///< since the last command

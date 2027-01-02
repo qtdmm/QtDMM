@@ -35,6 +35,7 @@ public:
   bool output = false;
   bool silent = false;
   int  delay = 0;
+  QByteArray mute;        ///< a question it never answers ("SOUR:VOLT?")
   double volts = 1;
   int  settings = 0;      ///< voltages set
   QByteArrayList outputs; ///< the commands that switch
@@ -76,7 +77,7 @@ private:
       ++settings;
       return {};
     }
-    if (!line.endsWith('?'))
+    if (!line.endsWith('?') || line == mute)
       return {};
     return line == "OUTP?" ? QByteArray(output ? "ON" : "OFF") : line == "OUTP:MODE?" ? QByteArray("CV")
            : line == "SOUR:VOLT?" ? QByteArray::number(volts, 'f', 3) : QByteArray("1.000");

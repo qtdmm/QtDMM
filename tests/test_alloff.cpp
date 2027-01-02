@@ -22,6 +22,7 @@
 #include "service/scpiserver.h"
 #include "service/servicehost.h"
 #include "fakesupply.h"
+#include "outputready.h"
 #include "testutil.h"
 
 int main(int argc, char **argv)
@@ -37,7 +38,7 @@ int main(int argc, char **argv)
   if (!psu)
     return 1;
   OutputRegistry &reg = OutputRegistry::instance();
-  auto connected = [&] { return psu->state(0).connected; };
+  auto connected = [&] { return outputReady(psu); };
   auto on = [&]
   {
     psu->requestOutput(0, true);
@@ -127,7 +128,7 @@ int main(int argc, char **argv)
     check(supply && meter, "alarm output: a supply and a meter");
     if (supply && meter)
     {
-      check(waitFor([&] { return supply->state(0).connected; }, 6000), "alarm output: connected");
+      check(waitFor([&] { return outputReady(supply); }, 6000), "alarm output: connected");
       supply->requestOutput(0, true);
       check(waitFor([&] { return other.output && supply->state(0).output; }, 6000), "alarm output: on first");
       auto ask = [&](const QByteArray &line) { return QString::fromLatin1(session.host()->scpi()->process(line)).trimmed(); };
@@ -169,7 +170,7 @@ int main(int argc, char **argv)
     check(supply != nullptr, "close: a supply of My devices");
     if (supply)
     {
-      check(waitFor([&] { return supply->state(0).connected; }, 6000), "close: connected");
+      check(waitFor([&] { return outputReady(supply); }, 6000), "close: connected");
       supply->requestOutput(0, true);
       check(waitFor([&] { return other.output && supply->state(0).output; }, 6000), "close: on first");
       // an output on: refused, it stays open and the client's leaving still reaches it (R33-01)

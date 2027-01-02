@@ -17,7 +17,7 @@ ScpiPowerSupply::ScpiPowerSupply(MeterConnection *connection, const ScpiSupply &
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiPowerSupply::gotAnswer);
   connect(connection, &MeterConnection::scpiRefused, this, &ScpiPowerSupply::gotRefusal);
   connect(connection, &MeterConnection::response, this, &ScpiPowerSupply::gotReading);
-  m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
+  m_link = new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, DeviceLink::kSupplySettleMs, this);
 }
 
 PowerSupply::ChannelInfo ScpiPowerSupply::channel(int ch) const
@@ -86,6 +86,18 @@ void ScpiPowerSupply::sendOff(int ch, bool dropOthers)
   const int n = ch + 1;
   m_connection->queueScpiOff(m_supply.onChannel(n, m_supply.outputQuery),
                              m_supply.onChannel(n, m_supply.outputOff), dropOthers);
+}
+
+void ScpiPowerSupply::askFor(int ch, quint32 what)
+{
+  if (ch >= channelCount())
+    return;
+  const int n = ch + 1;
+  if (what & kReadOutput)
+    m_connection->queueScpiQuery(m_supply.onChannel(n, m_supply.outputQuery));
+  for (const Value v : { Value::Voltage, Value::Current })
+    if (what & readBit(int(v)))
+      m_connection->queueScpiQuery(m_supply.onChannel(n, ScpiSupply::readBack(command(v))));
 }
 
 void ScpiPowerSupply::gotRefusal(const QByteArray &query, const QString &message)

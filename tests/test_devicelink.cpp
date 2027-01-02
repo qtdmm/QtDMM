@@ -23,10 +23,10 @@ int main(int argc, char **argv)
   auto link = [&connection](LinkState state) { Q_EMIT connection.linkStateChanged(state, QString()); };
 
   int calls = 0;
-  bool supplyOn = true, generatorOn = true;
-  DeviceLink supply(&connection, [&](bool on) { supplyOn = on; ++calls; }, kSettleMs, nullptr);
-  const DeviceLink generator(&connection, [&](bool on) { generatorOn = on; }, 0, nullptr);
-  check(calls == 1 && !supplyOn && !generatorOn, "closed: said at once, not connected");
+  bool supplyOn = true, generatorOn = true, linkUp = true;
+  DeviceLink supply(&connection, [&](bool on, bool up) { supplyOn = on; linkUp = up; ++calls; }, kSettleMs, nullptr);
+  const DeviceLink generator(&connection, [&](bool on, bool) { generatorOn = on; }, 0, nullptr);
+  check(calls == 1 && !supplyOn && !generatorOn && !linkUp, "closed: said at once, not connected");
 
   link(LinkState::Connecting);
   check(!supplyOn && !generatorOn, "connecting: not yet");
@@ -39,6 +39,7 @@ int main(int argc, char **argv)
   supply.sent();
   link(LinkState::Timeout);
   check(supplyOn && !generatorOn, "a timeout after a command: the supply settles, the generator is lost");
+  check(!linkUp, "settling or not: the link is down, what was read may not hold");
   check(waitFor([&] { return !supplyOn; }, 2000), "still silent once the time is over: lost");
 
   link(LinkState::Connected);

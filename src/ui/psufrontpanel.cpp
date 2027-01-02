@@ -319,7 +319,7 @@ void PsuFrontPanel::showState(int ch)
 
   s.knob->setEnabled(settable);
   lockedTip(s.knob, st.external, m_supply->externalName(ch));
-  s.out->setEnabled(st.connected || st.output);   // off always (R33-02)
+  s.out->setEnabled((st.connected && onKnown(ch)) || st.output);   // off always (R33-02)
   showOutputKey(s.out, ch, st.output);
   follow(s.knob, voltage, s.hasPending, s.turning);
   if (s.current)
@@ -465,9 +465,10 @@ void PsuFrontPanel::turnOn(int ch)
 {
   if (!m_supply)
     return;
-  if (!m_supply->confirmOutputOn() || m_supply->armed())
+  // also ARMed when the device does not tell its setpoints: nobody knows them
+  if (!m_supply->confirmOutputOn() || (m_supply->armed() && m_supply->reading(ch) != OutputDevice::Reading::Silent))
   {
-    m_supply->requestOutput(ch, true);
+    m_supply->requestOutput(ch, true, true);
     return;
   }
   // what goes on: the setpoint and the current limit as the device has them
@@ -480,7 +481,9 @@ void PsuFrontPanel::turnOn(int ch)
     values = QString::number(voltage.value, 'f', info.uDecimals) + " V";
   if (!std::isnan(current.value))
     values = tr("%1, limit %2 A").arg(values, QString::number(current.value, 'f', info.iDecimals));
-  const QString text = values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
+  const QString text = m_supply->reading(ch) == OutputDevice::Reading::Silent
+                         ? tr("Switch the output on? The device does not tell its setpoints, look at it first: the voltage reaches what is connected.")
+                       : values.isEmpty() ? tr("Switch the output on? The voltage reaches what is connected.")
                                         : tr("Switch the output on (%1)? The voltage reaches what is connected.").arg(values);
   auto *question = new QMessageBox(QMessageBox::Question, tr("Output on"), plainText(text),
                                    QMessageBox::Yes | QMessageBox::No, window());
@@ -488,6 +491,6 @@ void PsuFrontPanel::turnOn(int ch)
   ask(ch, question, [this, ch](int answer)
   {
     if (answer == QMessageBox::Yes && m_supply)
-      m_supply->requestOutput(ch, true);
+      m_supply->requestOutput(ch, true, true);
   });
 }

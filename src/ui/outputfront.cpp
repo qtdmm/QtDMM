@@ -330,7 +330,17 @@ void OutputFront::showOutputKey(QToolButton *key, int ch, bool on)
     tip += '\n' + plainText(tr("Off asked: it goes as soon as the device is back"));
   if (const QString by = m_device ? m_device->heldOffBy(ch) : QString(); !by.isEmpty())
     tip += '\n' + plainText(tr("Switched off by \"%1\": scripts and SCPI clients may not switch it on until you do").arg(by));
+  // what it would put out: read first, it may have been switched off and on
+  if (m_device && m_device->isConnected(ch) && !on && m_device->reading(ch) == OutputDevice::Reading::Waiting)
+    tip += '\n' + plainText(tr("Reading the setpoints first"));
+  if (m_device && m_device->isConnected(ch) && m_device->reading(ch) == OutputDevice::Reading::Silent)
+    tip += '\n' + plainText(tr("The device does not tell its setpoints: scripts, SCPI clients and alarms may not switch it on"));
   key->setToolTip(tip);
+}
+
+bool OutputFront::onKnown(int ch) const
+{
+  return m_device && m_device->reading(ch) != OutputDevice::Reading::Waiting;
 }
 
 QToolButton *OutputFront::makeOutKey(const QString &name, QWidget *parent)

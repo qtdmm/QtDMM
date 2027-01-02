@@ -100,6 +100,13 @@ if (BUILD_TESTING)
 	qtdmm_add_test(all_off test_alloff tests/test_alloff.cpp)
 	## the same in the status bar and before closing, without the main window
 	qtdmm_add_test(output_guard test_outputguard tests/test_outputguard.cpp)
+	## an output goes on only when its setpoints are read, also after a silence
+	qtdmm_test_exe(test_outputreading tests/test_outputreading.cpp)
+	foreach(part back settling late rest)
+		add_test(NAME output_reading_${part} COMMAND test_outputreading ${part})
+		set_tests_properties(output_reading_${part} PROPERTIES TIMEOUT 240)
+	endforeach()
+
 	## whatever switches an output on against whatever switches it off, and the
 	## emergency off against devices with a fault
 	qtdmm_test_exe(test_outputmatrix tests/test_outputmatrix.cpp)

@@ -133,7 +133,7 @@ public:
         setFault(0, r.error);   // OVP, OCP, OTP, Failure: until it clears
       }
     });
-    m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
+    m_link = new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, DeviceLink::kSupplySettleMs, this);
   }
 
   bool confirmOutputOn() const override { return true; }
@@ -172,6 +172,17 @@ protected:
   {
     if (ch == 0)
       m_connection->queueScpiOff(m_commands.outputQuery, m_commands.outputOff, dropOthers);
+  }
+
+  void askFor(int ch, quint32 what) override
+  {
+    if (ch != 0)
+      return;
+    if (what & kReadOutput)
+      m_connection->queueScpiQuery(m_commands.outputQuery);
+    for (const Value v : { Value::Voltage, Value::Current })
+      if (what & readBit(int(v)))
+        m_connection->queueScpiQuery(query(v));
   }
 
 private:

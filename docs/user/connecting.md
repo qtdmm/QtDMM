@@ -423,6 +423,13 @@ Setting needs `uMax` and `iMax` of every channel, `voltage` and all three of
 which one is missing. Switching an output on asks first, or ARM; E-Stop and
 Ctrl+Pause switch it off.
 
+After connecting, and after each pause in which the device did not answer,
+QtDMM reads the output and the setpoints first: a supply switched off and on
+meanwhile starts with its own. Until then the front shows dashes and nothing
+switches the output on, no script and no alarm either; off always works. A
+device that does not answer these questions is switched on only on its
+front, with a question, also when ARMed.
+
 Try a new file with nothing connected to the supply, and compare its display
 with QtDMM's: limits that are too high or an `off` that does something else
 are mistakes QtDMM cannot see.

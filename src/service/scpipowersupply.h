@@ -35,6 +35,7 @@ public:
   void gotReading(const DmmDecoder::DmmResponse &r);
 
 protected:
+  void askFor(int ch, quint32 what) override;
   void sendValue(int ch, Value v, double value) override;
   void sendOutput(int ch, bool on) override;
   void sendOff(int ch, bool dropOthers) override;

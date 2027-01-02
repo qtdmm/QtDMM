@@ -15,7 +15,7 @@ ScpiFunctionGenerator::ScpiFunctionGenerator(MeterConnection *connection, const 
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiFunctionGenerator::gotAnswer);
   connect(connection, &MeterConnection::scpiRefused, this, &ScpiFunctionGenerator::gotRefusal);
-  new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
+  new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, 0, this);
 }
 
 void ScpiFunctionGenerator::send(int ch, const QByteArray &command, const QByteArray &query)
@@ -55,6 +55,20 @@ void ScpiFunctionGenerator::sendOff(int ch, bool dropOthers)
 {
   m_connection->queueScpiOff(ScpiGenerator::onChannel(ch + 1, m_generator.outputQuery),
                              ScpiGenerator::onChannel(ch + 1, m_generator.outputOff), dropOthers);
+}
+
+void ScpiFunctionGenerator::askFor(int ch, quint32 what)
+{
+  auto read = [this, ch](const QByteArray &query) { m_connection->queueScpiQuery(ScpiGenerator::onChannel(ch + 1, query)); };
+  if (what & kReadOutput)
+    read(m_generator.outputQuery);
+  if (what & kReadShape)
+    read(ScpiGenerator::readBack(m_generator.shape));
+  if ((what & readBit(int(Value::Amplitude))) && !m_generator.amplitudeUnit.isEmpty())
+    read(ScpiGenerator::readBack(m_generator.amplitudeUnit));
+  for (const Value v : { Value::Frequency, Value::Amplitude, Value::Offset })
+    if (what & readBit(int(v)))
+      read(ScpiGenerator::readBack(m_generator.command(v)));
 }
 
 void ScpiFunctionGenerator::gotRefusal(const QByteArray &query, const QString &message)

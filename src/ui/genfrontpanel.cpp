@@ -211,7 +211,7 @@ void GenFrontPanel::buildStrip(Strip &s, int column)
   connect(s.out, &QToolButton::clicked, this, [this, ch]
   {
     if (m_generator)
-      m_generator->requestOutput(ch, !m_generator->state(ch).output);
+      m_generator->requestOutput(ch, !m_generator->state(ch).output, true);
   });
   keys->addWidget(s.out, 0, Qt::AlignVCenter);
   box->addLayout(keys);
@@ -311,7 +311,7 @@ void GenFrontPanel::showState(int ch)
       s.shape[i]->setEnabled(settable);
       s.shape[i]->setChecked(st.shape == Shape(i));
     }
-  s.out->setEnabled(settable || st.output);   // off always (R33-02)
+  s.out->setEnabled((settable && onKnown(ch)) || st.output);   // off always (R33-02)
   showOutputKey(s.out, ch, st.output);
 
   for (Value v : kAll)

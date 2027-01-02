@@ -480,7 +480,9 @@ class Device:
 
     @output.setter
     def output(self, on: bool) -> None:
-        self._set(f"OUTPut{self._channel} {'ON' if on else 'OFF'}")
+        # just connected QtDMM reads the setpoints first and refuses ON until then: *OPC? waits
+        first = "*OPC?;:" if on else ""
+        self._set(f"{first}OUTPut{self._channel} {'ON' if on else 'OFF'}")
         key = (self.name, self._channel)
         if on:
             self._client._on.add(key)

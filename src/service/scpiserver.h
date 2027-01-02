@@ -267,6 +267,9 @@ private:
   /// *OPC?: waits until the channels sent to are read back (or failed, or
   /// the supply's timeout passed); failures go to the error queue.
   void waitForOutputs();
+  /// Until the chosen device's setpoints are read (OutputDevice::Reading), at
+  /// most kReadingAtMostMs.
+  void waitForReading();
   /// QTDMM:RECord:SAVE: until the file is written; the error, "<code>,<text>".
   QString saveRecording(const QString &name, bool raw);
   /// *OPC? after QTDMM:OUTPut:ALL:OFF of the same client: until every device
@@ -355,6 +358,9 @@ private:
   /// remoteOutputsLate().
   void        tellWhenOff(const QList<std::pair<QPointer<OutputDevice>, int>> &outputs);
   static constexpr int kOffLookMs = 50;
+  /// Longer than a device that does not tell them is asked, shorter than the
+  /// clients' usual 10 s.
+  static constexpr int kReadingAtMostMs = 9000;
   ResultTable *m_results = nullptr;
   ScriptService *m_scripts = nullptr;   ///< ServiceHost's
   bool m_scriptControl = false;   ///< ServiceHost's, outlives this

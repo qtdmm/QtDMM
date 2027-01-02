@@ -23,6 +23,7 @@
 #include "service/meterrelaycard.h"
 #include "service/metercontroller.h"
 #include "ui/netaddressedit.h"
+#include "outputready.h"
 #include "testutil.h"
 
 namespace
@@ -302,7 +303,7 @@ void testCard()
   if (!relays)
     return;
   check(relays->ownName(0) == "R1" && !relays->state(0).known(), "R1 .. R8, not known before the first read");
-  check(ctl.dmm()->open() && waitFor([&] { return relays->state(7).known() && relays->state(0).connected; }, 8000),
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(7).known() && outputReady(relays, 7); }, 8000),
         "connected: every relay read");
   check(card.commands.isEmpty() && !relays->outputOn(2), "nothing switched by connecting");
   check(static_cast<MeterRelayCard *>(relays)->identity() == "ETH008, hardware 2, firmware 4", "the card's module info");
@@ -380,7 +381,7 @@ void testCard()
   ctl.dmm()->close();
   configure(ctl, card, "Devantech ETH008 *", "apple");
   relays = ctl.relayCard();
-  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && card.loggedIn; }, 8000), "logged in with the password");
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && card.loggedIn && outputReady(relays, 1); }, 8000), "logged in with the password");
   relays->setArmed(true);
   relays->requestOutput(1, true);
   check(waitFor([&] { return relays->outputOn(1); }, 4000), "and the relay switches");
@@ -389,7 +390,7 @@ void testCard()
   card.loggedIn = false;
   configure(ctl, card, "Devantech ETH008 *", "pear");
   relays = ctl.relayCard();
-  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known(); }, 8000), "a wrong password: read all the same");
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && outputReady(relays, 1); }, 8000), "a wrong password: read all the same");
   relays->setArmed(true);
   relays->requestOutput(1, true);
   check(waitFor([&] { return relays->state(1).relay.state == SetState::Failed; }, 4000)
@@ -402,7 +403,7 @@ void testCard()
   // a card that wants a password QtDMM does not have: refused, and why
   card.password = "apple";
   ctl.dmm()->close();
-  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known(); }, 8000), "connected again");
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && outputReady(relays, 1); }, 8000), "connected again");
   relays->setArmed(true);
   relays->requestOutput(1, true);
   check(waitFor([&] { return relays->state(1).relay.state == SetState::Failed; }, 4000)
@@ -474,7 +475,7 @@ void testEth484()
   if (!relays)
     return;
   card.inputs = 0x0081;
-  check(ctl.dmm()->open() && waitFor([&] { return relays->state(4).known(); }, 8000), "connected");
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(4).known() && outputReady(relays, 4); }, 8000), "connected");
   relays->setArmed(true);
   relays->requestOutput(4, true);
   check(waitFor([&] { return relays->outputOn(4); }, 4000) && card.commands.last() == "20 09 00" && card.outputs == 0x100,

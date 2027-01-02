@@ -1891,6 +1891,10 @@ QString ScpiServer::refuseChannel(bool &isQuery, const OutputDevice *device, int
 {
   if (device->externalOwner(ch))
     return refuse(isQuery, -240, QString("Hardware error; the channel is set by %1").arg(device->externalName(ch)));
+  if (device->isConnected(ch) && device->reading(ch) == OutputDevice::Reading::Waiting)
+    return refuse(isQuery, -240, "Hardware error; the setpoints are not read yet, *OPC? waits for them");
+  if (device->isConnected(ch) && device->reading(ch) == OutputDevice::Reading::Silent)
+    return refuse(isQuery, -240, "Hardware error; the device does not tell its setpoints, switch it on in QtDMM");
   return refuse(isQuery, -240, "Hardware error; the channel takes nothing now (hidden or not connected)");
 }
 
@@ -2271,8 +2275,32 @@ QString ScpiServer::saveRecording(const QString &name, bool raw)
   return saved->done ? saved->error : QStringLiteral("-241,Hardware missing; the device was closed");
 }
 
+void ScpiServer::waitForReading()
+{
+  // just connected, or back after it was away: what it puts out is read
+  // first, and until then no output goes on
+  const QPointer<OutputDevice> device = dev().outputDevice();
+  if (!device || !device->isReading())
+    return;
+  QEventLoop loop;
+  QTimer look;
+  QElapsedTimer waited;
+  waited.start();
+  connect(&look, &QTimer::timeout, &loop, [&]
+  {
+    if (!device || !device->isReading() || waited.hasExpired(kReadingAtMostMs))
+      loop.quit();
+  });
+  look.start(kOffLookMs);
+  // another client's lines run meanwhile and set m_client
+  const quintptr client = m_client;
+  loop.exec();
+  m_client = client;
+}
+
 void ScpiServer::waitForOutputs()
 {
+  waitForReading();
   ScpiDevice &d = dev();
   // what is waited for, of a supply or a generator; either may close while
   // we wait, d is not touched afterwards (the device may go meanwhile)
