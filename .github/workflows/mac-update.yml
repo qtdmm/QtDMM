@@ -1,0 +1,57 @@
+# Copyright (c) 2026 The QtDMM developers
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: macOS update test
+
+# An installed release updates itself on a Mac (tests/mac_update.sh). By hand
+# before a release candidate and after it, see docs/dev/releasing.md. Nothing
+# is built: both are .dmg files that exist.
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "the release that updates itself"
+        default: "27.1"
+      to:
+        description: "the release it updates to; empty: master's last build"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read   # master's .dmg is another run's artifact
+
+jobs:
+  update:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Get the two versions
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        FROM: ${{ inputs.from }}
+        TO: ${{ inputs.to }}
+      run: |
+        gh release download "$FROM" -R "$REPO" -p '*-macos.dmg' -O old.dmg
+        if [ -n "$TO" ]; then
+          gh release download "$TO" -R "$REPO" -p '*-macos.dmg' -O new.dmg
+        else
+          run=$(gh run list -R "$REPO" --workflow cmake-mac-platform.yml --branch master --event push --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId')
+          echo "master's build: run $run"
+          gh run download "$run" -R "$REPO" -n QtDMM-macos -D new
+          mv new/*.dmg new.dmg
+        fi
+        ls -l ./*.dmg
+
+    - name: Update
+      run: tests/mac_update.sh old.dmg new.dmg result
+
+    - name: Upload screenshots and logs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: mac-update
+        path: result
