@@ -897,8 +897,12 @@ int main(int argc, char **argv)
                        [&](const QByteArray &q, const QString &a) { answers.append({ q, a }); });
       QObject::connect(korad, &DecoderKorad::powerStatus, [&](bool on, int mode) { status.append({ on, mode }); });
       QByteArrayList asked;
+      // answers as the supply would; the status with nothing measured yet too
       for (int i = 0; i < 8; ++i)
+      {
         asked << korad->pollRequest();
+        korad->decode(asked.last() == "STATUS?" ? QByteArray(1, char(0x41)) : QByteArray("01.00"), 0);
+      }
       if (asked != QByteArrayList{ "VOUT1?", "IOUT1?", "STATUS?", "VSET1?", "ISET1?", "VOUT1?", "IOUT1?", "STATUS?" })
         bad("the round, the setpoints in the first");
 
@@ -927,6 +931,8 @@ int main(int argc, char **argv)
       // status with the output off, the status no voltage
       const qsizetype told = status.size();
       korad->queueQuery("STATUS?");
+      if (korad->pollRequest() != "VOUT1?" || korad->decode("05.00", 0))
+        bad("a value before the status");
       if (korad->pollRequest() != "STATUS?" || korad->decode("05.00", 0) || status.size() != told)
         bad("a voltage for the status: the output not taken for off");
       korad->queueQuery("VSET1?");
@@ -935,6 +941,26 @@ int main(int argc, char **argv)
         bad("a status for the voltage: not taken");
       if (korad->answerWaitMs() != 0)
         bad("nothing asked: no wait");
+
+      // one byte of noise confirms no off (R36-04): the status is asked only
+      // behind a value, a supply that gives none is not asked for it
+      korad->queueUrgent("STATUS?", "OUT0", true);
+      for (int i = 0; i < 12; ++i)
+      {
+        if (korad->pollRequest() == "STATUS?" || korad->decode(QByteArray(1, '\0'), 0))
+          bad("no value came: no status");
+        if (i % 3 == 2)
+          korad->queueUrgent("STATUS?", "OUT0", false);   // the repetitions
+      }
+      if (status.size() != told)
+        bad("noise is no status");
+      korad->queueUrgent("STATUS?", "OUT0", false);
+      for (int i = 0; i < 2 && korad->pollRequest() != "VOUT1?"; ++i)
+        ;
+      korad->decode("05.00", 0);
+      korad->queueUrgent("STATUS?", "OUT0", false);   // in between: not from the start again
+      if (korad->pollRequest() != "STATUS?" || korad->decode(QByteArray(1, '\1'), 0) || status.size() != told + 1 || status.last().first)
+        bad("it answers again: the off is confirmed");
 
       korad->queueQuery("VSET1?", "VSET1:05.00");
       if (korad->pollRequest() != "VSET1:05.00" || korad->pollRequest() != "VSET1?")

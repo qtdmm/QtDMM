@@ -22,7 +22,10 @@
 /// Nothing ends an answer, so frames are cut by the pause after them
 /// (frameGapMs()); the question asked tells what the bytes are. One round
 /// asks VOUT1?, IOUT1?, STATUS?; the reading (U, I, P = U·I, ids 0 1 2 as
-/// DecoderOwonSPM's) comes with STATUS?. The setpoints are read every 8th
+/// DecoderOwonSPM's) comes with STATUS?. A status is one byte without a
+/// check, and one of noise would read as the output off: it is asked only
+/// right behind a value that came, VOUT1? goes before it otherwise, and a
+/// supply that gives none is not asked for it. The setpoints are read every 8th
 /// round and, like queued read-backs, go out as answerReceived().
 class DecoderKorad : public DmmDecoder
 {
@@ -72,6 +75,8 @@ private:
   mutable QByteArray m_urgent;    ///< queueUrgent()'s command not written yet
   mutable QByteArray m_asked;     ///< the question whose answer comes next
   mutable bool m_askedQueued = false;
+  mutable bool m_heard = false;        ///< the question before was answered with a value
+  mutable bool m_valueFirst = false;   ///< VOUT1? went because STATUS? is next
   mutable int m_step = 0;         ///< in the round: 0 VOUT, 1 IOUT, 2 STATUS, 3 VSET, 4 ISET
   mutable int m_round = 0;
   double m_voltage = 0;

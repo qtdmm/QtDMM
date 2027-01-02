@@ -18,6 +18,8 @@ sources:
 # cuts frames by the pause after them and knows what they are from the
 # question it asked: a round VOUT1?, IOUT1?, STATUS?, every 8th also the
 # setpoints. The reading (U, I, P = U*I, ids 0 1 2) comes with STATUS?.
+# One byte is easily noise, and 00 would say "output off": STATUS? is asked
+# only right behind a value that came, with VOUT1? before it if need be.
 #
 # A frame alone cannot be read without its question, hence no vectors here;
 # tests/test_decoder.cpp asks and answers in turn.
