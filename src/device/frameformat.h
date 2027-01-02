@@ -132,6 +132,7 @@ public:
     IcstationRelay,
     LcusRelay,
     ModbusRelay,
+    OpenDM40,
     EndOfList              // new stuff always before!
   };
 

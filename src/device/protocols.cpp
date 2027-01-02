@@ -107,6 +107,7 @@ const std::vector<ProtocolInfo> &protocols()
     { FrameFormat::IcstationRelay,        "IcstationRelay",        QT_TRANSLATE_NOOP("Protocols", "1 byte binary, sent only, relay module (ICStation ICSE012A/013A/014A)"), "", "", make<DecoderIcstation> },
     { FrameFormat::LcusRelay,             "LcusRelay",             QT_TRANSLATE_NOOP("Protocols", "4 bytes binary, polled, relay module (LC Tech LCUS)"), "", "", make<DecoderLcus> },
     { FrameFormat::ModbusRelay,           "ModbusRelay",           QT_TRANSLATE_NOOP("Protocols", "variable bytes binary, polled with Modbus, relay module (Ebyte ME31, MA01, MA02, Eletechsup 10IOA)"), "", "", make<DecoderModbusRelay> },
+    { FrameFormat::OpenDM40,              "OpenDM40",              QT_TRANSLATE_NOOP("Protocols", "variable bytes ASCII, SCPI polled over USBTMC, multimeter (Alientek DM40A/DM40B/DM40C with the firmware opendm40)"), "", "USBTMC", make<DecoderDM40> },
   };
   return table;
 }

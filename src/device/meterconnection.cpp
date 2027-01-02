@@ -444,6 +444,10 @@ bool MeterConnection::openPort()
     return false;
   }
 
+  const int wait = m_decoder ? m_decoder->portWaitMs() : 0;
+  if (auto *instrument = dynamic_cast<InstrumentDevice *>(m_portHandler->port()); instrument && wait > 0)
+    instrument->setTimeout(wait);
+
   if (m_portHandler->port() && !m_portHandler->port()->open(QIODevice::ReadWrite))
   {
     if (m_portType == Transport::PortType::RFC2217 || m_portType == Transport::PortType::ModbusTcp || m_portType == Transport::PortType::RawTcp
@@ -743,7 +747,9 @@ void MeterConnection::timerEvent(QTimerEvent *)
   // stays "connected" with its held value until a frame comes again
   // asked less than once a second (a device description): one answer may be missing
   const int interval = m_decoder ? m_decoder->pollInterval() : 0;
-  const int silence = interval > 1000 ? qMax(m_timeoutMs, 2 * interval + 1000) : m_timeoutMs;
+  // one that settles first is not silent meanwhile
+  const int settles = m_decoder ? m_decoder->settleMs() : 0;
+  const int silence = qMax(settles > 0 ? settles + 1000 : 0, interval > 1000 ? qMax(m_timeoutMs, 2 * interval + 1000) : m_timeoutMs);
   if ((m_state == LinkState::Connecting || m_state == LinkState::Connected || m_state == LinkState::Timeout)
       && m_lastFrame.elapsed() > silence && !m_held)
     setState(LinkState::Timeout, timeoutMessage());

@@ -151,6 +151,9 @@ protected:
   /// Whether @p line ends the answer to a queued question (a key's read-back,
   /// the terminal's), which may look unlike the plan's; as isFrame() by default.
   virtual bool isQueuedAnswer(QByteArrayView line) const { return isFrame(line); }
+  /// Whether the device answers an empty line to a question it cannot answer:
+  /// a queued one (the terminal's) is given up at once then.
+  virtual bool emptyIsNoAnswer() const { return false; }
   /// The question sent behind a key's command: its answer goes to
   /// parseAnswer() like the plan's.
   virtual QByteArray keyReadBack() const { return QByteArrayLiteral("*OPC?"); }
@@ -261,6 +264,8 @@ private:
   QByteArray askError() const;
   /// Reads the answer to SYST:ERR?; false when @p line is none (a late reading).
   bool readError(const QString &line);
+  /// The queued question waited for gets no answer: whoever asked hears so.
+  void giveUpQueued() const;
   /// @p asked was answered, or given up: SYST:ERR? next when it had a command.
   void checkCommand(const Asked &asked) const;
 };

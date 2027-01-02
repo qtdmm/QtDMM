@@ -118,6 +118,11 @@ int main(int argc, char **argv)
     check(Families::usbTmcVendor(0x1AB1) == "Rigol" && Families::usbTmcVendor(0x0957) == "Keysight"
             && Families::usbTmcVendor(0x0AAD) == "Rohde & Schwarz" && Families::usbTmcVendor(0x1234).isEmpty(),
           "USB-TMC makers by vendor id");
+    check(Families::usbTmcVendor(0x1209, 0xD040) == "Alientek" && Families::usbTmcVendor(0x1209, 0x0001).isEmpty(),
+          "a shared vendor id: by the product id too");
+    check(Families::preferForUsbTmc(Families::scpiModels(), "Alientek", "DM40 multimeter (opendm40)").first().startsWith("Alientek DM40"),
+          "the DM40 with opendm40: Alientek's models first");
+    check(Families::modelsForIdn("Alientek,DM40C,0123456789ABCDEF01234567,opendm40 0.4.1").value(0) == "Alientek DM40C *", "its *IDN? names the model");
     check(Families::preferForUsbTmc(tmc, "Rigol", "DP832").mid(0, 4)
             == QStringList({ "Rigol DP832 *", "Rigol DG1022Z *", "Rigol DP832A *", "OWON SDS215S" }),
           "Rigol DP832: the model named first (not DP832A), then Rigol's: "

@@ -106,6 +106,9 @@ public:
 
   /// How long a link waits for an answer.
   static constexpr int kTimeoutMs = 1000;
+  /// Another wait, before open(): an instrument that settles first. A port
+  /// of the kernel's usbtmc driver cannot be closed before it is over.
+  void setTimeout(int ms) { m_timeoutMs = ms; }
 
 Q_SIGNALS:
   /// The instrument is gone: a write or read failed while open.
@@ -125,6 +128,7 @@ private:
   InstrumentAddress m_address;
   bool m_isOpen = false;
   bool m_polled = false;
+  int  m_timeoutMs = kTimeoutMs;
   QByteArray m_underWay;   ///< polled: the questions sent last, until answered or a command follows
   QThread *m_thread = nullptr;
   InstrumentWorker *m_worker = nullptr;

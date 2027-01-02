@@ -936,6 +936,21 @@
         "function_generator"
       ]
     },
+    "alientek": {
+      "name": "Alientek",
+      "match": [
+        "Alientek"
+      ],
+      "url": "https://www.alientek.com/",
+      "example_device": "DM40C",
+      "colors": {
+        "primary": "#2F3338",
+        "secondary": "#E8762D"
+      },
+      "types": [
+        "handheld_dmm"
+      ]
+    },
     "owon": {
       "name": "OWON",
       "match": [

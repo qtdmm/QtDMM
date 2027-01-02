@@ -195,6 +195,7 @@ int main(int argc, char **argv)
     };
     check(supported(FrameFormat::UniTUT171, "UT171C *") && supported(FrameFormat::UniTiDMM, "UT60BT"), "UT171C, UT60BT: keys");
     check(!supported(FrameFormat::Metex14, "M-3650D") && !supported(FrameFormat::KeysightU12xx, "U1242C *"), "Metex, Keysight U12xx: none");
+    check(supported(FrameFormat::OpenDM40, "DM40C *"), "the DM40 with opendm40: keys");
     check(!supported(FrameFormat::ZotekBLE, "AD900 *"), "a model without keys of a protocol with some: none");
   }
 

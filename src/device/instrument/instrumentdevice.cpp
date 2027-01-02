@@ -28,19 +28,19 @@ QHash<QString, QString> &loggedErrors()
 }
 
 /// The link the address asks for; nullptr and @p error when there is none
-std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, QString *error)
+std::unique_ptr<InstrumentLink> openLink(const InstrumentAddress &address, int timeoutMs, QString *error)
 {
   switch (address.kind)
   {
     case InstrumentAddress::Kind::UsbPath:
     case InstrumentAddress::Kind::UsbIds:
-      return UsbTmc::openLink(address.path, InstrumentDevice::kTimeoutMs, error);
+      return UsbTmc::openLink(address.path, timeoutMs, error);
     case InstrumentAddress::Kind::Socket:
-      return std::make_unique<TcpRawLink>(address.host, address.port, InstrumentDevice::kTimeoutMs);
+      return std::make_unique<TcpRawLink>(address.host, address.port, timeoutMs);
     case InstrumentAddress::Kind::Vxi11:
-      return std::make_unique<Vxi11Link>(address.host, address.name, InstrumentDevice::kTimeoutMs);
+      return std::make_unique<Vxi11Link>(address.host, address.name, timeoutMs);
     case InstrumentAddress::Kind::Hislip:
-      return std::make_unique<HislipLink>(address.host, address.port, address.name, InstrumentDevice::kTimeoutMs);
+      return std::make_unique<HislipLink>(address.host, address.port, address.name, timeoutMs);
     case InstrumentAddress::Kind::None:
       break;
   }
@@ -167,7 +167,7 @@ bool InstrumentDevice::open(OpenMode mode)
   if (m_isOpen)
     return true;
   QString error;
-  std::unique_ptr<InstrumentLink> link = openLink(m_address, &error);
+  std::unique_ptr<InstrumentLink> link = openLink(m_address, m_timeoutMs, &error);
   if (!link)
   {
     setErrorString(error);
@@ -205,7 +205,7 @@ void InstrumentDevice::stopWorker()
   m_worker->stop();
   m_thread->quit();
   // a link's read ends within its timeout
-  if (m_thread->wait(kTimeoutMs + 2000))
+  if (m_thread->wait(m_timeoutMs + 2000))
   {
     delete m_worker;
     delete m_thread;

@@ -180,6 +180,34 @@ int main(int argc, char **argv)
     check(render(a, QSize(520, 200)) == render(b, QSize(520, 200)), "LCD: -10.967 A at 6000 counts gets five digits");
   }
 
+  // --- 1f. a meter that shows a digit more for a while and tells its range:
+  //         the bar stays (from the digits alone it would be full) ---
+  {
+    LcdWidget a, b, digits;
+    for (LcdWidget *d : { &a, &b, &digits })
+      d->setDisplayMode(60000, true, true, 1);
+    Reading r;
+    r.value = 1.5;
+    r.unit = "V";
+    r.showBar = true;
+    r.measuringRange.full = 6;
+    r.measuringRange.told = true;
+    r.text = "1.5000";
+    a.showReading(r);
+    r.text = "1.50000";
+    b.showReading(r);
+    r.measuringRange.told = false;
+    digits.showReading(r);
+    const QSize lcd(520, 200);
+    auto bar = [&lcd](LcdWidget &d)
+    {
+      const QImage all = render(d, lcd);
+      return all.copy(d.layout().bar.toRect());
+    };
+    check(bar(a) == bar(b), "LCD: the bar of a told range does not follow the digits");
+    check(bar(digits) != bar(b), "LCD: the one from the digits does");
+  }
+
   // --- 2. render: a value paints more dark pixels than an empty display ---
   const QString dump = qEnvironmentVariable("TEST_DISPLAY_DUMP");
   const QSize size(520, 200);

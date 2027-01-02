@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <limits>
 #include <QtCore>
 #include <QString>
 #include <QByteArray>
@@ -70,6 +71,10 @@ public:
     /// The meter's own name of this value, translated ("Battery voltage");
     /// empty when it has none (the views then name it by what it measures).
     QString name;
+    /// The full scale of the range it is measured in, in SI base units, when
+    /// the meter tells it; NaN: taken from the display count and the decimals
+    /// shown (wrong for a meter that shows more digits at times).
+    double full = std::numeric_limits<double>::quiet_NaN();
   };
 
   /// A decoded frame: its values (channels[0] the main display) and the
@@ -212,6 +217,12 @@ public:
   /// next pollRequest(), polled faster than once a second; FrameReader waits
   /// two ticks at least.
   virtual int                        answerWaitMs() const { return 0; }
+  /// How long (ms) an instrument's port itself waits for an answer
+  /// (InstrumentDevice::setTimeout()); 0: its default, a second.
+  virtual int                        portWaitMs() const { return 0; }
+  /// How long (ms) after a change of function an instrument may take for its
+  /// first value: no "no data" before that; 0: does not matter.
+  virtual int                        settleMs() const { return 0; }
   /// How many answers given up may still come, before the one awaited: a
   /// frame cannot tell then which question it answers. FrameReader keeps it
   /// until the others came too, or none does for a little more

@@ -39,6 +39,7 @@ Type ofProtocol(FrameFormat::DataFormat protocol)
     case FrameFormat::UniTUT117C:
     case FrameFormat::UniTUT61Plus:
     case FrameFormat::KeysightU12xx:
+    case FrameFormat::OpenDM40:
     case FrameFormat::AppaDmm:
     case FrameFormat::Appa500:
     case FrameFormat::ZotekBLE:
