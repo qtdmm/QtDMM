@@ -962,6 +962,21 @@ int main(int argc, char **argv)
       if (korad->pollRequest() != "STATUS?" || korad->decode(QByteArray(1, '\1'), 0) || status.size() != told + 1 || status.last().first)
         bad("it answers again: the off is confirmed");
 
+      // silent after the current: the first reading behind it has a new one (R36-05)
+      while (korad->pollRequest() != "IOUT1?")
+        korad->decode("05.00", 0);
+      korad->decode("4.000", 0);
+      for (int i = 0; i < 6; ++i)
+        korad->pollRequest();
+      std::optional<DmmDecoder::DmmResponse> back;
+      for (int i = 0; i < 12 && !back; ++i)
+      {
+        const QByteArray q = korad->pollRequest();
+        back = korad->decode(q == "STATUS?" ? QByteArray(1, char(0x41)) : q == "IOUT1?" ? QByteArray("0.100") : QByteArray("05.00"), 0);
+      }
+      if (!back || !DecoderOwonSPM::supplyValues(*back, u, i, p) || i != 0.1)
+        bad("no current from before a silence");
+
       korad->queueQuery("VSET1?", "VSET1:05.00");
       if (korad->pollRequest() != "VSET1:05.00" || korad->pollRequest() != "VSET1?")
         bad("a command alone, then its read-back");
