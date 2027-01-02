@@ -1,0 +1,169 @@
+protocol: OpenDM40
+decoder: src/device/decoders/dm40.cpp
+devices: [Alientek DM40A/DM40B/DM40C with the firmware opendm40]
+frames_per_reading: 1
+sources:
+  - docs/protocols/spec/opendm40.yaml   # the recordings below
+
+# The free firmware opendm40 (https://github.com/opendm40/opendm40, MIT) speaks
+# SCPI over USB-TMC, USB id 1209:D040; commands by its docs/manual/scpi-reference.md.
+# The maker's own firmware does not.
+#
+# QtDMM asks for a whole reading in one message; the answers come in one line,
+# separated by ";":
+#   *CLS                  empties the error queue, no answer
+#   CONF?                 "VOLT:AC +6.000000E-01,+1.000000E-05": function, range,
+#                         last digit shown; VOLT, CURR (:AC, :ACDC, :AUTO), RES,
+#                         CONT, DIOD, CAP, FREQ, TEMP, POW
+#   UNIT:TEMP?            C or F
+#   VOLT:RANG:AUTO? CURR:RANG:AUTO? RES:RANG:AUTO? CAP:RANG:AUTO? FREQ:RANG:AUTO?
+#                         1 autorange, 0 fixed; 1 for functions not selected
+#   CALC:AVER:STAT?       the statistics, not used yet
+#   READ?                 base units; 9.9E37 overload, 9.91E37 no value
+#   POW:VOLT:RANG? POW:CURR:RANG?   AUTO,<range> or MAN,<range>
+#   VOLT:COUP? CURR:COUP? DC, AC, ACDC, or AUTO,DC / AUTO,AC
+#
+# READ? waits for the next reading, up to 0.85 s; after a function change for
+# the input to settle, 3.9 s with the AUTO coupling (3.37 s measured by
+# dmm-tools).
+#
+# Function keys: *CLS;CONF:VOLT:DC and the like, CONF? behind, then SYST:ERR?.
+#
+# The vectors "DM40C ..." are answers dmm-tools recorded from a DM40C with
+# opendm40 0.4.1 (GPL-3.0, crates/dmm-lib/tests/golden/opendm40), with the unit
+# and digits they give for the meter's display. Its poll is the one above up to
+# POW:CURR:RANG?; some have other answers behind it. The couplings at the end and
+# the vectors "synthetic" follow the reference and were not seen on a meter.
+vectors:
+  - source_line: 'DM40C dcv: "VOLT +6.000000E+00,+1.000000E-05" 1.09590 V'
+    bytes: 22 56 4F 4C 54 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 30 39 35 38 39 36 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 32 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 43 44 43 3B 31 0A
+    reading: {value: "1.09590", unit: "V", coupling: "DC"}
+    expect: {special: "DC", val: "1.09590", range: "AUTO", dval: 1.095896}
+  - source_line: 'DM40C dcv_range_6V: "VOLT +6.000000E+00,+1.000000E-05" -0.00002 V'
+    bytes: 22 56 4F 4C 54 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 46 3B 30 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2D 32 2E 32 35 30 34 33 30 45 2D 30 35 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 0A
+    reading: {value: "-0.00002", unit: "V", coupling: "DC"}
+    expect: {special: "DC", val: "-0.00002", range: "MANU", dval: -2.25043e-05}
+  - source_line: 'DM40C vac: "VOLT:AC +6.000000E+00,+1.000000E-04" 1.2211 V'
+    bytes: 22 56 4F 4C 54 3A 41 43 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 34 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 32 32 31 30 38 37 45 2B 30 30 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "1.2211", unit: "V", coupling: "AC"}
+    expect: {special: "AC", val: "1.2211", range: "AUTO", dval: 1.221087}
+  - source_line: 'DM40C vac_range_600mV: "VOLT:AC +6.000000E-01,+1.000000E-05" 396.95 mV'
+    bytes: 22 56 4F 4C 54 3A 41 43 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 31 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 46 3B 30 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 33 2E 39 36 39 35 35 30 45 2D 30 31 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "396.95", unit: "mV", coupling: "AC"}
+    expect: {special: "AC", val: "396.95", range: "MANU", dval: 0.396955}
+  - source_line: 'DM40C vacdc: "VOLT:ACDC +6.000000E+00,+1.000000E-04" 0.4050 V'
+    bytes: 22 56 4F 4C 54 3A 41 43 44 43 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 34 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 34 2E 30 34 39 35 36 30 45 2D 30 31 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.4050", unit: "V", coupling: "AC+DC"}
+    expect: {special: "ACDC", val: "0.4050", range: "AUTO", dval: 0.404956}
+  - source_line: 'DM40C vauto: "VOLT:AUTO +6.000000E+00,+1.000000E-04" 0.4061 V'
+    bytes: 22 56 4F 4C 54 3A 41 55 54 4F 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 34 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 34 2E 30 36 30 37 35 31 45 2D 30 31 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.4061", unit: "V"}
+    expect: {special: "", val: "0.4061", range: "AUTO", dval: 0.4060751}
+  - source_line: 'DM40C adc: "CURR +6.000000E-04,+1.000000E-08" 0.00 µA'
+    bytes: 22 43 55 52 52 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 38 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 32 2E 33 39 36 34 35 37 45 2D 30 39 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.00", unit: "µA", coupling: "DC"}
+    expect: {special: "DC", val: "0.00", range: "AUTO", dval: 2.396457e-09}
+  - source_line: 'DM40C adc_range_600µA: "CURR +6.000000E-04,+1.000000E-08" 0.00 µA'
+    bytes: 22 43 55 52 52 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 38 22 3B 46 3B 31 3B 30 3B 31 3B 31 3B 31 3B 30 3B 2B 33 2E 30 37 31 35 33 34 45 2D 31 30 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.00", unit: "µA", coupling: "DC"}
+    expect: {special: "DC", val: "0.00", range: "MANU", dval: 3.071534e-10}
+  - source_line: 'DM40C adc_range_6000µA: "CURR +6.000000E-03,+1.000000E-07" -0.1 µA'
+    bytes: 22 43 55 52 52 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 37 22 3B 46 3B 31 3B 30 3B 31 3B 31 3B 31 3B 30 3B 2D 37 2E 31 31 37 32 32 37 45 2D 30 38 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "-0.1", unit: "µA", coupling: "DC"}
+    expect: {special: "DC", val: "-0.1", range: "MANU", dval: -7.117227e-08}
+  - source_line: 'DM40C aac: "CURR:AC +6.000000E-04,+1.000000E-08" 0.00 µA'
+    bytes: 22 43 55 52 52 3A 41 43 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 38 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 34 2E 39 33 34 36 32 36 45 2D 30 39 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.00", unit: "µA", coupling: "AC"}
+    expect: {special: "AC", val: "0.00", range: "AUTO", dval: 4.934626e-09}
+  - source_line: 'DM40C aac_range_10A: "CURR:AC +1.000000E+01,+1.000000E-03" 0.000 A'
+    bytes: 22 43 55 52 52 3A 41 43 20 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 33 22 3B 46 3B 31 3B 30 3B 31 3B 31 3B 31 3B 30 3B 2B 30 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.000", unit: "A", coupling: "AC"}
+    expect: {special: "AC", val: "0.000", range: "MANU", dval: 0.0}
+  - source_line: 'DM40C aacdc: "CURR:ACDC +6.000000E-02,+1.000000E-06" 0.002 mA'
+    bytes: 22 43 55 52 52 3A 41 43 44 43 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 36 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 37 31 38 33 35 38 45 2D 30 36 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.002", unit: "mA", coupling: "AC+DC"}
+    expect: {special: "ACDC", val: "0.002", range: "AUTO", dval: 1.718358e-06}
+  - source_line: 'DM40C aauto: "CURR:AUTO +6.000000E-02,+1.000000E-06" 0.001 mA'
+    bytes: 22 43 55 52 52 3A 41 55 54 4F 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 36 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 35 2E 32 39 30 36 36 37 45 2D 30 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.001", unit: "mA"}
+    expect: {special: "", val: "0.001", range: "AUTO", dval: 5.290667e-07}
+  - source_line: 'DM40C burden: "CURR +6.000000E-02,+1.000000E-06" -9.983 mA'
+    bytes: 22 43 55 52 52 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 36 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2D 39 2E 39 38 33 34 30 35 45 2D 30 33 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 3B 2D 34 2E 39 39 31 37 30 33 45 2D 30 33 0A
+    reading: {value: "-9.983", unit: "mA", coupling: "DC"}
+    expect: {special: "DC", val: "-9.983", range: "AUTO", dval: -0.009983405}
+  - source_line: 'DM40C ohm: "RES +6.000000E+07,+1.000000E+03" OL MOhm'
+    bytes: 22 52 45 53 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 37 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "OL", unit: "MOhm"}
+    expect: {special: "OH", val: "OL", range: "AUTO"}
+  - source_line: 'DM40C ohm_short: "RES +6.000000E+01,+1.000000E-03" 0.142 Ohm'
+    bytes: 22 52 45 53 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 31 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 33 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 34 32 32 30 32 31 45 2D 30 31 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.142", unit: "Ohm"}
+    expect: {special: "OH", val: "0.142", range: "AUTO", dval: 0.1422021}
+  - source_line: 'DM40C ohm_body: "RES +6.000000E+07,+1.000000E+03" 14.804 MOhm'
+    bytes: 22 52 45 53 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 37 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 34 38 30 33 39 38 45 2B 30 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "14.804", unit: "MOhm"}
+    expect: {special: "OH", val: "14.804", range: "AUTO", dval: 14803980.0}
+  - source_line: 'DM40C cont: "CONT" OL Ohm'
+    bytes: 22 43 4F 4E 54 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "OL", unit: "Ohm"}
+    expect: {special: "BUZ", val: "OL", range: ""}
+  - source_line: 'DM40C diode: "DIOD" OL V'
+    bytes: 22 44 49 4F 44 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "OL", unit: "V"}
+    expect: {special: "DI", val: "OL", range: ""}
+  - source_line: 'DM40C cap_range_60nF: "CAP +6.000000E-08,+1.000000E-12" 0.010 nF'
+    bytes: 22 43 41 50 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 38 2C 2B 31 2E 30 30 30 30 30 30 45 2D 31 32 22 3B 46 3B 31 3B 31 3B 31 3B 30 3B 31 3B 30 3B 2B 39 2E 38 32 34 34 39 33 45 2D 31 32 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.010", unit: "nF"}
+    expect: {special: "CA", val: "0.010", range: "MANU", dval: 9.824493e-12}
+  - source_line: 'DM40C cap_range_6mF: "CAP +6.000000E-03,+1.000000E-07" 0.0 µF'
+    bytes: 22 43 41 50 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 37 22 3B 46 3B 31 3B 31 3B 31 3B 30 3B 31 3B 30 3B 2B 32 2E 38 33 35 34 36 39 45 2D 31 30 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0.0", unit: "µF"}
+    expect: {special: "CA", val: "0.0", range: "MANU", dval: 2.835469e-10}
+  - source_line: 'DM40C cap_range_60mF: "CAP +6.000000E-02,+1.000000E-06" 0 µF'
+    bytes: 22 43 41 50 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 36 22 3B 46 3B 31 3B 31 3B 31 3B 30 3B 31 3B 30 3B 2B 32 2E 38 34 34 33 32 30 45 2D 31 30 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "0", unit: "µF"}
+    expect: {special: "CA", val: "0", range: "MANU", dval: 2.84432e-10}
+  - source_line: 'DM40C freq: "FREQ +6.000000E+01,+1.000000E-03" 50.025 Hz'
+    bytes: 22 46 52 45 51 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 31 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 33 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 35 2E 30 30 32 34 37 33 45 2B 30 31 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "50.025", unit: "Hz"}
+    expect: {special: "FR", val: "50.025", range: "AUTO", dval: 50.02473}
+  - source_line: 'DM40C temp_c: "TEMP +6.000000E+03,+1.000000E-01" OL C'
+    bytes: 22 54 45 4D 50 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 31 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "OL", unit: "C"}
+    expect: {special: "TE", val: "OL", range: ""}
+  - source_line: 'DM40C temp_f: "TEMP +6.000000E+03,+1.000000E-01" OL dF'
+    bytes: 22 54 45 4D 50 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 31 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 33 3B 41 55 54 4F 2C 2B 31 2E 30 30 30 30 30 30 45 2B 30 31 0A
+    reading: {value: "OL", unit: "dF"}
+    expect: {special: "TE", val: "OL", range: ""}
+  - source_line: 'DM40C power: "POW AUTO,AUTO" 0.0000 mW'
+    bytes: 22 50 4F 57 20 41 55 54 4F 2C 41 55 54 4F 22 3B 46 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 34 35 34 36 35 30 45 2D 30 39 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 0A
+    reading: {value: "0.0000", unit: "mW"}
+    expect: {special: "", val: "0.0000", range: "", dval: 1.45465e-09}
+  - source_line: 'DM40C power_ac: "POW AUTO,AUTO" 16.18 W'
+    bytes: 22 50 4F 57 20 41 55 54 4F 2C 41 55 54 4F 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 36 31 38 31 38 37 45 2B 30 31 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 32 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 31 3B 2B 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 2B 31 2E 36 31 38 31 38 37 45 2B 30 31 2C 2B 33 2E 37 34 31 36 32 32 45 2B 30 31 2C 2B 33 2E 33 37 33 36 30 35 45 2B 30 31 2C 2B 34 2E 33 32 34 38 32 38 45 2D 30 31 2C 2B 32 2E 33 36 39 35 30 36 45 2B 30 32 2C 2B 31 2E 35 37 39 30 37 33 45 2D 30 31 2C 2B 34 2E 39 39 38 31 39 39 45 2B 30 31 2C 2B 32 2E 32 32 30 32 31 30 45 2B 30 31 2C 2B 32 2E 37 36 36 30 30 30 45 2B 30 33 2C 2B 39 2E 39 31 30 30 30 30 30 30 45 2B 33 37 2C 2B 39 2E 39 31 30 30 30 30 30 30 45 2B 33 37 2C 2B 34 2E 37 34 34 38 33 30 45 2B 30 31 2C 2B 37 2E 38 39 35 33 36 35 45 2D 30 32 3B 41 43 0A
+    reading: {value: "16.18", unit: "W"}
+    expect: {special: "", val: "16.18", range: "", dval: 16.18187}
+  - source_line: 'synthetic: AUTO coupling shows DC'
+    bytes: 22 56 4F 4C 54 3A 41 55 54 4F 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 34 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 35 2E 30 30 31 32 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 3B 41 55 54 4F 2C 44 43 3B 44 43 0A
+    reading: {value: "5.0012", unit: "V", coupling: "DC"}
+    expect: {special: "DC", val: "5.0012", range: "AUTO"}
+  - source_line: 'synthetic: AUTO coupling shows AC, current'
+    bytes: 22 43 55 52 52 3A 41 55 54 4F 20 2B 36 2E 30 30 30 30 30 30 45 2D 30 32 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 36 22 3B 43 3B 31 3B 30 3B 31 3B 31 3B 31 3B 30 3B 2B 31 2E 32 35 30 30 30 30 45 2D 30 32 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 3B 44 43 3B 41 55 54 4F 2C 41 43 0A
+    reading: {value: "12.500", unit: "mA", coupling: "AC"}
+    expect: {special: "AC", val: "12.500", range: "MANU"}
+  - source_line: 'synthetic: 23.4 C'
+    bytes: 22 54 45 4D 50 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 31 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 32 2E 33 34 30 30 30 30 45 2B 30 31 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 0A
+    reading: {value: "23.4", unit: "C"}
+    expect: {special: "TE", val: "23.4"}
+  - source_line: 'synthetic: a diode'
+    bytes: 22 44 49 4F 44 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 36 2E 35 32 30 30 30 30 45 2D 30 31 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 0A
+    reading: {value: "0.6520", unit: "V"}
+    expect: {special: "DI", val: "0.6520"}
+  - source_line: 'synthetic: no value, the input settles'
+    bytes: 22 52 45 53 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 33 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 31 22 3B 43 3B 31 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2B 39 2E 39 31 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 0A
+    reading: {value: "----", unit: "kOhm", shown: "none"}
+    expect: {special: "OH"}
+  - source_line: 'synthetic: -OL'
+    bytes: 22 56 4F 4C 54 20 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 2C 2B 31 2E 30 30 30 30 30 30 45 2D 30 35 22 3B 43 3B 30 3B 31 3B 31 3B 31 3B 31 3B 30 3B 2D 39 2E 39 30 30 30 30 30 30 30 45 2B 33 37 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2B 30 30 3B 41 55 54 4F 2C 2B 36 2E 30 30 30 30 30 30 45 2D 30 34 0A
+    reading: {value: "-OL", unit: "V", coupling: "DC"}
+    expect: {special: "DC", val: "-OL", range: "MANU"}

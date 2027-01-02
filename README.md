@@ -174,6 +174,9 @@ meter working, please report it on the
 | Agilent | U1271A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 30000 |
 | Agilent | U1272A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 30000 |
 | Agilent | U1273A ¹ | Handheld multimeter | - | `KeysightU12xx` | 9600 8N1 | - | 30000 |
+| Alientek | DM40A ¹ | Handheld multimeter | - | `OpenDM40` | 9600 8N1 | - | 60000 |
+| Alientek | DM40B ¹ | Handheld multimeter | - | `OpenDM40` | 9600 8N1 | - | 60000 |
+| Alientek | DM40C ¹ | Handheld multimeter | - | `OpenDM40` | 9600 8N1 | - | 60000 |
 | ANENG | AN9002 ¹ | Handheld multimeter | - | `ZotekBLE` | Bluetooth LE | - | 6000 |
 | ANENG | AN999S ¹ | Bench multimeter | - | `ZotekBLE` | Bluetooth LE | - | 20000 |
 | ANENG | ST207 ¹ | Clamp meter | - | `ZotekBLE` | Bluetooth LE | - | 6000 |
@@ -693,9 +696,9 @@ meter working, please report it on the
 - **Vichy VC99**: the FS9922-DMM4 chip sends the display at 2400 baud on an unused pin; a wire or IR LED has to be soldered to it and *REL* held to start the output - [Hackaday](https://hackaday.com/2010/11/30/unlocking-rs232-serial-comm-on-a-multimeter/), [David Pilling](https://www.davidpilling.com/wiki/index.php/VC99).
 - **Zeeweii DSO3D12 (ZeeTweak)**: the serial output QtDMM reads comes with the ZeeTweak firmware, which replaces the oscilloscope's own - [ZeeTweak](https://github.com/taligentx/ZeeTweak).
 
-534 devices across 77 vendors.
+537 devices across 78 vendors.
 
-By type: Handheld multimeter 258, Power supply 97, Bench multimeter 43, Relay card 43, Clamp meter 26, Function generator 24, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
+By type: Handheld multimeter 261, Power supply 97, Bench multimeter 43, Relay card 43, Clamp meter 26, Function generator 24, Electronic load 8, Thermometer 8, Luxmeter 5, Air quality meter 4, Generic 4, Battery monitor 2, Bench oscilloscope 2, Microcontroller 2, Solar charge controller 2, Anemometer 1, Handheld oscilloscope 1, Inverter 1, Sound level meter 1, Tachometer 1, Virtual meter 1.
 
 ## Command line
 

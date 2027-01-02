@@ -790,6 +790,50 @@ int main(int argc, char **argv)
       if (mute->pollRequest() != "FOO\n*OPC?\n" || mute->decode("1\n", 0) || mute->pollRequest() != "SYST:ERR?\n")
         bad("after a line of the terminal: emptied before the key");
     }
+    // the DM40 with opendm40: one message per reading, which the meter takes
+    // up to 256 bytes long; the error queue emptied before a key
+    {
+      auto dm40 = DmmDecoder::getInstance(FrameFormat::OpenDM40);
+      auto bad = [&](const char *what)
+      {
+        qWarning() << "OpenDM40:" << what;
+        ++problems;
+      };
+      const QByteArray poll = dm40->pollRequest();
+      if (!poll.startsWith("*CLS;CONF?;") || !poll.endsWith('\n') || poll.count('\n') != 1 || poll.size() > 256)
+        bad("one question of 256 characters at most");
+      if (dm40->portWaitMs() < 3900 || dm40->answerWaitMs() <= dm40->portWaitMs())
+        bad("waits for the AUTO coupling, longer than its port");
+      for (const QByteArray &command : poll.trimmed().split(';'))
+        if (command.size() > 64)
+          bad("a command of 64 characters at most");
+      const QByteArray tail = ";C;1;1;1;1;1;0;%1;AUTO,+6.000000E+00;AUTO,+6.000000E-02;AUTO,DC;DC\n";
+      auto answer = [&tail](const char *conf, const char *value) { return '"' + QByteArray(conf) + '"' + QByteArray(tail).replace("%1", value); };
+      auto r = dm40->decode(answer("VOLT +6.000000E+00,+1.000000E-05", "+9.91E37"), 0);
+      if (!r || !r->main().noValue)
+        bad("9.91E37 is no value");
+      r = dm40->decode(answer("RES +6.000000E+02,+1.000000E-02", "+9.9E37"), 0);
+      if (!r || r->main().noValue || r->main().val != "OL")
+        bad("9.9E37 is the overload");
+      if (dm40->decode("+1.095896E+00\n", 0) || dm40->decode(answer("NEW +6.0E+00,+1.0E-05", "+1.0E+00"), 0))
+        bad("a part of an answer and a function not known are no reading");
+      if (!dm40->hasKey("dcv", "DM40C *") || !dm40->hasKey("cap", "DM40C *") || dm40->hasKey("hold", "DM40C *"))
+        bad("the keys it has");
+      auto *scpi = qobject_cast<DecoderScpi *>(dm40.get());
+      if (!scpi || !scpi->pressKey("ohm"))
+        bad("the ohm key");
+      QByteArray sent;
+      for (int i = 0; i < 10 && !sent.startsWith("*CLS;CONF:"); ++i)
+      {
+        sent = dm40->pollRequest();
+        if (sent == "SYST:ERR?\n")
+          dm40->decode("0,\"No error\"\n", 0);
+        else if (sent == poll)
+          dm40->decode(answer("VOLT +6.000000E+00,+1.000000E-05", "+1.0E+00"), 0);
+      }
+      if (sent != "*CLS;CONF:RES\nCONF?\n")
+        bad("the key with the queue emptied before it, CONF? behind");
+    }
     // the SCPI function names the multimeters share (Scpi::function())
     {
       auto bad = [&](const char *what)

@@ -151,12 +151,16 @@ kernel's `usbtmc` driver makes each one a `/dev/usbtmc0`, `/dev/usbtmc1`, ...;
 instrument tells USB, and the port box offers them as `USBTMC /dev/usbtmc0`.
 Choose the model as usual: the instrument's protocol is the model's, USB-TMC
 only carries it. The list puts the maker's models first (Rigol, Keysight,
-Rohde & Schwarz, OWON by their USB vendor id) and the model the instrument's
+Rohde & Schwarz, OWON, Alientek by their USB ids) and the model the instrument's
 USB product name mentions before them; QtDMM does not open the instrument
 for that, a program using it is not disturbed.
 
 - QtDMM asks one question at a time and waits up to a second for the
   answer; a command without a question mark is only sent.
+- **Alientek DM40A, DM40B, DM40C** work with the free firmware
+  [opendm40](https://github.com/opendm40/opendm40) only; the maker's own has
+  no such interface. After a change of function the meter settles before its
+  first value, up to 4 s, and QtDMM waits for it. Not tried with a real meter yet.
 - Your user needs read and write access to `/dev/usbtmc*`. The packages
   install QtDMM's udev rule for it; for the AppImage or Flatpak, put
   `SUBSYSTEM=="usbmisc", KERNEL=="usbtmc*", TAG+="uaccess"` into

@@ -98,8 +98,10 @@ QStringList Families::preferByName(QStringList models, const QString &deviceName
   return models;
 }
 
-QString Families::usbTmcVendor(quint16 vid)
+QString Families::usbTmcVendor(quint16 vid, quint16 pid)
 {
+  if (vid == 0x1209 && pid == 0xD040)   // pid.codes: the DM40 with opendm40
+    return QStringLiteral("Alientek");
   switch (vid)
   {
     case 0x1AB1: return QStringLiteral("Rigol");
@@ -424,6 +426,7 @@ bool Families::isScpi(FrameFormat::DataFormat format)
     case FrameFormat::QtDMMRemote:
     case FrameFormat::ScpiCapture:
     case FrameFormat::ScpiDmm:
+    case FrameFormat::OpenDM40:
     case FrameFormat::ScpiCustom:
       return true;
     default:
@@ -492,7 +495,7 @@ void UsbTmcDiscoverer::start()
       // maker's first by the USB vendor id, the one the product names
       // before them ("Rigol" 0x1AB1, product "DP832"). No *IDN?: opening
       // the instrument here would disturb a program that uses it.
-      c.models = Families::preferForUsbTmc(Families::preferByName(Families::scpiModels(), name), Families::usbTmcVendor(info.vid), info.product);
+      c.models = Families::preferForUsbTmc(Families::preferByName(Families::scpiModels(), name), Families::usbTmcVendor(info.vid, info.pid), info.product);
       c.keys.insert("Port settings/device", entry);
       const AccessProblem a = usbTmcAccessProblem(path);
       c.problem = a.problem;

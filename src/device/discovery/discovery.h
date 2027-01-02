@@ -107,8 +107,9 @@ QStringList scpiModels();
 /// empty when none fits.
 QStringList modelsForIdn(const QString &response);
 /// The vendor of a USB-TMC instrument by its USB vendor id ("Rigol" for
-/// 0x1AB1); empty for one not known.
-QString usbTmcVendor(quint16 vid);
+/// 0x1AB1); empty for one not known. @p pid tells where a vendor id is
+/// shared (pid.codes).
+QString usbTmcVendor(quint16 vid, quint16 pid = 0);
 /// @p models of a USB-TMC instrument, likeliest first: the one its USB
 /// product names ("DP832" in "DP832A" no, in "DP832" yes), then those of
 /// @p vendor, then the others - each group in its order.
