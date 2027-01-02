@@ -26,7 +26,6 @@ Q_LOGGING_CATEGORY(lcUsbTmc, "qtdmm.usbtmc", QtWarningMsg)
 namespace
 {
 #ifdef Q_OS_LINUX
-constexpr int kTimeoutMs = 1000;   ///< for an answer of a stream (a pseudo terminal)
 constexpr int kSliceMs = 100;      ///< a wait for an answer looks at stop() this often (not on usbtmc)
 constexpr int kChunk = 65536;      ///< read at once; a longer answer takes more reads
 #endif
@@ -43,7 +42,7 @@ namespace
 class FileLink final : public InstrumentLink
 {
 public:
-  FileLink(int fd, bool usbtmc) : m_fd(fd), m_usbtmc(usbtmc) {}
+  FileLink(int fd, bool usbtmc, int timeoutMs) : m_fd(fd), m_usbtmc(usbtmc), m_timeoutMs(timeoutMs) {}
   ~FileLink() override { ::close(m_fd); }
 
   bool write(const QByteArray &line, const std::atomic<bool> &) override
@@ -92,7 +91,7 @@ public:
       }
     }
     // a stream: what comes until the line ends or the time is up
-    for (int waited = 0; waited < kTimeoutMs && !stop.load(); waited += kSliceMs)
+    for (int waited = 0; waited < m_timeoutMs && !stop.load(); waited += kSliceMs)
     {
       pollfd p { m_fd, POLLIN, 0 };
       const int ready = ::poll(&p, 1, kSliceMs);
@@ -134,6 +133,7 @@ public:
 private:
   int     m_fd;
   bool    m_usbtmc;
+  int     m_timeoutMs;   ///< for an answer of a stream (a pseudo terminal)
   QString m_error;
 };
 }   // namespace
@@ -225,7 +225,7 @@ std::unique_ptr<InstrumentLink> UsbTmc::openLink(const QString &path, int timeou
     // answer after comes one question late) goes
     if (usbtmc)
       ::ioctl(fd, USBTMC_IOCTL_CLEAR);
-    link = std::make_unique<FileLink>(fd, usbtmc);
+    link = std::make_unique<FileLink>(fd, usbtmc, timeoutMs);
   }
 #endif
   if (!link)

@@ -212,6 +212,9 @@ public:
   /// next pollRequest(), polled faster than once a second; FrameReader waits
   /// two ticks at least.
   virtual int                        answerWaitMs() const { return 0; }
+  /// How long (ms) an instrument's port itself waits for an answer
+  /// (InstrumentDevice::setTimeout()); 0: its default, a second.
+  virtual int                        portWaitMs() const { return 0; }
   /// How many answers given up may still come, before the one awaited: a
   /// frame cannot tell then which question it answers. FrameReader keeps it
   /// until the others came too, or none does for a little more
