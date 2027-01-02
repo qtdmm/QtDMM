@@ -32,11 +32,11 @@ using Value = PowerSupply::Value;
 
 struct Bench
 {
-  Bench()
+  explicit Bench(const QString &model = "Rigol DP712 *")
   {
     session.setInstanceId("test");
     session.setConfigDir(dir.path());
-    id = lib.add("Supply", { { "DMM/model", "Rigol DP712 *" },
+    id = lib.add("Supply", { { "DMM/model", model },
                              { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(fake.server.serverPort()) } });
     ctl = session.open(id);
     psu = ctl ? ctl->powerSupply() : nullptr;
@@ -189,7 +189,8 @@ public:
   int channelCount() const override { return 4; }
   ChannelInfo channel(int) const override { ChannelInfo i; i.caps = SetVoltage | SetCurrent; return i; }
   void link(bool up) { setConnected(up, up); }
-  void tell(int ch) { confirmOutput(ch, false); confirmValue(ch, Value::Voltage, 1); confirmValue(ch, Value::Current, 1); }
+  void tell(int ch) { confirmOutput(ch, false); tellValues(ch); }
+  void tellValues(int ch) { confirmValue(ch, Value::Voltage, 1); confirmValue(ch, Value::Current, 1); }
   QList<int> asked;
 
 protected:
@@ -281,6 +282,81 @@ void testLoad()
   load.link(true);
   check(load.asked == QList<quint32>({ input }), "asked for the input again");
 }
+
+/// Four channels that tell nothing: a person need not wait for every question.
+void testQuiet()
+{
+  TestSupply supply;
+  supply.link(false);
+  supply.link(true);
+  QElapsedTimer t;
+  t.start();
+  check(waitFor([&] { return supply.reading(3) == Reading::Silent; }, 20000) && t.elapsed() > 7000 && t.elapsed() < 13000,
+        QString("nothing told: silent after %1 ms").arg(t.elapsed()));
+  const qsizetype asked = supply.asked.size();
+  check(!supply.requestOutput(3, true) && supply.requestOutput(3, true, true), "a person may, nobody else");
+  check(waitFor([&] { return supply.asked.size() > asked; }, 9000), "the rest is still asked");
+  supply.tell(3);
+  check(supply.reading(3) == Reading::Done && supply.reading(0) == Reading::Waiting, "one tells: the others are waited for again");
+
+  // the others told again and again, as the plan does: no more time for it
+  TestSupply busy;
+  busy.link(false);
+  busy.link(true);
+  QTimer plan;
+  QObject::connect(&plan, &QTimer::timeout, &busy, [&] { for (int ch = 0; ch < 4; ++ch) busy.tellValues(ch); });
+  plan.start(200);
+  check(waitFor([&] { return busy.reading(0) == Reading::Silent; }, 12000), "only the output not told, the rest all the time: silent");
+
+  // a load that never told its mode: known over a short gap, which its own
+  // questions may bring about (R36-12), not when it was really away
+  TestLoad load;
+  load.link(false);
+  load.link(true);
+  load.tellInput(false);
+  check(waitFor([&] { return load.reading(0) == Reading::Silent; }, 20000), "its mode not told: silent");
+  load.link(false);
+  load.link(true);
+  load.tellInput(false);
+  check(load.reading(0) == Reading::Silent, "a short gap: still known");
+  load.link(false);
+  waitFor([] { return false; }, OutputDevice::kAwayMs + 100);
+  load.link(true);
+  load.tellInput(false);
+  check(load.reading(0) == Reading::Waiting, "really away: asked for the mode again");
+}
+
+/// Two questions in a row it does not know: read and switched on by a person
+/// all the same, and not "no data" again and again (R36-12).
+void testUnknown()
+{
+  Bench b;
+  if (!b.psu)
+    return;
+  b.fake.mute = "SOUR:VOLT?,SOUR:CURR?";
+  check(waitFor([&] { return b.psu->reading(0) == Reading::Silent; }, 25000), "two not told: silent");
+  waitFor([] { return false; }, 5000);
+  int silent = 0, all = 0;
+  QTimer look;   // as often under load
+  QObject::connect(&look, &QTimer::timeout, b.psu, [&] { ++all; silent += b.psu->reading(0) == Reading::Silent; });
+  look.start(100);
+  waitFor([] { return false; }, 15000);
+  look.stop();
+  check(all > 20 && silent > all * 7 / 10, QString("two not told: stays so, %1 of %2 looks").arg(silent).arg(all));
+}
+
+/// Two channels switched on in one line: both are waited for (R36-11).
+void testTwoChannels()
+{
+  Bench b("Rigol DP832 *");
+  if (!b.psu)
+    return;
+  b.fake.delay = 50;
+  check(waitFor([&] { return b.psu->isConnected(1); }, 9000) && b.psu->isReading(), "two channels: still reading");
+  b.ask("INST:SEL \"Supply\";*OPC?;:OUTP1 ON;:OUTP2 ON;*OPC?");
+  const QString outputs = b.fake.lines.join(',');
+  check(outputs.contains("NSEL 1;:OUTP ON") && outputs.contains("NSEL 2;:OUTP ON"), "two channels: both go on: " + outputs + ' ' + b.ask("SYST:ERR?"));
+}
 }   // namespace
 
 int main(int argc, char **argv)
@@ -308,8 +384,14 @@ int main(int argc, char **argv)
     testScript();
     testSilent();
   }
+  else if (part == "unknown")
+  {
+    testQuiet();
+    testUnknown();
+    testTwoChannels();
+  }
   else
-    check(false, "which part? back, settling, late, gone, rest");
+    check(false, "which part? back, settling, late, gone, unknown, rest");
   if (failed == 0)
     qInfo() << "All tests of reading before on passed:" << part;
   return failed == 0 ? 0 : 1;

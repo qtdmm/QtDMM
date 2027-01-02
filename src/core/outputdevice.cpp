@@ -377,7 +377,12 @@ OutputDevice::Reading OutputDevice::reading(int ch) const
   const quint32 left = missing(ch);
   if (left == 0)
     return Reading::Done;
-  return m_linkUp && (left & ~untold(ch)) == 0 ? Reading::Silent : Reading::Waiting;
+  return m_linkUp && (m_quietTries >= kQuietTries || !toAsk(ch)) ? Reading::Silent : Reading::Waiting;
+}
+
+quint32 OutputDevice::toAsk(int ch) const
+{
+  return missing(ch) & ~untold(ch);
 }
 
 bool OutputDevice::isReading() const
@@ -390,11 +395,16 @@ void OutputDevice::linkLost()
 {
   if (m_readsFirst && !m_linkUp)
     return;
-  // perhaps over the question under way
+  // perhaps over the question under way, or over others it does not answer:
+  // what it never told stays known, unless it is really away (linkBack());
+  // what it told before is asked anew
   if (const quint32 question = underWay())
     countUntold(question);
   else
-    m_untold.clear();   // it was really away: asked anew
+    m_untold.removeIf([this](const QHash<int, int>::iterator &it) { return m_toldBefore.contains(it.key()); });
+  if (!m_toldBefore.isEmpty())
+    m_quietTries = 0;
+  m_away.start();
   m_readsFirst = true;
   m_linkUp = false;
   m_readingChannel = -1;
@@ -411,7 +421,11 @@ void OutputDevice::linkLost()
 void OutputDevice::linkBack()
 {
   m_linkUp = true;
-  m_readTimer->start();
+  if (m_away.hasExpired(kAwayMs))
+  {
+    m_untold.clear();
+    m_quietTries = 0;
+  }
   askNext();
 }
 
@@ -420,18 +434,15 @@ void OutputDevice::readSoon(int ch)
   if (!valid(ch))
     return;
   m_readSoon = ch;
-  if (m_linkUp && ch != m_readingChannel && reading(ch) == Reading::Waiting)
-  {
-    m_readTimer->start();
+  if (m_linkUp && ch != m_readingChannel && toAsk(ch))
     askNext();
-  }
 }
 
 void OutputDevice::askNext()
 {
-  int next = m_readSoon >= 0 && reading(m_readSoon) == Reading::Waiting ? m_readSoon : -1;
+  int next = m_readSoon >= 0 && toAsk(m_readSoon) ? m_readSoon : -1;
   for (int ch = 0; ch < m_channels && next < 0; ++ch)
-    if (reading(ch) == Reading::Waiting)
+    if (toAsk(ch))
       next = ch;
   m_readingChannel = next;
   if (next < 0)
@@ -440,7 +451,7 @@ void OutputDevice::askNext()
     return;
   }
   // one question at a time, the output first: a command has at most one before it
-  const quint32 left = missing(next) & ~untold(next);
+  const quint32 left = toAsk(next);
   ask(next, left & kReadOutput ? kReadOutput : left & (~left + 1));
 }
 
@@ -450,18 +461,20 @@ void OutputDevice::ask(int ch, quint32 what)
     return;   // under way
   m_askedFor.clear();
   m_askedFor[ch] = what;
+  m_readTimer->start();   // its own time; what the device tells again and again does not prolong it
   askFor(ch, what);
 }
 
 void OutputDevice::readAgain()
 {
-  const int ch = m_readingChannel;
-  if (ch < 0)
+  if (m_readingChannel < 0)
     return;
   countUntold(underWay());
+  ++m_quietTries;
   m_askedFor.clear();
-  if (reading(ch) != Reading::Waiting)
-    Q_EMIT stateChanged(ch);   // Silent: the front lets a person decide
+  for (int ch = 0; ch < m_channels; ++ch)
+    if (reading(ch) == Reading::Silent)
+      Q_EMIT stateChanged(ch);   // the front lets a person decide
   askNext();
 }
 
@@ -472,20 +485,20 @@ void OutputDevice::markRead(int ch, quint32 what)
   const Reading before = reading(ch);
   const bool news = missing(ch) & what;
   m_read[ch] |= what;
+  if (news)
+    m_quietTries = 0;
   for (int bit = 0; bit < 32; ++bit)
     if (what & readBit(bit))
+    {
       m_untold.remove(ch * 32 + bit);
+      m_toldBefore.insert(ch * 32 + bit);
+    }
   const Reading now = reading(ch);
   // slow, but it tells: only a time without any answer counts
   if (news && m_readTimer->isActive())
     m_readTimer->start();
   // read, or another mode with another setpoint
-  if (now == Reading::Waiting && (ch == m_readingChannel || m_readingChannel < 0))
-  {
-    m_readTimer->start();
-    askNext();
-  }
-  else if (now != Reading::Waiting && ch == m_readingChannel)
+  if (ch == m_readingChannel || (toAsk(ch) && m_readingChannel < 0))
     askNext();
   if (now != before || (news && now != Reading::Waiting))
     Q_EMIT stateChanged(ch);

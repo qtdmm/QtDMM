@@ -2309,15 +2309,22 @@ QString ScpiServer::saveRecording(const QString &name, bool raw)
   return saved->done ? saved->error : QStringLiteral("-241,Hardware missing; the device was closed");
 }
 
-int ScpiServer::onAhead(const QStringList &units)
+QList<int> ScpiServer::onAhead(const QStringList &units)
 {
-  // "*OPC?;:OUTPut2 ON": that channel is the one waited for
+  // "*OPC?;:OUTPut1 ON;:OUTPut2 ON;*OPC?": those two are waited for (R36-11),
+  // what comes behind the next *OPC? by that one
   static const QRegularExpression on("^:?(?:SOUR(?:ce)?(\\d*):)?(?:OUTP(?:ut)?|INP(?:ut)?)(\\d*)(?::STAT(?:e)?)?\\s+(?:ON|1)$",
                                      QRegularExpression::CaseInsensitiveOption);
+  QList<int> channels;
   for (const QString &unit : units)
+  {
+    if (!channels.isEmpty() && unit.trimmed().compare("*OPC?", Qt::CaseInsensitive) == 0)
+      break;
     if (const QRegularExpressionMatch m = on.match(unit.trimmed()); m.hasMatch())
-      return qMax(1, qMax(m.captured(1).toInt(), m.captured(2).toInt())) - 1;
-  return -1;
+      if (const int ch = qMax(1, qMax(m.captured(1).toInt(), m.captured(2).toInt())) - 1; !channels.contains(ch))
+        channels << ch;
+  }
+  return channels;
 }
 
 void ScpiServer::waitForReading()
@@ -2327,14 +2334,15 @@ void ScpiServer::waitForReading()
   const QPointer<OutputDevice> device = dev().outputDevice();
   if (!device)
     return;
-  // the channel switched on next, else those set before, else all
+  // the channels switched on next, else those set before, else all
   QList<int> channels;
   const QMap<int, int> &sent = dev().m_sent;
-  if (m_onAhead >= 0 && m_onAhead < device->channelCount())
-    channels << m_onAhead;
-  else if (sent.isEmpty())
+  for (int ch : std::as_const(m_onAhead))
+    if (ch < device->channelCount())
+      channels << ch;
+  if (channels.isEmpty() && sent.isEmpty())
     channels = device->shownChannels();
-  else
+  else if (channels.isEmpty())
     for (auto it = sent.cbegin(); it != sent.cend(); ++it)
       if (it.value() != 0)   // an off needs no setpoints
         channels << it.key();

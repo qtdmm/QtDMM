@@ -540,13 +540,13 @@ int main(int argc, char **argv)
     // the second is not the next question's
     wire.answer("1.9");
     ticks(9);
-    qobject_cast<DecoderScpi *>(decoder.get())->queueQuery("SET?");
-    for (int i = 0; i < 12 && !wire.asked.endsWith("SET?"); ++i)
+    qobject_cast<DecoderScpi *>(decoder.get())->queueQuery("SET?", "SET 7");
+    for (int i = 0; i < 12 && !wire.asked.last().endsWith("SET?"); ++i)
     {
       wire.answer(wire.asked.last() == "SYST:ERR?" ? "0,\"No error\"" : "1");
       ticks(1);
     }
-    check(wire.asked.last() == "SET?", "read-back: asked, " + wire.asked.join(' '));
+    check(wire.asked.last().endsWith("SET?"), "read-back: asked, " + wire.asked.join(' '));
     wire.asked.clear();
     frames.clear();
     ticks(4);

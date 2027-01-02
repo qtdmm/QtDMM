@@ -271,7 +271,7 @@ private:
   /// most kReadingAtMostMs.
   void waitForReading();
   /// The channel (from 0) the first "on" among @p units switches, -1: none.
-  static int onAhead(const QStringList &units);
+  static QList<int> onAhead(const QStringList &units);
   /// ScpiEndpoint::messageRuns, also for the raw socket's lines.
   void messageRuns(quintptr client, bool runs);
   /// After a wait: a client that went meanwhile (@p wasLeaving: not before)
@@ -337,7 +337,7 @@ private:
   QSet<quintptr> m_goneInMessage;       ///< went meanwhile: clientGone() once more at its end
   QSet<quintptr> m_switchesNothingOn;   ///< went while their message waited (R36-06)
   QHash<quintptr, int> m_readingWaitedMs;   ///< waitForReading() in this line so far
-  int         m_onAhead = -1;           ///< onAhead() of the units behind this one
+  QList<int>  m_onAhead;                ///< onAhead() of the units behind this one
   QSet<quintptr> m_leaving;       ///< disconnected, with lines still to run
   /// @p socket has gone and its lines have run: what it switched on goes off.
   void        clientLeft(QTcpSocket *socket);

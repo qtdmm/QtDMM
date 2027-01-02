@@ -3,10 +3,12 @@
 #pragma once
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QJsonObject>
 #include <QList>
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QString>
 
 #include <limits>
@@ -108,7 +110,7 @@ public:
   {
     Done,      ///< known, or nothing to read (the simulated devices)
     Waiting,   ///< not connected, or asked and not all answered yet
-    Silent     ///< asked kReadTries times, the device does not tell
+    Silent     ///< asked kReadTries times, or kQuietTries without any answer: the device does not tell
   };
   Reading reading(int ch) const;
   /// Whether the device answers and a shown channel is still Waiting.
@@ -117,7 +119,9 @@ public:
   /// four of them takes its time).
   void    readSoon(int ch);
   static constexpr int kReadAgainMs = 2500;   ///< without any of the answers: asked again
-  static constexpr int kReadTries = 3;
+  static constexpr int kReadTries = 3;        ///< of one question
+  static constexpr int kQuietTries = 4;       ///< of all of them without one answer; the rest is still asked
+  static constexpr int kAwayMs = 5000;        ///< a link lost for longer: what it did not tell is asked anew
   /// Whether the output of @p ch is on, as confirmed.
   bool    outputOn(int ch) const { return valid(ch) && common(ch).output; }
   /// Whether channel @p ch can be reached.
@@ -287,6 +291,7 @@ protected:
 private:
   quint32 missing(int ch) const;
   quint32 untold(int ch) const;
+  quint32 toAsk(int ch) const;
   quint32 underWay() const;
   void    countUntold(quint32 what);
   void    askNext();
@@ -299,10 +304,14 @@ private:
   QTimer *m_readTimer;
   QHash<int, quint32> m_read;         ///< markRead() since the link is up
   QHash<int, quint32> m_askedFor;     ///< ask()'s question under way, one at a time
-  /// Channel * 32 + bit: times asked for nothing. Kept over a link lost while
-  /// asking, which a question without an answer may bring about itself; an
-  /// answer ends it, and a link lost with nothing asked.
+  /// Channel * 32 + bit: times asked for nothing. Kept over a link lost, which
+  /// questions without an answer may bring about themselves. An answer ends
+  /// it, a link lost for longer than kAwayMs, and for what it told before
+  /// (m_toldBefore) one lost with nothing asked.
   QHash<int, int> m_untold;
+  QSet<int> m_toldBefore;             ///< the same keys: read at least once, on any link
+  int     m_quietTries = 0;           ///< times asked since the last answer to any of them
+  QElapsedTimer m_away;               ///< since the link was lost
   int     m_readingChannel = -1;      ///< its questions are out
   int     m_readSoon = -1;
   bool    m_readsFirst = false;       ///< a real device
