@@ -270,7 +270,7 @@ private:
   /// Until the chosen device's setpoints are read (OutputDevice::Reading), at
   /// most kReadingAtMostMs.
   void waitForReading();
-  /// The channel (from 0) the first "on" among @p units switches, -1: none.
+  /// The channels (from 0) @p units switch on, up to the next *OPC?.
   static QList<int> onAhead(const QStringList &units);
   /// ScpiEndpoint::messageRuns, also for the raw socket's lines.
   void messageRuns(quintptr client, bool runs);

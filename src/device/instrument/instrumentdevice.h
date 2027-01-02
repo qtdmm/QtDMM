@@ -39,24 +39,27 @@ public:
   /// Messages handed over and not done yet; the device counts up before it
   /// hands one over, send() counts down when done. Thread-safe.
   std::atomic<int> pending{0};
+  /// The number of the question asked last (setPolled()); one before it that
+  /// still waits is given up and not sent any more. Thread-safe.
+  std::atomic<quint64> latest{0};
 
 public Q_SLOTS:
   /// Writes @p message, one message per line; reads the answer of each
-  /// line that asks something ("?").
-  void send(const QByteArray &message);
+  /// line that asks something ("?"). @p question: its number, for answer().
+  void send(const QByteArray &message, quint64 question);
 
 Q_SIGNALS:
-  /// The answer to one question, ending with LF.
-  void answer(const QByteArray &bytes);
+  /// The answer to one question of the message @p question, ending with LF.
+  void answer(const QByteArray &bytes, quint64 question);
   /// Writing or reading failed for good (the instrument is gone).
   void failed(const QString &what);
 
 private:
   /// One message's lines; false when the link failed or stops.
-  bool        writeMessage(const QList<QByteArray> &parts, bool questionsOnly);
+  bool        writeMessage(const QList<QByteArray> &parts, bool questionsOnly, quint64 question);
 
   std::unique_ptr<InstrumentLink> m_link;
-  QList<QByteArray> m_later;   ///< commands that came while connecting (R26-20)
+  QList<QPair<QByteArray, quint64>> m_later;   ///< commands that came while connecting (R26-20), with send()'s number
   std::atomic<bool> m_stop{false};
   std::atomic<bool> m_hurry{false};   ///< a command waits behind the questions
   std::atomic<bool> m_cut{false};     ///< ends a read: stop or hurry
@@ -93,6 +96,14 @@ public:
   void close() override;
   bool isSequential() const override { return true; }
 
+  /// For a decoder that asks one question at a time and gives up on one that
+  /// takes too long: only the answer to the message asked last is handed
+  /// over. The answer to one given up would be taken for the next question's,
+  /// and so on with all that follow (R36-13). The question under way asked
+  /// again waits for its answer instead of a second one.
+  void setPolled(bool polled) { m_polled = polled; }
+  bool pairsAnswers() const override { return m_polled; }
+
   /// How long a link waits for an answer.
   static constexpr int kTimeoutMs = 1000;
 
@@ -100,19 +111,21 @@ Q_SIGNALS:
   /// The instrument is gone: a write or read failed while open.
   void finished();
   /// To the worker: a message to send (queued).
-  void sendRequested(const QByteArray &message);
+  void sendRequested(const QByteArray &message, quint64 question);
 
 protected:
   qint64 readData(char *data, qint64 maxSize) override;
   qint64 writeData(const char *data, qint64 len) override;
 
 private:
-  void onAnswer(const QByteArray &bytes);
+  void onAnswer(const QByteArray &bytes, quint64 question);
   void onFailed(const QString &what);
   void stopWorker();
 
   InstrumentAddress m_address;
   bool m_isOpen = false;
+  bool m_polled = false;
+  QByteArray m_underWay;   ///< polled: the questions sent last, until answered or a command follows
   QThread *m_thread = nullptr;
   InstrumentWorker *m_worker = nullptr;
 };

@@ -216,6 +216,51 @@ int main(int argc, char **argv)
       if (fd >= 0)
         ::close(fd);
   }
+  // polled: a slow instrument, its question given up: that answer is not the
+  // next question's (R36-13)
+  {
+    QTcpServer server;
+    server.listen(QHostAddress::LocalHost, 0);
+    QByteArrayList heard;
+    QObject::connect(&server, &QTcpServer::newConnection, &server, [&]
+    {
+      QTcpSocket *s = server.nextPendingConnection();
+      QObject::connect(s, &QTcpSocket::readyRead, s, [s, &heard]
+      {
+        while (s->canReadLine())
+        {
+          const QByteArray line = s->readLine().trimmed();
+          heard << line;
+          if (line.endsWith('?'))
+            QTimer::singleShot(400, s, [s, line] { s->write("answer to " + line + '\n'); });
+        }
+      });
+    });
+    InstrumentDevice device(QString("TCPIP 127.0.0.1:%1").arg(server.serverPort()));
+    device.setPolled(true);
+    device.open(QIODevice::ReadWrite);
+    device.write("A?\n");
+    check(waitFor([&] { return heard.size() == 1; }), "polled: the first question goes");
+    device.write("B?\n");
+    device.write("C?\n");
+    check(waitFor([&] { return device.bytesAvailable() > 0; }, 3000) && device.readAll() == "answer to C?\n" && heard == QByteArrayList({ "A?", "C?" }),
+          "polled: only the last one's answer, one given up before it went is not asked: " + heard.join(' '));
+    heard.clear();
+    device.write("D?\n");
+    waitFor([] { return false; }, 200);
+    device.write("D?\n");
+    check(waitFor([&] { return device.bytesAvailable() > 0; }, 3000) && device.readAll() == "answer to D?\n", "polled: asked again");
+    waitFor([] { return false; }, 600);
+    check(device.bytesAvailable() == 0 && heard == QByteArrayList { "D?" }, "polled: one answer, asked once: " + heard.join(' '));
+    device.write("D?\n");
+    check(waitFor([&] { return device.bytesAvailable() > 0; }, 3000) && device.readAll() == "answer to D?\n", "polled: the same later is a new one");
+    heard.clear();
+    device.write("E?\n");
+    waitFor([] { return false; }, 100);
+    device.write("SET 1\nE?\n");
+    check(waitFor([&] { return device.bytesAvailable() > 0; }, 3000) && device.readAll() == "answer to E?\n" && heard.contains("SET 1"),
+          "polled: a command goes, and its read-back is answered: " + heard.join(' '));
+  }
   // an instrument that never ends its answer: given up, no endless memory (R25-08)
   {
     QTcpServer endless;
