@@ -51,6 +51,8 @@ public:
   void connectionClosed() override;
   /// The last frame answered a queued or setpoint query, not the reading.
   bool lastWasQueuedAnswer() const { return m_lastQueuedAnswer; }
+  /// The last frame was a status: whether the output is on is known.
+  bool toldStatus() const { return m_toldStatus; }
 
   /// Voltage and current maximum of @p model (DMMInfo::model).
   static void ranges(const QString &model, double &voltageMax, double &currentMax);
@@ -77,4 +79,5 @@ private:
   bool m_haveVoltage = false;
   bool m_haveCurrent = false;
   bool m_lastQueuedAnswer = false;
+  bool m_toldStatus = false;
 };

@@ -819,8 +819,13 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
   else if (answeredOtherThanReading(m_decoder.get()))
   {
     // it is there: a slow device's next reading may be many answers away. The
-    // first one after opening is waited for, it tells that this is the device
-    if (m_state == LinkState::Timeout && m_hadReading)
+    // first one after opening is waited for, it tells that this is the device.
+    // Of a Korad only its status counts: other bytes do not tell an answer
+    // from noise, nor whether the output is on. A Motech: the same, and it has
+    // no output to switch
+    const auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get());
+    const bool back = korad ? korad->toldStatus() : qobject_cast<DecoderScpi *>(m_decoder.get()) != nullptr;
+    if (back && m_state == LinkState::Timeout && m_hadReading)
       setState(LinkState::Connected, connectedMessage());
   }
   else

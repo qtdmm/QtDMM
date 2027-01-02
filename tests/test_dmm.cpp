@@ -295,6 +295,7 @@ int main(int argc, char **argv)
     QTcpServer supply;
     check(supply.listen(QHostAddress::LocalHost, 0), what + " listens");
     bool others = true, measured = false;   // what it answers
+    bool voltage = false, noise = false;    // a Korad: its voltage, or bytes that are no answer
     int answers = 0;
     QByteArray received;
     QObject::connect(&supply, &QTcpServer::newConnection, [&]
@@ -308,13 +309,19 @@ int main(int argc, char **argv)
         {
           const QByteArray query = received.left(end);
           received.remove(0, end + 1);
-          // a Korad's reading comes with its status
-          const bool gives = korad ? query.endsWith("STATUS") : query.contains("MEAS");
-          if (gives ? !measured : !others)
+          if (noise)
+          {
+            client->write("#####");
+            client->flush();
+            continue;
+          }
+          // a Korad's status gives a reading once both values came
+          const bool gives = korad ? query.contains("OUT1") : query.contains("MEAS");
+          if (gives ? !measured && !(voltage && query.contains("VOUT1")) : !others)
             continue;
           ++answers;
           if (korad)
-            client->write(gives ? QByteArray("\x41") : query.contains("SET1") || query.contains("OUT1") ? QByteArray("05.00") : QByteArray("KORAD"));
+            client->write(query.endsWith("STATUS") ? QByteArray("\x41") : QByteArray("05.00"));
           else
             client->write(query.contains("ERR") ? "0,\"No error\"\n" : "1.000\n");
           client->flush();
@@ -343,8 +350,26 @@ int main(int argc, char **argv)
     measured = true;
     check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Connected; }, 15000), what + ": Connected with its first reading");
     check(!early, what + ": not before it");
+    // silent right after a reading: none of its parts waits for the rest
+    readingsSupply = 0;
+    check(waitFor([&] { return readingsSupply > 0; }, 15000), what + ": one more reading");
     others = measured = false;
     check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Timeout; }, 5000), what + ": silent, Timeout");
+    if (korad)
+    {
+      // neither says that it is there and whether its output is on (R36)
+      for (bool *only : { &noise, &voltage })
+      {
+        bool back = false;
+        const auto watch = QObject::connect(&meter, &MeterConnection::linkStateChanged,
+                                            [&back](MeterConnection::LinkState s) { back = back || s == MeterConnection::LinkState::Connected; });
+        *only = true;
+        waitFor([&] { return back; }, 2500);
+        *only = false;
+        QObject::disconnect(watch);
+        check(!back, what + (only == &noise ? ": noise is no answer" : ": its voltage alone does not do"));
+      }
+    }
     readingsSupply = 0;
     others = true;
     check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Connected; }, 15000) && readingsSupply == 0,

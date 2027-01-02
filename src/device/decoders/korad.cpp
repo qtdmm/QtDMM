@@ -165,6 +165,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &da
     m_asked.clear();
   }
   m_lastQueuedAnswer = true;
+  m_toldStatus = false;
   if (asked.isEmpty() || data.isEmpty())
     return std::nullopt;
 
@@ -178,6 +179,7 @@ std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &da
   {
     const auto status = uint8_t(data[0]);
     const bool output = status & 0x40;
+    m_toldStatus = true;
     Q_EMIT powerStatus(output, output ? ((status & 0x01) ? 1 : 2) : 0);
     if (queued)
       Q_EMIT answerReceived(asked, QString::number(status));
