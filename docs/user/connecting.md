@@ -161,8 +161,9 @@ for that, a program using it is not disturbed.
   [opendm40](https://github.com/opendm40/opendm40) only; the maker's own has
   no such interface. After a change of function the meter settles before its
   first value, up to 4 s, high resistances up to 8 s, and QtDMM waits for it.
-  While the meter's own data logger runs there are no readings. Not tried with a
-  real meter yet.
+  While the meter's own data logger runs there are no readings. In its wave view,
+  with the second channel and during an inrush measurement it answers as for an
+  overload, and QtDMM shows `OL`. Not tried with a real meter yet.
 - Your user needs read and write access to `/dev/usbtmc*`. The packages
   install QtDMM's udev rule for it; for the AppImage or Flatpak, put
   `SUBSYSTEM=="usbmisc", KERNEL=="usbtmc*", TAG+="uaccess"` into

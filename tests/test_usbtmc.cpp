@@ -269,6 +269,14 @@ int main(int argc, char **argv)
   waitFor([] { return false; }, 1300);
   check(device.isOpen() && !gone && device.bytesAvailable() == 0, "no answer within the timeout: still open, nothing read");
 
+  // its answer comes after all, between two questions: not the next one's
+  answer(master, "late\n");
+  device.write("OUTP?\n");
+  check(received(master) == "OUTP?\n", "the question after the one given up");
+  answer(master, "1\n");
+  check(waitFor([&] { return device.bytesAvailable() > 0; }), "its answer arrives after a late one");
+  check(device.readAll() == "1\n", "the late answer is dropped");
+
   // a silent instrument: requests do not pile up behind the one waiting
   for (int i = 0; i < 10; ++i)
     device.write("MEAS?\n");

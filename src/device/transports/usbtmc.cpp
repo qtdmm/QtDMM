@@ -17,6 +17,7 @@
 #include <linux/usb/tmc.h>
 #include <poll.h>
 #include <sys/ioctl.h>
+#include <termios.h>
 #include <unistd.h>
 #endif
 
@@ -47,6 +48,10 @@ public:
 
   bool write(const QByteArray &line, const std::atomic<bool> &) override
   {
+    // a stream keeps an answer that came after its question was given up, and
+    // each one after it would come one question late; the driver tells them apart
+    if (!m_usbtmc)
+      ::tcflush(m_fd, TCIFLUSH);
     const QByteArray out = line + '\n';
     qsizetype done = 0;
     while (done < out.size())
