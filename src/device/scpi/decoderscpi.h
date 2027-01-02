@@ -203,12 +203,14 @@ private:
   static constexpr int kSilentAnswers = 5;
   static constexpr int kAnswerWaitMs = 1100;  ///< longer than an InstrumentDevice's own wait, or its questions pile up
   static constexpr int kQueuedWaitMs = 500;   ///< sent kQueuedRetries times more, before the connection counts as silent
-  static constexpr int kNeverAnswered = 3;    ///< a question missed so often while others were answered
+  static constexpr int kMissedAlone = 4;      ///< what a miss counts while the questions around it were answered, else 1
+  static constexpr int kNeverAnswered = 3 * kMissedAlone;
   bool neverAnswered(const QByteArray &query) const { return m_unanswered.value(query) >= kNeverAnswered; }
   mutable int m_late = 0;                     ///< lateAnswers()
   mutable bool m_lineNoFrame = false;         ///< a line came since the question that ends no frame
+  mutable int m_missedInRow = 0;              ///< waits without an answer since the last one, of queued questions too
   mutable QByteArrayList m_missedNow;         ///< the plan's questions missed since the last answer
-  QHash<QByteArray, int> m_unanswered;        ///< how often a question of the plan got none, the others did
+  QHash<QByteArray, int> m_unanswered;        ///< the misses of a question of the plan since its last answer
   mutable int m_silent = 0;          ///< the plan's questions without an answer since the last one
   mutable bool m_started = false;    ///< startCommands() queued on this connection
   mutable std::optional<Asked> m_pending;   ///< sent, not answered yet

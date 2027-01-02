@@ -879,6 +879,35 @@ int main(int argc, char **argv)
       if (DecoderOkSupply::motechChannels("LPS-304 *") != 2 || DecoderOkSupply::motechChannels("LPS-303 *") != 1)
         bad("channels by model");
     }
+    // SCPI: missed some times because the device was away, with the next
+    // question of the plan or with a queued one: the question keeps its time
+    // to answer (R36-09); one the device does not know: test_dmm
+    for (bool queued : { false, true })
+    {
+      auto psu = DmmDecoder::getInstance(FrameFormat::ScpiPsu);
+      int missed = 0;
+      bool away = false;
+      for (int i = 0; i < 400 && missed < 6; ++i)
+      {
+        const QByteArray q = psu->pollRequest();
+        const bool current = q.contains("MEAS:CURR");
+        if (current && psu->answerWaitMs() == 0)
+        {
+          qWarning() << "SCPI: given up after" << missed << "misses while the device was away" << queued;
+          ++problems;
+          break;
+        }
+        // away for it each time, and for every other voltage before it or for
+        // the queued question behind it
+        missed += current;
+        if (current && queued)
+          qobject_cast<DecoderScpi *>(psu.get())->queueQuery("QUEUED?");
+        if (q.contains("MEAS:VOLT") && !queued)
+          away = !away;
+        if (!q.isEmpty() && !current && !away && !q.contains("QUEUED"))
+          psu->decode(q.contains("ERR") ? "0,\"No error\"\n" : "1.000\n", 0);
+      }
+    }
     // Korad KA3005P (libsigrok korad-kaxxxxp): VOUT1?, IOUT1?, STATUS? in
     // turn, the setpoints every 8th round; 5 characters without a
     // terminator, STATUS? one byte; the reading with STATUS?; a command goes

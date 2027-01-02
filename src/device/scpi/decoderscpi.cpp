@@ -30,6 +30,7 @@ void DecoderScpi::setPlan(const QList<Step> &plan)
   m_held.reset();
   m_late = 0;
   m_missedNow.clear();
+  m_missedInRow = 0;
   m_unanswered.clear();
 }
 
@@ -84,9 +85,14 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
       if (std::exchange(m_silent, 0) >= kSilentAnswers)
         m_started = false;   // it was off: as after connecting
       else
+        // one the device does not know is missed alone; several in a row: it
+        // was away. A question given up too soon is worse than a wait: a slow
+        // device's answer then comes behind the short one and is taken for the
+        // next question's, and so on with all that follow (R36-09)
         for (const QByteArray &query : std::as_const(m_missedNow))
-          ++m_unanswered[query];
+          m_unanswered[query] += m_missedInRow > 1 ? 1 : kMissedAlone;
       m_missedNow.clear();
+      m_missedInRow = 0;
       m_unanswered.remove(asked.query);
       if (asked.terminal != 0)
       {
@@ -230,6 +236,7 @@ void DecoderScpi::connectionClosed()
   m_silent = 0;
   m_late = 0;
   m_missedNow.clear();
+  m_missedInRow = 0;
   m_unanswered.clear();
   m_started = false;
   lock.unlock();
@@ -260,6 +267,7 @@ QByteArray DecoderScpi::pollRequest() const
   if (m_pending && m_pending->step >= m_plan.size())
   {
     ++m_missed;
+    ++m_missedInRow;
     if (++m_queuedWaits % 2 == 1)
       return {};
     if (m_queuedWaits / 2 <= kQueuedRetries)
@@ -284,6 +292,7 @@ QByteArray DecoderScpi::pollRequest() const
   if (m_pending)
   {
     ++m_missed;
+    ++m_missedInRow;
     ++m_silent;
     if (answerWaitMs() > 0)
       ++m_late;
