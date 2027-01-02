@@ -245,6 +245,7 @@ protected:
   QElapsedTimer         m_companionStarted;     ///< since open() last started the companion program
   void                  startCompanionIfAbsent();
   QElapsedTimer         m_lastFrame;            ///< since the last complete frame (or open)
+  bool                  m_hadReading = false;   ///< since openPort()
   bool                  m_held = false;         ///< the last reading had HOLD: silence is no timeout
   /// The models whose data the meter sends when its frames name others than
   /// the one it was set up as (DmmDecoder::tellsModel()), checked with the

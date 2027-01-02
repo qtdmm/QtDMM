@@ -285,6 +285,73 @@ int main(int argc, char **argv)
     meter.close();
   }
 
+  // --- 8a. a supply that is slow: after a silence any answer says that it is
+  //          there, its next reading may be many answers away; after open()
+  //          the first reading is waited for ---
+  for (const auto format : { FrameFormat::ScpiPsu, FrameFormat::Korad })
+  {
+    const bool korad = format == FrameFormat::Korad;
+    const QString what = korad ? "korad" : "scpi supply";
+    QTcpServer supply;
+    check(supply.listen(QHostAddress::LocalHost, 0), what + " listens");
+    bool others = true, measured = false;   // what it answers
+    int answers = 0;
+    QByteArray received;
+    QObject::connect(&supply, &QTcpServer::newConnection, [&]
+    {
+      QTcpSocket *client = supply.nextPendingConnection();
+      received.clear();
+      QObject::connect(client, &QTcpSocket::readyRead, [&, client]
+      {
+        received += client->readAll();
+        for (qsizetype end; (end = received.indexOf('?')) >= 0;)
+        {
+          const QByteArray query = received.left(end);
+          received.remove(0, end + 1);
+          // a Korad's reading comes with its status
+          const bool gives = korad ? query.endsWith("STATUS") : query.contains("MEAS");
+          if (gives ? !measured : !others)
+            continue;
+          ++answers;
+          if (korad)
+            client->write(gives ? QByteArray("\x41") : query.contains("SET1") || query.contains("OUT1") ? QByteArray("05.00") : QByteArray("KORAD"));
+          else
+            client->write(query.contains("ERR") ? "0,\"No error\"\n" : "1.000\n");
+          client->flush();
+        }
+      });
+    });
+
+    MeterConnection meter(nullptr);
+    DmmDecoder::DMMInfo supplyInfo;
+    supplyInfo.baud = 9600;
+    supplyInfo.bits = 8;
+    meter.setDmmInfo(supplyInfo);
+    meter.setFormat(format);
+    meter.setTimeout(500);
+    meter.setDevice(QString("RFC2217 127.0.0.1:%1").arg(supply.serverPort()));
+    bool early = false;
+    int readingsSupply = 0;
+    QObject::connect(&meter, &MeterConnection::value, [&] { ++readingsSupply; });
+    QObject::connect(&meter, &MeterConnection::linkStateChanged, [&](MeterConnection::LinkState s)
+    {
+      early = early || (s == MeterConnection::LinkState::Connected && readingsSupply == 0);
+    });
+    check(meter.open(), what + " open()");
+    check(waitFor([&] { return answers >= 3 && meter.linkState() == MeterConnection::LinkState::Timeout; }, 15000),
+          what + QString(": answers without a reading, not connected (%1 answers, is %2)").arg(answers).arg(name(meter.linkState())));
+    measured = true;
+    check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Connected; }, 15000), what + ": Connected with its first reading");
+    check(!early, what + ": not before it");
+    others = measured = false;
+    check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Timeout; }, 5000), what + ": silent, Timeout");
+    readingsSupply = 0;
+    others = true;
+    check(waitFor([&] { return meter.linkState() == MeterConnection::LinkState::Connected; }, 15000) && readingsSupply == 0,
+          what + QString(": answers again, Connected without a reading (is %1)").arg(name(meter.linkState())));
+    meter.close();
+  }
+
   // --- 8b. OpenOSC (issue #603): polled every 200 ms, faster than it
   //          measures; the reading before again is no "Error" ---
   {
