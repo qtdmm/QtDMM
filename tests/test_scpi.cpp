@@ -746,6 +746,13 @@ int main(int argc, char **argv)
     // as the Python package reads it (_ERROR in qtdmm/__init__.py): quotes inside are doubled
     static const QRegularExpression whole(R"re(^-?\d+,"(?:[^"]|"")*"$)re");
     check(whole.match(heldError).hasMatch() && heldError.contains("\"\"A\"\""), "... one SCPI string: " + heldError);
+    // an answer is one line, whatever the name holds
+    supply.holdOff(0, "Hot\nplate\t1");
+    supply.sent.clear();
+    p.process("OUTP ON");
+    const QString brokenName = ask(p, "SYST:ERR?");
+    check(brokenName.contains("\"\"Hot plate 1\"\"") && !brokenName.contains('\n') && whole.match(brokenName).hasMatch(),
+          "a line break in the alarm's name: " + brokenName);
     p.process("VOLT 5.25");
     check(supply.sent == QList<QString>{ "U1=5.25" } && ask(p, "SYST:ERR?").startsWith("0,"), "... a setpoint is taken");
     check(supply.requestOutput(0, true) && supply.heldOffBy(0).isEmpty(), "... a person may");

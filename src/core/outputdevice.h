@@ -108,7 +108,8 @@ public:
   void    switchOff(int ch);
   /// switchOff() by the alarm @p by, which holds: remote control may not
   /// switch @p ch on again (heldOffBy()) until requestOutput() did, for a
-  /// person or another alarm. Also when it was off already.
+  /// person or another alarm, or it was switched on at the device itself.
+  /// Also when it was off already.
   void    holdOff(int ch, const QString &by);
   /// The alarm that holds @p ch off, empty for none.
   QString heldOffBy(int ch) const { return m_heldOff.value(ch); }

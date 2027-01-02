@@ -210,7 +210,8 @@ bool OutputDevice::requestOutput(int ch, bool on)
 
 bool OutputDevice::switchOnBy(int ch, const QString &by)
 {
-  const bool ours = !outputOn(ch) || m_onBy.contains(ch);
+  // an off not confirmed yet: it reads as on, but is switched on here
+  const bool ours = !outputOn(ch) || m_off->pending(ch) || m_onBy.contains(ch);
   if (!requestOutput(ch, true))
     return false;
   if (ours)
@@ -283,6 +284,9 @@ void OutputDevice::showOutput(int ch, bool on)
   if (!valid(ch) || common(ch).output == on)
     return;
   common(ch).output = on;
+  // on again after a confirmed off: somebody did it at the device itself
+  if (on && !m_off->pending(ch))
+    m_heldOff.remove(ch);
   Q_EMIT stateChanged(ch);
   outputConfirmed(ch);
 }

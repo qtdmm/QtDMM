@@ -848,9 +848,13 @@ QStringList ScpiServer::quotedArgs(const QString &args)
 
 namespace
 {
-QString quoted(const QString &s)
+/// A name as a SCPI string; an answer is one line, whatever is in it.
+QString quoted(QString s)
 {
-  return '"' + QString(s).replace('"', "\"\"") + '"';
+  for (QChar &c : s)
+    if (c.category() == QChar::Other_Control)
+      c = QLatin1Char(' ');
+  return '"' + s.replace('"', "\"\"") + '"';
 }
 }
 
