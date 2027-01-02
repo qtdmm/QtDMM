@@ -30,6 +30,7 @@ public:
   void gotAnswer(const QByteArray &query, const QString &answer);
 
 protected:
+  void askFor(int ch, quint32 what) override;
   void sendShape(int ch, Shape shape, const QString &arbitrary) override;
   void sendValue(int ch, Value v, double value) override;
   void sendOutput(int ch, bool on) override;

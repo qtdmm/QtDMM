@@ -351,7 +351,7 @@ void LoadFrontPanel::showState(int ch)
     if (!st.external)
       s.knob->setToolTip(plainText(why));
   }
-  s.in->setEnabled(st.connected || st.output);   // off always (R33-02)
+  s.in->setEnabled((st.connected && onKnown(ch)) || st.output);   // off always (R33-02)
   showOutputKey(s.in, ch, st.output);
   // the knob follows what the load has, unless it is being turned
   if (setting.state == ElectronicLoad::SetState::Confirmed && !s.hasPending && !s.knob->isEditing())
@@ -438,9 +438,10 @@ void LoadFrontPanel::turnOn(int ch)
 {
   if (!m_load)
     return;
-  if (!m_load->confirmOutputOn() || m_load->armed())
+  // also ARMed when the device does not tell its setpoints: nobody knows them
+  if (!m_load->confirmOutputOn() || (m_load->armed() && m_load->reading(ch) != OutputDevice::Reading::Silent))
   {
-    m_load->requestOutput(ch, true);
+    m_load->requestOutput(ch, true, true);
     return;
   }
   // what it will draw: the mode and its setpoint as the load has them
@@ -450,7 +451,7 @@ void LoadFrontPanel::turnOn(int ch)
   const double set = st.at(v).value;
   QString what = st.otherMode.isEmpty() ? tr("mode not known") : st.otherMode;
   if (st.modeKnown())
-    what = std::isnan(set) ? ElectronicLoad::name(mode)
+    what = std::isnan(set) ? tr("%1, setpoint not known").arg(ElectronicLoad::name(mode))
                            : QStringLiteral("%1 %2 %3").arg(ElectronicLoad::name(mode))
                                .arg(QString::number(set, 'f', decimalsOf(m_load->channel(ch), mode)))
                                .arg(ElectronicLoad::unitOf(v));
@@ -465,6 +466,6 @@ void LoadFrontPanel::turnOn(int ch)
   ask(ch, question, [this, ch](int answer)
   {
     if (answer == QMessageBox::Yes && m_load)
-      m_load->requestOutput(ch, true);
+      m_load->requestOutput(ch, true, true);
   });
 }

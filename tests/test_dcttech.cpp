@@ -21,6 +21,7 @@
 #include "device/transports/hidrelay.h"
 #include "service/metercontroller.h"
 #include "service/meterrelaycard.h"
+#include "outputready.h"
 #include "testutil.h"
 
 namespace
@@ -213,7 +214,7 @@ void testCard()
   check(relays && relays->channelCount() == 4 && relays->ownName(3) == "R4" && relays->confirmOutputOn(), "4 relays on the front, asking before on");
   if (!relays)
     return;
-  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && relays->outputOn(3); }, 4000), "connected: R4 is on already");
+  check(ctl.dmm()->open() && waitFor([&] { return relays->state(0).known() && relays->outputOn(3) && outputReady(relays); }, 4000), "connected: R4 is on already");
   check(sentTo(*card).isEmpty(), "nothing switched by connecting");
   check(static_cast<MeterRelayCard *>(relays)->identity() == "USBRelay4, serial number HURTM", "who it is");
   relays->setArmed(true);
@@ -245,7 +246,7 @@ void testCard()
   check(waitFor([&] { return !relays->state(0).connected && !relays->state(2).known(); }, 4000), "unplugged: not known any more");
   other->card.path = "/dev/hidraw2";
   const auto again = plug("/dev/hidraw6", "HURTM");
-  check(waitFor([&] { return relays->state(0).known() && relays->state(0).connected; }, 9000), "plugged into another port: found again");
+  check(waitFor([&] { return relays->state(0).known() && outputReady(relays); }, 9000), "plugged into another port: found again");
   relays->setArmed(true);
   relays->requestOutput(0, true);
   check(waitFor([&] { return relays->outputOn(0); }, 4000) && again->relays == 0x01 && other->sent.isEmpty() && other->relays == 0,

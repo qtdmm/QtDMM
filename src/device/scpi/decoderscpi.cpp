@@ -30,7 +30,10 @@ void DecoderScpi::setPlan(const QList<Step> &plan)
   m_held.reset();
   m_late = 0;
   m_missedNow.clear();
+  m_missedInRow = 0;
+  m_missedKnown = false;
   m_unanswered.clear();
+  m_answered.clear();
 }
 
 int DecoderScpi::answerWaitMs() const
@@ -81,13 +84,32 @@ std::optional<DmmDecoder::DmmResponse> DecoderScpi::decode(const QByteArray &dat
       asked = m_pending.value_or(Asked());
       m_pending.reset();
       m_late = 0;
+      // a question it answered before went without an answer, and this one it
+      // never answered: rather the late answer to the former, and a voltage
+      // measured would be taken for the setpoint. Asked again in its next turn
+      const bool doubtful = m_missedKnown && asked.isValid() && asked.terminal == 0 && asked.step != errorStep() && !m_answered.contains(asked.query);
       if (std::exchange(m_silent, 0) >= kSilentAnswers)
         m_started = false;   // it was off: as after connecting
       else
+        // one the device does not know is missed alone; several in a row: it
+        // was away. A question given up too soon is worse than a wait: a slow
+        // device's answer then comes behind the short one and is taken for the
+        // next question's, and so on with all that follow (R36-09). Several
+        // it never answered yet are like one it does not know: it was there,
+        // and their waits together would pass for a silence (R36-12)
         for (const QByteArray &query : std::as_const(m_missedNow))
-          ++m_unanswered[query];
+          m_unanswered[query] += m_missedInRow > 1 && m_missedKnown ? 1 : kMissedAlone;
       m_missedNow.clear();
+      m_missedInRow = 0;
+      m_missedKnown = false;
+      if (doubtful)
+      {
+        m_lastQueuedAnswer = true;
+        continue;
+      }
       m_unanswered.remove(asked.query);
+      if (asked.isValid())
+        m_answered.insert(asked.query);
       if (asked.terminal != 0)
       {
         // the terminal's: no reading, not for the controls
@@ -230,7 +252,10 @@ void DecoderScpi::connectionClosed()
   m_silent = 0;
   m_late = 0;
   m_missedNow.clear();
+  m_missedInRow = 0;
+  m_missedKnown = false;
   m_unanswered.clear();
+  m_answered.clear();
   m_started = false;
   lock.unlock();
   for (quint64 tag : std::as_const(lost))
@@ -260,15 +285,24 @@ QByteArray DecoderScpi::pollRequest() const
   if (m_pending && m_pending->step >= m_plan.size())
   {
     ++m_missed;
+    ++m_missedInRow;
+    m_missedKnown |= m_answered.contains(m_pending->query) && !neverAnswered(m_pending->query);
     if (++m_queuedWaits % 2 == 1)
       return {};
-    if (m_queuedWaits / 2 <= kQueuedRetries)
+    // one only read and never answered yet, perhaps not known: it has the time
+    // of the plan's. Whoever needs it asks again, and three waits for it are a
+    // silence in which the connection counts as lost (R36-12)
+    const bool unknown = m_pending->step == m_plan.size() && m_pending->terminal == 0 && m_pending->command.isEmpty()
+                         && !m_answered.contains(m_pending->query);
+    if (!unknown && m_queuedWaits / 2 <= kQueuedRetries)
     {
       ++m_late;   // both may be answered
       m_lineNoFrame = false;
       return m_pending->query + m_terminator;
     }
     ++m_late;
+    if (unknown)
+      m_missedNow << m_pending->query;
     // pollRequest() is const for FrameReader; the signal changes nothing here
     if (const quint64 tag = m_pending->terminal)
       Q_EMIT const_cast<DecoderScpi *>(this)->terminalNoAnswer(tag);
@@ -284,6 +318,8 @@ QByteArray DecoderScpi::pollRequest() const
   if (m_pending)
   {
     ++m_missed;
+    ++m_missedInRow;
+    m_missedKnown |= m_answered.contains(m_pending->query) && !neverAnswered(m_pending->query);
     ++m_silent;
     if (answerWaitMs() > 0)
       ++m_late;

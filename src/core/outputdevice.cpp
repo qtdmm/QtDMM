@@ -4,7 +4,9 @@
 
 #include <QJsonArray>
 #include <QScopedValueRollback>
+#include <QTimer>
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/offkeeper.h"
@@ -44,10 +46,12 @@ void OutputDevice::SettingsCommon::readJson(const QJsonObject &o)
 // ---------------------------------------------------------------- the device
 
 OutputDevice::OutputDevice(QObject *parent, int requestsPerChannel)
-  : QObject(parent), m_deadlines(new RequestDeadlines(this)), m_requests(requestsPerChannel)
+  : QObject(parent), m_readTimer(new QTimer(this)), m_deadlines(new RequestDeadlines(this)), m_requests(requestsPerChannel)
 {
   m_off = new OffKeeper([this](int ch, bool first) { sendOff(ch, first && m_dropOthers); }, this);
   connect(m_off, &OffKeeper::pendingChanged, this, &OutputDevice::offPendingChanged);
+  m_readTimer->setInterval(kReadAgainMs);
+  connect(m_readTimer, &QTimer::timeout, this, &OutputDevice::readAgain);
   m_deadlines->setTimeout(kDefaultConfirmTimeout);
   // a value not read back in time (settingOf())
   connect(m_deadlines, &RequestDeadlines::expired, this, [this](int slot)
@@ -79,8 +83,12 @@ std::optional<bool> OutputDevice::confirmSetting(int ch, int index, double value
   const bool changed = !same(s->value, value);
   // the old value read back after a refusal: still not set, the reason stays
   if (s->state == SetState::Failed && !changed && !same(s->requested, value))
+  {
+    markRead(ch, readBit(index));
     return std::nullopt;
+  }
   s->value = value;
+  markRead(ch, readBit(index));
   s->state = SetState::Confirmed;
   s->error.clear();
   m_deadlines->clear(ch * m_requests + index);
@@ -185,7 +193,7 @@ void OutputDevice::releaseExternal(int ch, const void *owner)
   setExternal(ch, false);
 }
 
-bool OutputDevice::requestOutput(int ch, bool on)
+bool OutputDevice::requestOutput(int ch, bool on, bool person)
 {
   // off is always allowed where an off reaches: also while a node holds the
   // channel (EXT) or the device is away, it goes when it is back (R33-02)
@@ -197,6 +205,8 @@ bool OutputDevice::requestOutput(int ch, bool on)
     return true;
   }
   if (!sendable(ch))
+    return false;
+  if (const Reading r = reading(ch); r == Reading::Waiting || (r == Reading::Silent && !person))
     return false;
   Q_EMIT onRequested(ch);
   m_off->forget(ch);
@@ -281,6 +291,7 @@ void OutputDevice::confirmOutput(int ch, bool on)
 
 void OutputDevice::showOutput(int ch, bool on)
 {
+  markRead(ch, kReadOutput);
   if (!valid(ch) || common(ch).output == on)
     return;
   common(ch).output = on;
@@ -322,6 +333,192 @@ void OutputDevice::setConnected(bool connected)
       common(ch).connected = connected;
       Q_EMIT stateChanged(ch);
     }
+}
+
+// ---------------------------------------------------------------- read before on
+
+void OutputDevice::setConnected(bool connected, bool linkUp)
+{
+  if (!linkUp || !m_readsFirst)
+    linkLost();
+  setConnected(connected);
+  if (linkUp && !m_linkUp)
+    linkBack();
+}
+
+quint32 OutputDevice::missing(int ch) const
+{
+  return m_readsFirst && valid(ch) ? readFirst(ch) & ~m_read.value(ch) : 0;
+}
+
+quint32 OutputDevice::untold(int ch) const
+{
+  quint32 bits = 0;
+  for (int bit = 0; bit < 32; ++bit)
+    if (m_untold.value(ch * 32 + bit) >= kReadTries)
+      bits |= readBit(bit);
+  return bits;
+}
+
+quint32 OutputDevice::underWay() const
+{
+  return missing(m_readingChannel) & m_askedFor.value(m_readingChannel);
+}
+
+void OutputDevice::countUntold(quint32 what)
+{
+  for (int bit = 0; bit < 32; ++bit)
+    if (what & readBit(bit))
+      ++m_untold[m_readingChannel * 32 + bit];
+}
+
+OutputDevice::Reading OutputDevice::reading(int ch) const
+{
+  const quint32 left = missing(ch);
+  if (left == 0)
+    return Reading::Done;
+  return m_linkUp && (m_quietTries >= kQuietTries || !toAsk(ch)) ? Reading::Silent : Reading::Waiting;
+}
+
+quint32 OutputDevice::toAsk(int ch) const
+{
+  return missing(ch) & ~untold(ch);
+}
+
+bool OutputDevice::isReading() const
+{
+  const QList<int> shown = shownChannels();
+  return m_linkUp && std::any_of(shown.cbegin(), shown.cend(), [this](int ch) { return reading(ch) == Reading::Waiting; });
+}
+
+void OutputDevice::linkLost()
+{
+  if (m_readsFirst && !m_linkUp)
+    return;
+  // perhaps over the question under way, or over others it does not answer:
+  // what it never told stays known, unless it is really away (linkBack());
+  // what it told before is asked anew
+  if (const quint32 question = underWay())
+    countUntold(question);
+  else
+    m_untold.removeIf([this](const QHash<int, int>::iterator &it) { return m_toldBefore.contains(it.key()); });
+  if (!m_toldBefore.isEmpty())
+    m_quietTries = 0;
+  m_away.start();
+  m_readsFirst = true;
+  m_linkUp = false;
+  m_readingChannel = -1;
+  m_readTimer->stop();
+  m_read.clear();
+  m_askedFor.clear();
+  for (int ch = 0; ch < m_channels; ++ch)
+  {
+    forgetRead(ch);
+    Q_EMIT stateChanged(ch);
+  }
+}
+
+void OutputDevice::linkBack()
+{
+  m_linkUp = true;
+  if (m_away.hasExpired(kAwayMs))
+  {
+    m_untold.clear();
+    m_quietTries = 0;
+  }
+  askNext();
+}
+
+void OutputDevice::readSoon(int ch)
+{
+  if (!valid(ch))
+    return;
+  m_readSoon = ch;
+  if (m_linkUp && ch != m_readingChannel && toAsk(ch))
+    askNext();
+}
+
+void OutputDevice::askNext()
+{
+  int next = m_readSoon >= 0 && toAsk(m_readSoon) ? m_readSoon : -1;
+  for (int ch = 0; ch < m_channels && next < 0; ++ch)
+    if (toAsk(ch))
+      next = ch;
+  m_readingChannel = next;
+  if (next < 0)
+  {
+    m_readTimer->stop();
+    return;
+  }
+  // one question at a time, the output first: a command has at most one before it
+  const quint32 left = toAsk(next);
+  ask(next, left & kReadOutput ? kReadOutput : left & (~left + 1));
+}
+
+void OutputDevice::ask(int ch, quint32 what)
+{
+  if (what == 0 || m_askedFor.value(ch) == what)
+    return;   // under way
+  m_askedFor.clear();
+  m_askedFor[ch] = what;
+  m_readTimer->start();   // its own time; what the device tells again and again does not prolong it
+  askFor(ch, what);
+}
+
+void OutputDevice::readAgain()
+{
+  if (m_readingChannel < 0)
+    return;
+  countUntold(underWay());
+  ++m_quietTries;
+  m_askedFor.clear();
+  for (int ch = 0; ch < m_channels; ++ch)
+    if (reading(ch) == Reading::Silent)
+      Q_EMIT stateChanged(ch);   // the front lets a person decide
+  askNext();
+}
+
+void OutputDevice::markRead(int ch, quint32 what)
+{
+  if (!m_linkUp || !valid(ch))
+    return;
+  const Reading before = reading(ch);
+  const bool news = missing(ch) & what;
+  m_read[ch] |= what;
+  if (news)
+    m_quietTries = 0;
+  for (int bit = 0; bit < 32; ++bit)
+    if (what & readBit(bit))
+    {
+      m_untold.remove(ch * 32 + bit);
+      m_toldBefore.insert(ch * 32 + bit);
+    }
+  const Reading now = reading(ch);
+  // slow, but it tells: only a time without any answer counts
+  if (news && m_readTimer->isActive())
+    m_readTimer->start();
+  // read, or another mode with another setpoint
+  if (ch == m_readingChannel || (toAsk(ch) && m_readingChannel < 0))
+    askNext();
+  if (now != before || (news && now != Reading::Waiting))
+    Q_EMIT stateChanged(ch);
+}
+
+void OutputDevice::forgetRead(int ch)
+{
+  bool known = false;
+  for (int index = 0; index < m_requests; ++index)
+    if (Setting *s = settingOf(ch, index))
+    {
+      known = known || !std::isnan(s->value);
+      s->value = kNone;
+      if (s->state != SetState::Pending)
+        s->requested = kNone;
+      if (s->state == SetState::Confirmed)
+        s->state = SetState::Idle;
+    }
+  if (known)
+    Q_EMIT setpointChanged(ch);
 }
 
 void OutputDevice::channelsResized(int n)

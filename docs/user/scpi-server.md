@@ -149,7 +149,7 @@ supply. Choose it with `INSTrument:SELect`, then:
 | `[SOURce[n]:]CURRent[...] <A>\|MIN\|MAX` | sets the current limit |
 | `VOLTage?`, `CURRent?` | the setpoint as the device read it back (the one sent while it has not) |
 | `OUTPut[n][:STATe] ON\|OFF`, `OUTPut[n]?` | switches the output, `1` / `0` as the device reports it |
-| `*OPC?` | answers `1` once every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
+| `*OPC?` | answers `1` once the setpoints of a device just connected are read (9 s at most) and every setpoint and output sent since the last `*OPC?` is confirmed by the device; when one failed or got no answer (after the device's confirm timeout) error -240 says which channel |
 | `QTDMM:OUTPut:ALL:OFF` | the emergency off: every output of every open device, as *E-Stop* in the status line; the scripts QtDMM runs are stopped, but for the one that sends it; `*OPC?` after it waits until all have confirmed it, 2.5 s at most, then error -240 names each that has not |
 | `QTDMM:REMote:HOLD ON\|OFF`, `QTDMM:REMote:HOLD?` | keeps what this connection switched on when it closes (off by default) |
 | `QTDMM:REMote:TOKen "<token>"` | sent by a script QtDMM runs (the package does it, from `QTDMM_TOKEN`; without it the scripts' own connection takes no command): whether it may switch outputs is then decided per script, not by the setting below |
@@ -171,6 +171,17 @@ settings is refused (-222), not clamped. A channel hidden in the
 settings, one set by a logic node or a device not connected takes no
 command (-240). For a real supply the setting replaces the question the
 front asks before an output goes on.
+
+**Read before on:** a device just connected, or back after it did not
+answer for a while, may have other setpoints than QtDMM knows - a supply
+switched off and on starts with its own. QtDMM reads its output, voltage and
+current (a load's mode and setpoint, a generator's shape, frequency,
+amplitude and offset) first and refuses `OUTPut ON` until then (-240 *the
+setpoints are not read yet*). `*OPC?` waits for it, 9 s in one line at most, so a script sends it
+once before it switches on: `INST:SEL "SPM6103";*OPC?;:OUTP ON;*OPC?`. Several
+outputs switched on behind it in the line are all waited for. The
+Python package does so by itself. A device that does not tell its setpoints
+is switched on only on its front in QtDMM. `OUTPut OFF` always works.
 
 After **E-Stop** in the status line or **Ctrl+Pause** in QtDMM the clients are locked: the
 same commands and `QTDMM:SCRipt:RUN` answer -203 until *Automatic control

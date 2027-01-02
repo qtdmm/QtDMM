@@ -21,6 +21,9 @@ public:
   /// non-const one would hide instead of override it and FrameReader
   /// (holding a QIODevice*) would get the base version.
   qint64 bytesAvailable() const override { return m_rx.size() + QIODevice::bytesAvailable(); }
+  /// Whether an answer that comes is always the last question's: none of one
+  /// given up before (InstrumentDevice::setPolled()).
+  virtual bool pairsAnswers() const { return false; }
   bool hasBufferedData() const { return !m_rx.isEmpty(); }
 
 protected:

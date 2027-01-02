@@ -27,7 +27,7 @@ SiglentSdgGenerator::SiglentSdgGenerator(MeterConnection *connection, const QStr
 {
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &SiglentSdgGenerator::gotAnswer);
-  new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
+  new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, 0, this);
 }
 
 int SiglentSdgGenerator::channelCount() const
@@ -84,6 +84,14 @@ void SiglentSdgGenerator::sendOutput(int ch, bool on)
 void SiglentSdgGenerator::sendOff(int ch, bool dropOthers)
 {
   m_connection->queueScpiOff(onChannel(ch, "OUTP?"), onChannel(ch, "OUTP OFF"), dropOthers);
+}
+
+void SiglentSdgGenerator::askFor(int ch, quint32 what)
+{
+  if (what & kReadOutput)
+    m_connection->queueScpiQuery(onChannel(ch, "OUTP?"));
+  if (what & ~kReadOutput)   // one answer has them all
+    m_connection->queueScpiQuery(onChannel(ch, kWaveReadBack));
 }
 
 void SiglentSdgGenerator::gotAnswer(const QByteArray &query, const QString &answer)

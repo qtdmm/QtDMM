@@ -9,7 +9,7 @@
 #include <QTimer>
 
 /// A Rigol DP712 behind a raw SCPI socket on localhost.
-/// One channel. `delay`: ms before each answer; `silent`: hears nothing.
+/// One channel (or several alike). `delay`: ms before each answer; `silent`: hears nothing.
 class FakeSupply : public QObject
 {
 public:
@@ -35,9 +35,11 @@ public:
   bool output = false;
   bool silent = false;
   int  delay = 0;
+  QByteArray mute;        ///< questions it never answers ("SOUR:VOLT?,SOUR:CURR?")
   double volts = 1;
   int  settings = 0;      ///< voltages set
   QByteArrayList outputs; ///< the commands that switch
+  QByteArrayList lines;   ///< all it heard
 
 private:
   // line after line, as a device does: what comes meanwhile waits
@@ -50,7 +52,10 @@ private:
       return;
     const QByteArray line = buffer.left(end).trimmed().toUpper();
     buffer.remove(0, end + 1);
-    const QByteArray answer = silent ? QByteArray() : run(line.startsWith(':') ? line.mid(1) : line);
+    lines << line;
+    // ":INST:NSEL 2;:OUTP?" of a DP832: every channel answers the same
+    const QByteArray last = line.mid(line.lastIndexOf(';') + 1);
+    const QByteArray answer = silent ? QByteArray() : run(last.startsWith(':') ? last.mid(1) : last);
     if (answer.isEmpty())
       return next();
     busy = true;
@@ -76,7 +81,7 @@ private:
       ++settings;
       return {};
     }
-    if (!line.endsWith('?'))
+    if (!line.endsWith('?') || mute.split(',').contains(line))
       return {};
     return line == "OUTP?" ? QByteArray(output ? "ON" : "OFF") : line == "OUTP:MODE?" ? QByteArray("CV")
            : line == "SOUR:VOLT?" ? QByteArray::number(volts, 'f', 3) : QByteArray("1.000");

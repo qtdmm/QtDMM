@@ -19,7 +19,7 @@ MeterRelayCard::MeterRelayCard(MeterConnection *connection, QObject *parent)
   });
   connect(connection, &MeterConnection::relayCardIdentified, this, [this](const QString &identity) { m_identity = identity; });
   // a relay waits for the next read, at most two polls away
-  m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
+  m_link = new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, 0, this);
 }
 
 QString MeterRelayCard::ownName(int ch) const
@@ -30,6 +30,12 @@ QString MeterRelayCard::ownName(int ch) const
 bool MeterRelayCard::readsBack() const
 {
   return m_connection->relaysReadBack();
+}
+
+quint32 MeterRelayCard::readFirst(int ch) const
+{
+  Q_UNUSED(ch);
+  return readsBack() ? kReadOutput : 0;
 }
 
 bool MeterRelayCard::needsStart() const

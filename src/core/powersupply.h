@@ -151,6 +151,12 @@ protected:
 
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   Setting *settingOf(int ch, int index) override { return &m_states[ch].settings[size_t(index)]; }
+  /// The output, the voltage and the current limit.
+  quint32 readFirst(int ch) const override
+  {
+    return kReadOutput | (canSet(ch, Value::Voltage) ? readBit(int(Value::Voltage)) : 0)
+          | (canSet(ch, Value::Current) ? readBit(int(Value::Current)) : 0);
+  }
 
 private:
 

@@ -81,8 +81,8 @@ private:
   mutable int m_round = 0;
   double m_voltage = 0;
   double m_current = 0;
-  bool m_haveVoltage = false;
-  bool m_haveCurrent = false;
+  mutable bool m_haveVoltage = false;   ///< of this round; gone when a question stays unanswered
+  mutable bool m_haveCurrent = false;
   bool m_lastQueuedAnswer = false;
   bool m_toldStatus = false;
 };

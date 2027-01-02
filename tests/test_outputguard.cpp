@@ -21,6 +21,7 @@
 #include "ui/elidedlabel.h"
 #include "ui/outputguard.h"
 #include "fakesupply.h"
+#include "outputready.h"
 #include "testutil.h"
 
 namespace
@@ -39,7 +40,7 @@ struct Bench
                                        { "Port settings/device", QString("TCPIP 127.0.0.1:%1").arg(fake.server.serverPort()) } });
     session.open(id);
     const PowerSupply *psu = supply(id);
-    check(psu && waitFor([&] { return psu->state(0).connected; }, 6000), name + ": connected");
+    check(psu && waitFor([&] { return outputReady(psu); }, 6000), name + ": connected");
     return id;
   }
   MeterController *ctl(const QString &id) const { return session.controller("device:" + id); }
@@ -237,7 +238,7 @@ void testClientGoneMixed()
   second.silent = false;
   // off is confirmed before the first reading: till then it counts as away,
   // and no "on" is taken
-  check(waitFor([&] { return guard.warning()->isHidden() && !second.output && bench.supply(b)->state(0).connected; }, 9000), "it hears again");
+  check(waitFor([&] { return guard.warning()->isHidden() && !second.output && outputReady(bench.supply(b)); }, 9000), "it hears again");
 
   // the same with one closed meanwhile
   check(bothOn(22), "both on again");
@@ -248,7 +249,7 @@ void testClientGoneMixed()
   check(waitFor([&] { said = said || claimed(); return !guard.warning()->isHidden(); }, ScpiServer::kOffConfirmMs + 1500) && !said,
         "one closed, one silent: named: " + guard.warning()->fullText());
   second.silent = false;
-  check(waitFor([&] { return guard.warning()->isHidden() && !second.output && bench.supply(b)->state(0).connected; }, 9000), "it hears again, too");
+  check(waitFor([&] { return guard.warning()->isHidden() && !second.output && outputReady(bench.supply(b)); }, 9000), "it hears again, too");
 
   // the next client switches it on before the first "on" was read back
   second.delay = 250;

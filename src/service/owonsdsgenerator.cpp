@@ -35,7 +35,7 @@ OwonSdsGenerator::OwonSdsGenerator(MeterConnection *connection, QObject *parent)
 {
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &OwonSdsGenerator::gotAnswer);
-  new DeviceLink(connection, [this](bool on) { setConnected(on); }, 0, this);
+  new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, 0, this);
 }
 
 FunctionGenerator::ChannelInfo OwonSdsGenerator::channel(int ch) const
@@ -90,6 +90,18 @@ void OwonSdsGenerator::sendOff(int ch, bool dropOthers)
   // a shape that waits switches the output on: it goes in any case
   Q_UNUSED(dropOthers);
   m_connection->queueScpiOff(":CHAN?", ":CHAN OFF", true);
+}
+
+void OwonSdsGenerator::askFor(int ch, quint32 what)
+{
+  Q_UNUSED(ch);
+  if (what & kReadOutput)
+    m_connection->queueScpiQuery(":CHAN?");
+  if (what & kReadShape)
+    m_connection->queueScpiQuery(":FUNC?");
+  for (const Value v : { Value::Frequency, Value::Amplitude, Value::Offset })
+    if (what & readBit(int(v)))
+      m_connection->queueScpiQuery(QByteArray(kValueCommands[int(v)]) + '?');
 }
 
 bool OwonSdsGenerator::possible(Value v, double value) const

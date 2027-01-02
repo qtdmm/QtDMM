@@ -164,7 +164,7 @@ void RelayFrontPanel::activate(int k)
   }
   if (!m_card->asksBeforeOn(ch) || m_card->armed())
   {
-    m_card->requestOutput(ch, true);
+    m_card->requestOutput(ch, true, true);
     return;
   }
   auto *question = new QMessageBox(QMessageBox::Question, tr("Relay on"),
@@ -174,7 +174,7 @@ void RelayFrontPanel::activate(int k)
   ask(ch, question, [this, ch](int answer)
   {
     if (answer == QMessageBox::Yes && m_card)
-      m_card->requestOutput(ch, true);
+      m_card->requestOutput(ch, true, true);
   });
 }
 
@@ -199,7 +199,7 @@ void RelayFrontPanel::askStart(int ch)
     if (!m_card || (clicked != fresh && clicked != running))
       return;
     m_card->start(clicked == fresh);
-    m_card->requestOutput(ch, true);
+    m_card->requestOutput(ch, true, true);
   });
 }
 

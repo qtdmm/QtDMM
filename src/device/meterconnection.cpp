@@ -514,7 +514,10 @@ bool MeterConnection::openPort()
   else if (auto *relay = dynamic_cast<HidRelayDevice *>(port))
     connect(relay, &HidRelayDevice::finished, this, [this, relay] { portLost(relay, relay->errorString()); });
   else if (auto *tmc = dynamic_cast<InstrumentDevice *>(port))
+  {
+    tmc->setPolled(true);
     connect(tmc, &InstrumentDevice::finished, this, [this, tmc] { portLost(tmc, tmc->errorString()); });
+  }
   else if (auto *sig = dynamic_cast<SigrokDevice *>(port))
     connect(sig, &SigrokDevice::finished, this, [this, sig] { portLost(sig, sig->errorString()); });
 #ifdef QTDMM_WITH_BLE

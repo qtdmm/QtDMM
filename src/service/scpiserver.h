@@ -267,6 +267,16 @@ private:
   /// *OPC?: waits until the channels sent to are read back (or failed, or
   /// the supply's timeout passed); failures go to the error queue.
   void waitForOutputs();
+  /// Until the chosen device's setpoints are read (OutputDevice::Reading), at
+  /// most kReadingAtMostMs.
+  void waitForReading();
+  /// The channels (from 0) @p units switch on, up to the next *OPC?.
+  static QList<int> onAhead(const QStringList &units);
+  /// ScpiEndpoint::messageRuns, also for the raw socket's lines.
+  void messageRuns(quintptr client, bool runs);
+  /// After a wait: a client that went meanwhile (@p wasLeaving: not before)
+  /// and holds nothing switches nothing on any more.
+  void leftWhileWaiting(quintptr client, bool wasLeaving);
   /// QTDMM:RECord:SAVE: until the file is written; the error, "<code>,<text>".
   QString saveRecording(const QString &name, bool raw);
   /// *OPC? after QTDMM:OUTPut:ALL:OFF of the same client: until every device
@@ -323,6 +333,11 @@ private:
   QList<QTcpSocket *> m_released;
   /// Clients at a time, each way in on its own; more are dropped.
   static constexpr int kMaxClients = 32;
+  QSet<quintptr> m_inMessage;           ///< a message of theirs runs, perhaps waiting (*OPC?)
+  QSet<quintptr> m_goneInMessage;       ///< went meanwhile: clientGone() once more at its end
+  QSet<quintptr> m_switchesNothingOn;   ///< went while their message waited (R36-06)
+  QHash<quintptr, int> m_readingWaitedMs;   ///< waitForReading() in this line so far
+  QList<int>  m_onAhead;                ///< onAhead() of the units behind this one
   QSet<quintptr> m_leaving;       ///< disconnected, with lines still to run
   /// @p socket has gone and its lines have run: what it switched on goes off.
   void        clientLeft(QTcpSocket *socket);
@@ -355,6 +370,9 @@ private:
   /// remoteOutputsLate().
   void        tellWhenOff(const QList<std::pair<QPointer<OutputDevice>, int>> &outputs);
   static constexpr int kOffLookMs = 50;
+  /// Longer than a device that does not tell them is asked, shorter than the
+  /// clients' usual 10 s.
+  static constexpr int kReadingAtMostMs = 9000;
   ResultTable *m_results = nullptr;
   ScriptService *m_scripts = nullptr;   ///< ServiceHost's
   bool m_scriptControl = false;   ///< ServiceHost's, outlives this

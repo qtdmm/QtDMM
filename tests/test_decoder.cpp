@@ -359,10 +359,15 @@ int main(int argc, char **argv)
           || a->main().special != "Vpp")
         bad("SOUR1:VOLT? gives CH1's amplitude, peak to peak");
       // the unit set on the generator: VRMS, DBM (R22-05)
+      // what it answered before it answers again on the way there
+      QHash<QByteArray, QByteArray> told { { "SOUR1:FREQ?", "1E+03" }, { "SOUR2:FREQ?", "2E+06" }, { "SOUR1:VOLT?", "5" } };
       auto answer = [&](const QByteArray &query, const QByteArray &line)
       {
-        for (int i = 0; i < 40 && dg->pollRequest().trimmed() != query; ++i)
-          ;
+        QByteArray q = dg->pollRequest().trimmed();
+        for (int i = 0; i < 40 && q != query; ++i, q = dg->pollRequest().trimmed())
+          if (told.contains(q))
+            dg->decode(told.value(q) + '\n', 0);
+        told.insert(query, line);
         return dg->decode(line + '\n', 0);
       };
       answer("SOUR1:VOLT:UNIT?", "VRMS");
@@ -416,10 +421,15 @@ int main(int argc, char **argv)
         qWarning() << "QtDMMRemote:" << what;
         ++problems;
       };
+      // what it answered before it answers again on the way there
+      QHash<QByteArray, QByteArray> told;
       auto answer = [&](const QByteArray &query, const QByteArray &line)
       {
-        for (int i = 0; i < 100 && base->pollRequest().trimmed() != query; ++i)
-          ;
+        QByteArray q = base->pollRequest().trimmed();
+        for (int i = 0; i < 100 && q != query; ++i, q = base->pollRequest().trimmed())
+          if (told.contains(q))
+            base->decode(told.value(q), 0);
+        told.insert(query, line);
         return base->decode(line, 0);
       };
       if (base->pollRequest().trimmed() != "READ? (@1)")
@@ -879,6 +889,75 @@ int main(int argc, char **argv)
       if (DecoderOkSupply::motechChannels("LPS-304 *") != 2 || DecoderOkSupply::motechChannels("LPS-303 *") != 1)
         bad("channels by model");
     }
+    // SCPI: missed some times because the device was away, with the next
+    // question of the plan or with a queued one: the question keeps its time
+    // to answer (R36-09); one the device does not know: test_dmm
+    for (bool queued : { false, true })
+    {
+      auto psu = DmmDecoder::getInstance(FrameFormat::ScpiPsu);
+      int missed = 0;
+      bool known = false;
+      bool away = false;
+      for (int i = 0; i < 400 && missed < 6; ++i)
+      {
+        const QByteArray q = psu->pollRequest();
+        const bool current = q.contains("MEAS:CURR");
+        if (current && !std::exchange(known, true))
+        {
+          psu->decode("1.000\n", 0);   // it knows the question
+          continue;
+        }
+        if (current && psu->answerWaitMs() == 0)
+        {
+          qWarning() << "SCPI: given up after" << missed << "misses while the device was away" << queued;
+          ++problems;
+          break;
+        }
+        // away for it each time, and for every other voltage before it or for
+        // the queued question behind it
+        missed += current;
+        if (current && queued)
+          qobject_cast<DecoderScpi *>(psu.get())->queueQuery("QUEUED?");
+        if (q.contains("MEAS:VOLT") && !queued)
+          away = !away;
+        if (!q.isEmpty() && !current && !away && !q.contains("QUEUED"))
+          psu->decode(q.contains("ERR") ? "0,\"No error\"\n" : "1.000\n", 0);
+      }
+    }
+    // SCPI: the voltage measured comes late, when a setpoint it never told was
+    // asked behind it: not taken for the setpoint; in time it is (R36-12)
+    {
+      auto psu = DmmDecoder::getInstance(FrameFormat::ScpiPsu);
+      auto *scpi = qobject_cast<DecoderScpi *>(psu.get());
+      QList<QPair<QByteArray, QString>> answers;
+      QObject::connect(scpi, &DecoderScpi::answerReceived, [&](const QByteArray &q, const QString &a) { answers.append({ q, a }); });
+      auto ask = [&](const QByteArray &what, bool answer)
+      {
+        for (int i = 0; i < 200; ++i)
+        {
+          const QByteArray q = psu->pollRequest();
+          if (q.contains(what))
+            return true;
+          if (!q.isEmpty() && answer)
+            psu->decode(q.contains("ERR") ? "0,\"No error\"\n" : "1.000\n", 0);
+        }
+        return false;
+      };
+      auto told = [&] { return std::count_if(answers.cbegin(), answers.cend(), [](const auto &a) { return a.first == "SET?"; }); };
+      bool ok = ask("MEAS:CURR", true) && ask("MEAS:VOLT", true);   // this one is not answered in time
+      scpi->queueQuery("SET?");
+      ok = ok && ask("SET?", false);
+      psu->decode("12.000\n", 0);
+      ok = ok && told() == 0 && scpi->lastWasQueuedAnswer();
+      scpi->queueQuery("SET?");
+      ok = ok && ask("SET?", true);
+      psu->decode("5.000\n", 0);
+      if (!ok || told() != 1 || answers.last().second != "5.000")
+      {
+        qWarning() << "SCPI: a late answer taken for a question never answered" << answers;
+        ++problems;
+      }
+    }
     // Korad KA3005P (libsigrok korad-kaxxxxp): VOUT1?, IOUT1?, STATUS? in
     // turn, the setpoints every 8th round; 5 characters without a
     // terminator, STATUS? one byte; the reading with STATUS?; a command goes
@@ -961,6 +1040,21 @@ int main(int argc, char **argv)
       korad->queueUrgent("STATUS?", "OUT0", false);   // in between: not from the start again
       if (korad->pollRequest() != "STATUS?" || korad->decode(QByteArray(1, '\1'), 0) || status.size() != told + 1 || status.last().first)
         bad("it answers again: the off is confirmed");
+
+      // silent after the current: the first reading behind it has a new one (R36-05)
+      while (korad->pollRequest() != "IOUT1?")
+        korad->decode("05.00", 0);
+      korad->decode("4.000", 0);
+      for (int i = 0; i < 6; ++i)
+        korad->pollRequest();
+      std::optional<DmmDecoder::DmmResponse> back;
+      for (int i = 0; i < 12 && !back; ++i)
+      {
+        const QByteArray q = korad->pollRequest();
+        back = korad->decode(q == "STATUS?" ? QByteArray(1, char(0x41)) : q == "IOUT1?" ? QByteArray("0.100") : QByteArray("05.00"), 0);
+      }
+      if (!back || !DecoderOwonSPM::supplyValues(*back, u, i, p) || i != 0.1)
+        bad("no current from before a silence");
 
       korad->queueQuery("VSET1?", "VSET1:05.00");
       if (korad->pollRequest() != "VSET1:05.00" || korad->pollRequest() != "VSET1?")

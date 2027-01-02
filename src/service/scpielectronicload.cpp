@@ -19,7 +19,7 @@ ScpiElectronicLoad::ScpiElectronicLoad(MeterConnection *connection, const ScpiLo
   connect(connection, &MeterConnection::scpiAnswer, this, &ScpiElectronicLoad::gotAnswer);
   connect(connection, &MeterConnection::scpiRefused, this, &ScpiElectronicLoad::gotRefusal);
   connect(connection, &MeterConnection::response, this, &ScpiElectronicLoad::gotReading);
-  m_link = new DeviceLink(connection, [this](bool on) { setConnected(on); }, DeviceLink::kSupplySettleMs, this);
+  m_link = new DeviceLink(connection, [this](bool on, bool up) { setConnected(on, up); }, DeviceLink::kSupplySettleMs, this);
 }
 
 ElectronicLoad::ChannelInfo ScpiElectronicLoad::channel(int ch) const
@@ -103,6 +103,21 @@ void ScpiElectronicLoad::sendOutput(int ch, bool on)
 void ScpiElectronicLoad::sendOff(int ch, bool dropOthers)
 {
   m_connection->queueScpiOff(m_load.onChannel(ch + 1, m_load.inputQuery), m_load.onChannel(ch + 1, m_load.inputOff), dropOthers);
+}
+
+void ScpiElectronicLoad::askFor(int ch, quint32 what)
+{
+  if (what & kReadOutput)
+    m_connection->queueScpiQuery(m_load.onChannel(ch + 1, m_load.inputQuery));
+  for (const Value v : kAllValues)
+  {
+    if (!(what & readBit(int(v))))
+      continue;
+    // what runs it instead of its mode first
+    if (v == Value::Mode && !m_load.regulation.isEmpty())
+      m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(m_load.regulation)));
+    m_connection->queueScpiQuery(m_load.onChannel(ch + 1, ScpiLoad::readBack(command(v))));
+  }
 }
 
 void ScpiElectronicLoad::gotRefusal(const QByteArray &query, const QString &message)

@@ -42,6 +42,7 @@ private:
   std::unique_ptr<QTcpSocket> m_socket;
   QByteArray m_pending;   ///< bytes after the LF of the last answer
   int m_late = 0;        ///< questions given up whose answer may still come
+  bool m_cutShort = false;   ///< one of them for a command, not for silence: its answer comes
   void dropLate();       ///< what came before the next question answers none
   bool    m_wasConnected = false;   ///< a link connects once; lost: gone
   QString m_error;

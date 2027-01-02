@@ -2893,17 +2893,17 @@
 <context>
     <name>DecoderKorad</name>
     <message>
-        <location filename="../../src/device/decoders/korad.cpp" line="179"/>
+        <location filename="../../src/device/decoders/korad.cpp" line="212"/>
         <source>Voltage</source>
         <translation>Tensión</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/korad.cpp" line="180"/>
+        <location filename="../../src/device/decoders/korad.cpp" line="213"/>
         <source>Current</source>
         <translation>Corriente</translation>
     </message>
     <message>
-        <location filename="../../src/device/decoders/korad.cpp" line="181"/>
+        <location filename="../../src/device/decoders/korad.cpp" line="214"/>
         <source>Power</source>
         <translation>Potencia</translation>
     </message>
@@ -3183,7 +3183,17 @@
         <translation>%1: %2 no tiene canal %3</translation>
     </message>
     <message>
-        <location filename="../../src/service/devicesession.cpp" line="553"/>
+        <location filename="../../src/service/devicesession.cpp" line="555"/>
+        <source>%1: output %2 of %3 not switched on, its setpoints are not read yet</source>
+        <translation>%1: la salida %2 de %3 no se encendió, sus consignas aún no se han leído</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/devicesession.cpp" line="556"/>
+        <source>%1: output %2 of %3 not switched on, the device does not tell its setpoints</source>
+        <translation>%1: la salida %2 de %3 no se encendió, el equipo no indica sus consignas</translation>
+    </message>
+    <message>
+        <location filename="../../src/service/devicesession.cpp" line="559"/>
         <source>%1: output %2 of %3 not switched on</source>
         <translation>%1: la salida %2 de %3 no se encendió</translation>
     </message>
@@ -3989,43 +3999,43 @@
 <context>
     <name>Discovery</name>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="165"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="156"/>
         <source>UNI-T UT61B+, UT61D+, UT61E+, UT161, UT171, UT181A, UT8802, UT8803 or Voltcraft VC-880, VC-890</source>
         <translation>UNI-T UT61B+, UT61D+, UT61E+, UT161, UT171, UT181A, UT8802, UT8803 o Voltcraft VC-880, VC-890</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="179"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="170"/>
         <source>UNI-T meter with the UT-D04 cable</source>
         <translation>Medidor UNI-T con el cable UT-D04</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="180"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="171"/>
         <source>Press RS232 (or PC) on the meter, else it sends nothing.</source>
         <translation>Pulse RS232 (o PC) en el medidor; si no, no envía nada.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="189"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="180"/>
         <source>Brymen BM52x, BM82x or BM86x</source>
         <translation>Brymen BM52x, BM82x o BM86x</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="190"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="181"/>
         <source>Put the IR adapter on the meter and switch its PC link on.</source>
         <translation>Ponga el adaptador IR en el medidor y active su enlace con el PC.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="193"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="184"/>
         <source>TFA AIRCO2NTROL CO2 monitor</source>
         <translation>Monitor de CO2 TFA AIRCO2NTROL</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="310"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="348"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="301"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="339"/>
         <source>No access: %1 belongs to %2:%3</source>
         <translation>Sin acceso: %1 pertenece a %2:%3</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="320"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="311"/>
         <source>A udev rule lets you open the cable. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -4042,7 +4052,7 @@ cárguela y vuelva a conectar el cable:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="328"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="319"/>
         <source>Serial ports belong to the group %1. Add yourself to it:
 
 sudo usermod -aG %1 $USER
@@ -4055,7 +4065,7 @@ sudo usermod -aG %1 $USER
 y cierre la sesión y vuelva a entrar.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="349"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="340"/>
         <source>A udev rule lets you open USB-TMC instruments. The packages of QtDMM install one; for the AppImage or Flatpak, put this line into /etc/udev/rules.d/70-qtdmm.rules:
 
 %1
@@ -4072,145 +4082,145 @@ luego cárguela y vuelva a conectar el instrumento:
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="382"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="373"/>
         <source>%1 cable · %2</source>
         <translation>Cable %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="404"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="395"/>
         <source>USB relay card (dcttech %1)</source>
         <translation>Tarjeta de relés USB (dcttech %1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="405"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="396"/>
         <source>serial number %1 · %2</source>
         <translation>número de serie %1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="496"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="487"/>
         <source>USB-TMC instrument</source>
         <translation>Instrumento USB-TMC</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="499"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="490"/>
         <source>An instrument that speaks SCPI over USB. Choose its model.</source>
         <translation>Un instrumento que habla SCPI por USB. Elija su modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="544"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="535"/>
         <source>Microcontroller board (%1)</source>
         <translation>Placa de microcontrolador (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="545"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="536"/>
         <source>If it prints its values as text lines (Serial Plotter, Teleplot), choose the microcontroller.</source>
         <translation>Si envía sus valores como líneas de texto (Serial Plotter, Teleplot), elija el microcontrolador.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="556"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="547"/>
         <source>A meter&apos;s cable or a microcontroller board, QtDMM cannot tell yet: choose the model.</source>
         <translation>Un cable de multímetro o una placa de microcontrolador, QtDMM aún no lo distingue: elija el modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="561"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="552"/>
         <source>Serial port</source>
         <translation>Puerto serie</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="555"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="546"/>
         <source>USB-serial adapter (%1)</source>
         <translation>Adaptador USB-serie (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="166"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="157"/>
         <source>Switch the meter on; it sends as soon as the cable is plugged in. A UT181A only with SETUP &gt; Communication ON, again after every power-on; a UT171 with Usb switched on in its setup (hold Hz%); a Voltcraft VC-880 or VC-890 after REL/PC was held for 2 seconds.</source>
         <translation>Encienda el medidor; envía en cuanto el cable está conectado. Un UT181A solo con SETUP &gt; Communication ON, de nuevo tras cada encendido; un UT171 con Usb activado en su menú Setup (mantener pulsada Hz%); un Voltcraft VC-880 o VC-890 tras mantener pulsada REL/PC durante 2 segundos.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="562"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="591"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="553"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="582"/>
         <source>Which meter is on it, QtDMM cannot tell yet: choose the model.</source>
         <translation>QtDMM aún no sabe qué medidor está conectado: elija el modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="589"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="580"/>
         <source>qtdmm-bridge on %1</source>
         <translation>qtdmm-bridge en %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="635"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="626"/>
         <source>Another QtDMM: reads the values of its meter.</source>
         <translation>Otro QtDMM: lee los valores de su medidor.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="641"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="676"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="632"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="667"/>
         <source>SCPI instrument</source>
         <translation>Instrumento SCPI</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="643"/>
-        <location filename="../../src/device/discovery/discovery.cpp" line="678"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="634"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="669"/>
         <source>An instrument that speaks SCPI on the network. Choose its model.</source>
         <translation>Un instrumento que habla SCPI en la red. Elija su modelo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="741"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="732"/>
         <source>No Bluetooth adapter found (or the Bluetooth service is not running).</source>
         <translation>No se ha encontrado ningún adaptador Bluetooth (o el servicio Bluetooth no está en marcha).</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="745"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="736"/>
         <source>Bluetooth is switched off.</source>
         <translation>Bluetooth está apagado.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="747"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="738"/>
         <source>This build of QtDMM has no Bluetooth.</source>
         <translation>Esta versión de QtDMM no tiene Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="788"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="779"/>
         <source>BTHome device</source>
         <translation>Dispositivo BTHome</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="794"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="785"/>
         <source>encrypted (not read yet)</source>
         <translation>cifrado (aún no se lee)</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="799"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="790"/>
         <source>Sends BTHome v2.</source>
         <translation>Envía BTHome v2.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="800"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="791"/>
         <source>Sends BTHome v2: %1.</source>
         <translation>Envía BTHome v2: %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="804"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="795"/>
         <source>Victron device</source>
         <translation>Dispositivo Victron</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="804"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="795"/>
         <source>Victron %1</source>
         <translation>Victron %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="805"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="796"/>
         <source>The device key is in the VictronConnect app: Product info, Instant readout.</source>
         <translation>La clave del dispositivo está en la app VictronConnect: Información del producto, Instant readout.</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="831"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="822"/>
         <source>Bluetooth meter</source>
         <translation>Medidor Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/discovery/discovery.cpp" line="832"/>
+        <location filename="../../src/device/discovery/discovery.cpp" line="823"/>
         <source>Switch Bluetooth on at the meter.</source>
         <translation>Active el Bluetooth en el medidor.</translation>
     </message>
@@ -4719,82 +4729,92 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>GenFrontPanel</name>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="44"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="45"/>
         <source>Sine</source>
         <translation>Seno</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="45"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="46"/>
         <source>Square</source>
         <translation>Cuadrada</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="46"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="47"/>
         <source>Ramp (triangle; its symmetry on the last knob)</source>
         <translation>Rampa (triángulo; su simetría en el último mando)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="47"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="48"/>
         <source>Pulse (its duty cycle on the last knob)</source>
         <translation>Pulso (su ciclo de trabajo en el último mando)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="48"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="49"/>
         <source>The generator&apos;s other shapes</source>
         <translation>Las demás formas del generador</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="231"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="223"/>
+        <source>Output on</source>
+        <translation>Salida encendida</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="224"/>
+        <source>Switch the output on? The device does not tell its settings, look at it first: the signal reaches what is connected.</source>
+        <translation>¿Encender la salida? El equipo no indica sus ajustes, mírelo antes: la señal llega a lo que esté conectado.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="249"/>
         <source>Frequency</source>
         <translation>Frecuencia</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="231"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="249"/>
         <source>1-2-5 a step, with Shift by 1 in the third digit; double click: type it (&quot;1kHz&quot;)</source>
         <translation>1-2-5 por paso, con Mayús de 1 en la tercera cifra; doble clic: escribirla («1kHz»)</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="233"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="251"/>
         <source>Amplitude</source>
         <translation>Amplitud</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="233"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="251"/>
         <source>Peak to peak. Wheel or drag: %1 V a step, with Shift %2 V</source>
         <translation>Pico a pico. Rueda o arrastre: %1 V por paso, con Mayús %2 V</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="235"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="253"/>
         <source>Offset</source>
         <translation>Offset</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="235"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="253"/>
         <source>Wheel or drag: %1 V a step, with Shift %2 V</source>
         <translation>Rueda o arrastre: %1 V por paso, con Mayús %2 V</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="237"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="255"/>
         <source>Duty cycle</source>
         <translation>Ciclo de trabajo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="237"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="255"/>
         <source>Of the pulse: 1 % a step, with Shift 0.1 %</source>
         <translation>Del pulso: 1 % por paso, con Mayús 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="239"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="257"/>
         <source>Symmetry</source>
         <translation>Simetría</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="239"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="257"/>
         <source>Of the ramp, rising part: 1 % a step, with Shift 0.1 %</source>
         <translation>De la rampa, parte ascendente: 1 % por paso, con Mayús 0,1 %</translation>
     </message>
     <message>
-        <location filename="../../src/ui/genfrontpanel.cpp" line="342"/>
+        <location filename="../../src/ui/genfrontpanel.cpp" line="360"/>
         <source>%1: not set: %2</source>
         <translation>%1: no fijado: %2</translation>
     </message>
@@ -6208,12 +6228,12 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
         </translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_marks.cpp" line="361"/>
+        <location filename="../../src/ui/views/graphwidget_marks.cpp" line="362"/>
         <source>Click to show the photo</source>
         <translation>Haga clic para ver la foto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/views/graphwidget_marks.cpp" line="418"/>
+        <location filename="../../src/ui/views/graphwidget_marks.cpp" line="419"/>
         <source>Click to choose one</source>
         <translation>Haga clic para elegir una</translation>
     </message>
@@ -6484,34 +6504,34 @@ sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</translation
 <context>
     <name>HIDSerialDevice</name>
     <message>
-        <location filename="../../src/device/transports/hidserial.cpp" line="177"/>
+        <location filename="../../src/device/transports/hidserial.cpp" line="178"/>
         <source>%1 is gone, and several cables with its USB ids are plugged in: choose the port in the device settings.</source>
         <translation>%1 ya no existe y hay varios cables con sus mismos ID USB conectados: elija el puerto en los ajustes del dispositivo.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/hidserial.cpp" line="199"/>
+        <location filename="../../src/device/transports/hidserial.cpp" line="200"/>
         <source>Cannot open %1: %2</source>
         <translation>No se puede abrir %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/hidserial.cpp" line="201"/>
+        <location filename="../../src/device/transports/hidserial.cpp" line="202"/>
         <source>
 Cable plugged in? No permission? The cable needs the udev rule of QtDMM.</source>
         <translation>
 ¿Cable conectado? ¿Sin permiso? El cable necesita la regla udev de QtDMM.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/hidserial.cpp" line="212"/>
+        <location filename="../../src/device/transports/hidserial.cpp" line="213"/>
         <source>Cannot set up the cable at %1.</source>
         <translation>No se puede configurar el cable en %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/hidserial.cpp" line="270"/>
+        <location filename="../../src/device/transports/hidserial.cpp" line="271"/>
         <source>Cannot open the cable.</source>
         <translation>No se puede abrir el cable.</translation>
     </message>
     <message>
-        <location filename="../../src/device/transports/hidserial.cpp" line="355"/>
+        <location filename="../../src/device/transports/hidserial.cpp" line="356"/>
         <source>Receive buffer limit exceeded.</source>
         <translation>Se superó el límite del búfer de recepción.</translation>
     </message>
@@ -6706,23 +6726,23 @@ No permission? The relay card needs QtDMM&apos;s udev rule (Add device shows it)
         <translation>&lt;font size=+2&gt;&lt;b&gt;Datos sin guardar&lt;/b&gt;&lt;/font&gt;&lt;p&gt;Todavía hay mediciones sin guardar en memoria. %1&lt;p&gt;¿Desea exportarlas antes?</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="475"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="472"/>
         <location filename="../../src/ui/mainwindow_files.cpp" line="114"/>
         <source>Export cancelled</source>
         <translation>Exportación cancelada</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="489"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="486"/>
         <source>An export is still running: try again when it is done.</source>
         <translation>Una exportación sigue en curso: inténtelo de nuevo cuando termine.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="576"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="573"/>
         <source>Export failed: the device was closed meanwhile</source>
         <translation>Error al exportar: el dispositivo se cerró mientras tanto</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="466"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="463"/>
         <source>Export failed: %1</source>
         <translation>Error al exportar: %1</translation>
     </message>
@@ -6732,74 +6752,74 @@ No permission? The relay card needs QtDMM&apos;s udev rule (Add device shows it)
         <translation>%1 · %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="470"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="467"/>
         <source>nothing recorded</source>
         <translation>nada grabado</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="483"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="480"/>
         <source>Exporting to %1 ...</source>
         <translation>Exportando a %1 ...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="622"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="619"/>
         <location filename="../../src/ui/mainwindow.cpp" line="3354"/>
         <source>Clear deletes it.</source>
         <translation>Vaciar las borra.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="622"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="619"/>
         <location filename="../../src/ui/mainwindow.cpp" line="3355"/>
         <source>Clear without saving</source>
         <translation>Vaciar sin guardar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="646"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="643"/>
         <source>Live clears it.</source>
         <translation>En vivo las borra.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="646"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="643"/>
         <source>Live without saving</source>
         <translation>En vivo sin guardar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="667"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="664"/>
         <source>A new recording clears it.</source>
         <translation>Una grabación nueva las borra.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="667"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="664"/>
         <source>Record without saving</source>
         <translation>Grabar sin guardar</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="675"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="672"/>
         <source>It starts now. A recording at %1 starts by itself from Live.</source>
         <translation>Empieza ahora. Una grabación a las %1 empieza sola desde En vivo.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="677"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="674"/>
         <source>It starts now. A recording at the threshold starts by itself from Live.</source>
         <translation>Empieza ahora. Una grabación en el umbral empieza sola desde En vivo.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="732"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="729"/>
         <source>Automatic start at %1</source>
         <translation>Inicio automático a las %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="734"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="731"/>
         <source>Raising threshold %1</source>
         <translation>Umbral ascendente %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="736"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="733"/>
         <source>Falling threshold %1</source>
         <translation>Umbral descendente %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/instancewidget.cpp" line="778"/>
+        <location filename="../../src/ui/instancewidget.cpp" line="775"/>
         <source>Meter</source>
         <translation>Medidor</translation>
     </message>
@@ -7483,22 +7503,27 @@ No permission? The relay card needs QtDMM&apos;s udev rule (Add device shows it)
         <translation>%1: no se ajustó la consigna en %2: %3</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="451"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="452"/>
         <source>mode not known</source>
         <translation>modo desconocido</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="460"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="454"/>
+        <source>%1, setpoint not known</source>
+        <translation>%1, consigna desconocida</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="461"/>
         <source>The load switched the input off: %1. Switch it on again (%2)? The load draws from what is connected.</source>
         <translation>La carga apagó la entrada: %1. ¿Encenderla de nuevo (%2)? La carga consume de lo que esté conectado.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="462"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="463"/>
         <source>Input on</source>
         <translation>Entrada encendida</translation>
     </message>
     <message>
-        <location filename="../../src/ui/loadfrontpanel.cpp" line="459"/>
+        <location filename="../../src/ui/loadfrontpanel.cpp" line="460"/>
         <source>Switch the input on (%1)? The load draws from what is connected.</source>
         <translation>¿Encender la entrada (%1)? La carga consume de lo que esté conectado.</translation>
     </message>
@@ -8123,12 +8148,12 @@ No permission? The relay card needs QtDMM&apos;s udev rule (Add device shows it)
         <translation>%1 conectado</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="392"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="393"/>
         <source>Exported to %1</source>
         <translation>Exportado a %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="422"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="423"/>
         <source>Export failed: %1</source>
         <translation>Error al exportar: %1</translation>
     </message>
@@ -8158,23 +8183,23 @@ No permission? The relay card needs QtDMM&apos;s udev rule (Add device shows it)
         <translation>D&amp;atos</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="438"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="439"/>
         <source>Live in LabPlot: start a recording first</source>
         <translation>En vivo en LabPlot: primero inicie una grabación</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="452"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="453"/>
         <source>live</source>
         <translation>en vivo</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="470"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="471"/>
         <source>Live in LabPlot: the recording ended, the file has all of it</source>
         <translation>En vivo en LabPlot: la grabación terminó, el archivo la contiene completa</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="476"/>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="482"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="477"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="483"/>
         <source>Live in LabPlot: %1</source>
         <translation>En vivo en LabPlot: %1</translation>
     </message>
@@ -9116,18 +9141,18 @@ Vuelva a configurar su fórmula.</translation>
         <location filename="../../src/ui/mainwindow_files.cpp" line="246"/>
         <location filename="../../src/ui/mainwindow_files.cpp" line="264"/>
         <location filename="../../src/ui/mainwindow_files.cpp" line="329"/>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="492"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="493"/>
         <source>Into the project: %1</source>
         <translation>Al proyecto: %1</translation>
     </message>
     <message>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="468"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="469"/>
         <source>Live in LabPlot: cannot write %1, stopped</source>
         <translation>En vivo en LabPlot: no se puede escribir %1, detenido</translation>
     </message>
     <message>
         <location filename="../../src/ui/mainwindow_files.cpp" line="256"/>
-        <location filename="../../src/ui/mainwindow_files.cpp" line="490"/>
+        <location filename="../../src/ui/mainwindow_files.cpp" line="491"/>
         <source>Project: cannot write %1: %2</source>
         <translation>Proyecto: no se puede escribir %1: %2</translation>
     </message>
@@ -9377,49 +9402,49 @@ DMM connected and switched on?</source>
         <translation>Error al configurar el puerto serie %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="539"/>
+        <location filename="../../src/device/meterconnection.cpp" line="540"/>
         <source>Connecting ...</source>
         <translation>Conectando...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="559"/>
+        <location filename="../../src/device/meterconnection.cpp" line="560"/>
         <source>Waiting for %1 to start ...</source>
         <translation>Esperando a que %1 se inicie ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="575"/>
+        <location filename="../../src/device/meterconnection.cpp" line="576"/>
         <source>not connected</source>
         <translation>no conectado</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="576"/>
+        <location filename="../../src/device/meterconnection.cpp" line="577"/>
         <source>connecting ...</source>
         <translation>conectando...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="578"/>
+        <location filename="../../src/device/meterconnection.cpp" line="579"/>
         <source>no data</source>
         <translation>sin datos</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="579"/>
+        <location filename="../../src/device/meterconnection.cpp" line="580"/>
         <source>no connection</source>
         <translation>sin conexión</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="579"/>
+        <location filename="../../src/device/meterconnection.cpp" line="580"/>
         <source>starting program ...</source>
         <translation>iniciando programa ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="612"/>
+        <location filename="../../src/device/meterconnection.cpp" line="613"/>
         <source>Lost connection to %1.</source>
         <translation>Conexión con %1 perdida.</translation>
     </message>
     <message>
         <location filename="../../src/device/meterconnection.cpp" line="385"/>
-        <location filename="../../src/device/meterconnection.cpp" line="616"/>
-        <location filename="../../src/device/meterconnection.cpp" line="710"/>
+        <location filename="../../src/device/meterconnection.cpp" line="617"/>
+        <location filename="../../src/device/meterconnection.cpp" line="711"/>
         <source>Retrying every %1 s.</source>
         <translation>Reintentando cada %1 s.</translation>
     </message>
@@ -9435,33 +9460,33 @@ DMM connected and switched on?</source>
         <translation>No hay descripción de dispositivo para «%1» en la carpeta scpi-devices.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="639"/>
+        <location filename="../../src/device/meterconnection.cpp" line="640"/>
         <source>Bluetooth</source>
         <translation>Bluetooth</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="644"/>
-        <location filename="../../src/device/meterconnection.cpp" line="653"/>
+        <location filename="../../src/device/meterconnection.cpp" line="645"/>
+        <location filename="../../src/device/meterconnection.cpp" line="654"/>
         <source>network</source>
         <translation>red</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="659"/>
+        <location filename="../../src/device/meterconnection.cpp" line="660"/>
         <source>serial port</source>
         <translation>puerto serie</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="667"/>
+        <location filename="../../src/device/meterconnection.cpp" line="668"/>
         <source>connected (%1)</source>
         <translation>conectado (%1)</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="677"/>
+        <location filename="../../src/device/meterconnection.cpp" line="678"/>
         <source>Access denied for %1.</source>
         <translation>Acceso denegado a %1.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="689"/>
+        <location filename="../../src/device/meterconnection.cpp" line="690"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
     </message>
@@ -9471,39 +9496,39 @@ DMM connected and switched on?</source>
         <translation>Este QtDMM se compiló sin soporte Bluetooth.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="719"/>
+        <location filename="../../src/device/meterconnection.cpp" line="720"/>
         <source>An answer is missing.</source>
         <translation>Falta una respuesta.</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="732"/>
+        <location filename="../../src/device/meterconnection.cpp" line="733"/>
         <source>Connecting to %1 over Bluetooth ...</source>
         <translation>Conectando con %1 por Bluetooth ...</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="797"/>
+        <location filename="../../src/device/meterconnection.cpp" line="812"/>
         <source>%1 sends the data of a %2: choose that model in its settings</source>
         <translation>%1 envía los datos de un %2: elija ese modelo en sus ajustes</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="803"/>
+        <location filename="../../src/device/meterconnection.cpp" line="818"/>
         <source>Capture only %1</source>
         <translation>Solo captura %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="811"/>
+        <location filename="../../src/device/meterconnection.cpp" line="832"/>
         <source>Error %1</source>
         <translation>Error %1</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="590"/>
+        <location filename="../../src/device/meterconnection.cpp" line="591"/>
         <source>The USB cable answers, but the meter sends nothing.
 Switch on the meter&apos;s serial output (on UNI-T meters: hold the RS232/USB button).</source>
         <translation>El cable USB responde, pero el multímetro no envía nada.
 Active la salida serie del multímetro (en los UNI-T: mantenga pulsado el botón RS232/USB).</translation>
     </message>
     <message>
-        <location filename="../../src/device/meterconnection.cpp" line="592"/>
+        <location filename="../../src/device/meterconnection.cpp" line="593"/>
         <source>Timeout on device %1.
 DMM connected and switched on?</source>
         <translation>Tiempo de espera agotado en %1.
@@ -9513,106 +9538,106 @@ DMM connected and switched on?</source>
 <context>
     <name>MeterController</name>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="291"/>
+        <location filename="../../src/service/metercontroller.cpp" line="302"/>
         <source>Recording stopped: the meter measures %2 now, not %1</source>
         <translation>Grabación detenida: el multímetro mide ahora %2, no %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="292"/>
+        <location filename="../../src/service/metercontroller.cpp" line="303"/>
         <source>Function changed</source>
         <translation>Función cambiada</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="315"/>
+        <location filename="../../src/service/metercontroller.cpp" line="326"/>
         <source>%1 cleared</source>
         <translation>%1 apagada</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="330"/>
+        <location filename="../../src/service/metercontroller.cpp" line="341"/>
         <source>already starting, the recording goes on</source>
         <translation>la grabación ya está arrancando y continúa</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="344"/>
-        <location filename="../../src/service/metercontroller.cpp" line="352"/>
+        <location filename="../../src/service/metercontroller.cpp" line="355"/>
+        <location filename="../../src/service/metercontroller.cpp" line="363"/>
         <source>SCPI: %1</source>
         <translation>SCPI: %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="470"/>
-        <location filename="../../src/service/metercontroller.cpp" line="473"/>
-        <location filename="../../src/service/metercontroller.cpp" line="476"/>
+        <location filename="../../src/service/metercontroller.cpp" line="481"/>
+        <location filename="../../src/service/metercontroller.cpp" line="484"/>
+        <location filename="../../src/service/metercontroller.cpp" line="487"/>
         <source>Power supply</source>
         <translation>Fuente de alimentación</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="478"/>
+        <location filename="../../src/service/metercontroller.cpp" line="489"/>
         <source>Multimeter</source>
         <translation>Multímetro</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="482"/>
-        <location filename="../../src/service/metercontroller.cpp" line="488"/>
+        <location filename="../../src/service/metercontroller.cpp" line="493"/>
+        <location filename="../../src/service/metercontroller.cpp" line="499"/>
         <source>Generator</source>
         <translation>Generador</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="483"/>
+        <location filename="../../src/service/metercontroller.cpp" line="494"/>
         <source>Oscilloscope</source>
         <translation>Osciloscopio</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="641"/>
+        <location filename="../../src/service/metercontroller.cpp" line="652"/>
         <source>off</source>
         <translation>apagado</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="642"/>
+        <location filename="../../src/service/metercontroller.cpp" line="653"/>
         <source>waiting</source>
         <translation>esperando</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="804"/>
+        <location filename="../../src/service/metercontroller.cpp" line="815"/>
         <source>The meter shows %1</source>
         <translation>El multímetro muestra %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="855"/>
+        <location filename="../../src/service/metercontroller.cpp" line="866"/>
         <source>already recording, the recording goes on</source>
         <translation>ya se está grabando, la grabación continúa</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="857"/>
+        <location filename="../../src/service/metercontroller.cpp" line="868"/>
         <source>start ignored, the recording shown is not saved yet</source>
         <translation>inicio ignorado, la grabación mostrada aún no está guardada</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="911"/>
+        <location filename="../../src/service/metercontroller.cpp" line="922"/>
         <source>SCPI: recording saved as %1</source>
         <translation>SCPI: grabación guardada como %1</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1094"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1105"/>
         <source>%1: %2 (%3)</source>
         <translation>%1: %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1107"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1118"/>
         <source>no scripts here</source>
         <translation>aquí no hay scripts</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1116"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1127"/>
         <source>there is no such script</source>
         <translation>ese script no existe</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1118"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1129"/>
         <source>run it once from Scripts first, to approve it</source>
         <translation>ejecútelo primero una vez desde Scripts para aprobarlo</translation>
     </message>
     <message>
-        <location filename="../../src/service/metercontroller.cpp" line="1120"/>
+        <location filename="../../src/service/metercontroller.cpp" line="1131"/>
         <source>it is still running</source>
         <translation>todavía se está ejecutando</translation>
     </message>
@@ -9620,12 +9645,12 @@ DMM connected and switched on?</source>
 <context>
     <name>MeterRelayCard</name>
     <message>
-        <location filename="../../src/service/meterrelaycard.cpp" line="50"/>
+        <location filename="../../src/service/meterrelaycard.cpp" line="56"/>
         <source>the card is not started yet: switch a relay on its front first</source>
         <translation>la tarjeta aún no está iniciada: conmute primero un relé en su frontal</translation>
     </message>
     <message>
-        <location filename="../../src/service/meterrelaycard.cpp" line="55"/>
+        <location filename="../../src/service/meterrelaycard.cpp" line="61"/>
         <source>Not connected</source>
         <translation>No conectado</translation>
     </message>
@@ -9781,7 +9806,7 @@ DMM connected and switched on?</source>
 <context>
     <name>OutputDevice</name>
     <message>
-        <location filename="../../src/core/outputdevice.cpp" line="57"/>
+        <location filename="../../src/core/outputdevice.cpp" line="61"/>
         <source>No answer</source>
         <translation>Sin respuesta</translation>
     </message>
@@ -9799,17 +9824,27 @@ DMM connected and switched on?</source>
         <translation>Apagado por «%1»: los scripts y clientes SCPI no pueden encenderlo hasta que usted lo haga</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="342"/>
+        <location filename="../../src/ui/outputfront.cpp" line="335"/>
+        <source>Reading the setpoints first</source>
+        <translation>Primero se leen las consignas</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="337"/>
+        <source>The device does not tell its setpoints: scripts, SCPI clients and alarms may not switch it on</source>
+        <translation>El equipo no indica sus consignas: los scripts, los clientes SCPI y las alarmas no pueden encenderlo</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/outputfront.cpp" line="352"/>
         <source>%1: output on or off</source>
         <translation>%1: salida encendida o apagada</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="351"/>
+        <location filename="../../src/ui/outputfront.cpp" line="361"/>
         <source>All OUT off</source>
         <translation>Apagar OUT</translation>
     </message>
     <message>
-        <location filename="../../src/ui/outputfront.cpp" line="352"/>
+        <location filename="../../src/ui/outputfront.cpp" line="362"/>
         <source>Every output of this device shown off</source>
         <translation>Apagar todas las salidas mostradas de este dispositivo</translation>
     </message>
@@ -10019,17 +10054,17 @@ DMM connected and switched on?</source>
         <translation>No se encontró ninguna cámara.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/photocamera.cpp" line="145"/>
+        <location filename="../../src/ui/dialogs/photocamera.cpp" line="140"/>
         <source>Waiting for the permission to use the camera...</source>
         <translation>Esperando el permiso para usar la cámara...</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/photocamera.cpp" line="153"/>
+        <location filename="../../src/ui/dialogs/photocamera.cpp" line="148"/>
         <source>QtDMM may not use the camera: allow it in the system settings (privacy, camera).</source>
         <translation>QtDMM no puede usar la cámara: permítalo en los ajustes del sistema (privacidad, cámara).</translation>
     </message>
     <message>
-        <location filename="../../src/ui/dialogs/photocamera.cpp" line="167"/>
+        <location filename="../../src/ui/dialogs/photocamera.cpp" line="162"/>
         <source>The camera does not start: %1</source>
         <translation>La cámara no se inicia: %1</translation>
     </message>
@@ -10200,22 +10235,22 @@ DMM connected and switched on?</source>
 <context>
     <name>PhotoStore</name>
     <message>
-        <location filename="../../src/core/photostore.cpp" line="49"/>
+        <location filename="../../src/core/photostore.cpp" line="59"/>
         <source>This is no picture.</source>
         <translation>Esto no es una imagen.</translation>
     </message>
     <message>
-        <location filename="../../src/core/photostore.cpp" line="58"/>
+        <location filename="../../src/core/photostore.cpp" line="68"/>
         <source>Could not write %1: %2</source>
         <translation>No se pudo escribir %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/core/photostore.cpp" line="70"/>
+        <location filename="../../src/core/photostore.cpp" line="80"/>
         <source>Could not read %1: %2</source>
         <translation>No se pudo leer %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/core/photostore.cpp" line="137"/>
+        <location filename="../../src/core/photostore.cpp" line="147"/>
         <source>Could not delete %1: %2</source>
         <translation>No se pudo eliminar %1: %2</translation>
     </message>
@@ -10953,22 +10988,22 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
 <context>
     <name>PsuFrontPanel</name>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="149"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="143"/>
         <source>%1: the voltage. Wheel or drag: %2 V a step, with Shift %3 V; double click: type it.</source>
         <translation>%1: la tensión. Rueda o arrastre: %2 V por paso, con Mayús %3 V; doble clic: escribirla.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="159"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="153"/>
         <source>%1: current limit</source>
         <translation>%1: límite de corriente</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="189"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="183"/>
         <source>%1: over-voltage protection, the output goes off above it</source>
         <translation>%1: protección contra sobretensión, por encima la salida se apaga</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="191"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="185"/>
         <source>%1: over-current protection, the output goes off above it</source>
         <translation>%1: protección contra sobrecorriente, por encima la salida se apaga</translation>
     </message>
@@ -10978,17 +11013,17 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
         <translation>Apaga la salida al instante, sin confirmación</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="231"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="225"/>
         <source>OVP/OCP</source>
         <translation>OVP/OCP</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="234"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="228"/>
         <source>Shows the protection thresholds: above them the device switches the output off</source>
         <translation>Muestra los umbrales de protección: por encima el equipo apaga la salida</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="245"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="239"/>
         <source>ARM: OUT switches the output on without asking. Not kept: off again after disconnecting, the emergency off or another bench.</source>
         <translation>ARM: OUT enciende la salida sin preguntar. No se guarda: se desactiva al desconectar, con la parada de emergencia o con otro puesto.</translation>
     </message>
@@ -11000,47 +11035,52 @@ Delete the profile &quot;%2&quot; for good? This cannot be undone.</source>
         <translation>PARADA DE EMERGENCIA</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="373"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="367"/>
         <source>%1: the device switched the output off: %2. OUT switches it on again.</source>
         <translation>%1: el equipo apagó la salida: %2. OUT la vuelve a encender.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="382"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="376"/>
         <source>%1: the voltage was not set: %2</source>
         <translation>%1: la tensión no se ajustó: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="385"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="379"/>
         <source>%1: the current limit was not set: %2</source>
         <translation>%1: no se ajustó el límite de corriente: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="388"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="382"/>
         <source>%1: the over-voltage protection was not set: %2</source>
         <translation>%1: no se ajustó la protección contra sobretensión: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="391"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="385"/>
         <source>%1: the over-current protection was not set: %2</source>
         <translation>%1: no se ajustó la protección contra sobrecorriente: %2</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="488"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="483"/>
         <source>%1, limit %2 A</source>
         <translation>%1, límite %2 A</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="490"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="485"/>
+        <source>Switch the output on? The device does not tell its setpoints, look at it first: the voltage reaches what is connected.</source>
+        <translation>¿Encender la salida? El equipo no indica sus consignas, mírelo antes: la tensión llega a lo que esté conectado.</translation>
+    </message>
+    <message>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="487"/>
         <source>Switch the output on (%1)? The voltage reaches what is connected.</source>
         <translation>¿Encender la salida (%1)? La tensión llega a lo que esté conectado.</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="491"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="488"/>
         <source>Output on</source>
         <translation>Salida encendida</translation>
     </message>
     <message>
-        <location filename="../../src/ui/psufrontpanel.cpp" line="489"/>
+        <location filename="../../src/ui/psufrontpanel.cpp" line="486"/>
         <source>Switch the output on? The voltage reaches what is connected.</source>
         <translation>¿Encender la salida? La tensión llega a lo que esté conectado.</translation>
     </message>
@@ -14400,92 +14440,92 @@ print() va a la consola de scripts.</translation>
 <context>
     <name>SetpointNode</name>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="109"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="99"/>
         <source>Setpoint</source>
         <translation>Consigna</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="157"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="147"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="158"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="148"/>
         <source>After all outputs off: set the device again</source>
         <translation>Tras «Todas las salidas apagadas»: volver a ajustar el equipo</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="270"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="260"/>
         <source>The device it sets is not open</source>
         <translation>El equipo que ajusta no está abierto</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="270"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="260"/>
         <source>Target not open</source>
         <translation>Destino no abierto</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="275"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="265"/>
         <source>Nothing chosen to set</source>
         <translation>No se eligió qué ajustar</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="275"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="265"/>
         <source>No setpoint</source>
         <translation>Sin consigna</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="287"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="277"/>
         <source>Stopped by all outputs off; press Continue to set again</source>
         <translation>Detenido por «Todas las salidas apagadas»; pulse Continuar para volver a ajustar</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="288"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="278"/>
         <source>Stopped - Continue</source>
         <translation>Detenido – Continuar</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="293"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="283"/>
         <source>Another node sets this channel</source>
         <translation>Otro nodo ajusta este canal</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="293"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="283"/>
         <source>Channel taken</source>
         <translation>Canal ocupado</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="309"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="299"/>
         <source>No input: the last value stays</source>
         <translation>Sin entrada: el último valor se mantiene</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="313"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="303"/>
         <source>No input: the fallback value is set</source>
         <translation>Sin entrada: se ajusta el valor de reserva</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="319"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="309"/>
         <source>No input: the output was switched off</source>
         <translation>Sin entrada: se apagó la salida</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="329"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="319"/>
         <source>The input is beyond the limits: set to the limit</source>
         <translation>La entrada está fuera de los límites: se ajusta al límite</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="337"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="327"/>
         <source>The device took no setpoint (not connected, or control not allowed)</source>
         <translation>El equipo no aceptó la consigna (no conectado o control no permitido)</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="337"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="327"/>
         <source>Not taken</source>
         <translation>No aceptado</translation>
     </message>
     <message>
-        <location filename="../../src/logic/setpointnode.cpp" line="342"/>
+        <location filename="../../src/logic/setpointnode.cpp" line="332"/>
         <source>The load is in %1: it does not draw by this setpoint</source>
         <translation>La carga está en %1: no consume según esta consigna</translation>
     </message>
@@ -16310,13 +16350,13 @@ print() va a la consola de scripts.</translation>
     </message>
     <message>
         <location filename="../../src/core/updatedownload.cpp" line="43"/>
-        <location filename="../../src/core/updatedownload.cpp" line="57"/>
-        <location filename="../../src/core/updatedownload.cpp" line="87"/>
+        <location filename="../../src/core/updatedownload.cpp" line="63"/>
+        <location filename="../../src/core/updatedownload.cpp" line="93"/>
         <source>Cannot write %1: %2</source>
         <translation>No se puede escribir %1: %2</translation>
     </message>
     <message>
-        <location filename="../../src/core/updatedownload.cpp" line="81"/>
+        <location filename="../../src/core/updatedownload.cpp" line="116"/>
         <source>The download does not match the release (size or SHA256): it was removed.</source>
         <translation>La descarga no coincide con la versión (tamaño o SHA256): se ha eliminado.</translation>
     </message>

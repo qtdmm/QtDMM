@@ -243,6 +243,27 @@ void FunctionGenerator::expired(int ch)
     failRequest(ch, tr("No answer"));
 }
 
+// ---------------------------------------------------------------- read before on
+
+quint32 FunctionGenerator::readFirst(int ch) const
+{
+  Q_UNUSED(ch);
+  return kReadOutput | kReadShape | readBit(int(Value::Frequency)) | readBit(int(Value::Amplitude)) | readBit(int(Value::Offset));
+}
+
+void FunctionGenerator::forgetRead(int ch)
+{
+  ChannelState &s = m_states[ch];
+  const bool known = std::any_of(s.value.cbegin(), s.value.cend(), [](double v) { return !std::isnan(v); });
+  s.value.fill(kNone);
+  if (s.setState != SetState::Pending)
+    s.requested.fill(kNone);
+  if (s.setState == SetState::Confirmed)
+    s.setState = SetState::Idle;
+  if (known)
+    Q_EMIT setpointChanged(ch);
+}
+
 // ---------------------------------------------------------------- the backend's answers
 
 void FunctionGenerator::confirmShape(int ch, Shape shape, const QString &arbitrary)
@@ -253,6 +274,7 @@ void FunctionGenerator::confirmShape(int ch, Shape shape, const QString &arbitra
   const bool changed = s.shape != shape || s.arbitrary != arbitrary;
   s.shape = shape;
   s.arbitrary = shape == Shape::Arbitrary ? arbitrary : QString();
+  markRead(ch, kReadShape);
   s.setState = SetState::Confirmed;
   s.error.clear();
   deadlines()->clear(ch);
@@ -268,6 +290,7 @@ void FunctionGenerator::confirmValue(int ch, Value v, double value)
   ChannelState &s = m_states[ch];
   const bool changed = !same(s.value[size_t(v)], value);
   s.value[size_t(v)] = value;
+  markRead(ch, readBit(int(v)));
   s.setState = SetState::Confirmed;
   s.error.clear();
   deadlines()->clear(ch);
@@ -286,6 +309,7 @@ void FunctionGenerator::confirmAll(int ch, Shape shape, const QString &arbitrary
   s.shape = shape;
   s.arbitrary = name;
   s.value = values;
+  markRead(ch, kReadShape | (readBit(kValues) - 1));
   s.setState = SetState::Confirmed;
   s.error.clear();
   deadlines()->clear(ch);

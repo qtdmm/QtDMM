@@ -147,6 +147,23 @@ bool ElectronicLoad::requestMode(int ch, Mode mode, const void *owner)
   return requestValue(ch, Value::Mode, int(mode), owner);
 }
 
+// ---------------------------------------------------------------- read before on
+
+quint32 ElectronicLoad::readFirst(int ch) const
+{
+  const quint32 first = kReadOutput | (canSet(ch, Value::Mode) ? readBit(int(Value::Mode)) : 0);
+  // a mode QtDMM does not set (a list running) has no setpoint here
+  const ChannelState &s = m_states[ch];
+  const Value v = valueOf(s.mode());
+  return s.modeKnown() && canSet(ch, v) ? first | readBit(int(v)) : first;
+}
+
+void ElectronicLoad::forgetRead(int ch)
+{
+  m_states[ch].otherMode.clear();
+  OutputDevice::forgetRead(ch);
+}
+
 // ---------------------------------------------------------------- the backend's answers
 
 void ElectronicLoad::confirmValue(int ch, Value v, double value)

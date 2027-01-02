@@ -146,6 +146,10 @@ protected:
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   /// The output is what the device was set to as well.
   void    outputConfirmed(int ch) override { Q_EMIT setpointChanged(ch); }
+  /// The output, the shape (kReadShape), frequency, amplitude and offset.
+  quint32 readFirst(int ch) const override;
+  void    forgetRead(int ch) override;
+  static constexpr quint32 kReadShape = 1u << 30;
   /// A channel set from outside takes no request, not even its output.
   bool    blocksExternal() const override { return true; }
 

@@ -126,14 +126,14 @@ void DecoderKorad::connectionClosed()
   m_queued.clear();
   m_urgent.clear();
   m_asked.clear();
-  m_heard = m_valueFirst = false;
+  m_heard = m_valueFirst = m_haveVoltage = m_haveCurrent = false;
 }
 
 QByteArray DecoderKorad::pollRequest() const
 {
   QMutexLocker lock(&m_mutex);
   if (!m_asked.isEmpty())
-    m_heard = false;   // no answer
+    m_heard = m_haveVoltage = m_haveCurrent = false;   // no answer: a value from before a silence is no reading after it
   while (true)
   {
     const bool queued = !m_queued.isEmpty();

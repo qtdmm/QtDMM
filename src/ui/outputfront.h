@@ -53,6 +53,9 @@ public:
   /// The OUT/IN @p key of @p ch: its LED, and in its tooltip an off that
   /// waits for the device to be back (R33 C1).
   void    showOutputKey(QToolButton *key, int ch, bool on);
+  /// Whether the key of channel @p ch may switch on: its setpoints are read,
+  /// or the device does not tell them (the question says so).
+  bool    onKnown(int ch) const;
   /// The LCD on top (the subclass's, as an LcdPanel).
   LcdPanel *lcd() const { return m_lcd; }
   /// ALL OUT; nullptr with one channel shown.

@@ -13,7 +13,7 @@ namespace
 {
 constexpr int kSliceMs = 100;   ///< a wait looks at stop() this often
 constexpr int kDrainMs = 50;    ///< after a question without answer: what still comes
-constexpr int kLateMs = 200;   ///< after the answer that may be a late one: for the one behind it
+constexpr int kLateMs = 200;    ///< after the answer that may be a late one: for the one behind it
 }
 
 TcpRawLink::TcpRawLink(QString host, quint16 port, int timeoutMs)
@@ -43,6 +43,7 @@ bool TcpRawLink::connected(const std::atomic<bool> &stop)
   watch(m_socket.get());
   m_pending.clear();
   m_late = 0;
+  m_cutShort = false;
   m_wasConnected = true;
   return true;
 }
@@ -92,21 +93,31 @@ QByteArray TcpRawLink::read(bool *gone, const std::atomic<bool> &stop)
       QByteArray answer = m_pending.left(end + 1);
       m_pending.remove(0, end + 1);
       // a question before got no answer in time: this may be it, and the
-      // one asked for right behind it (a network that stalled)
-      for (; m_late > 0 && !stop.load(); --m_late)
+      // one asked for right behind it (a network that stalled). One given up
+      // only because a command came is no silent one: this is its answer, and
+      // the other takes as long as any (R36-14)
+      for (; m_late > 0; --m_late)
       {
-        QDeadlineTimer wait(kLateMs);
-        while (!m_pending.contains('\n') && m_pending.size() <= kMaxAnswer && !wait.hasExpired()
+        QDeadlineTimer wait(m_cutShort ? m_timeoutMs : kLateMs);
+        while (!m_pending.contains('\n') && m_pending.size() <= kMaxAnswer && !wait.hasExpired() && !stop.load()
                && m_socket->state() == QAbstractSocket::ConnectedState)
-          if (m_socket->waitForReadyRead(int(wait.remainingTime())))
+          if (m_socket->waitForReadyRead(int(qMin(qint64(kSliceMs), wait.remainingTime()))))
             m_pending += m_socket->readAll();
         const qsizetype next = m_pending.indexOf('\n');
+        if (next < 0 && stop.load())
+        {
+          // a command again: whose answer this is stays open, one is still to come
+          --m_late;
+          m_cutShort = true;
+          return {};
+        }
         if (next < 0)
           break;
         answer = m_pending.left(next + 1);
         m_pending.remove(0, next + 1);
       }
       m_late = 0;
+      m_cutShort = false;
       return answer;
     }
     if (m_pending.size() > kMaxAnswer || total.hasExpired(10 * qint64(m_timeoutMs)))
@@ -133,6 +144,7 @@ QByteArray TcpRawLink::read(bool *gone, const std::atomic<bool> &stop)
     else
       waited += kSliceMs;
   }
+  m_cutShort |= stop.load();
   return {};
 }
 
@@ -150,4 +162,6 @@ void TcpRawLink::dropLate()
 {
   m_late = qMax(0, m_late - int(m_pending.count('\n')));
   m_pending.clear();
+  if (m_late == 0)
+    m_cutShort = false;
 }

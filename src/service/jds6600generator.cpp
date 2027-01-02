@@ -27,12 +27,12 @@ Jds6600Generator::Jds6600Generator(MeterConnection *connection, QObject *parent)
 {
   channelsChanged();
   connect(connection, &MeterConnection::scpiAnswer, this, &Jds6600Generator::gotAnswer);
-  new DeviceLink(connection, [this](bool on)
+  new DeviceLink(connection, [this](bool on, bool up)
   {
     if (!on)   // it may have been switched meanwhile
       for (Output &o : m_outputs)
         o.read.reset();
-    setConnected(on);
+    setConnected(on, up);
   }, 0, this);
 }
 
@@ -124,6 +124,20 @@ void Jds6600Generator::sendOff(int ch, bool dropOthers)
 }
 
 // ---------------------------------------------------------------- answers
+
+void Jds6600Generator::askFor(int ch, quint32 what)
+{
+  if (what & kReadOutput)
+    m_connection->queueScpiQuery(Jds::question(Jds::Outputs));
+  if (what & kReadShape)
+    m_connection->queueScpiQuery(Jds::question(Jds::Waveform + ch));
+  if (what & readBit(int(Value::Frequency)))
+    m_connection->queueScpiQuery(Jds::question(Jds::Frequency + ch));
+  if (what & readBit(int(Value::Amplitude)))
+    m_connection->queueScpiQuery(Jds::question(Jds::Amplitude + ch));
+  if (what & readBit(int(Value::Offset)))
+    m_connection->queueScpiQuery(Jds::question(Jds::Offset + ch));
+}
 
 bool Jds6600Generator::counts(int reg, bool agrees)
 {

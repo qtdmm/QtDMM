@@ -30,6 +30,7 @@
 
 #include "device/framereader.h"
 #include "core/sampletypes.h"
+#include "device/transports/buffereddevice.h"
 
 
 
@@ -238,6 +239,9 @@ void FrameReader::emitFrame(const QByteArray &frame, qint64 t, qint64 wall)
 
 bool FrameReader::keepLate(const QByteArray &frame, qint64 t, qint64 wall)
 {
+  // the port knows which question it answers: nothing to wait for
+  if (const auto *device = dynamic_cast<const BufferedDevice *>(m_port); device && device->pairsAnswers())
+    return false;
   const int late = m_decoder->lateAnswers();
   if (late <= 0 || pollInterval() >= 1000 || m_lateFrame.count >= late)
   {

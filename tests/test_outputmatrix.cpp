@@ -40,6 +40,7 @@
 #include "service/servicehost.h"
 #include "ui/outputguard.h"
 #include "fakesupply.h"
+#include "outputready.h"
 #include "testutil.h"
 
 namespace
@@ -177,7 +178,7 @@ public:
     check(psu && m_meter, "a supply and a meter");
     if (!psu || !m_meter)
       return;
-    check(waitFor([this] { return psu->state(0).connected; }, 6000), "the supply is connected");
+    check(waitFor([this] { return outputReady(psu); }, 6000), "the supply is connected");
     check(scpi()->startLocal(), "the scripts' way in");
     fresh();
     // at every moment: what reads as off and waits for nothing is off
@@ -197,6 +198,7 @@ public:
     {
       // a person's on ends it
       m_watching = false;
+      waitFor([this] { return outputReady(psu); }, 6000);
       psu->requestOutput(0, true);
       psu->requestOutput(0, false);
       check(waitFor([this] { return !fake.output && !psu->outputOn(0) && !psu->offPending(); }, 6000) && psu->heldOffBy(0).isEmpty(),
@@ -330,7 +332,7 @@ void testPaths(When when, const QList<Who> &whoever = { Who::Person, Who::Alarm,
       {
         // not what this off is for: it stays as it is
         b.fake.silent = false;
-        check(waitFor([&] { return b.isOn() && b.psu->state(0).connected; }, 9000), what + ": stays on");
+        check(waitFor([&] { return b.isOn() && outputReady(b.psu); }, 9000), what + ": stays on");
         pass(200);
         check(b.isOn() && !b.psu->offPending(), what + ": and is left alone");
         b.psu->requestOutput(0, false);
@@ -346,8 +348,8 @@ void testPaths(When when, const QList<Who> &whoever = { Who::Person, Who::Alarm,
         b.fake.silent = false;
       }
       check(waitFor([&] { return !b.fake.output && !b.psu->outputOn(0) && !b.psu->offPending(); }, 15000), what + ": off, and confirmed");
-      // away until the first reading after a silence: every "on" would be refused
-      check(waitFor([&] { return b.psu->state(0).connected; }, 6000), what + ": connected again");
+      // after a silence its setpoints are read first: every "on" would be refused
+      check(waitFor([&] { return outputReady(b.psu); }, 6000), what + ": connected again");
       pass(when == When::AtOnce ? 400 : 100);
       check(!b.fake.output, what + ": stays off " + b.fake.outputs.join(','));
       refused(b, off, what);
@@ -754,10 +756,10 @@ Cells switchedOn(const QList<Family> &families, const std::function<bool(Fault)>
   const bool usable = all(cells, [](const Cell &c) { return c.out != nullptr; });
   if (!usable)
     return {};
-  waitFor([&] { return all(cells, [](const Cell &c) { return c.out->isConnected(0); }); }, 15000);
+  waitFor([&] { return all(cells, [](const Cell &c) { return outputReady(c.out); }); }, 15000);
   for (const auto &c : cells)
   {
-    check(c->out->isConnected(0), c->what + ": connected");
+    check(outputReady(c->out), c->what + ": connected");
     c->out->requestOutput(0, true);
   }
   // one that does not answer in time is on, and nobody says so
@@ -911,7 +913,14 @@ void testChannels()
   // takes no "on"
   auto connected = [&]
   {
-    check(waitFor([&] { return each([](const Supply &s) { return s.out->isConnected(0); }); }, 15000), "all are connected");
+    auto ready = [](const Supply &s)
+    {
+      for (int ch = 0; ch < s.count; ++ch)
+        if (!outputReady(s.out, ch))
+          return false;
+      return true;
+    };
+    check(waitFor([&] { return each(ready); }, 30000), "all are connected");
   };
   connected();
   for (const auto &s : supplies)

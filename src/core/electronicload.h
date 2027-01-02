@@ -128,6 +128,9 @@ protected:
 
   QColor  defaultColorOf(int ch) const override { return defaultColor(ch); }
   Setting *settingOf(int ch, int index) override { return &m_states[ch].settings[size_t(index)]; }
+  /// The input, the mode and the setpoint of the mode it is in.
+  quint32 readFirst(int ch) const override;
+  void    forgetRead(int ch) override;
 
 private:
 
