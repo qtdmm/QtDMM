@@ -535,6 +535,7 @@ bool MeterConnection::openPort()
   m_readerThread->setHandle(port);
   m_lastFrame.start();
   m_held = false;
+  m_hadReading = false;
   m_secondsInError = 0;
   setState(LinkState::Connecting, tr("Connecting ..."));
   timerEvent(0);
@@ -751,6 +752,19 @@ void MeterConnection::consoleLine(const QByteArray &text) const
             << text.toStdString() << std::endl;
 }
 
+/// Whether the last frame answered a question that gives no reading: a
+/// read-back, or a part (VOUT1?, IOUT1? of a Korad or Motech, whose reading
+/// comes with the status).
+static bool answeredOtherThanReading(DmmDecoder *decoder)
+{
+  if (auto *korad = qobject_cast<DecoderKorad *>(decoder))
+    return korad->lastWasQueuedAnswer();
+  if (auto *ok = qobject_cast<DecoderOkSupply *>(decoder))
+    return ok->lastWasQueuedAnswer();
+  auto *scpi = qobject_cast<DecoderScpi *>(decoder);
+  return scpi && scpi->lastWasQueuedAnswer();
+}
+
 // A complete frame from the reader: decode it and publish the reading. Frames
 // are the heartbeat of the connection; the watchdog in timerEvent() misses them.
 void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qint64 wall)
@@ -789,6 +803,7 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
   if (r)
   {
     m_held = r->hold;
+    m_hadReading = true;
     Q_EMIT response(*r);
     for (const DmmDecoder::DmmChannel &c : r->channels)
       Q_EMIT value(c.dval, c.val, c.unit, c.special, r->range, r->hold, r->showBar, c.id);
@@ -801,13 +816,19 @@ void MeterConnection::readEventSLOT(const QByteArray &data, int id, qint64 t, qi
   else if (m_decoder->getType() == FrameFormat::RawCapture || m_decoder->getType() == FrameFormat::ScpiCapture)
     // no value by design: the bytes are only for the capture window
     setState(LinkState::Connected, tr("Capture only %1").arg(deviceName()));
-  else if (auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get()); korad && korad->lastWasQueuedAnswer())
-    // VOUT1?, IOUT1?, a read-back: the reading comes with STATUS?
-    ;
-  else if (auto *ok = qobject_cast<DecoderOkSupply *>(m_decoder.get()); ok && ok->lastWasQueuedAnswer())
-    // the Motech's VOUT1, IOUT1: the reading comes with STATUS
-    ;
-  else if (auto *scpi = qobject_cast<DecoderScpi *>(m_decoder.get()); !scpi || !scpi->lastWasQueuedAnswer())
+  else if (answeredOtherThanReading(m_decoder.get()))
+  {
+    // it is there: a slow device's next reading may be many answers away. The
+    // first one after opening is waited for, it tells that this is the device.
+    // Of a Korad only its status counts: other bytes do not tell an answer
+    // from noise, nor whether the output is on. A Motech: the same, and it has
+    // no output to switch
+    const auto *korad = qobject_cast<DecoderKorad *>(m_decoder.get());
+    const bool back = korad ? korad->toldStatus() : qobject_cast<DecoderScpi *>(m_decoder.get()) != nullptr;
+    if (back && m_state == LinkState::Timeout && m_hadReading)
+      setState(LinkState::Connected, connectedMessage());
+  }
+  else
     setState(LinkState::Connected, tr("Error %1").arg(deviceName()));
 }
 
