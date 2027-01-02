@@ -4,6 +4,7 @@
 
 #include <QMutexLocker>
 
+#include <algorithm>
 #include <cmath>
 
 #include "core/siprefix.h"
@@ -37,6 +38,7 @@ namespace
 {
 const QByteArray kRound[] = { QByteArrayLiteral("VOUT1?"), QByteArrayLiteral("IOUT1?"), QByteArrayLiteral("STATUS?"),
                               QByteArrayLiteral("VSET1?"), QByteArrayLiteral("ISET1?") };
+const QByteArray kStatus = kRound[2];
 constexpr int kMeasuredSteps = 3;
 constexpr int kAllSteps = 5;
 
@@ -98,6 +100,9 @@ void DecoderKorad::queueQuery(const QByteArray &query, const QByteArray &before)
 void DecoderKorad::queueUrgent(const QByteArray &query, const QByteArray &command, bool dropCommands)
 {
   QMutexLocker lock(&m_mutex);
+  // a value from after the off, for its status; a repetition does not start over
+  if (std::none_of(m_queued.cbegin(), m_queued.cend(), [&](const auto &q) { return q.first == query && q.second.isEmpty(); }))
+    m_heard = false;
   m_queued.removeIf([&](const QPair<QByteArray, QByteArray> &q) { return q.first == query || (dropCommands && !q.second.isEmpty()); });
   m_queued.prepend({ query, QByteArray() });
   m_urgent = command;   // one channel: one output
@@ -121,36 +126,50 @@ void DecoderKorad::connectionClosed()
   m_queued.clear();
   m_urgent.clear();
   m_asked.clear();
+  m_heard = m_valueFirst = false;
 }
 
 QByteArray DecoderKorad::pollRequest() const
 {
   QMutexLocker lock(&m_mutex);
-  // a queued command goes out alone, its read-back on the next tick: the
-  // supply needs its time for each
-  if (!m_queued.isEmpty())
+  if (!m_asked.isEmpty())
+    m_heard = false;   // no answer
+  while (true)
   {
-    auto &[query, before] = m_queued.head();
-    if (!before.isEmpty())
+    const bool queued = !m_queued.isEmpty();
+    // a queued command goes out alone, its read-back on the next tick: the
+    // supply needs its time for each
+    if (queued && !m_queued.head().second.isEmpty())
     {
-      const QByteArray command = before;
-      before.clear();
       m_asked.clear();
-      return command;
+      return std::exchange(m_queued.head().second, QByteArray());
     }
-    m_asked = m_queued.dequeue().first;
-    m_askedQueued = true;
+    const QByteArray next = queued ? m_queued.head().first : kRound[m_step];
+    const bool status = next == kStatus;
+    // the status is one byte, any noise looks like it: it is asked right
+    // behind a value that came, and else left out
+    if (status && !m_heard && !std::exchange(m_valueFirst, true))
+    {
+      m_asked = kRound[0];
+      m_askedQueued = false;
+      return m_asked;
+    }
+    const bool leftOut = status && !m_heard;
+    m_valueFirst = false;
+    if (queued)
+      m_queued.dequeue();
+    else if (++m_step >= (m_round % kSetpointRounds == 0 ? kAllSteps : kMeasuredSteps))
+    {
+      m_step = 0;
+      ++m_round;
+    }
+    if (leftOut)
+      continue;
+    m_heard = false;
+    m_asked = next;
+    m_askedQueued = queued;
     return m_asked;
   }
-  const int steps = m_round % kSetpointRounds == 0 ? kAllSteps : kMeasuredSteps;
-  m_asked = kRound[m_step];
-  m_askedQueued = false;
-  if (++m_step >= steps)
-  {
-    m_step = 0;
-    ++m_round;
-  }
-  return m_asked;
 }
 
 std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &data, int id)
@@ -172,10 +191,10 @@ std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &da
   // a value is 5 characters, the status one byte: an answer that comes too
   // late is the one before's, and "05.00" would read as the output off
   constexpr int kValueSize = 5;
-  if ((asked == "STATUS?") == (data.size() >= kValueSize))
+  if ((asked == kStatus) == (data.size() >= kValueSize))
     return std::nullopt;
 
-  if (asked == "STATUS?")
+  if (asked == kStatus)
   {
     const auto status = uint8_t(data[0]);
     const bool output = status & 0x40;
@@ -199,6 +218,10 @@ std::optional<DmmDecoder::DmmResponse> DecoderKorad::decode(const QByteArray &da
   double v = 0;
   if (!value(data, v))
     return std::nullopt;
+  {
+    QMutexLocker lock(&m_mutex);
+    m_heard = true;
+  }
   if (asked == "VOUT1?" && !queued)
   {
     m_voltage = v;

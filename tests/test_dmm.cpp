@@ -295,7 +295,7 @@ int main(int argc, char **argv)
     QTcpServer supply;
     check(supply.listen(QHostAddress::LocalHost, 0), what + " listens");
     bool others = true, measured = false;   // what it answers
-    bool voltage = false, noise = false;    // a Korad: its voltage, or bytes that are no answer
+    bool voltage = false, noise = false, zeros = false;   // a Korad: its voltage, or bytes that are no answer
     int answers = 0;
     QByteArray received;
     QObject::connect(&supply, &QTcpServer::newConnection, [&]
@@ -309,15 +309,15 @@ int main(int argc, char **argv)
         {
           const QByteArray query = received.left(end);
           received.remove(0, end + 1);
-          if (noise)
+          if (noise || zeros)
           {
-            client->write("#####");
+            client->write(noise ? QByteArray("#####") : QByteArray(1, '\0'));
             client->flush();
             continue;
           }
           // a Korad's status gives a reading once both values came
-          const bool gives = korad ? query.contains("OUT1") : query.contains("MEAS");
-          if (gives ? !measured && !(voltage && query.contains("VOUT1")) : !others)
+          const bool gives = korad ? query.contains("IOUT1") : query.contains("MEAS");
+          if (gives ? !measured : !others && !(voltage && query.contains("VOUT1")))
             continue;
           ++answers;
           if (korad)
@@ -358,7 +358,7 @@ int main(int argc, char **argv)
     if (korad)
     {
       // neither says that it is there and whether its output is on (R36)
-      for (bool *only : { &noise, &voltage })
+      for (bool *only : { &noise, &zeros, &voltage })
       {
         bool back = false;
         const auto watch = QObject::connect(&meter, &MeterConnection::linkStateChanged,
@@ -367,7 +367,7 @@ int main(int argc, char **argv)
         waitFor([&] { return back; }, 2500);
         *only = false;
         QObject::disconnect(watch);
-        check(!back, what + (only == &noise ? ": noise is no answer" : ": its voltage alone does not do"));
+        check(!back, what + (only == &noise ? ": noise is no answer" : only == &zeros ? ": a byte of noise is no status" : ": its voltage alone does not do"));
       }
     }
     readingsSupply = 0;
